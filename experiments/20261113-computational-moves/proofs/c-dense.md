@@ -227,9 +227,13 @@ exchangeable. Conversely, dropping the first coordinate of `PF1` gives `PF0`
 `(F'(h), F(h)) ≈ (B, F(h))` by the map above with loss `e_1`, and
 `(B, F(h)) ≈ (B, B')` by `PF1`. ∎
 
-**Remark C3 (no reduction to the unaided form).** `(B, iota(B'))` is exactly
-`U_S(2r; id)`. So `PU2[r]` says that the symmetric sampler
-`F(h) iota(F'(h))`, `h ~ p_r`, is secure for `U_S(2r; id)`. Theorem C and
+**Remark C3 (no reduction to the unaided form).** `(B, iota(B'))` has law
+exactly `Q_{2r,r}` (iid half, then a uniform completion), not `U_S(2r; id)`.
+So `PU2[r]` says that the symmetric sampler `F(h) iota(F'(h))`, `h ~ p_r`, is
+secure for `U_S(2r; id)` up to the additive term `TV(U_S(2r; id), Q_{2r,r})`
+of the C-dense theorem (for example `2/15` for `S_4`, `r = 2`). *Corrected
+2026-11-13: the earlier claim "exactly `U_S(2r; id)`" was refuted by the R1
+reviewer's checker.* Theorem C and
 Proposition C2 are therefore equivalences between restatements of sampler
 security; none is a grounding. The argument does **not** derive `PF1` from
 `PF0` alone: that would need a reduction to produce a true sample of
@@ -318,9 +322,12 @@ item is immediate. No reversibility is used. ∎
   hypothesis holds. For `r = m/2` the chi-square bound is nearly tight on
   the larger cases (`GL_4(F_2)`, `m = 20`: `TV = 8.504e-4`, bound
   `8.544e-4`).
-- Attempted counterexample to Proposition C2's exchangeability step: `(B, B')`
-  is exchangeable because it is uniform on pairs of words with equal product.
-  No failure found.
+- Proposition C2's exchangeability step: `(B, B')` is exchangeable because
+  `Pr[B = b, B' = b'] = |S|^-r / |Omega_S(r; eval b)|` whenever
+  `eval b = eval b'`, which is symmetric in `(b, b')`. *Corrected
+  2026-11-13:* the earlier reason, "uniform on pairs of words with equal
+  product", is false; pair masses depend on the fiber size (R1 reviewer's
+  checker).
 
 Not covered: non-normal coset structure (COSET is a hypothesis, not derived
 for arbitrary `S`); libraries with repeated or weighted symbols beyond the

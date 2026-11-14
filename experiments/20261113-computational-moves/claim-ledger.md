@@ -6,6 +6,14 @@ plus exact finite checks by the same agent; it becomes "proved (reviewed)"
 only after the review named in the last-but-one column is recorded. Same-model
 reviews are correlated and are not external certification.
 
+R1 status (2026-11-13): the R1 reviewer was cut off by an API rate limit
+before writing a report. Its independent checker `reviews/R1_check.py`
+(output `reviews/R1_check.out.txt`) confirms every numbered statement of
+`proofs/c-dense.md` numerically (179,119 checks) and refuted two sentences,
+both now corrected (row L8; the exchangeability reason in section 5). No proof
+reading exists, so rows L1-L12 stay "pending R1". R2 produced nothing; R3 was
+never launched.
+
 | ID | Claim | Status | Assumptions | Evidence / artifact | Independent check | Action |
 | --- | --- | --- | --- | --- | --- | --- |
 | L1 | Exact formula `TV(U_S(m;id), Q_{m,r}) = (1/2) sum_g p_k(g) \|p_r(g^-1)/p_m(id) - 1\|`, equal to the prefix-marginal distance | proved (author) | none | `proofs/c-dense.md` Lemma 1; literal enumeration equals formula in 19 tiny cases (`results.jsonl`, record `literal`) | review R1 pending | keep pending R1 |
@@ -15,7 +23,7 @@ reviews are correlated and are not external certification.
 | L5 | Counting bound: `chi_j <= eps` forces `\|S\|^j >= \|G_0\|/(1+eps^2)`; dense regime needs `m >= 2 log(\|G_0\|/(1+eps^2))/log\|S\|` | proved (author) | symmetric steps for the `m` form | Proposition N; asserted on all models | review R1 pending | keep pending R1 |
 | L6 | In the all-transposition model the `1/2`-dense regime needs `m >= (1-o(1)) N`; a sampler writing dense words is `Omega(N)`. Dense words of `poly(log N)` gates need `log\|G\| = poly(log N)` | proved (author) | L5 | Corollary N1; numeric bound `0.745N .. 0.951N` for `N = 10 .. 10^6` | review R1 pending | keep pending R1; this is the precise form of "transpositions are too local" |
 | L7 | Computational C-dense: `(W_1, Comp(W_1))` is secure for `U_S(m;id)` iff `PF[m-r, r]`, up to `TV(U,Q)` | proved (author) | none | Theorem C | review R1 pending | keep pending R1; an equivalence, not a grounding |
-| L8 | With INV and E3 at `k = r`: `PF1` iff `PF0` and `PU2`; `PU2[r]` is the security of the symmetric sampler for `U_S(2r;id)` | proved (author) | INV, E3, distinguisher class closed under `F`, `eval` | Proposition C2, Remark C3 | review R1 pending | keep pending R1 |
+| L8 | With INV and E3 at `k = r`: `PF1` iff `PF0` and `PU2`; `PU2[r]` is the security of the symmetric sampler for `U_S(2r;id)` up to `TV(U_S(2r;id), Q_{2r,r})` (corrected 2026-11-13; the earlier "exactly" was refuted by the R1 checker) | proved (author) | INV, E3, distinguisher class closed under `F`, `eval` | Proposition C2, Remark C3 | review R1 pending | keep pending R1 |
 | L9 | `PF0` alone implies `PF1` | unresolved | - | Remark C3: the obvious reduction needs a true sample of `U_S(r;h)` | none | open question; no separating example known |
 | L10 | Free moves: a `U`-preserving efficient map cannot increase any distinguishing advantage | proved (author) | none | Lemma F | review R1 pending | keep pending R1 |
 | L11 | Heat-bath = Stat + Forget; canonical form + pseudo-mixing chain gives a refresh with perfect Forget | proved (author) | none | Lemma H, Corollary H1 | review R1 pending | keep pending R1 |

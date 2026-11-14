@@ -30,12 +30,15 @@ Base commit `3299ecd`. Iteration cap: 12.
       downgrade ledger rows A1-A10 accordingly.
       (R1 and R2 are handled at the start of whichever firing first finds
       their files; they do not block the next unit.)
-      **Status 2026-11-13, loop paused after iteration 3 at the user's
-      request (token budget).** R1 was cut off by an API rate limit: it left
-      an unrun partial checker `reviews/R1_check.py` and no report. R2 was
-      stopped on request before writing any file. Both reviews must be
-      relaunched; rows L*, N*, A*, W* remain "pending". Next unit on resume:
-      relaunch R1 and R2, then WP3.
+      **Status 2026-11-13: paused after iteration 3 at the user's request
+      and handed over to Codex; see `report.md`.** R1 was cut off by an API
+      rate limit before writing a report. Its independent checker
+      `reviews/R1_check.py` was run afterwards (`reviews/R1_check.out.txt`):
+      every numbered statement of `proofs/c-dense.md` confirmed numerically,
+      two sentences refuted and corrected (ledger row L8). No proof reading
+      exists for any file. R2 was stopped before writing anything; R3 was
+      never launched. Next units: R1 proof reading, R2
+      (`proofs/l0-abelian.md`), R3 (`source-audit.md`), then WP3.
 - [x] **WP2** Source audit done (`source-audit.md`). sympLPN is D3 on the
       abelian group `F_2^{2n}` with a promise on the code and a qubit-weight
       noise metric; Shape I; planted word asymptotically unique, so its
