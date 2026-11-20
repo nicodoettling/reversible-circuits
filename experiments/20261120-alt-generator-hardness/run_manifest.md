@@ -72,11 +72,41 @@ does not fix.
   number and stays a dependency until an Opus source auditor has checked it
   against the PDF.
 
+## Amendments by the user
+
+- **2026-11-20T16:02Z: all workers are Opus 5.5.**  The user asked to switch
+  every worker to Opus.  From this point no Fable worker is spawned.  This
+  overrides the TEAM paragraph of `plan.md` as follows:
+  - Per unit: at most five Opus 5.5 workers, each spawned with effort `max`,
+    only as many as the unit needs, no descendants.  Authors, referees, source
+    auditors and reference implementers are all Opus, always different agents
+    with separate contexts; the referee stays proof-blind where the brief
+    requires it.
+  - Cross-model rule: the coordinator (Fable 5.2) is now the only agent of the
+    other model family.  A claim becomes `proved` only when (1) an Opus
+    reviewer that did not author it has certified the exact version, and
+    (2) the coordinator has itself read the exact version of the statement and
+    its load-bearing steps and rerun the smallest decisive check.  A claim
+    with step (1) only is recorded as `proved (same-family review)`, which is
+    not a terminal status for the progress rule.
+  - U1 is unaffected: its proofs were written by Fable authors before the
+    amendment and are under Opus review.
+
+- **Shortly after 16:02Z: coordinator model switched to Opus 5.5.**  The user
+  changed the session model with `/model`.  Coordinator actions up to then
+  (setup, sealed predictions, the audits in `coordinator/`, ledger rows
+  `U1-A*`) were by Fable 5.2; later ones are by Opus 5.5.  The U1
+  cross-family reviews are unaffected: Fable authors, Opus reviewers.
+- **16:10Z: run wound down at the user's request.**  The one worker still
+  running (u1-reviewer-bc) was asked to wrap up, and the loop's pending
+  wake-up was cancelled.  No unit after U1 was started.
+
 ## Team configuration
 
 - Coordinator: Claude Fable 5.2 (`claude-fable-5-2`), session effort `max`.
-- Workers per unit: at most two Fable 5.2 and at most three Opus 5.5, each
-  spawned with effort `max`, no descendants.
+- Workers per unit until 2026-11-20T16:02Z: at most two Fable 5.2 and at most
+  three Opus 5.5, each spawned with effort `max`, no descendants.  After the
+  amendment above: Opus 5.5 only.
 - Same-family agreement is correlated evidence.  Nothing here is external
   certification.
 

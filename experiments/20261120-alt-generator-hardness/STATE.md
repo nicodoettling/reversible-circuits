@@ -1,11 +1,20 @@
 # Loop state
 
-Brief: `plan.md`.  Conventions: `run_manifest.md`.  Ledger: `claim-ledger.md`.
+Brief: `plan.md`.  Conventions and amendments: `run_manifest.md`.  Ledger:
+`claim-ledger.md`.  Outcome: `report.md`.  Continuation: `HANDOVER.md`.
+
+## Run status: stopped
+
+Wound down at the user's request on 2026-11-20 at 16:10Z, after unit U1.  The
+last worker reported at 16:17Z.  No worker is running and no wake-up is
+scheduled.  Units U2-U8 were not started.  Resuming needs the user's go-ahead.
 
 ## Counters
 
-- Firings completed: 0.  Cap: 12.
-- Firing in progress: 1 (unit U1).
+- Firings completed: 1 (U1).  Cap: 12.
+- Firing 1 counts under the progress rule: rows `U1-A`, `U1-A-Q`, `U1-A-S`,
+  `U1-A-C1`, `U1-B`, `U1-C` reached `proved` (cross-reviewed), and `U1-B-x`
+  reached `refuted` with a checked witness.
 - Consecutive firings that did not count: 0.
 - U2 firings used: 0 of 2.
 
@@ -13,14 +22,14 @@ Brief: `plan.md`.  Conventions: `run_manifest.md`.  Ledger: `claim-ledger.md`.
 
 | Unit | State | Notes |
 | --- | --- | --- |
-| U1 Calibration | in progress (firing 1) | statements frozen in `u1/statements.md` |
-| U2 Model: Kassabov (H1, H2) | open | at most two firings |
-| U3 Comparison law | open | |
-| U4 Candidate | open | |
-| U5 Attack | open | |
-| U6 Residual assumption (H4) | open | |
-| U7 Next library: 3-bit gates on `n` wires; then comparison track `PSL_2(F_q)` | open | |
-| U8 Synthesis | open | |
+| U1 Calibration | done | all three statements proved after corrections; see ledger |
+| U2 Model: Kassabov (H1, H2) | not started | at most two firings |
+| U3 Comparison law | not started | |
+| U4 Candidate | not started | |
+| U5 Attack | not started | |
+| U6 Residual assumption (H4) | not started | |
+| U7 Next library: 3-bit gates on `n` wires; then comparison track `PSL_2(F_q)` | not started | |
+| U8 Synthesis | partial | `report.md` and `map-delta-proposal.md` cover U1 only |
 
 ## Firing 1: U1
 
@@ -40,36 +49,47 @@ Success check, written before workers started:
 4. Opus review of the authors' exact versions, and coordinator rerun of the
    smallest decisive checks against the sealed pre-registration.
 
-Workers (all spawned 2026-11-20, effort `max`):
+Result: items 1-4 met.  The review of proofs B and C was cut short by the
+wind-down; its unverified items are evidence tables only (ledger rows
+`U1-B-e`, `U1-C-e`).
 
-| Role | Model | Directory | Agent ID | State |
+Workers (all at effort `max`; all finished):
+
+| Role | Model | Directory | Agent ID | Outcome |
 | --- | --- | --- | --- | --- |
-| u1-author-a | Fable 5.2 | `roles/u1-author-a/` | pending | to spawn |
-| u1-author-bc | Fable 5.2 | `roles/u1-author-bc/` | pending | to spawn |
-| u1-blind-referee | Opus 5.5 | `roles/u1-blind-referee/` | pending | to spawn |
-| u1-exact-reference | Opus 5.5 | `roles/u1-exact-reference/` | pending | to spawn |
+| u1-author-a | Fable 5.2 | `roles/u1-author-a/` | `aa5eb279eefc5784a` | `proof-a.md` (SHA-256 `742bf08e...0a4340`), certified |
+| u1-author-bc | Fable 5.2 | `roles/u1-author-bc/` | `a14c2fa8917251a2a` | `proof-b.md` (`b3a9f6a8...69cbf7`), `proof-c.md` (`1247409e...0f3f76`), certified with corrections |
+| u1-blind-referee | Opus 5.5 | `roles/u1-blind-referee/` | `ad1b89288e4c0a01e` | `blind-report.md` frozen (`88bbf28d...5577`); `review-a.md` (`ce74f66e...7776`) |
+| u1-exact-reference | Opus 5.5 | `roles/u1-exact-reference/` | `ae0012e73081c01a8` | exact tables E1-E5 |
+| u1-reviewer-bc | Opus 5.5 | `roles/u1-reviewer-bc/` | `a72caaa32d549a595` | `review-bc.md` (`74a78d6d...30aff`), partial |
 
-## On each wake-up
+The final message of every worker is stored verbatim in
+`coordinator/handbacks/`.
 
-1. Read this file.  Check which workers have reported (`report.md` in each
-   role directory, and task notifications).
-2. If some are still running: integrate finished reports, run coordinator-only
-   checks, do not spawn duplicates.
-3. When both authors and the blind referee have reported and the blind report
-   is frozen: copy the sealed pre-registration into
-   `coordinator/u1-preregistration.md` and verify its hash; resume the blind
-   referee with the authors' proof files for an exact-version review; compare
-   the exact-reference tables with the authors' bounds; rerun the smallest
-   decisive checks in `coordinator/`.
-4. Update `claim-ledger.md`, this file, `results.jsonl`; commit this directory.
-5. Then take U2.
+## Coordinator notes
+
+- The Claude harness refuses to let a subagent write a file named `report.md`
+  ("return findings as text").  Each worker's final message is therefore its
+  report; `checkpoint.md` in each role directory holds the same content.
+  Future briefs should name the final write-up differently, for example
+  `findings.md`.
+- The coordinator was Fable 5.2 until shortly after 16:02Z and Opus 5.5 after
+  (user's `/model` switch).  See `run_manifest.md`.
 
 ## Open decisions for the user
 
-None blocking.
+1. Whether, when and with which team to continue (see `HANDOVER.md`).
+2. Commit the governing files: `GOAL_SPEC.md`, `AGENTS.md` and `HANDOFF.md`
+   are modified and `notes/alternative-generator-hardness-20261114.md` is
+   untracked in the main checkout.  The run branch still carries the old
+   versions, including the August heat-bath `GOAL_SPEC.md`.  Hashes of the
+   versions this run used are in `run_manifest.md`.
 
-## Blockers and environment notes
+## Environment notes
 
-- Magma and CryptoMiniSat MCP servers are not connected; a `magma` CLI exists.
-- The governing files `GOAL_SPEC.md`, `AGENTS.md`, `HANDOFF.md` and the brief
-  are uncommitted; their hashes are in `run_manifest.md`.
+- The Magma and CryptoMiniSat MCP servers (pipx environments) failed because
+  their interpreter link resolved to Python 3.14 instead of 3.12.  Repaired on
+  2026-11-20 at 14:40Z at the user's request by repointing
+  `<env>/bin/python3` to `/usr/bin/python3.12` (undo:
+  `ln -sfn /usr/bin/python3 <env>/bin/python3`); both answer an MCP
+  `initialize` request.  The Magma CLI `/usr/local/bin/magma -b` works.
