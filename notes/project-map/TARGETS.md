@@ -74,19 +74,19 @@ At fixed feasible N,m, find a positive exact connection primitive or a controlle
 - Uncertainty: High; exact star counts do not solve the joint old/star branch distribution.
 - Rationale: Broad impact, but less concrete than the connected decoder reduction and not currently the shortest path.
 
-## T-HEATBATH: Restrict local mixing to long lengths or change the update scale (reserve research/audit)
+## T-HEATBATH: Audit and lower the dense local-mixing threshold (reserve research/audit)
 
-The universal small-slot target is refuted. Select an all-endpoint base bound at Theta(N log N), a quadratic relabeling-invariant bottleneck beyond spaced-prefix tests, or an exact implementation of the proved ideal block bath.
+Independently referee the dense synchronization/splice-density proof, then lower its sufficient N^7 log N threshold or resolve the all-endpoint base scale. Quadratic invariant-cut and exact growing-window implementation targets remain distinct.
 
-- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions)
+- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing)
 - Advance: Would advance a distinct mixing theorem, not merely produce another direct sampler.
-- First test: Read the November 24 and 26 exact statements; retain all endpoint, length, scan and completed-update qualifications. Do not assume the unverified N^-5/N^-7 relabeling factors.
-- Positive: A uniform inverse-polynomial all-endpoint base bound, a long-length restricted-profile estimate, or an efficient exact implementation of the ideal growing-window kernel.
-- Negative: A new scoped bottleneck at long lengths or for the proposed larger-update kernel; the universal fixed-slot obstruction is already proved.
+- First test: Read the November 28 theorem and audit ledger together with the November 24 obstruction and November 26 reductions. Check per-input preparation, unique even fixed roots, one instruction coordinate per splice index and scan normalization.
+- Positive: A verified lower length threshold, an all-endpoint base bound, or an efficient exact implementation of the ideal growing-window kernel. Dense identity mixing itself is now proved internally.
+- Negative: A concrete gap in the dense proof or a bottleneck in a regime below its sufficient threshold; do not seek a contradictory dense bottleneck without identifying a failed premise.
 - Stop or pivot: Do not seek a universal polynomial fixed-slot gap, infer full mixing from profile expansion, or substitute an auxiliary kernel without comparison.
 - Effort: A bounded new target requires separate authorization; no historical campaign resume.
-- Uncertainty: Full long-length mixing unresolved; universal fixed-slot mixing refuted.
-- Rationale: The new obstruction closes the old universal target; preserve direct sampling and regime-specific dynamics as distinct questions.
+- Uncertainty: Dense identity mixing proved internally; quadratic and all-endpoint base-scale mixing unresolved; universal small-slot mixing refuted.
+- Rationale: The new positive theorem narrows the local-mixing frontier while preserving the intermediate obstruction and direct-sampling distinctions.
 
 ## T-ALTERNATIVES: Different generators or cryptographic target (reserve scope decision)
 

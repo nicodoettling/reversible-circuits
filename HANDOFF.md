@@ -1,5 +1,34 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Dense local mixing audit (2026-11-28)
+
+**Proved in the supplied draft and checked in a single-session audit:**
+the original half-lazy adjacent pair heat bath on the full identity fiber
+has `Phi >= c/(m^3 d^4)` and `gap >= c/(m^5 d^4)`, `d=binom(N,2)`, for
+every even `m>=C N^7 log N`, with absolute constants. Consequently its
+worst-case mixing time is
+`O(m^5 d^4 (m log d + log(1/epsilon)))` individual updates.
+The initial circuit need not contain adjacent squares. A conditional-variance
+comparison gives `E_{K345} >= E_pair/6`, transferring both lower bounds
+and polynomial mixing to the project kernel in the same regime.
+
+The [expanded proof](papers/transposition_identity_samplers/sections/dense_local_mixing.tex)
+uses nonexpansive random instructions, per-input square preparation,
+synchronizing halves and two-slot splices with polynomial intermediate
+density. Exact checks cover the required identity fibers, square-progress
+probabilities, extraction bijections, triple fibers and hybrid splices.
+The [audit report and ledger](experiments/20261128-dense-mixing-audit/report.md)
+record every dependency and the external spectral-to-mixing normalization.
+This is internal proof review, not independent human or formal certification.
+
+The threshold is sufficient, not sharp. Mixing at `m=Theta(N^2)` and at
+the all-endpoint base scale `Theta(N log N)` remains **unresolved**.
+The result concerns identity endpoints, so it does not supply the premise
+of the November 26 length reduction. The intermediate-length bottleneck
+and all earlier direct-sampling guarantees survive unchanged. Earlier
+blanket statements below that long-length local mixing is open are now
+superseded only on the stated dense identity regime.
+
 ## Growing windows and quadratic reductions (2026-11-26)
 
 The [follow-up audit](experiments/20261126-window-reductions/report.md)

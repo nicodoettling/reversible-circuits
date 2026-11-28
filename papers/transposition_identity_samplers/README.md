@@ -38,6 +38,9 @@ Scope:
 - long-length support-profile conductance and all-endpoint pair connectivity,
 - sharp spaced-prefix cut bounds and a relabeling reduction at quadratic length,
 - an `Omega(N^4)` quadratic mixing lower bound, including the relabeling quotient,
+- polynomial worst-case pair-chain mixing for every even `m>=C N^7 log N`,
+  with conductance `Omega(1/(m^3 d^4))`, gap `Omega(1/(m^5 d^4))`, and
+  a constant-factor transfer to the project `{3,4,5}` heat bath,
 - current regime-specific polynomial-mixing proof obligations,
 - conditional projection/decomposition and large-block comparison routes,
 - negative congestion lesson for deterministic canonical-square routing,
@@ -54,6 +57,13 @@ Its relabeling comparison uses a proved conservative `N^-11` term; stronger
 exponents in the supplied sketch remain unverified. Ideal large-block mixing
 does not include a polynomial exact-conditional implementation guarantee.
 Internal audits do not replace independent human referee review.
+
+The November 28 dense-mixing audit is in
+`../../experiments/20261128-dense-mixing-audit/`, with the full proof in
+`sections/dense_local_mixing.tex`. This is a sufficient dense threshold,
+not a resolution of mixing at quadratic or `N log N` lengths. The physical
+walk is the original pair bath; random instructions and long routes are
+proof coordinates rather than additional update operations.
 
 Build, if a LaTeX distribution is installed:
 
