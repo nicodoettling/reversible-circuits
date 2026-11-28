@@ -13,6 +13,26 @@ status. Maintenance instructions are in
 
 ## Context
 
+### Current User Priority: Alternative-Generator Hardness (2026-11-14)
+
+The next investigation should return to **candidate hardness assumptions for
+pseudorandom identity bridges in alternative generating sets**, rather than
+continue the matrix-group sampler's statistical convergence analysis by default.
+The desired length is polynomial in log N, with efficient succinct gate
+descriptions and a declared computational security parameter. The user suspects
+that transpositions are poorly suited to this goal; this is a research
+motivation, not a proved impossibility result.
+
+Kassabov's bounded-size expander generators for symmetric/alternating groups
+are a priority candidate. Expansion motivates the comparison but does not imply
+efficient bridge sampling, word-level pseudorandomness, or polylog(N) endpoint
+mixing on S_N/A_N. See the
+[alternative-generator hardness brief](notes/alternative-generator-hardness-20261114.md)
+for the target, parameter caveats, attack-first questions and source leads.
+This dated user direction supersedes older default allocation priorities for
+the next investigation, not their mathematical statuses. No new run is launched
+and no hardness assumption is endorsed by this note.
+
 We are studying cryptographic properties of random reversible circuits on `n` wires with `m` gates.
 The primary object of interest is a sampler for circuits that compute the identity permutation.
 

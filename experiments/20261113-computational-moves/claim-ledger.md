@@ -1,5 +1,53 @@
 # Claim ledger
 
+## Current Disposition: Foreground Audit of 2026-11-14
+
+This section supersedes the historical author-status table below. Intake
+commit733b264 preserves every original statement and correction. The complete
+[reconciliation](reviews/20261114-audit/reconciliation-v1.md) binds the exact
+reports, qualifications, regressions and remaining gaps. Same-model reviews
+are correlated and do not constitute external certification. No sampler or
+hardness assumption is established by this audit.
+
+| IDs | Current status | Surviving scope / failed inference | Evidence / action |
+| --- | --- | --- | --- |
+| L1-L4 | proved (internally reviewed, scoped) | Exact prefix/failure law, norm estimates and identity-window claims under their stated coset, symmetry, feasibility and nonnegative-error hypotheses | R1 blind report, exact-current coordinator proof inspection; preserve all boundaries |
+| L5-L6 | proved (internally reviewed, scoped) | Dense-regime counting necessity; not an impossibility theorem for all short computational targets | R1; general proof; keep target distinction |
+| L7-L8 | proved (internally reviewed, scoped) | Quantitative game implications require correct efficient maps, common bounds and resource-class closure; these equivalences do not ground security | R1; retain mirror TV=2/15 and unequal pair masses |
+| L9 | unresolved | No efficient reduction from unaided security to the true-sample game is established | Do not insert an unavailable ideal conditional sampler |
+| L10-L12 | proved (internally reviewed, scoped) / conditional application | Postprocessing, refresh and exit inequalities survive. Exact uniqueness needs a measure-determining test class; computational obstructions need efficient events and nonnegligible gaps | R1 and G1 clarification; no mixing theorem or arbitrary-start guarantee |
+| N1-N2 | conditional route / refuted overinterpretation | Density is a hypothesis of one route, not a mandatory definition of computational usefulness. Small log-group-size alone does not ensure short mixing | G2 cyclic counterexample; user target preferences pending |
+| A1-A2 | proved (reviewed, scoped) | Feasible-fiber counting and BRIDGE law; expected fair-bit time, not bounded-depth exact randomness | R2; bit-length endpoints and infeasible inputs explicit |
+| A2' | proved sampler / refuted universal lower bound | Exact standard-library sampler survives; density lower bound fails at n=1 and n=2,m=0 | R2-CUBE; proposed corrected scope pending fresh recheck |
+| A3 | proved identities / refuted broad scale claim | Ambient Fourier expectation valid for iid unconditioned A; neither per-library density nor n/log n onset follows from M=poly(n) alone | R2; account for rank and even-step subgroup |
+| A4-A5 | proved confinement / refuted unqualified consequence | Reducibility needs two realizable parity classes; one matching nonzero word does not suffice at odd length. Unequal laws alone need not yield computational distinction | R2-ODD-CONFINEMENT; 120 connected words at n4,M5,m5 |
+| A6,A6c | proved quantitative reduction / conditional hardness | Finder success is at least 1-2^n tau(m)-epsilon; an actual contradictory LCS hardness window remains an unproved premise | R2; no unconditional sampler impossibility |
+| A6' | proved bound / refuted blanket implication | Collision bound may be vacuous; a correct factorizer need not find a nonzero codeword | R2-FACTORING; require a nonvacuous quantitative success premise |
+| A7(1)-(3) | proved (reviewed, scoped) | Exact finite likelihood ratios and stated t-dependent bounds survive | R2; preserve conditional versus marginal joint laws |
+| A7 budget prose | refuted | Quietness for every t<=M-n and a sharp sample budget do not follow and are false as stated | R2-BUDGET: n1,M17,m1000,t16 has joint TV>0.6103096260; use actual B_t bound, not this budget |
+| A8 | conditional counting law / unresolved exact primitive | Require feasible parity-augmented affine space and expected-time exact random primitives | R2; rational integer-envelope repair is separate and pending fresh recheck |
+| A9-A10 | conditional dictionary / proved existential relation | Ordinary LPN requires specified public/secret/noise laws; a planted bounded-noise relation is neither a uniform word nor a reusable sampler | R2 and R3; no hardness endorsement |
+| A11,S1,GA,GB,GC | unresolved / programme proposals | No intermediate sampler, exhaustive shape classification or candidate reduction supplied | Retain only as proposed questions, not assumptions established here |
+| W1 | proved algebra, scoped | Transvection formulas valid; Hurwitz map is linear in one label with the other fixed, not jointly linear | R3; distinguish full Lagrangian family from selected span |
+| W2 | refuted as word uniqueness | Decoding uniqueness is not ordered-word uniqueness; precise bounded-decoding repair remains separately proposed | R3; independent six-word/single-decoding regression |
+| W3 | conditional source reading / refuted exactness and stationarity inferences | Listed source operations transform instances; flooding and uniform-key claims are approximate, and a library-changing automorphism is not a fixed-law free move | R3 source locators; Appendix C not audited |
+| W4-W5 | empirical peeling / proved rank inequality with conditional use | Seeded peeling reproduced, not universal. Noise-rank regime needed for an attack; new quantitative repair requires fresh recheck | R3; keep GL and Sp transvection lengths distinct |
+| W6-W7 | unresolved / conditional identification | Public commutative algebra alone supplies no noisy decoder; additive symmetric-code identification requires code and noise in the same shear subgroup | R3; no general Sp-noise or sympLPN transfer |
+| E1-E2,C1 | empirical / conjectured, unchanged | Small-case length and density data do not imply asymptotic mixing. R3 supplies a separate GL rank-length proof, not a Sp length theorem | Keep source/model distinction; no new walk theorem |
+| C2-C3 | conditional, restricted dictionary | sympLPN is additive with an isotropic full-rank ensemble and qubit noise, not all L0 iid-library results verbatim. Augmented-library analogy is not a secret word-sampling trapdoor | R2/R3; fixed-versus-generated target still a user choice |
+
+Three full reviews have been performed. Their negative verdicts are not
+missing reviews: R2/R3 reject the packages as written while retaining the
+listed restricted results. Proposed repairs do not inherit old verdicts.
+Read [target options](reviews/20261114-audit/target-options-v1.md) before any
+new work package. The paused Codex campaign is unaffected.
+
+## Historical Author Ledger at Intake 733b264
+
+The wording and statuses below are preserved as the reviewed input, not the
+current effective verdict. In particular the old pending-review banner and
+the quiet-budget/unique-word claims are superseded above.
+
 Coordinator-owned. Status labels: `proved | conditional | empirical |
 conjectured | refuted | unresolved`. "proved (author)" means a written proof
 plus exact finite checks by the same agent; it becomes "proved (reviewed)"

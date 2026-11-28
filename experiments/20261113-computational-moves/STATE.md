@@ -1,5 +1,36 @@
 # Loop state
 
+## Current Foreground Audit Update: 2026-11-14
+
+The five pending handoff/correction files were first committed as733b264.
+The subsequently authorized foreground audit completed all three full reviews;
+see reviews/20261114-audit/reconciliation-v1.md and the current section of
+claim-ledger.md. This is not an autonomous loop resumption or a new iteration.
+
+R1's qualified general probability/game lemmas survive scoped review, including
+a proof-blind reconstruction. R2 rejects the abelian package as a whole while
+retaining exact counts, bridge laws, quantitative reductions and the finite
+planting inequalities. The claimed universal quiet budget is false. R3 rejects
+the source audit as written; its restricted additive dictionary and transvection
+algebra survive, but literal unique words, exact flooding and blanket L0
+transfers do not. All original proof/code/raw inputs remain frozen at733b264;
+new corrections and raw counterexamples are separate audit artifacts.
+
+The review tasks listed as pending in the historical queue below are now
+performed, not awaiting a restart. Their proposed repairs still need the
+specified exact-version rechecks. No candidate, new hardness assumption or
+WP3 model table has been produced. No statement is promoted just because a
+checker passed. No map/manuscript/skill integration was performed.
+
+Next: resolve the two user-preference questions sent during the audit, adopt
+the scoped corrections, then explicitly select a new investigation. The
+coordinator recommends a fixed public library as primary, setup-generated
+libraries as distinct alternatives, and no blanket statistical-density
+requirement. These recommendations do not silently override the original
+instruction to ask about target choices. No further research is running.
+
+## Historical Loop Queue and Handoff
+
 Brief: `plan.md`. Ledger: `claim-ledger.md`. Raw output: `results.jsonl`.
 Base commit `3299ecd`. Iteration cap: 12.
 

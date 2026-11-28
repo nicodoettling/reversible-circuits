@@ -1,5 +1,20 @@
 # Computational Hurwitz and heat-bath moves: interim report and handover
 
+## Subsequent Review: 2026-11-14
+
+This handoff was committed as733b264 before the user-requested audit. Its
+historical findings and review statuses below are not current acceptance.
+Read the [full reconciliation](reviews/20261114-audit/reconciliation-v1.md)
+and current claim ledger first. All three full reviews now exist. The general
+bridge lemmas survive scoped review; the abelian package and source audit
+contain refuted overclaims, not merely missing referee reports. In particular,
+the t<=M-n quiet-budget claim and literal unique-word claim must not be used.
+The original source/code versions are preserved. Proposed repairs remain
+separately labeled until fresh exact-version recheck. No sampler candidate,
+new cryptographic reduction or resumed loop has been produced by this audit.
+
+## Historical Handoff at Intake
+
 Date: 2026-11-13. Base commit `3299ecd` (`main`). Work commit `660cb72` on
 branch `research/computational-moves-20261113`; this report and the
 corrections below were made after that commit. The run is not on `main` and
