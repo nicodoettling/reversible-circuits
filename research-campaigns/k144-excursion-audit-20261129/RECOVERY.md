@@ -1,24 +1,13 @@
-# K144 Excursion Audit: Prepared Handoff
+# Attempt 000001 — active G3
 
-29 November 2026 UTC. No research has started. Read MISSION.md first.
-This is a single four-hour allocation with four total Astra 6.2 Ultra contexts.
-No manager, automatic retry, quota guard, quota resume or successor is authorized.
+Service started 2026-11-29 20:25:59.883753 UTC. Expensive-job cutoff 23:40:59.883753, worker finals 23:50:59.883753, delivery begins 23:55:59.883753. Graceful shutdown 2026-11-30 00:24:54.883753, hard deadline 00:25:59.883753 UTC. One allocation. The verified initial checkpoint is 61efeb114225a615e69c1a68be23c5b598247088.
 
-The immutable intake is a Git-blob-verified copy of the complete two research
-roots from campaign/k144-hardness-linear-20261129 at
-9fe399aa9a10ca84731e617faaec75327538c72e. It preserves relative paths under
-intake/previous/. Evidence/preparation-receipt.json binds 1,573 copied files,
-11,796,645 bytes, exact candidate entries, governing files and requested settings.
-This validates provenance and configuration, NOT mathematics.
+Native session and G3 thread `01a228fc-68e0-77c2-8b6b-806382ce07ea`. G3 was created once without a token budget, after confirming that the session had no goal. Root runtime verified Astra 6.2 ultra, collaboration ultra, workspace-write and auto-review. The sealed run selects default service tier inherited by the workers. Client settings do not attest provider billing.
 
-Next actions: read current attempt/cap absolute UTC boundaries; create G3 once
-without token budget; spawn the two candidate analysts and initial blind
-reference worker with the stated exposure boundary; maintain the live decision
-ledger. Verify the inert bounded job in the actual sandbox before any research
-execution. Do not run full-J setup without a feasible cost estimate. Frozen
-candidate rejection is nonterminal: apply the adaptive queue in MISSION.md.
+20:30 UTC. All three directly spawned roles are in their assigned slots. R3 is still blind. R2 has proposed replacing B by I in an auxiliary evaluation. R1 has proposed testing the range of finite-field evaluations along formal subarcs. These are author proposals. Audit both after reconstruction, with retries and fallback. Next operations are to bind each proof to code, obtain nonauthor reviews, reproduce separating relations and stress-test the change of measure. No large job has been reserved. The coordinator has checked the live helper with an inert job.
 
-Write only the new campaign and experiment roots. Coordinator commits only
-those roots; workers own disjoint directories. Intake bytes remain immutable.
-At cap leave open claims and the native goal unresolved. Old goals and main
-checkout are untouched. Runtime session/deadline receipts will follow launch.
+The experiment [plan](../../experiments/20261129-k144-excursion-audit/plan.md), [ledger](../../experiments/20261129-k144-excursion-audit/claim-ledger.md), [tasks](tasks.json), [claims](claims.json), [smoke receipt](evidence/smoke-001.json), and [intake inventory](evidence/preparation-receipt.json) locate the evidence. Keep every inherited failure and the prior 9fe399aa repository snapshot immutable. Only this coordinator commits stable paths. Recovery does not authorize another attempt.
+
+20:37 UTC. The blind input and report are sealed under r3-reference/blind-freeze-v1.sha256. R3 now reviews final-word claims. R1 author A1 and R2 author B1 are exact drafts under nonauthor audit. Two independent bounded checks completed. J001 verified the 24-letter witness on every active input column at five s values, and J002 checked 48 native shears at F8 and five protected six-axis insertions. Inspect jobs.json for commands and limits. A coordinator extension MB1 proposes a marked-block reference estimate. No completion review has been requested. Next actions are independent referee reconciliation, a finite probability regression, proof-version cross-binding and verification of direct cross-membership.
+
+20:40 UTC. The original A1 general grammar admitted an ambiguity about nested partial decorations. R3 and R2 independently identified it. The author released A2, requiring a total endpoint budget and flat decorations. The concrete candidate was already charged for both partial fragments. R3 accepts the V4 proof at its stated zero-deletion-phase scope; exact bindings are in r3-reference/v4-referee-v1.md. X1 proposes a positive-probability R1 cross-test on an explicit unbounded subsequence. J003 checked the CP-1 and sentinel regressions and exhibited failure of the even-slot version of MB2. Next: exact audits of A2, X1, MB2, smallest faithful cyclic restoration checks and final decision.

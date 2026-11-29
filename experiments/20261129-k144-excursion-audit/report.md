@@ -1,9 +1,3 @@
-# Audit Report
+# K144 final-word audit — interim findings
 
-Prepared, not yet started. No new scientific claim or candidate verdict.
-
-Final report must separate source, compressed descriptor and actual final-word
-laws, including selection and fallbacks; quantify every distinguisher against
-the matched U_s reference. State what changed the continue/redirect/retire
-decision, with exact evidence and review scope. An individual attack is not
-the mission's early-completion gate.
+Two proposed one-sample tests are under review. On a short directed segment of the recovered sorted cyclic path, R1.AI places several axes' physical high-row matrices in a finite-field subset. The proposed full-target witness puts all six matrices outside that subset. For V4 the proposed test deletes every B letter to check for the identity, then replaces B by I and checks for a nonidentity. B1 argues that the exact reconstructed program cannot enter that sector and gives an explicit 24-letter witness for the uniform bridge. Both arguments test the final literal word. Status and evidence are in the [claim ledger](claim-ledger.md). No candidate has been executed with a full J table. The two author proofs, general class hypotheses and nonauthor audits are being reconciled.
