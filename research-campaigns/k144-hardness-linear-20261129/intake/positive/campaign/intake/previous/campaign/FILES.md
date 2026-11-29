@@ -1,0 +1,93 @@
+# Changed-file inventory at delivery
+
+Compared with preparation commit 72ff6e626d0b10815459607c0e87a0bd163f15c9, the two authorized roots contain 79 research paths changed or added by this attempt. Every path below is relative to the worktree. Source PDFs are retained byte-for-byte, all raw results are complete, and the two control/inventory documents are included in the delivery commit. [Exact file digests](evidence-bindings.json)
+
+- `experiments/20261128-alternative-generator-hardness/STATE.md`
+- `experiments/20261128-alternative-generator-hardness/claim-ledger.md`
+- `experiments/20261128-alternative-generator-hardness/coordinator/check-plan-v1.md`
+- `experiments/20261128-alternative-generator-hardness/coordinator/class-declaration-v1.md`
+- `experiments/20261128-alternative-generator-hardness/coordinator/decisive-results-v1.json`
+- `experiments/20261128-alternative-generator-hardness/coordinator/decisive_checks.py`
+- `experiments/20261128-alternative-generator-hardness/coordinator/erasure-review-replay.json`
+- `experiments/20261128-alternative-generator-hardness/coordinator/erasure-theorem-v1.md`
+- `experiments/20261128-alternative-generator-hardness/coordinator/escape-law-v1.md`
+- `experiments/20261128-alternative-generator-hardness/coordinator/escape-law-v2.md`
+- `experiments/20261128-alternative-generator-hardness/coordinator/escape_control.py`
+- `experiments/20261128-alternative-generator-hardness/coordinator/final-replays.json`
+- `experiments/20261128-alternative-generator-hardness/coordinator/four-letter-relations-v1.md`
+- `experiments/20261128-alternative-generator-hardness/coordinator/free-projection-v1.md`
+- `experiments/20261128-alternative-generator-hardness/coordinator/model-release-v1.md`
+- `experiments/20261128-alternative-generator-hardness/coordinator/parity-review-replay.json`
+- `experiments/20261128-alternative-generator-hardness/coordinator/r2-replay.json`
+- `experiments/20261128-alternative-generator-hardness/coordinator/reference-s15-replay.json`
+- `experiments/20261128-alternative-generator-hardness/coordinator/replay_final.py`
+- `experiments/20261128-alternative-generator-hardness/plan.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/checkpoint-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/erasure-referee-plan-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/erasure-referee-raw-v1.json`
+- `experiments/20261128-alternative-generator-hardness/r1-model/erasure-referee-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/erasure_referee_v1.py`
+- `experiments/20261128-alternative-generator-hardness/r1-model/escape-law-v2-referee-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/finite-plan-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/k144_v1.py`
+- `experiments/20261128-alternative-generator-hardness/r1-model/linear-erasure-menu-referee-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/model-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/parity-referee-plan-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/parity-referee-raw-v1.json`
+- `experiments/20261128-alternative-generator-hardness/r1-model/parity-referee-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/parity_referee_v1.py`
+- `experiments/20261128-alternative-generator-hardness/r1-model/proof-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/reference-s15-v1.json`
+- `experiments/20261128-alternative-generator-hardness/r1-model/report-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r1-model/small_reference_v1.py`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/bridge-bounds-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/check-plan-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/check-results-v1.json`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/check-v1.py`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/checkpoint-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/concrete-proof-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/delivery-check-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/escape-law-review-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/escape-law-review-v2.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/four-letter-referee-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/model-binding-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/predeclaration-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/r1-model-referee-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r2-construction/report-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r3-reference-and-redteam/blind-report-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r3-reference-and-redteam/free-referee-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r3-reference-and-redteam/halfway.md`
+- `experiments/20261128-alternative-generator-hardness/r3-reference-and-redteam/inputs.md`
+- `experiments/20261128-alternative-generator-hardness/r3-reference-and-redteam/k144_short_reference.py`
+- `experiments/20261128-alternative-generator-hardness/r3-reference-and-redteam/linear-erasure-menu-author-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r3-reference-and-redteam/reference-plan.md`
+- `experiments/20261128-alternative-generator-hardness/r3-reference-and-redteam/reference-report-v1.md`
+- `experiments/20261128-alternative-generator-hardness/r3-reference-and-redteam/short-results.json`
+- `experiments/20261128-alternative-generator-hardness/report.md`
+- `experiments/20261128-alternative-generator-hardness/results.jsonl`
+- `experiments/20261128-alternative-generator-hardness/sources/math-0503204v1.pdf`
+- `experiments/20261128-alternative-generator-hardness/sources/math-0505624v1.pdf`
+- `research-campaigns/alt-hardness-5h-20261128/COMPLETION.json`
+- `research-campaigns/alt-hardness-5h-20261128/FILES.md`
+- `research-campaigns/alt-hardness-5h-20261128/RECOVERY.md`
+- `research-campaigns/alt-hardness-5h-20261128/claims.json`
+- `research-campaigns/alt-hardness-5h-20261128/evidence-bindings.json`
+- `research-campaigns/alt-hardness-5h-20261128/failure-registry.md`
+- `research-campaigns/alt-hardness-5h-20261128/jobs.json`
+- `research-campaigns/alt-hardness-5h-20261128/map-delta-proposal.md`
+- `research-campaigns/alt-hardness-5h-20261128/progress.md`
+- `research-campaigns/alt-hardness-5h-20261128/reconciliation.md`
+- `research-campaigns/alt-hardness-5h-20261128/report.md`
+- `research-campaigns/alt-hardness-5h-20261128/runtime-receipt.json`
+- `research-campaigns/alt-hardness-5h-20261128/source-receipts.json`
+- `research-campaigns/alt-hardness-5h-20261128/tasks.json`
+
+## Pre-existing changes outside the research commits
+
+- Modified `AGENTS.md`
+- Modified `GOAL_SPEC.md`
+- Modified `HANDOFF.md`
+- Untracked `notes/alternative-generator-hardness-20261114.md`
+- Modified `research-campaigns/alt-hardness-5h-20261128/evidence/preparation-receipt.json`, with only its model-catalogue fetch timestamp refreshed before research began
+
+No other paths are part of this delivery. Supervisor control state and verified recovery pointers remain outside the worktree. The historical tracked CHECKPOINT.json and intake files were left intact.
