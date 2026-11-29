@@ -1,0 +1,5 @@
+# Checkpoint 11, 15:49Z
+
+Cards 15--17 address three concrete deficiencies. The double transport now weights pairs of actual paths by a physical marked visit intersection in the same Cayley graph; the anonymous record computes that weight ≤(m+1)^2, enabling polynomial-cost inversion. The shared affine-frame-only trace in card 14 by itself is almost two independent traces after true conditioning. A planted common sparse charge supplies a definite coupled real source for the revised profile.
+
+A sequential h-axis cursor along the address trie gives linearly independent physical output directions as well as linearly many address bits. The resulting 108n−20-literal table has cross-axis rank n=Theta(s). Actual prefix equalities are still tractable despite the long cursor. The global address needs k reusable high bits; output-vector lookup at each column adds only O(k) width, and an extreme high-row shift rejects pairs at distant cursor powers before any large-width call. Proofs and versioned source are being finalized. First full-target mismatch of the current real ensemble remains its all-even literal parity. No unreserved computation.

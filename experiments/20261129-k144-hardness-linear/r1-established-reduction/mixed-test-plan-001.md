@@ -1,0 +1,7 @@
+# R1.K/L/N finite diagnostic plan, version 1
+
+Use coordinator's sole bounded reservation, 240 wall seconds / 1 GiB, standard Python, no network or subprocesses. Output machine-readable JSON; exact deterministic fixtures plus seed list 14429,714429,900409.
+
+    python3 -B experiments/20261129-k144-hardness-linear/r1-established-reduction/mixed_checks_001.py
+
+Exhaust all binary matrices through n=4 to verify the signed GL trace count and forced fallback. In the adjacent unscaled dimensions t=2,3 prescribe complete invertible matrices and independent six parities after a nonempty external prefix, invert all marks on all basis vectors and compare to targets. Check R1.L triangular voltage section on every target through s=21 and three d=15 transcripts at s=31. Verify every nonzero field element in binary tower widths up to 8 has a multiplicative inverse. At actual s=112 override only test oracle parameters (R=2,high window=4,p=1): check no-B invariance of self-keyed color under all 108 physical marks, verify raw mixed menu expansion and telescoping color formula for two separate cross pairs, require nonparticipating pair voltage zero, verify eleven-letter open shift is exactly the ordinary noncyclic right shift across all s bits on the selected axis, and verify one-axis nonlinear true triangles have zero R1.L charge. Full power-law scaling is beyond these finite fixtures; small cases exercise exact gate/matrix conventions only.

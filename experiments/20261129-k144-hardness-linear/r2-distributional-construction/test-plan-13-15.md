@@ -1,0 +1,3 @@
+# Test plan for 13--15
+
+Run python3 experiments/20261129-k144-hardness-linear/r2-distributional-construction/check_affine_currents_v1.py under a coordinator reservation, one core, 512 MiB, 90s, JSON stdout. Exact all-affine orbit counts on packed dimension 2, selected representatives on dimension 3, 60 native targeted carry input comparisons at s=15,k=2, two pinned compact SAT inequalities, approximately 33 native literal-prefix probes, and an exact C2 marked-intersection histogram. No full-dimensional group enumeration or unpinned long literal decision. Falsifies bit order, signs, view of fixed invalid labels, mark multiplicity and sparse table working model.

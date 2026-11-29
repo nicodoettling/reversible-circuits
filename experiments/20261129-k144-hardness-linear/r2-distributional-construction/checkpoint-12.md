@@ -1,0 +1,5 @@
+# Checkpoint 12, 15:57Z
+
+The fixed model's true literal-parity vector can be programmed exactly uniform on the full even subspace on every good protected superblock; full U has exponentially small shortage for this constant-size pattern. The thirty-pair sparse real source can match this entire marginal, so B1 is no longer its obstruction. Its preserved whole block-1 cone still separates it, and a randomized all-input rank test is available when all long nonlinear effects live on negligible-mass sets.
+
+New card 20 changes the physical mechanism to dense conditional-linear charges. A linear scan of 58-letter mixed controlled shears implements any subset of n independent rank-one t-to-h terms in 66n−8 literals; a weight-n/2 choice acts at high rank on half the h inputs. A general equality comparator handles boundedly many dense conditional matrices and long cursors, because it need only include one dense output linear form and a bounded list of mode linear forms per short-word SAT check. This is independent of the prior sparse lookup construction. The actual strict samples and full ambient comparison remain scoped and under investigation.

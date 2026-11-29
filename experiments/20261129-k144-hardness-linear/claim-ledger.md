@@ -45,3 +45,11 @@ Same-model internal research, 29 November 2026. This ledger records drafts and e
 | Near endpoint and HT weights | conditional | honest short-correction promise, no ideal fill input | erased-near-proof-v1 and v2 implementation | R3 blind audit; j019 complete m=4 and S3 face | replace faulty open source |
 | Globally measured affine commutant | unresolved for G2 | fresh AGL flux, fixed invalid encodings; conditional normalization required | R2 statement-13 | exact review pending | separate meaningful distribution from compiler versus neutral words |
 | Relative coset stack | conditional | finite J, certified loop geometry | relative-proof-001 | j017 exact proper alphabets, R3 blind | pursue unbased-class source |
+
+| Claim | Status | Assumptions | Evidence | Independent check | Action |
+|---|---|---|---|---|---|
+| Full tile strip-conditioned law | proved internally at conditional-domain scope | fixed l, physical lamp matrices and C1 | lamp-strip-proof-v1, strip_euler_v1.py | R3 exact referee and j022 | genuine time-dependent source needed |
+| Proper coset domains | conditional | M1 uniform marked axis gap, static normalized killed walk | coset-escape-proof-v1 | R3 blind coset proof | audit marked gap, no time-layer extrapolation |
+| Oriented unbased class | conditional | specified actual return-class law in relative group | R1 class-proof-001 | j020 and blind referee | replace one-axis plant rejected by voltage |
+| Merged transport currents | conditional | true prefix equality accounted across words | R2 proof-14/15 | j023 small orbits/intersections and pinned comparisons | construct full independent real source |
+| Bounded-degree prefix attack v1 | refuted proof | invalid 225-bit assumption | R3 original + R2 correction | author referee withdrew v1 at 16:04 | retain separately from true high-row results |
