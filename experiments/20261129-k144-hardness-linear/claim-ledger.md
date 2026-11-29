@@ -28,3 +28,12 @@ Same-model internal research, 29 November 2026. This ledger records drafts and e
 | Static hidden small domains | refuted as a route, internal | actual normalized killed-bridge law per domain, polynomial vertex count | r2 proof-04 | r3 exact nonauthor domain review | Test the separate time-layered law |
 | Constant-class coverage reduction | conditional, proof under review | Independently proved positive mixture coverage + separate computational mode hiding | coordinator/unknown-mixture-proof-v1.md | r3 blind report; j010 signed finite checks | Need actual covering modes |
 | Mixed clock-fiber sampler | conditional on DSD for its restricted null only | Explicit fixed-path multiplicities and mixed lamps | coordinator/clock-fiber-proof-v1.md and clock_fiber_v1.py | r3 independent rank derivation; j010 all 256 actual small half-pairs | Full target refuted by even literal parities, seek less structured source |
+
+| Claim | Status | Assumptions | Evidence | Independent check | Action |
+|---|---|---|---|---|---|
+| GREEN quotient heat thinning | conditional | genuine returned quotient vertices with stated variable-clock law | R1 quotient-proof-001 | blind R1.E/BULK; j014 exact short sums | obtain independent planted distribution |
+| Shared boundary and torus flux | conditional | common latent charge, conditionally independent sensor and rows | coordinator shared-boundary and twisted-network proofs | R3 blind signed tests; j012 rational binary checks | improve flat plant; complete face audit |
+| Aligned null colors | conditional | true carrier for ideal null invariance; PPT locally available carrier for ordinary DSD reduction | coordinator aligned-entropy proof | R3 mask argument; j012 exhausts all 52740 matched m=4 words | generate a full carrier |
+| Recursive transport weights | conditional | fixed finite J, equal literal counts | proof-05, temporal_v1 | exact nonauthor + j011 | score makes statistical concentration necessary |
+| Local point probes as exact cover | unresolved at widest claim | polynomial-size fixed or latent point set and uniform conditional ambient walk | cards R2.07–08 | R3 alternate ring-conjugate and two-probe arguments | audit exact versions |
+| Logarithmic shortfall | conditional | near-uniform shorter fixed-s bridge | R3 near-full-log-length-lift | j013 two exhaustive proper slices | supply that shorter source; no recursion shortcut |

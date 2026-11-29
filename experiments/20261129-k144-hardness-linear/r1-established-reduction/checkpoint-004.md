@@ -1,0 +1,5 @@
+# Checkpoint 004, 14:42 UTC
+
+The R1.C/D compiler, proofs, masked two-true-mode repair and raw j008 results are frozen. residue-scope-002.md limits the standalone square branch's genuine nonidentity claim to nonfallback outputs and the growing key range. A shared long mask can yield exponentially many possible public midpoint images, yet both independently free-inflated halves retain the same reduced literal prefix. This has exponentially small probability under the actual full bridge, independently of any QR assumption. Nonuniform-only IND-CPA auxiliary messages are not used.
+
+R1.E now changes the actual full-word lift. Its intermediate group is the free product of the exactly integrated no-B subgroup with the product of six independent free B-root groups. Computing first-passage counts in that group should permit an exact literal conditional sampler without retaining a common midpoint prefix or imposing a fixed number of B slots. A distinct matched per-axis B-projection min-entropy bound and a B-rich replacement seed are underway. A statement-only card was delivered to the coordinator and to R3 before the proof. No new job has been run by R1.
