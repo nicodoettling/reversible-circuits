@@ -17,3 +17,6 @@ Strip computation uses the accepted mixed clock identities, both positive and ne
 - Moving/tree counting uses native mixed lamps, physical R2.11 carry independence, unique parser and per-leaf parity. The singleton-address refinement gives the conditional DSD map. The missing full target is independent of numeric checks.
 - CFG-CROSS v2 uses only the one-axis I,A,B implementation, short independent clock vectors, CFG substitution, and the even-time moment bound. A is E10; v1's E00 description is withdrawn. DNNF coverage is a separate problem.
 - The grid-incidence card currently relies on native drive control and independent physical tensor coordinates. Single-literal marking using two A codes and a mixed conjugation requires its own exact-version audit.
+
+- GRID-CODE/DNNF-COVER use the explicit finite difference Q on disjoint axis pairs, stride-two row separation, and original marks 9/41 differing in one bit. Complete-code size becomes a dense-subset bound by translating with codewords. Both named external results and their hypotheses were inspected by a nonauthor.
+- The sorted autonomous residual preserves semantics after stable reordering. Complete unbased reconstruction uses the corrected true-phase representative, not an assumed directly observable J coordinate after unbasing. All stronger source claims remain separate.

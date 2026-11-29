@@ -1,0 +1,3 @@
+# Open-semantic thinning check
+
+The deterministic fixture runs python3 -B experiments/20261129-k144-hardness-linear/r2-distributional-construction/relative_amalgam_check_v1.py with caps of 60 seconds and 256 MiB. For actual native s=15, five tags and even clocks 2,4, compute the six-element J membership by direct physical binary basis matrices. Independently enumerate every weighted accepted y, compare its full clock normalizer with exact phase-matrix coefficients, verify the recovered inverse phase, and enumerate every resulting literal rank against the exact uniform true length-two law, including the absolute acceptance lower bound.
