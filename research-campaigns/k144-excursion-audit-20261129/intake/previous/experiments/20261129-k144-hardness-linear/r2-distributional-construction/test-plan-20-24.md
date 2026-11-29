@@ -1,0 +1,3 @@
+# Finite tests for R2.20--24
+
+Command python3 experiments/20261129-k144-hardness-linear/r2-distributional-construction/check_dense_degree_v1.py, one core, 512 MiB, 90 seconds, compact JSON. At s=15,16,31 check all listed linear/cubic three-site masks on seeded valid points and about twenty actual prefix cuts per bank pair. Two small derivative SAT tests and an exhaustive 4-bit, degree-two, one-spike correction test (65,536 cube/point combinations). Check the native invalid guard on two points. No full high-degree orbit or general asymptotic decoder instantiated. These experiments exercise the component identities only.

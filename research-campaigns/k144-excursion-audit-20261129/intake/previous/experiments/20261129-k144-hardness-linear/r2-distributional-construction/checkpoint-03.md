@@ -1,0 +1,7 @@
+# Checkpoint 03, 14:15 UTC
+
+The coordinator completed reserved j004. All 52,740 actual words at s=15,m=4 grouped into 42,444 current types, with 32,148 singleton fibers and 10,296 fibers of size two. Each exact determinant count agreed. The mixed relations passed the prescribed actual and modified-model point checks, and three m=540 sample tapes produced real words that passed all point probes and the parity attack. The full raw JSON is in j004-raw-v1.json.
+
+The replacement finite-coset domain compiler is implemented in cosets_v1.py with proof 03. An actual induced subgraph on arbitrarily long coordinatewise-linear centers times the 108-symbol finite subgroup has a polynomial construction, despite the impractical absolute bound. A 176-letter genuine mixed relation occurs entirely inside the no-shift subgroup. A distinct cross-axis probe test excludes all prefixes with at most a fixed multiple of log(s) alternating nonlinear finite-subgroup stages. The matched two-event result of statement 04 further rejects arbitrary random polynomial-size spatial-domain uniform killed bridges, even without the root finite subgroup. r2 has now pivoted to temporally varying cosets and weighting; these spatial statements do not settle that route.
+
+The R1 cyclewalk correction received a fresh scoped acceptance in referee-r1-cyclewalk-01.md. Proof-01a corrects a possibly broad phrase about headers to the stated single-axis scope. I am developing the time-layered mechanism's four objects and the residual likelihood comparison, as requested.

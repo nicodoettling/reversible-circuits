@@ -1,0 +1,3 @@
+# Exact one-trial normalization for card 15
+
+R3 gives an exact fixed-tape alternative to the capped interval ranks of proof 15, implemented in marked_transport_v2.py. For M=(m+1)^2 let D=lcm(1,...,M), an integer of O(M log M) bits since D≤M!. Put B=ceil(log2 D). Accept a B-bit uniform rank less than D/I, an integer for every valid I. Acceptance is exactly c/I, c=D/2^B>1/2 (c=1 for powers of two). This common factor disappears in the normalized law, costs at most twice the outer candidate requests, and removes all internal rank truncation error. The finite fallback and Euler rank rounding remain as declared. The v1 bounded-rank algorithm also remains valid at its negligible approximation budget.

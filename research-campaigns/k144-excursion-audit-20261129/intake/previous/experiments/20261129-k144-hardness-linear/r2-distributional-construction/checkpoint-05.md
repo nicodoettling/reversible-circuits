@@ -1,0 +1,5 @@
+# Checkpoint 05, 14:49 UTC
+
+I have frozen a non-sampling challenge map from standard decisional LPN to a signed correlation on ordinary K144 halfwords. The unconditioned LPN input contains only a matrix and noisy vector; neither a true-identity word nor a candidate output is hidden inside its base specification. The map uses a semantic point fingerprint, a computable collision refinement, and a kernel lift. It exactly tracks the missing normalizer by centering at a separately sampled certified collision. Its isotropic version is refuted as a hardness proof: the signed coefficient is the advantage of a much simpler column-space membership test and the desired advantage has an additional collision-density loss. The probe comparison and polynomial-many ideal simulation remain separate open obligations.
+
+R2.05's full executable history generator, finite-subgroup holonomy lookup, exact fiber map, query/bit bounds and score barrier are in temporal_v1.py and proof-05.md. A six-step faithful subgroup test for all lifted words and the exact score-test gap is now ready for coordinator reservation. No current plot, numerical result or unreserved computation is claimed.

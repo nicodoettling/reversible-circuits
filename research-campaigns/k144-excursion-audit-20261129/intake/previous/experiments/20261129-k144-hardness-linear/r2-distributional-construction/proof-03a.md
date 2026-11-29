@@ -1,0 +1,3 @@
+# Correction 03a. Root lookup in arbitrary center lists
+
+Immutable cosets_v1.py returned the representative of the first supplied center. The statement allowed identity anywhere. With test subgroup <a> and centers (b,1), for distinct opposite-root a,b constant shears, that code returns a vertex representing b. The concrete real-current sampler always put identity first, so its addressed root and induced negative result remain valid. cosets_v2.py finds the index of the identity matrix tuple and returns the representative of its pair with the empty J word. It raises a clear exception for an input list omitting the required center. The mathematical induced-domain construction is unchanged. This repair is pending fresh nonauthor source and regression checks.

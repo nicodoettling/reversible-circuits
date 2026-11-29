@@ -1,0 +1,3 @@
+# Targeted referee checks
+
+Independent column arithmetic, no intake arithmetic import: all restricted d3 rank2 pair fibers and C2 constructive extraction on all21/84/1953 identity words at lengths2/3/4. These finite instances are below admitted thresholds and test the lemma, not GAP-F2. Also exact rational finite spectral countermodel for failed initial-Rayleigh squaring and terminal-Rayleigh sufficiency versus small spectral-tail mass. Standard library, deterministic, seed inapplicable. Estimate<64MiB,<10s, raw<20KiB, summary<1KiB; reserve60s/1GiB. New test justified by newly frozen constructive and spectral claims.

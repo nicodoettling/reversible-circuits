@@ -1,0 +1,11 @@
+# Statement-only card 19. Full-bridge literal parity is asymptotically uniform
+
+For every M1 literal a choose its five-letter same-axis Steinberg identity T_a with literal parity vector e_a. At fixed even m=36s let H be the even-weight subspace of F2^144. Assert
+
+    TV(Law(parity(W)), Uniform(H)) ≤ exp(−c s)
+
+for all sufficiently large s and an absolute c>0, with the same conclusion up to q times that bound for polynomial iid draws. For each i=1,...,143 make a ten-letter two-choice cell from R0=0^10 and Ri=T_i T_0. Partition into aligned superblocks of 143 such cells assigned in fixed order. A superblock is switchable when each cell is one of its two choices. A true all-zero superblock of length 1430 guarantees eligibility. Conditional on the erased orientations of the first eligible superblock, U has 143 independent fair choices, yielding all of H once. Justify scarcity of shortage by card 12 and handle m<1430 explicitly by restricting the asymptotic bound.
+
+Therefore the real profiles of card 18 can attain the matched asymptotic *whole* parity law by drawing a fresh uniform even vector p per row and inserting one T_a per selected bit, plus even zero-square padding to exactly 720 reserved symbols. Insertions may occur at arbitrary gaps, preserving all semantic checkpoints on their old time indices and enlarging any short partial residual by at most five symbols if inserted sequentially without nesting. Each path's actual parity becomes its chosen p because all table words have even literal parities. This removes the previous all-even distinguisher.
+
+Despite simultaneous high cross-rank and matched full parity, every vertex along every compiled path still has an explicit representation A D_h^j u with A and D_h^j preserving *every full block 1 on every axis*, and |u|≤L=O(log s). Therefore there is a matched inverse-polynomial single-word distinguisher even after joint current Euler scrambling: at a prescribed prefix test whether its output at row 15 of a block-1 coordinate responds to an initial bit farther than L cyclic rows ahead, using two explicit valid inputs. A length-2(L+1) elementary drive on block 1 supplies that response, and a bounded excursion supplies inverse-polynomial matched mass. Scope these claims to the actual real representations and sufficient nonwrapping dimensions.

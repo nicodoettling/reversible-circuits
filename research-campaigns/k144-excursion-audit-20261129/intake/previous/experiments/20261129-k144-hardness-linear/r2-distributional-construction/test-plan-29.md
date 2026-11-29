@@ -1,0 +1,3 @@
+# Hexagon machine exact checks
+
+The standalone command python3 -B experiments/20261129-k144-hardness-linear/r2-distributional-construction/hexagon_check_v1.py compares first-pop coefficients on all six B letters through m=6 with a separate dependence-stack normal form for right-angled Coxeter products. At length ≤4 it checks every literal singleton run as well. Five long positive/negative Britton link cases cover length-16 K segments. A restricted five-letter K144 fixture uses actual two-state J, one axis containing three B tags and a second axis with one B tag, then tests rank decoding at m=4. Frozen deterministic public tests. Recommended wall/memory caps 90 seconds and 384 MiB. A resource failure is inconclusive.

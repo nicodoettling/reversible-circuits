@@ -1,0 +1,3 @@
+# Operator review copy
+
+The [research report](../../experiments/20261128-alternative-generator-hardness/report.md) gives the primary model, quantitative bounds, candidate attacks, repeated-output comparisons and the first remaining lemma. The [coordinator reconciliation](reconciliation.md) checks every criterion B gate and records correlated-review limits. The [claim ledger](../../experiments/20261128-alternative-generator-hardness/claim-ledger.md) and [evidence hashes](evidence-bindings.json) identify the exact versions. [Map proposal](map-delta-proposal.md) is documentary only. Operator disposition is pending.

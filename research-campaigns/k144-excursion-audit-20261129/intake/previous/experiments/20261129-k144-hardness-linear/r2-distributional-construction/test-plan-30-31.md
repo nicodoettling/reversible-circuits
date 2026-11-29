@@ -1,0 +1,3 @@
+# Finite isotropy coefficient and program checks
+
+Run python3 -B experiments/20261129-k144-hardness-linear/r2-distributional-construction/amalgam_check_v1.py. Recommended limits 90 seconds and 384 MiB. No randomness. The fixture has physical J≅S3, P one coordinate swap, and a P-invariant three-B alphabet spanning two axes. All native words through m=4 are enumerated, exact matrix Green coefficients compared at every distinct target through m=3 and selected length-four targets, and all root-return ranks recovered. Additional tests cover true ABA and its nontrivial deletion phase, the P-conjugacy relation, and matrix precompensation. The scheme's exponential-size full physical group is never enumerated.

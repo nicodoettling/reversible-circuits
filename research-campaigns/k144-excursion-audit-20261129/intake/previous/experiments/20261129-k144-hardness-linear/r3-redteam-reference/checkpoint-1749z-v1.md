@@ -1,0 +1,3 @@
+# Closure checkpoint
+
+Primary role synthesis report-final-v2.md 760b3595 is frozen. The final all-phase exact proof and three implementation bindings are reviewed in referee-all-phase-orbit-v1.md e721cb56; exact R1.AC–AH in referee-r1-final-sources-v1.md bf355cf7, late R2 DSD/source in referee-r2-final-sources-v1.md f03bee77. The new single ordinary phase-zero transport is independently assessed in blind-phase-transport-v1.md 914c31fb, and R2.41 provides its all-phase external sections. Heavy jobs finished before their cutoff. Remaining administrative steps are the exact-version transport check if released and the inventory/status snapshot. The central open question is the correctly weighted iid input law on complete transported physical-zero paths.

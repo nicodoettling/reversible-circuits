@@ -1,0 +1,1 @@
+Check the R2.40 conditional conjugacy-observable wrapper on twelve field companion matrices, mark conjugation, DSD payload recovery, physical phase-zero kernels and adaptive degree. As specified in cyclic_field_check_v1.py, bounded 40s/256MiB, compact deterministic finite output. The whole physical cyclic reference remains separate.

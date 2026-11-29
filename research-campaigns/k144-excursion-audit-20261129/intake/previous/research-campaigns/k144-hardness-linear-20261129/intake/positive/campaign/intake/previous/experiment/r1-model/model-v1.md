@@ -1,0 +1,14 @@
+# K144 model version 1
+
+Frozen public model for U2. The parameter is an integer (s\ge15). Set (K=2^{3s}-1), (N=K^6) and `lambda = ceil(log2 N) = 18s`. The six ordered coordinates of a point are integers `1..K`, identified with nonzero binary column vectors of dimension `3s`. Coordinate indices increase from 0 to 5. Within an integer, bit 0 is the least significant. A valid public point label consists of the six `3s`-bit fields with coordinate 0 in the lowest field. Extend each permutation to all `lambda`-bit labels by fixing invalid labels. Equivalently the valid points can be ranked by their six digits `x_h - 1` in base K.
+
+The alphabet is the ordered set of 144 tuples `(h,i,j,c)`, in lexicographic order, where `0<=h<6`, `0<=i,j<3`, `i!=j`, and the coefficient index ranges over `I,A,B,G` in that order. Use one symbol for each tuple, unit counting weights, and each symbol as its own inverse. There is no additional identity or lazy symbol. To evaluate a letter, split coordinate `x_h` into three consecutive `s`-bit blocks `v_0,v_1,v_2` in order from least to most significant. Replace `v_i` by `v_i XOR C*v_j`, with binary column multiplication. All other blocks and coordinates retain their values. The coefficient (C) is determined as follows.
+
+- `I` is the identity on `s` bits.
+- `A` is the single matrix unit `E[1,0]` under zero-based indices.
+- `B` maps basis vector `e_b` to `e_((b-1) mod s)`. Thus the upper shift wraps once.
+- `G` is an `s`-by-`s` matrix. Start `r=0` and, for `t=0..5` skipping `h`, replace `r` by `K*r+(x_t-1)`. Its entry in row `a`, column `b` is bit `a*s+b` of `r`. The index lies in `[0,K^5)` inside `[0,2^(s*s))`.
+
+Write words left to right, with the rightmost letter acting first. Fix the law uniform on all ordered literal words of length `m` whose product on these (N) points is the identity. Length `0` and every even length are feasible, as are all odd lengths at least 5. Lengths `1,3` are infeasible. The degree is an infinite subsequence. The model has no setup, trapdoor, random choice of field, or sampled numbering of lines. Adversaries are uniform classical PPT with the above public algorithm, symbolic words and polynomially many independent outputs at the same parameters. Gate generation, evaluation/inversion, and implementation with clean ancillas are polynomial in `lambda`. The smallest faithful evaluation instance is `s=15, lambda=270` and uses the identical symbol list. The default growing even schedule `m=2 lambda` is admissible. Other explicitly specified admissible schedules may use this same model.
+
+The long Kassabov preprint specifies ring generators and injections with choices. K144 fixes those choices on the subsequence above. Scope is the alternating group on the valid points, acting trivially on unused encodings. Source and generation/cost proofs are in the role report.

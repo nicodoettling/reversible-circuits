@@ -1,0 +1,3 @@
+# Rotated, hybrid and reflection regressions
+
+Run python3 -B experiments/20261129-k144-hardness-linear/r2-distributional-construction/checks_final_v1.py, 75 seconds and 256 MiB. Five ordered target/control pairs (both signed rank offsets), four native address probes and eight prefix cuts compare semantic descriptors with literal action. A 48-column dense/sparse hybrid checks 16 point-cut combinations including its shared marked midpoint. All 1,093 three-reflection strings through length six test the polynomial matching DP against literal subset deletion and conjugacy invariance. Four native wide guards are checked on both singleton probes. Fixed seed 390041 for the hybrid masks. The large column certifier and full J table are not benchmarked.

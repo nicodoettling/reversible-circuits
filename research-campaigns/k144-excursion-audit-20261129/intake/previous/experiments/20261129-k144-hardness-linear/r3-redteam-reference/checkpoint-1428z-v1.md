@@ -1,0 +1,7 @@
+# Checkpoint at 14:28 UTC
+
+Since the 14:14 checkpoint the worker completed independent cards for the unknown-mixture transfer, coNP complete exact-length K144 identity, the two semantic QRA ensembles, and hidden polynomial-size spatial domains. The unknown-mixture reduction samples mode histograms and squares signed gaps with one independent local calibration. The R2 polygon game also admits a separate class-level free-core obstruction: after one original polygon and square attachments, all rooted Euler tours have precisely the seed's free core.
+
+The R1.B DSD literal sublanguage and its full-target framing attack are exact-version reviewed. R2.03's graph/rank/mixed arguments passed, while its generic induced_domain interface returned the wrong root on a center list containing identity away from index zero. Its actual sampler always puts identity first. The coordinator received the counterexample, R2.04 has a positive exact-version mathematical review, and the R2.01a parameter-header restriction matches its frozen statement. All these scopes are preserved separately.
+
+Current standing work: review QRA, coNP and unknown-mixture exact versions when released by the coordinator, plus any new statement-only cards or named corrected versions. The DSD and QRA maps remain scoped to their source images, not the actual literal full-bridge comparison. The primary full-target problem remains open.

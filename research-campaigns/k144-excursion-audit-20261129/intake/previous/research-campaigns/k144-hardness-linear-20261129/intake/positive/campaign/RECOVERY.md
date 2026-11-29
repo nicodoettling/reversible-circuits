@@ -1,0 +1,17 @@
+# Positive review handoff for attempt 000001
+
+**Operator review requested.** The native G1 on thread `01a22710-458b-7c03-bfb3-6b123ef8bfc3` remains active. Read [the exact positive result](../../experiments/20261129-k144-positive/report.md), [reconciliation](reconciliation.md), [claim statuses](claims.json) and [proof, source and review bindings](evidence-bindings.json). The packet uses m=2 max(2,⌊log₂s⌋−1), an explicitly unbounded polynomially bounded length Θ(log λ). The proof does not give polynomial cost at a positive-power lower growth rate. The two constructions investigated at the historical m=2λ failed. The operator decides whether to accept the submitted scope. No automatic successor is authorized.
+
+## Checkpoints and operation
+
+Initial verified checkpoint `1269d47cee9d32bfbba447c8879a735b0f77126c`, generation 2. The coordinator's source and exact-version review checkpoint is `640560c2986b0449a61a3500ae5ec46317ae6897` on campaign/k144-positive-20261129. The supervisor verified it as generation 3, manifest `bfa7f1ebbd88df2dee158e99c1ceda4b9b3c62c08c7489d9d39bea9c26a68824`. The final packet commit is its ordinary local descendant with subject “Submit unconditional logarithmic K144 sampler for operator review”. The external recovery pointer records the exact final hash after verification. Preserve newer work on any authorized recovery.
+
+Four research contexts ran in one native session. The sealed run requested gpt-6.2-astra/ultra/default; runtime.json verified the root, model and effort. Workers inherited default service tier, no fallback or priority override; per-request provider billing was not independently observed. All three worker roles finished. Aggregate limit 128 GiB, high 96 GiB, swap zero. All 14 reservations were serialized with the pinned v0.4.4 helper and sealed attempt 000001 run file, beginning with the actual 10s/0.25GiB inert smoke. See [jobs](jobs.json). j006 timed out at 45 seconds and the helper confirmed cleanup. Its incomplete file is retained. The remaining jobs exited zero.
+
+Attempt began 2026-11-29 11:28:27 UTC. Stop new expensive jobs 15:28:27, worker milestone 15:43:27, wrap 15:58:27, graceful 16:27:22, hard 16:28:27 UTC. Scientific submission occurred before the first 45-minute boundary. No outstanding experiment or worker remains. No changes were made to shared governing files, the immutable predecessor intake or supervisor configuration.
+
+## Audit and next decision
+
+The core proof is [column-proof-v1.md](../../experiments/20261129-k144-positive/coordinator/column-proof-v1.md). Nonblind and blind-origin reviewers checked the exact same source; see task records and their full files. The coordinator reran eight decisive tests from committed blobs into an empty temporary tree; the [receipt](evidence/clean-replay-raw-v1.json) gives all hashes and any timing-field exclusions. The complete list of changed paths is [FILES.md](FILES.md). Prior scope, rejections and source receipts from 0148aee66b24038296a9a34be9d02519dd9c9d96 remain under intake/previous.
+
+The next operator action is review of COMPLETION.json and the positive exact-version packet. For any separately authorized continuation at positive-power length, the first open step is a full-word construction escaping the fixed-dimension and mirrored-final-block tests with a proof of literal weights or an independent reduction. A longer syntax-only relator bank has already failed. Do not reissue the old goal, restart the attempt, or promote S2's unreviewed finite-cohort argument from the checkpoint.

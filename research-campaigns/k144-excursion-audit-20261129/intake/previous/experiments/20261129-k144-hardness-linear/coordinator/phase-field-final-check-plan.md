@@ -1,0 +1,1 @@
+Check the corrected v2 small-s branch without a high spectator, the degree-zero marked 540-letter input under a legitimate one-symbol subalphabet and three compensated native word degrees. Test joins existing j052/j053 high-orbit evidence; full J is not enumerated. 20s/256MiB, deterministic.
