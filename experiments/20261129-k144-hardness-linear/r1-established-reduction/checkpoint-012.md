@@ -1,0 +1,5 @@
+# R1 checkpoint, 16:17 UTC
+
+R1.N frozen proof SHA 117854927b0f634355de1c71a94aac3e663d6d77f00741f4c3a64e0d5b5e8a74. j024 completed: all 32 prescribed s=21 panels and the s=31 fixtures realized, mixed clock lamps had both outcomes, small exact trace counts were [4,2], [80,88], [10112,10048], and simultaneous 2/3-dimensional marked product navigation passed even at 473,924 emitted test marks. These are unscaled correctness fixtures only.
+
+R1.O isolates the actual spatial defect of a product of small genuine components: rebased unrooted coset geometry remains in a logarithmic true graph ball; a polynomially rare adaptive true rectangle escapes it. R2's high crossing-rank path P_r yields a stronger nonlinear, globally separated third-axis commutator; it realizes Ω(s) diameter and nonlinearity while preserving existing Γ features and adding only an independent voltage translate. R1.P adds a fixed-rank field SL₃(F_{2^n}) with n=Θ(s), true O(n) navigation and two conjugacy-invariant linear-length coefficient registers, thus retaining a named DSD reduction at k=Θ(sqrt(s)) after all rooting information is forgotten. Unrestricted loop-class agreement is still unproved.

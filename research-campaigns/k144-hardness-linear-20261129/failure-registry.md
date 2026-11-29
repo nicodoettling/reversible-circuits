@@ -27,3 +27,7 @@ Current partial finding C-FREE: adding uniformly random free cancellations aroun
 
 - Static/global metabelian lamp-strip mixtures violate a four-interval commutator law. Increasing the exponential number of physical charges does not itself restore literal coverage. Caution: the general coset-domain statement needs its marked gap and static normalized-killed hypotheses.
 - Withdrawn R3 bounded-degree prefix obstruction v1 reads the line-dependent generator G as having only 225 input/control bits. The true s-dependent shape is up to 15 nonzero rows, s columns; the asserted high-cube affine behavior does not follow. Preserve author objection and referee withdrawal. This does not invalidate output-row propagation, which only uses the genuine write bound.
+
+- The moving gauge table’s real spelling starts with a double; so does the marked binary tree transport. Deep leaves under unrestricted linear-depth tree walks occur with exponentially small probability (R3 folding proof). Sampling exact one-common-address overcomes that rarity but still has the public first-mark test.
+- The original crossed CFG proof misidentified the frozen A coefficient as E00; v2 uses E10 and translates the pivot vectors. The template uses the same one-variable native A choices. Preserve both versions.
+- Tunable actual sparse carry and pilot calibration rule out wider fixed-degree chart sources; exact report scope matters. Macroscopic few-axis rectangles and repeated displacement signatures fail new unbased rotation-split tests. None is a full-target impossibility.

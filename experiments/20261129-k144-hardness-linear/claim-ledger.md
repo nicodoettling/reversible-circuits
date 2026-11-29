@@ -53,3 +53,9 @@ Same-model internal research, 29 November 2026. This ledger records drafts and e
 | Oriented unbased class | conditional | specified actual return-class law in relative group | R1 class-proof-001 | j020 and blind referee | replace one-axis plant rejected by voltage |
 | Merged transport currents | conditional | true prefix equality accounted across words | R2 proof-14/15 | j023 small orbits/intersections and pinned comparisons | construct full independent real source |
 | Bounded-degree prefix attack v1 | refuted proof | invalid 225-bit assumption | R3 original + R2 correction | author referee withdrew v1 at 16:04 | retain separately from true high-row results |
+
+| MOVING-LAMP, TREE-TRANSPORT | proved (restricted counting) | M1, independent R2 carry proof | coordinator/moving-lamp-proof-v1.md, address-tree-proof-v1.md | exact referee and j025 | keep; marked domains fail full U |
+| TREE-DSD | conditional, restricted | decisional syndrome decoding at n=2d and weight floor(n/16) | coordinator/single-address-syndrome-proof-v1.md | j028; exact referee pending | separately named challenge reaches actual V_b, not full bridge |
+| CFG-CROSS | author proof, v2 corrects native A in v1 | sound poly-size CFG | coordinator/crossed-grammar-proof-v2.md | 4368 native n≤3 checks; independent version binding pending | fixed public language only |
+| DEGREE-ATTACK-V2 | scoped proof | sparse packing and degree code distance | r3-redteam-reference/bounded-degree-prefix-obstruction-v2.md | R2 reconciled underlying distance proof; j027 checks native medium-carry progression | preserve withdrawn v1 |
+| FIELD-SHADOW, DENSE-SPARSE-CHART | conditional/incomplete for G2 | physical embeddings/qualified chart comparator | r1-established-reduction/field-proof-001.md, r2-distributional-construction/proof-24.md | j024/j026 finite controls | seek full class and current source |

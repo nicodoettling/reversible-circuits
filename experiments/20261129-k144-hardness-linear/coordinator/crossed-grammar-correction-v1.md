@@ -1,0 +1,1 @@
+The native A is E₁₀, while BA is E₀₀. Version 1 misnamed A as E₀₀. Version 2 uses the actual single native A: both output vectors are based at e₁ instead of e₀. Translation by one cyclic row commutes with M and preserves independence. The one-variable-letter template, its 20n length and the counting proof are unchanged. Use version 2 for review.
