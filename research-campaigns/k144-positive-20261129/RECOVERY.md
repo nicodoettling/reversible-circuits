@@ -1,21 +1,11 @@
-# Prepared Handoff
+# Attempt 000001 handoff before clean replay
 
-Read MISSION.md. This is a fresh positive-only allocation, not the old native
-goal and not an acceptance of criterion B. Negative findings must cause an
-in-scope constructive pivot, not an early completion request. Preserve all
-new proofs, candidate failures, raw data and exact-version review reports.
+The active native G1 is thread **01a22710-458b-7c03-bfb3-6b123ef8bfc3**. The starting verified checkpoint was `1269d47cee9d32bfbba447c8879a735b0f77126c`, generation 2. See MISSION.md for the positive-only scope. Fixed public K144-M1 generates Alt(N) on valid points, all 144 symbols have unit weight, and products act rightmost first. Scientific status is in claims.json. A Git checkpoint never certifies mathematics.
 
-SourceHEAD748d4f7 contains current committed governing files and U1. Previous
-K144 research at0148aee is copied byte-for-byte under intake/previous, including
-the actual metadata timestamp state and nested earlier scientific archives.
-Use the final report/reconciliation and full proof/referee bindings. No map
-or mathematical status is upgraded by this snapshot. Old runs remain stopped.
+The v0.4.4 bounded helper, sealed run, actual sandbox smoke, job reservations, outcomes and exact commands are in jobs.json and evidence/smoke-000001.json. Aggregate 128 GiB, memory.high 96 GiB, swap 0. Start 11:28:27, stop new expensive work by 15:28:27, reports 15:43:27, wrap 15:58:27, graceful 16:27:22, hard 16:28:27 UTC on 2026-11-29. Four total gpt-6.2-astra / ultra / inherited default contexts, verified root runtime and no worker descendants or concurrent mathematical jobs. The root tier is set explicitly in the sealed command. Inheritance is a configuration fact, not provider execution telemetry.
 
-Requested settings: four total gpt-6.2-astra/ultra/default research contexts,
-five-hour hard cap, final30minutes delivery, auto-review/workspace-write,
-128GiB/high96GiB/swap0. No token budget, quota guard, manager, automatic recovery
-or successor. On entry create ONE new native G1 goal, verify runtime/worker
-settings and inert bounded smoke, then update this handoff and live state.
+## Recovery operations
 
-Only new research roots are writable/staged by coordinator. No packages,
-system changes, shared document edits, push, merge or historical session resume.
+1. Read the current cap, checkpoint notices, tasks, jobs, claim graph and the linked current evidence. Preserve all newer files and never restart the native goal. Prior immutable source at 0148aee66b24038296a9a34be9d02519dd9c9d96 and its full reviews, failure registry, PDFs and source hashes are under intake/previous.
+2. Read the v1 theorem and code in experiments/20261129-k144-positive/coordinator and both nonauthor reviews. The target length is unbounded Θ(log λ), hence polynomially bounded. No positive-power lower growth rate or linear-length security is proved. R1's separate GP1 at 36s was rejected by XP1. All failures, including j006 (124, descendants cleaned), are retained.
+3. After the reviewed local source checkpoint, make a clean replay from the committed bytes using only the pinned bounded helper and a new job reservation. Reconcile the exact review bindings and final worker reports; finalize inventory and proof dependencies. If all gates close, publish COMPLETION.json as a request for operator review of the logarithmic theorem. Leave the native goal open pending that disposition. No automatic successor, rearm or funding changes.

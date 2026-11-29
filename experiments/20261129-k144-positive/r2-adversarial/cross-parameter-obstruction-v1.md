@@ -1,0 +1,33 @@
+# A fixed-parameter semantic test, version 1
+
+Author proof frozen 2026-11-29T11:34:44.580163+00:00. Status provisional pending exact-version nonauthor review. Target K144-M1, same literal uniform bridge. This note rejects a construction class at an even unbounded schedule. It supplies no lower bound against an unrestricted sampler.
+
+## Claim XP1
+
+Fix any integer t≥15 independent of the security parameter. For all s>t and every even m≥L(t), let U denote the exact uniform length-m K144 bridge at s. Evaluate a word of the same literal letters using the M1 realization at t. A fixed valid point p_t exists with
+
+    Pr_U[w_t(p_t) != p_t] >= 144^(-L(t)).
+
+Here n=t+3 and L(1)=1, L(n)=2*(L(floor(n/2))+L(ceil(n/2))) in the last expression only; explicitly L(t) in the displayed bound denotes this recurrence at n=t+3. To avoid overloading, write ell(n) for the recurrence and L(t)=ell(t+3). Then L(t)≤n*2^ceil(log2 n) by counting each leaf at most 2^ceil(log2 n) times. L(15)=352. The distinguisher computes a public permutation on one point using m gates at fixed t. In particular this computation is uniform deterministic polynomial time in lambda,m. An output law with move probability delta has advantage at least max(0,144^(-L(t))−delta) with this test. A negligible delta, or delta=0, rules out the stated q-fold security (q=1 suffices). The threshold governs asymptotic security. A constant as small as 144^-352 is not claimed to be detectable with a practical sample size.
+
+## Literal witness and image
+
+Choose the target axis h=0 and the root (0,1). For any desired source/target root (i,j), generate a literal word for the elementary shear e_ij(C) by a deterministic recipe. If C is a single listed coefficient, emit its generator. For any longer coefficient monomial C=C1 C2 split the factor sequence after floor(n/2) of its n factors, choose k the unique other block index, and emit the ordinary commutator [P,Q]=P Q rev(P) rev(Q) of the recursively generated words for e_ik(C1),e_kj(C2). All letters are involutions. The elementary-matrix identity [e_ik(X),e_kj(Y)]=e_ij(XY) holds over the binary matrix ring indexed by all lines. Since the entire word stays on axis h, it never changes its line. The length recurrence given above is exact independently of zero coefficients. In particular ell(4)=16, ell(5)=28, ell(9)=88, ell(18)=352. Every resulting length for n≥2 is even and no padding is necessary.
+
+Use the monomial B A B^t G with t literal B factors in its power. On a space of parameter s, BA=E[0,0] because B sends e1 to e0, and E[0,0]B^t selects row t of the following matrix whenever s>t. Every G-line rank is below (2^(3s)−1)^5<2^(15s), so row t of G, at bit indices ts..(t+1)s−1, vanishes when t≥15. The word R is consequently an actual identity at s for every s>t. At parameter t, B^t=I. Choose other coordinate values with line rank one, by setting their base-K digits (coordinate value minus one) to (0,0,0,0,1) in M1 order. Then G=E[0,0]. Choose x_h with source block j=1 equal to e0 and all other blocks zero (a valid coordinate). Let p_t be the resulting six-coordinate valid point. R changes x_h by adding e0 into block i=0. These are universal algebraic evaluations, including all lines in the positive direction.
+
+## Matched bound without an ideal-sampling oracle
+
+Let Z_j denote the number of true j-bridges at s and d=144. For every even m≥L(t) the quantity m−L(t) is even, so its bridges include a repeated-symbol word (empty allowed). Let A be a fixed repeated-symbol word of length L(t); it acts identically at both s and t. For each true bridge u of length m−L(t), append A if u_t(p_t) differs from p_t and append R otherwise. Both outputs are true bridges at s and determine their source prefix u uniquely. In the R branch u_t fixes p_t; bijectivity of u_t implies u_t(R_t(p_t)) differs from p_t. Hence at least Z_(m−L(t)) true m-bridges move p_t at the test parameter. For the true K144 Cayley walk P on its finite group, symmetry of the involutive alphabet makes P self-adjoint with spectrum in [−1,1]. The spectral theorem gives P^m(e,e)≤P^(m−L(t))(e,e) because both exponents are even (use P^0=I). As Z_j=d^j P^j(e,e), the claimed lower bound follows. This is the predecessor's reviewed C2 argument, with a new inter-parameter witness. Odd lengths would require a different comparison.
+
+## Fixed-relation class and boundaries
+
+Suppose the compiler derives all outputs via cancellation, concatenation, inversion, conjugation, equal-product substitution, or another operation that preserves identity at t from literal relators all valid at t. Suppose every possible fallback is valid there too. It follows on each generating history that the final word at t is identity and this test separates its output. The result also applies to any unrelated output law satisfying the move bound. In particular, for a finite list of parameter-independent relators, each of which holds for all sufficiently large parameters, there is a single constant t≥15 for which they all hold. One may hardcode it into a uniform distinguisher for that fixed compiler. If the schedule is even and unbounded without tending to infinity, only the infinite subsequence with m≥L(t) is covered. A concrete lower bound on a practical attack probability or an efficient procedure for discovering t from arbitrary code is not asserted.
+
+The newly announced first r1 PDA uses only static certified relators including M, and its stack deletes literal true suffixes. If these relations are all certified at parameter 15 and its fallback is a doubled-symbol fill, the t=15 test rejects it at every s≥16 for m=36s. Existing files must bind the exact dictionary and fallback before the nonauthor candidate verdict. Membership in the underlying grammar at parameter s need not be decided to run this distinguisher.
+
+At m=0,2 or m<L(t) no application is claimed. At s=t the comparison degenerates to the same model and R is ordinarily nonidentity. For odd m the even spectral argument does not apply. The familiar K144 scale convention (18s bits and invalid bit encodings fixed) is respected on both sides separately. The test consumes only a literal word and does not reinterpret a gate's point input from one degree as another. It uses the public gate algorithms separately with their own valid points.
+
+## First escape obligation
+
+A construction with parameter-specific derived relations can be nonneutral at each fixed t, even when it uses the same alphabet. Such a construction would need to quantify its move probability under its actual literal output law and control all other tests. The fixed-t failure is a scoped counterexample to a route, not an obstacle to a positive result at a new length or to unrestricted K144 sampling.
