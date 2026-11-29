@@ -1,3 +1,20 @@
+# Final claim ledger for the fixed public K144 alphabet
+
+| Claim | Status | Assumptions | Evidence or artifact | Independent check | Action |
+|---|---|---|---|---|---|
+| G2 at exactly 36s | unresolved | full q-call law against U_s for every s≥15 | [synthesis](report.md) | three role reports and coordinator reconciliation | preserve open |
+| Both geometric decoders | conditional full-word transfer | fresh independent complete paths from their respective references or a law computationally indistinguishable at polynomial sample count | [R1.U](r1-established-reduction/composed-proof-001.md), [R2.32](r2-distributional-construction/proof-32.md) | reciprocal checks, R3, j039 | keep literal reductions |
+| Transport, cyclic cuts and phase ambiguity | conditional full-word transfer and proved scoped overlap | bounded native J, true sections, normalized distinct rotations and all phase weights; overlap uses specified sections | [transport](coordinator/phase-transport-proof-v1.md), [overlap](r2-distributional-construction/proof-42.md) | R3 static final and code referees; j044/j047/j051 on prerequisites | keep scopes |
+| Two characteristic coefficients on transported path | conditional for observation | parameter-specific binary DSD, checked narrow clock and SL₃ comparison; before acceptance | [neutral proof](coordinator/neutral-transport-proof-v1.md) | [R3 exact audit](r3-redteam-reference/referee-neutral-final-v1.md); j052–054 earlier components | keep projection |
+| Full literal laws of default R2.31 and direct neutral field sources | refuted | fixed bounded menus and described sections | [six-axis clique](r2-distributional-construction/proof-43.md) | R3 final exact audit | reject these sources |
+| R1.AH and dense R1.AI | refuted / unresolved respectively | sparse support cap for AH; dense-polynomial repair for AI | [R1 final](r1-established-reduction/report-003.md) | R3 static [exact review](r3-redteam-reference/referee-r1ai-v1.md) | retain full-class obligation |
+| Spatial v1 | refuted at author-proof scope | I/B polygon and bounded-complexity sections, including native fallback | [proof](coordinator/spatial-replacement-proof-v1.md) | no fresh nonauthor check after cutoff | preserve obstruction |
+| Spatial v2 full-word law | refuted at author-proof scope | unused high-color marking and O(s/log s) projected source length; test only on phase-e final words | [degree test proof](coordinator/unused-color-trace-proof-v1.md) | unexecuted and unreviewed | retain construction and rejection |
+| Spatial v3 full-word law | refuted at author-proof scope | high-frame refresh yields a genuine pre-thinning high-color field comparison, but fails on translated low copies | [v3 scoped gain](coordinator/color-refresh-proof-v3.md), [low-copy attack](coordinator/full-frame-proof-v4.md) | unexecuted and unreviewed | retain scoped marginal and full-law rejection |
+| Spatial v4 | unresolved | independent true full-J frames repair the translated low-copy field margin on source rows | [v4 proof](coordinator/full-frame-proof-v4.md) | unexecuted and unreviewed | full correlated physical path and final frequencies open |
+
+Older entries below are dated scientific records. Final version dispositions appear in the [reconciliation](../../research-campaigns/k144-hardness-linear-20261129/reconciliation.md) and [machine-readable ledger](../../research-campaigns/k144-hardness-linear-20261129/claims.json).
+
 # Working claim ledger
 
 Same-model internal research, 29 November 2026. This ledger records drafts and evidence; G2 stays unresolved.

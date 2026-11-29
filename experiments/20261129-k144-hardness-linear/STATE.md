@@ -1,3 +1,11 @@
+# Final state of the fixed 36s K144 attempt
+
+**Unresolved at final synthesis, 29 November 2026.** The full literal decoder, real exact-identity code, growing DSD projection and a direct final-word counterexample are on disk. Distinguishing all remaining geometry given the two field coefficients is the open step for the best reviewed source reduction. R1's independent class source remains open as well. At 18:25 UTC a second field marking distinguished the v2 all-copy repair at final-word level in author analysis. The v3 random-high-frame replacement has a secondary coefficient theorem only on source data. A further translated low-copy trace rejects the high-only v3, and v4 adds true proposals over full J frames. These late arguments are unexecuted and unreviewed. [Report](report.md) · [Reconciliation](../../research-campaigns/k144-hardness-linear-20261129/reconciliation.md) · [Claim ledger](claim-ledger.md)
+
+The 52 successful mathematical checks and one incomplete mathematical job have individual entries in [results.jsonl](results.jsonl). The independent inert containment smoke is additional. All three assigned workers finished before their deadline. The original native goal remains active and scientifically unresolved. The attempted allocation ends at its original cap. [Recovery and exact deadlines](../../research-campaigns/k144-hardness-linear-20261129/RECOVERY.md)
+
+## Dated working record
+
 # Attempt 000001, first wave
 
 At 13:55Z, G2 is active, thread 01a22788-7016-75d0-b247-81e95de10dad. Root, r1, r2 and r3 are working. Sole mathematical job j002 completed, no reservation active. At faithful s=15,m=4 the core rank decoder reproduced every one of the 52,740 bridges. True counts were 41,328 free-trivial words and 11,412 with reduced length four. Three fixed tapes and a full exhaustion tape produced exact length 540 with a prescribed true six-symbol core. These certify a conditional decoder at finite parameters. The appropriate core source remains open.
