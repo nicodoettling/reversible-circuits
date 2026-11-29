@@ -23,3 +23,7 @@ diagnostics, not full-target sampling or asymptotic certification. Use fixed
 multiple seeds when stochastic, exact rationals when practical, and record
 commit/code hashes, Python/dependency versions, command, parameters and raw data.
 No mathematical output or claimed validation exists at preparation time.
+
+## Execution record
+
+The audit followed the original target and the adaptive queue. The two source proofs led to separate structural classes, then to the common J1 test and bidirectional cross-support checks. The bounded jobs, finite alphabets, resources, seeds and exact commands are in [the reproduction record](../../research-campaigns/k144-excursion-audit-20261129/reproduction.md). The [final report](report.md) and [claim ledger](claim-ledger.md) record the decision and its scope.
