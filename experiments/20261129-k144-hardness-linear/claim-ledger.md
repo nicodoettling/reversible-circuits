@@ -37,3 +37,11 @@ Same-model internal research, 29 November 2026. This ledger records drafts and e
 | Recursive transport weights | conditional | fixed finite J, equal literal counts | proof-05, temporal_v1 | exact nonauthor + j011 | score makes statistical concentration necessary |
 | Local point probes as exact cover | unresolved at widest claim | polynomial-size fixed or latent point set and uniform conditional ambient walk | cards R2.07–08 | R3 alternate ring-conjugate and two-probe arguments | audit exact versions |
 | Logarithmic shortfall | conditional | near-uniform shorter fixed-s bridge | R3 near-full-log-length-lift | j013 two exhaustive proper slices | supply that shorter source; no recursion shortcut |
+
+| Claim | Status | Assumptions | Evidence | Independent check | Action |
+|---|---|---|---|---|---|
+| Matrix shadow and section | conditional | marked Kazhdan projection, explicit parameter scaling; DSD only for masked channel | matrix-section-proof-001 | R3 exact projection referee; j015 finite columns | reconstruct remaining conditional law |
+| Arbitrary polynomial point panels | refuted as bridge proxy | quenched counting stabilizer and appropriate rotation in half-collision version | R2 proof-08 | independent ring conjugation, exact nonauthor review; j016 | keep genuine symbolic observables |
+| Near endpoint and HT weights | conditional | honest short-correction promise, no ideal fill input | erased-near-proof-v1 and v2 implementation | R3 blind audit; j019 complete m=4 and S3 face | replace faulty open source |
+| Globally measured affine commutant | unresolved for G2 | fresh AGL flux, fixed invalid encodings; conditional normalization required | R2 statement-13 | exact review pending | separate meaningful distribution from compiler versus neutral words |
+| Relative coset stack | conditional | finite J, certified loop geometry | relative-proof-001 | j017 exact proper alphabets, R3 blind | pursue unbased-class source |

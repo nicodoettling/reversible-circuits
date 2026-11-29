@@ -1,0 +1,13 @@
+# Statement-only card 12. Pattern abundance and an unframed mixed-charge switch
+
+Let S be any d-letter inversion-symmetric unweighted finite group alphabet and U_m its true length-m return law at even m. Fix any one true literal pattern R of even length l≥2. Split the first l floor(m/l) positions into aligned l-blocks, leaving the final remainder. For n=floor(m/l), let J count exact occurrences of this one prescribed literal pattern among the n blocks. Put delta=1/(8d^l) and k=floor(delta n). For k≥1 the proposed universal bound is
+
+    Pr_{U_m}(J<delta n) ≤ 2^(−k).
+
+This is uniform in the group, works for a pattern and dimension varying with m under the displayed parameters, and uses no lower bound on the group's return probability. Arbitrary nonidentity endpoints are outside the assertion.
+
+In M1 take V from card 07, Z=0^88, and l=176. A cell is switchable when it belongs to {ZZ,ZV,VZ,VV}. Its charge is the xor of its two activity bits, its orientation is the first activity bit. Given all nonswitchable cells, all switch locations, charges and the final partial cell, every orientation bit is independent and uniform under true U_s. The explicit neutral R=VV guarantees at least delta n switches except the stated exponentially small tail (an asymptotic with impractical constants). Substituting any desired bits for selected orientations preserves the physical endpoint of every input word pointwise, even at charge one where a cell has the nonidentity mixed carry endpoint V.
+
+Consequently the hardcore-mask planting of card 10 can be applied to unframed ideal carriers by replacing only the output/payload bits with independent fair bits in the reference case and the masked bits in the planted case. H, r and orbit tail must be supplied or embedded with their appropriate null marginal law; the code must specify that part, rather than treating arbitrary row-encoded bits as independent fair bits. State any freshness/conditioning requirements. An initial efficient strict true carrier yields two independent-base, endpoint-sound, efficiently samplable planted/ordinary output laws. The identity of the reference law with U_s is asserted only when the incoming carrier really has that law and all reprogrammed raw bits are jointly uniform in the reference conditional on its skeleton. No efficient first carrier is asserted.
+
+Assess the pattern bound and the conditional counts with an arbitrary residual m mod l. Also determine whether the one-step inverse occurrence-weight identity yields a global sampler or one must still control the unmarked core. Only this statement is frozen.

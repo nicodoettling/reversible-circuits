@@ -1,0 +1,5 @@
+# R1 checkpoint, 15:18 UTC
+
+R1.G/H now prove projected near-Haar on six GL factors totaling exp(Θ(s)) endpoints, jointly independent of the full complementary partial Q normal form for any selected axes. A deterministic O(t²) compressed-mark section maps arbitrary supplied GL matrices to actual true M1 words. DSD H|y is preserved literally in one Haar-completed input matrix. The two proof SHAs are recorded by the coordinator. R3 independently verified the statement and scale before authors' proofs. The current finite job is requested, not assumed successful. Exact versions of two structural source refutations and the dyadic R1.F stationary ingredient are frozen in structural-proof-001.md. The 15:07 label on checkpoint-006 preceded its actual 15:05:29 write by about 90 seconds; file order and all mathematical inputs are unchanged.
+
+Next goal is residual full-law structure: study the relative universal cover of true J cosets, which captures all genuine one-B double-coset identifications and gives a free cycle kernel; retain independent cryptographic challenges and avoid assuming burn-in convergence. No full G2 result.

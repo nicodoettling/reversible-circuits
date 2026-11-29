@@ -1,0 +1,3 @@
+# Clarification 06a. Fingerprints and the rightmost-first convention
+
+Equal G fingerprints on probes mean X(p)=Y(p), hence Y^{-1}X fixes those probes. The written raw output X Y^{-1} is conjugate to Y^{-1}X by X. To apply the stabilizer-bridge tests of cards 07--08 to P_G, first rotate the length-2n literal word by n symbols, obtaining Y^{-1}X. This is a public bijection preserving the full U and maps the G-conditioned uniform halfword pairs onto the ordinary probe bridge with exact counting weights. The signed cancellation formula in proof-06 only requires C equality implies G equality and does not need any orientation change. This clarification records R3's convention check.
