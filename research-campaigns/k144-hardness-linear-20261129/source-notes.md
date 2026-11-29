@@ -1,0 +1,7 @@
+# External dependencies checked for specific reduction obligations
+
+The fixed M1 source evidence and precise Kassabov qualifications are retained under intake/positive/campaign/intake/previous/. R1's rectangle proof separately identifies the one-axis comparison dependency. DENS has its own elementary tree comparison; its proof reads no bridge mixing from Cayley expansion.
+
+For the exact finite-permutation model, Black and Rogaway treat cycle walking in *Ciphers with Arbitrary Finite Domains* (https://www.cs.ucdavis.edu/~rogaway/papers/subset.pdf). The ordinary method walks a permutation on an encipherable superset until it returns to the target subset; sparse subdomains impose an iteration cost. The present delay formula, starting-rank exception and K144 ambient return bound require the campaign's separate proofs. The researchers' later *Format-Preserving Encryption* (https://eprint.iacr.org/2009/251) distinguishes cycle walking from rank-based methods. Neither paper ranks the K144 identity language.
+
+For the joint challenge, Goldreich and Sudan's *Computational Indistinguishability: A Sample Hierarchy* (https://people.csail.mit.edu/madhu/papers/1998/oded-conf.pdf) studies the difference between sample counts for uniform algorithms when efficient samplability is absent. The positive histogram lemma here uses explicit accessible component distributions and an independent convex coverage statement. It does not assume arbitrary one-sample indistinguishability lifts to iid polynomial batches.

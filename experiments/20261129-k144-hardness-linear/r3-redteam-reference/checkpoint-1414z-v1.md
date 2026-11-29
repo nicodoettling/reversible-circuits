@@ -1,0 +1,7 @@
+# Checkpoint at 14:14:17 UTC
+
+The first new blind cards after 13:59 covered the linear binary-ring compiler, one-point midpoint support, syndrome-decoding restricted language and R2's finite-coset path compiler. Their independent statements and reports are frozen. The finite-coset blind assessment derives a true 176-letter no-shift mixed relation, an exact way to recognize constant-length coordinatewise linear elements, a 62r-literal cross-axis probe and the matched coset attack. A separate many-window bound strengthens the fixed-b gap to 1−exp(−Ω(s)).
+
+Central scheduler completed j003 with Python 3.14.4 and standard library, raw SHA-256 e42639fc1ae45d1f0d770fd2396434bd1e7c0da20eba9fde5227ee47f7239b7c. It checked all cap endpoint histograms for 28 small permutation instances, all rooted Euler formulae on 10 small group/length instances, and the first-five phantom path in the actual 464-word seed. No worker-initiated mathematical command or other scientific computation was run.
+
+Exact-version reports referee-core-and-ring-v1.md, referee-r1a-v1.md and referee-r2-currents-v1.md are published. A generic unmarked-start overstatement was found in the R1.A proof, and an overbroad header phrase was found in R2 algebra. The first construction always uses a marked start; the second card properly scopes single-axis headers. Parent and other reviewers are handling explicit correction bindings. R1.B DSD and R2.03 remain proof-blind pending release. Scientific target remains unresolved.

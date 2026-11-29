@@ -1,0 +1,3 @@
+# Coordinator recheck of the coset-root correction
+
+I compared cosets_v1.py and cosets_v2.py. The only code difference looks up the actual identity signature in the given centers and uses the neutral subgroup representative at that center. The representative enumeration starts with the empty word. The original concrete sampler provided identity first; the arbitrary-list interface allowed it anywhere. On j009's four-vertex faithful slice with centers (b,identity), the new root is (1,0); the check multiplies its actual center and subgroup signatures and verifies identity. No full-J precomputation was attempted. The original defect and r3's objection remain on disk. This recheck accepts the root-selection fix only.

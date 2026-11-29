@@ -16,3 +16,15 @@ Same-model internal research, 29 November 2026. This ledger records drafts and e
 | RING: degree-n binary cyclic coefficient compiled in ≤10n+1 symbols | unresolved pending exact-version reconciliation | M1, elementary 2×2 action | coordinator/linear-ring-proof-v1.md and ring_sweep_v1.py | Blind R3 polynomial reconstruction, j005 finite algebra and native basis | Supply to DSD and check literal challenge map |
 | R1.A ambient PRP attempts | refuted for naive polynomial cap | Symmetric M1 walk, locally free subgroup, certified initial rank | r1-established-reduction/density-proof-001.md and cyclewalk-erratum-002.md | R3 statement-only independent proof and j003 cap enumeration | Replace with DSD embedding; review stronger rectangle bounds separately |
 | R2 initial polygon+square graph game | refuted | M1 parity and true five-letter relations | r2-distributional-construction/proof-02.md and proof-02a.md | R3 blind and j003 phantom example; j004 matched currents | Retain Euler fiber map; replace abstract polygons with actual induced domains |
+
+## Exact-version reconciliation, 14:37 UTC
+
+| Claim | Status | Assumptions | Evidence | Independent check | Action |
+| --- | --- | --- | --- | --- | --- |
+| CORE, NOSHIFT and RING | proved at stated component scope, internal | M1; C1 only for bounded-representative comparisons | coordinator/core-proof-v1.md, no-shift-subgroup-v1.md, linear-ring-proof-v1.md | r3 referee-core-and-ring-v1, j002 and j005 | Retain algorithms and their full-cover gaps |
+| R1 DENS, RECT, MID | proved at reviewed obstruction scope | DENS elementary; RECT has an extra sourced one-axis hypothesis as audited | r1 density-, rectangle-, midpoint-proof-001 | r3 referee-r1a-v1; j006; fresh r2 delay-erratum review | Reject scoped envelopes and finite midpoint supports |
+| R1 DSD framed encoding | conditional | Decisional syndrome decoding in the stated regime | r1 syndrome-proof-001 | r3 exact DSD report and j006 | True-word mode hiding only in the framed language |
+| R2 B174/W464 and Euler current transform | proved or conditional as stated, internal | M1; Euler transform needs the specified current law | r2 proof-01 and proof-02 with 01a/02a clarifications | r3 referee-r2-currents-v1; j003/004 | Reject original polygon ensemble, retain conditional map |
+| Static hidden small domains | refuted as a route, internal | actual normalized killed-bridge law per domain, polynomial vertex count | r2 proof-04 | r3 exact nonauthor domain review | Test the separate time-layered law |
+| Constant-class coverage reduction | conditional, proof under review | Independently proved positive mixture coverage + separate computational mode hiding | coordinator/unknown-mixture-proof-v1.md | r3 blind report; j010 signed finite checks | Need actual covering modes |
+| Mixed clock-fiber sampler | conditional on DSD for its restricted null only | Explicit fixed-path multiplicities and mixed lamps | coordinator/clock-fiber-proof-v1.md and clock_fiber_v1.py | r3 independent rank derivation; j010 all 256 actual small half-pairs | Full target refuted by even literal parities, seek less structured source |
