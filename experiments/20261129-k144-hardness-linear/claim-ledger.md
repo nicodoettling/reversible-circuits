@@ -64,3 +64,9 @@ Same-model internal research, 29 November 2026. This ledger records drafts and e
 | CFG-CROSS / TREE-DSD | proved / conditional on ordinary DSD | corrected E10 coefficient / actual single-address subgroup | native proof v2, address-syndrome v1 | referee-crossed-address-syndrome-v1.md | full U gap remains |
 | AXIS-STREAM / COMPOSED-GREEN | scoped proof / conditional | independent axes within non-G runs, true-phase-corrected class and finite J | coordinator/axis_stream_v1.py, axis-stream-phase-binding-v1.md, R1 composed_001.py | j033 and nonvacuous j035 | seek independently generated shorter classes |
 | HEX-AMALGAM | conditional at full-target scope | finite phases and one-axis hexagon heat | R2 proof-29,30,31.md | j032/j036, blind reports; exact version review requested | whole Y source missing |
+
+| WORM-GRID | proved at dictionary scope | fixed activity 1/72 for DSD | coordinator/worm-grid-proof-v2.md, worm-syndrome-proof-v1.md, j038 | r3-redteam-reference/referee-worm-and-syndrome-v1.md | retain dictionary theorem and full-target attack |
+| COMPOSED-GREEN and RELATIVE-PHASE | conditional full-target lifts | independent respective geometric input source, heat dependencies | R1 composed-proof-001.md, R2 proof-32.md | reciprocal referees plus common-slice coordinator j039 | seek unbroken real source |
+
+| CYCLIC-AMALGAM | conditional | R2.29–32 and an authentic independently generated cyclic core | coordinator/syllable-cyclic-proof-v1.md, j044/j047 | two independent statement checks, exact referee pending | eliminate the full-source gap |
+| NARROW-NO-WINDING | proved on narrow clocks | corrected high-row polynomial and even trace floor | R1 no-winding-proof-001.md, j043 | R3 referee-r1zaaab-v1.md | reject forced nonzero winding |

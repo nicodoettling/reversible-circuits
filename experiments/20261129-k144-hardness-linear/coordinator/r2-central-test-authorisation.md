@@ -1,0 +1,1 @@
+Test R2.37/38 physical P-edge protection, row16→15 conservative high-window distinction, dyadic allocation through s=65536 and exact mask identity. Finite mechanics only, deterministic as in script, 45s and 192 MiB, one process. Write complete JSON to central-raw-v1.json.
