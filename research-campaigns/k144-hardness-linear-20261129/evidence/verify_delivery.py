@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 C = Path("research-campaigns/k144-hardness-linear-20261129")
 E = Path("experiments/20261129-k144-hardness-linear")
 BASE = "14239a4ca073e4d4b643fcc9860cef0231a53fb6"
-FINAL_INDEX = C / "evidence/checkpoint-inventory-10.json"
+FINAL_INDEX = C / "evidence/checkpoint-inventory-11.json"
 INTEGRITY = C / "evidence/delivery-integrity.json"
 INVENTORY = C / "FILES.tsv"
 RESERVED = {str(FINAL_INDEX), str(INTEGRITY), str(INVENTORY)}
@@ -65,6 +65,7 @@ def change_set():
     changed.update(git("ls-files", "--others", "--exclude-standard", "--", E, C))
     for name in changed:
         require(research_path(name), f"scope violation at {name}")
+        require(".publish-" not in name and "__pycache__" not in name, f"transient file {name}")
         require((ROOT / name).is_file(), f"missing changed file {name}")
     return changed
 
@@ -86,10 +87,11 @@ def inventory_text():
 
 
 def save_inventory():
+    contents = inventory_text()
     dest = ROOT / INVENTORY
     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=dest.parent,
                                      prefix=".publish-", delete=False) as out:
-        out.write(inventory_text())
+        out.write(contents)
         out.flush()
         os.fsync(out.fileno())
         tmp = out.name
@@ -176,7 +178,8 @@ def historical_inventories(sealed):
             cursor = begin + size + 1
         require(cursor == len(packed), "unconsumed blob")
         checked[commit] = len(names)
-    require(len(checked) == 10 if sealed else len(checked) in (9, 10),
+    expected = int(FINAL_INDEX.stem.rsplit("-", 1)[1])
+    require(len(checked) == expected if sealed else len(checked) in (expected - 1, expected),
             "unexpected checkpoint history")
     return checked
 
@@ -231,6 +234,7 @@ def verify(sealed):
     require(next(r for r in claims if r["id"] == "G2")["status"] == "unresolved", "G2 status")
     if sealed:
         require(RESERVED <= files, "final records missing")
+    if sealed or (ROOT / INVENTORY).exists():
         require((ROOT / INVENTORY).read_text() == inventory_text(), "cumulative file inventory")
     return {
         "scope": "Static artifact integrity, source hashes, job receipts and version provenance. No mathematical program executed.",
