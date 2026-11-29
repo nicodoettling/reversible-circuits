@@ -1,0 +1,3 @@
+# Checkpoint 21, 17:53 UTC, final audit
+
+The two immutable final reports now include all role work. The coordinator's finite transport removes a separately supplied phase sampler and preserves the native qT reduction. R2.42 proves genuine two-phase information loss even for the randomized cyclic-erasure law. R2.43 transfers the genuine-displacement clique to the explicit transported source, so the first unresolved step is the conditional residual source rather than a missing phase oracle. The 40a/41/42/43 supplements and related static checks followed the heavy cutoff and have no new mathematical runs. Exact finite data remain attached to their earlier 15 reserved versions.

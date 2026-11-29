@@ -70,3 +70,11 @@ Same-model internal research, 29 November 2026. This ledger records drafts and e
 
 | CYCLIC-AMALGAM | conditional | R2.29–32 and an authentic independently generated cyclic core | coordinator/syllable-cyclic-proof-v1.md, j044/j047 | two independent statement checks, exact referee pending | eliminate the full-source gap |
 | NARROW-NO-WINDING | proved on narrow clocks | corrected high-row polynomial and even trace floor | R1 no-winding-proof-001.md, j043 | R3 referee-r1zaaab-v1.md | reject forced nonzero winding |
+
+| ALL-PHASE-FIELD | conditional DSD for coefficient observation | high spectator, marked SL3 field gap, bounded effective true section | all-phase-orbit-proof-v1.md; phase_field_v3.py; j052–j054 | R2/R3 independent statement checks, exact review underway | full phase and residual law open |
+
+| Phase transport and overlap | conditional full-word theorem; proved two-phase overlap | all 108 finite J generator sections, corrected based or cyclic names | phase-transport-proof-v1.md, R2 proof-41/42 | R3 referee-phase-transport-code-v1 plus final overlap audit | one ordinary zero-payload law remains |
+| Neutral field class | conditional on fixed-weight binary DSD for the reported observation | R1 AB narrow clocks, native Φ-neutral sections, R1.P and all-phase field bounds | neutral-transport-proof-v1.md | R3 referee-neutral-final-v1.md | full underlying law rejected by six-axis clique |
+| Latest sources | R1.AI unresolved; two R2/transport defaults refuted | model and real programs fixed | R1 report-003, R2 proof-43 | nonauthor R3 exact report and addenda | maintain new source obligation |
+
+| Spatial replacement v1 | conditional/static scoped positive and author refutation | loss of clique witnesses under bounded-complexity section transport | spatial-replacement-proof-v1.md, spatial_replacement_v1.py | after role cutoff; not numerically tested | keep separate from audited default attack; repair missing full-copy intervals |

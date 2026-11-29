@@ -1,0 +1,3 @@
+# Checkpoint 20, 17:38 UTC
+
+The cyclic proof and native kernel decoder received an independent exact-version review in referee-cyclic-03.md, including the positive factor-midpoint unrank and the periodic orbit quotient. The linear-entropy DSD conjugacy observation is now realized by cyclic_field_v1.py, and the native phase positive/negative bounds and independent reference branch are in proof-39.md and proof-40.md. j049 passed all 12 finite field companions and six native macros. Its weighted full ideal retains nonbase phase with at least 144^{-16} mass, distinguishing the proposed full source. Coordinator's new all-phase projection card is undergoing a separate check.

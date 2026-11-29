@@ -1,0 +1,3 @@
+# Phase-zero mixed native header
+
+Statement c2515901fa9ee9600e548c7a4940762940075d13f19e09e1d2944319b9dde960 read at 17:45Z after the fixed-v1 R2.40 assessment. For a fixed true mixed B174 with formal J phase e, its raw field evaluation Q is a computable SL3 matrix. To place the header first, navigate Q^-1 C afterwards; to put it last, navigate C Q^-1 first. The generic field section works on arbitrary supplied determinant-one matrices. Charge 174 native letters plus odd repair by shrinking n or treating inactive finite parameters. The final field conjugacy class and true physical endpoint are preserved on all tapes. The original source's phase-zero constant gap remains. This supplement claims an extra physical header only.
