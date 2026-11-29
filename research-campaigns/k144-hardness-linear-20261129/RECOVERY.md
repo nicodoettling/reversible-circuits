@@ -1,22 +1,13 @@
-# Prepared Fixed-Target Handoff
+# Live fixed-target handoff
 
-Fresh G2 allocation, not an old-session resume. EXACT m=2lambda=36s, fixed
-public K144. No changing length, library, cover or parameterization. Two
-independent construction/reduction routes are required. Shorter samplers and
-negative theorems are progress only and cannot trigger early operator handoff.
+29 November 2026 UTC. Attempt 000001 began at 13:39:42. The verified intake commit is 14239a4ca073e4d4b643fcc9860cef0231a53fb6. New work is confined to this worktree's two campaign artifact roots. The native goal is active on thread 01a22788-7016-75d0-b247-81e95de10dad, created once with no token budget. The exact target and historical qualifications are in MISSION.md. No mathematical result was promoted at entry.
 
-Read MISSION.md, prior positive packet at251c5e6 under intake/positive and its
-nested K144/older audit intake. Prior model/obstruction scope remains internal.
-MIX closes the old B2 witness; GP1 and S2 failed at36s; the newest unconditional
-sampler is only logarithmic in lambda, not a solution here. No old goal status
-is changed, accepted or silently promoted by preparation.
+All three workers started. tasks.json records their individual assignments and start responses. The bounded helper v0.4.4 passed the sandbox smoke, see evidence/j001-smoke.json and jobs.json. Only a coordinator reservation authorizes a mathematical job. The absolute heavy cutoff is 17:39:42, worker deadline 17:54:42, delivery reserve 18:09:42, graceful shutdown 18:38:37, hard deadline 18:39:42. No recovery or successor has been authorized beyond this allocation.
 
-Current base748d4f7 contains committed governing documents and the U1 work.
-Four total gpt-6.2-astra/ultra/default contexts; workspace-write/auto-review;
-18000second cap with1800second delivery reserve;128GiB/high96GiB/swap0 and
-16GiB bounded-job ceiling. No quota guard, manager, recovery/refill resume,
-successor or token budget. Use only CURRENT sealed helper/run/live lease.
+Read intake/positive/experiment/report.md, intake/positive/campaign/reconciliation.md and failure-registry.md, and the nested previous packet including the exact M1, B1, E1, FREE, MIX, XP1 and S2 reviews. These older same-model conclusions retain their original scope. The two route authors are preparing separate base games and compiler cards. First freeze blind statements and notify r3. The coordinator is working on an unbiased literal-word lift given a freely reduced core, and will test the distribution and size of the missing core. No base assumption is yet endorsed.
 
-On live entry create one new native goal, verify workers and sandbox smoke,
-maintain tasks/jobs and state, then begin the hardness-first route comparison.
-Only the two new artifact roots may be edited/committed by coordinator.
+## First research checkpoint, 14:07 UTC
+
+Native goal still active. Completed bounded jobs j001 through j005, no experiment in progress. See jobs.json, the experiment results.jsonl and raw outputs. j002 covers every faithful m=4 core fiber, j003 independently tests stopped permutations, Euler counts and a phantom graph; j004 classifies 42,444 rooted currents of 52,740 bridges and tests two mixed identities; j005 tests the new linear-length polynomial shear encoding. R1's initial PRP route fails on the ambient space, and its partial-certificate delay lemma requires that the initial rank be accepted. Keep cyclewalk-erratum-002.md and the two-rank counterexample. R2's polygon current assumption fails the word-parity and graph-coincidence tests. Its Euler decoding remains a separate conditional ingredient. The coordinator's ring sweep is a constructive way to encode e_ij(f(B)) with at most 10deg(f)+1 literal symbols; its standalone control remains visibly single-axis. No independently grounded target-level reduction is known.
+
+Next operations are the DSD convolution identity compiler, the injectively certified random-coset-domain current compiler and a weighted random-environment embedding for a genuine full-cover reduction. Maintain blind release logs for replacement games. Read the new claim ledger, role checkpoints, j003/j004/j005 and new source proofs. Fresh exact-version checks, not time or Git, determine internal claim acceptance. Report deadlines remain those above.

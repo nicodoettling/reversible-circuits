@@ -1,5 +1,5 @@
-# Hardness-First Report
+# Interim research report
 
-Prepared, no new research. The exact linear-length positive goal remains open.
-Keep both reduction/construction routes and all negative findings. Only a
-reviewed positive result at36s or the external cap ends scientific work.
+G2 is unresolved. The two initial constructions supply distinct reduction templates and fail before full-bridge security. Sparse returns defeat ambient cycle walking; word parity and a false vertex distinction defeat the initial polygon-current model. The latter still yields a strict conditional Euler decoding procedure. The first replacement routes study an actual syndrome-to-polynomial encoding and an injectively represented union of Cayley domains. See claim-ledger.md, the role proofs and blind reports.
+
+The coordinator's new literal compiler represents any binary degree-n polynomial in the shift B as one K144 elementary shear in at most 10n+1 symbols. Choosing two congruent polynomials produces an executable identity of exactly 36s on every tape, with conspicuous single-axis structure. The data in core-checks-raw-v1.json and ring-checks-raw-v1.json under coordinator cover the conditional free-core decoder and faithful linear embedding. A separate finite-subgroup argument integrates 108 letters including line-dependent gates and yields a lower bound on the typical reduced length of the true bridge. These are ingredients under review. No success or completion request is issued.

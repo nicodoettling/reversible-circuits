@@ -1,0 +1,27 @@
+# A repeated-sample test for small midpoint support
+
+Author version 001, 2026-11-29, pending nonauthor review. Fix K144-M1, d=144, lambda=18s, n=18s, m=2n and s>=15. Evaluate the literal prefix using rightmost-first action on the valid point p_s=(1,1,1,1,1,1), each coordinate integer 1. Let J(w) be its resulting valid point. Computing J uses O(n s^2) ordinary Boolean gate operations in the inherited evaluator model. J is a public function on literal outputs.
+
+**MID.** If B>=1, l=ceil(log2(B+1))<s and 9l<=n, then for every set T of at most B point values,
+
+    Pr_(w~U_s)[J(w) outside T] >= d^(-18l).
+
+In particular if a strict exact-identity compiler's midpoint image J has support of cardinality <=B(s) for some polynomially bounded B, a uniform classical PPT distinguisher using independent calls at the same public parameter achieves advantage at least 1/2 for all large s. One can use any computable dominating integer polynomial for B. No efficient representation of the support or membership test for it is assumed.
+
+## Distinct images at a common literal length
+
+In the first two blocks on axis zero let U(f)=1+E_01(f) and S denote the swap of the blocks, the product e_01(I)e_10(I)e_01(I). Over F2[t] use M_b=U(t+b)S for b=0,1. Its upper left 2-by-2 matrix has first row (t+b,1) and second row (1,0). Evaluating t at the actual M1 cyclic shift B gives length-four and length-five literal words for M_0 and M_1. For constant literal length nine, append the length-five identity XYXYe_01(I) to M_0 with X=e_02(I), Y=e_21(I). Append four identical involutions to M_1. None of these identities uses the input parameter or changes axis.
+
+Take the 2^l words z of l such macros. The initial coordinate at p_s has block vector (e_0,0,0). Over F2[t] start the first two coordinates at (1,0). Applying M_b sends (F,G) to ((t+b)F+G,F). At each stage F is monic of degree j, G has degree j-1 (degree minus infinity at zero). Euclidean division of the new first component by the new second recovers the quotient t+b and remainder G. Thus every new pair determines the bit and predecessor at the known length. This proves distinct polynomial pairs for distinct bit strings in the actual rightmost-first order. Since all degrees <=l<s, evaluation on e_0 at the cyclic B distinguishes these polynomial pairs. The remaining valid coordinates are fixed. Consequently the images z(p_s) are 2^l distinct values at one common literal length L=9l.
+
+## Injection at the midpoint
+
+For any true shorter bridge x y, |x|=|y|=n-L, the points x z(p_s) over the macro list remain distinct because x acts as a permutation. Choose one with value outside T and insert z rev(z) in the middle. The resulting true m-bridge has the required J, and removing its central 2L letters recovers x,y. Therefore the event contains at least Z_s(m-2L) words. Self-adjointness of the d-letter average P gives Z_s(m)/d^m <= Z_s(m-2L)/d^(m-2L), including equality of exponents at L=0. Division proves the displayed bound. The proof counts literal words and never assumes independent prefix and suffix values under a conditioned bridge. No efficient procedure for finding the chosen z is required for this counting injection.
+
+## Repeated draws and small-state compilers
+
+Set delta=d^(-18l). Collect distinct J values in fresh samples, stopping once B+1 values are seen. Under independent U_s, conditional on every full history with at most B collected values, the next sample is a fresh U_s and has probability at least delta of adding a value. Conditional tail iteration gives a mean waiting time at most 1/delta for each new value. The expected time to B+1 is at most (B+1)/delta, so by Markov it is at most q=ceil(2(B+1)/delta) with probability at least 1/2. Under the candidate the count can never exceed B. For B bounded by a fixed polynomial, q, storage and total evaluation costs are polynomial in lambda. Although q can have a very large fixed exponent, the security target quantifies over every polynomial.
+
+Suppose an output process emits its first n symbols, retains at most W possible internal states, and emits the rest from that state and independent fresh coins. Count all retained persistent information, including any seed, shared coin source, output readback, input buffering influencing the suffix, and random tape address if relevant. For each inhabited midpoint state, any reachable prefix and suffix in its continuation support can be concatenated. Pointwise identity forces the prefix endpoints for that state to agree, since one common suffix has a unique inverse endpoint. The sampler thus has at most W distinct midpoint endpoints and midpoint images, giving the claimed special case when W is polynomial. A small state label with hidden correlated future tapes does not meet this premise. The common figure lambda counts bits, not the number of possible retained states; a lambda-bit key can have 2^lambda values.
+
+**Regressions.** A single symbol prefix or fixed small s may not fit all macros for a particular B. Both explicit length conditions are necessary. On the tested input the first two coordinate blocks really are e_0 and zero, so B orientation rotates the basis but cannot identify polynomials below degree s. MID concerns point images at the specified cut, rather than support size of the entire word distribution. It permits efficient samplers using polynomially many random bits and exponentially many possible prefix/suffix states.

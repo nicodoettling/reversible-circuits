@@ -1,0 +1,5 @@
+# Blind halfway checkpoint at 13:59:56 UTC
+
+Start was acknowledged at 13:40:48 UTC. The role has been continuously active since then. Between 13:42 and 13:59 the worker froze the model-only report, the new literal frequency tail, independent derivations for the free-core kernel, the 108-subalphabet subgroup bound, the PRP cycle-walk law, exponential raw density and polynomial-rectangle obstruction, and two independent detectors of the frozen real currents. Every mathematical statement arrived by an exact public card or a separate coordinator relay. The two principal candidate cards have now been assessed. R1's last message announced an additional IND-CPA route without its actual game; that hypothetical variant is unassessed.
+
+An exact-case verification job has been requested for the PRP cap, Euler weighting and the phantom graph witness; none has been launched. No computation from a route directory, current author proof or code has been read. The mutool read of the immutable Kassabov primary PDF supplied the hypotheses of its one-axis Theorem 2.3. The current status is ready for exact-version referee release.
