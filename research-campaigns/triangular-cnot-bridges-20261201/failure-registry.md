@@ -1,0 +1,7 @@
+# Triangular CNOT regression registry, live
+
+* EXT-1. Equal lower bridge endpoint, gate totals and gap span do not determine the number of literal insertions. For two last-generator insertions into the n=4 lower words 2211 and 2112 (one-based labels), exact counts are 11 and 9 respectively. Preserve r2-triangular/halfway-v1.md, extension_v1.py and results-v1.json. This rejects the proposed statistic. It leaves other conditional samplers open.
+* CENT-1. The four-letter star commutator on a single control flips the shared target. Two such projections on different controls can cancel. A parity-only star identity test fails. See r3-reference/reference.py and ref-01-results.json.
+* CP-1. A conditional product bound cannot be inferred from two marginal lightness bounds. Full cached-prefix example in mathematical-proof-audit/references/probability-regressions.md. Include exact rational reproduction in validation; use pointwise iid suffix histories then a single explicit Bayes factor in LONG.
+* LIT-1. The lazy endpoint walk in Peres–Sly Theorem 1 has a half hold. Using it as a bridge sampler for the unpadded alphabet would change the target. See coordinator/source-obligation.md.
+* Previous candidate-specific K144 failures are preserved with source commits and checksums under intake/context/ and evidence/preparation-receipt.json. None is a premise or a negative conclusion about triangular CNOTs.

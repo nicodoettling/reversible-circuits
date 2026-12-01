@@ -1,0 +1,3 @@
+# Unconditioned mixing dependency check
+
+Peres and Sly, arXiv:1105.4402v2, Theorem 1 and §1.1, study uniformly chosen adjacent row additions over F2 with an independent half hold. Their discrete-time mixing upper bound is C n² for fixed TV tolerance. Left multiplication updates rows. Reversal of iid label order transfers endpoint probabilities to right multiplication. The theorem concerns unconditioned lazy endpoints. The literal law here has period two and every position is a CNOT. The long-regime proof below uses a direct estimate on a projected aperiodic walk inside an unchanged literal word. No Peres–Sly constant, conversion of lazy length, or literature bridge result enters the bound. [Primary paper, Theorem 1](https://arxiv.org/pdf/1105.4402)

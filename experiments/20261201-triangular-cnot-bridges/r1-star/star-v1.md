@@ -1,0 +1,41 @@
+# Fixed-length star CNOT and NOT bridges, author proof v1
+
+## Statement and dependency graph
+
+Fix nonnegative integers d,L. On d controls x and one bit z, let the public literal symbols be X_i (flip x_i) and Y_i (add x_i into z), one equally weighted symbol of each kind per coordinate. Each symbol is self-inverse. A list evaluates as an ordinary composition acting rightmost first. The target U is counting-uniform on length-L lists with identity composition. No gate flips z alone in the alphabet. On feasible inputs the algorithm in star_v1.py samples U exactly in expected bit time polynomial in d,L. With a precision k>=1 it uses strict bit time polynomial in d,L,k, emits a length-L identity on every tape and has TV distance at most 2^{-k}. For promised binary fractional digits of 0<epsilon<1 take k at the first 1 after the binary point. This consumes k=ceil(log2(1/epsilon)) digits, with equality also at powers of 2. A normalized binary floating representation carrying the position of its leading 1 suffices as well. If a calling format requires validating every input digit, input reading also costs the size of that encoding.
+
+A1 (group and feasibility) supports A2 (orbit completion counts). A2 supports A3 (literal unranking). A3 and independent fair bits imply A4 (expected exact, capped approximate), and A2–A4 imply A5 (cost). No imported mathematical theorem is needed. Claims are author-proved pending nonauthor audit. Baseline scope is this public alphabet, without transposition or triangular mixing claims.
+
+## A1. Group, direction, boundary
+
+For binary vectors a,b and binary c write F(a,b,c)(x,z)=(x+a,z+b·x+c). Substitution gives
+\[
+ F(a,b,c)F(a',b',c')=F(a+a',b+b',c+c'+b\cdot a'),\qquad
+ F(a,b,c)^{-1}=F(a,b,c+b\cdot a).
+\]
+Distinct triples have distinct maps. Evaluation at x=0,z=0 recovers a,c, and evaluation at each basis x recovers b relative to c. X_i=F(e_i,0,0), Y_i=F(0,e_i,0). For d>=1, (X_iY_i)^2=F(0,0,1), and products of X's followed by products of Y's give F(a,b,0). Thus the generated group consists of all 2^{2d+1} triples. Representing the central flip uses four letters. For d=0 the alphabet is empty and generates only identity. Every identity word has even count for each X_i and each Y_i by the a and b projections. Parity is necessary and insufficient in general, as (X_1Y_1)^2 witnesses. L=0 has one empty word in every dimension. For d>=1 all even lengths occur by repeated X_1, odd lengths are infeasible, and the 2d words of length two each double a single letter. For d=0, every positive length is infeasible.
+
+## A2. Weighted orbit recurrence
+
+A coordinate simultaneously permutes the entries of a and b by relabeling indices; the dot product and c are preserved. More precisely, permutations of the coordinates act on triples this way and relabel each gate within its family. Two triples are in the same orbit exactly when c and the four counts h_p=|{i:2a_i+b_i=p}| coincide. To see the reverse implication, pair their four coordinate classes by arbitrary bijections. The identity state is o_* = ((d,0,0,0),0). There are 2 binom(d+3,3) states for d>=1. For d=0 the extra central label is unnecessary and harmless in the table.
+
+Appending X_i on the RIGHT of the prefix toggles a_i and adds b_i to c, while appending Y_i toggles b_i and leaves c fixed. At source coordinate class p, denote the resulting orbit by X_p(o) or Y_p(o), respectively. Both transitions remove one from h_p and add one to h_{p xor 2} or h_{p xor 1}. X_p additionally xors (p mod 2) into c. Each transition of either kind has exactly h_p eligible labeled gates. With f_t(o) the number of ordered t-letter continuations taking a representative to identity, first-letter partition yields
+\[
+ f_0(o)=1_{o=o_*},\qquad
+ f_{t+1}(o)=\sum_{p:h_p>0} h_p[f_t(X_p(o))+f_t(Y_p(o))].
+\]
+The f_0 is valid because the identity orbit is a singleton. This recurrence proves by induction that the counts for every representative coincide, also directly following from the relabeling bijection. Two transitions reaching the same compressed state each contribute their full multiplicity. For example d=2 at o_* there are two labeled X choices with one common next histogram. Drawing a compressed state or move type uniformly would discard such weights.
+
+## A3. Deterministic literal unranking
+
+Compute the tables through L, letting H=f_L(o_*). For H>0 biject [0,H) onto the words in lexicographic gate order X_1,...,X_d,Y_1,...,Y_d. At each step retain the actual labeled coordinate classes and c. With t slots left, partition the current rank interval into consecutive intervals indexed by actual gates s, in the fixed order, each with integer size f_{t-1}(o_after_s). Partition equality follows from A2. Take the unique nonempty interval containing the current rank and subtract its starting offset. Updating the labeled state and recursing leaves a valid rank in its child range. With no slots left, positive f_0 forces identity and the rank is 0. Induction on t gives a bijection, so a uniform root rank gives probability 1/H to every literal word. Equivalently, on any positive-mass prefix, a labeled s has conditional probability f_{t-1}(o_after_s)/f_t(o). This uses the conditional completion count of the actual prefix; compressed orbit cardinalities do not enter this ratio.
+
+## A4. Fair bits, fallback and repeated outputs
+
+H=0 rejects infeasible input. H=1 requires no randomness. For H>1 set b=ceil(log2 H) and use fresh b-bit blocks giving independent integers uniform on [0,2^b). A block below H is admitted as rank. Conditional on every possible history of rejected blocks, acceptance probability is H/2^b>1/2, and each individual admitted rank has the same probability 2^{-b} in that trial. Therefore the exact sampler terminates almost surely, has expected fewer than two blocks, and outputs a uniform rank. Its unbounded tapes of all-rejections have measure zero. The strict sampler stops after k blocks, using the fixed word X_1^L if they all reject; this event is impossible for the singleton d=L=0 case. Feasibility guarantees this fallback has the literal target length and evaluates to identity. For rejection probability r=1-H/2^b, independence of fresh blocks gives probability r^k of exhausting the budget; the conditional probability remains r on every surviving history. The strict law is (1-r^k)U+r^k delta_fallback, hence TV=r^k(1-1/H)<=2^{-k}. This analysis uses one root rank; it incurs no factor L in the random error or cap. With independent tapes, q independent calls have TV at most q 2^{-k} from U^{⊗q} by a union coupling. No assumption of fresh randomness after caching a rejected draw is used.
+
+## A5. Bit model and reproducibility
+
+Use integer arithmetic, with no floating point. For d>=1 every table entry at layer t is at most (2d)^t. Write B=1+L ceil(log2(2d+1)), J=1+ceil(log2(d+L+2)). The dense implementation reserves 2(d+1)^3 cells per layer and precomputes at most eight weighted successors per valid state, indexing a state by the last three histogram counts and c. Across L layers there are O((L+1)(d+1)^3) arithmetic operations on B+O(J) bits, including multiplication by a number <=d. Each of the L decoding steps scans at most 2d labels, does constant-many small histogram and index operations and compares or subtracts at most B-bit ranks. On a bit-cost random-access model where table addresses and integers cost polynomial in their bit length, even schoolbook arithmetic gives O((L+1)(d+1)^3(B+J)^2) deterministic bit work, plus O(k(B+J)^2) in the strict fair-bit draw; expected random work omits k. Space is O((L+1)(d+1)^3(B+J)+LJ). A sequential-tape model can simulate each array access by scanning the polynomial-size table, preserving polynomial bit time. Cases d=0 and L=0 are finite by the same table construction. A multi-bit RNG primitive in the reference implementation stands for its requested number of fair bits. Seeded generators in validation serve only reproducibility.
+
+The decoded outputs should be compared both to direct action on 2^{d+1} points and to exhaustive literal words on small d,L. A separate raw validation documents exact endpoint, rank, syntax, prefix and fallback checks. These establish implementation agreement on their finite ranges.

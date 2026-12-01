@@ -1,0 +1,5 @@
+# Checkpoint, 17:45 UTC
+
+G4 all feasible lengths remains open. Proof/code for a polynomial dense regime are frozen for review: coordinator/long-proof-v1.md (SHA-256 4a9667d47ff19c60f6a62712f79491d56fd76e3ba902a05d8af89e899237cafe), coordinator/triangular_dense_v1.py (b22a0f5af90a8523bdab83fc92e3113e8dd21d8126a0c25d7a1143fbc0e0cbf3). Disjoint singleton and adjacent-order slots permit parity correction and full-rank affine row solves from the bottom up. An iid right-to-left proof bounds rank failure, and every good skeleton has the same bridge probability. r3 froze two blind assessments before access. Star core and first reference checks are frozen. Exact row insertion has a concrete multiplicity obstruction. See evidence/jobs-01.md for released reservations.
+
+Next investigations: finish adversarial exact-version implementation reviews and independent verification; prove and implement rare exponential fallback at expected polynomial cost using two disjoint dense certificates; r1 pursues a linear-length sparse regime via spatial support components. No new claim is certified by this checkpoint.
