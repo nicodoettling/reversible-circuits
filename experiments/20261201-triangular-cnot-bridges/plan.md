@@ -24,3 +24,9 @@ Use independent literal and matrix arithmetic, exact rational distributions
 when feasible, multiple fixed stochastic seeds, raw structured results and
 exact command/commit/source/runtime metadata. Finite checks are not asymptotic
 TV or complexity proofs. Star completion or endpoint mixing is not G4 completion.
+
+## Executed queue
+
+The project map and intake fixed the historical context before scientific work. Initial jobs derived the star orbit theorem, column-extension law and independent functional evaluator. The referee froze both the initial blind assessment and its dense-regime supplement before seeing the proposed proof. The coordinator and workers then developed disjoint parity and adjacent-order intervals, a row-rank certificate and exact Bayes normalization. Adaptive follow-ups tested disjoint gapless intervals, a precision-independent threshold, polynomial-space exceptional counting, sparse connected runs and the fixed-base counting reduction.
+
+The individual failure modes and smallest checks are recorded alongside each proof. The central cap, resource estimates, actual commands and reserved serial jobs are recorded in the campaign's evidence files. All computation uses Python's standard library. The final cross-check runs every numerical verifier from an immutable committed source snapshot before publishing the decision.

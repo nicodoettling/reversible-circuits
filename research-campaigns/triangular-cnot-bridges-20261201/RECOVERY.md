@@ -4,8 +4,10 @@ Attempt 000001 on campaign/triangular-cnot-bridges-20261201. Prepared base ce9dd
 
 Start 17:34:34 UTC, new expensive work cutoff 20:49:34, reports 20:59:34, delivery 21:04:34, graceful shutdown 21:33:29, hard boundary 21:34:34. Cap and run are in ../attempts/000001 relative to worktree. Only the coordinator writes campaign ledgers and makes explicitly scoped local commits.
 
-## Live decisions
+## Current source freeze
 
-The frozen target and boundaries are in MISSION.md. The prepared intake and earlier candidate-specific failures remain intact. The long literal sampler proof and code have passed nonauthor mathematical audits and a blind-derived reference check on complete tiny fibers. Independent coordinator reproduction and delivery reconciliation are pending. The star theorem and code have passed initial exact diagnostics. See frontier-1745.md, failure-registry.md and evidence/jobs-01.md. Each worker owns the correspondingly prefixed directory in the experiment root.
+Last externally verified checkpoint at freeze: 01a0f5355e3582be049b8fe70a169fc6bbd449a6, generation 3, manifest ed96f9ed674db54f6d54a717a4cdc9414b74822d094bd1c974b6ab5c216b2137. All three worker reports are final. See tasks.json, claims.json, review-bindings.json and the three job ledgers. Each checksum covers its named file under the experiment root. The immutable intake remains context for earlier distinct targets.
 
-Stable checkpoint scope: core strict dense proof, reference code, star and fixed-base artifacts. Newer sparse linear, exact expected dense and fixed-base interpolation work remain under review on disk. Next: finish code/review of those claims, independently reproduce, write final reconciliation and request review only for the precise regime gate if it passes. G4 all feasible lengths remains open and active.
+I1 now has two exact-version integration reviews, including the referee who first received blind models. For n≥3 and any even L≥1024 n⁶, exact expected-polynomial uniform and strict arbitrarily accurate samplers are established at internal proof scope, including polynomial workspace. The sparse linear regime and all-length star control are separate. A coordinator cross-check exercised the combined public API through length 600000. The checked fixed-base gap and retry-space correction remain recorded. G4 all feasible lengths is unresolved and remains active.
+
+Next: checkpoint these immutable sources and raw results, run coordinator/reproduce.py on that exact commit under the sealed helper, inspect the payload comparisons and issue the decision memo/early-gate review request only after success. No successor attempt or independent resumption is authorized.
