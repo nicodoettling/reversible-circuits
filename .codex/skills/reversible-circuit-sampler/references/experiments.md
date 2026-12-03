@@ -65,6 +65,23 @@ can remain useful after rare-event conditioning; absolute TV alone may not.
 Compare any residual inverse-polynomial bias with the declared security
 parameter rather than calling a numerically small bias negligible.
 
+## Conditioned Comparison Routes
+
+When a coupling lemma averages over newly randomized auxiliary labels,
+condition the whole preparation/label/instruction experiment per original
+input. Do not silently replace this with conditioning instructions separately
+for each realized label assignment: the averaged success bound need not hold
+pointwise. Prove a per-input joint success lower bound and carry its reciprocal
+through every physical-stage density estimate.
+
+For randomized preparation, use a fixed padded schedule of stationary kernels
+before conditioning, including failure paths. If encoding counts only the
+final word and a unique root, marginalize preparation histories through the
+unconditioned stationary final-word law; do not assume those histories are
+invertible. Retain unused random fields in full instruction coordinates when
+later interpolation uses product-measure counting. Validate the conditioning
+normalization on a small example with unequal per-input success probabilities.
+
 ## S_10 Testing
 
 `S_10` has `10! = 3628800` elements and 45 transpositions. Direct permutation arithmetic is fine. Full word enumeration is not fine for moderate `m`.

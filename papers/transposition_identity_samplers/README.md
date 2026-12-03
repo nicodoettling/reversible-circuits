@@ -38,7 +38,7 @@ Scope:
 - long-length support-profile conductance and all-endpoint pair connectivity,
 - sharp spaced-prefix cut bounds and a relabeling reduction at quadratic length,
 - an `Omega(N^4)` quadratic mixing lower bound, including the relabeling quotient,
-- polynomial worst-case pair-chain mixing for every even `m>=C N^7 log N`,
+- polynomial worst-case pair-chain mixing for every even `m>=C N^6 log N`,
   with conductance `Omega(1/(m^3 d^4))`, gap `Omega(1/(m^5 d^4))`, and
   a constant-factor transfer to the project `{3,4,5}` heat bath,
 - current regime-specific polynomial-mixing proof obligations,
@@ -64,6 +64,14 @@ The November 28 dense-mixing audit is in
 not a resolution of mixing at quadratic or `N log N` lengths. The physical
 walk is the original pair bath; random instructions and long routes are
 proof coordinates rather than additional update operations.
+
+The December 3 extension, `sections/refreshed_square_mixing.tex`, lowers the
+sufficient threshold from `C N^7 log N` to `C N^6 log N` using independent
+square refreshes and joint per-input preparation/encoding conditioning.
+Its report, role reviews, exact checks and retained negative findings are in
+`../../experiments/20261203-dense-threshold/`. The November 28 proof is
+preserved unchanged as the source of the interpolation and congestion lemmas.
+This remains internal review and does not locate a sharp transition.
 
 Build, if a LaTeX distribution is installed:
 

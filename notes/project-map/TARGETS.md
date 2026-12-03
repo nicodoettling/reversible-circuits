@@ -76,17 +76,17 @@ At fixed feasible N,m, find a positive exact connection primitive or a controlle
 
 ## T-HEATBATH: Audit and lower the dense local-mixing threshold (reserve research/audit)
 
-Independently referee the dense synchronization/splice-density proof, then lower its sufficient N^7 log N threshold or resolve the all-endpoint base scale. Quadratic invariant-cut and exact growing-window implementation targets remain distinct.
+Independently referee the refreshed-square joint-conditioning and inherited splice proof, then lower the sufficient N^6 log N threshold or resolve the all-endpoint base scale. Quadratic invariant-cut and exact growing-window implementation targets remain distinct.
 
-- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing)
+- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed)
 - Advance: Would advance a distinct mixing theorem, not merely produce another direct sampler.
-- First test: Read the November 28 theorem and audit ledger together with the November 24 obstruction and November 26 reductions. Check per-input preparation, unique even fixed roots, one instruction coordinate per splice index and scan normalization.
+- First test: Read the December 3 proof and claim ledger alongside the preserved November 28 route and November 24 obstruction. Check fresh-label chronological independence, fixed stationary schedules, joint conditioning per original input and unique-root instruction counting. Avoid the rejected shape-potential and nonexpansion-only shortcuts.
 - Positive: A verified lower length threshold, an all-endpoint base bound, or an efficient exact implementation of the ideal growing-window kernel. Dense identity mixing itself is now proved internally.
 - Negative: A concrete gap in the dense proof or a bottleneck in a regime below its sufficient threshold; do not seek a contradictory dense bottleneck without identifying a failed premise.
 - Stop or pivot: Do not seek a universal polynomial fixed-slot gap, infer full mixing from profile expansion, or substitute an auxiliary kernel without comparison.
 - Effort: A bounded new target requires separate authorization; no historical campaign resume.
 - Uncertainty: Dense identity mixing proved internally; quadratic and all-endpoint base-scale mixing unresolved; universal small-slot mixing refuted.
-- Rationale: The new positive theorem narrows the local-mixing frontier while preserving the intermediate obstruction and direct-sampling distinctions.
+- Rationale: A factor-N improvement is proved internally. The remaining dK preparation and all-input synchronization costs are named method limits; they do not prove a sharp transition.
 
 ## T-ALTERNATIVES: Different generators or cryptographic target (reserve scope decision)
 

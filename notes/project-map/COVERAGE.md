@@ -4,7 +4,7 @@
 
 Actual filesystem inventory, including dirty/untracked research, with runtime worktrees excluded. The 2026-11-06 consolidation imports both campaign histories and traces their exact statements/internal reconciliations without new asymptotic proof certification. I1, genus-scaling and the two noisy-word attacks have inherited scoped internal verdicts; exact sparse sampling and foreground projections remain provisional. Older October author records retain their previous statuses/source pins. Historical preparation documents are not current launch authority. One named clean genus check was reproduced; most raw archive microclaims were not freshly reviewed. No formalization branch was discovered. See integration-2026-11-06-campaigns.md and the earlier dated integration receipts for exact read depth and preserved disagreements.
 
-Discovery baseline: 4603 entries; 920 ledger/mission branches. Counts are navigation inventory, not numbers of reviewed theorems.
+Discovery baseline: 4622 entries; 920 ledger/mission branches. Counts are navigation inventory, not numbers of reviewed theorems.
 
 ## authority: Project authority and navigation
 
@@ -88,7 +88,7 @@ Records: [EXP-EDGE](RESULTS.md#exp-edge)
 
 ## manuscript: Manuscript and historical synthesis
 
-27 discovered entries. selected sections mapped; remaining sections pending. Depth: theoretical status, dense sampler, expander section, bibliography selected.
+28 discovered entries. selected sections mapped; remaining sections pending. Depth: theoretical status, dense sampler, expander section, bibliography selected.
 
 Manuscript proof revisions are a separate audit/integration target. LaTeX build products are not mathematical certification.
 
@@ -294,6 +294,14 @@ No independent human/formal certification, sharp threshold or resolution of quad
 
 Records: [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing)
 
+## dense-threshold: December 3 refreshed-square threshold improvement
+
+18 discovered entries. scoped new threshold and supporting lemmas promoted; unsuccessful shortcuts retained. Depth: complete new proof and inherited dependencies inspected by coordinator; final analytic role reports and all exact code/results read.
+
+Workers reviewed supplied excerpts without tools; correlated internal review, no independent human/formal certification or sharp transition.
+
+Records: [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed)
+
 ## Unresolved and Reconciled Discrepancies
 
 - **C-IRRED (documentarily reconciled):** Historical AGENTS/GOAL_SPEC retain conditional classification wording; the manuscript now proves irreducibility from self-contained all-endpoint pair connectivity. Earlier M01 records agree. m=2 remains excluded for the project kernel; universal quantitative mixing is refuted by O-LOCAL-BOTTLENECK. [scope](../../GOAL_SPEC.md), [manuscript-status](../../papers/transposition_identity_samplers/sections/theoretical_status.tex), [hb-irred](../../experiments/20260811-polynomial-mixing-resolution/cycle-01/mission-M01/proof.md), [hb-irred-audit](../../experiments/20260811-polynomial-mixing-resolution/cycle-01/mission-M01-audit/report.md)
@@ -310,8 +318,8 @@ Records: [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing)
 Full files are fingerprinted; listed read scopes may be excerpts only.
 
 - [scope](../../GOAL_SPEC.md): Decision question, exact kernel, baseline, routes and role definitions; historical scope, not current sampler frontier.
-- [handoff](../../HANDOFF.md): Context, dense recursive section, expected-length and hardness sections; selected sections, not a new cryptographic audit. November 24 delta reviewed: scoped conductance integration; unchanged earlier claims retain their existing review depth. November 26 delta reviewed: explicit ideal growing-window theorem, all-endpoint base reduction and conservative quadratic reductions; unchanged original passages retain their existing status. November 28 delta reviewed: dense identity local mixing and project-kernel transfer, or added LPW Theorem 12.4 citation; original supporting passages and references otherwise retained.
-- [manuscript-status](../../papers/transposition_identity_samplers/sections/theoretical_status.tex): Complete section read; conditional wording compared with later archived audits. November 24 delta reviewed: scoped conductance integration; unchanged earlier claims retain their existing review depth. November 26 delta reviewed: explicit ideal growing-window theorem, all-endpoint base reduction and conservative quadratic reductions; unchanged original passages retain their existing status. November 28 delta reviewed: dense identity local mixing and project-kernel transfer, or added LPW Theorem 12.4 citation; original supporting passages and references otherwise retained.
+- [handoff](../../HANDOFF.md): Context, dense recursive section, expected-length and hardness sections; selected sections, not a new cryptographic audit. November 24 delta reviewed: scoped conductance integration; unchanged earlier claims retain their existing review depth. November 26 delta reviewed: explicit ideal growing-window theorem, all-endpoint base reduction and conservative quadratic reductions; unchanged original passages retain their existing status. November 28 delta reviewed: dense identity local mixing and project-kernel transfer, or added LPW Theorem 12.4 citation; original supporting passages and references otherwise retained. December 3 delta reviewed: refreshed-square sufficient threshold N^6 log N, joint-conditioning requirement and internal review scope; earlier supporting passages remain intact.
+- [manuscript-status](../../papers/transposition_identity_samplers/sections/theoretical_status.tex): Complete section read; conditional wording compared with later archived audits. November 24 delta reviewed: scoped conductance integration; unchanged earlier claims retain their existing review depth. November 26 delta reviewed: explicit ideal growing-window theorem, all-endpoint base reduction and conservative quadratic reductions; unchanged original passages retain their existing status. November 28 delta reviewed: dense identity local mixing and project-kernel transfer, or added LPW Theorem 12.4 citation; original supporting passages and references otherwise retained. December 3 delta reviewed: refreshed-square sufficient threshold N^6 log N, joint-conditioning requirement and internal review scope; earlier supporting passages remain intact.
 - [manuscript-dense](../../papers/transposition_identity_samplers/sections/rank_recursive_sampler.tex): Theorem statement and named recurrence/complexity passages previously inspected; no fresh line-by-line proof review.
 - [expander](../../papers/transposition_identity_samplers/sections/expander_gate_sets.tex): Whole section read; different generator model and transfer caveats. November 24 delta reviewed: scoped conductance integration; unchanged earlier claims retain their existing review depth.
 - [references](../../papers/transposition_identity_samplers/sections/references.tex): Whole short bibliography; DOI metadata only. November 24 delta reviewed: scoped conductance integration; unchanged earlier claims retain their existing review depth. November 28 delta reviewed: dense identity local mixing and project-kernel transfer, or added LPW Theorem 12.4 citation; original supporting passages and references otherwise retained.
@@ -496,6 +504,19 @@ Full files are fingerprinted; listed read scopes may be excerpts only.
 - [dense-mixing-ledger](../../experiments/20261128-dense-mixing-audit/claim_ledger.md): Every per-claim status and action inspected, including unresolved smaller regimes.
 - [dense-mixing-check](../../experiments/20261128-dense-mixing-audit/check.py): Complete deterministic exact checker inspected and executed.
 - [dense-mixing-results](../../experiments/20261128-dense-mixing-audit/results.jsonl): All exact result records inspected; no finite-to-asymptotic inference.
+- [refreshed-proof](../../papers/transposition_identity_samplers/sections/refreshed_square_mixing.tex): Complete new proof rederived: fresh-square event count, chronological synchronization, joint per-input conditioning, unique-root encoding, inherited splice transfer, and scope boundaries.
+- [refreshed-plan](../../experiments/20261203-dense-threshold/plan.md): Complete authorized bounded scope and target/kernel conventions.
+- [refreshed-manifest](../../experiments/20261203-dense-threshold/run_manifest.md): Complete commands, environment, role tool limitations and terminal conditions.
+- [refreshed-report](../../experiments/20261203-dense-threshold/report.md): Complete scoped promote report, retained negative findings and review limits.
+- [refreshed-ledger](../../experiments/20261203-dense-threshold/claim_ledger.md): Every claim status, assumption, check and action inspected.
+- [refreshed-probe](../../experiments/20261203-dense-threshold/square_probe.py): Complete deterministic exact conditional-law and event-count checker read and executed.
+- [refreshed-check](../../experiments/20261203-dense-threshold/check.py): Complete independent finite checker read and executed: literal instructions, stationary refresh, joint conditioning and failed shape potential.
+- [refreshed-square-results](../../experiments/20261203-dense-threshold/square-results.jsonl): All 65 nontrivial even cycle-type output records through S10 inspected; finite falsification only.
+- [refreshed-results](../../experiments/20261203-dense-threshold/results.jsonl): All 18 environment and finite-check records inspected, including boundaries.
+- [refreshed-inherited-results](../../experiments/20261203-dense-threshold/inherited-check-results.jsonl): Complete rerun output of the unchanged November 28 checker inspected; all cases pass.
+- [refreshed-progress](../../experiments/20261203-dense-threshold/roles/r1-progress/report.md): Complete analytic report and negative findings reviewed; coordinator transcribed worker output, worker had no filesystem/tools.
+- [refreshed-preparation](../../experiments/20261203-dense-threshold/roles/r2-preparation/report.md): Complete joint-conditioning derivation and square-abundance obstruction reviewed; coordinator transcribed worker output, worker had no filesystem/tools.
+- [refreshed-frontier](../../experiments/20261203-dense-threshold/roles/r3-frontier/report.md): Complete adversarial analytic audit and quantifier corrections reviewed; worker saw supplied excerpts, not a blind full-source review.
 
 ## Branch Retrieval
 

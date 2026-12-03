@@ -2,15 +2,15 @@
 
 # Research Project Map
 
-Documentary consolidation: 2026-11-28 (Europe/Berlin).
+Documentary consolidation: 2026-12-03 (Europe/Berlin).
 
 **Question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
 
 **Current answer:** Global near-uniform samplers survive in short, sparse and sufficiently long regimes; no all-length theorem is established. The consolidated campaigns add exact connected genus-two constructions and a uniform exact connected sampler with cost A C^(g+1)(N+g+2)^15. This is polynomial at logarithmic genus but does not close the global intermediate-length gap. An exact sparse global candidate has unfinished review and remains provisional.
 
-**Two different frontiers:** Connected words can be sampled at every genus with exponential genus cost; global all-length polynomial sampling remains open. A new balanced support-component bottleneck refutes universal polynomial mixing of the local {3,4,5} heat bath. Local mixing is now proved for identity words at even m>=C N^7 log N; quadratic and all-endpoint N log N mixing remain unresolved. Direct sampling proves no gap for that walk.
+**Two different frontiers:** Connected words can be sampled at every genus with exponential genus cost; global all-length polynomial sampling remains open. A new balanced support-component bottleneck refutes universal polynomial mixing of the local {3,4,5} heat bath. Local mixing is now proved for identity words at even m>=C N^6 log N; quadratic and all-endpoint N log N mixing remain unresolved. Direct sampling proves no gap for that walk.
 
-**Evidence level:** Campaign results are documentary imports of exact statements and scoped internal verdicts, not fresh mathematical certification. Same-model reviews are correlated. Initial provisional banners are retained alongside later exact reconciliations. The older October author records keep their provisional scope; the large heat-bath archive remains only partly traced. Interrupted sparse-sampler reviews are not accepted by this consolidation. The November 24 conductance records instead include fresh single-session proof review and exact checks, with no independent human certification. The November 28 dense-mixing record likewise has a complete single-session proof audit and exact checks, with its smaller-length questions left open.
+**Evidence level:** Campaign results are documentary imports of exact statements and scoped internal verdicts, not fresh mathematical certification. Same-model reviews are correlated. Initial provisional banners are retained alongside later exact reconciliations. The older October author records keep their provisional scope; the large heat-bath archive remains only partly traced. Interrupted sparse-sampler reviews are not accepted by this consolidation. The November 24 conductance records instead include fresh single-session proof review and exact checks, with no independent human certification. The November 28 dense-mixing record likewise has a complete single-session proof audit and exact checks, with its smaller-length questions left open. The December 3 improvement has coordinator proof reconstruction and exact checks, with three analytic workers reviewing supplied excerpts; workers had no filesystem/tools and this remains correlated internal review.
 
 **Conventions:** Products act rightmost first. The core word models are labeled and ordered; auxiliary graph models are declared separately. Time is polynomial in N and m, not log N wires. Odd identity length is infeasible; m=0 is the empty word; m=2 is a uniform doubled transposition; N=2 has one word at each even length. For a connected identity component on v labels, ell=2v-2+2g defines its nonnegative genus g, a measure of length beyond the minimum.
 
@@ -26,6 +26,8 @@ Documentary consolidation: 2026-11-28 (Europe/Berlin).
 
 **Dense local mixing (2026-11-28):** The [supplied-proof audit](experiments/20261128-dense-mixing-audit/report.md) proves Phi>=c/(m^3 d^4) and gap>=c/(m^5 d^4) for the original pair heat bath at every even m>=C N^7 log N, d=binom(N,2), from every initial circuit. A constant-factor form comparison transfers this to the project {3,4,5} chain. This is a sufficient dense identity regime, not the missing all-endpoint base theorem or a solution at m=N^2.
 
+**Lower dense threshold (2026-12-03):** The [refreshed-square proof](experiments/20261203-dense-threshold/report.md) lowers the sufficient local-mixing length to every even m>=C N^6 log N with the same gap and conductance exponents. Fresh uniform squares improve coupling progress; joint conditioning of preparation, labels and instructions preserves bounded density. The slow family remains existential around m=N^(2/3), up to logarithmic factors. Quadratic mixing and a sharp eventual threshold remain open; m=4 is already fast for K345.
+
 ## Surviving Samplers
 
 - Exact short bridges: polynomial for m <= A(log N)^2, with fixed A; the full algorithm has exp(O(sqrt(min(m,N)))) state growth. [S-SHORT](notes/project-map/RESULTS.md#s-short)
@@ -35,7 +37,7 @@ Documentary consolidation: 2026-11-28 (Europe/Berlin).
 - Exact small-support components of any genus: a quotient-state decoder reaches support size proportional to log(N+m), capped at N. [S-QUOTIENT](notes/project-map/RESULTS.md#s-quotient)
 - Connected genus-two arbitrary-endpoint sampling is exact, with conservative expected O(v^11 log^3(v+1)) bit time; a separate cut construction handles identity genus two. [S-G2](notes/project-map/RESULTS.md#s-g2)
 - One exact connected sampler handles every genus with expected A C^(g+1)(N+g+2)^15 bit time. For each fixed K, g<=K log(N+2) is polynomial-time. This is not a global all-length theorem. [S-GENUS-FPT](notes/project-map/RESULTS.md#s-genus-fpt)
-- Actual local pair and {3,4,5} walks mix in polynomial time at every even m>=C N^7 log N, with tunable epsilon and explicit coarse conductance/gap bounds. The dense threshold is sufficient, not sharp. [HB-DENSE-PAIR-MIXING](notes/project-map/RESULTS.md#hb-dense-pair-mixing)
+- Actual local pair and {3,4,5} walks mix in polynomial time at every even m>=C N^6 log N, with tunable epsilon and explicit coarse conductance/gap bounds. The dense threshold is sufficient, not sharp. [HB-DENSE-REFRESHED](notes/project-map/RESULTS.md#hb-dense-refreshed)
 
 ## What Failed
 
@@ -50,7 +52,7 @@ Documentary consolidation: 2026-11-28 (Europe/Berlin).
 
 - Exact macro assembly is available. The connected primitive's exponential genus dependence must be removed or paid in expectation to obtain a global theorem in new regimes; the stronger uniform-polynomial sufficient condition remains open. [R-CONNECTED](notes/project-map/RESULTS.md#r-connected)
 - No all-length sampler is established, and no general hardness theorem explains the uncovered range. [G-ALL](notes/project-map/RESULTS.md#g-all)
-- Support-profile cuts have conductance Theta(N^-3) at m>=C N log N. The new very-dense theorem resolves full mixing above C N^7 log N; quadratic mixing and restricted-profile estimates remain open. [HB-CONDUCTANCE-BOUNDS](notes/project-map/RESULTS.md#hb-conductance-bounds)
+- Support-profile cuts have conductance Theta(N^-3) at m>=C N log N. The new very-dense theorem resolves full mixing above C N^6 log N; quadratic mixing and restricted-profile estimates remain open. [HB-CONDUCTANCE-BOUNDS](notes/project-map/RESULTS.md#hb-conductance-bounds)
 - Every endpoint at lengths Theta(N log N) is the sufficient base target for longer local mixing. The ideal growing-window bath is fast in completed updates; implementation remains separate. [HB-WINDOW-REDUCTIONS](notes/project-map/RESULTS.md#hb-window-reductions)
 - Quadratic superpolynomial bottlenecks can be sought among relabeling-invariant cuts, beyond well-separated prefix tests. Claimed sharper source exponents are unverified. [HB-QUADRATIC-REDUCTIONS](notes/project-map/RESULTS.md#hb-quadratic-reductions)
 

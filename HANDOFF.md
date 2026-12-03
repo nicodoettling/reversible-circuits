@@ -1,5 +1,33 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Lower dense threshold by refreshing squares (2026-12-03)
+
+**Proved in a new internally reviewed extension:** the sufficient length for
+the original pair heat bath and project `{3,4,5}` chain improves from
+`C N^7 log N` to **`C N^6 log N`**, for even identity lengths and `N>=3`.
+The bounds remain `Phi >= c/(m^3 d^4)`, `gap >= c/(m^5 d^4)`, and
+`t_mix(epsilon) <= C m^5 d^4 (m log d + log(1/epsilon))`, `d=binom(N,2)`.
+
+The [new proof](papers/transposition_identity_samplers/sections/refreshed_square_mixing.tex)
+refreshes equal pairs on a fixed extracted-pair grid. Averaging over fresh
+square labels gives discrepancy-progress probability at least `b^2/(2N^3)`
+and reduces the synchronization budget to `O(N^4 log N)` squares. Conditioning
+the complete preparation/refresh/root/instruction experiment per original
+input preserves the needed physical and encoding densities. Conditioning
+only after fixing refreshed labels would not justify the argument.
+
+The [report and ledger](experiments/20261203-dense-threshold/report.md) retain
+the earlier route lemmas as dependencies, independent analytic excerpt review,
+and exact new/inherited checks. The analytic workers lacked filesystem/tools;
+the coordinator inspected source files and ran all calculations. This is
+correlated internal review, not independent human or formal certification.
+
+This does not locate a sharp transition. The slow family remains existential
+in N, in a band `N^(2/3)` up to logarithmic factors. At `m=4` the project
+chain is already fast by a whole-word refresh branch. Quadratic mixing and
+the all-endpoint `N log N` base theorem remain unresolved. The November 28
+proof and its historical threshold below are preserved unchanged.
+
 ## Dense local mixing audit (2026-11-28)
 
 **Proved in the supplied draft and checked in a single-session audit:**
