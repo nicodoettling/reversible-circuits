@@ -73,6 +73,21 @@ Its report, role reviews, exact checks and retained negative findings are in
 preserved unchanged as the source of the interpolation and congestion lemmas.
 This remains internal review and does not locate a sharp transition.
 
+The December 3 endpoint-buffer follow-up,
+`sections/endpoint_buffer_routes.tex`, uses multiplicative endpoint smoothing
+at `B=ceil(8N log(N+1))` to cancel the factorial route-counting loss. It
+reduces longer pair mixing to all endpoint fibers at the single length `B+1`.
+The required local base gap remains unresolved; the unconditional dense
+threshold is unchanged. Exact checks and a separate auxiliary instruction
+buffer result are in `../../experiments/20261203-endpoint-buffer-routing/`.
+
+The December 4 follow-up `sections/rare_cap_mixing.tex` strengthens slow
+mixing to every even `C N^(2/3)(log N)^(4/3) <= m <= epsilon N`, with
+worst-case time at least `exp(c N/sqrt(m))`. The obstruction uses a rare
+trap and makes no almost-all-global-start claim over this whole band.
+Its evidence is in `../../experiments/20261203-232415-fast-slow-frontier/`.
+The sufficient fast threshold remains `C N^6 log N`.
+
 Build, if a LaTeX distribution is installed:
 
 ```bash

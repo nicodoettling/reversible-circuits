@@ -1,5 +1,63 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Explicit worst-case slow band (2026-12-04)
+
+**Proved from the audited conditional switching bounds:** for all sufficiently
+large N and every even `C N^(2/3)(log N)^(4/3) <= m <= epsilon N`, the pair
+and project `{3,4,5}` chains have worst-case mixing time at least
+`exp(c N/sqrt(m))`, hence at least `exp(c' sqrt(N))` throughout the band.
+Here C is sufficiently large and epsilon sufficiently small, both absolute.
+This covers each fixed exponent `2/3<alpha<1` at `m=N^alpha+O(1)` and small
+constant multiples of N. The earlier theorem only selected an existential
+N for each m, with an almost-all-global-start guarantee.
+
+The new [rare-cap proof](papers/transposition_identity_samplers/sections/rare_cap_mixing.tex)
+uses a nonempty capped-component set with stationary mass at most `2^-m`.
+Balance is unnecessary for worst-case mixing: its conditional exit rate is
+exponentially small. Almost all starts *conditional on this rare set* remain
+far from uniform; no almost-all-global-start statement is inferred. The
+negative result applies to every uniform-stationary fixed-b-slot kernel;
+its ordinary spectral-gap conclusion is restricted to reversible kernels.
+Growing budgets retain the explicit cap-dependent escape formula.
+
+The [report and ledger](experiments/20261203-232415-fast-slow-frontier/report.md)
+record the independent analytic audits and exact boundary/escape checks.
+Workers had no tools; the coordinator read and checked the actual source
+proofs. This is correlated internal review, not human or formal certification.
+On the fast side, a proposed square potential passes finite square checks
+but increases across a disjoint prescribed gate; it cannot yet replace the
+nonexpansive distance in the sparse-square schedule. The unconditional fast
+threshold remains **`C N^6 log N`**. A sharp transition is still unresolved.
+
+## Endpoint-smoothed correction routes (2026-12-03)
+
+**Proved in a new internally reviewed reduction:** random correction buffers
+of length `r>=B=ceil(8N log(N+1))` have constant state and joint edge-demand
+density relative to uniform endpoint bridges. The factorial completion counts
+cancel exactly. The resulting sliding-window comparison reduces long-word
+pair mixing to **one base length `r+1`**, across all endpoints:
+`gap(P_m,G) >= gamma_r r/[kappa^3 (m-r)(m-1) min(r,m-r)]`, `kappa=17/15`.
+Here `gamma_r` is the minimum pair gap at that single length. Its required
+inverse-polynomial lower bound is still **unresolved**. The old interval
+reduction has a smaller comparison loss and remains useful.
+
+The [proof](papers/transposition_identity_samplers/sections/endpoint_buffer_routes.tex)
+and [report/ledger](experiments/20261203-endpoint-buffer-routing/report.md)
+separate this counting advance from local implementation. A correction has
+the product needed to repair prefix/suffix mismatch, generally not identity.
+An exposure flow is proved only from a size-biased buffer law; at `N log N`
+most buffers lack any prescribed literal gate. A separate cycle-potential
+proof gives fresh endpoint-conditioned synchronizing instruction buffers at
+`O(N^3 log N)` length, but their fixed-length local realization is unproved.
+A monochromatic prescribed-word obstruction rules out replacing this fresh
+buffer law by a uniform per-word synchronization assertion at `N log N`.
+
+Exact checks include S3,m4 and S4,m4,6, nonidentity endpoints, all 65 even
+nontrivial cycle types through S10, and 48033 exposure paths. Three workers
+reviewed supplied excerpts without tools; the coordinator reconstructed and
+tested the claims. This is correlated internal review, not independent human
+certification. **The unconditional dense threshold remains `C N^6 log N`.**
+
 ## Lower dense threshold by refreshing squares (2026-12-03)
 
 **Proved in a new internally reviewed extension:** the sufficient length for

@@ -160,6 +160,31 @@ Prefer falsifying weak candidates quickly over tuning parameters without changin
 
 ## Reporting
 
+For a route that uses endpoint-count smoothing, calculate both the intermediate
+state density and the joint successive-state demand by exact completion counts.
+Cancel the powers of the gate-library size and endpoint-class size before
+bounding them. Constant state density alone does not control edge congestion
+or the physical intermediate words of a local implementation. Check nonidentity
+endpoints too: one gate of an identity bridge is exactly uniform by conjugacy,
+whereas a general endpoint bridge need not have that marginal.
+
+Distinguish conditioning on an endpoint, on a complete prescribed word, and
+on a successful joint auxiliary-word/instruction experiment. A bound for the
+fresh conditional word need not hold for each individual word. If a partial
+flow starts from a size-biased law, record that law explicitly and name the
+missing transport from the intended input law. Small stationary exceptional
+mass cannot replace a local escape estimate in a spectral-gap proof.
+
+Before discarding a rare cut, identify the requested starting-state guarantee.
+For worst-case mixing, a nonempty set with small stationary conditional escape
+can suffice even when its stationary mass is exponentially small. Balanced
+mass is a separate requirement for an almost-all-global-start argument.
+State whether a fraction of slow starts is measured under the global law or
+the law conditioned on the trap. For a general stationary kernel, use the
+stationary crossing/TV argument; ordinary spectral-gap claims need reversibility.
+When a potential contracts only at selected update types, check every
+intervening update before multiplying its contraction factors.
+
 Every experiment directory should include:
 
 - objective and target distribution,

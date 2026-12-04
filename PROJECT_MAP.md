@@ -2,13 +2,13 @@
 
 # Research Project Map
 
-Documentary consolidation: 2026-12-03 (Europe/Berlin).
+Documentary consolidation: 2026-12-04 (Europe/Berlin).
 
 **Question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
 
 **Current answer:** Global near-uniform samplers survive in short, sparse and sufficiently long regimes; no all-length theorem is established. The consolidated campaigns add exact connected genus-two constructions and a uniform exact connected sampler with cost A C^(g+1)(N+g+2)^15. This is polynomial at logarithmic genus but does not close the global intermediate-length gap. An exact sparse global candidate has unfinished review and remains provisional.
 
-**Two different frontiers:** Connected words can be sampled at every genus with exponential genus cost; global all-length polynomial sampling remains open. A new balanced support-component bottleneck refutes universal polynomial mixing of the local {3,4,5} heat bath. Local mixing is now proved for identity words at even m>=C N^6 log N; quadratic and all-endpoint N log N mixing remain unresolved. Direct sampling proves no gap for that walk.
+**Two different frontiers:** Connected words can be sampled at every genus with exponential genus cost; global all-length polynomial sampling remains open. Worst-case local mixing is exponentially slow throughout C N^(2/3)(log N)^(4/3)<=m<=epsilon N (even m, suitable absolute constants), by a rare-component trap. Local mixing is proved for identity words at even m>=C N^6 log N; quadratic and all-endpoint N log N mixing remain unresolved. Direct sampling proves no gap for that walk.
 
 **Evidence level:** Campaign results are documentary imports of exact statements and scoped internal verdicts, not fresh mathematical certification. Same-model reviews are correlated. Initial provisional banners are retained alongside later exact reconciliations. The older October author records keep their provisional scope; the large heat-bath archive remains only partly traced. Interrupted sparse-sampler reviews are not accepted by this consolidation. The November 24 conductance records instead include fresh single-session proof review and exact checks, with no independent human certification. The November 28 dense-mixing record likewise has a complete single-session proof audit and exact checks, with its smaller-length questions left open. The December 3 improvement has coordinator proof reconstruction and exact checks, with three analytic workers reviewing supplied excerpts; workers had no filesystem/tools and this remains correlated internal review.
 
@@ -27,6 +27,10 @@ Documentary consolidation: 2026-12-03 (Europe/Berlin).
 **Dense local mixing (2026-11-28):** The [supplied-proof audit](experiments/20261128-dense-mixing-audit/report.md) proves Phi>=c/(m^3 d^4) and gap>=c/(m^5 d^4) for the original pair heat bath at every even m>=C N^7 log N, d=binom(N,2), from every initial circuit. A constant-factor form comparison transfers this to the project {3,4,5} chain. This is a sufficient dense identity regime, not the missing all-endpoint base theorem or a solution at m=N^2.
 
 **Lower dense threshold (2026-12-03):** The [refreshed-square proof](experiments/20261203-dense-threshold/report.md) lowers the sufficient local-mixing length to every even m>=C N^6 log N with the same gap and conductance exponents. Fresh uniform squares improve coupling progress; joint conditioning of preparation, labels and instructions preserves bounded density. The slow family remains existential around m=N^(2/3), up to logarithmic factors. Quadratic mixing and a sharp eventual threshold remain open; m=4 is already fast for K345.
+
+**Endpoint-buffer routes (2026-12-03):** The [new route calculation](experiments/20261203-endpoint-buffer-routing/report.md) uses N log N endpoint smoothing to cancel factorial completion counts in state and joint edge demand. Longer pair mixing reduces to all endpoints at the single length B+1, B=ceil(8N log(N+1)). Its local base gap remains unresolved. Fresh synchronizing instruction buffers are proved at O(N^3 log N), but fixed-length local realization is missing; the unconditional N^6 log N threshold is unchanged.
+
+**Explicit slow band (2026-12-04):** The [rare-cap extension](experiments/20261203-232415-fast-slow-frontier/report.md) proves worst-case time >=exp(c N/sqrt(m)) for every even C N^(2/3)(log N)^(4/3)<=m<=epsilon N. The earlier existential balanced family retains its almost-all-global-start guarantee; the new trap is globally rare. Potential contraction at fresh squares cannot simply cross arbitrary intervening gates, and compacting many squares incurs exponential density. The fast threshold remains C N^6 log N.
 
 ## Surviving Samplers
 
@@ -47,6 +51,7 @@ Documentary consolidation: 2026-12-03 (Europe/Berlin).
 - Polynomial scalar counts do not automatically give a decoder for literal words, and several insertion/support shortcuts have explicit counterexamples. [O-COUNTS](notes/project-map/OBSTRUCTIONS.md#o-counts)
 - The low-genus/small-support eligibility obstruction persists even when the allowed genus grows through N^(1/8), on the stated m=N^(3/4) subsequence. This does not prove general sampling hardness. [O-GROW](notes/project-map/OBSTRUCTIONS.md#o-grow)
 - Every bounded-slot uniform-stationary walk has a balanced support bottleneck along an explicit existential parameter family. This refutes universal polynomial {3,4,5} mixing, not efficient direct sampling. [O-LOCAL-BOTTLENECK](notes/project-map/OBSTRUCTIONS.md#o-local-bottleneck)
+- Worst-case exponential local slowdown now holds throughout an explicit band reaching small linear lengths. The trap is globally rare; the theorem does not assert almost-all-global-start slowness or direct-sampling hardness. [O-RARE-CAP-SLOW](notes/project-map/OBSTRUCTIONS.md#o-rare-cap-slow)
 
 ## Precise Gaps
 
@@ -55,6 +60,7 @@ Documentary consolidation: 2026-12-03 (Europe/Berlin).
 - Support-profile cuts have conductance Theta(N^-3) at m>=C N log N. The new very-dense theorem resolves full mixing above C N^6 log N; quadratic mixing and restricted-profile estimates remain open. [HB-CONDUCTANCE-BOUNDS](notes/project-map/RESULTS.md#hb-conductance-bounds)
 - Every endpoint at lengths Theta(N log N) is the sufficient base target for longer local mixing. The ideal growing-window bath is fast in completed updates; implementation remains separate. [HB-WINDOW-REDUCTIONS](notes/project-map/RESULTS.md#hb-window-reductions)
 - Quadratic superpolynomial bottlenecks can be sought among relabeling-invariant cuts, beyond well-separated prefix tests. Claimed sharper source exponents are unverified. [HB-QUADRATIC-REDUCTIONS](notes/project-map/RESULTS.md#hb-quadratic-reductions)
+- Endpoint counts now control random correction route demand. The missing step is local transport at one all-endpoint base length B+1; auxiliary buffer synchronization alone does not install a correction. [HB-ENDPOINT-BUFFER](notes/project-map/RESULTS.md#hb-endpoint-buffer)
 
 ## Other Generator Families
 
@@ -82,6 +88,7 @@ Documentary consolidation: 2026-12-03 (Europe/Berlin).
 ## Cryptographic Investigations
 
 - Sparse replacements fail to hide the two specified relator/path-star constructions: short-relation and support tests give efficient distinguishers. The general noisy-word hiding question remains open. [ALT-NOISE-ATTACK](notes/project-map/OBSTRUCTIONS.md#alt-noise-attack)
+- Compact planted circuits: Zhandry refutes the split-sampling justification. A two-gate test breaks our actual short-time schedule; history inversion is easy at constant length or rewrite count. Both growing-parameter proposals remain unresolved. [ALT-COMPACT-AUDIT](notes/project-map/OBSTRUCTIONS.md#alt-compact-audit)
 
 ## Read Next
 

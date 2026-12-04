@@ -4,7 +4,7 @@
 
 Actual filesystem inventory, including dirty/untracked research, with runtime worktrees excluded. The 2026-11-06 consolidation imports both campaign histories and traces their exact statements/internal reconciliations without new asymptotic proof certification. I1, genus-scaling and the two noisy-word attacks have inherited scoped internal verdicts; exact sparse sampling and foreground projections remain provisional. Older October author records retain their previous statuses/source pins. Historical preparation documents are not current launch authority. One named clean genus check was reproduced; most raw archive microclaims were not freshly reviewed. No formalization branch was discovered. See integration-2026-11-06-campaigns.md and the earlier dated integration receipts for exact read depth and preserved disagreements.
 
-Discovery baseline: 4622 entries; 920 ledger/mission branches. Counts are navigation inventory, not numbers of reviewed theorems.
+Discovery baseline: 4673 entries; 920 ledger/mission branches. Counts are navigation inventory, not numbers of reviewed theorems.
 
 ## authority: Project authority and navigation
 
@@ -88,7 +88,7 @@ Records: [EXP-EDGE](RESULTS.md#exp-edge)
 
 ## manuscript: Manuscript and historical synthesis
 
-28 discovered entries. selected sections mapped; remaining sections pending. Depth: theoretical status, dense sampler, expander section, bibliography selected.
+30 discovered entries. selected sections mapped; remaining sections pending. Depth: theoretical status, dense sampler, expander section, bibliography selected.
 
 Manuscript proof revisions are a separate audit/integration target. LaTeX build products are not mathematical certification.
 
@@ -301,6 +301,30 @@ Records: [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing)
 Workers reviewed supplied excerpts without tools; correlated internal review, no independent human/formal certification or sharp transition.
 
 Records: [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed)
+
+## endpoint-buffer-routing: December 3 endpoint-smoothed correction route investigation
+
+20 discovered entries. scoped counting, comparison, exposure and auxiliary drift lemmas promoted; local transport remains unresolved. Depth: complete proofs, role reports, scripts and exact results inspected by coordinator.
+
+Correlated internal excerpt reviews; workers lacked tools. No base-scale local gap, sharp threshold or human/formal certification.
+
+Records: [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer)
+
+## fast-slow-frontier: December 4 explicit rare-cap slow band and fast-route audit
+
+17 discovered entries. full explicit worst-case slow band and scoped negative fast-route mechanisms promoted; fresh-square candidate remains unreviewed. Depth: full new theorem and relevant inherited proofs inspected; all scripts/results and analytic reports read.
+
+Workers had no tools; correlated internal review, no human/formal certification or sharp transition.
+
+Records: [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow)
+
+## compact-assumption-audit: December 4 full-description compact-circuit assumption audit
+
+12 discovered entries. scoped short-time attack and easy inversion regimes reviewed; general proposals remain unresolved. Depth: full role reports, coordinator proofs, script, raw records and primary paper scope inspected.
+
+External spectral input not independently certified; conditional quadratic-time proposal not promoted; no security reduction.
+
+Records: [ALT-COMPACT-AUDIT](OBSTRUCTIONS.md#alt-compact-audit)
 
 ## Unresolved and Reconciled Discrepancies
 
@@ -517,6 +541,42 @@ Full files are fingerprinted; listed read scopes may be excerpts only.
 - [refreshed-progress](../../experiments/20261203-dense-threshold/roles/r1-progress/report.md): Complete analytic report and negative findings reviewed; coordinator transcribed worker output, worker had no filesystem/tools.
 - [refreshed-preparation](../../experiments/20261203-dense-threshold/roles/r2-preparation/report.md): Complete joint-conditioning derivation and square-abundance obstruction reviewed; coordinator transcribed worker output, worker had no filesystem/tools.
 - [refreshed-frontier](../../experiments/20261203-dense-threshold/roles/r3-frontier/report.md): Complete adversarial analytic audit and quantifier corrections reviewed; worker saw supplied excerpts, not a blind full-source review.
+- [endpoint-buffer-proof](../../papers/transposition_identity_samplers/sections/endpoint_buffer_routes.tex): Complete new algebraic proof and boundary cases reconstructed and checked.
+- [endpoint-buffer-plan](../../experiments/20261203-endpoint-buffer-routing/plan.md): Complete frozen objective, target and failure modes read.
+- [endpoint-buffer-manifest](../../experiments/20261203-endpoint-buffer-routing/run_manifest.md): Complete provenance and worker tool limitations read.
+- [endpoint-buffer-report](../../experiments/20261203-endpoint-buffer-routing/report.md): Complete synthesis and scoped verdict, including retained negative findings, reviewed.
+- [endpoint-buffer-ledger](../../experiments/20261203-endpoint-buffer-routing/claim_ledger.md): Every claim, dependency, open premise and action reviewed.
+- [endpoint-buffer-check](../../experiments/20261203-endpoint-buffer-routing/check.py): Complete exact formula and scan-normalization code inspected and run.
+- [endpoint-buffer-results](../../experiments/20261203-endpoint-buffer-routing/results.jsonl): All 13 records parsed and inspected; exact rational endpoint extrema retained.
+- [endpoint-buffer-drift-proof](../../experiments/20261203-endpoint-buffer-routing/instruction_buffer_lemma.md): Full cycle classification, drift, endpoint conditioning and prescribed-word obstruction reconstructed and checked.
+- [endpoint-buffer-drift-check](../../experiments/20261203-endpoint-buffer-routing/drift_check.py): Literal instruction enumeration and ordinary-cycle classification inspected and run.
+- [endpoint-buffer-drift-results](../../experiments/20261203-endpoint-buffer-routing/drift-results.jsonl): All 72 records read; 65 even nontrivial types and six word obstructions pass.
+- [endpoint-buffer-exposure-check](../../experiments/20261203-endpoint-buffer-routing/exposure_check.py): Complete marginal/bijection/partial-map checks inspected and run.
+- [endpoint-buffer-exposure-results](../../experiments/20261203-endpoint-buffer-routing/exposure-results.jsonl): All five records read; 48033 exposure paths pass across every small endpoint.
+- [endpoint-buffer-counting-review](../../experiments/20261203-endpoint-buffer-routing/roles/r1-counting/report.md): Final analytic excerpt review transcribed and audited by coordinator; worker had no tools.
+- [endpoint-buffer-transport-review](../../experiments/20261203-endpoint-buffer-routing/roles/r2-local-transport/report.md): Complete final report, including size bias, recycling and subgroup obstruction, reviewed; worker had no tools.
+- [endpoint-buffer-coupling-review](../../experiments/20261203-endpoint-buffer-routing/roles/r3-coupling-audit/report.md): Complete coordinate audit and negative findings reviewed; worker had no tools.
+- [rare-cap-proof](../../papers/transposition_identity_samplers/sections/rare_cap_mixing.tex): Full new rare-cap theorem, conditional-start escape argument, all-parameter inversion and growing-budget scope reconstructed and checked.
+- [rare-cap-plan](../../experiments/20261203-232415-fast-slow-frontier/plan.md): Complete frozen target, stopping criterion and candidate obligations read.
+- [rare-cap-manifest](../../experiments/20261203-232415-fast-slow-frontier/run_manifest.md): Full provenance, dirty-tree baseline, worker roles and deadline read.
+- [rare-cap-report](../../experiments/20261203-232415-fast-slow-frontier/report.md): Full synthesis and scoped verdict, retaining fast-route limitations and proof candidate.
+- [rare-cap-ledger](../../experiments/20261203-232415-fast-slow-frontier/claim_ledger.md): Every claim and scope guard reviewed; candidate square drift explicitly not promoted.
+- [rare-cap-check](../../experiments/20261203-232415-fast-slow-frontier/check.py): Complete boundary/escape check inspected and executed.
+- [rare-cap-results](../../experiments/20261203-232415-fast-slow-frontier/results.jsonl): All six records read, including exact masses/flows and nonreversible escape.
+- [rare-cap-fast-probe](../../experiments/20261203-232415-fast-slow-frontier/fast_probe.py): Full finite evidence, prescribed-gate counterexample and compacted-square count check read and run.
+- [rare-cap-fast-results](../../experiments/20261203-232415-fast-slow-frontier/fast-results.jsonl): All 32 records read; prior transition-source hash retained. Square contraction evidence is finite only.
+- [rare-cap-slow-review](../../experiments/20261203-232415-fast-slow-frontier/roles/r1-slow/report.md): Final analytic supplied-input proof audited; worker lacked tools.
+- [rare-cap-independent-review](../../experiments/20261203-232415-fast-slow-frontier/roles/r2-audit/report.md): Full independent analytic escape, k>=2 and reversible-gap qualifications checked; worker lacked tools.
+- [rare-cap-fast-review](../../experiments/20261203-232415-fast-slow-frontier/roles/r3-fast/report.md): Full final report read; potential candidate is preserved without promotion, compaction obstruction checked separately.
+- [compact-audit-plan](../../experiments/20261204-compact-assumption-audit/plan.md): Full artifact read in coordinator synthesis; exact finite computations executed; conditional quadratic-update proposal retained without promotion.
+- [compact-audit-report](../../experiments/20261204-compact-assumption-audit/report.md): Full artifact read in coordinator synthesis; exact finite computations executed; conditional quadratic-update proposal retained without promotion.
+- [compact-audit-ledger](../../experiments/20261204-compact-assumption-audit/claim_ledger.md): Full artifact read in coordinator synthesis; exact finite computations executed; conditional quadratic-update proposal retained without promotion.
+- [compact-audit-manifest](../../experiments/20261204-compact-assumption-audit/run_manifest.json): Full artifact read in coordinator synthesis; exact finite computations executed; conditional quadratic-update proposal retained without promotion.
+- [compact-audit-check](../../experiments/20261204-compact-assumption-audit/check.py): Full artifact read in coordinator synthesis; exact finite computations executed; conditional quadratic-update proposal retained without promotion.
+- [compact-audit-results](../../experiments/20261204-compact-assumption-audit/results.jsonl): Full artifact read in coordinator synthesis; exact finite computations executed; conditional quadratic-update proposal retained without promotion.
+- [compact-audit-paper](../../experiments/20261204-compact-assumption-audit/roles/paper/report.md): Full artifact read in coordinator synthesis; exact finite computations executed; conditional quadratic-update proposal retained without promotion.
+- [compact-audit-inversion](../../experiments/20261204-compact-assumption-audit/roles/inversion/report.md): Full artifact read in coordinator synthesis; exact finite computations executed; conditional quadratic-update proposal retained without promotion.
+- [compact-audit-bridge](../../experiments/20261204-compact-assumption-audit/roles/bridge/report.md): Full artifact read in coordinator synthesis; exact finite computations executed; conditional quadratic-update proposal retained without promotion.
 
 ## Branch Retrieval
 
