@@ -1,0 +1,20 @@
+# Attack-pass claim ledger
+
+Final scope is bound to report.md and completed run_manifest.json. Internal
+same-model review is correlated; these entries do not certify cryptographic
+security.
+
+| Claim | Status | Assumptions | Evidence/artifact | Independent check | Action |
+|---|---|---|---|---|---|
+| Radius-r public inverse test has real acceptance at least Bin(n,1/16)<=r and null at most 2^(k-n)V(n,r) | proved | Any public reversible U; declared output noise | report Section 2; roles/decoding/analysis.md; bounded_error_attack.py | Coordinator rederived ball counting; 1539 scalar decisions and separately 2112 worker cases | Retain exact generic attack and costs |
+| Fixed radius gives a polynomial-time asymptotic break | refuted for this exact test | Constant eta=1/16; fixed r; k<=n/4; any reversible U | report Section 2: real acceptance <=exp(-n/800)+V(n,r)2^(-gamma n), gamma>0.0384 | Size bound for accepted error set, binomial lower tail and per-point noise mass | Retain attack-specific upper bound; not a hardness theorem |
+| k secret bits automatically imply k-bit concrete security | refuted as a parameter justification | Declared rate and output noise | n512 zero-error event approximately 2^-47.672 despite k128 | Coordinator analytic table | Specify time/advantage tradeoff before any security claim |
+| Full codebook decoding readily breaks the tested small instances | empirical; exact algorithm | Exponential 2^k enumeration | roles/decoding/exact*.jsonl and report | Scalar and streaming nearest comparisons; heldout threshold separation | Retain finite attacks; no asymptotic refutation |
+| Birthday sample gain applies to a single unknown challenge plus self-generated samples | refuted | Uniform fresh secret | roles/decoding/analysis.md; sampled.jsonl; birthday.jsonl | Coordinator checked Q/2^k versus multi-challenge collision game | Keep games and time/sample costs separate |
+| Tested n48,n64,n96 codes have a universal nonzero quadratic equation | refuted for nine exact instances | GF(2) degree at most two in output bits | coordinator-audit-results.jsonl; quadratic-target-results.jsonl | Full-book n48 rank1177; sampled full rank n64/n96; separate low-pivot rank | Retain finite certificate; other instances/degrees open |
+| Small-codebook quadratic training constraints reliably generalize | refuted for the incomplete n48 training sets | D+128 training draws | Clean holdout and full codebook audit | All full-codebook ranks1177 | Preserve overfitting finding |
+| Low-degree Fourier scores give an established growing-n attack | unresolved; no such attack established | Exact ensemble, tested degrees/sample budgets | roles/statistics final report and simultaneous_analysis.jsonl | Coordinator code/holdout audit and31 scalar score comparisons | Keep finite small-n signals and uncertainty; no security promotion |
+| Tested local-search methods outperform their calibrated random baselines | unresolved; not established | Declared finite circuits, restarts and query budgets | roles/search final report and heldout outputs | Returned candidates checked by exact forward evaluation; visited/selected correction retained | No algorithmic hardness inference |
+| Known-message supervised low-degree predictors decode the exact ensemble efficiently | unresolved; tested implementation inconclusive | Explicit sparse parity score and finite training budget | supervised_attack.py; target and identity results | Shared weighted-score scalar validation; fresh labeled holdout; re-encoding | Preserve positive controls and finite negative outcomes |
+| Optimized SAT/SMT, algebraic, meet-in-the-middle and quantum attacks were ruled out | refuted as a claim about this pass | Packages unavailable or outside declared scope | run_manifest.json and report Section 4 | Tool availability and actual command inventory | Mark untested, not failed |
+| ALT-NCT-CODE is secure because this pass found no general break | unresolved conjecture; inference unsupported | Full original asymptotic game | All scoped attack records | No reduction or asymptotic lower bound supplied | Keep open for stronger attack investigation only |

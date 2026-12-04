@@ -89,6 +89,7 @@ Documentary consolidation: 2026-12-04 (Europe/Berlin).
 
 - Sparse replacements fail to hide the two specified relator/path-star constructions: short-relation and support tests give efficient distinguishers. The general noisy-word hiding question remains open. [ALT-NOISE-ATTACK](notes/project-map/OBSTRUCTIONS.md#alt-noise-attack)
 - Compact planted circuits: Zhandry refutes the split-sampling justification. A two-gate test breaks our actual short-time schedule; history inversion is easy at constant length or rewrite count. Both growing-parameter proposals remain unresolved. [ALT-COMPACT-AUDIT](notes/project-map/OBSTRUCTIONS.md#alt-compact-audit)
+- A public random reversible encoder with hidden output bit flips gives a concrete nonlinear noisy-code conjecture. The CNOT baseline is exactly LPN; new Toffoli-ensemble hardness remains open. Linked audit proves fault/noise obstructions and Fourier tests for shallow butterfly encoders. [ALT-NCT-CODE](notes/project-map/RESULTS.md#alt-nct-code)
 
 ## Read Next
 
