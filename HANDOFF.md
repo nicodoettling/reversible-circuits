@@ -1,5 +1,76 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Public noisy-code hardness audit (2026-12-05)
+
+**Empirical weakness, asymptotic conjecture unresolved:** the exact public
+local-rewrite code proposed below leaks the number of literal gate symbols
+with odd multiplicity. A fixed threshold, ignoring R, classified fresh balanced
+tests correctly on 815/1024 examples at n=4, 489/512 at n=5, and 127/128 at
+n=6. Exact null false-positive rates were 25.2816%, 3.5368%, and 0.03837%.
+Separate n=5 probes with 4 and 16 times as many updates retained substantial
+leakage in sixteen planted examples each. These finite results establish no
+growing-n break or secure replacement schedule.
+
+**Proved necessary condition:** noise changes the odd-count statistic by at
+most 2t. If the clean encoded word has O(W)<=(7/8-epsilon)m with nonnegligible
+probability for some constant epsilon>0, a polynomial-time count test breaks
+the assumption; its null acceptance is exp(-Omega(m)). The first unproved
+lemma is that this clean event persists at the frozen T=m^2 as n grows.
+An independent semantic decoder recovered all eleven small t=2/3 examples;
+its general search is exponential in t, so this is a fixed-error baseline.
+NOT/CNOT-only parity tests and greedy inverse-palindrome repair supplied no
+comparable positive result. The earlier construction and conditional OWF
+reduction remain valid, with no established secure instantiation.
+
+The [hardness report and claim ledger](experiments/20261205-public-rewrite-code-attack/report.md)
+retain exact laws, heldout data, negative findings, proofs, and independent
+scalar checks. This audit attacks the computational proposal itself; the
+previous statistical equivalence obstruction is a separate result.
+
+## Computational local-rewrite code candidate (2026-12-04)
+
+**Conjectured, no validated secure regime:** publish an invertible local
+same-product rewrite program R, encode a random palindrome by Phi_R, and
+corrupt t=floor(m/16) literal gate positions. The new assumption compares
+the complete pair (R,Y) with (R,U) for an iid uniform gate list U, at
+n>=4, m=2n^2 and T=m^2. The public program uses cyclic rank shifts in local
+fibers; its averaged clean law is negligibly close to the exact compact heat
+bath. Local rewrites therefore define the codebook in gate coordinates.
+
+**Proved scoped inputs:** each fixed code has d^(m/2) words; its radius-t
+neighborhood has null mass at most 2^m d^(-7m/16). Thus the decisional
+assumption implies any-codeword decoding hardness and a sampler OWF.
+Noiseless, fixed-error-count, short-program and commutation/square-only
+variants are easy. A separate exact attack normalizes every literal
+point-transposition identity word in at most (m^2-m)/2 moves, refuting its
+history-hardness analogue. That attack does not extend to compact NCT.
+
+The [report and ledger](experiments/20261204-computational-local-mixing/report.md)
+give the frozen computational experiment, LPN benchmark, proofs and exact
+finite checks. No security attack campaign at the growing schedule was run.
+Dense marginal mixing does not prove security with R public; no implication
+between this new noisy-code assumption and the existing history assumption
+is established. Earlier statistical and computational findings are retained.
+
+## Compact local-hiding obstruction (2026-12-04)
+
+**Proved implication:** polynomial-time statistical overlap for every pair
+of equivalent canonical compact NCT implementations would imply NP=coNP.
+Two bounded local histories meeting at one word certify Boolean equivalence;
+each update is verifiable on at most 30 active wires. Identity endpoints
+already suffice if starts cover every compiled UNSAT formula and the zero
+circuit. Thus broad common-law mixing below error 1/2 is obstructed under
+NP!=coNP. The separate computational equivalent-description hiding assumption
+remains open: disjoint local neighborhoods may be hard to distinguish.
+
+The [strong-hypothesis test](experiments/20261204-local-hiding-test/report.md)
+also finds exact frozen unpadded pairs on 3, 4 and 5 wires, repaired by one
+common square in three moves. Canonical-pair finite tests retain short-time
+leakage; they establish no asymptotic break or secure schedule. A checked
+four-wire relation certificate rules out nontrivial globally preserved
+additive gate-count invariants into any abelian group for n>=4. These compact
+results do not alter the explicit-transposition mixing theorems below.
+
 ## Explicit worst-case slow band (2026-12-04)
 
 **Proved from the audited conditional switching bounds:** for all sufficiently
