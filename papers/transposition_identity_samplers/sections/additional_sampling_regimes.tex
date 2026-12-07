@@ -1,0 +1,133 @@
+\section{Additional Direct Sampling Regimes}
+\label{sec:additional-sampling-regimes}
+
+The schedule in Theorem~\ref{thm:dense-rank-recursion} is one of several
+proved direct-sampling regimes.  We summarize four further results from the
+project's source proofs.  Their precise statements and internal review
+records are linked below.  This section imports those results; it does not
+reproduce their proofs or provide a new certification of them.
+
+All four use explicit transpositions, ordered labeled words, rightmost-first
+products, and independent fair random bits.  Exact sampling has expected
+running time, because integer sampling may use rejection.
+Each algorithm always returns the specified length and endpoint.
+The connected sampler has a different target from the global samplers.
+None of these results implies a gap bound for a local chain or efficiency
+polynomial in $\log_2N$.
+
+\paragraph{Exact short bridges.}
+For every $N\ge2$ and every feasible endpoint $g$, a dynamic program on cycle
+types samples $\Omega_g(N,m)$ exactly in expected bit time
+\[
+ \exp\!\bigl(O(\sqrt{\min\{m,N\}})\bigr)\,\operatorname{poly}(N,m).
+\]
+In particular, for each fixed $a>0$, its expected time is polynomial when
+$m\le a(\log N)^2$.  The polynomial degree may depend on $a$.
+A variant with bounded random-bit rejection has error at most $\epsilon$
+and always returns a valid endpoint.  Its time bound has an additional
+factor $O(\log(1/\epsilon)+\log(m+1)+1)$.
+The proof uses positive transposition split/join counts and labeled
+transition choices; no mixing hypothesis is required.
+See the \href{../../experiments/20260905-bridge-length-phase-diagram/roles/r1-short-exact/report.md}{short-bridge source theorem}
+and its \href{../../experiments/20260905-bridge-length-phase-diagram/roles/r2-dense-threshold/fresh_short_audit.md}{acceptance record}.
+
+\paragraph{A sharper dense schedule.}
+For $N\ge5$, define
+\[
+ q=\left\lfloor\frac{m}{2N(N-1)}\right\rfloor.
+\]
+If $q\ge4\lceil\log_2N\rceil$, a refined rank recursion samples every
+feasible endpoint fiber with total-variation error at most
+\[
+ \min\{1,\,3N^2\exp(-q/144)\}.
+\]
+Expected bit time and space are polynomial in $N,m$.
+A conservative arithmetic bound is $O(N^4m^3)$ operations on
+polynomial-bit integers and rationals.  Degrees $2\le N\le4$ are handled
+exactly.  For $0<\epsilon<1$, the sufficient length condition
+\[
+ m\ge2N(N-1)\left\lceil144\log\frac{3N^2}{\epsilon}\right\rceil
+\]
+gives error at most $\epsilon$.
+This tunes accuracy through the allowed length.  More time at a fixed
+$(N,m)$ does not improve the displayed guarantee.
+At a fixed constant multiple of $N^2\log N$, the bound supplies at most a
+fixed inverse-polynomial accuracy.  It guarantees negligible error when
+$q/\log N\to\infty$.
+The source refines the retained-length estimate using the same stable-sort
+bijection, exact star sampler, and parity-aware spectral inputs.
+See \href{../../experiments/20260905-bridge-length-phase-diagram/roles/r2-dense-threshold/report.md}{Theorem D and its accuracy corollary}
+and the \href{../../experiments/20260905-bridge-length-phase-diagram/roles/r1-short-exact/fresh_dense_audit.md}{acceptance record}.
+
+\paragraph{Sparse global identity words.}
+Put $P=N+m+2$ and fix
+\[
+ K=\max\{1\le v\le N:v^{2v}\le P^4\}
+\]
+at the original input.  For a connected component on $v\ge2$ vertices
+with $\ell$ gates, its \emph{genus} is the nonnegative integer
+$g=(\ell-2v+2)/2$.
+One algorithm samples exactly from the identity words whose support
+components all have at most $K$ vertices.  A second also allows
+arbitrary-size components of genus zero or one.
+Isolated vertices are allowed by both policies.
+The cutoff $K$ is not recomputed after removing a component.
+
+Both algorithms have expected bit time $O(P^{20})$ and storage $O(P^{10})$.
+Their output laws are uniform on the respective allowed subsets.
+Their distance from the global uniform law on $\Omega(N,m)$ is the mass
+of the omitted words.  For every even
+\[
+ 0\le m\le\frac14N^{2/3}\log N,
+\]
+that distance is at most
+\[
+ \eta(N)=
+ \begin{cases}
+ 1,&2\le N<2^{2048},\\
+ \displaystyle\exp\!\left(-\frac{(\log N)^2}{48\log\log N}\right),
+       &N\ge2^{2048}.
+ \end{cases}
+\]
+For every fixed $a>0$, $N^a\eta(N)\to0$ as $N\to\infty$.
+The algorithm and its polynomial running-time exponent do not depend on $a$.  The conservative threshold makes the guarantee vacuous at
+small degrees.  The proof uses exact component assembly, connected-word
+counts, and a finite genus sum under the bridge law.
+See \href{../../experiments/20260922-sparse-boundary/proof.md}{SB-T1.v1, Sections 3 and 6}
+and its \href{../../experiments/20260922-sparse-boundary/roles/r5-referee/integration_audit_v2.md}{exact-version acceptance record}.
+
+\paragraph{Exact connected words at bounded genus.}
+For $N\ge2$ and $g\ge0$, let $\mathcal F(N,g)$ be the identity words of
+length $2N-2+2g$ whose support graph is connected on all $N$ labels.
+There are absolute constants $A>0$ and $C>1$, and one exact uniform sampler
+for $\mathcal F(N,g)$, with expected bit time
+\[
+ A C^{g+1}(N+g+2)^{15}.
+\]
+For every fixed $a>0$, this is polynomial when $g\le a\log(N+2)$,
+with an exponent that may depend on $a$.
+An auxiliary version samples a nonempty connected fiber with endpoint
+$\sigma$ and length $N+c(\sigma)-2+2g$, with the same bound.
+The proof imports the published enumeration formulas identified in its
+source record.  It combines effective coefficient recovery with exact
+literal decoding.
+See \href{../../experiments/20261028-genus-scaling/theorem-v1.md}{T0.v1 and its endpoint extension}.
+The source retains a historical provisional banner; the
+\href{../../experiments/20261028-genus-scaling/reconciliation-v1.md}{later exact-version reconciliation}
+accepts precisely this composition for internal mathematical use.
+External review remains appropriate.
+
+\paragraph{Boundaries and the remaining gap.}
+The global statements use the endpoint feasibility criterion from
+Section~\ref{sec:models}.  For identity words, odd lengths are empty,
+$m=0$ gives the empty word, and $m=2$ gives a doubled transposition.
+When $N=2$, every feasible fiber is a singleton.
+For connected identity words with $N\ge2$, the minimum length is $2N-2$;
+thus $m=0$ is excluded, and $m=2$ requires $N=2$.
+On one label, only the empty genus-zero connected word exists.
+
+These regimes leave global polynomial-time sampling at arbitrary lengths
+unresolved.  The connected sampler's exponential genus cost need not be
+polynomial after global component assembly.  An arbitrary-accuracy sampler
+at a fixed uncovered length also remains open.  The source reviews support
+these scoped statements; they are not independent human certification.

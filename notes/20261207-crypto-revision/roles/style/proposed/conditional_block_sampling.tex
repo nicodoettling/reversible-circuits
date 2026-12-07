@@ -1,0 +1,79 @@
+\section{Conditional Block Sampling}
+
+For $h\in S_N$, let $F_r(h)$ count its length-$r$ transposition factorizations:
+\[
+  F_r(h) = |\mathcal{B}_r(h)|
+  =
+  |\{(s_1,\ldots,s_r)\in T_N^r : s_1\cdots s_r=h\}|.
+\]
+Write $M=|T_N|=\binom{N}{2}$.
+
+\subsection{Prefix rejection}
+
+Sample the first $r-1$ transpositions independently and uniformly. Their
+product determines the final factor needed to obtain $h$. Accept the prefix
+if that factor is a transposition; otherwise repeat. Every valid block has a
+unique prefix, so acceptance gives the uniform law on $\mathcal{B}_r(h)$.
+
+\begin{lemma}[Prefix-rejection acceptance]
+The acceptance probability for block size $r$ and target $h$ is
+\[
+  A_r(h) = \frac{F_r(h)}{M^{r-1}}.
+\]
+\end{lemma}
+
+\begin{proof}
+There are $M^{r-1}$ prefixes. Exactly $F_r(h)$ extend to a valid block.
+\end{proof}
+
+Since $T_N$ is a conjugacy class, $F_r(h)$ depends only on the cycle type of
+$h$. Let $c(h)$ count all cycles, including fixed points. The minimum number
+of transpositions whose product is $h$ is $d(h)=N-c(h)$. Thus sign and
+distance give
+\[
+  F_r(h)=0
+  \quad\text{unless}\quad
+  d(h)\leq r
+  \quad\text{and}\quad
+  r-d(h)\equiv 0 \pmod 2.
+\]
+Prefix rejection may require many trials. The
+\href{experiments.pdf}{experimental supplement} gives exact acceptance
+probabilities and measured costs. The methods below avoid this rejection step.
+
+\subsection{\texorpdfstring{Direct exact samplers for $r=4$ and $r=5$}{Direct exact samplers for r=4 and r=5}}
+
+Recall that $(pq)(x)=p(q(x))$. If the first transposition is $t$ and the
+required block product is $h$, the remaining factors must have product $th$.
+
+For $r=4$, divide the block into two pairs. Let
+\[
+  P_2(g)=\{(a,b)\in T_N^2 : ab=g\}.
+\]
+Sample the midpoint product $p$ with weight
+\[
+  |P_2(p)|\,|P_2(p^{-1}h)|.
+\]
+Then sample independently and uniformly from $P_2(p)$ and
+$P_2(p^{-1}h)$. Each valid block $(t_1,t_2,t_3,t_4)$ has the unique midpoint
+$p=t_1t_2$. Its probability is therefore $1/F_4(h)$.
+
+For $r=5$, use completion-count recursion. At remaining length $\ell$ and
+target product $g$, choose the next transposition $t$ with weight
+$F_{\ell-1}(tg)$. Recurse with length $\ell-1$ and target $tg$.
+The conditional probabilities telescope, giving probability $1/F_5(h)$ to
+each valid block. This argument applies whenever the required completion
+counts are available exactly.
+
+\subsection{\texorpdfstring{The $\{3,4,5\}$ heat-bath kernel}{The {3,4,5} heat-bath kernel}}
+
+These conditional samplers implement the exact short-block heat bath:
+choose an admissible length from $\{3,4,5\}$, choose a contiguous block,
+and replace it by a uniform word of the same length and product. The kernel's
+selection probabilities and holding probability are specified in the problem
+formulation. Exact finite checks and implementation measurements are in the
+\href{experiments.pdf}{experimental supplement}.
+
+The counting formulas here use the full transposition alphabet. A restricted
+reversible-gate library has different same-product fibers and requires its
+own conditional sampler.

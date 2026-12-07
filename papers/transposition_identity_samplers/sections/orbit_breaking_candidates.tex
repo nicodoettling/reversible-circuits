@@ -1,63 +1,65 @@
-\section{Orbit-Breaking Candidates}
+\section{Updates Between Hurwitz Components}
 
-The experiments considered two main orbit-breaking fixed-length candidates.
+We consider two fixed-length updates that can leave a Hurwitz component.
 
-\paragraph{Block heat-bath.}
-Choose a contiguous block $B=(t_i,\ldots,t_{i+r-1})$, compute its product
-$h=t_i\cdots t_{i+r-1}$, and replace $B$ by an exactly uniform element of
+\paragraph{Block heat bath.}
+Choose a contiguous block $B=(t_i,\ldots,t_{i+r-1})$ and compute its product
+$h=t_i\cdots t_{i+r-1}$. Replace $B$ by a uniformly sampled element of
 \[
   \mathcal{B}_r(h)
   =
   \{(s_1,\ldots,s_r)\in T_N^r : s_1\cdots s_r=h\}.
 \]
-The outside coordinates are unchanged.
+The coordinates outside the block remain fixed. We call $\mathcal{B}_r(h)$
+the \emph{same-product fiber} of length $r$ at $h$.
 
-\paragraph{Square refresh plus Hurwitz scrambling.}
-If an adjacent block has the form $(t,t)$, replace it by $(s,s)$ for a random
-transposition $s$, then apply Hurwitz scrambling.  This move preserves product
-and length.  It can break Hurwitz components, but later measurements showed
-that a random-slot square refresh acts too rarely at moderate $N$.
+\paragraph{Square refresh and Hurwitz moves.}
+Replace an adjacent identical pair $(t,t)$ by $(s,s)$, where $s$ is a uniform
+transposition. Both pairs have product identity. This update preserves length
+and product but can change the support components. It may be combined with
+Hurwitz moves. The frequency of usable pairs is an implementation issue;
+finite measurements appear in the \href{experiments.pdf}{experimental supplement}.
 
-\paragraph{Pair insertion as a rank lift.}
-A more global proposal embeds a lower-rank identity word, inserts an adjacent
-pair incident to the new label, applies a uniform conjugation, and then uses
-Hurwitz moves.  This particular architecture is not exact: the unlabeled
-weighted support-component signature is preserved by both conjugation and
-Hurwitz moves, and its initial law differs from the uniform bridge law.  For
-example, the event that all factors are one repeated edge has positive
-probability under the uniform target and probability zero under the one-pair
-lift for every $N\ge3$ and every even length at least four.  This obstruction
-does not apply to the rank-recursive sampler in
-Section~\ref{sec:rank-recursive-sampler}, which samples across the positive
-old/star disintegration rather than retaining pair-insertion ancestry.
+\paragraph{Pair insertion.}
+A different proposal starts from a lower-rank identity word. It inserts an
+adjacent pair incident to a new label, conjugates every factor by a uniform
+permutation, and then applies Hurwitz moves. This procedure is not an exact
+uniform sampler. Conjugation and Hurwitz moves preserve the unlabeled weighted
+support-component data, whose initial law need not equal the target law.
+For every $N\ge3$ and every even length at least four, the uniform target
+assigns positive mass to words using only one repeated edge. The one-pair
+lift assigns this event probability zero: it retains an old edge and adds an
+edge incident to the new label.
 
-\subsection{Stationarity of Exact Block Heat-Bath}
+This obstruction does not apply to Section~\ref{sec:rank-recursive-sampler}.
+That sampler draws the old and star branches according to the decomposition
+of the full target law. It does not retain the ancestry imposed by pair
+insertion.
 
-\begin{proposition}[Reversibility of block heat-bath]
-Fix a block-size distribution and suppose each selected block is resampled
-exactly uniformly from $\mathcal{B}_r(h)$, where $h$ is the product of the old
-block.  The resulting random-scan block heat-bath chain is reversible with
-respect to the uniform distribution on $\Omega(N,m)$.
+\subsection{Stationarity of exact block heat bath}
+
+\begin{proposition}[Reversibility of block heat bath]
+Fix a state-independent distribution over block sizes and positions.
+Resample each selected block uniformly from $\mathcal{B}_r(h)$, where $h$
+is its current product. The resulting chain is reversible with respect to
+the uniform distribution on $\Omega(N,m)$.
 \end{proposition}
 
 \begin{proof}
-Condition on the choice of block position and size, and fix the outside
-coordinates.  The outside coordinates force the block product $h$ because the
-total word product must remain $\id$.  Under the uniform law on $\Omega(N,m)$,
-the conditional distribution of the selected block is precisely the uniform
-law on $\mathcal{B}_r(h)$.  Replacing the block by an independent sample from
-that conditional distribution is the usual Gibbs update, hence it satisfies
-detailed balance.  Averaging over block choices preserves reversibility.
+Fix the block and the outside coordinates. The outside coordinates determine
+the block product $h$, since the full product is identity. Under the uniform
+law on $\Omega(N,m)$, the selected block is uniform on $\mathcal{B}_r(h)$.
+Replacing it by an independent sample from this conditional law satisfies
+detailed balance. Averaging over the state-independent block choices
+preserves reversibility.
 \end{proof}
 
-Consequently, if a lazy version of the chain is irreducible on $\Omega(N,m)$,
-it converges to the global uniform fixed-length bridge distribution.  Exact
-conditional samplers are already available for the implemented block sizes
-$3,4,5$.  The remaining local-chain tasks are therefore:
-\begin{enumerate}
-\item make the current conditional irreducibility argument unconditional;
-\item prove an inverse-polynomial spectral gap, or find an asymptotic
-  bottleneck;
-\item determine whether useful larger blocks admit efficient exact
-  conditionals and a quantitative comparison to the local chain.
-\end{enumerate}
+A lazy irreducible version therefore converges to the global uniform law.
+The next section gives exact conditional samplers for short blocks.
+Lemma~\ref{lem:all-endpoint-pair-connectivity} supplies unconditional
+connectivity for the $\{3,4,5\}$ chain at even $m\ge4$.
+Theorem~\ref{thm:balanced-bottleneck} rules out a polynomial mixing bound over
+all lengths, whereas Theorem~\ref{thm:refreshed-square-mixing} gives a
+polynomial bound in a sufficiently dense regime. The remaining questions
+concern the intermediate lengths and efficient implementation of larger
+exact block updates.

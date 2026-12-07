@@ -22,6 +22,7 @@ Statuses below are scoped to exact claims. `accepted-inherited` means a recorded
 - **compact-noisy-codes:** Public reversible encoder on n wires and noisy received vector, equivalently canonical NOT-translation description; full public circuit interface. Linear LPN and explicitly conjectured random-NCT ensembles distinguished; output Bernoulli errors separate from gate replacement.
 - **compact-local-rewrites:** Distinct involutive NCT gates on n>=4 wires; m=2h palindrome source, half-lazy nonwrapping exact same-product windows {2,3,4,5}. Two public-seed K^T laws for decision; Uniform(palindromes) K^T for bounded any-history search, optionally with a hard gate-replacement budget. Full descriptions exposed; no global-uniform target assumed.
 - **public-local-rewrite-code:** Public invertible cyclic-rank maps inside NCT same-product windows {2,3,4,5}, half-lazy nonwrapping public program R. Dyadic offsets with quantified negligible heat-bath marginal bias. Code_R=Phi_R(palindromes), uniform clean codeword then exactly t marked independent gate replacements versus iid uniform gate list. Full (R,Y) public; n>=4,m=2n^2,T=m^2,t=floor(m/16).
+- **interleaved-fault-recovery:** Public invertible nonwrapping NCT cyclic-rank rewrites; n>=4,m=2n^2,T=m^2,t=floor(m/16); uniform palindrome source and exactly t distinct internal marked replacement slots. Publish (R,Y) and parameters. Recover any source and at most t marked faults whose literal replay matches Y; this is not terminal-only noise or a uniform-bridge target.
 
 All direct samplers below use independent fair bits in their mathematical model; seeded finite PRNG tests are reproducibility checks, not a proof of exact randomness.
 
@@ -1220,6 +1221,24 @@ For the frozen public cyclic-rank program R, a random encoded palindrome with t 
 - Adjudication: [computational-local-mixing-report-md](../../experiments/20261204-computational-local-mixing/report.md), [computational-local-mixing-claim-ledger-md](../../experiments/20261204-computational-local-mixing/claim-ledger.md)
 - Logical dependencies: [ALT-PUBLIC-REWRITE-CODE](RESULTS.md#alt-public-rewrite-code)
 - Regressions / disagreements: 48,033 full transposition words across S3m4,S4m4,S4m6;768 exhaustive NCT word/program pairs;180 NCT random round trips;complete small identity normalization and three128-bit-label cases. No claim conflict. Independent bound with an extra t+1 factor is valid but looser. Exact LCM offsets and frozen dyadic offsets distinguished; prior assumptions are separate.
+
+<a id="alt-interleaved-fault-recovery"></a>
+## ALT-INTERLEAVED-FAULT-RECOVERY: Public-program interleaved-fault recovery remains an assumption
+
+The fixed growing-budget NCT any-history recovery assumption is unresolved. Constant budgets and coordinate-permutation programs are easy. If the stated uniform classical assumption holds, a bounded-tape tagged generator is a one-way function. Approximate computational iO requires separate correctness and equivalent-source hiding premises.
+
+- Effective status: **open**; source: conjectured recovery hardness; elementary boundaries proved; one-way-function implication conditional
+- Mapping depth: formalization-checked. Coordinator and separate role review of the integrated definitions and algebra; exact eight-source separation check and source-record checks. No asymptotic security result.
+- Model: interleaved-fault-recovery; parameters: n>=4,m=2n^2,T=m^2,t=floor(m/16); distinct involutive NCT gates, public dyadic cyclic-rank program, uniform palindrome source; full public literal description.
+- Guards: Any admissible witness is accepted; originally planted history need not be recovered. Internal replacements may change functionality. Uniform classical recovery security is not silently strengthened to nonuniform obfuscation security.
+- Assumptions: Growing-budget search hardness is conjectured. The conditional one-way-function reduction uses only that stated recovery assumption and its explicit efficiently implementable sampler.
+- Remaining obligation: Analyze attacks using the full growing budget; prove or refute the fixed assumption. Independently establish a suitable compiler, approximate correctness, and public-view equivalent-source hiding for any obfuscation application.
+- Limitations: Internal exposition review, not external certification. Existing full-table experiments are exponential in wire count. Other December 6 draft branches remain pending.
+- Version / verdict binding: Scoped to the two pinned manuscript sections and coordinator claim ledger; the unresolved assumption is not promoted by this inventory integration.
+- Evidence: [revision-history-recovery](../../papers/transposition_identity_samplers/sections/cryptographic_history_recovery.tex), [revision-crypto-hiding](../../papers/transposition_identity_samplers/sections/cryptographic_hiding.tex)
+- Adjudication: [revision-claim-ledger](../20261207-crypto-revision/claim-ledger.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Zero/one/constant-fault enumeration; commuting benchmark; strict internal/terminal radius separation; terminal-noise leakage retained in its separate model. No claim that finite restricted-decoder failures validate hardness, or that recovery hardness supplies iO. Earlier terminal-noise and local-observation interfaces remain distinct.
 
 ## Imported Literature
 

@@ -1,0 +1,236 @@
+\section{Interleaved-Fault Recovery}
+
+\subsection{Model and methods}
+
+The December 6 audit used the public-program recovery experiment from the
+main manuscript. Its compact candidate has
+$d=(n^3-n^2+2n)/2$ gate symbols, $m=2n^2$, $T=m^2$, and
+$t=\lfloor m/16\rfloor$ marked faults. A marked replacement may be ineffective.
+Only a source and an admissible fault pattern whose literal replay matches
+the endpoint count as a recovery success.
+
+The implementation evaluates circuits with full $2^n$-entry permutation
+tables. These are appropriate for the finite tests but cost exponential
+space in $n$. The main paper's polynomial-time local verification argument
+instead checks at most thirty active wires.
+Python's seeded pseudorandom generator makes these runs reproducible; the
+formal assumption uses independent ideal randomness.
+
+Two distinct methods were used. A layered dynamic program enumerated every
+word in the tiny state spaces and found its minimum number of internal
+faults. A complete zero/one-fault decoder searched all possible locations
+for a single fault and then checked source syntax and forward replay.
+The latter is not a decoder for a growing fault budget.
+
+\subsection{Complete tiny spaces}
+
+The tiny variant uses $n=2$, $m=4$, $T=32$, and $b=64$ offset bits.
+Nonholding instructions choose a block length uniformly from $\{2,3,4\}$.
+There are sixteen palindrome sources and $4^4=256$ possible endpoints.
+For each fixed public program, the reference terminal distance is the minimum
+Hamming distance to any clean source endpoint.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+Seed & Minimum 0 & Minimum 1 & Minimum 2 & Internal 1, terminal $>1$ \\
+\midrule
+7601 & 16 & 206 & 34 & 72 \\
+7602 & 16 & 198 & 42 & 65 \\
+7603 & 16 & 210 & 30 & 72 \\
+\bottomrule
+\end{tabular}
+\caption{Exact endpoint counts by minimum interleaved fault cost.
+The last column counts strict separations from terminal radius one.}
+\end{table}
+
+The corresponding terminal-distance histograms, beginning at distance zero,
+are $(16,134,102,4)$, $(16,135,105)$, and $(16,138,102)$.
+All 768 minimum-cost certificates replayed correctly.
+Separate enumeration of all $7936=16\cdot31\cdot4\cdot4$ one-marked-fault
+histories per program reproduced the radius-one sets.
+Nine meet-in-the-middle cost checks agreed with the dynamic program.
+The zero/one decoder also classified all 768 endpoints correctly.
+
+These are complete finite facts. They separate the two error models and
+check implementation boundaries. They do not address growing-parameter
+hardness.
+
+\subsection{Larger finite instances and easy benchmarks}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lrrrrl}
+\toprule
+Family & $n$ & $m$ & $T$ & Planted faults & Result \\
+\midrule
+Single-fault boundary & 4 & 32 & 1024 & 1 & recovered \\
+Single-fault boundary & 5 & 50 & 2500 & 1 & recovered \\
+Candidate, six samples & 4 & 32 & 1024 & 2 & $0/6$ by $\le1$ decoder \\
+Candidate, three samples & 5 & 50 & 2500 & 3 & $0/3$ by $\le1$ decoder \\
+Commuting benchmark & 32 & 64 & 256 & 16 & $3/3$ recovered \\
+\bottomrule
+\end{tabular}
+\caption{Finite recovery tests. The candidate failures concern an attack
+restricted to at most one fault; they are not positive hardness evidence.}
+\end{table}
+
+The single-fault seeds are 7621 and 7622.
+Naive inverse execution differed from the planted source in 18 of 32 and
+45 of 50 positions, respectively. Both instances were nevertheless recovered
+by complete one-fault search. This shows why error spreading is insufficient
+as a security diagnostic.
+
+The six $n=4$ candidate seeds are 7641--7646; the three $n=5$ seeds are
+7651--7653. No solver using their full planted budget was implemented.
+The commuting benchmark uses one NOT symbol per wire and public adjacent
+swaps. Seeds 7611--7613 yielded valid explanations with 12, 11, and 13 faults.
+Recovering the original sixteen marked faults was unnecessary.
+
+\subsection{Semantic and syntax diagnostics}
+
+The recorded semantic statistics include cycle counts, fixed points, moved
+points, permutation sign, and two characters.
+For a permutation $\pi$, the standard character is
+$\#\operatorname{Fix}(\pi)-1$.
+The character of the action on two-element subsets is
+$\binom{\#\operatorname{Fix}(\pi)}2+c_2(\pi)$, where $c_2$ counts two-cycles.
+All positive-control NCT gates are even permutations when $n\ge4$;
+consequently sign is always $+1$ in this family, even after replacements.
+
+Syntax statistics include the number of used wire labels, gate
+multiplicities, adjacent repeats, and unequal mirrored positions after
+inverting the nominal program. A biased statistic may distinguish a law
+without providing a recovery witness. No statistic alone was counted as a
+successful decoder.
+
+For the nine growing-budget samples, full-output agreement with the identity
+function was low. The fixed-point counts for $n=4$ were
+$0,4,4,0,6,2$ out of sixteen states. Their average agreement was $1/6$.
+For $n=5$, the counts were $9,16,9$ out of thirty-two, averaging $17/48$.
+These values are computed from the existing endpoint records.
+They are neither an asymptotic impossibility result nor evidence of useful
+approximate correctness. They measure agreement of complete permutations;
+they do not measure a compiled Boolean output bit on initialized work space.
+
+\subsection{Algebraic checks and endpoint counts}
+
+A separate binary linear model checked the syndrome equation and source
+reconstruction on 3376 exact cases with state dimension four and six updates.
+This verifies the algebra of the linear specialization. It gives no reduction
+from random-code decoding hardness to the nonlinear candidate.
+
+Exact integer arithmetic checked the endpoint-volume inequalities at
+$n=4,5,6,10,20$. The following values are rounded base-two logarithms of
+the union bound, not observed probabilities.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & $m$ & $t$ & $L=(T-1)m$ & $\log_2$ bound \\
+\midrule
+4 & 32 & 2 & 32736 & $-38.411$ \\
+5 & 50 & 3 & 124950 & $-79.061$ \\
+6 & 72 & 4 & 373176 & $-141.326$ \\
+10 & 200 & 12 & 7999800 & $-532.098$ \\
+20 & 800 & 50 & 511999200 & $-2932.424$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The audit replayed 770 new recovered certificates and four certificates from
+the preceding note. It also checked the tiny decoder and the linear algebra
+separately. The conclusion remains: reject constant-budget and commuting
+implementations as hardness candidates; retain the specified growing-budget
+assumption as unresolved.
+
+\section{Earlier Compact-Circuit Checks}
+
+\subsection{Terminal-noise syntax leakage}
+
+The December 5 experiment places faults only at the end of the public
+program. It therefore tests a different distribution from interleaved faults.
+Its classifier counts gate symbols with odd multiplicity, denoted by $O$.
+Thresholds were fitted on separate training data and then frozen.
+Each heldout example used an independently generated public program.
+
+\begin{center}
+\begin{tabular}{rrrrrl}
+\toprule
+$n$ & $m$ & $T$ & $t$ & Rule & Balanced heldout accuracy \\
+\midrule
+4 & 32 & 1024 & 2 & $O\le10$ & $815/1024=79.59\%$ \\
+5 & 50 & 2500 & 3 & $O\le16$ & $489/512=95.51\%$ \\
+6 & 72 & 5184 & 4 & $O\le22$ & $127/128=99.22\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The equal-prior baseline is $50\%$. Exact null acceptance probabilities are
+$25.2816412\%$, $3.5368317\%$, and $0.0383748\%$.
+Estimated acceptance gaps using those exact null values are
+$0.60656$, $0.89823$, and $0.98399$.
+Acceptance gap and classification accuracy are different quantities.
+The source report retains confidence intervals and the smaller earlier tests.
+Three small dimensions do not establish an asymptotic trend.
+
+At $n=5$, keeping the threshold while increasing program length to $4m^2$
+and $16m^2$ gave planted acceptance $11/16$ and $9/16$.
+These small variant probes do not settle every polynomial schedule.
+A separate full-table meet-in-the-middle decoder recovered all eleven tested
+terminal-noise instances. Its implementation is exponential in the wire count.
+NOT-only and CNOT-only parity tests were inconclusive.
+An inverse-palindrome mismatch objective was not monotone under true repairs.
+These negative findings remain part of the evidence.
+
+\subsection{Compilation and equivalent-description tests}
+
+The canonical-compiler audit checked 6160 input cases, including dirty borrowed
+bits, all states of eight nine-wire Boolean examples, equivalent pairs, and
+padding identities. The general correctness statement follows from the
+algebraic proof, not from these finite checks.
+
+For a separate five-wire, length-sixteen chosen-pair experiment, classifier
+success was $971/1024$ after sixteen rewrites, $564/1024$ after 256 rewrites,
+and $540/1024$ after 1024 rewrites. At 256 rewrites, the recorded 95\% Wilson
+interval is $[0.52018,0.58100]$, indicating finite distinguishing evidence.
+At 1024 rewrites, the corresponding interval contains $1/2$.
+Neither result settles asymptotic hiding. These hidden-walk measurements do not test the public-program
+interleaved-fault indistinguishability game.
+No growing compact schedule with proved computational hiding is established.
+
+\section{Reproducibility and Source Records}
+
+The interleaved-fault runs used Python 3.12.3 and the standard library only.
+Their recorded repository commit is
+\texttt{4542d14cde85e722e3a1073540fb0a460a1b50f0}.
+The directory
+\path{experiments/20261206-interleaved-fault-recovery/}
+contains the plan, scripts, full public-program records or regeneration seeds,
+replayable witnesses, \texttt{results.jsonl}, and \texttt{audit-results.json}.
+The record includes the imported encoder's path and SHA-256 digest.
+Stored fault coordinates are zero-based; the paper uses one-based coordinates.
+
+From the repository root, the original commands are:
+\begin{quote}\ttfamily\small
+python3 -B experiments/20261206-interleaved-fault-recovery/check.py\\
+python3 -B experiments/20261206-interleaved-fault-recovery/audit.py
+\end{quote}
+These scripts regenerate their output records. This editorial revision
+preserves the original records and checks its tables against them.
+
+Additional sources are:
+\begin{itemize}
+\item \path{experiments/20261206-noisy-history-assumptions/}:
+      local-observation derivations and earlier recovery boundary cases;
+\item \path{experiments/20261205-public-rewrite-code-attack/}:
+      terminal-noise classifier, exact null probabilities, decoder and
+      retained negative findings;
+\item \path{experiments/20261204-mixing-crypto-building-blocks/}:
+      canonical compiler, conditional applications and compiler checks;
+\item \path{experiments/20261204-local-hiding-test/}:
+      statistical-overlap obstruction and chosen-pair diagnostics.
+\end{itemize}
+Those experiments have different public interfaces. Their evidence is not
+pooled into one security claim. Historical sampler records are listed next.

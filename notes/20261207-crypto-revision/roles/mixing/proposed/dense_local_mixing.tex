@@ -1,0 +1,324 @@
+\section{Polynomial Local Mixing at Very Long Lengths}
+\label{sec:dense-local-mixing}
+
+We prove polynomial mixing for the adjacent pair heat bath at sufficiently
+large even lengths.  The target is uniform on the full identity fiber
+$\Omega(N,m)$.  The starting word is arbitrary.
+The proof first creates equal adjacent gates.  It then uses random
+instructions to construct routes with bounded intermediate density.
+An \emph{adjacent square} is a pair of equal consecutive gates.
+Throughout this section, $\pi_m$ denotes the uniform law on $\Omega(N,m)$,
+$d=\binom N2$, and $H=N!/2$.  Products act rightmost first.
+A \emph{deck} is a permutation $p$ viewed as a map from positions to labels.
+Right multiplication by a transposition swaps two entries of this deck.
+
+\begin{theorem}[Dense pair-chain mixing]
+\label{thm:dense-pair-mixing}
+There are absolute constants $C,c>0$ such that, for $N\ge3$ and even
+$m\ge CN^7\log N$, the half-lazy, uniform-scan adjacent pair heat bath on
+$\Omega(N,m)$ satisfies
+\[
+ \Phi(P_{N,m})\ge\frac{c}{m^3d^4},\qquad
+ \operatorname{gap}(P_{N,m})\ge\frac{c}{m^5d^4}.       \tag{DM.1}
+\]
+Consequently, for $0<\epsilon\le1/2$,
+\[
+ t_{\rm mix}(\epsilon)
+ \le C m^5d^4\bigl(m\log d+\log(1/\epsilon)\bigr).  \tag{DM.2}
+\]
+Time counts individual adjacent-pair updates.  The threshold is sufficient,
+not sharp; this theorem does not settle $m\asymp N^2$ or $m\asymp N\log N$.
+\end{theorem}
+
+\subsection{Nonexpansive instructions and synchronization}
+
+An instruction $s=(i,j,\eta)$ consists of a uniform label $i\in[N]$, a
+uniform position $j\in[N]$, and an independent uniform transposition
+$\eta$.  Define
+\[
+ F_s(p)=
+ \begin{cases}
+ p\,(p^{-1}(i)\ j),&p^{-1}(i)\ne j,\\
+ p\eta,&p^{-1}(i)=j.
+ \end{cases}                                                   \tag{DM.3}
+\]
+Call the second branch the \emph{fallback branch}.  Every instruction
+performs one transposition.  For any fixed deck, the probability of
+performing a specified gate $a$ is $2/N^2+1/(Nd)=1/d$.
+Conditional on performing $a$, the instruction is uniform among $N^2$
+compatible triples.  The first branch contributes $2d$ triples and the
+fallback branch contributes $N$.  Thus fallback has conditional probability
+$1/N$.  A specified fallback label has probability $1/N^2$.
+Conditioning on a specified gate trajectory leaves the instructions at
+distinct positions independent.
+
+Let $D(p,q)=N-\#\operatorname{cycles}(p^{-1}q)$ be transposition distance.
+Here fixed points count as cycles.  A \emph{common instruction} means that
+we apply the same triple $s$ to both decks.  Such an instruction satisfies
+\[
+ D(F_s(p),F_s(q))\le D(p,q).                         \tag{DM.4}
+\]
+To check this, first suppose $p,q$ differ by one swap, at positions $u,v$.
+If label $i$ has the same position in both, the same right swap acts in
+both decks, preserving distance.  Otherwise its positions are $u,v$.
+For $j\notin\{u,v\}$, placing $i$ at $j$ leaves the outputs one swap apart.
+For $j\in\{u,v\}$, ordinary placement would merge the decks if the
+already-correct deck held.  Its fallback swap instead leaves distance one.
+Apply this adjacent-deck fact along a shortest path to obtain (DM.4).
+
+\begin{lemma}[Progress from a prescribed square]
+\label{lem:dense-square-progress}
+Fix a reference trajectory whose next two gates are $a,a$.  Draw its two
+instructions conditional on those gates.  From any other deck of the same
+parity at positive distance $b$, the common instructions decrease the
+distance by at least two with probability at least $N^{-4}$.
+\end{lemma}
+\begin{proof}
+Write the reference decks as $p,pa,p$.  At the first step choose fallback
+and a label whose position differs in the other deck.  A specified such
+label has conditional probability $N^{-2}$.  The other deck then performs
+a correcting swap and reaches $q_1$ with $D(p,q_1)=b-1$.
+If $q_1=pa$, coalescence has already occurred and persists.  Otherwise
+some position $j'$ outside the two ends of $a$ differs between $q_1$ and
+$p$.  Indeed, a deck differing only at those ends and at odd distance from
+$p$ would equal $pa$.  At the second step choose fallback with label
+$p(j')$, again with conditional probability $N^{-2}$.  Its position in
+$pa$ is $j'$.  The other deck performs another correcting swap relative
+to $p$, while the reference returns to $p$, leaving distance $b-2$.
+Correcting swaps split a nontrivial cycle of the relative permutation,
+which justifies both distance decreases.
+\end{proof}
+
+Choose $K=\lceil C_0N^5\log N\rceil$ with a sufficiently large absolute
+$C_0$.  In any reference interval with $K$ disjoint adjacent squares,
+the conditional instructions map \emph{every} deck of the reference
+entrance parity to its reference exit with probability at least $7/8$.
+Indeed, for one other input, (DM.4) and the lemma dominate progress by
+$\operatorname{Bin}(K,N^{-4})$ until coalescence.  One may thin conditional
+success probabilities to $N^{-4}$ and continue independent thinned trials
+after coalescence.  Fewer than $N$ successes suffice, while the binomial
+mean is at least $C_0N\log N$.  Its lower tail is at most $1/(8N!)$ for
+large enough $C_0$, uniformly in $N\ge3$.  A union bound over inputs proves
+the assertion.  Call such an instruction interval \emph{synchronizing}.
+Two prescribed intervals both synchronize with probability at least $3/4$.
+
+We also use $Z_k=|\Omega(N,k)|=d^k h_k$, where $h_k$ is the return
+probability of independent uniform gates.  For positive even $k$,
+Cauchy--Schwarz on the half-product law gives $h_k\ge1/H$.
+At $k=m,m-2$ in the theorem's regime, (CB.7) gives $h_k\le2/H$.
+These estimates are for ordinary permutation-walk return probabilities,
+not an assumption about circuit-walk mixing.
+
+\subsection{Preparing arbitrary endpoints with bounded density}
+
+Set $L=m-2$ and let $h$ be the largest even integer at most $L/2$.
+Partition the physical word into intervals of lengths $h+2$ and $L-h$.
+In an active interval of length $k$, choose two positions $i<j$ uniformly
+and bring their factors, unchanged, to its first two positions by forward
+Hurwitz moves $(x,a)\mapsto(a,axa)$.  Freeze these two positions.
+For any fixed positional choices every intermediate braid step is a
+bijection on the full identity fiber.  If gate multiplicities are $n_a$,
+the chance of extracting a square is
+\[
+ \frac{\sum_a n_a(n_a-1)}{k(k-1)}
+ \ge\frac{k/d-1}{k-1}\ge\frac1{2d}\quad(k\ge2d).    \tag{DM.5}
+\]
+This holds for every active word, regardless of its initial adjacent pairs.
+
+First extract a pair in the first interval and require a square at its front.
+Then, in each remaining interval of length $\ell=h,L-h$, extract exactly
+$\lfloor\ell/4\rfloor$ pairs and require at least $K$ squares.  At every
+trial at least half the interval remains, so (DM.5) applies.  Increasing
+the theorem's constant makes each dominated binomial mean at least $2K$;
+both intervals succeed with conditional probability at least $1/2$.
+Joint preparation success thus has probability at least $1/(4d)$ for
+\emph{each} starting word.  The scale needed is $m\ge C dK$, giving
+$CN^7\log N$.
+
+For distributions $\nu,\pi$ on a finite set with $\pi>0$, a density bound
+$\nu\le R\pi$ means $\nu(z)/\pi(z)\le R$ for every $z$.
+Condition this preparation separately for each input on success.  With
+a uniform input, every scheduled intermediate state now has density at
+most $4d$ relative to $\pi_m$.  To see this, divide each input's joint
+event probability by its success probability, bounded below by $1/(4d)$,
+and then drop the success event.  The unconditioned intermediate law is
+uniform because it is a mixture of braid bijections with state-independent
+positional choices.  Pad every extraction with holds to a fixed duration.  The density bound
+then holds at each elementary time.  Preparation takes $O(m^2)$ moves.
+
+The output is $(u,u,w)$.  We call $w$ the \emph{core}; it lies in
+$\Omega(N,L)$ and has $K$ squares in
+both specified halves.  Each core has $d$ possible front-square extensions,
+so its density relative to $\pi_L$ is bounded by
+\[
+ 4d\,\frac{dZ_L}{Z_m}=4\frac{h_L}{h_m}\le8.         \tag{DM.6}
+\]
+Recolor the front square to a fixed $u_*^2$ in one legal pair move.
+The physical-word density is then at most $4d^2$, since this map has at
+most $d$ preimages.  These are density bounds, not a claim that preparation
+itself samples uniformly.
+
+\subsection{Instruction interpolation with two-slot connectors}
+
+For a prepared core $w$, choose a uniform even deck $p_0$, draw instructions
+conditional on following $w$ from $p_0$, and condition further on both
+halves being synchronizing.  This costs at most a factor $4/3$, bounded
+by two below.  Let $\mu$ be the product law of $L$ unconditioned instructions.
+The resulting string law has density at most $16$ relative to $\mu$.
+Indeed, a supported string has at most one closed trajectory starting at
+an even deck.  A synchronizing half makes the full composition constant
+on even decks.  Since $L$ is even, the constant output is the unique even
+fixed point.
+For fixed instructions that starting deck determines the gates.  By
+(DM.6) and the gate-conditioning factor $d^L$, the density is at most
+\[
+ \frac8{Z_L H}\,2d^L=\frac{16}{Hh_L}\le16.          \tag{DM.7}
+\]
+
+Independently prepare and encode independent uniform endpoints $X,Y$,
+obtaining strings $s^X,s^Y$.  The $j$th \emph{hybrid} takes the first $j$
+instructions of $Y$ and the remaining instructions of $X$.  If $j<h$,
+its second half synchronizes; if $j\ge h$, its first half synchronizes.
+Thus every hybrid has a unique closed even trajectory and an identity core.
+
+Consecutive hybrids differ at just one instruction $j$.  For $j\le h$
+their closed trajectories share the deck at time $0=L$, because the
+common second half synchronizes.  For $j>h$ they share the deck at time
+$h$, because the common first half synchronizes.  Call this shared deck the \emph{root}.  Read each pair of cores
+cyclically from the root.  The trajectories agree until the changed
+instruction.  Its two outputs differ by at most two swaps.  Thereafter
+common instructions cannot increase distance.  Parity makes the distance
+at each index zero or two.
+
+Write $b_1,\ldots,b_L$ for the new gates, $a_1,\ldots,a_L$ for the old,
+and $p_k^+,p_k^-$ for their actual decks from the common root.  Choose
+deterministically a \emph{connector}, namely a transposition pair $c_1,c_2$
+with product
+$(p_k^+)^{-1}p_k^-$, using $u_*^2$ at distance zero.  The splices
+\[
+ z_k=(b_1,\ldots,b_k,c_1,c_2,a_{k+1},\ldots,a_L),
+ \qquad 0\le k\le L,                               \tag{DM.8}
+\]
+are physical length-$m$ identity words.  Consecutive splices differ only
+in one three-gate window with the same product.  Such triples are connected
+by pair replacements in an absolute number of steps.  Apply
+Lemma~\ref{lem:all-endpoint-pair-connectivity} within the union of their
+labels and the two labels of $u_*$, at most 14 labels.  A simple path in
+that finite triple fiber has length below $\binom{14}{2}^3$.
+Fix these paths deterministically and pad their duration.
+
+After an instruction change, move the final square to the front in $2L$
+Hurwitz moves.  Use root zero for changes $1,\ldots,h$, and root $h$
+thereafter.  Only two rotations of the entire core are necessary, to switch
+roots and later restore the original order.  A cyclic shift of an identity
+word is realized by carrying its first factor to the end by forward
+Hurwitz moves.  Its final conjugating suffix product is that same factor,
+so the factor arrives unchanged.  Fixed rotations take $O(m^2)$ steps and are
+bijections at every intermediate time.  The front square is left in place.
+
+\subsection{Congestion of all scheduled intermediate states}
+
+Fix the changed instruction $j$, splice index $k$, and a word $z$.
+We claim that
+\[
+ \Pr(z_k=z)\le16^2 H d^{-L}\le512d^2\pi_m(z).        \tag{DM.9}
+\]
+By (DM.7), dominate the two independent encodings by $16^2$ times two
+independent product instruction strings.  Sum over $H$ possible even decks
+$p$ at the common root; both allowed root indices are even.  For fixed
+$p,z$, prescribe the first $k$ new gates from $p$.  Their end deck is
+fixed.  Multiplying it by the two specified connector gates fixes the old
+deck from which to prescribe the remaining $L-k$ old gates.
+
+Each circuit index is tested exactly once, using a deterministic choice
+of its $X$ or $Y$ instruction.  These are distinct independent coordinates
+under the dominating product law, also after rotation.  At every tested
+deck, the probability of the prescribed gate is exactly $1/d$.
+Hence these tests have probability $d^{-L}$.  Closure, synchronization,
+and deterministic connector consistency impose additional constraints.
+Dropping them gives an upper bound.  Finally
+$Z_m=d^m h_m$, $Hh_m\le2$, and $m-L=2$, proving (DM.9).
+
+At a fixed elementary step simulating the triple change, the exterior of
+$z$ fixes the initial triple product $g$.  At most $4d$ initial triples
+have product $g$.  For a first gate $a$ with $ag\ne e$, the remaining
+product has at most three two-gate spellings.  For the at most one choice
+$a=g$, it has $d$.
+Therefore the intermediate density is at most $2048d^3$ by (DM.9).
+This count does not need the target triple to be recoverable.  Square
+transports and rotations are fixed braid bijections and preserve the
+endpoint density bound.  Reverse the independently sampled preparation
+of $Y$ at the end; its intermediate marginal bounds remain valid in reverse.
+
+We have consequently constructed a random legal route from independent
+uniform $X$ to $Y$ with a fixed padded schedule of length
+$T\le C_2m^2$, every stage having density at most $R=C_1d^3$ relative
+to $\pi_m$.  This route is a comparison object.  It need not be a Markov chain or an
+efficient algorithm.  Every route state has length $m$ and product identity.
+
+\begin{proof}[Completion of Theorem~\ref{thm:dense-pair-mixing}]
+Every used nontrivial pair transition has probability at least
+$p_*=[2(m-1)d]^{-1}$.  If $\partial A$ consists of states in $A$ with
+a neighbor outside, then $\pi_m(\partial A)\le Q_P(A,A^c)/p_*$.
+At each scheduled route step, the probability of a directed crossing is
+at most $RQ_P(A,A^c)/p_*$.  Independent endpoints in $A,A^c$ force a
+crossing, so
+\[
+ \pi_m(A)(1-\pi_m(A))\le\frac{TR}{p_*}Q_P(A,A^c).
+\]
+For $0<\pi_m(A)\le1/2$, this gives the conductance bound in (DM.1).
+
+For any real $f$ and route states $Z_0',\ldots,Z_T'$, the stage marginal
+bound and legality give
+\[
+ \mathbb E[(f(Z_{i+1}')-f(Z_i'))^2]
+ \le\frac{2R}{p_*}\mathcal E_P(f,f).
+\]
+To see this, bound the conditional probability of choosing each allowed
+neighbor by one.  Compare this unit weight with $P(x,y)/p_*$.  Cauchy--Schwarz along the route
+and independence of its endpoints yield
+$\operatorname{Var}_{\pi_m}f\le T^2R\mathcal E_P(f,f)/p_*$.
+This proves the gap bound.  The standard lazy reversible spectral bound,
+with $\log Z_m\le m\log d$, gives (DM.2); see
+\cite[Theorem 12.4]{LPW2017}.  Connectivity also follows from the routes,
+or from Lemma~\ref{lem:all-endpoint-pair-connectivity}.
+\end{proof}
+
+\begin{corollary}[Transfer to the project kernel]
+\label{cor:dense-project-mixing}
+In the same dense regime, $\Klocal$ has conductance and gap at least
+one sixth of the corresponding pair-kernel bounds, and the same order
+of polynomial mixing bound.
+\end{corollary}
+\begin{proof}
+For each length-three window, its conditional-variance form dominates
+the form of either contained pair bath.  Consequently the sum of triple
+forms is at least half the sum of pair forms, since every bond is covered.
+Retaining just the triple branch of $\Klocal$ gives
+\[
+ \mathcal E_{\Klocal}(f,f)
+ \ge\frac{m-1}{6(m-2)}\mathcal E_P(f,f)
+ \ge\frac16\mathcal E_P(f,f).
+\]
+Apply this to arbitrary functions for the gap, and indicators for conductance.
+\end{proof}
+
+At even $m=N^2+O(1)$ the expected number of adjacent squares is only
+\[
+ (m-1)\frac{h_{m-2}}{d h_m}=2+o(1).                 \tag{DM.10}
+\]
+Deletion of a specified square proves the exact formula.  The symmetric
+permutation walk has return probabilities equal to spectral moments at
+identity.  For even $m\ge4$, monotonicity and the power-mean inequality give
+$1\le h_{m-2}/h_m\le h_m^{-2/m}\le H^{2/m}=1+o(1)$ at quadratic length.
+Thus a typical word at quadratic length does not contain the number of
+squares used by this proof.  This observation does not prove a bottleneck.
+
+The result is for identity endpoints only.  It does not supply the
+all-endpoint base bound in Theorem~\ref{thm:base-length-reduction}, and
+positive mixing at long lengths does not imply that missing base bound.
+Odd identity lengths are empty; $m=0$ and $N=2$ give singletons; at $m=2$
+the pair chain is a half-lazy whole-word refresh while $\Klocal$ has no
+available block.  Near-minimal connected lengths are outside the dense
+asymptotic premise.  Polynomial time in $N,m$ is not polynomial time in
+the wire count $\log_2N$.

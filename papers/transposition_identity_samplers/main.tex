@@ -1,141 +1,53 @@
 \documentclass[11pt]{article}
-
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\usepackage{booktabs}
-\usepackage{hyperref}
-
-\newtheorem{theorem}{Theorem}
-\newtheorem{proposition}{Proposition}
-\newtheorem{lemma}{Lemma}
-\newtheorem{corollary}{Corollary}
-\newtheorem{conjecture}{Conjecture}
-\newtheorem{question}{Question}
-
-\newcommand{\SN}{S_N}
-\newcommand{\TN}{T_N}
-\newcommand{\OmegaNm}{\Omega(N,m)}
-\newcommand{\id}{\mathrm{id}}
-\newcommand{\TV}{\mathrm{TV}}
-\newcommand{\dist}{\mathrm{dist}}
-\newcommand{\Klocal}{K_{\{3,4,5\}}}
-\newcommand{\KN}{K_N}
-\newcommand{\XN}{X_N}
-
-\title{Sampling Identity Bridges in Symmetric Groups:\ Rank Recursion and Local Dynamics}
-\author{Project notes from the reversible-circuits sampler experiments}
-\date{November 28, 2026}
-
+\input{preamble}
+\title{Reversible Identity Circuits:\\
+Sampling, Local Dynamics, and Cryptographic Questions}
+\author{}
+\date{December 7, 2026}
 \begin{document}
-
 \maketitle
-
 \begin{abstract}
-We study the following finite sampling problem.  Let $T_N$ be the set of
-transpositions in $S_N$, and let
-\[
-  \Omega(N,m)
-  =
-  \{(t_1,\ldots,t_m)\in T_N^m : t_1t_2\cdots t_m=\id\}.
-\]
-The target distribution is the uniform distribution on $\Omega(N,m)$.
-This is the random-walk bridge distribution for the random-transposition
-Cayley graph, conditioned to return to the identity at time $m$.
-
-Our main result is a rank-recursive sampler for the dense schedule $m=2N^3$.
-For every sufficiently large $N$, it always returns a length-$2N^3$
-transposition word with product identity, runs in expected time polynomial in
-$N$ and $m$, and has total-variation distance at most
-\[
-  3N\exp(-N/12288)
-\]
-from the uniform bridge law.  The proof combines an exact stable-sort
-disintegration along $S_{N-1}\subset S_N$, an exact polynomial-time sampler
-for prescribed-endpoint star factorizations, parity-aware pointwise smoothing,
-and a retained-length recursion whose errors telescope over the ranks.  At the
-same schedule, every transposition occurs with probability at least
-$1-\exp(-2N)$ under the uniform bridge.  The approximation error is negligible
-but fixed by $N$ and $m$; arbitrary requested accuracy at this schedule
-remains open.
-
-We also retain the local-dynamics picture.  Pure Hurwitz walks are not global
-samplers because they preserve weighted support-component data.  Exact
-$\{3,4,5\}$ block heat-bath updates are reversible for the uniform law.
-However, a balanced support-component bottleneck rules out a mixing bound
-polynomial in $N,m$ over the entire parameter range: for every sufficiently
-large even $m$, some $N$ between constant multiples of
-$m^{3/2}/(\log m)^2$ and $m^{3/2}$ has mixing time at least
-$\exp(\Omega(m/(\log m)^2))$.  The obstruction applies to every
-uniform-stationary walk changing a bounded number of gates per step.
-It also gives superpolynomial slowdown for update budgets
-$b=o(m/(\log m)^3)$ along the same balanced family.
-Allowing a rare capped-component trap gives worst-case mixing time at least
-$\exp(cN/\sqrt m)$ for every even
-$CN^{2/3}(\log N)^{4/3}\le m\le\epsilon N$, with absolute constants;
-this broader parameter range has no almost-all-global-start guarantee.
-A separately specified
-ideal exact heat bath with windows of order $N\log N$ mixes rapidly
-at every feasible length, with conditional-sampling cost left separate.
-An all-endpoint conductance bound at length $\Theta(N\log N)$ would
-imply rapid pair-chain mixing at every longer polynomial length.
-For the adjacent pair chain at $m\ge CN\log N$, by contrast, the minimum
-conductance over support-profile cuts is $\Theta(N^{-3})$.  A further
-random-instruction routing argument proves full pair-chain conductance
-$\Omega(m^{-3}d^{-4})$ and gap $\Omega(m^{-5}d^{-4})$, where
-$d=\binom N2$, at every even $m\ge CN^6\log N$, using fresh-square
-averaging and joint preparation--encoding conditioning.  A constant-factor
-comparison gives polynomial mixing for the project chain in that regime
-as well.  Full mixing at quadratic and $N\log N$ lengths remains open.
-At quadratic length, well-separated
-prefix cuts also have conductance at least $cN^{-3}$, and the full
-conductance question reduces to cuts invariant under relabeling.
-These local-walk results leave direct
-sampling and other generator models as distinct questions.
+We study how to sample reversible identity circuits and what cryptographic
+properties their descriptions might support. In the explicit transposition
+model, we give a rank-recursive sampler at length $2N^3$.
+It runs in expected time polynomial in the permutation degree $N$ and returns
+the exact endpoint, with total-variation error at most $3N\exp(-N/12288)$.
+For local sampling, we prove intermediate-length bottlenecks and polynomial
+mixing at every even length $m\ge CN^6\log N$.
+We also give reductions from longer-length mixing to shorter endpoint fibers.
+These results do not imply efficiency in the number of wires of a compact
+circuit. In that separate model, we formalize recovery under public rewrites
+with interleaved faults. Constant fault budgets are easy; hardness for a
+specified growing budget remains an assumption. We prove that this assumption
+would imply one-way functions. Finally, we distinguish computational
+obfuscation from statistical mixing and state the additional requirements for
+approximate obfuscation. Numerical experiments are collected in a separate
+supplement.
 \end{abstract}
-
+\input{sections/introduction}
 \input{sections/problem_formulation}
-
-\input{sections/rank_recursive_sampler}
-
+\part{Sampling in the Explicit Transposition Model}
 \input{sections/graph_theoretic_interpretation}
-
+\input{sections/rank_recursive_sampler}
+\input{sections/additional_sampling_regimes}
+\part{Local Dynamics and Mixing}
 \input{sections/hurwitz_obstruction}
-
 \input{sections/orbit_breaking_candidates}
-
-\input{sections/exact_small_cases}
-
-\input{sections/finite_spectral_evidence}
-
 \input{sections/conditional_block_sampling}
-
-\input{sections/scalable_diagnostics}
-
 \input{sections/square_refresh}
-
 \input{sections/conductance_obstruction}
-
 \input{sections/rare_cap_mixing}
-
 \input{sections/growing_windows}
-
 \input{sections/endpoint_buffer_routes}
-
 \input{sections/quadratic_diagnostics}
-
 \input{sections/dense_local_mixing}
 \input{sections/refreshed_square_mixing}
-
 \input{sections/theoretical_status}
-
 \input{sections/expander_gate_sets}
-
+\part{Compact Circuits and Cryptographic Questions}
 \input{sections/implications}
-
+\input{sections/cryptographic_history_recovery}
+\input{sections/cryptographic_hiding}
 \input{sections/next_steps}
-
-\input{sections/internal_sources}
-
 \input{sections/references}
-
 \end{document}

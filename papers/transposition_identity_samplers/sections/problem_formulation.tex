@@ -1,36 +1,128 @@
-\section{Problem Formulation}
+\section{Preliminaries and Models}\label{sec:models}
 
-Let $S_N$ be the symmetric group on $\{1,\ldots,N\}$ and let $T_N$ denote the
-conjugacy class of all transpositions.  A length-$m$ transposition word is a
-tuple $w=(t_1,\ldots,t_m)\in T_N^m$.  We say that $w$ is an identity word if
-\[
-  \mathrm{eval}(w) = t_1t_2\cdots t_m = \id.
-\]
-The canonical fixed-length target is
-\[
-  \Omega(N,m)
-  =
-  \{w\in T_N^m : \mathrm{eval}(w)=\id\},
-\]
-with the uniform distribution on this finite set.
+\subsection{Words, endpoints, and the target distribution}
 
-Equivalently, $\Omega(N,m)$ is the set of length-$m$ closed walks at $\id$ in
-the Cayley graph $\mathrm{Cay}(S_N,T_N)$.  Thus exact uniform sampling from
-$\Omega(N,m)$ is a random-walk bridge problem.  If an exact bridge sampler were
-available, the transition at time $j$ would select $t\in T_N$ with probability
-proportional to the number of completions from the current product times $t$
-back to $\id$ in the remaining number of steps.  This is conceptually clean but
-not directly efficient at large $N$.
+For an integer $k\ge1$, write $[k]=\{1,\ldots,k\}$, and set $[0]=\varnothing$.
+Let $S_N$ be the symmetric group on $[N]$, with $N\ge2$.
+Let $T_N$ be its set of transpositions and put $d_N=|T_N|=\binom N2$.
+A length-$m$ word is $w=(t_1,\ldots,t_m)\in T_N^m$.
+Its evaluation is
+\[
+ \operatorname{eval}(w)=t_1\cdots t_m,
+ \qquad(\alpha\beta)(x)=\alpha(\beta(x)).
+\]
+The rightmost factor acts first. Successive right multiplication gives the
+prefix states $\id,t_1,t_1t_2,\ldots,t_1\cdots t_m$.
+The empty word evaluates to $\id$.
 
-Throughout the mathematical statements, permutations are maps composed by
+A \emph{fiber} is the set of words with a specified endpoint.
+For $g\in S_N$, define
 \[
-  (\alpha\beta)(x)=\alpha(\beta(x)),
+ \Omega_g(N,m)=\{w\in T_N^m:\operatorname{eval}(w)=g\}.
 \]
-so the rightmost displayed factor acts first.  Successive right multiplication
-has states
+The identity fiber is $\Omega(N,m)=\Omega_{\id}(N,m)$.
+Its uniform law is $\pi_{N,m}$; the uniform law on a nonempty endpoint fiber
+is also denoted by $\pi_{m,g}$ when $N$ is fixed.
+The target of the direct sampler and the identity-word chains is
+$\pi_{N,m}$. A different target is stated explicitly when used.
+
+The Cayley graph has vertex set $S_N$ and edges $g\leftrightarrow gt$ for
+$t\in T_N$. An identity word is a closed walk of length $m$ from $\id$.
+More generally, an \emph{endpoint-conditioned bridge} is a walk conditioned
+on its final group element. Uniform independent gates, conditioned on their
+product, give the uniform word law on the corresponding fiber.
+
+The sign $\operatorname{sgn}(g)$ is $+1$ for an even permutation and $-1$
+for an odd permutation. Let $c(g)$ count all cycles, including fixed points.
+The fiber is nonempty exactly when
+$\operatorname{sgn}(g)=(-1)^m$ and $m\ge N-c(g)$.
+For identity words, odd $m$ is impossible. The $m=0$ fiber is a singleton.
+At $m=2$, it consists of the words $(t,t)$.
+For $N=2$, every feasible fiber is a singleton.
+
+\paragraph{Input size.}
+In Parts I--II, permutations are explicitly represented and a transposition
+uses $O(\log N)$ bits. A polynomial bound means polynomial in $N$ and $m$,
+and in $\log(1/\epsilon)$ when an accuracy $\epsilon$ is an input.
+In Part III, gates act on $n$ bits and have compact descriptions.
+There $N=2^n$, and cryptographic efficiency is polynomial in $n$ and the
+description length. The two guarantees are not interchangeable.
+Logarithms in Parts I--II are natural unless a base is displayed.
+Part III specifies base-two logarithms for encoding lengths.
+
+\subsection{Markov-chain notation}
+
+Let $K$ be a Markov kernel on a finite set $\Omega$, with stationary law $\pi$.
+It is \emph{reversible} if
+$\pi(x)K(x,y)=\pi(y)K(y,x)$ for all $x,y$.
+It is \emph{half-lazy} if it has the form $(I+K_0)/2$ for a Markov kernel
+$K_0$. Holding means leaving the state unchanged.
+It is \emph{irreducible} if every state can reach every other by transitions
+of positive probability.
+
+For laws $\mu,\nu$ on $\Omega$, their total-variation distance is
 \[
-  \id,\quad t_1,\quad t_1t_2,\quad\ldots,\quad t_1\cdots t_m,
+ d_{\TV}(\mu,\nu)=\|\mu-\nu\|_{\TV}
+ =\frac12\sum_{x\in\Omega}|\mu(x)-\nu(x)|.
 \]
-and therefore evaluates to the displayed product above.  Historical exact
-harnesses that used the opposite tuple-composition convention were translated
-before comparison with the statements in this note.
+The worst-case mixing time is
+\[
+ t_{\rm mix}(K,\epsilon)=
+ \min\{t:\max_x d_{\TV}(K^t(x,\cdot),\pi)\le\epsilon\}.
+\]
+If the defining set is empty, the mixing time is $+\infty$.
+We omit $K$ when it is clear. The notation $\tau_{\rm mix}$ has the same
+meaning. Time counts individual updates of the specified kernel.
+
+For reversible $K$, define its Dirichlet form and spectral gap by
+\[
+ \mathcal E_K(f,f)=\frac12\sum_{x,y}\pi(x)K(x,y)(f(x)-f(y))^2,
+ \qquad
+ \operatorname{gap}(K)=\inf_{\operatorname{Var}_{\pi}f>0}
+ \frac{\mathcal E_K(f,f)}{\operatorname{Var}_{\pi}f}.
+\]
+For an irreducible half-lazy kernel with at least two states, this gap is $1-\lambda_2$, where
+$\lambda_2$ is the second-largest eigenvalue.
+For a singleton state space, we set the gap to one and mixing time to zero.
+A Poincar\'e inequality with constant $q$ means
+$\operatorname{Var}_{\pi}f\le q\mathcal E_K(f,f)$ for every $f$.
+
+Stationary flow and conductance are
+\[
+ Q_K(A,B)=\sum_{x\in A,y\in B}\pi(x)K(x,y),\qquad
+ \Phi(K)=\min_{0<\pi(A)\le1/2}\frac{Q_K(A,A^c)}{\pi(A)}.
+\]
+A \emph{restricted chain} on $A$ rejects transitions leaving $A$.
+For a partition $\{A_i\}$, the stationary-flow projection has transition
+probabilities $\bar K(i,j)=Q_K(A_i,A_j)/\pi(A_i)$.
+The observed block index need not itself be Markov. It is Markov for every
+initial law when $K(x,A_j)$ is constant over $x\in A_i$; this property is
+called lumpability. A quotient by a symmetry uses this condition.
+
+\paragraph{Heat-bath kernels.}
+The map $H_{i,r}$ resamples positions $i,\ldots,i+r-1$ uniformly among blocks
+with the same product and retains all other positions. Windows never wrap.
+Let $\mathcal R_m=\{3,4,5\}\cap[m]$. When this set is nonempty, define
+\[
+ \Klocal=\frac12 I+\frac1{2|\mathcal R_m|}
+ \sum_{r\in\mathcal R_m}\frac1{m-r+1}
+ \sum_{i=1}^{m-r+1}H_{i,r}.
+\]
+Thus a nonholding update chooses uniformly among feasible block lengths.
+When $\mathcal R_m$ is empty, set $\Klocal=I$.
+At $m=4$, the length-four branch has weight $1/4$; for $m\ge5$, each
+block length has weight $1/6$.
+The adjacent pair kernel is
+\[
+ P_{N,m}=\frac12 I+\frac1{2(m-1)}\sum_{i=1}^{m-1}H_{i,2},\qquad m\ge2.
+\]
+Other block distributions or laziness conventions are stated where used.
+In particular, the supplement retains the normalization of each historical
+finite experiment.
+
+\paragraph{Algebraic notation.}
+The group algebra consists of formal linear combinations of group elements,
+with multiplication extended linearly from group multiplication.
+For such an element $A$, $[g]A$ denotes the coefficient of $g$.
+For a formal power series $f$, $[x^k]f$ denotes the coefficient of $x^k$.
+These notations convert products of gate sums into counts of words.
