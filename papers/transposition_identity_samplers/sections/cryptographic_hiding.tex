@@ -73,9 +73,13 @@ This differs from the public-program experiment of Section~\ref{sec:model}.
 
 Fix a polynomial-time padding rule satisfying
 $\eval{\mathsf{Pad}(W)}=\eval{W}$ and giving common length $m$ to each
-compared pair. Fix a class of supported starts and a polynomial schedule $T(\lambda,n,m)$. Define
+compared pair. Fix a class of supported starts and a polynomial schedule
+$T=T(\lambda,n,m)$.  The randomized algorithm $\mathsf{Scr}$ starts at
+$\mathsf{Pad}(W)$ and performs $T$ steps of the specified kernel.  Its output
+law is
 \[
- \mathsf{Scr}(W)=(K^{\mathrm{comp}}_{n,m})^T(\mathsf{Pad}(W)).
+ \mathsf{Scr}(W)\sim
+ (K^{\mathrm{comp}}_{n,m})^T(\mathsf{Pad}(W),\cdot).
 \]
 \emph{Equivalent-description hiding} requires computational indistinguishability
 of $\mathsf{Scr}(W_0)$ and $\mathsf{Scr}(W_1)$ for every supported pair of
@@ -126,9 +130,9 @@ Suppose there is a fixed polynomial $T$ in the compact input size such that,
 for every pair of equivalent Boolean circuits of size at most $s$, the
 supports of
 \[
- (K^{\mathrm{comp}})^T(P(C_0,s))
+ (K^{\mathrm{comp}})^T(P(C_0,s),\cdot)
  \quad\text{and}\quad
- (K^{\mathrm{comp}})^T(P(C_1,s))
+ (K^{\mathrm{comp}})^T(P(C_1,s),\cdot)
 \]
 intersect on a valid gate word. Then $\mathsf{NP}=\mathsf{coNP}$.
 \end{theorem}
@@ -165,9 +169,11 @@ mistaken for evidence about interleaved-fault recovery.
 
 \subsection{Independent local observations of a shared source}
 
-Fix a public program and its clean trajectory from a random source $C$.
-A descriptor $u=(s,I,\varphi)$ selects a time, a window of at most $r_0$
-gates, and an efficiently computable Boolean function of that window.
+Fix a public program of $T$ instructions acting on words of length $m$
+over an alphabet of $d$ gates.  Its source $C$ is random, and its trajectory
+is clean.  A descriptor $u=(s,I,\varphi)$ selects a time $s\in\{0,\ldots,T\}$,
+a nonwrapping window $I$ of at most $r_0$ gates, and an efficiently computable
+Boolean function $\varphi$ of that window.
 Here $r_0$ is fixed. Let $f_u(C)$ be the resulting bit.
 Conditioned on the public program, draw $q\ge2$ descriptors independently
 from a public efficiently samplable law, independently of the source.
@@ -207,13 +213,29 @@ $\mathbb EH=2\gamma$.
 In the shared game, $\mathbb EG=c^2\gamma$; in the fresh game it is zero.
 The test's conditional advantage is therefore $c^2\gamma^2$.
 
-Every local readout lies in the span of indicators specifying a time,
-window, and gate word. Centering these indicators gives dimension at most $D$.
-For $g_u=f_u-p_u$, the positive operator
-$M=\mathbb E_u(g_u\otimes g_u)$ has trace $a$ and rank at most $D$.
-Hence
-$\mathbb E_{u,v}\gamma^2=\operatorname{tr}(M^2)\ge a^2/D$.
-Averaging over the public program and applying Jensen's inequality gives
+Every local readout is a linear combination of real indicator functions
+specifying a time, window, and gate word.  Centering these indicators gives
+a real function space of dimension at most $D$.
+Use the inner product $\langle h,k\rangle=\mathbb E_C[h(C)k(C)]$ on the
+conditional source support.  Choose an orthonormal basis for the span of
+$g_u=f_u-p_u$, and let $z_u\in\mathbb R^r$ be its coordinate vector,
+where $r\le D$.
+Then $z_u^{\mathsf T}z_v=\gamma$ and
+$\|z_u\|_2^2=p_u(1-p_u)$.
+
+Define the real symmetric matrix
+\[
+ M=\mathbb E_u[z_u z_u^{\mathsf T}].
+\]
+It is positive semidefinite and has trace $a$.
+For independent descriptors $u,v$,
+\[
+ \mathbb E_{u,v}\gamma^2=\operatorname{tr}(M^2)\ge a^2/D.
+\]
+The inequality is Cauchy--Schwarz on the at most $D$ nonnegative eigenvalues
+of $M$.  If $r=0$, then $a=0$ and the same bound is immediate.
+This matrix is used only in the analysis; the distinguisher does not compute
+it.  Averaging over the public program and applying Jensen's inequality gives
 advantage at least $c^2(\mathbb Ea)^2/D$.
 
 Couple each game to observations of the more likely clean bit at each

@@ -52,10 +52,26 @@ Part III specifies base-two logarithms for encoding lengths.
 
 \subsection{Markov-chain notation}
 
-Let $K$ be a Markov kernel on a finite set $\Omega$, with stationary law $\pi$.
-It is \emph{reversible} if
+Let $K$ be a Markov kernel on a finite set $\Omega$. Its entry $K(x,y)$ is
+the probability of moving from state $x$ to state $y$ in one step.
+Thus $K(x,y)\ge0$ and $\sum_y K(x,y)=1$.
+A law $\pi$ is \emph{stationary} if
+$\sum_x\pi(x)K(x,y)=\pi(y)$ for every $y$.
+The kernel is \emph{reversible} with respect to $\pi$ if
 $\pi(x)K(x,y)=\pi(y)K(y,x)$ for all $x,y$.
-It is \emph{half-lazy} if it has the form $(I+K_0)/2$ for a Markov kernel
+Write $I(x,y)=\mathbf1\{x=y\}$ for the identity transition matrix, where
+$\mathbf1\{E\}$ is one when the condition $E$ holds and zero otherwise.
+The matrix power $K^t(x,y)$ is the $t$-step transition probability.
+For a real-valued function $f$ on $\Omega$, write
+\[
+ (Kf)(x)=\sum_y K(x,y)f(y),\qquad
+ \mathbb E_\pi f=\sum_x\pi(x)f(x),\qquad
+ \operatorname{Var}_\pi f=\mathbb E_\pi[(f-\mathbb E_\pi f)^2].
+\]
+Weighted averages of kernels are entrywise averages of transition
+probabilities. Equivalently, choose a kernel with the specified weight and
+perform one of its updates.
+The kernel $K$ is \emph{half-lazy} if it has the form $(I+K_0)/2$ for a Markov kernel
 $K_0$. Holding means leaving the state unchanged.
 It is \emph{irreducible} if every state can reach every other by transitions
 of positive probability.
@@ -65,10 +81,10 @@ For laws $\mu,\nu$ on $\Omega$, their total-variation distance is
  d_{\TV}(\mu,\nu)=\|\mu-\nu\|_{\TV}
  =\frac12\sum_{x\in\Omega}|\mu(x)-\nu(x)|.
 \]
-The worst-case mixing time is
+For $0<\epsilon<1$, the worst-case mixing time is
 \[
  t_{\rm mix}(K,\epsilon)=
- \min\{t:\max_x d_{\TV}(K^t(x,\cdot),\pi)\le\epsilon\}.
+ \min\{t\in\mathbb Z_{\ge0}:\max_x d_{\TV}(K^t(x,\cdot),\pi)\le\epsilon\}.
 \]
 If the defining set is empty, the mixing time is $+\infty$.
 We omit $K$ when it is clear. The notation $\tau_{\rm mix}$ has the same
@@ -99,14 +115,22 @@ The observed block index need not itself be Markov. It is Markov for every
 initial law when $K(x,A_j)$ is constant over $x\in A_i$; this property is
 called lumpability. A quotient by a symmetry uses this condition.
 
+For a random word $W\sim\pi$ and a set of positions $J$, the notation
+$\mathbb E_\pi\operatorname{Var}(f\mid J^c)$ means the expected conditional
+variance of $f(W)$ given all gates outside $J$.
+It measures the remaining variation when those outside gates are fixed.
+
 \paragraph{Heat-bath kernels.}
-The map $H_{i,r}$ resamples positions $i,\ldots,i+r-1$ uniformly among blocks
-with the same product and retains all other positions. Windows never wrap.
+The kernel $H_{i,r}$ resamples positions $i,\ldots,i+r-1$ uniformly among
+blocks with the same product and retains all other positions. Windows never
+wrap. If the current block has product $h$, each of its
+$|\Omega_h(N,r)|$ possible replacements has probability
+$1/|\Omega_h(N,r)|$.
 Let $\mathcal R_m=\{3,4,5\}\cap[m]$. When this set is nonempty, define
 \[
- \Klocal=\frac12 I+\frac1{2|\mathcal R_m|}
+ \Klocal(w,w')=\frac12\mathbf1\{w=w'\}+\frac1{2|\mathcal R_m|}
  \sum_{r\in\mathcal R_m}\frac1{m-r+1}
- \sum_{i=1}^{m-r+1}H_{i,r}.
+ \sum_{i=1}^{m-r+1}H_{i,r}(w,w').
 \]
 Thus a nonholding update chooses uniformly among feasible block lengths.
 When $\mathcal R_m$ is empty, set $\Klocal=I$.
@@ -114,15 +138,16 @@ At $m=4$, the length-four branch has weight $1/4$; for $m\ge5$, each
 block length has weight $1/6$.
 The adjacent pair kernel is
 \[
- P_{N,m}=\frac12 I+\frac1{2(m-1)}\sum_{i=1}^{m-1}H_{i,2},\qquad m\ge2.
+ P_{N,m}(w,w')=\frac12\mathbf1\{w=w'\}
+ +\frac1{2(m-1)}\sum_{i=1}^{m-1}H_{i,2}(w,w'),\qquad m\ge2.
 \]
 Other block distributions or laziness conventions are stated where used.
 In particular, the supplement retains the normalization of each historical
 finite experiment.
 
-\paragraph{Algebraic notation.}
-The group algebra consists of formal linear combinations of group elements,
-with multiplication extended linearly from group multiplication.
-For such an element $A$, $[g]A$ denotes the coefficient of $g$.
-For a formal power series $f$, $[x^k]f$ denotes the coefficient of $x^k$.
-These notations convert products of gate sums into counts of words.
+\paragraph{Counting and sampling.}
+A word count is an ordinary nonnegative integer. When an algorithm chooses
+an option with weight $c_j$, its selection probability is
+$c_j/\sum_i c_i$; zero-weight options are omitted.
+The direct-sampling proof defines these counts by sets of words and derives
+their identities by partitioning those sets.

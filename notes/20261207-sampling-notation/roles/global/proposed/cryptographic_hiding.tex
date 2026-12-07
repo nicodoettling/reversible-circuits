@@ -1,0 +1,362 @@
+\section{Computational Hiding and Its Limits}\label{sec:crypto-hiding}
+
+This section collects the structural results needed to discuss obfuscation.
+They concern compact NCT circuits. We use $\lambda$ for an obfuscation security
+parameter; the wire count $n$ and all circuit sizes must be polynomial in
+$\lambda$. This permits compilers to add work wires. In the recovery
+assumption, the wire count itself remains the security parameter.
+
+\subsection{A compiler that preserves equivalence on every state}
+
+Ordinary reversible evaluation can depend on the initial contents of its
+work register. Equality on initialized work bits therefore does not imply
+equality of the resulting permutations on all states. The following
+construction removes this dependence from the equivalence condition.
+
+\begin{proposition}[Canonical reversible lift; proved]\label{prop:canonical-lift}
+Let $C$ be a Boolean circuit over a fixed bounded-fan-in Boolean basis,
+of size at most $s$, computing
+$f:\bits^k\to\bits^\ell$.
+For fixed common register sizes, one can construct an NCT circuit $L_C$
+with $O((s+\ell)^2)$ gates and $O(s+k+\ell)$ wires such that
+\[
+ L_C(x,y,z,b,a)
+ =\bigl(x,\,y\oplus([z=0]f(x)),\,z,b,a\bigr).
+\]
+Here $z$ is a work register, $b$ is a flag, and $a$ is an additional bit.
+The notation $[z=0]$ is one when every bit of $z$ is zero and is zero otherwise.
+The identity holds for all initial values of all registers.
+Thus equal functions give equal lifted permutations, and unequal functions
+give unequal lifted permutations.
+\end{proposition}
+\begin{proof}
+Use a reversible evaluator $A_C$ that writes each Boolean gate value by XOR
+into a fresh work position. Let $\mathsf{Copy}$ XOR the designated output
+positions into $y$, and set $U_C=A_C^{-1}\mathsf{Copy}A_C$.
+For some function $F_C$, this gives
+\[
+ U_C(x,y,z)=(x,y\oplus F_C(x,z),z),\qquad F_C(x,0)=f(x).
+\]
+In particular, $U_C^2=\id$ on every state.
+Let $Q$ toggle $b$ exactly when $z=0$, and let $V$ apply $U_C$ controlled by $b$.
+Define $L_C=QVQV$, with rightmost-first composition.
+The two applications of $U_C$ have exponents $b$ and $b\oplus[z=0]$.
+Their combined exponent is $[z=0]$, and both flag changes cancel.
+This proves the displayed action.
+
+For completeness, a NOT gate with $j$ controls can be implemented with
+$O(j^2)$ NCT gates and one borrowed bit, whose initial value may be arbitrary.
+Split the controls into nonempty sets $A,B$.
+Let $U$ toggle the borrowed bit on $A$, and let $V$ toggle the target on
+$B$ together with the borrowed bit. The word $UVUV$ has the required action
+and restores the borrowed bit. Implement $U$ recursively using the target
+as its borrowed bit, and implement $V$ using a wire in $A$.
+Balancing $|A|-1$ and $|B|$ gives the recurrence
+$S(r)\le2S(\lfloor r/2\rfloor)+2S(\lceil r/2\rceil)$ for $r=j-1$,
+with constant base cases. Hence $S(r)=O(r^2)$.
+Negative controls are implemented by surrounding NOT gates.
+
+The zero test in $Q$ therefore costs $O((s+\ell)^2)$ gates.
+Controlling each gate of $U_C$ costs a constant number of NCT gates using $a$.
+All borrowed bits are restored. Common even lengths can be obtained by
+padding with adjacent pairs $(g,g)$, which compute identity.
+\end{proof}
+
+\subsection{Equivalent-description hiding as a separate premise}
+
+Let $K^{\mathrm{comp}}_{n,m}$ be the half-lazy compact-NCT heat bath.
+On a nonholding step, choose uniformly a feasible length from
+$\{2,3,4,5\}$, then a uniform nonwrapping window and a uniform same-product
+replacement. If $m<2$, hold. The complete resulting word is public;
+the sampled rewrite instructions are hidden in this model.
+This differs from the public-program experiment of Section~\ref{sec:model}.
+
+Fix a polynomial-time padding rule satisfying
+$\eval{\mathsf{Pad}(W)}=\eval{W}$ and giving common length $m$ to each
+compared pair. Fix a class of supported starts and a polynomial schedule
+$T=T(\lambda,n,m)$.  The randomized algorithm $\mathsf{Scr}$ starts at
+$\mathsf{Pad}(W)$ and performs $T$ steps of the specified kernel.  Its output
+law is
+\[
+ \mathsf{Scr}(W)\sim
+ (K^{\mathrm{comp}}_{n,m})^T(\mathsf{Pad}(W),\cdot).
+\]
+\emph{Equivalent-description hiding} requires computational indistinguishability
+of $\mathsf{Scr}(W_0)$ and $\mathsf{Scr}(W_1)$ for every supported pair of
+equal-dimension, equally padded words computing the same permutation.
+For the strong version, quantify over polynomial-size nonuniform
+distinguishers and polynomial auxiliary data independent of fresh walk coins.
+The pair itself may be included in that data.
+This is a candidate property whose range and schedule must be specified.
+It is not a consequence of Assumption~\ref{ass:recovery}.
+
+\begin{proposition}[Compilation to exact obfuscation; conditional]
+Suppose equivalent-description hiding holds for all common-size padded lifts
+in Proposition~\ref{prop:canonical-lift}, with polynomial overhead.
+Then applying $\mathsf{Scr}$ to $L_C$ gives an indistinguishability obfuscator
+for Boolean circuits with the same adversary convention.
+\end{proposition}
+\begin{proof}
+Evaluate the scrambled circuit with $y=z=b=a=0$ and read $y$.
+Every rewrite preserves the lifted permutation, so this gives $C(x)$.
+Equivalent Boolean circuits give exactly equal lifted permutations on all
+states. The hiding premise therefore applies to each such pair.
+The compiler and the specified scrambling schedule have polynomial overhead.
+To obtain a bounded-time sampler, cap each finite-range rejection draw after
+a polynomial number of attempts. The union bound makes exhaustion negligible.
+On exhaustion, return the original padded lift, which computes the correct
+function. This preserves exact correctness on every run and changes the
+ideal output law negligibly. Computational hiding survives this change by
+the triangle inequality.
+\end{proof}
+
+The premise already requires hiding for adversarially chosen equivalent
+implementations. Identity-only coverage or typical random starts are
+insufficient for this conclusion.
+
+\subsection{An obstruction to broad statistical mixing}
+
+The support of a finite distribution is the set of outcomes having positive
+probability. Statistical closeness to a common law is a sufficient condition
+for hiding: if both starts are within $\epsilon$ of that law in total
+variation, their mutual distance is at most $2\epsilon$.
+The next theorem limits this argument in the compact model.
+
+\begin{theorem}[Polynomial overlap implies a complexity collapse; proved]
+\label{thm:overlap-barrier}
+Suppose a polynomial-time compiler and padding rule produces common-size
+words $P(C,s)$ implementing the lifts of Proposition~\ref{prop:canonical-lift}.
+Suppose there is a fixed polynomial $T$ in the compact input size such that,
+for every pair of equivalent Boolean circuits of size at most $s$, the
+supports of
+\[
+ (K^{\mathrm{comp}})^T(P(C_0,s),\cdot)
+ \quad\text{and}\quad
+ (K^{\mathrm{comp}})^T(P(C_1,s),\cdot)
+\]
+intersect on a valid gate word. Then $\mathsf{NP}=\mathsf{coNP}$.
+\end{theorem}
+\begin{proof}
+A certificate consists of a common endpoint word and two histories of at
+most $T$ legal updates from the compiled starts.
+Its length is polynomial. Each old and new window contains at most five
+NCT gates, so their union uses at most thirty wires.
+Checking their actions on those wires verifies local equality in polynomial
+time, as in Lemma~\ref{lem:efficient}.
+
+If the histories verify, their common endpoint proves equality of the lifted
+permutations. Initializing the work registers to zero proves equivalence of
+the Boolean circuits. Conversely, the overlap premise supplies a certificate
+for every equivalent pair. Boolean circuit equivalence is therefore in
+$\mathsf{NP}$. In particular, comparing a formula to the zero circuit gives
+an NP certificate for unsatisfiability, which implies $\mathsf{NP}=\mathsf{coNP}$.
+\end{proof}
+
+Pairwise total-variation distance below one forces support overlap.
+Thus, under $\mathsf{NP}\ne\mathsf{coNP}$, no broad polynomial-time statistical
+mixing guarantee of this kind covers all compiled circuits.
+A common abort symbol does not meet the theorem's valid-word premise.
+Computationally indistinguishable distributions can have disjoint supports,
+so this argument does not refute computational hiding.
+Nor does it apply unchanged to faulty histories that alter functionality:
+their local verification would no longer certify circuit equivalence.
+
+\section{Other Noise Models and Their Obstructions}\label{sec:other-noise}
+
+The following results concern two different observation laws.
+They are retained because they rule out arguments that might otherwise be
+mistaken for evidence about interleaved-fault recovery.
+
+\subsection{Independent local observations of a shared source}
+
+Fix a public program of $T$ instructions acting on words of length $m$
+over an alphabet of $d$ gates.  Its source $C$ is random, and its trajectory
+is clean.  A descriptor $u=(s,I,\varphi)$ selects a time $s\in\{0,\ldots,T\}$,
+a nonwrapping window $I$ of at most $r_0$ gates, and an efficiently computable
+Boolean function $\varphi$ of that window.
+Here $r_0$ is fixed. Let $f_u(C)$ be the resulting bit.
+Conditioned on the public program, draw $q\ge2$ descriptors independently
+from a public efficiently samplable law, independently of the source.
+Add independent Bernoulli noise of rate $\eta<1/2$ to each bit. Fix an
+efficiently samplable noise law, for example a fixed dyadic $\eta$.
+In the \emph{shared} experiment, all observations use one source.
+In the \emph{fresh} experiment, they use independent sources.
+The public program, descriptors, and noisy bits are observed in both games.
+
+\begin{theorem}[Local-observation obstruction; proved]\label{thm:local-observation}
+Let $\Delta$ be the total-variation distance between these experiments,
+including the public program. Suppose $d,m,T,q$ are polynomial in $n$ and
+the conditional source distribution can be sampled efficiently.
+There is a PPT distinguisher with advantage at least
+\[
+ \frac{(1-2\eta)^2\Delta^2}{16Dq^2},\qquad
+ D=(T+1)\sum_{r=1}^{\min(r_0,m)}(m-r+1)d^r,
+\]
+when $D>0$.
+Thus a nonnegligible statistical gap in this model is efficiently detectable.
+\end{theorem}
+\begin{proof}
+Condition on the public program. Write
+$p_u=\mathbb E_C f_u(C)$, $a=\mathbb E_u p_u(1-p_u)$, and $c=1-2\eta$.
+For the first two descriptors $u,v$, generate four independent fresh sources
+$A,B,D',E$. Put
+\[
+ H=(f_u(A)-f_u(B))(f_v(A)-f_v(B)).
+\]
+Generate fresh noisy bits $w_1,w_2$ from $D',E$ using descriptors $u,v$.
+For challenge bits $z_1,z_2$, put $G=(z_1-w_1)(z_2-w_2)$.
+Accept the shared experiment with probability $(1+HG)/2$.
+This is a valid probability because $H,G\in\{-1,0,1\}$.
+
+If $\gamma=\operatorname{Cov}_C(f_u,f_v)$, then
+$\mathbb EH=2\gamma$.
+In the shared game, $\mathbb EG=c^2\gamma$; in the fresh game it is zero.
+The test's conditional advantage is therefore $c^2\gamma^2$.
+
+Every local readout is a linear combination of real indicator functions
+specifying a time, window, and gate word.  Centering these indicators gives
+a real function space of dimension at most $D$.
+Use the inner product $\langle h,k\rangle=\mathbb E_C[h(C)k(C)]$ on the
+conditional source support.  Choose an orthonormal basis for the span of
+$g_u=f_u-p_u$, and let $z_u\in\mathbb R^r$ be its coordinate vector,
+where $r\le D$.
+Then $z_u^{\mathsf T}z_v=\gamma$ and
+$\|z_u\|_2^2=p_u(1-p_u)$.
+
+Define the real symmetric matrix
+\[
+ M=\mathbb E_u[z_u z_u^{\mathsf T}].
+\]
+It is positive semidefinite and has trace $a$.
+For independent descriptors $u,v$,
+\[
+ \mathbb E_{u,v}\gamma^2=\operatorname{tr}(M^2)\ge a^2/D.
+\]
+The inequality is Cauchy--Schwarz on the at most $D$ nonnegative eigenvalues
+of $M$.  If $r=0$, then $a=0$ and the same bound is immediate.
+This matrix is used only in the analysis; the distinguisher does not compute
+it.  Averaging over the public program and applying Jensen's inequality gives
+advantage at least $c^2(\mathbb Ea)^2/D$.
+
+Couple each game to observations of the more likely clean bit at each
+descriptor, followed by the same noise.
+Each coupling fails with probability at most
+$q\mathbb E\min(p_u,1-p_u)\le2q\mathbb Ea$.
+Thus $\Delta\le4q\mathbb Ea$, proving the claim.
+\end{proof}
+
+For one observation, the two laws coincide. They also coincide at noise rate
+$1/2$ or when every readout is constant on the conditional source support. The theorem assumes independent
+descriptor choices and bounded observation width. A correlated schedule or
+growing window size requires a separate analysis.
+
+\subsection{Terminal replacement noise and literal gate counts}
+
+This model applies faults only after clean execution.
+Let $W=\Phi_R(C\rev(C))$ use the candidate's public rank program and source.
+Replace exactly $t=\lfloor m/16\rfloor$ distinct terminal positions by uniform
+gates, obtaining $Y$. The comparison law is a uniform word $U\in\cA_n^m$
+with the same independent public-program marginal.
+For a word $W$, let $O(W)$ be the number of gate symbols with odd multiplicity.
+
+\begin{proposition}[A sufficient syntax-leakage criterion; proved]
+For any fixed $\epsilon>0$, if
+\[
+ p_n=\Pr[O(\Phi_R(C\rev(C)))\le(7/8-\epsilon)m]
+\]
+is nonnegligible, then the terminal-noise law is efficiently distinguishable
+from uniform words with advantage at least $p_n-\exp(-\epsilon^2m/8)$
+for sufficiently large $n$.
+\end{proposition}
+\begin{proof}
+Each replacement changes $O$ by at most two, so $O(Y)\le O(W)+2t$.
+The event in the statement therefore implies $O(Y)\le(1-\epsilon)m$.
+For the uniform word,
+\[
+ \mathbb E O(U)=\frac d2\bigl(1-(1-2/d)^m\bigr)
+ \ge m-\frac{m(m-1)}d=m-O(n).
+\]
+The lower bound follows because $m-O(U)$ is at most twice the number of
+equal-symbol pairs. Changing one coordinate changes $O$ by at most two.
+The bounded-differences inequality therefore gives
+$\Pr[O(U)\le(1-\epsilon)m]\le\exp(-\epsilon^2m/8)$ for large $n$.
+Counting odd multiplicities and applying this threshold proves the result.
+\end{proof}
+
+The required asymptotic lower bound on $p_n$ is unresolved.
+The supplement records substantial finite leakage and its limitations.
+This is a decisional test for terminal noise. It is not a recovery attack
+against Assumption~\ref{ass:recovery}, whose faults occur during the program.
+
+\section{What approximate obfuscation would require}\label{sec:io}
+
+Approximate indistinguishability obfuscation relaxes correctness while retaining
+computational hiding of equivalent circuits~\cite{BV16}.
+Recovery hardness alone does not state either requirement.
+To make the gap precise, we define the intended target separately.
+
+Here $\lambda$ is the security parameter. Let $\mathcal C_\lambda$ be a class of Boolean circuits of polynomial size, with
+specified input and output lengths. Let $\cX_\lambda$ be a specified efficiently
+samplable distribution on their logical inputs.
+An obfuscator $\Obf$ is a randomized polynomial-time algorithm that returns
+a polynomial-size program. Its evaluation algorithm $\Eval$ is polynomial-time.
+The notation $\Obf(1^\lambda,C;\rho)$ exposes its internal random tape only in
+formulas; this tape is not public.
+
+\begin{definition}[Approximate correctness]
+For a function $\alpha:\mathbb N\to[0,1]$, the obfuscator is
+$(\alpha,\cX)$-correct if, for every $\lambda$ and every $C\in\mathcal C_\lambda$,
+\[
+ \Pr_{\rho,\,x\leftarrow\cX_\lambda}
+ [\Eval(\Obf(1^\lambda,C;\rho),x)=C(x)]\ge\alpha(\lambda).
+\]
+The probability is over both the obfuscator's coins and the input draw.
+\end{definition}
+
+\begin{definition}[Computational hiding of equivalent circuits]
+For every polynomial bound $p$ and every polynomial-size nonuniform
+distinguisher $D$, there must be a negligible $\nu$ such that the following
+holds. For all $\lambda$, all $C_0,C_1\in\mathcal C_\lambda$ of equal size at most $p(\lambda)$,
+and every auxiliary string $z$ of length at most $p(\lambda)$, if
+$C_0(x)=C_1(x)$ on every input, then
+\begin{align*}
+ &\left|\Pr[D(1^\lambda,C_0,C_1,z,\Obf(1^\lambda,C_0))=1]\right.\\[-2pt]
+ &\hspace{3em}\left.-\Pr[D(1^\lambda,C_0,C_1,z,\Obf(1^\lambda,C_1))=1]\right|
+ \le\nu(\lambda).
+\end{align*}
+Each probability uses fresh obfuscator coins.
+\end{definition}
+
+Together, these properties specify the approximate obfuscation target used
+here. The input pair remains exactly equivalent. Approximation concerns
+correctness, not the indistinguishability requirement.
+The nonuniform convention is stronger than the uniform recovery assumption;
+no implication between them is asserted.
+
+\paragraph{Application to public rewrites.}
+An obfuscator based on this mechanism would first encode $C$ as a reversible
+word $\Enc(C)$, then produce
+\[
+ \Obf(1^\lambda,C)=(R,Y),\qquad Y=\Exec(R,\Enc(C),E).
+\]
+A specified evaluator would run $Y$ on the encoding of a logical input.
+This requires a compiler and an input convention beyond the identity-source
+generator of Section~\ref{sec:candidate}.
+In particular, initialized work wires and designated output wires must be
+part of the correctness experiment. Uniform inputs on every physical wire
+would define a different guarantee.
+
+Two obligations remain. First, the faulty program must have the required
+agreement with $C$ under the declared input distribution.
+Second, the \emph{complete public view}, including $R$, must hide which of
+two equivalent circuits was encoded. Both obligations must hold at the same
+parameter schedule. Failure to recover a source does not prove that the
+source cannot be distinguished.
+
+For zero faults, the public inverse recovers $\Enc(C)$ from $Y$.
+For nonzero faults, exact correctness need not hold, and approximate
+correctness still needs proof.
+The approximate-to-exact transformations of Bitansky and
+Vaikuntanathan~\cite{BV16} require additional hypotheses, including stronger
+security and specified input distributions. We do not invoke those
+transformations from Assumption~\ref{ass:recovery}.

@@ -53,3 +53,8 @@ shared preliminaries, shortens the exposition, and integrates the recent
 cryptographic results. Numerical results have moved to the supplement.
 The [revision report](../../notes/20261207-crypto-revision/report.md) records
 scope repairs, validation, style references, and the complete file inventory.
+
+The subsequent [notation revision](../../notes/20261207-sampling-notation/report.md)
+replaces formal sums of transpositions with integer word counts and explicit
+sampling probabilities. It expands the direct-sampling proof and clarifies
+matrix and probability notation throughout the paper.
