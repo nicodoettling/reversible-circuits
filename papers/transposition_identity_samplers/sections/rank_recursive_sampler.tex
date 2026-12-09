@@ -7,7 +7,7 @@ that label. We call the latter \emph{star transpositions}. The recursion
 reduces the number of labels, which we call the \emph{rank}.
 
 The sampler has two sources of approximation. It replaces sufficiently long
-endpoint walks by the uniform law on their reachable parity class. It also
+endpoint walks by the uniform distribution on their reachable parity class. It also
 discards a negligible mass of branches with short recursive children.
 Every output still has the prescribed length and endpoint. No mixing bound
 for a chain on identity words is needed.
@@ -40,7 +40,7 @@ $\mathsf{DenseSample}(N,2N^3,g)$ with the following properties.
 \begin{enumerate}
 \item Every output consists of exactly $2N^3$ transpositions and has product
   exactly $g$.
-\item If $\nu_{N,g}$ is its output law, then
+\item If $\nu_{N,g}$ is its output distribution, then
   \[
     d_{\TV}\bigl(\nu_{N,g},U_{N,2N^3,g}\bigr)
     \le 3N\exp(-N/12288).
@@ -51,8 +51,8 @@ $\mathsf{DenseSample}(N,2N^3,g)$ with the following properties.
   $O(N^4L^3)$ exact-arithmetic operations on polynomial-bit integers and
   rationals, with $L=2N^3$.
 \end{enumerate}
-In particular, taking $g=\id$ gives a polynomial-time sampler whose law is
-statistically close to the uniform dense identity bridge.
+In particular, taking $g=\id$ gives an expected polynomial-time sampler whose
+distribution is statistically close to the uniform dense identity bridge.
 \end{theorem}
 
 The proof has four steps. First, a reversible sorting procedure partitions
@@ -396,7 +396,7 @@ Generate the two parts as follows.
  to choose the star word with endpoint $h^{-1}g$. This case does not recurse.
 \end{enumerate}
 Finally, choose a uniform position pattern and undo the stable sort.
-For fixed $k,h$, these procedures give the same conditional word laws as
+For fixed $k,h$, these procedures give the same conditional word distributions as
 the exact construction, provided the recursive old sampler is exact.
 Only the probabilities of choosing $k,h$ have changed.
 
@@ -428,7 +428,7 @@ count, while the star count remains exact. When $k>s$,
 word is sampled exactly. Thus the ratio of each exact branch weight to its
 approximation lies in $[1-\Delta,1+\Delta]$. This interval also contains the
 ratio of the normalizing constants. Let $P$ and $Q$ be the exact and
-approximate branch laws. Write their weights as $w,\widetilde w$ and their
+approximate branch distributions. Write their weights as $w,\widetilde w$ and their
 sums as $Z,\widetilde Z$. Then
 \[
   d_{\TV}(P,Q)
@@ -448,7 +448,7 @@ patterns, and inverse sorting cannot increase total variation.
 
 A recursive old child may be too short for the pointwise estimate at the
 next rank. We therefore impose a minimum length at each rank. The cutoffs
-below remove only negligible mass from the exact bridge law.
+below remove only negligible mass from the exact bridge distribution.
 
 Fix the top rank $N\ge6$ and set
 \[
@@ -612,7 +612,7 @@ Rank one has only its empty feasible word.
 \paragraph{Accumulated error.}
 Let $D_r$ be the worst total-variation error over retained rank-$r$ calls,
 so $D_4=0$. Compare the algorithm with the exact target in three steps.
-First, conditioning the target on retention changes its law by at most
+First, conditioning the target on retention changes its distribution by at most
 the discarded mass. Second, replacing the retained branch weights incurs
 the bound from Lemma~\ref{lem:one-rank-comparison}; its proof applies to
 any common subset of branches. Third, replacing an exact old child by its
@@ -644,6 +644,44 @@ call to the $O(r^3L^3)$ star sampler along a recursive path. Summing over
 ranks gives the conservative $O(N^4L^3)$ exact-arithmetic bound on
 polynomial-bit operands. Exact range sampling by fair-bit rejection gives
 the expected-runtime guarantee.
+\end{proof}
+
+\begin{corollary}[Bounded running time]
+\label{cor:dense-bounded-time}
+The sampler in Theorem~\ref{thm:dense-rank-recursion} admits an implementation
+whose Turing running time is polynomial in $N$ on every execution, with the
+same correctness and error guarantees.
+\end{corollary}
+\begin{proof}
+Put $L=2N^3$. The only unbounded loops are the fair-bit rejection draws
+used to sample exact uniform integers. The recursion on the number of labels
+makes at most $N$ calls, each with at most one branch choice and one
+interleaving choice. The gate choices across all calls total $L$.
+A uniform interleaving can be sampled
+with one integer draw followed by deterministic unranking of a binary
+pattern, using binomial coefficients. Thus there are at most $Q=L+2N$
+integer draws, each with a polynomial-bit range.
+
+For a range of size $M\ge2$, a trial draws $\lceil\log_2 M\rceil$ bits
+and accepts an integer below $M$, with probability at least $1/2$.
+A singleton range needs no random bits. Cap each draw at
+$B=N+\lceil\log_2 Q\rceil$ trials. If any draw exhausts this budget,
+abort the run and return a fixed length-$L$ factorization of the input $g$, obtained from its cycle
+decomposition and padded with adjacent equal transpositions as in (RR.1).
+All computations now take polynomial time on every execution.
+
+Couple this implementation to the original sampler until a budget is
+exhausted. Even for adaptively chosen ranges, the probability of this event
+is at most $Q2^{-B}\le2^{-N}$, which also bounds the change in output
+distribution. The original error estimate has sufficient slack to absorb
+this term: with $a=\exp(-N/12288)$, (RR.26) gives
+\[
+ D_N\le\sum_{r=5}^N\bigl(a+2\exp(-Nr/4)\bigr)
+     \le3(N-4)a.
+\]
+Since $2^{-N}\le a$, the capped sampler's error remains at most $3Na$
+for the sufficiently large $N$ in the theorem. Its output always has
+length $L$ and product $g$, including when the budget is exhausted.
 \end{proof}
 
 \subsection{Complete transposition support}
@@ -722,7 +760,7 @@ defining event bound for total variation.
 Theorem~\ref{thm:dense-rank-recursion} gives an approximate sampler. Its error
 is negligible along the schedule $L=2N^3$, but this analysis does not give
 arbitrary requested accuracy at fixed $(N,L)$. A sufficient next step would
-be to sample the branch law (RR.9) exactly, or within any requested error
+be to sample the branch distribution (RR.9) exactly, or within any requested error
 $\epsilon$, in time polynomial in $r,L$, and $\log(1/\epsilon)$. Such a
 procedure must avoid enumerating $S_{r-1}$ or all partition-indexed endpoint
 types.

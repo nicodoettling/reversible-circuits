@@ -1,91 +1,296 @@
 \section{Introduction}
 
-A reversible circuit is a sequence of bijections on a finite state space.
-An identity circuit returns every input to itself. Producing such circuits
-is easy: concatenate a circuit with its inverse. Producing a circuit from a
-specified distribution is a different problem. Simple cancellation-based
-constructions can reveal substantial structure in their descriptions.
+Randomizing a circuit while preserving the function it computes is the
+central idea of local-mixing approaches to program obfuscation.
+Canetti, Chamon, Mucciolo, and Ruckenstein~\cite{CCMR2024} propose to do this
+through small replacements of reversible gates that preserve their combined
+action. Their framework uses random identity circuits as building blocks
+for randomized implementations of individual gates. The appeal of local
+rewriting is that correctness can be checked on the replaced block, while
+repeated updates are intended to remove information about the initial
+description. Understanding whether this randomization succeeds requires
+control of the distribution on whole circuits.
 
-This paper studies two related questions. The first is statistical: can we
-sample nearly uniformly from all identity words of a fixed length? The second
-is computational: can a distribution of compact circuit descriptions support
-a precise cryptographic hardness assumption? We keep the models and their
-efficiency parameters separate.
+An identity circuit leaves every input unchanged, so it can be inserted
+into a reversible computation without changing its function. Such circuits
+also provide implementations of individual gates: if $gC=\id$, where $g$
+is a reversible gate and $C$ is the remaining circuit, then $C=g^{-1}$.
+Removing $g$ therefore leaves a circuit implementing its inverse. When $g$
+is self-inverse, as are NOT, controlled-NOT, and Toffoli gates, the remaining
+circuit implements $g$ itself.
+The usefulness of this operation depends on the distribution of the
+identity circuit. For example, a gate sequence followed by the inverse
+gates in reverse order has an explicit cancellation pattern. A uniformly
+sampled identity circuit gives a reference distribution determined by the
+gate set and length, independently of any such construction.
 
-\subsection{Results and their status}
+We study this distribution for gates that swap two of $N\ge2$ states and
+fix all the others. Such a permutation is called a \emph{transposition}.
+Writing $S_N$ for the group of permutations of these states and $T_N$ for
+its set of transpositions, define
+\[
+ \Omega(N,m)=\{(t_1,\ldots,t_m)\in T_N^m:t_1\cdots t_m=\id\},
+ \qquad
+ \pi_{N,m}=\operatorname{Unif}\Omega(N,m).
+\]
+Our goal is to sample nearly uniformly from $\Omega(N,m)$ in time
+polynomial in $N$ and $m$.
 
-In the explicit model, a gate is a transposition in the symmetric group $S_N$.
-The target is the uniform law on length-$m$ words with product identity.
-Our results concern both direct sampling and local Markov chains.
+A natural first attempt is to choose $m$ transpositions independently and
+uniformly and reject the sequence unless its product is the identity.
+Since every length-$m$ sequence has the same probability, an accepted
+sequence is uniform on $\Omega(N,m)$. For sufficiently long even sequences,
+each of the $N!/2$ even permutations has probability close to $2/N!$ of
+being the product. Only one of these permutations is the identity, so
+rejection takes about $N!/2$ trials on average
+(see Lemma~\ref{lem:pointwise-smoothing} for a quantitative bound).
 
-\paragraph{Direct sampling; proved.}
-Theorem~\ref{thm:dense-rank-recursion} gives a sampler at length $2N^3$.
-It always produces the requested endpoint and has error at most
-$3N\exp(-N/12288)$ in total variation.
-Its expected running time is polynomial in $N$ and the word length.
-The construction separates factors avoiding the largest label from star factors, samples the
-star part exactly, and controls the accumulated approximation error.
-The stated error is fixed by the parameters; it is not an arbitrary
-user-specified accuracy guarantee. Section~\ref{sec:additional-sampling-regimes}
-also records the sharper dense schedule and the short, sparse, and connected
-sampling regimes from their separate source proofs.
+Efficient direct sampling is known for some restricted classes of
+transposition factorizations. Duchi, Poulalhon, and Schaeffer~\cite{DPS2014}
+give an exact uniform sampler for identity factorizations of length
+$2N-2$ whose \emph{support graph} is connected. This graph has the $N$
+states as vertices and an edge for each swap; connectedness requires a path
+between every pair of states. This is the minimum possible identity length
+with connected support.
+F\'eray, Louf, and Th\'evenin~\cite{FLT2022} consider a different
+permutation, an $N$-cycle, and give an asymptotically uniform sampler for
+its factorizations into $N-1+2g$ transpositions when $g$ is fixed.
+Both approaches use connections between factorizations and maps on surfaces.
+Chapuy, Louf, and Walsh~\cite{CLW2024} use this connection to study
+the number of identity factorizations when the length grows linearly with $N$.
 
-\paragraph{Local sampling; proved bounds and open regimes.}
-Exact same-product block updates preserve the uniform law.
-Pure Hurwitz updates preserve additional support data and cannot sample that
-law from every start. More generally, Theorem~\ref{thm:balanced-bottleneck}
-rules out polynomial mixing uniformly over all parameters for any uniform-stationary
-chain changing a bounded number of gates per step.
-Corollary~\ref{cor:explicit-slow-length-band} gives exponential worst-case
-slowdown throughout an explicit intermediate-length band.
-At the other extreme, Theorem~\ref{thm:refreshed-square-mixing} proves polynomial
-mixing for the adjacent pair chain and the $\{3,4,5\}$ block chain when
-$m\ge CN^6\log N$ is even.
-Mixing at quadratic length and at length of order $N\log N$ remains open.
+We consider identity words of a prescribed length without requiring their
+support graphs to be connected. At length $m=2N^3$, we give a polynomial-time
+sampler for $\pi_{N,m}$ with negligible error.
 
-\paragraph{Comparison principles; proved and conditional.}
-An ideal chain with blocks of order $N\log N$ mixes rapidly, when exact
-conditional draws are counted as single operations.
-Theorems~\ref{thm:base-length-reduction} and~\ref{thm:single-base-length}
-reduce longer-length pair mixing to shorter fibers with arbitrary endpoints.
-These comparisons identify sufficient local estimates. They do not provide
-every required conditional sampler or base gap.
+\paragraph{Randomization by local changes.}
+A second approach starts with an identity circuit and repeatedly changes
+a small part of it. At each step, choose a short consecutive block at
+random and replace it by a uniformly chosen block of the same length that
+computes the same permutation. For example, $(a,a)$ can be replaced by
+$(b,b)$, since both pairs compute the identity. All other gates remain fixed.
 
-\paragraph{Cryptographic recovery; conjectured hardness.}
-We move to compact gates on $n$ wires and publish a complete invertible rewrite
-program. Hidden gate replacements occur between its instructions.
-An adversary must find any allowed source and fault pattern that reproduce
-the observed endpoint. We specify this game before stating its assumption.
-Theorem~\ref{thm:enumeration} gives polynomial recovery for constant budgets.
-For a fixed growing budget, Assumption~\ref{ass:recovery} remains unresolved.
-Theorem~\ref{thm:owf} proves that it would imply one-way functions.
+If the starting circuit is uniform among all length-$m$ identity words,
+it remains uniform after an update. The question is how many updates are
+needed to obtain a nearly uniform word from an arbitrary starting circuit.
+We study this walk with block lengths three, four, and five; $\Klocal$
+denotes the precise version defined in Section~\ref{sec:models}.
 
-\paragraph{Obfuscation; additional requirements.}
-A canonical reversible compiler preserves equivalence on every workspace
-state. It connects a separately stated equivalent-description hiding property
-to Boolean-circuit obfuscation. However, broad statistical overlap under
-polynomially many locally checkable rewrites would imply $\mathsf{NP}=\mathsf{coNP}$
-(Theorem~\ref{thm:overlap-barrier}). This does not refute computational hiding.
-Approximate obfuscation further requires a correctness guarantee under a
-specified input distribution. None of these hiding or correctness properties
-follows from the recovery assumption alone.
+Related methods arise in statistics, where one samples tables with prescribed
+row and column sums. Diaconis and Sturmfels~\cite{DS1998} construct random
+walks that change table entries while preserving these sums. In our setting,
+the replacements preserve the permutation computed by the circuit.
 
-\subsection{Models, evidence, and organization}
+The choice of replacements matters. Some product-preserving rewrites never
+change which states belong to the same connected component of the support
+graph, so they cannot reach words with a different component structure.
+Replacing cancellation pairs can change these components. Even when all
+identity words are reachable, however, the walk may spend a very long time
+in a small set of them.
 
-The distinction between permutation degree and wire count is central.
-For an $n$-wire circuit, the state space has size $N=2^n$.
-A bound polynomial in $N$ may therefore be exponential in $n$.
-The transposition theorems are statements in the explicit model.
-The cryptographic definitions use polynomial time in the compact input size.
+A direct sampler builds a new identity word; the local walk randomizes one
+that is already given. We give an efficient direct sampler at length $2N^3$.
+For the local walk, some starting words require exponentially many updates
+in the range of lengths stated below. This slow behavior applies to every
+update rule that changes at most a fixed number of gates per step and leaves
+the uniform distribution unchanged. At sufficiently large lengths, our walk
+reaches a nearly uniform distribution from every starting word in
+polynomially many updates.
 
-We use theorem and proposition statements for proved claims, conditional
-statements for implications with named premises, and assumptions or open
-questions for unresolved security claims. Numerical checks supply finite
-evidence only. The companion \href{experiments.pdf}{experimental supplement}
-contains the tables, attack measurements, implementation limits, and source
-records. The proofs below do not infer asymptotic mixing or security from
-those measurements.
+\subsection{Main results}
 
-Part I gives the direct sampler. Part II develops the local dynamics,
-obstructions, and comparison results. Part III formalizes the compact-circuit
-recovery problem and its relation to obfuscation.
+For the local chain $\Klocal$, let $t_{\rm mix}(\epsilon)$ be the
+number of updates required to reach total-variation distance at most
+$\epsilon$ from $\pi_{N,m}$ from every starting word.
+Section~\ref{sec:models} gives the full definitions.
+
+\paragraph{Direct sampling at cubic length.}
+For all sufficiently large $N$, Corollary~\ref{cor:dense-bounded-time}
+gives a randomized sampler with Turing running time polynomial
+in $N$ whose output always belongs to $\Omega(N,2N^3)$ and whose output
+distribution $\nu_N$ satisfies
+\[
+ d_{\TV}(\nu_N,\pi_{N,2N^3})\le3N\exp(-N/12288).
+\]
+The sampler also allows any feasible prescribed product. The proof combines
+a recursion on the number of labels with exact sampling of star
+factorizations and estimates for ordinary permutation-walk endpoints.
+Section~\ref{sec:additional-sampling-regimes} records additional short,
+sparse, dense, and connected sampling regimes.
+
+\paragraph{Exponential slowdown for local rewrites.}
+There are absolute constants $A,c,\eta>0$ such that, for all sufficiently
+large $N$ and every even
+\[
+ A N^{2/3}(\log N)^{4/3}\le m\le\eta N,
+ \qquad
+ t_{\rm mix}(1/4)\ge\exp(c\sqrt N).
+\]
+This is Corollary~\ref{cor:explicit-slow-length-band}. The obstruction also
+applies to any update rule that changes at most a fixed number of gate
+positions and leaves $\pi_{N,m}$ unchanged. The constants may depend on that
+number. Thus changing the probabilities of these local moves cannot give a
+polynomial mixing bound throughout the parameter range.
+
+\paragraph{Polynomial mixing at sufficiently large length.}
+For an absolute constant $B>0$, every $N\ge3$, every even
+$m\ge BN^6\log N$, and every $0<\epsilon\le1/2$,
+Theorem~\ref{thm:refreshed-square-mixing} proves that
+\[
+ t_{\rm mix}(\epsilon)
+ \le C m^5d^4\bigl(m\log d+\log(1/\epsilon)\bigr),
+ \qquad d=\binom N2,
+\]
+for an absolute $C$. The same order of bound holds for the half-lazy
+adjacent-pair heat bath. These are bounds from every starting identity word.
+Because each block has at most five gates, all possible replacements can
+be enumerated in time polynomial in $N$. Uniform selection among the valid
+replacements takes expected polynomial time, so the update bounds also give
+expected polynomial-time sampling in this regime.
+
+These results leave two distinct questions open: efficient sampling at all
+even lengths, and the mixing behavior of the local chain between the stated
+slow and fast regimes. In particular, local mixing at quadratic length is
+unresolved. The thresholds do not describe a sharp transition; at $m=4$,
+the length-four update already refreshes the entire word.
+
+\subsection{Technical overview}
+
+\paragraph{Direct sampling by separating one label.}
+The first difficulty is to enforce the final product without requiring
+factorially many rejection trials. At a recursive call on $r$ labels,
+separate the gates into transpositions that avoid $r$ and \emph{star
+transpositions} $\tau_i=(i\,r)$. If $a$ avoids $r$, then
+\[
+ \tau_i a=a\tau_{a^{-1}(i)}.
+\]
+This identity moves a gate avoiding $r$ past a star gate while preserving
+the product. Repeating it sorts a word into a part on $r-1$ labels followed
+by a star part. Recording the original pattern of gate types makes the
+sorting reversible. Consequently, it gives an exact decomposition of the
+set of words, with no loss of their ordering information.
+
+Suppose the two parts have lengths $L-k$ and $k$, and the required total
+product is $g$. If the first part ends at $h$, the star part must end at
+$h^{-1}g$. Writing $a_{r-1,L-k}(h)$ and $b_{r,k}(h^{-1}g)$ for their
+respective counts, the exact branch weight is
+\[
+ \binom Lk a_{r-1,L-k}(h)b_{r,k}(h^{-1}g).
+\]
+Choosing branches according to completion counts is the standard approach
+to generation from counting~\cite[Section 3]{JVV1986}. Here the obstacle is
+the sum over $(r-1)!$ possible intermediate permutations $h$.
+
+We remove this enumeration by using the longer part of the decomposition.
+At sufficiently large length, its endpoint counts are nearly constant on
+the reachable parity class, with a pointwise relative error bound.
+Relative control is essential: an additive error can exceed the probability
+of the endpoint on which we condition. We therefore approximate the count
+of the long part while retaining the other count exactly. This estimate
+uses spectral gaps for the walks generated by complete-graph and
+star transpositions, obtained from Caputo, Liggett, and
+Richthammer~\cite[Theorem 1.1]{CLR2010}. If the part avoiding $r$ is long,
+the remaining star constraint reduces to tracking one label, after which
+we recurse on $r-1$ labels. If the star part is long, we generate the other
+part freely and sample the star part at the exact required endpoint.
+For this last step, we turn F\'eray's star-factorization
+formula~\cite[Theorem 1.2]{Feray2012} into polynomial-time completion
+counts and hence an exact conditional sampler. Length cutoffs at each
+recursive level control the probability of reaching a subproblem that is
+too short. Adding the approximation and cutoff errors over the recursion
+gives the stated statistical bound. Every branch still has the prescribed
+length and product.
+
+\paragraph{Slow mixing through support components.}
+The obstruction concerns the flow between support structures, even when
+the allowed moves can change those structures. Gates in distinct support
+components act on disjoint labels, so each component's subword must itself
+compute the identity. Consider the set $A_K$ of words whose components
+each contain at most $2K$ gates, with $K$ of order $N/\sqrt m$.
+There are many ways to form such words from disjoint edges used twice.
+A switching argument compares these possibilities with words containing
+larger connected components, replacing one marked component by disjoint
+doubled edges on unused labels.
+Counting the connected components uses their representation as maps on
+oriented surfaces, through the Hurwitz-map correspondence
+described in~\cite{CLW2024}. The resulting bounds show that, conditioned on
+$A_K$, components with gate counts near the cap are exponentially unlikely.
+A move changing a bounded number of gates can combine only boundedly many
+old components. To leave $A_K$, it must therefore encounter an already
+large component. This gives an exponentially small conditional escape rate.
+
+The set $A_K$ can have exponentially small stationary mass and still
+obstruct worst-case mixing. Starting uniformly in $A_K$, the chain remains
+there with high probability long after a uniform
+sample from $\Omega(N,m)$ would almost surely lie outside it. This is
+the mechanism behind the explicit slow band. The statement concerns
+worst-case starts; it does not assert that a typical uniform word is slow
+throughout that band.
+
+\paragraph{Fast mixing through randomized local paths.}
+A long identity word contains repeated gates, but repetition alone does
+not explain how the local walk can randomize it: the equal gates may be far
+apart, and the starting word may be highly structured. We use these
+repetitions to construct many routes between words and then compare their
+probability flow with that of the local chain. This follows the
+path-comparison framework of Diaconis and Saloff-Coste~\cite{DSC1993}.
+The task is to join independent uniform identity words by local paths whose
+intermediate distributions remain controlled. Sending all routes through
+one convenient cancellation pattern could concentrate too much probability
+there and give a useless mixing bound.
+
+The useful local resource is a cancellation pair $(t,t)$, called a
+\emph{square}. The rewrite $(a,b)\mapsto(b,bab)$, called a \emph{Hurwitz move},
+preserves the product and lets us rearrange gates while conjugating them.
+At sufficiently large length, random positional extractions
+using Hurwitz moves expose enough squares from every starting word with
+inverse-polynomial probability. Replacing an exposed square by $(s,s)$ for
+a fresh uniform transposition $s$ preserves its product and supplies new
+randomness. We then represent the gate sequence by random instructions
+acting on permutations. Applying the same instruction to two permutations
+never increases their transposition distance, the minimum number of swaps
+needed to pass from one to the other. With high probability, enough fresh
+squares make these instructions send all permutations of the appropriate
+parity to one common output. We call such an interval \emph{synchronizing}.
+
+Two synchronizing intervals let us interpolate between the instruction
+sequences for two independently chosen words. Consecutive interpolations
+can be connected by same-product local moves, using two gate positions
+reserved within the total length $m$ to correct the discrepancy between
+their partial products. Each intermediate word has probability at most a
+polynomial factor times its uniform probability. This is what prevents the
+comparison routes from creating an artificial bottleneck. Together with the
+path lengths and local transition probabilities, this bounds congestion
+and proves the spectral-gap estimate. The extraction and instruction
+construction define comparison paths for the proof; the chain itself
+continues to perform only its specified local heat-bath updates.
+
+\paragraph{Reducing the remaining mixing question.}
+Endpoint estimates also show that an ideal heat bath with blocks of order
+$N\log N$ mixes rapidly when exact conditional draws count as single
+operations (Theorem~\ref{thm:growing-window-mixing}). Simulating such updates
+locally requires a further estimate. Our comparison theorems reduce
+longer-word mixing to adjacent-pair gaps for words with arbitrary prescribed
+products at lengths of order $N\log N$
+(Theorems~\ref{thm:base-length-reduction} and~\ref{thm:single-base-length}).
+Those gaps remain unresolved. The reductions identify a concrete target
+for improving the dense threshold.
+
+\subsection{Further questions and organization}
+
+Parts I and II develop the sampling algorithms and local dynamics above.
+Their guarantees concern the explicit transposition setting. The
+cryptographic motivation also requires care about the distributions used
+in a security argument: Zhandry~\cite{Zhandry2026} refutes the split-circuit
+pseudorandomness assumption used in the reduction of~\cite{CCMR2024},
+without directly attacking their local-mixing construction.
+Part III asks separate questions for compact circuits built from NOT,
+controlled-NOT, and Toffoli gates. It defines recovery of a source and
+hidden faults under a public rewrite program, gives unconditional recovery
+algorithms in restricted regimes, and states an unresolved hardness
+assumption with a conditional implication to one-way functions. It also
+examines the additional properties needed for obfuscation. These
+cryptographic questions require their own assumptions; the sampling and
+mixing theorems do not establish them. The companion
+\href{experiments.pdf}{experimental supplement} contains finite checks,
+attack measurements, and implementation records.
