@@ -16,3 +16,20 @@ Status describes the mathematical implication at the stated scope. All positive 
 | F2Q-S | conditional | DLWE-S, source of C1R | [proof](w2/proof-f2q-s-01.md) | [blind](w3/09-F2Q-S-blind.md), J006 | supporting control only |
 | DLWE-S, DLWE-B | conjectured | distinct finite distributions | [S](coordinator/C1R-statement-v1.md), [B](w2/freeze-f2q-01.md) | no imported hardness | retain hypotheses |
 | Executions | empirical | stated models, fixed seeds and exact finite loops | J001–J010 | first runs only | replay from committed bytes |
+
+
+## Second review boundary
+
+The table above records the **first** review. Additional or changed assessments at the second boundary follow. Acceptance of an implication remains internal and conditional where indicated. Consult the current [graph](../../research-campaigns/quadratic-lwe-bridges-20261213/dependencies.md).
+
+| Claim | Status | Assumptions | Evidence or artifact | Independent check | Action |
+|---|---|---|---|---|---|
+| C1R, C1-small | conditional | DLWE-S, fixed exponent | [S](coordinator/C1-small-proof-v1.md) | [W3](w3/10-C1-small-blind.md), J008 J014 J015 J020 | committed replay pending for S |
+| C1P P2 correction | proved | repeated increasing schedule | [v2.1](coordinator/C1P-proof-v2.1.md) | [W2](w2/review-c1p-01.md), [W3](w3/14-informed-core.md), J013 | keep corrected v2.1 only |
+| C1P static and supplied-view comparisons | conditional | DLWE-S for word and supplied-view, unconditional P6 | [bounds](coordinator/probe-bounds-v2.md) | W2 W3 J013 | retain private interface |
+| C1P-L cost to reproduce each law | proved | private static cells and full header | [proof](w2/proof-c1p-law-01.md) | [root](coordinator/audit-refinements-v1.md), J019 J020 | distinct optional bound |
+| O1, V2, G1 | proved | independent fair inputs for O1 and V2 | [O1](w1/proof-stream-01.md), [V2](w1/proof-cut-01.md), [G1](coordinator/gates-proof-v1.md) | J017 J018 J020 J021, coordinator and W3 | preserve failed J016 |
+| C1, F2 adaptive-order comparisons | proved | immutable writes, charge past replies | [C1](coordinator/C1-order-proof-v1.md), [F2](w2/proof-f2q-order-01.md) | W3 15,16 and J021 J023 | keep earlier exceptions and failed J022 |
+| Supplemental profiles and peak | unresolved | exact author scopes only | [profile](w3/17-C1-order-profile.md), [peak](w2/order-peak-01.md) | final reviews underway | separate from GQ |
+| F2Q, F2Q-S | conditional | DLWE-B and DLWE-S respectively | W2 [report](w2/report.md) | W1 signed reviews, W3 14 | preserve calibration caveats |
+| Executions | empirical | stated scopes | J001–J023 with J016 J022 incomplete | J012 compared J001–J011 | replay later passed drivers |

@@ -1,0 +1,5 @@
+# W2 supplementary findings • 2026-12-13 21:06 UTC
+
+**C1P v2.1 audit completed.** [Exact-version report](review-c1p-01.md) binds the frozen inputs, partial v2 failure and correction, raw evidence and execution details. J013 passed at HEAD 51c77ea3582bed82492ca6880cd51af0549ef99b. BASE in its JSON identifies the initial campaign tree, not the later executing HEAD. Keep at the reviewed restricted scope. C1P is asymptotic and can cost more probes at small k.
+
+**New secondary statement.** [C1P-L v1](freeze-c1p-law-01.md), SHA-256 e6d7b7deed687ad37a5cccd1152a572babd75d791ee9a989a5a45dff0abc3263, isolates a joint-atom version of the short-transcript bound. It leads to a proposed matching lower bound for reproducing the actual noisy C1P scheme statistically, including the implemented dyadic approximation and fallback. The statically stored array, the observable header and the independent tapes are essential. I am preparing a proof and verifier based on the old audited clipped-rectangle ideas and a conditional maximum-atom estimate for the actual errors. No new assumption is needed. This comparison is separate from F2Q and F2Q-S.
