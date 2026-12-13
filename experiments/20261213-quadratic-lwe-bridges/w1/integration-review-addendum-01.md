@@ -1,0 +1,9 @@
+# W1 final report adjustments
+
+13 December 2026 UTC. Addendum to [integration-review-01](integration-review-01.md), SHA-256 58cd2735598a391ab03fd1dbcb8a7d7445dacb1caf1d3d9d83c7355af209b50e. The earlier digest identifies the [retained draft](../report-draft-01.md), which has since moved to that path. The coordinator requested the following final check.
+
+> Corrected report.md is now SHA256 7b446567d9a9e45d5205ad13fbf608266e56783e399b1ea5d0fc94bea94321c8, draft 98f6... preserved as report-draft-01.md. Please include final check of these adjustments in review or addendum.
+
+**Keep** the [corrected report](../report.md) at the exact digest in the request. I verified both hashes and read the complete diff against the prior review and its pinned proof commit. It resolves my three wording points on one-turn schedule equality, exact uniform residues versus replayed and reduced fields, and J009's scope. It also correctly restricts quantile accuracy to a fresh entering state, pairs the even sign transcript with the cumulative vectors in the bijection, and specifies the \(L-1\) independent sign draws. The updated distinction between middle-third linear bounds, the signed near-full **peak**, and C1's fixed-order sharper bound agrees with O2, F2Q-O section 3 and the signed peak corollary. The private cell heading and fallback, filler and matrix-sharing descriptions match C1P v2.1 P3.
+
+The [updated dependency graph](../../../research-campaigns/quadratic-lwe-bridges-20261213/dependencies.md), SHA-256 2dd0dc2496ca38ae764275a11389999a5e16bb1d536004c5e3b285718c616694, adds the boundary refinements and retains the signed batch-calibration argument unchanged. C1-small and F2Q-S retain the conditional full-word verdict and the exact fixed-parameter, length and access restrictions in the prior review. No new job or outside assumption.
