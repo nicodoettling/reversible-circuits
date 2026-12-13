@@ -1,0 +1,17 @@
+# W3 T0 freeze, 2026-12-13 UTC
+
+Scope and inputs are exactly 00-input.md. No solver or outside theorem is presumed. All samplers, if discussed, target the uniform law on **all literal ordered identity words** of the fixed public library at the prescribed length, independently per sample. Products act rightmost first. The comparison group is the subgroup generated on the given domain. These groups may be proper. Any resource lower bound here concerns statistical accuracy, with its exact error quantified locally.
+
+## Frozen independent questions
+
+- C0/F0. At every finite legal parameter, characterize the groups, inverses, true periods, symbol weights, feasibility at each nonnegative length and identity tests. Check zero, one, two, one period, two periods, odd, impossible lengths and rotations. Distinguish an unrestricted endpoint from a bridge.
+- C1/F1. Count all identity words in terms of tag multiplicities or sign choices, including missing tags. Decide whether uniform tag marginals or uniform conditional fibers are valid, and identify any errors. At the stipulated lengths, seek explicit finite likelihood or variation bounds using only exact finite probability.
+- C2/F2. At a deterministic cut h of a word of length m, 0 <= h <= m, compute or bound (i) the probability of each prefix endpoint under the uniform bridge, (ii) size of its support and (iii) realizable prefix/suffix compatibility. Test h near both boundaries, period seams and in the middle.
+- R0. Given independent fresh private tapes and a limited interface at a cut, derive the strongest general restriction on the mass of agreeing endpoints that can be simulated within total variation epsilon under explicitly stated resource conventions. Account for correctness error, adaptive queries and randomness without multiplying marginal probabilities. This question is provisional as to exact resources pending statement-only challenges. No hardness claim is inferred.
+- E0. Prepare a bounded deterministic exact reference, using exhaustive enumeration and exact integer counts with independent point evaluation. Validate C0/F0, C1/F1, C2/F2 on small standalone surrogates, and actual small k whenever feasible. Test R0 on small finite supports with rational probabilities. Mathematical analyses are universal over the indicated finite parameters. Surrogate data are empirical checks only. Include the CP-1 regression with exact fractions if a sequential probability argument is used.
+
+## Parameters and risks
+
+Legal parameters are as in 00-input.md. Write b=ak, use flexible b,a>=0 with p=2b+4a+1>=3 for tiny C1, and d>=1 for tiny F2. Use q>=2 and q0>=3 unless explicitly testing collapse. Tiny models test indexing, handedness, bias from missing central tags, collisions, order-sensitive mixed terms, rotations, parity, endpoint min-entropy, invisible state, nonuniform suffix completions and cut miscounts. Compare a product-based oracle against a direct oracle. Reject any conclusion that assumes independent stages without a conditional bound, identifies endpoints with literal words, or transfers a theorem between the two libraries.
+
+The expected implementation is standard-library Python 3, no random seeds or statistical tests. All mathematical execution, replays, versioning and capture belong to the coordinator via the bounded helper. Script-specific bounds and commands follow in the preflight note. This file is a blind referee target freeze. It records no assessment of others' claims.

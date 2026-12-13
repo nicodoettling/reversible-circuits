@@ -1,0 +1,30 @@
+# C1P v1 • private static cells and a noisy view, statement only
+
+Use the C1 symbols, parameters, products, F, W, ρ, U and Z/q conventions of [L1](../w1/freeze-law-01.md). Public k≥1 and L=rp in a fixed positive quadratic band including p ceil(n²/p), r≥2. Write f=ceil(log₂(k+1)), w=4f, h=f² and b=max(1,floor(f/ceil(log₂(2h+1)))). DLWE-S means negligible absolute advantage for every uniform strict classical PPT given k in distinguishing (A,As+e) from (A,u) with A uniform a×k, s uniform k-vector and u uniform a-vector over Z/q. Each e entry is a sum of h differences of fair bits. All primitive draws are independent. There is no shared setup.
+
+## Slot model
+
+The first writer chooses all tags, writes all A and B coefficients, reveals the tags and precisely the first ak raw A coefficients in slot order excluding the last occurrence in each A class (pad with zeros if short), and commits to D≥1 static cells in Z/q. D is fixed by the public parameters. No other communication or history. The second writer sees these literal public fields, can read arbitrary table cells adaptively and writes all X and Y coefficients. Neither can read previously emitted output. Two independent private tapes. Charge all reads including repetitions. The assembler merely fills the specified disjoint slots. The observer sees only k,L and complete words. Competitors may choose all values, schedules, arbitrary randomized and nonlinear preprocessing, arbitrary dependencies consistent with this interface and arbitrary local computation, always returning length-L literal words, possibly nonidentities. No secret common randomness, hints, timing channel or advice about the other tape. Include all public fields, their bit costs, transcript visibility and address sizes in the accounting.
+
+## Candidate
+
+Use J and (r−1)p free indices as in L1 but from fresh fields of ceil(log₂ p)+k+ceil(log₂(L+1))+8 bits reduced mod p. Complete the last row. Set g=floor((r−1)/4), d0=max(1,floor(g/4)), R0=a d0. A schedule is good if clock-valid, all M classes present, at least ak nonpivot A slots above, and ρ≥R0. On a bad draw use r copies of the increasing tag period with zero coefficients, with no side signal to the client. Specify how to implement this case in the model also when this fallback tag schedule is good.
+
+On good draws fill all nonpivot A slots uniformly and solve their linear pivots. Read the indicated ak public entries as A row-major. For each coordinate j cyclically restrict the schedule to its B and X slots. Start at the earliest B immediately following an X in this restricted cycle. Alternate B runs and X runs, m_j of each. Use signed coefficient sums in each run. Encode the B data by successive prefix sums of B runs through the penultimate B run, and X data by the individual X run sums through the penultimate X run, in coordinate then run order. Denote the two ρ-vectors by B and X. Force total signed sums zero. Within each run take all raw coefficients except the last freely uniform, solving the last. Take B uniform and choose X in successive full blocks of length a as As+e with fresh independent s,e per block, leaving any shorter remainder iid uniform. Take all Y coefficients except the last independently uniformly and force their full unsigned sum Y to be BX. All free draws independent unless specified.
+
+For each full block the first writer stores the k entries of the corresponding row times A and one dot product for each possible error pattern on each consecutive subblock of size b (last possibly short), supported there. For remainder positions store the raw row values. Pad consistently to a fixed polynomial storage. The second writer reads the k entries and the selected error patterns, plus all raw remainder entries. The statistical control takes independent uniform X, storing and reading B directly.
+
+## Challenges
+
+1. Determine if the representation is always well-defined and bijective on good schedules for the statistical control. Check existence of a deterministic implementation with identity on every tape, strict uniform polynomial bit time including all local computation, and with no extra leakage. Bound β=F[bad] and γ=U[bad] by negligible functions. With ζ=(1+(q−1)exp(−(r−1)))^M−1 check γ≤β+ζ. Test whether ρ is of order ar with overwhelming probability. Include composite p and q, several turns, low ranks, boundary r and fallback.
+2. Seek statistical control TV at most ε=2^(−k−8)+β+ζ (or give the needed correction). For positive efficiently computable polynomial Q and J* the least power of two ≥Q floor(L/a), verify the full Q-fresh-word advantage bound J* Adv_DLWE-S + Qε against iid U for a uniform strict reduction. Check one-word TV at least 1−γ−q^(k−a)(2h+1)^a. Examine observable tests, adaptive stopping, repeated matrix and secret issues. No external assumption other than DLWE-S.
+3. For every competitor of TV δ from U, T total reads, and arbitrary nonnegative integer t, test the finite claim
+\[
+ \Pr[T\le t]\ \le\ \gamma+5\delta+3(Dq)^t q^{-R0}.
+\]
+Thus at polynomial storage and negligible δ, Ω(ar) reads are needed with overwhelming probability, while the candidate seeks o(ar) reads. Specify worst-case versus high-probability scope. Include polynomial-time monitors of unchanged programs fed jointly pseudorandom forward coins, and counterexamples under changed access. No unrestricted time improvement is sought.
+4. Supplementary supplied-view challenge. On a fixed good schedule give the server independent uniform A,B and the client A plus the exact above noisy X. The table must be committed independently of X given A,B. All other coins independent of the inputs, no witness. The client must output BX. For an efficiently selected good schedule, strict PPT, polynomial storage and efficient t, noisy error η, is
+\[
+ \Pr[T\le t]\le4\eta+(Dq)^t/q^\rho+\mathrm{negl}(k)
+\]
+under DLWE-S? Bound cheap correct answers even if errors are frequent. Compare a client with the actual secrets and errors on exactly this input. This question does not choose X.

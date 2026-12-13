@@ -1,0 +1,56 @@
+# C1R • strict one-pass construction and lower bound
+
+Author proof against [v1](C1R-statement-v1.md) SHA-256 fab331015d76450de81b342271f33a208d489fafad6dd2f0551d4577675a493f. Use [Core](C1-core-v1.md) G,L,NEG (c2c35b3b26619979f6ad8a8a56ead652fd505dca23007936361f230242627eb5). Source [c1_replay_v1.py](c1_replay_v1.py) fc209116c9841f59f7ca66150fc7214e2cc70d3246ba2165fe8b6f2bd6ca8bea, using Model and tag of [c1_law_v1.py](../w1/c1_law_v1.py) 0f604774db6b0195a0fcb34b1ff31ef6d9008e6de326989150661e09b6586209. Scope is the ordinary one-pass model of v1, no split or supplied inputs. Everything except the computational conclusion and the pseudorandom-tape control is unconditional.
+
+## R1. A short regenerable source
+
+Widths are as in v1. The error of one coordinate is distributed as the number of successes in 2h fair trials minus h, by replacing each subtracted bit by its complement. Write c_j=binom(2h,j). In lexicographic order each error vector occupies an integer interval of length the product of its c_j in a partition of [0,2^(2hm)). Evaluate at floor(z 2^(2hm)/2^D). For the next row with t rows to follow, the blocks have lengths c_j 2^(2ht). Subtract earlier lengths and divide the remaining local rank by c_j rounding down. This is precisely the index within the analogous suffix partition, since all its endpoints were multiplied by c_j. Induction proves ranked_error including z=0 and the maximal rank and exact boundaries. Every bin of the continuous unit interval gets its length within 2^(−D) using the dyadic grid, as the count is a difference of two ceilings. Hence the vector TV error is at most (2h+1)^m 2^(−D)≤2^(−k), with no independence assertion on the rounded row errors. The matrix and secret fields use disjoint uniform bits.
+
+Since 2f²+1≤4^f by induction, v≤2f, so j=mw−ℓ=k(3w−4v−1)≥k(4f−1)>0. Thus a deterministic step genuinely stretches the state when H is retained. The whole source retains mkw+ℓ=O(k² log(k+1)) seed bits. The seed includes H, which is chosen afresh for each word. It is never a public setup. Exact row-rank arithmetic needs O(mh+D) bits plus the O(h²)-bit table of binomial coefficients. These sizes, two states, temporary products, expansion buffer of at most j plus the requested field width, heads and loop counters fit O(k² log(k+1)) for L polynomial in k. The cursor is used only for widths b and w here, and for w-sized or smaller fields in the optional signed application. No full expansion integer is retained.
+
+## R2. Exact closure and the fair-expansion comparison
+
+At public k,L the sampler computes p, widths and r by integer arithmetic on O(log(k+L)) bits. The k-only default computes L=p²u², a multiple of p and Θ(n²) since n=Θ(p log p). The requested L=p ceil(n²/p) is a public input case. No n-bit integer is secretly evaluated in the peak-space algorithm. A uniform PPT reduction computing this L itself may use the full size of N.
+
+In each column the first r−1 tag differences of V are an invertible triangular transformation of its first r−1 potentials, and the final difference forces the prescribed column sum. Thus exact independent uniform J and active potentials yield exactly F. The source also spends one ignored field at each of the last p positions. Under iid fair bits the independent w-bit provisional coefficients remain uniform. For each present noncentral class, adding minus its signed total times the pivot sign to the first raw value is exactly solving that value. In the center the increment is the product contribution minus the current sum of Y, with the other Y's unchanged. These pivot inputs are discarded degrees of freedom. On full coverage the resulting coefficients are uniform on the full fiber by Core L. Absent classes are harmless for closure when Y exists, and without Y the zero-coefficient output closes all data. On **every** tape the tags close the clock, so the output is a literal return without retry. By Core L the fair-expansion decoder has TV at most
+\[
+ \epsilon=2^{-k-8}+\beta+\zeta_r,\qquad
+ \beta=F[H_{\rm absent}>0]\le M e^{-(r-1)}.
+\]
+Only the unconditional fair experiment uses this estimate. No conditioned distribution of the pseudorandom tape is assumed uniform.
+
+## R3. Streaming implementation
+
+A fresh invocation of bits(seed) begins the **same** expansion. Within each raw scan one cursor supplies the next provisional letter, the other supplies the potential p slots earlier, skipping the earlier coefficient. Equality of their data follows from determinism, including the ignored fields. First scan to compute all B and X pivot positions, signs and sums. A second scan at these corrected values keeps the running shear row and scalar residual and finds the first Y pivot. No A is needed for this computation. Emit by a third scan with the stored corrections. If there are more than 8a A labels, the third scan buffers only 8a consecutive provisional slots at a time. For their at most 8a relevant A labels a fresh auxiliary scan of the same stream finds each global first position and its correction. Apply only at that position. Discard these local records before the next batch. A constant number of full cursors and O(a) records of O(log(k+L)) bits suffice even when an entire input batch is live during another scan. If there are fewer labels the program can already compute all A corrections in the first scan. No Y means the third scan emits zeros without A state. This is a uniform one-way fair input and left-to-right irrevocable output with all retained randomness charged.
+
+There are at most 3+ceil(L/(8a)) scans of at most two streams of T steps each. A step uses m length-k dot products and O(m(2h+1)) bin searches or rank operations on O(mh+D+w k) bits. Schoolbook arithmetic and arrays with even a full linear scan per lookup cost polynomial bit time in k,n,L including construction and counters. The accounting refers to a bit implementation of the displayed loops. Replace sets and maps by bounded lists and linear search if necessary. Interpreter overhead, the external test observer collecting a word and the bit supplier's unused independent fair tail are not readable storage for the sampler. For length zero the code returns an empty iterator, and for r=1 closure holds without any asserted asymptotic separation at that length.
+
+## R4. Whole-word reduction, conditional on DLWE-S
+
+First fix a positive efficiently computable Q, common efficiently computable L and k≥4. At one step with a fresh uniform state independent of H, (H,Hs+e) is within 2^(−k) of the first m rows of the noisy challenge, since m=4k≤a. Its uniform replacement is exactly the first m rows on the uniform side. This single-step comparison may reveal H. It makes no claim about one step from a posterior state.
+
+In Q streams replace complete steps by independent uniform mw-bit blocks in order, chronologically within each word. Each replaced block supplies both a uniform ℓ-bit next state and j fresh emitted bits. At the step being switched, the entering state is either the initial uniform one or the hidden part of the preceding independently uniform block. It is independent of the visible expansion prefix, H and all other words. It is used only in this transition. A simulator can therefore discard that state, use the challenge matrix for H, insert the challenge vector as the complete block and continue deterministically from its ℓ-bit part. Earlier uniform blocks are simulated independently and later steps use that same H in the affected word. All other words have independent matrices and simulated steps. The simulator may store the visible expansion and decode it by repeated scans of identical bits. It never has to regenerate a challenge from an unknown seed. Uniform blocks at all steps give exactly the fair-expansion decoder, including consistency between every scan.
+
+Choose a uniform slot among J* by fair bits, returning zero above QT. Signed differences telescope, with at most 2^(−k) error per active slot by the whole-vector estimate. Taking absolute values and then coupling Q fair decoders to U gives
+\[
+ {\rm Adv}_{Q}\le J^*{\rm Adv}_{\rm DLWE-S}+QT\,2^{-k}+Q\epsilon .
+\]
+This covers **all** efficient joint tests on public outputs. Each factor is polynomial. The assertion is asymptotic, with no row truncation claimed at k<4. See [the common quantifier argument](batch-v1.md) for variable lengths and counts. No Gaussian approximation or worst-case hardness theorem enters. DLWE-S is the first unproved premise.
+
+## R5. Statistical gap, controls and scope
+
+The real support has size at most 2^(mkw+ℓ), so membership in that public set of words witnesses
+\[
+ {\rm TV}\ge1-\frac{2^{mkw+\ell}}{p^{L-p+1}q^{L-M}} .
+\]
+The deficit is at most 2^(−Ω(L log k)) asymptotically. The finite predicate can enumerate all seeds and compare their decoded words. It need not be an efficient test. A collision, a period of a seed, or an exceptional fallback does not enlarge the support. No hardness is claimed for its individual components.
+
+Let X be the clock part of a competitor's prefix endpoint and Z the inverse clock of the suffix. At a fixed cut with p≤t≤L−p, let S be its entire current configuration. The consumed tape prefixes at that stopping event are disjoint cylinders decided by the consumed bits. Conditional on each such prefix the future tail has the original iid law. Mixing over all prefixes consistent with S or also with X leaves that law unchanged. Prefetched bits are already in S. Hence X and Z are conditionally independent given S. For each positive state s in a set B choose a most probable conditional x_s. Then
+\[
+ \Pr[S\in B,X=Z]\le\sum_{s\in B}\Pr[S=s,X=x_s]
+ \le\Pr[X\in\{x_s:s\in B\}]
+ \le |B|/p^{p-1}+\zeta_r+\delta .
+\]
+The last step uses Core L and marginal TV. Also mismatch has probability at most δ, since it is impossible under U. Taking configurations with at most s bits proves the requested bound, even for identity errors. Use the integer threshold floor((p−1)(u−1)/2)=Ω(n), and union bound all polynomially many interior cuts to obtain simultaneous overwhelming probability for negligible δ. This covers any allowed statistical competitor, independent of how its coefficients or tags are generated.
+
+A strict uniform monitor simulates a fixed statistical program on a polynomial-length proposed tape and tests that state threshold. Joint computational pseudorandomness of the replacement one-way tape therefore preserves its high cost, even if the unseen generator's state is waived. No claim of conditional fresh random bits is used on that replacement tape. In contrast, the redesigned sampler retains the charged seed and regenerates earlier values deliberately. Any polynomial-output pseudorandom generator with short seed and sublinear-space reproducible expansion can do this for the same decoder (the decoder's additional state is o(n)). A statistical sampler with a **free** rewindable fair tape can regenerate by indexing the iid fields and defeat the space bound. The statistical control with one-way coins can store the entire fair expansion, or implement L1 with sufficient digit caps. There is no total-runtime improvement or intrinsic nonabelian hardness implication. See Core NEG for the specific failure of concatenation and [batch-v1](batch-v1.md) for observation scope.
