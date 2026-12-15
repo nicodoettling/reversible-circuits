@@ -1,0 +1,234 @@
+\section{Prescribed-Word Synchronization by Marked Forests}
+\label{sec:marked-forest-mixing}
+
+The square extraction cost can be removed from synchronization.  We track a
+forest of marked pairs through an arbitrary prescribed reference word.  A
+backward copying identity guarantees enough encounters; the forest ensures
+that a single two-cycle reset cannot consume several counted witnesses.
+
+\begin{theorem}[Dense mixing at length $N^4\log N$]
+\label{thm:marked-forest-mixing}
+There are absolute constants $C,c>0$ such that, for $N\ge3$ and every even
+$m\ge CN^4\log N$, the pair kernel $P_{N,m}$ and the project kernel
+$\Klocal$, on the full uniform identity fiber, satisfy
+\[
+ \Phi\ge\frac{c}{m^3d^4},\qquad
+ \operatorname{gap}\ge\frac{c}{m^5d^4},\qquad
+ t_{\rm mix}(\epsilon)\le
+ C m^5d^4\bigl(m\log d+\log(1/\epsilon)\bigr),       \tag{MF.1}
+\]
+where $d=\binom N2$ and $0<\epsilon\le1/2$.
+These are worst-case bounds.  The kernels, nonwrapping windows,
+laziness and rightmost-first convention are unchanged.
+\end{theorem}
+
+\subsection{Copying along a prescribed word}
+
+\begin{lemma}[Backward copying identity]
+\label{lem:backward-copying}
+Fix edges $a_t=(u_t,v_t)$, $1\le t\le L$.  Independently let $M_t$ be a
+fair oriented collapse along $a_t$ with probability $\alpha>0$, and the
+full swap $a_t$ otherwise.  A collapse $(u,v)$ maps $v$ to $u$ and fixes
+all other vertices.  Write $F_{t+1:L}=M_L\circ\cdots\circ M_{t+1}$.
+Then
+\[
+ \sum_{t=1}^L
+ \Pr\{F_{t+1:L}(u_t)\ne F_{t+1:L}(v_t)\}
+ \le\frac{N^2-N}{2\alpha}.                         \tag{MF.2}
+\]
+\end{lemma}
+\begin{proof}
+Work backward from $N$ distinct colors.  At time $t$, vertex $x$ has color
+$F_{t+1:L}(x)$.  Precomposing with a swap preserves the sum of squared
+color-class sizes.  If the endpoint colors differ and have sizes $A,B$,
+the two collapse orientations change that sum by $2(A-B)+2$ and
+$2(B-A)+2$.  Their average is two.  The initial energy is $N$ and the
+final energy is at most $N^2$.  Telescoping expected increments gives
+(MF.2).
+\end{proof}
+
+\begin{lemma}[Uniform prescribed-word progress]
+\label{lem:marked-forest-progress}
+Fix any deterministic reference sequence of $N^2$ transpositions and draw
+its compatible instructions independently as in (DM.3).  For another
+entrance deck at positive even distance $b$ from the reference,
+\[
+ \Pr\{\text{distance decreases by at least two}\}
+ \ge\frac{b^2}{512N^2}.                            \tag{MF.3}
+\]
+The bound is uniform over the entrance decks and the prescribed word.
+\end{lemma}
+\begin{proof}
+Normalize the current reference deck to identity and let $q$ be the
+relative permutation.  For reference gate $a=(u,v)$, each ordinary
+orientation has probability $d/N^2$.  For orientation $(u,v)$, put
+$x=q^{-1}(u)$.  The next relative permutation is
+\[
+ q'=\begin{cases}a q(x\ v),&x\ne v,\\a q\eta,&x=v,
+ \end{cases}                                      \tag{MF.4}
+\]
+with $\eta$ uniform.  Call the latter case a reset.  A reference fallback
+at $j$ has probability $N^{-2}$; it gives $a q a$ if $q$ fixes $j$, and
+$a q(q^{-1}(j)\ j)$ otherwise.  The latter operation first cuts $j$ out
+of its cycle.  Let $T$ be the first distance decrease, let $L=N^2$, and
+write $p=\Pr(T\le L)$.
+
+An ordinary \emph{encounter} occurs when the two endpoints of $a$ are in
+one nontrivial $q$-cycle.  In a cycle of length at least three, at least
+one of the two orientations decreases distance by two; any orientation
+not doing so is a reset.  In a two-cycle both orientations reset.  Removing
+that cycle leaves $a q$ at distance $b-1$, so uniform $\eta$ decreases
+distance with probability at least
+\[
+ h=\frac{b-1}{d},                                  \tag{MF.5}
+\]
+since $\sum_C\binom{|C|}{2}\ge\sum_C(|C|-1)=b-1$.
+
+Before $T$, maintain a tagged forest whose edges have both endpoints in
+one $q$-cycle.  Start empty.  Between distinct cycles, an ordinary update
+transports vertices by its collapse $v\mapsto u$.  This identifies
+vertices in distinct forest components.  At a moved-label fallback $j$,
+delete edges incident to $j$, transport the rest by the full swap $a$,
+and add a new tagged edge $a$, unless distance drops.  Without a drop,
+$a$ joins distinct cycles after $j$ is cut out, so the new edge joins
+distinct forest components.  At a fixed-label fallback transport all
+vertices by $a$.  At an ordinary encounter erase the edges in the
+encountered cycle.  If it resets without contraction, the remaining tags
+lie outside that cycle and $\eta$ only joins residual cycles, so those
+tags remain valid.  Thus the forest invariant is preserved and it has
+at most $b$ edges.  A two-cycle encounter erases at most one tag.
+
+For each birth at time $t$, follow two virtual marks from the endpoints
+of $a_t$, using ordinary collapse and fallback swap.  Kill the certificate
+if a fallback selects either mark before they meet.  Continue this virtual
+experiment after real-tag erasure or after $T$.  While the marks are
+distinct the killing probability is exactly $2/N^2$ at each step;
+conditional on avoiding it the mark-map law is independent of their
+positions, with
+\[
+ r=1-\frac2{N^2},\qquad
+ \alpha=\frac{N^2-N}{N^2-2},\qquad
+ 1-\alpha=\frac{N-2}{N^2-2}.                       \tag{MF.6}
+\]
+Until its real tag is erased, the virtual marks coincide with its
+endpoints.  A reset in another cycle fixes both marks, just as its
+collapse does.  Therefore meeting before a virtual kill requires real-tag
+erasure at an encounter, or the first distance drop.
+
+Let $w_t$ be the probability that a birth's virtual marks meet by time
+$L$ without a prior kill, and let $h_t$ be their meeting probability under
+the normalized map law (MF.6).  These probabilities depend only on the
+prescribed suffix, independently of the birth event.  Weighting a meeting
+after $k$ steps by $r^k$ gives $w_t\ge r^Lh_t$.  No avoidance is imposed
+after meeting.  Lemma~\ref{lem:backward-copying} gives
+$\sum_t h_t\ge(N^2+2)/2$.  As $r^{N^2}\ge1/16$,
+\[
+ \sum_t w_t\ge N^2/32.                            \tag{MF.7}
+\]
+
+Include a virtual birth when the first-drop step itself is a moved-label
+fallback.  Let $U$ count births up to $\min(T,L)$ whose future certificate
+succeeds.  Before $T$ the support size $s$ is at least $b+1$, and the birth
+probability at the next step is $s/N^2$.  Independence of the virtual
+future gives
+\[
+ \mathbb E U
+ =\sum_t\mathbb E\!\left[
+       \mathbf1_{\{T\ge t\}}\frac{s_{t-1}}{N^2}\right]w_t
+ \ge\frac{b+1}{32}(1-p).                          \tag{MF.8}
+\]
+In particular, we have not conditioned the virtual future on continued
+survival of the real discrepancy.
+
+Let $R$ and $H$ count ordinary two-cycle and longer-cycle encounters up
+to the stopping time, including a final contracting encounter.  A useful
+tag cannot be deleted by a marked fallback while active.  Charge it to
+the encounter that erases it, or to the first drop.  There are at most
+$b$ active tags and at most one extra virtual birth at the drop.  Hence
+\[
+ U\le R+bH+(b+1)\mathbf1_{\{T\le L\}}.
+\]
+At a longer encounter the fair orientation is still unexposed, and at
+least one orientation contracts.  Thus $\mathbb EH\le2p$.  Similarly
+(MF.5) gives $p\ge h\mathbb ER$, since first-drop events are disjoint.
+Combining with (MF.8),
+\[
+ p\ge
+ \frac{(b+1)h/32}{1+(3b+1)h+(b+1)h/32}.            \tag{MF.9}
+\]
+For $2\le b\le N-1$, we have $(3b+1)h\le6$,
+$(b+1)h/32<1/16$, and $b^2-1\ge3b^2/4$.  These imply (MF.3).
+\end{proof}
+
+\begin{corollary}[Synchronization in physical gates]
+\label{cor:marked-forest-synchronization}
+For any prescribed reference word of length at least $CN^4\log N$,
+compatible common instructions synchronize every entrance deck of the
+reference parity with probability at least $15/16$.
+\end{corollary}
+\begin{proof}
+Use the radius phases and current-image counting of
+Lemma~\ref{lem:staged-synchronization}.  Phase $r$ starts with at most
+$2N^{2r}$ current images, each within distance $r$ of the reference.
+Until an image reaches radius $r/2$, a block of $N^2$ physical gates gives
+a decrease by two with probability at least $r^2/(2048N^2)$, conditional
+on the complete shared past.  Allocate
+$\lceil131072N^2\log N/r\rceil$ blocks to the phase.  Bernoulli thinning
+has mean at least $64r\log N$, while at most $\lceil r/4\rceil$
+successes suffice.  The failure probability is at most $N^{-8r}$ per
+image and $2N^{-6r}$ for the whole phase.  Summing over dyadic radii
+$r=2^{\lceil\log_2N\rceil},\ldots,2$ gives total failure less than
+$1/16$.  The final even radius is at most one, hence zero.  Since
+$\sum_r1/r<1$, the total number of physical gates is $O(N^4\log N)$.
+\end{proof}
+
+\subsection{One-square preparation and comparison}
+
+\begin{proof}[Proof of Theorem~\ref{thm:marked-forest-mixing}]
+Only a front square is now needed in the preparation of
+Section~\ref{sec:refreshed-square-mixing}.  Choose positions $i<j$
+uniformly.  Bring the original $j$-th gate $b$ to the front by right
+Hurwitz moves, then bring the shifted original $i$-th gate to the front.
+If the latter gate was originally $a$, put $c=bab$.  The resulting front
+pair is $(c,cbc)$, equal exactly when $c=b$, equivalently $a=b$.  If the multiplicities of gate
+labels are $n_e$, its equality probability is
+\[
+ \frac{\sum_e n_e(n_e-1)}{m(m-1)}
+ \ge\frac{m-d}{d(m-1)}\ge\frac1{2d}\quad(m\ge2d).  \tag{MF.10}
+\]
+For each chosen position pair this is a fixed bijective braid schedule
+of $O(m)$ legal pair moves, padded with holds.  Uniform measure is
+preserved at every unconditioned physical stage.
+
+On front-pair equality the core is an identity word.  Draw a uniform even
+reference root and compatible core instructions.  For sufficiently large
+$C$, each half of a core of length $m-2$ satisfies
+Corollary~\ref{cor:marked-forest-synchronization}.  Conditional on every
+prepared core and root, both halves synchronize with probability at least
+$7/8$.  Condition the entire preparation/root/instruction experiment per
+original input on front equality and both synchronizations.  Acceptance
+is at least $7/(16d)$, so the previous conservative bound
+$\delta=3/(16d)$ remains valid.
+
+The unique even fixed root, physical-stage density domination and
+instruction-density estimate (RS.5) now apply unchanged.  They sum over
+preparation histories through the stationary final-word marginal.  The
+same two-slot splices, triple simulations and rotations give a fixed
+padded route of length $O(m^2)$ with stage density $O(d^3)$; every used
+nontrivial pair edge has probability at least $[2(m-1)d]^{-1}$.
+Return smoothing needs only $m\ge CN\log N$.  The conductance and Poincare
+comparison from Section~\ref{sec:dense-local-mixing}, followed by its
+pair-to-project-kernel form comparison, proves (MF.1).
+\end{proof}
+
+This is a factor-$N$ improvement in sufficient length over
+Theorem~\ref{thm:staged-square-mixing}; the gap exponents are unchanged.
+The sparse slow band, quadratic mixing and the all-endpoint $N\log N$
+base question are unchanged.  The proposed $N^3\log N$ synchronization
+scale remains unresolved: fixed-gate excursion estimates do not yet
+extend uniformly to changing prescribed gates.  Odd identity lengths
+are empty; $m=0$ and even-length $N=2$ fibers are singletons; $m=2$ has
+no project-kernel window.  The theorem is polynomial in explicit $N,m$,
+not the wire count $\log_2N$.  Proof details, negative findings and finite
+checks are in
+\texttt{experiments/20261214-143553-fixed-word-coupling/}.

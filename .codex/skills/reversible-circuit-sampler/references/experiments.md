@@ -82,6 +82,25 @@ invertible. Retain unused random fields in full instruction coordinates when
 later interpolation uses product-measure counting. Validate the conditioning
 normalization on a small example with unequal per-input success probabilities.
 
+For all-root synchronization, distinguish original roots from their distinct
+current images. If common maps preserve coalescence and contract a metric,
+check whether a smaller image ball permits restarting the union bound at
+deterministic radius phases. Condition on the full shared past, verify that
+future randomness is still fresh, and count the complete current states rather
+than using separate pairwise couplings with hidden root-dependent state. This
+can sharpen a factorial union bound without weakening the unique-root property
+needed by instruction encoding. The worked proof is
+`experiments/20261214-133155-mixing-frontier-push/proof.md`.
+
+When counting witnesses born before a stopping time, define their future
+certificate on an unconditioned virtual continuation. Factor that future event
+from the birth history before conditioning on survival of the real process.
+Track distinct tagged objects (for example a forest) to bound how many can be
+consumed by one transition; separate a final stopping-step birth. Otherwise
+many correlated witnesses may incorrectly be counted as independent progress.
+The worked example is
+`experiments/20261214-143553-fixed-word-coupling/proof.md`.
+
 ## S_10 Testing
 
 `S_10` has `10! = 3628800` elements and 45 transpositions. Direct permutation arithmetic is fine. Full word enumeration is not fine for moderate `m`.

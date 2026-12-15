@@ -76,17 +76,17 @@ At fixed feasible N,m, find a positive exact connection primitive or a controlle
 
 ## T-HEATBATH: Audit and lower the dense local-mixing threshold (reserve research/audit)
 
-Externally referee the explicit rare-cap slow band and dense fast theorem, then extend the slow range beyond small linear lengths or lower the sufficient N^6 log N fast threshold. All-endpoint base mixing and quadratic invariant cuts remain distinct unresolved targets.
+Externally referee the explicit rare-cap slow band and dense fast theorem, then extend the slow range beyond small linear lengths or lower the sufficient N^4 log N fast threshold. All-endpoint base mixing and quadratic invariant cuts remain distinct unresolved targets.
 
-- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow)
+- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow), [HB-DENSE-STAGED](RESULTS.md#hb-dense-staged), [HB-DENSE-FOREST](RESULTS.md#hb-dense-forest)
 - Advance: Would advance a distinct mixing theorem, not merely produce another direct sampler.
-- First test: Check RC.1--RC.7 and the k>=2 switching sum, conditional-start quantifier and reversible-gap guard. For the fast route retain exact buffer demand counts; resolve local transport or control every intervening gate. A fresh-square-only potential contraction and bounded-density square compaction are insufficient.
+- First test: Audit the marked-forest virtual-future count and prescribed-word progress. For N^3 log N control reset excursions under changing gates without assuming that a surviving pair stays uniform. Sparse extensions still need stationary boundary estimates.
 - Positive: A verified lower length threshold, an all-endpoint base bound, or an efficient exact implementation of the ideal growing-window kernel. Dense identity mixing itself is now proved internally.
 - Negative: A concrete gap in the dense proof or a bottleneck in a regime below its sufficient threshold; do not seek a contradictory dense bottleneck without identifying a failed premise.
 - Stop or pivot: Do not seek a universal polynomial fixed-slot gap, infer full mixing from profile expansion, or substitute an auxiliary kernel without comparison.
 - Effort: A bounded new target requires separate authorization; no historical campaign resume.
 - Uncertainty: Dense identity mixing proved internally; quadratic and all-endpoint base-scale mixing unresolved; universal small-slot mixing refuted.
-- Rationale: A verified slow-band improvement now covers all intermediate powers 2/3<alpha<1 and small linear lengths. Rare traps strengthen worst-case claims without almost-all-global-start coverage; the fast frontier still needs physical congestion control.
+- Rationale: Uniform prescribed-word synchronization reaches N^4 log N for the unchanged local kernel. N^3, quadratic and all-endpoint base mixing remain open; the sparse slow band is unchanged.
 
 ## T-ALTERNATIVES: Different generators or cryptographic target (reserve scope decision)
 

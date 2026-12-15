@@ -1,0 +1,94 @@
+# Files in the research commit
+
+The commit contains the prior staged N^5 result, the intervening negative search,
+and the new N^4 marked-forest result. No unrelated experiment files are included.
+
+- `.codex/skills/reversible-circuit-sampler/references/experiments.md`
+- `HANDOFF.md`
+- `PROJECT_MAP.md`
+- `experiments/20261214-133155-mixing-frontier-push/changed_files.txt`
+- `experiments/20261214-133155-mixing-frontier-push/check.py`
+- `experiments/20261214-133155-mixing-frontier-push/claim_ledger.md`
+- `experiments/20261214-133155-mixing-frontier-push/inherited-results.jsonl`
+- `experiments/20261214-133155-mixing-frontier-push/plan.md`
+- `experiments/20261214-133155-mixing-frontier-push/proof.md`
+- `experiments/20261214-133155-mixing-frontier-push/refreshed-results.jsonl`
+- `experiments/20261214-133155-mixing-frontier-push/report.md`
+- `experiments/20261214-133155-mixing-frontier-push/results.jsonl`
+- `experiments/20261214-133155-mixing-frontier-push/roles/dense-preparation/checkpoint.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/dense-preparation/plan.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/dense-preparation/proof.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/dense-preparation/report.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/dense-sync/checkpoint.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/dense-sync/plan.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/dense-sync/proof.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/dense-sync/report.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/sparse-extension/checkpoint.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/sparse-extension/plan.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/sparse-extension/proof.md`
+- `experiments/20261214-133155-mixing-frontier-push/roles/sparse-extension/report.md`
+- `experiments/20261214-133155-mixing-frontier-push/run_manifest.md`
+- `experiments/20261214-133155-mixing-frontier-push/square-results.jsonl`
+- `experiments/20261214-133155-mixing-frontier-push/validation.json`
+- `experiments/20261214-135428-mixing-factor-n2/check.py`
+- `experiments/20261214-135428-mixing-factor-n2/claim-ledger.md`
+- `experiments/20261214-135428-mixing-factor-n2/fixed-gate-results.jsonl`
+- `experiments/20261214-135428-mixing-factor-n2/fixed_gate.py`
+- `experiments/20261214-135428-mixing-factor-n2/plan.md`
+- `experiments/20261214-135428-mixing-factor-n2/report.md`
+- `experiments/20261214-135428-mixing-factor-n2/results.jsonl`
+- `experiments/20261214-143553-fixed-word-coupling/changed-files.md`
+- `experiments/20261214-143553-fixed-word-coupling/claim-ledger.md`
+- `experiments/20261214-143553-fixed-word-coupling/fixed-gate-proof.md`
+- `experiments/20261214-143553-fixed-word-coupling/fixed-gate-verification.jsonl`
+- `experiments/20261214-143553-fixed-word-coupling/marked-forest-verification.jsonl`
+- `experiments/20261214-143553-fixed-word-coupling/plan.md`
+- `experiments/20261214-143553-fixed-word-coupling/preparation-verification.jsonl`
+- `experiments/20261214-143553-fixed-word-coupling/proof.md`
+- `experiments/20261214-143553-fixed-word-coupling/report.md`
+- `experiments/20261214-143553-fixed-word-coupling/roles/fixed_gate_proof/checkpoint.md`
+- `experiments/20261214-143553-fixed-word-coupling/roles/fixed_gate_proof/plan.md`
+- `experiments/20261214-143553-fixed-word-coupling/roles/fixed_gate_proof/report.md`
+- `experiments/20261214-143553-fixed-word-coupling/roles/forest/checkpoint.md`
+- `experiments/20261214-143553-fixed-word-coupling/roles/forest/plan.md`
+- `experiments/20261214-143553-fixed-word-coupling/roles/forest/report.md`
+- `experiments/20261214-143553-fixed-word-coupling/roles/switching_words/checkpoint.md`
+- `experiments/20261214-143553-fixed-word-coupling/roles/switching_words/plan.md`
+- `experiments/20261214-143553-fixed-word-coupling/roles/switching_words/report.md`
+- `experiments/20261214-143553-fixed-word-coupling/run_manifest.md`
+- `experiments/20261214-143553-fixed-word-coupling/switching-results.jsonl`
+- `experiments/20261214-143553-fixed-word-coupling/switching_probe.py`
+- `experiments/20261214-143553-fixed-word-coupling/validation.json`
+- `experiments/20261214-143553-fixed-word-coupling/verify_fixed_gate.py`
+- `experiments/20261214-143553-fixed-word-coupling/verify_marked_forest.py`
+- `experiments/20261214-143553-fixed-word-coupling/verify_preparation.py`
+- `notes/project-map/COVERAGE.md`
+- `notes/project-map/RESULTS.md`
+- `notes/project-map/TARGETS.md`
+- `notes/project-map/catalogue.json`
+- `notes/project-map/history/2026-12-14-staged/T-HEATBATH-v3.json`
+- `notes/project-map/history/2026-12-15-forest/T-HEATBATH-v4.json`
+- `notes/project-map/integration-2026-12-14-staged-synchronization.md`
+- `notes/project-map/integration-2026-12-15-marked-forest.md`
+- `papers/transposition_identity_samplers/identity_transposition_samplers.pdf`
+- `papers/transposition_identity_samplers/main.pdf`
+- `papers/transposition_identity_samplers/main.tex`
+- `papers/transposition_identity_samplers/sections/introduction.tex`
+- `papers/transposition_identity_samplers/sections/marked_forest_mixing.tex`
+- `papers/transposition_identity_samplers/sections/staged_square_mixing.tex`
+- `papers/transposition_identity_samplers/sections/theoretical_status.tex`
+
+- `experiments/20261214-143553-fixed-word-coupling/roles/switching_words/transfer-audit.md`
+
+## Preserved unrelated untracked directories
+
+- `experiments/20261210-obfuscation-options/`
+- `experiments/20261210-toffoli-heatbath/`
+- `experiments/20261210-toffoli-local-moves/`
+- `experiments/20261211-a3-connectivity/`
+- `experiments/20261211-a3-two-components/`
+- `experiments/20261211-component-escape/`
+- `experiments/20261211-connected-reversible-libraries/`
+- `experiments/20261211-toffoli-spin-sectors/`
+- `experiments/20261212-polynomial-library/`
+- `experiments/20261213-compact-components-audit/`

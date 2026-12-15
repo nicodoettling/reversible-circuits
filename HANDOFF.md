@@ -1,5 +1,65 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Dense threshold lowered by marked forests (2026-12-15)
+
+**Proved, with correlated internal audit:** the sufficient length for the
+original global pair and K345 chains is now **C N^4 log N**, down from
+C N^5 log N. The conductance c/(m^3 d^4), gap c/(m^5 d^4), and worst-case
+mixing-time exponents are unchanged. N>=3, even m, d=binom(N,2).
+
+The [new manuscript proof](papers/transposition_identity_samplers/sections/marked_forest_mixing.tex)
+works for every prescribed reference word. A backward copying identity and a
+tagged forest give distance-drop probability at least b^2/(512N^2) in N^2
+physical gates. The forest prevents one two-cycle reset from consuming many
+counted witnesses. Current-image radius phases give O(N^4 log N) all-input
+synchronization, eliminating extraction of many squares; only a front square
+is needed for the unchanged instruction encoding and comparison.
+
+The [run report](experiments/20261214-143553-fixed-word-coupling/report.md),
+[proof](experiments/20261214-143553-fixed-word-coupling/proof.md) and
+[claim ledger](experiments/20261214-143553-fixed-word-coupling/claim-ledger.md)
+record the internal audits, exact forest checks through S7, fixed-gate checks
+through S8, and preparation checks on S3,m4 and S4,m4,6. The prior fixed-gate
+N^3 lead has an analytic proof only at its fixed-gate scope. Uniform N^3 log N,
+quadratic mixing, and all-endpoint base mixing remain unresolved. The sparse
+slow band is unchanged. Earlier dated summaries below are historical.
+
+The integration receipt retains nine unrelated pre-existing map fingerprint
+mismatches and wider inventory drift. No bulk evidence refresh was used.
+
+## Dense threshold lowered by staged synchronization (2026-12-14)
+
+**Proved with correlated internal review:** the sufficient length for the
+original pair heat bath and project `{3,4,5}` chain improves from
+`C N^6 log N` to **`C N^5 log N`**, for N>=3 and even identity length.
+The worst-case bounds remain `Phi >= c/(m^3 d^4)`,
+`gap >= c/(m^5 d^4)` and
+`t_mix(epsilon) <= C m^5 d^4 (m log d + log(1/epsilon))`,
+where `d=binom(N,2)`. This is a factor-N improvement in the sufficient
+length, not in the gap exponents.
+
+The [new proof](papers/transposition_identity_samplers/sections/staged_square_mixing.tex)
+uses radius phases for the set of distinct current deck images. Inside
+radius r there are at most `2N^(2r)` images, and `O(N^3 log N/r)` fresh
+squares halve that radius with high probability. Summing phases requires
+`O(N^3 log N)` squares, instead of `O(N^4 log N)`. The argument preserves
+all-root synchronization, chronological label freshness, joint per-input
+conditioning and the existing bounded-density local comparison.
+
+The [report and ledger](experiments/20261214-133155-mixing-frontier-push/report.md)
+retain unsuccessful alternatives: the old square inventory at shorter
+length forces exponential density, and a frozen dense core with a
+doubled-edge reservoir has a polynomial triple-refresh escape portal.
+The sparse slow band is unchanged. Quadratic and all-endpoint base mixing
+remain unresolved. Three analytic workers reviewed supplied excerpts
+without tools; the coordinator read actual proofs and ran exact new and
+inherited checks. This is not human or formal certification.
+
+Pre-existing project-map source fingerprints and discovery records were
+already stale at run start. The integration receipt distinguishes the new
+reviewed delta from unrelated pending drift; no blanket reacceptance is
+made. Older dated thresholds below are historical.
+
 ## Public noisy-code hardness audit (2026-12-05)
 
 **Empirical weakness, asymptotic conjecture unresolved:** the exact public
