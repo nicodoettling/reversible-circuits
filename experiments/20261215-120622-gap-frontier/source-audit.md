@@ -1,0 +1,9 @@
+# Exact source and dependency audit
+
+The coordinator reopened the primary author-hosted PDF of [Dubrovin, Yang and Zagier, Classical Hurwitz numbers and related combinatorics](https://people.mpim-bonn.mpg.de/zagier/files/tex/ClassicalHurwitz/HurwitzRevised.pdf), 2026-12-15. Read Proposition 1 equations (12)–(13) and degree recurrence (17), PDF page 4; connected/disconnected normalization (19)–(20) and ordered-transposition paragraph, page 5; genus-zero coefficient immediately after (28), page 7.
+
+With v labeled sheets and ell ordered factors, connected counts equal v! ell! h_(g,v), ell=2g+2v−2. Multiplying the degree recurrence by v! gives the binomial coefficient and ordered split in sparse_band/proof.md. Connected support is equivalent to transitive generated monodromy. Word reversal translates opposite multiplication conventions while preserving identity and support. The genus-zero term is v^(v−3)t^(2v−2). No fixed-genus asymptotic is used. This confirms, rather than silently assumes, the previously audited project input.
+
+The coordinator also read experiments/20261015-adjacent-gap-proof/proof.md Sections 1–3 in full. Its all-N transposition-endpoint arrowhead calculation and complete minimal-endpoint rational certificates yield gap >=1/12 for exact pair heat bath on every nontrivial triple fiber. The old source's 1/24 constant concerns its different K_A kernel; the present P2 comparison removes that extra factor two. The proof uses no external classification or finite-size gap theorem. Its finite completeness argument is retained explicitly in the new manuscript.
+
+Inherited common-map nonexpansion, backward copying, the tagged-forest bound, current-image phases, pointwise one-square preparation and RS.5 encoding domination were traced in the manuscript and December 14–15 derivations. New applications are separately proved and audited in this run. Finite checks do not replace these mathematical inputs.

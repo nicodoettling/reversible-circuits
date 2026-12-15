@@ -345,3 +345,39 @@ Counting gate labels with odd multiplicity, without R, classifies 815/1024, 489/
 - Adjudication: [public-rewrite-code-attack-report-md](../../experiments/20261205-public-rewrite-code-attack/report.md), [public-rewrite-code-attack-claim-ledger-md](../../experiments/20261205-public-rewrite-code-attack/claim-ledger.md)
 - Logical dependencies: [ALT-PUBLIC-REWRITE-CODE](RESULTS.md#alt-public-rewrite-code)
 - Regressions / disagreements: 128,768 scalar endpoint evaluations; 191,856 diagnostic local-relation checks; 608 decoder semantic checks; 6,681 exhaustive null words; exact short fiber validations and selected program replays. No conflicting final verdict. n=6 cutoff 22 is trained; 24 remains diagnostic only in theory data. Weak NOT/CNOT tests and failed greedy repair retained; larger-T probes do not alter the frozen law.
+
+<a id="o-superlinear-cap-escape"></a>
+## O-SUPERLINEAR-CAP-ESCAPE: Polynomial escape obstructs superlinear component-cap traps
+
+For a nonempty support cap A_K and R=m-4N-2K>sqrt(2)N, pair conditional escape is at least N(R^2-2N^2)/[8(K+1)^2m(m-1)d_N], and K345 escape at least one twelfth of that. At m>=8N,K<=m/8 the bounds simplify to N/[320(K+1)^2d_N] and N/[3840(K+1)^2d_N]. Thus every fixed-fraction cap K<=(1/2-epsilon)m has polynomial escape along superlinear lengths.
+
+- Effective status: **accepted-reviewed**; source: proved in new manuscript section with correlated internal analytic audit and exact checks
+- Mapping depth: proof-reviewed. Coordinator reconstructed full new proofs and inherited interfaces, another worker independently audited resets and cap drift, and exact independent literal-instruction, density, route and local-gap checks were replayed. Correlated internal review, not human or formal certification.
+- Model: heatbath; parameters: Global uniform identity words, half-lazy original pair and K345 kernels; N>=3, even m, integer K>=1, nonempty cap and R>sqrt(2)N. Includes isolates in labeled profiles.
+- Guards: Escape lower bound for this cap only, not a global conductance or mixing theorem; no extension of the sparse slow band. Near-total caps and other cuts remain open.
+- Assumptions: Checked DYZ exact connected-count recurrence and labeled ordered-word normalization; moment representation and weighted fragmentation; exact component assembly; safe-donor merger selection and reversibility.
+- Remaining obligation: Other cuts, near-total caps and the sharp transition. External referee review.
+- Limitations: Named cap family only; inverse-polynomial bounds in explicit N,m. No global fast-mixing conclusion.
+- Version / verdict binding: Complete any-donor proof and independent audit plus coordinator primary-source verification and exact replay.
+- Evidence: [cap-escape-proof](../../papers/transposition_identity_samplers/sections/superlinear_cap_escape.tex), [cap-escape-derivation](../../experiments/20261215-120622-gap-frontier/roles/sparse_band/proof.md), [cap-escape-audit](../../experiments/20261215-120622-gap-frontier/roles/dense_alternatives/sparse-cap-audit.md), [cap-escape-check](../../experiments/20261215-120622-gap-frontier/roles/sparse_band/check.py), [cap-escape-results](../../experiments/20261215-120622-gap-frontier/roles/sparse_band/results.jsonl), [gap-frontier-source-audit](../../experiments/20261215-120622-gap-frontier/source-audit.md), [gap-frontier-report](../../experiments/20261215-120622-gap-frontier/report.md), [gap-frontier-ledger](../../experiments/20261215-120622-gap-frontier/claim-ledger.md), [cap-escape-portal-check](../../experiments/20261215-120622-gap-frontier/roles/sparse_band/portal_check.py), [cap-escape-portal-results](../../experiments/20261215-120622-gap-frontier/roles/sparse_band/portal-results.jsonl), [gap-frontier-manuscript-audit](../../experiments/20261215-120622-gap-frontier/roles/dense_alternatives/manuscript-audit.md)
+- Adjudication: [cap-escape-audit](../../experiments/20261215-120622-gap-frontier/roles/dense_alternatives/sparse-cap-audit.md), [gap-frontier-report](../../experiments/20261215-120622-gap-frontier/report.md), [gap-frontier-ledger](../../experiments/20261215-120622-gap-frontier/claim-ledger.md), [gap-frontier-manuscript-audit](../../experiments/20261215-120622-gap-frontier/roles/dense_alternatives/manuscript-audit.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Character-based exact connected counts, rational profile flows including direct and third donors and isolates, small literal caps and exceptional cases. A lower bound on escape of A_K does not exclude other slow cuts. Earlier sparse band remains valid in its distinct small-linear regime.
+
+<a id="o-local-collapse-hybrid"></a>
+## O-LOCAL-COLLAPSE-HYBRID: Local distance-two collapse cannot replace all-root synchronization
+
+An exact six-instruction S5 common map with closed reference merges all 35 even distance-two neighbors and has a unique even fixed root, but leaves three other even entrance images distinct. Prepending an explicit four-instruction common map removes every even fixed root. Local collapse/unique-root existence therefore does not guarantee the hybrid-root property.
+
+- Effective status: **accepted-reviewed**; source: proved in new manuscript section with correlated internal analytic audit and exact checks
+- Mapping depth: proof-reviewed. Coordinator reconstructed full new proofs and inherited interfaces, another worker independently audited resets and cap drift, and exact independent literal-instruction, density, route and local-gap checks were replayed. Correlated internal review, not human or formal certification.
+- Model: heatbath; parameters: Actual DM.3 instructions on S5, even entrance parity, rightmost-first composition; finite deterministic certificate.
+- Guards: Refutes this structural shortcut only, not the N^3 log N synchronization conjecture or global mixing.
+- Assumptions: Literal common instruction definition and exhaustive evaluation of all 60 even decks.
+- Remaining obligation: Find a different sufficient hybrid-root or all-root condition.
+- Limitations: Finite refutation of an exact universal shortcut; no asymptotic lower bound.
+- Version / verdict binding: Exact explicit instruction lists and independent literal-map replay retained in the current run.
+- Evidence: [local-collapse-check](../../experiments/20261215-120622-gap-frontier/roles/reset_excursions/verify_local_collapse_obstruction.py), [local-collapse-results](../../experiments/20261215-120622-gap-frontier/roles/reset_excursions/local_collapse_obstruction_checks.json), [gap-frontier-report](../../experiments/20261215-120622-gap-frontier/report.md), [gap-frontier-ledger](../../experiments/20261215-120622-gap-frontier/claim-ledger.md)
+- Adjudication: [gap-frontier-report](../../experiments/20261215-120622-gap-frontier/report.md), [gap-frontier-ledger](../../experiments/20261215-120622-gap-frontier/claim-ledger.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Coordinator replayed the literal complete S5 certificate. Unique-root preparation alone is strictly weaker than the property used by coordinate hybrids.

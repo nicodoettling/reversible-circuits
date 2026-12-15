@@ -204,6 +204,22 @@ stationary crossing/TV argument; ordinary spectral-gap claims need reversibility
 When a potential contracts only at selected update types, check every
 intervening update before multiplying its contraction factors.
 
+When a reset argument uses a uniform auxiliary state, prove its marginal law
+under every prescribed update and retain paths on which the main process has
+already stopped. Subtract the stopped-event probability instead of silently
+conditioning the auxiliary law on survival. Check the marginal transition
+matrix directly from literal instructions as an independent audit.
+
+For instruction encodings, distinguish local neighborhood collapse, unique
+fixed-root existence, and full synchronization. Test hybrid compositions on
+small groups before weakening the synchronizing-half premise: the first two
+properties alone can fail to provide any hybrid fixed root. When using
+product-measure variance inequalities on an accepted subset, prove the
+conditional extension and density bound explicitly; do not assume that a
+coordinate chain restricted to that subset retains the product gap. Count
+logarithmic costs across every radius phase, even when the polynomial powers
+match.
+
 Every experiment directory should include:
 
 - objective and target distribution,

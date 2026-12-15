@@ -1,0 +1,65 @@
+# Files changed by this integration
+
+Base commit: ae4bfc43122cb495b03c754588730fa61727cf97. All listed files are included in the result commit; generated caches and TeX auxiliaries are excluded.
+
+| Status before commit | Path |
+| --- | --- |
+| M | `.codex/skills/reversible-circuit-sampler/references/experiments.md` |
+| M | `HANDOFF.md` |
+| M | `notes/project-map/COVERAGE.md` |
+| M | `notes/project-map/OBSTRUCTIONS.md` |
+| M | `notes/project-map/RESULTS.md` |
+| M | `notes/project-map/TARGETS.md` |
+| M | `notes/project-map/catalogue.json` |
+| M | `papers/transposition_identity_samplers/identity_transposition_samplers.pdf` |
+| M | `papers/transposition_identity_samplers/main.pdf` |
+| M | `papers/transposition_identity_samplers/main.tex` |
+| M | `papers/transposition_identity_samplers/sections/introduction.tex` |
+| M | `papers/transposition_identity_samplers/sections/marked_forest_mixing.tex` |
+| M | `papers/transposition_identity_samplers/sections/references.tex` |
+| M | `papers/transposition_identity_samplers/sections/theoretical_status.tex` |
+| ?? | `experiments/20261215-120622-gap-frontier/changed-files.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/claim-ledger.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/plan.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/report.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/audit_reset.py` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/audit_reset_results.json` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/check.py` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/checkpoint.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/manuscript-audit.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/plan.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/proof.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/report.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/reset-audit.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/results.json` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/dense_alternatives/sparse-cap-audit.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/checkpoint.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/fixed_root_existence_checks.json` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/general_star_exploration.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/local_collapse_obstruction_checks.json` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/local_collapse_search.json` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/plan.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/proof.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/report.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/reset_middle_checks.json` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/search_local_collapse.py` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/shortcut_obstructions.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/star_checks.json` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/verify_fixed_root_existence.py` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/verify_local_collapse_obstruction.py` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/verify_reset_middle.py` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/reset_excursions/verify_star.py` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/sparse_band/check.py` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/sparse_band/checkpoint.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/sparse_band/plan.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/sparse_band/portal-results.jsonl` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/sparse_band/portal_check.py` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/sparse_band/proof.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/sparse_band/report.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/roles/sparse_band/results.jsonl` |
+| ?? | `experiments/20261215-120622-gap-frontier/run_manifest.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/source-audit.md` |
+| ?? | `experiments/20261215-120622-gap-frontier/validation.json` |
+| ?? | `notes/project-map/integration-2026-12-15-gap-frontier.md` |
+| ?? | `papers/transposition_identity_samplers/sections/odd_middle_mixing.tex` |
+| ?? | `papers/transposition_identity_samplers/sections/superlinear_cap_escape.tex` |

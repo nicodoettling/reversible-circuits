@@ -76,17 +76,17 @@ At fixed feasible N,m, find a positive exact connection primitive or a controlle
 
 ## T-HEATBATH: Audit and lower the dense local-mixing threshold (reserve research/audit)
 
-Externally referee the explicit rare-cap slow band and dense fast theorem, then extend the slow range beyond small linear lengths or lower the sufficient N^4 log N fast threshold. All-endpoint base mixing and quadratic invariant cuts remain distinct unresolved targets.
+Externally referee the dense N^(7/2) log N and sparse slow theorems, lower the sufficient dense length, or identify a different slow cut beyond small-linear lengths. Quadratic and all-endpoint base mixing remain distinct open targets.
 
-- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow), [HB-DENSE-STAGED](RESULTS.md#hb-dense-staged), [HB-DENSE-FOREST](RESULTS.md#hb-dense-forest)
+- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow), [HB-DENSE-STAGED](RESULTS.md#hb-dense-staged), [HB-DENSE-FOREST](RESULTS.md#hb-dense-forest), [HB-DENSE-MIDDLE](RESULTS.md#hb-dense-middle), [O-SUPERLINEAR-CAP-ESCAPE](OBSTRUCTIONS.md#o-superlinear-cap-escape), [O-LOCAL-COLLAPSE-HYBRID](OBSTRUCTIONS.md#o-local-collapse-hybrid)
 - Advance: Would advance a distinct mixing theorem, not merely produce another direct sampler.
-- First test: Audit the marked-forest virtual-future count and prescribed-word progress. For N^3 log N control reset excursions under changing gates without assuming that a surviving pair stays uniform. Sparse extensions still need stationary boundary estimates.
+- First test: Audit the uniform odd-middle kernel, virtual triple certificates and conditional tensorization. Seek stronger higher-distance progress or a new all-root entropy argument; b/N progress alone gives N^3 log^2 N with current phases. Do not reuse the refuted local-collapse hybrid shortcut. Superlinear component caps have the stated polynomial escape obstruction.
 - Positive: A verified lower length threshold, an all-endpoint base bound, or an efficient exact implementation of the ideal growing-window kernel. Dense identity mixing itself is now proved internally.
 - Negative: A concrete gap in the dense proof or a bottleneck in a regime below its sufficient threshold; do not seek a contradictory dense bottleneck without identifying a failed premise.
 - Stop or pivot: Do not seek a universal polynomial fixed-slot gap, infer full mixing from profile expansion, or substitute an auxiliary kernel without comparison.
 - Effort: A bounded new target requires separate authorization; no historical campaign resume.
 - Uncertainty: Dense identity mixing proved internally; quadratic and all-endpoint base-scale mixing unresolved; universal small-slot mixing refuted.
-- Rationale: Uniform prescribed-word synchronization reaches N^4 log N for the unchanged local kernel. N^3, quadratic and all-endpoint base mixing remain open; the sparse slow band is unchanged.
+- Rationale: Uniform distance-two coupling is now O(N^3); all-root staging yields N^(7/2) log N, and tensorization improves gap to c/(m^4d^3). Sparse slow band unchanged; fixed-fraction superlinear caps ruled out as exponential traps.
 
 ## T-ALTERNATIVES: Different generators or cryptographic target (reserve scope decision)
 

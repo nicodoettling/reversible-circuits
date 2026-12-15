@@ -1,5 +1,43 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Uniform middle-deck and tensorized dense improvement (2026-12-15)
+
+**Proved with correlated internal audit:** for N>=3 and even
+**m>=C N^(7/2) log N**, the unchanged global pair and K345 kernels have
+**gap>=c/(m^4 d^3)**, **Phi>=c/(m^3 d^3)** and
+`t_mix(epsilon)<=C m^4 d^3 (m log d+log(1/epsilon))`, d=binom(N,2).
+This lowers the previous sufficient N^4 log N threshold by sqrt(N),
+improves the gap denominator by m*d, and conductance by d.
+
+The [new manuscript section](papers/transposition_identity_samplers/sections/odd_middle_mixing.tex)
+uses an odd middle deck whose relative transposition stays exactly uniform
+under every prescribed reference gate. Virtual three-mark certificates then
+prove uniform O(N^3) distance-two coupling, including changing gates. A
+geodesic lifting combines this with the existing b^2/N^2 progress bound;
+current-image radius phases peak near sqrt(N), yielding N^(7/2) log N.
+Conditional Efron--Stein on the accepted product instruction law saves m
+in the gap, and direct triple comparison plus the uniform local triple gap
+saves d. No sampler kernel or target distribution changes.
+
+The [cap escape theorem](papers/transposition_identity_samplers/sections/superlinear_cap_escape.tex)
+proves polynomial escape from every nonempty component cap A_K when
+R=m-4N-2K>sqrt(2)N, with the explicit bound in the manuscript. Thus every
+fixed-fraction cap K<=(1/2-epsilon)m fails as an exponential trap along
+superlinear lengths. This does not prove global fast mixing, extend the
+accepted sparse slow band, or rule out other cuts.
+
+[Run report](experiments/20261215-120622-gap-frontier/report.md) and
+[claim ledger](experiments/20261215-120622-gap-frontier/claim-ledger.md)
+retain exact checks, independent internal audits, the DYZ source normalization,
+and S5 counterexamples to replacing all-root synchronization by local
+radius-two collapse or unique-root existence. Uniform N^3 log N all-root
+synchronization, quadratic mixing, and the sharp transition remain unresolved.
+A hypothetical b/N progress estimate alone gives N^3 log^2 N under the
+current phase schedule; reaching one logarithm needs another refinement.
+Earlier dated entries below preserve their historical scope. Nine unrelated
+pre-existing map fingerprint mismatches and broader inventory drift remain
+pending; no bulk refresh is used.
+
 ## Dense threshold lowered by marked forests (2026-12-15)
 
 **Proved, with correlated internal audit:** the sufficient length for the
