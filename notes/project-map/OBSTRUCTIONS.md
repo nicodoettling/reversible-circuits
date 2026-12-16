@@ -381,3 +381,93 @@ An exact six-instruction S5 common map with closed reference merges all 35 even 
 - Adjudication: [gap-frontier-report](../../experiments/20261215-120622-gap-frontier/report.md), [gap-frontier-ledger](../../experiments/20261215-120622-gap-frontier/claim-ledger.md)
 - Logical dependencies: None at this map's granularity.
 - Regressions / disagreements: Coordinator replayed the literal complete S5 certificate. Unique-root preparation alone is strictly weaker than the property used by coordinate hybrids.
+
+<a id="o-placement-synchronization"></a>
+## O-PLACEMENT-SYNCHRONIZATION: Limit of all-deck synchronization under product lazy placements
+
+An iid uniform label-placement block of length t has probability at most exp(-c N^2/t) of a constant map on all decks in the short range. Polynomial domination by product law on O(m) such instructions cannot force a constant interval at m=o(N^2/log N).
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite falsification tests
+- Mapping depth: proof-reviewed. Reconstructed the exact image by partial assignments, the binomial tail and adaptive interval implication.
+- Model: experiment; parameters: N-1<=t<=N^2/32, still shorter intervals impossible. Independent uniform label and position. Already-correct placements hold.
+- Guards: Only the placement encoding. No lower bound on local mixing or on different instruction maps.
+- Assumptions: At size s there are s free labels and s free positions. An independent placement decreases s with probability s^2/N^2 until s=1.
+- Remaining obligation: Bypass the constant interval or polynomial product-density requirement at shorter lengths.
+- Limitations: This only rules out the stated route.
+- Version / verdict binding: 2026-12-15 13:20 UTC run. Direct manuscript reconstruction and repeated program checks in a single session. Independent referee review pending.
+- Evidence: [clock-proof](../../papers/transposition_identity_samplers/sections/lazy_clock_mixing.tex), [clock-report](../../experiments/20261215-132054-lazy-bridge-mixing/report.md), [clock-ledger](../../experiments/20261215-132054-lazy-bridge-mixing/claim-ledger.md), [clock-clock-script](../../experiments/20261215-132054-lazy-bridge-mixing/check_clock.py), [clock-clock-data](../../experiments/20261215-132054-lazy-bridge-mixing/clock.json)
+- Adjudication: [clock-report](../../experiments/20261215-132054-lazy-bridge-mixing/report.md), [clock-ledger](../../experiments/20261215-132054-lazy-bridge-mixing/claim-ledger.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: All free assignment images through S6 checked. DM.3 fallback maps have a separate synchronization problem.
+
+<a id="o-extraction-runs"></a>
+## O-EXTRACTION-RUNS: A few long pieces cannot give a uniform linear-length identity
+
+For N^(2/3+alpha)<=m=o(N log N) the target uses order m/log N labels. Except with vanishing conditional probability an extractor keeps no contiguous run longer than O_alpha(m/log N) and requires Omega(m log(N log N/m)/log M) runs. Blind polynomial lists also fail for growing m with a long complement.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite falsification tests
+- Mapping depth: proof-reviewed. Verified the last-use encoding, both tails and union bounds including the cost of conditioning on success.
+- Model: global; parameters: Fixed 0<alpha<1/3, m,M even, M polynomial in N and M-m>=8N ceil(log2(N+1)). Uniform identity host.
+- Guards: Adaptive increasing index rules, inverse-polynomial success and o(1) conditional TV for the run bound. The blind bound assumes host-independent masks.
+- Assumptions: Last occurrence forces a partner. Confined support counts, CB.7 and the fixed-mask sorting bijection.
+- Remaining obligation: Investigate efficient selection using many separated positions.
+- Limitations: Does not rule out general adaptive extraction or provide a complexity lower bound.
+- Version / verdict binding: 2026-12-15 18:44 UTC run. Single-session proof reconstruction and repeatable exact checks. Independent referee review pending.
+- Evidence: [extract-proof](../../papers/transposition_identity_samplers/sections/short_identity_extraction.tex), [extract-report](../../experiments/20261215-184458-short-identity-extraction/report.md), [extract-ledger](../../experiments/20261215-184458-short-identity-extraction/claim-ledger.md), [extract-code](../../experiments/20261215-184458-short-identity-extraction/sampler.py), [extract-check](../../experiments/20261215-184458-short-identity-extraction/check.py), [extract-data](../../experiments/20261215-184458-short-identity-extraction/results.jsonl), [conductance-proof](../../papers/transposition_identity_samplers/sections/conductance_obstruction.tex)
+- Adjudication: [extract-report](../../experiments/20261215-184458-short-identity-extraction/report.md), [extract-ledger](../../experiments/20261215-184458-short-identity-extraction/claim-ledger.md)
+- Logical dependencies: [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds)
+- Regressions / disagreements: Checked forced partners on all identities for the listed S2 through S5 examples and every S3 m4 M6 mask. Earlier open questions have their dated scope. No conflict with local slowdown or unresolved exact sparse review.
+
+<a id="o-linear-window-budget"></a>
+## O-LINEAR-WINDOW-BUDGET: A linear fraction of a sparse word can still be too small
+
+At some N_m of order m^(3/2)/(log m)^2 every update of at most delta m positions has worst-case time at least exp(cm), with almost every start slow. For every sufficiently large N there is also a prescribed even m of order N^(2/3)(log N)^(4/3) with the worst-case conclusion.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with exact checks
+- Mapping depth: proof-reviewed. Checked the genus sum, logarithmic powers, cap exponential moment and both endpoint choices, with independent connected counts through seven labels.
+- Model: heatbath; parameters: Global uniform identity words, sufficiently large even m, absolute positive c and delta, any uniform-stationary kernel.
+- Guards: Direct sampling remains separate. Only the balanced family carries the almost-every-start guarantee.
+- Assumptions: Exact switching, moment estimate after SC.2 and a bound on total half-length in components larger than a doubled edge.
+- Remaining obligation: Narrow the gap to the O(N log N) all-length upper bound.
+- Limitations: Single-session derivation pending external mathematical review. Direct sampling remains separate. Only the balanced family carries the almost-every-start guarantee.
+- Version / verdict binding: 2026-12-16. Section 24 reconstructed, inherited interfaces checked, tests replayed. No independent certification.
+- Evidence: [mw-proof](../../papers/transposition_identity_samplers/sections/marked_windows.tex), [mw-report](../../experiments/20261216-105420-marked-window-mixing/report.md), [mw-ledger](../../experiments/20261216-105420-marked-window-mixing/claim-ledger.md), [mw-manifest](../../experiments/20261216-105420-marked-window-mixing/run_manifest.md), [conductance-proof](../../papers/transposition_identity_samplers/sections/conductance_obstruction.tex), [cap-escape-proof](../../papers/transposition_identity_samplers/sections/superlinear_cap_escape.tex), [gap-frontier-source-audit](../../experiments/20261215-120622-gap-frontier/source-audit.md), [mw-counts](../../experiments/20261216-105420-marked-window-mixing/counts.py), [mw-counts-data](../../experiments/20261216-105420-marked-window-mixing/counts.json)
+- Adjudication: [mw-report](../../experiments/20261216-105420-marked-window-mixing/report.md), [mw-ledger](../../experiments/20261216-105420-marked-window-mixing/claim-ledger.md)
+- Logical dependencies: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [O-SUPERLINEAR-CAP-ESCAPE](OBSTRUCTIONS.md#o-superlinear-cap-escape)
+- Regressions / disagreements: See the exact deterministic checks and ranges in the run manifest. Preserve earlier quantitative and historical results on their own domains.
+
+<a id="o-cap-jump-balance"></a>
+## O-CAP-JUMP-BALANCE: The reversible cap jump still fails at balance
+
+The augmented rule of Theorem 25.1 needs exp(Omega(m)) worst-case time on the balanced family even with arbitrary allowed edit budgets, caps and independent mixtures.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with exact checks
+- Mapping depth: proof-reviewed. Checked small-support count, multiplicity of correcting suffixes, uniformity in exteriors, conservation of flow, and absence of direct capped-to-capped jumps.
+- Model: heatbath; parameters: Uniform identity at N_m of order m^(3/2)/(log m)^2 as in Theorem 24.4.
+- Guards: Only the specified destinations and scatter choices are ruled out for large batches.
+- Assumptions: Every actual jump touches a destination. Such destinations have exponentially small total mass in every macroscopic batch. Apply the linear obstruction to the remaining small edits.
+- Remaining obligation: Find a computationally efficient proposal with appreciable stationary flow across the balanced cut.
+- Limitations: Single-session derivation pending external mathematical review. Only the specified destinations and scatter choices are ruled out for large batches.
+- Version / verdict binding: 2026-12-16. Section 25 reconstructed, inherited interfaces checked, tests replayed. No independent certification.
+- Evidence: [tj-proof](../../papers/transposition_identity_samplers/sections/targeted_jumps.tex), [tj-report](../../experiments/20261216-114740-reversible-cap-jump/report.md), [tj-ledger](../../experiments/20261216-114740-reversible-cap-jump/claim-ledger.md), [tj-manifest](../../experiments/20261216-114740-reversible-cap-jump/run_manifest.md), [tj-check](../../experiments/20261216-114740-reversible-cap-jump/check.py), [tj-data](../../experiments/20261216-114740-reversible-cap-jump/results.json), [tj-jump](../../experiments/20261216-114740-reversible-cap-jump/jump.py), [conductance-proof](../../papers/transposition_identity_samplers/sections/conductance_obstruction.tex), [mw-proof](../../papers/transposition_identity_samplers/sections/marked_windows.tex), [tj-support](../../experiments/20261216-114740-reversible-cap-jump/small_support.py), [tj-capacity](../../experiments/20261216-114740-reversible-cap-jump/capacity.py), [tj-capacities](../../experiments/20261216-114740-reversible-cap-jump/results.jsonl), [positions-proof](../../papers/transposition_identity_samplers/sections/uniform_positions.tex)
+- Adjudication: [tj-report](../../experiments/20261216-114740-reversible-cap-jump/report.md), [tj-ledger](../../experiments/20261216-114740-reversible-cap-jump/claim-ledger.md)
+- Logical dependencies: [HB-CAP-JUMP](RESULTS.md#hb-cap-jump), [O-LINEAR-WINDOW-BUDGET](OBSTRUCTIONS.md#o-linear-window-budget)
+- Regressions / disagreements: See exact finite checks and replay parameters in the run manifest. The historical guide predates constructive pair connectivity. Unmodified walks retain their earlier scope.
+
+<a id="o-refresh-transition"></a>
+## O-REFRESH-TRANSITION: Component transition and loss of valid greedy positions
+
+The balanced family has m~c_* N^(2/3)(ln N)^(4/3). The sparse binary refresh with a local branch takes exp(Omega(m/log m)) worst-case steps there and at fixed larger coefficients.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with exact checks
+- Mapping depth: proof-reviewed. Verified the half-word count lower bound, constant from both directions, common conjugation of the early tail and boundary start.
+- Model: global; parameters: Global uniform identity. Positive finite limiting coefficient c>c_* or the specified balanced sequence.
+- Guards: No claim about arbitrary global moves or other sequences right at the critical coefficient.
+- Assumptions: (LR.7)-(LR.9), frequency of macroscopic components, and the small conditional boundary of Theorem 24.4.
+- Remaining obligation: Seek a replacement decoder avoiding the loss of greedy tree positions.
+- Limitations: Single-session derivation pending external mathematical review. No claim about arbitrary global moves or other sequences right at the critical coefficient.
+- Version / verdict binding: 2026-12-16. Section 26 proofs and input interfaces reconstructed, finite laws and decoder replays checked. No independent certification.
+- Evidence: [lr-proof](../../papers/transposition_identity_samplers/sections/length_refresh.tex), [lr-report](../../experiments/20261216-130439-length-refresh/report.md), [lr-ledger](../../experiments/20261216-130439-length-refresh/claim-ledger.md), [lr-manifest](../../experiments/20261216-130439-length-refresh/run_manifest.md), [lr-code](../../experiments/20261216-130439-length-refresh/refresh.py), [lr-connected](../../experiments/20261216-130439-length-refresh/connected.py), [lr-check](../../experiments/20261216-130439-length-refresh/check.py), [lr-data](../../experiments/20261216-130439-length-refresh/results.jsonl), [lr-extra](../../experiments/20261216-130439-length-refresh/extra.py), [lr-extra-data](../../experiments/20261216-130439-length-refresh/extra.jsonl), [tj-proof](../../papers/transposition_identity_samplers/sections/targeted_jumps.tex), [tj-jump](../../experiments/20261216-114740-reversible-cap-jump/jump.py), [tj-support](../../experiments/20261216-114740-reversible-cap-jump/small_support.py), [mw-proof](../../papers/transposition_identity_samplers/sections/marked_windows.tex), [conductance-proof](../../papers/transposition_identity_samplers/sections/conductance_obstruction.tex), [positions-proof](../../papers/transposition_identity_samplers/sections/uniform_positions.tex)
+- Adjudication: [lr-report](../../experiments/20261216-130439-length-refresh/report.md), [lr-ledger](../../experiments/20261216-130439-length-refresh/claim-ledger.md)
+- Logical dependencies: [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-LINEAR-WINDOW-BUDGET](OBSTRUCTIONS.md#o-linear-window-budget)
+- Regressions / disagreements: Both Python checks were replayed with identical outputs, as specified in the run manifest. The earlier exact sparse candidate retains its provisional status. Earlier Gibbs feasibility discussion is historical.

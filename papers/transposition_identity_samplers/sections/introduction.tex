@@ -60,7 +60,9 @@ Chapuy, Louf, and Walsh~\cite{CLW2024} use this connection to study
 the number of identity factorizations when the length grows linearly with $N$.
 
 We consider identity words of a prescribed length without requiring their
-support graphs to be connected. At length $m=2N^3$, we give a polynomial-time
+support graphs to be connected. At all even lengths
+$m\ge8N\lceil\log_2(N+1)\rceil$ we give an exact sampler in expected
+polynomial time. At length $m=2N^3$, we give a polynomial-time
 sampler for $\pi_{N,m}$ with negligible error.
 
 \paragraph{Randomization by local changes.}
@@ -89,7 +91,7 @@ identity words are reachable, however, the walk may spend a very long time
 in a small set of them.
 
 A direct sampler builds a new identity word; the local walk randomizes one
-that is already given. We give an efficient direct sampler at length $2N^3$.
+that is already given.
 For the local walk, some starting words require exponentially many updates
 in the range of lengths stated below. This slow behavior applies to every
 update rule that changes at most a fixed number of gates per step and leaves
@@ -104,7 +106,47 @@ number of updates required to reach total-variation distance at most
 $\epsilon$ from $\pi_{N,m}$ from every starting word.
 Section~\ref{sec:models} gives the full definitions.
 
-\paragraph{Direct sampling at cubic length.}
+\paragraph{Exact direct sampling and shortening.}
+Put $b=8N\lceil\log_2(N+1)\rceil$.
+Theorem~\ref{thm:marked-exact} gives exact uniform sampling at every
+$m\ge b$ for any feasible product in expected bit time polynomial in
+$N,m$. The algorithm hides some choices in a random prefix. A suffix
+then determines these choices so that the endpoint is correct. A final
+test enforces the length after removing auxiliary holds.
+
+At the sparse end Theorem~\ref{thm:sparse-refresh} gives exact
+sampling for every even $m\le cN^{2/3}(\log N)^{4/3}$ with any fixed
+$0<c<c_*$, where $c_*\simeq0.30833$ is defined by (LR.1).
+Each identity word receives one valid index. The proportion of
+unused indices tends to zero before rounding to a power of two.
+Theorem~\ref{thm:refresh-transition} locates the transition in the
+probability of a large support component and shows where this
+particular proposal slows down.
+
+Allowing a random length gives another option. Theorem~\ref{thm:mean-refresh}
+achieves every nonnegative rational mean with bounded output length
+and uniformity conditional on length. At a linear mean the length
+distribution has two widely separated regions. At the balanced
+component transition the mean absolute deviation is only $o(m)$
+when the requested mean is $m$. Proposition~\ref{prop:uncapped-refresh}
+explains why removing the ceiling can put almost all mass on the empty word.
+
+For even $m\ge b$, a uniform identity word of even length
+$M\ge m+N(N-1)b$ also supplies a uniform identity word of length $m$
+as a literal subsequence with probability at least $1/24$
+(Theorem~\ref{thm:literal-extraction}). The first $m-b$ positions
+are kept intact. At $m\asymp N$, by comparison, any such procedure
+with inverse-polynomial success in a polynomial-length long host
+typically retains no contiguous stretch longer than $O(N/\log N)$
+(Proposition~\ref{prop:extract-runs}). For $2\le m\le N$ even and
+$M=N^2m$, uniform choice among all successful index sets has vanishing
+error by Theorem~\ref{thm:many-witnesses}. At linear $m$,
+Theorem~\ref{thm:certified-positions} samples the successful sets
+exactly for each host in subexponential expected time averaged over
+long uniform hosts. Theorem~\ref{thm:typical-positions} gives a faster
+conversion using polynomially many independent short identity words.
+
+\paragraph{Bounded-time sampling at cubic length.}
 For all sufficiently large $N$, Corollary~\ref{cor:dense-bounded-time}
 gives a randomized sampler with Turing running time polynomial
 in $N$ whose output always belongs to $\Omega(N,2N^3)$ and whose output
@@ -131,28 +173,49 @@ applies to any update rule that changes at most a fixed number of gate
 positions and leaves $\pi_{N,m}$ unchanged. The constants may depend on that
 number. Thus changing the probabilities of these local moves cannot give a
 polynomial mixing bound throughout the parameter range.
+In fact, Theorem~\ref{thm:mw-linear-obstruction} gives a balanced family
+at $m\asymp N^{2/3}(\log N)^{4/3}$ where changing even a small constant
+fraction of the word per step requires $\exp(\Omega(m))$ steps.
 
 \paragraph{Polynomial mixing at sufficiently large length.}
 For an absolute constant $B>0$, every $N\ge3$, every even
-$m\ge BN^{7/2}\log N$, and every $0<\epsilon\le1/2$,
-Theorem~\ref{thm:odd-middle-mixing} proves that
+$m\ge BN^{3/2}\sqrt{\log N}$, and every $0<\epsilon\le1/2$,
+Theorem~\ref{thm:marked-windows} proves that
 \[
  t_{\rm mix}(\epsilon)
- \le C m^4d^3\bigl(m\log d+\log(1/\epsilon)\bigr),
+ \le C m^{11}d^{14}\bigl(m\log d+\log(1/\epsilon)\bigr),
  \qquad d=\binom N2,
 \]
 for an absolute $C$. The same order of bound holds for the half-lazy
-adjacent-pair heat bath. These are bounds from every starting identity word.
-Because each block has at most five gates, all possible replacements can
+adjacent-pair heat bath. These bounds hold from every starting word,
+even for an arbitrary prescribed product of the feasible parity.
+The same bound covers every fixed choice of width $2\le w\le m$
+in completed draws. At $m\ge C N\log(N/\epsilon)$ a polynomial
+bound holds from a $1-\epsilon$ fraction of individual starts
+by Theorem~\ref{thm:mw-typical}.
+At $m\ge C N^2/\log N$ Theorem~\ref{thm:lazy-clock-mixing} also
+gives the prefactor $C m^{14}d^8$ for pairs and $\Klocal$.
+For identity words of even length $m\ge C' N^{7/2}\log N$,
+Theorem~\ref{thm:odd-middle-mixing} improves the prefactor to $C m^4d^3$.
+For the pair and $\Klocal$ chains, all possible replacements can
 be enumerated in time polynomial in $N$. Uniform selection among the valid
 replacements takes expected polynomial time, so the update bounds also give
 expected polynomial-time sampling in this regime.
 
 These results leave two distinct questions open: efficient sampling at all
 even lengths, and the mixing behavior of the local chain between the stated
-slow and fast regimes. In particular, local mixing at quadratic length is
-unresolved. The thresholds do not describe a sharp transition; at $m=4$,
+slow and fast regimes. The fast regime includes quadratic length.
+The threshold for eventual fast mixing is unknown. At $m=4$,
 the length-four update already refreshes the entire word.
+
+\paragraph{Targeted changes to the walk.}
+Theorem~\ref{thm:targeted-cap} gives a reversible jump out of a rare
+small-component trap in at most eight steps in expectation on a
+specified sparse range. The balanced trap persists for this jump.
+For $m\ge C N\log(N+1)$, Theorem~\ref{thm:flagged-repair} gives a
+different modification with polynomial mixing from every start.
+It uses a randomized test to decide when to attempt an update of
+one fixed prefix. Both modifications keep the uniform law.
 
 \subsection{Technical overview}
 
@@ -228,42 +291,31 @@ worst-case starts; it does not assert that a typical uniform word is slow
 throughout that band.
 
 \paragraph{Fast mixing through randomized local paths.}
-A long identity word contains repeated gates, but repetition alone does
-not explain how the local walk can randomize it: the equal gates may be far
-apart, and the starting word may be highly structured. We use these
-repetitions to construct many routes between words and then compare their
-probability flow with that of the local chain. This follows the
-path-comparison framework of Diaconis and Saloff-Coste~\cite{DSC1993}.
-The task is to join independent uniform identity words by local paths whose
-intermediate distributions remain controlled. Sending all routes through
-one convenient cancellation pattern could concentrate too much probability
-there and give a useless mixing bound.
+The local proof compares the flow of the chain with that of paths
+joining independent uniform words, following the path-comparison framework
+of Diaconis and Saloff-Coste~\cite{DSC1993}. Such paths must avoid
+concentrating on a small set of intermediate words. The key resource is a
+pair of equal gates, called a \emph{square}. We use a Hurwitz move $(a,b)\mapsto(b,bab)$ to bring chosen gates to the front. We can expose a square from
+repeated gates or from four edges forming a cycle in the support graph.
+In the latter case the first three edges multiply to a four-cycle and
+the last splits it, leaving a product expressible with only two gates.
+The other two slots can therefore hold a square.
 
-The useful local resource is a cancellation pair $(t,t)$, called a
-\emph{square}. The rewrite $(a,b)\mapsto(b,bab)$, called a \emph{Hurwitz move},
-preserves the product and lets us rearrange gates while conjugating them.
-At sufficiently large length, random positional extractions
-using Hurwitz moves expose enough squares from every starting word with
-inverse-polynomial probability. Replacing an exposed square by $(s,s)$ for
-a fresh uniform transposition $s$ preserves its product and supplies new
-randomness. We then represent the gate sequence by random instructions
-acting on permutations. Applying the same instruction to two permutations
-never increases their transposition distance, the minimum number of swaps
-needed to pass from one to the other. With high probability, enough fresh
-squares make these instructions send all permutations of the appropriate
-parity to one common output. We call such an interval \emph{synchronizing}.
+We use this resource to give each successive gate in an initial segment
+a chance of being uniform, starting from any word. A degree-weighted
+count of four-cycles controls the number of ways to reverse the
+preparation. In Section~\ref{sec:lazy-clock-mixing}, a random Hurwitz
+passage amplifies this chance, and two synchronizing intervals allow
+the comparison of independent words.
 
-Two synchronizing intervals let us interpolate between the instruction
-sequences for two independently chosen words. Consecutive interpolations
-can be connected by same-product local moves, using two gate positions
-reserved within the total length $m$ to correct the discrepancy between
-their partial products. Each intermediate word has probability at most a
-polynomial factor times its uniform probability. This is what prevents the
-comparison routes from creating an artificial bottleneck. Together with the
-path lengths and local transition probabilities, this bounds congestion
-and proves the spectral-gap estimate. The extraction and instruction
-construction define comparison paths for the proof; the chain itself
-continues to perform only its specified local heat-bath updates.
+Section~\ref{sec:marked-windows} reduces the sufficient length by
+using the single-group insertion rule from the exact direct sampler.
+The record of a completed block allows any desired product.
+While changing the outside gates, we decode the block again to repair
+the product. A second independent marked block then takes over this
+role. Adjusting the length of a random suffix compensates for holds.
+The two paths meet at a common random word. Their elementary repairs
+affect at most nine consecutive slots and admit bounded pair simulations.
 
 \paragraph{Reducing the remaining mixing question.}
 Endpoint estimates also show that an ideal heat bath with blocks of order

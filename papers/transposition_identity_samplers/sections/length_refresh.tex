@@ -1,0 +1,661 @@
+\section{Global refreshes at sparse and random lengths}
+\label{sec:length-refresh}
+
+We now use the tree code from Section~\ref{sec:targeted-jumps}
+on \emph{all} support components. A random index is either invalid
+or an exact uniform word. The first question is how often it is valid.
+We locate a transition in this probability, including its leading
+constant. The second question allows the length to fluctuate. We give
+an exact bounded maximum-entropy law with a prescribed mean. Its
+length distribution explains both why the algorithm works and why
+conditioning it on an intermediate length can be expensive.
+
+Products act rightmost first. Throughout $N\ge2$, $d=\binom N2$,
+$Z_r=|\Omega(N,r)|$, and $h_r=Z_r/d^r$. Use even lengths, including
+the empty word. Write $H$ for an active uniform adjacent pair
+refresh at fixed product, using a uniform nonwrapping bond, with a
+hold at length zero. All cost statements concern explicit $N$ and the
+length bound, with independent fair bits. Put
+\[
+ \mathcal H(x)=-x\log x-(1-x)\log(1-x),\qquad
+ b_*=\max_{0<x\le1}8\sqrt{2}\,e^{-3/2} x^{3/2}
+                  \exp\!\left(\frac{\mathcal H(x)}{2x}\right),
+ \quad c_*=\left(\frac4{9b_*}\right)^{2/3}.                    \tag{LR.1}
+\]
+Here $0\log0=0$ and logs are natural unless indicated. The derivative
+of the log of the maximand is $(3x+\log(1-x))/(2x^2)$.
+The unique interior maximum occurs at the positive solution of
+$1-x=e^{-3x}$, approximately $0.94048$. Thus $b_*\simeq2.59589$
+and $c_*\simeq0.30833$.
+
+\begin{theorem}[A sparse uniform refresh]
+\label{thm:sparse-refresh}
+There is a single explicit global proposal $J$ at every even length
+$m$. It is a uniform refresh with probability $p_{N,m}>0$ independent
+of the current word and otherwise holds. One attempt takes polynomial
+bit work in $N,m$. For the reversible rule
+\[
+             P=\tfrac12 I+\tfrac14 H+\tfrac14 J
+\]
+on the full uniform identity fiber,
+\[
+ \sup_x\|P^u(x,\cdot)-\pi\|_{\rm TV}
+                     \le(1-p_{N,m}/4)^u .                     \tag{LR.2}
+\]
+For every fixed $0<c<c_*$, uniformly over even
+$0\le m\le cN^{2/3}(\log N)^{4/3}$,
+$p_{N,m}\ge(1-o(1))/2$ as $N\to\infty$.
+Consequently $O(1+\log(1/\epsilon))$ completed steps suffice there,
+and repeating just the proposal until a valid index gives exact
+sampling in expected polynomial bit time.
+\end{theorem}
+
+\begin{theorem}[Where this proposal fails]
+\label{thm:refresh-transition}
+Take even lengths $m$ tending to infinity. Suppose the ratio
+$N(\log m)^2/m^{3/2}$ tends to a finite positive limit $b$.
+For sufficiently small fixed $\delta>0$, let $A$ be the event
+that every component has at most $2\lfloor\delta m/2\rfloor$ gates.
+If $b>b_*$ then $\pi(A^c)\le\exp(-\Omega(m))$.
+If $b<b_*$ then $\pi(A)\le\exp(-\Omega(m))$ and the specific $P$
+of Theorem~\ref{thm:sparse-refresh} has
+$t_{\rm mix}(1/4)\ge\exp(\Omega(m/\log m))$.
+The balanced family constructed in Theorem~\ref{thm:mw-linear-obstruction}
+has $N_m(\log m)^2/m^{3/2}\to b_*$ and the same slow lower bound
+for $P$.
+\end{theorem}
+
+When $m\sim cN^{2/3}(\log N)^{4/3}$ the ratio tends to
+$4/(9c^{3/2})$. The constant in (LR.1) describes the small-component
+event and the specified proposal. It imposes no general limit on a
+sampler allowed to rewrite the whole word. We make no assertion for
+all sequences with limiting ratio exactly $b_*$.
+
+\subsection{The proposal and its normalization}
+
+For a prescribed set of $v$ vertices and $2k$ gates let $C(v,2k)$
+count connected words of product identity. Use $W(k,v)$ indices
+with exactly one valid index per such word. The following policies
+are sufficient.
+\begin{enumerate}
+\item For $2\le v\le k+1$ start with (TJ.2). Use one index at
+$v=2$ and exact finite lists for $k\le3$.
+\item Optionally replace some lists by shorter ones between $C(v,2k)$
+and (TJ.2), with polynomial decoding. The implementation uses
+$L=\lceil\log_2(N+1)\rceil$ fixed at the original degree.
+For $v\le L$ use the exact list. To count its suffixes, store the
+partition of the current support, including isolates, with the cycle
+sizes of the partial product in each part. Retain the multiset of
+these lists. Two such states with the same data are related by a
+relabeling, by matching the oriented cycles inside matched parts.
+Thus summing the previous layer over literal transpositions of one
+representative gives the correct count. At zero remaining gates
+require one part and the identity product. An ordered composition of
+$v$ with separators of two kinds suffices to encode the lists in
+sorted order, giving at most $3^{v-1}$ states per layer.
+\item For $L<v\le L^2$ one may instead take the smaller of (TJ.2)
+and the list of all full-support identities computed by (UP.4).
+In the latter case reject disconnected outputs. There are at most
+$\exp(O(\sqrt v))$ cycle types by the partition estimate in
+Section~\ref{sec:short-identity-extraction}. Either count recursion
+indexes literal words by assigning consecutive index intervals to
+the possible next gates according to their suffix counts.
+\end{enumerate}
+Keep (TJ.2) unmodified above these cutoffs, except for the mandatory
+small lists. No connected sampler at growing unrestricted support
+is presumed.
+
+For $m=2h$ use (TJ.3) with $K=h$ and $U$ replaced by $W$. Write
+$M=M(N,h)$ for the resulting count. Equivalently a description
+specifies the positions, label set and code of the component of
+the first remaining position and continues recursively. An invalid
+component invalidates the entire index. Valid codes are in bijection
+with literal words. The tables, binomial coefficients and ranks have
+polynomial bit length. In particular a description uses
+$O(m\log(N+m))$ bits for $m>0$.
+Draw $\lceil\log_2 M\rceil$ bits as a zero-based integer.
+Out-of-range and invalid indices give a hold. Thus
+\[
+            p_{N,m}=Z_m/2^{\lceil\log_2 M\rceil}.
+                                                               \tag{LR.3}
+\]
+Every valid output has the same probability from every input.
+This proves detailed balance, irreducibility and (LR.2) by coupling
+at the first valid refresh. The proposal alone has a deterministic
+polynomial bit budget. Uniform integer choices in $H$ may use
+rejection with polynomial expected cost. If a strict time limit is
+needed, use dyadic ranges for the bond and the pair index and hold
+on an excess index. The size of a pair fiber is unchanged in reverse.
+This preserves symmetry and (LR.2).
+
+\subsection{How many indices are wasted?}
+
+Write $V_{n,k}=\sum_v\binom nv W(k,v)$ and let $U_{n,k}$ count
+literal connected words on any subset of $[n]$ as in (CB.1).
+Use $D_{n,k}$ of (CB.3) and set
+\[
+       B_k=\binom hk\sup_{N-2m\le n\le N}\frac{V_{n,k}}{D_{n,k}} .
+                                                               \tag{LR.4}
+\]
+We work where $m=o(N)$. Here and below a marked component in a
+description is defined by its declared slots and labels, even if
+its code is invalid. Under uniform indices in $[0,M)$,
+the expected number of components with $2k$ gates is at most $B_k$.
+Indeed replace the marked part by $k$ disjoint doubled edges on
+unused labels, giving weight $1/D_{n,k}$ to each replacement, and
+argue exactly as in Lemma~\ref{lem:component-switching}. The
+decomposition into labeled parts with ordered slots is unique as
+description data. The replacement is counted even when other codes
+are invalid. There are at most $\binom hk$ choices of marked doubled
+edges to reverse and at most $V_{n,k}$ preimages per choice.
+Consequently
+\[
+          1-Z_m/M\le\sum_{k\ge4} B_k.                         \tag{LR.5}
+\]
+The same argument for actual words bounds the probability of a
+particular type of component with the corresponding restricted
+numerator in (LR.4).
+
+\paragraph{Small and intermediate components.}
+Suppose first $N\sim b m^{3/2}/(\log m)^2$ for fixed $b>0$. For
+$g=k+1-v$, (TJ.2), $v^{v-2}/v!\le e^v$, and
+$\binom hk k!\le m^k$ yield
+\[
+ B_k\le N C_1^k (m/N)^k
+       \max_v (k^2/N)^g (v/k)^{2(k+g)}.                        \tag{LR.6}
+\]
+Indeed use $(n)_{2k}\ge(n/2)^{2k}$ in (CB.3), bound
+$\binom{2k}{v-1}\le4^k$ and divide by $(2k)!\ge(2k/e)^{2k}$.
+For $k\le\sqrt N$, this is at most $N(C_2 m/N)^k$. Summing from
+$k=4$ costs $O(m^4/N^3)=o(1)$. This is where the six-gate list
+matters. For $k>\sqrt N$ put $y=(v-1)/k$. As $v/k\le2y$ and
+$2(k+g)\ge4g$, the $k$th root of $B_k/N$ is at most
+\[
+ C_3\max_{0<y\le1}(m/N)^y
+            (m k^2/N^2)^{1-y} y^{4(1-y)}
+       \le C_4\big((\log m)^{-4}+\delta^2/b^2\big)
+                    \quad(2k\le\delta m).
+\]
+Here $m/N\le m^{-1/3}$ eventually, $y^{-4y}$ is bounded and
+$\max y^4 m^{-y/3}=O((\log m)^{-4})$.
+Choose $\delta$ small enough to make this at most $1/16$.
+Thus $\sum_{4\le k\le\delta h} B_k=o(1)$ and
+$\sum_{2\le k\le\delta h}2^k B_k=o(m)$.
+
+\paragraph{Components with a positive fraction of the gates.}
+Put $t=2k=xm$ with $\delta\le x\le1$, $l=\log m$.
+Uniformly for $N-2m\le n\le N$ we claim
+\[
+        U_{n,k}^{1/t},\ V_{n,k}^{1/t}
+          = (8e^{-2}+o(1))\,t^2/l^2 .                         \tag{LR.7}
+\]
+For the upper bound write $z=vl/t$. The contribution at size $v$
+is at most
+\[
+      \binom nv W(k,v)\le (v^2/2)^t (C_5 nt/v^3)^v.
+\]
+Indeed $v^{v-2}d_v^{1-v}\le C_6^v v^{-v}$ and
+$\binom t{v-1}\le(2et/v)^v$. Its log divided by $t$, after
+subtracting $2\log(t/l)$, is at most
+\[
+       \log(z^2/2)-z/2+
+           (z/l)(\log l-3\log z+O_{b,\delta}(1)).
+\]
+On compact subintervals of $(0,\infty)$ the final term is $o(1)$.
+For $z\le1$ it is uniformly $o(1)$, and for $z\ge1$ it is bounded
+above by $o(1)z$. Hence the tails can be excluded uniformly, and
+the maximum is attained asymptotically at $z=4$. The number of
+summands is at most $m$, proving the upper bound.
+
+For the matching lower bound use $v=\lfloor4t/l\rfloor$. On a
+fixed $v$-set take half-words beginning with an ordered spanning
+tree, possible since $v-1\le t/2$ eventually. Their number is
+$v^{v-2}(v-1)!d_v^{t/2-v+1}\ge d_v^{t/2}e^{-O(v)}$.
+Match equal products and reverse the second half.
+Cauchy--Schwarz gives at least $d_v^t e^{-O(v)}/v!$ distinct
+connected identities. Multiplying by $\binom nv$, taking logs
+and using Stirling gives the same expression at $z=4+o(1)$ up
+to $o(1)$. In detail, the contribution beyond $\log d_v$ is
+$(v/t)(\log n-2\log v+O(1))=-2+o(1)$.
+This proves (LR.7).
+
+Now $D_{n,k}^{1/t}=(1+o(1))N\sqrt{t/(2e)}$ by (CB.3), and
+$\binom hk^{1/t}=\exp(\mathcal H(x)/(2x)+o(1))$. Therefore
+\[
+   B_k^{1/t}=(1+o(1))
+      \frac{8\sqrt2\,e^{-3/2}}{b}\,
+             x^{3/2}\exp(\mathcal H(x)/(2x)).                \tag{LR.8}
+\]
+This holds also for the literal numerator at any allowed $n$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sparse-refresh}]
+For $b>b_*$ the sum of (LR.4) over the macroscopic range is
+exponentially small by (LR.8). Equation (LR.5) gives $M/Z_m=1+o(1)$.
+This upper estimate on rejection is uniform for all larger degrees:
+use the original padded upper bound (TJ.2) for $k\ge4$ at every
+degree. For fixed $k,v$, $\binom nv/(n)_{2k}$ is nonincreasing
+in $n$ since $v\le2k$. Thus one can compare to the smallest
+degree at any fixed ratio strictly above $b_*$. Bounded $m$ follows
+directly from (LR.6). For $m\le cN^{2/3}(\log N)^{4/3}$ with
+$c<c_*$ the required ratio has positive slack for all large
+unbounded $m$, since $m^{3/2}/(\log m)^2$ is eventually increasing.
+Equation (LR.3) finishes the proof.
+\end{proof}
+
+\paragraph{The opposite side and the balanced length.}
+For $b>b_*$, the estimate on macroscopic parts also applies directly
+to literal words. For $b<b_*$ choose $k/h$ tending to the maximizer
+in (LR.1). The number of words with one component of length $2k$
+and all other components doubled disjoint edges, divided by $D_{N,h}$,
+is exactly
+\[
+           \binom hk U_{N-m+2k,k}/D_{N-m+2k,k}.
+\]
+Indeed mark $k$ doubled edges, then retain their positions and
+replace them by a connected word while fixing the exterior.
+There is just one possible large component to mark in reverse.
+By (LR.8) this ratio is exponentially large. On the other hand
+the number of capped words is at most
+$D_{N,h}\exp(\sum_{2\le k\le\delta h} B_k)=D_{N,h}e^{o(m)}$
+by (MW.7). This proves both asserted cap probabilities.
+The estimates apply uniformly on compact ratio intervals away
+from $b_*$, taking $\delta$ small enough. In the first-crossing
+construction of Theorem~\ref{thm:mw-linear-obstruction}, take
+the fixed cap fraction this small throughout its compact interval.
+Equivalently one can use its existing cap fraction, since its own
+small-component estimate already gives the needed $e^{o(m)}$
+bound, and for $b>b_*$ (LR.8) applies at any fixed positive
+lower cutoff. Every subsequential limit of the balanced ratio must
+therefore be $b_*$.
+
+\paragraph{Why the new proposal also slows down.}
+For $v\to\infty$ with $t/v\to\infty$, the fraction of valid indices
+in the raw tree code (TJ.2) satisfies
+\[
+                      C(v,t)/U(t/2,v)\le e^{-c_1v}.           \tag{LR.9}
+\]
+To see this, the selected $v-1$ tree positions are a uniform
+subset of the $t$ slots and the remaining $t-v+1$ letters are
+independently uniform on the $v$ labels in the code.
+With probability at least $1-e^{-\Omega(v)}$, fewer than
+$\lceil v/8\rceil$ of the first $v$ slots are selected. Indeed
+the complementary probability is at most
+$2^v(v/t)^{\lceil v/8\rceil}$ by a union bound.
+If the index is valid, all of the first $v$ original gates are then
+supported on fewer than $v/4$ vertices, since each first appearance
+of a vertex forces a greedy tree edge. The unselected gates from
+these slots become the initial segment of the coded tail. During
+extraction, tree edges in the first $v$ slots only conjugate within
+that vertex set. Later selected tree edges conjugate all these gates
+by the same permutation. Thus the first $\lfloor3v/4\rfloor$
+coded tail gates use at most $v/4$ labels. Even allowing every
+possible such set, the probability is bounded by
+$2^v(1/16)^{\lfloor3v/4\rfloor}$. This proves (LR.9) without
+independence between the reconstructed tree and its tail.
+
+In the $b<b_*$ and balanced cases, there is probability bounded
+below that a component has $t\ge\delta m$ gates and
+$v$ between two positive constant multiples of $m/\log m$.
+Indeed a large component has positive probability by the cap
+calculation. The extreme values of $z$ in the proof of (LR.7)
+can be made to have arbitrarily small normalized exponential rate.
+Applying (LR.4) with those restricted sizes makes their probability
+exponentially small, uniformly for $x\ge\delta$.
+Such a component exceeds both optional cutoffs and uses (TJ.2).
+Conditional on the profile of supports and slots, the ratio of
+descriptions to words is the product of $W(k,v)/C(v,2k)$ over
+its parts. Each factor is at least one. Averaging this ratio under
+the literal word law and using (LR.9) gives
+$M/Z_m\ge\exp(\Omega(m/\log m))$.
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:refresh-transition}]
+On the capped side the conditional probability of a local crossing
+is exponentially small by (MW.7) and the component argument after
+(MW.9), since $\sum_{2\le k\le\delta h}2^k B_k=o(m)$.
+Explicitly, except with probability $e^{-\Omega(m)}$ the total
+half-length in components larger than a doubled edge is at most
+half the cap in half-length units. Changing two gates can reach
+only a bounded number of additional doubled edges. A successful
+global proposal has probability at most $Z_m/M$. Starting from
+the conditional law on the cap, the exit probability by time $u$
+is at most $u$ times the stationary conditional one-step exit
+probability by a union bound before conditioning. Since the complement
+has mass at least $1/2-o(1)$, this gives the claimed worst-case
+lower bound. The same argument works for the project active
+$\{3,4,5\}$ mixture in place of $H$ at $m\ge4$.
+\end{proof}
+
+A remaining fixed-length problem is to avoid the loss (LR.9).
+For example, consider the conditional sampler after choosing
+labeled support components, lengths and their interleaving by
+exact counts. An exact connected sampler with polynomial cost
+averaged over these choices would suffice. For the new large
+component the natural subproblem is connected identity sampling
+when $v$ has order $m/\log m$ and $t$ has order $m$.
+A result limited to typical components would also need a bound
+on the cost of the other components.
+
+\subsection{An exact law at any prescribed mean}
+
+There is no uniform probability measure on the infinite union of
+identity words. We specify a lower and upper length bound and
+maximize entropy subject to the given mean. This gives equal
+probability to every word at the same length.
+Take $L=\lceil\log_2(N+1)\rceil$. For the code above, compute the
+largest even $S$ up to $2\lfloor(N^2 L^4)^{1/3}/10\rfloor$ such
+that $M(N,r/2)\le2Z_r$ for \emph{every} even $0\le r\le S$.
+This is a finite polynomial-time test using the code table and the
+literal count table described below. Every $r\le S$ of even parity
+has $p_{N,r}\ge1/4$ by (LR.3). Use the even bounds
+\[
+ \begin{split}
+ S&=(c_*+o(1))N^{2/3}(\log N)^{4/3},\qquad B=8NL,\\
+ a&=\max(2,S-2\lceil\sqrt N\rceil),\quad
+ b=B+2\lceil\sqrt N\rceil L^2 .
+ \end{split}                                                   \tag{LR.10}
+\]
+To justify the asymptotic for $S$, the search ceiling has leading
+constant $1/(5(\log 2)^{4/3})>c_*$. Every constant strictly below
+$c_*$ eventually passes throughout its range by (LR.5)--(LR.8).
+At any constant strictly between $c_*$ and the ceiling constant
+the rejection estimate following (LR.9) forces failure for all
+sufficiently large $N$. This proves (LR.10) without assuming
+monotonicity of acceptance in the length.
+One can also take a smaller nonnegative even lower bound,
+including zero.
+
+\begin{theorem}[A bounded mean-length walk]
+\label{thm:mean-refresh}
+For every rational $a<\mu<b$ there is an exact sampler for
+\[
+   \Pi_\mu(w)=
+       \frac{\lambda^{|w|}}{\sum_{a\le r\le b,\ r\ {\rm even}}
+                                     Z_r\lambda^r},
+   \quad \eval w=\id,\quad a\le |w|\le b,\qquad
+   \mathbb E_{\Pi_\mu}|w|=\mu,                               \tag{LR.11}
+\]
+with $\lambda>0$ chosen uniquely by the mean. It has polynomial
+expected bit time in $N,b$ and the bit length of $\mu$.
+For any remaining rational $\mu\ge0$, or optionally whenever
+$\mu\le\max(2,S)$ or $\mu\ge B$, use the adjacent even lengths
+bracketing $\mu$ with the probabilities giving mean $\mu$,
+with just one length if $\mu$ is even integral. These choices
+also have polynomial expected bit time in the corresponding
+parameters and the maximum output length.
+
+With either specified target $\Pi$, the chain
+\[
+     P_\mu=\tfrac12 I+\tfrac14 H+\tfrac14\mathbf1\Pi
+\]
+is reversible and satisfies $\sup_x\|P_\mu^u(x,\cdot)-\Pi\|_{\rm TV}
+\le (3/4)^u$ from any state in its support. In (LR.11) the entire
+intermediate range obeys the uniform bound
+\[
+               \Pr(S<|w|<B)\le
+                      \exp(-\Omega(\sqrt N\log N)).          \tag{LR.12}
+\]
+\end{theorem}
+
+In particular the law at $\lambda=1$ is uniform over all words in
+the allowed interval. At general $\mu$ the uniformity is conditional
+on length.
+
+\paragraph{Near the balanced trap.}
+If $\mu\sim c_*N^{2/3}(\log N)^{4/3}$, use the default lower
+bound in (LR.10) when $\mu>S$ and the adjacent lengths otherwise.
+This includes every balanced sequence of Theorem~\ref{thm:refresh-transition}.
+Then
+\[
+                \mathbb E\big|\,|w|-\mu\,\big|=o(\mu).
+\]
+Indeed in the first case the left side equals
+$2\mathbb E[(\mu-|w|)_+]\le2(\mu-a)=o(\mu)$, and in the second
+it is at most two. Thus at the obstruction itself an asymptotically
+vanishing relative length error in mean absolute deviation suffices.
+There is no claim of high probability of the exact requested length.
+
+\paragraph{At a linear mean.}
+For $\mu=\Theta(N)$ the two separated regions have a
+particularly simple interpretation. Since $S=o(\mu)$ and $b/B\to1$,
+(LR.12) implies $\Pr(|w|\ge B)=(1+o(1))\mu/B=\Theta(1/\log N)$.
+Almost all draws are short. A prescribed mean need not be a
+typical length.
+
+\begin{proof}
+The logarithmic derivative of the normalizing polynomial gives
+the mean as a function of $\log\lambda$. Its derivative is the
+strictly positive length variance. The limiting means are $a,b$.
+The entropy assertion follows by taking relative entropy to
+(LR.11), since every competing law has the same expectation of
+$\log\Pi_\mu$. The same argument applies to two adjacent lengths.
+
+\paragraph{Exact length selection.}
+Compute all $Z_r$ up to $b$ using (SC.2) for the labeled connected
+counts and (TJ.3) with the actual connected counts, without a cap.
+Here (SC.2) is the positive scalar recurrence of
+\cite[Proposition 1, (13), (17), (19)--(20)]{DYZ2017}.
+Multiplying by the degree and length factorials restores the
+labeled ordered transposition counts. The exponential formula
+separates connected support, and reversing a list preserves the
+identity constraint. The multinomial convolutions have polynomially
+many terms of polynomial bit length. In particular $Z_r\le d^r$.
+
+Put $z=\lambda^2$ and $q=(b-a)/2$. The positive root of
+\[
+       \sum_{j=0}^q (a+2j-\mu) Z_{a+2j} z^j=0                 \tag{LR.13}
+\]
+can be used without representing it exactly. After clearing the
+denominator the two end coefficients are nonzero integers.
+If the largest coefficient magnitude is $D$, the root and its
+reciprocal are at most $1+D$ by the geometric series bound on roots.
+Bracket by doubling and then bisect by exact signs. Each cumulative
+length probability is nonincreasing in $z$, by differentiation
+or the monotone likelihood ratio. Reveal one binary digit of a
+uniform number in $[0,1)$ at each bisection. Evaluate the inverse
+cumulative distribution at the two extreme corners of the current
+rectangle in root and uniform number. Output when both give the
+same length, using the last length at the right boundary $1$.
+
+After a polynomial initial number of bisections the lower bracket
+is at least $1/(2(1+D))$. On this bracket each cumulative probability
+has derivative in absolute value at most $q/z$, by differentiating
+the normalized powers. After $j$ further bits the probability of
+unresolved choice is bounded by $\operatorname{poly}(b)2^{-j}$
+if the initial bracket width was reduced to $1/(2(1+D))$ as well.
+Indeed the uniform number must be within its own interval width
+plus the cumulative probability uncertainty of one of the boundaries.
+All bracketing operations through bit $j$ cost polynomial work in
+the input and $j$. This proves almost sure termination and polynomial
+expected bit cost, including the case of a rational root.
+
+\paragraph{Why difficult lengths are affordable.}
+Even return probabilities $h_r$ are log-convex in even $r$.
+To see this, diagonalize the symmetric transposition kernel and apply
+Cauchy--Schwarz to its even spectral moments.
+For even $r\in[a,b]$ and $\theta=(r-a)/(b-a)$, the length mass
+is bounded uniformly in $\lambda$ by
+\[
+             \frac{h_r}{h_a^{1-\theta}h_b^\theta}.             \tag{LR.14}
+\]
+Indeed the normalizer dominates the geometric interpolation of
+the two end weights. The factors $(d\lambda)^r$ cancel.
+The log of (LR.14) is convex, so on $[S,B]$ it suffices to
+bound its values at $S$ and $B$ for large $N$.
+
+An adjacent doubled-edge construction gives $h_a\ge d^{-a/2}$.
+A word of length $j\le N$ with product identity uses at most $j$
+labels by component feasibility, so $h_j\le(ej/N)^j$ by a union
+bound over $j$-sets. Thus $\log h_{6S}\le-(2-o(1))S\log N$ and
+$\log h_a\ge-S\log N$. By convexity,
+\[
+   \log(h_S/h_a)\le
+     \frac{S-a}{6S-a}\log(h_{6S}/h_a)
+     \le -c_2(S-a)\log N .
+\]
+By (EX.1), $h_b\ge1/N!$, so the correction
+$(S-a)\log(h_a/h_b)/(b-a)$ is only $O(S-a)$.
+At the other end $h_B/h_b\le3$ and
+$\log(h_b/h_a)\le-(1-o(1))N\log N$ by (EX.1) and $a=o(N)$.
+Hence the log of (LR.14) at $B$ is at most
+$\log3-\Omega(b-B)$. Both estimates suffice for (LR.12),
+even after summing over all the lengths.
+
+\paragraph{Conditional draws.}
+Through $S$ use the exact sparse sampler. At and above $B$ use
+Theorem~\ref{thm:marked-exact}. In between, use the complete
+cycle-type recursion of Section~\ref{sec:additional-sampling-regimes}
+at cost $\exp(O(\sqrt N))\operatorname{poly}(N,b)$.
+It counts ordered completions of the current literal product
+by cycle type, chooses a literal gate by its continuation count
+and continues to the exact endpoint. Equation (LR.12) pays for
+this cost in expectation. Finitely many small degrees do not
+affect the polynomial assertion. At lengths zero and two use the
+empty word and a uniform doubled edge. At $N=2$ each even length
+gives one word, and odd identity lengths are infeasible.
+Each component of $P_\mu$ is reversible and the independent
+refresh couples any two inputs. This proves the theorem.
+\end{proof}
+
+
+\subsection{Removing the length ceiling}
+
+\begin{proposition}[Unbounded maximum entropy and its limitation]
+\label{prop:uncapped-refresh}
+For every positive rational mean $\mu$, on all finite identity words
+including the empty word, the law proportional to $\lambda^{|w|}$
+at that mean admits an exact draw in expected bit time polynomial in
+$N,1+\mu$ and the bit length of $\mu$. It is the unique entropy
+maximizer. The half-lazy independent refresh has TV distance at most
+$2^{-u}$ after $u$ steps. However,
+\[
+        \Pr(|w|>0)\le 5/d+\sqrt{(2+\mu)/N!}.                  \tag{LR.15}
+\]
+Thus for polynomial means almost every draw is empty as $N$ grows.
+At mean zero use the empty word deterministically.
+\end{proposition}
+\begin{proof}
+Put $z=(d\lambda)^2$. The even moments have a positive representation
+\[
+  h_{2j}=\sum_{i=0}^d p_i r_i^j,\qquad
+  r_i=i^2/d^2,\quad p_i\ge0,\quad\sum_i p_i=1,\quad p_d=2/N!.
+\]
+Indeed the Frobenius formula after (20) in \cite{DYZ2017} diagonalizes
+the sum of all transpositions. Its scalars are integers between $-d$
+and $d$. Each is rational by taking the trace of the class sum
+(an involution has trace in $\mathbb Z$), and is an algebraic integer
+by the integral regular representation. The last mass follows by
+taking the limit in (CB.7), or directly for $N=2$.
+The first $d+1$ even counts determine the $p_i$ in polynomial bit
+time by Lagrange interpolation at the integers $i^2$ applied to
+the moments $Z_{2j}$. All products and denominators have polynomial
+bit lengths.
+
+The normalizer is $F(z)=\sum p_i/(1-zr_i)$ on $0<z<1$.
+The mean $2zF'(z)/F(z)$ increases from zero to infinity by positive
+variance and the pole at one. Relative entropy proves maximality.
+Choose $i$ with weights $p_i/(1-zr_i)$. Conditional on $i$, take
+$J$ geometric on $\{0,1,\ldots\}$ with continuation probability
+$zr_i$. Then $2J$ has the required length law.
+Use bisection on $[0,1]$ as in (LR.13) to choose the atom. The
+cumulative probabilities are nonincreasing by the monotone ratios
+of successive positive weights. At one use the limiting point mass.
+There is polynomial separation in \emph{bits} from the pole:
+clearing denominators in $2zF'-\mu F$ by the product of squared
+linear factors and a common integer gives an integer polynomial of
+polynomial degree and coefficient bit length, nonzero at one because
+$p_d>0$. Apply the root bound to the reciprocal of $1-z$ after
+translation. Each cumulative derivative is at most $1/(1-z)$
+in absolute value. The same rectangle argument therefore gives
+expected polynomial cost. Each independent continuation coin uses
+a fresh threshold and bisection for $zr_i$. Their total expected
+cost is bounded by the uniform mean cost per coin times
+$1+\mu/2$, since reaching a coin depends only on preceding coins
+and the selected atom.
+
+For lengths below $B$, the sparse and middle cost arguments above
+apply since for $S<r<B$ the mass is at most $h_r\le h_S$, which is
+$\exp(-\Omega(S\log N))$ asymptotically. For unbounded $r\ge B$
+we need linear dependence on $r$ in the cost. Draw $r-B$
+independent uniform gates and use \emph{one} trial (EX.5) on the
+remaining $B$ gates for the inverse of their product. On failure
+restart including the initial gates. Every successful word has
+the same unnormalized mass $\beta N!/(4d^r)$, and success has
+inverse-polynomial probability uniformly in $r$. The prefix uses
+expected $O(r\log(N+1))$ bit work for gates on a random-access
+label array, with the product updated by swaps. Sequential output
+and a binary length counter need only linear amortized work in
+the number of gates, or one may store the geometric count in unary.
+Thus expected cost averaged over $r$ is polynomial in the stated
+parameters. This uses a variable-output model. Individual draws can
+be extremely long.
+
+Finally the nonempty mass from $i<d$ is at most
+$\sum_{i<d}p_i(r_i+r_i^2/(1-r_i))\le h_2+d h_4\le5/d$.
+Indeed $1-r_i\ge1/d$ there,
+$h_2=1/d$, and a distinct pair has at most three completions to
+a four-gate identity while an equal pair has $d$.
+The weight $w=p_d/((1-z)F(z))$ of the last atom satisfies
+$w(1-z)\le p_d$ and $w/(1-z)\le1+\mu/2$ by the conditional
+geometric means. Multiplying proves (LR.15).
+\end{proof}
+
+\subsection{Step cost and the meaning of a small move}
+
+For either bounded-length rule let $R$ be the maximum length.
+Retain the pair branch with probability $1/4$. On selection of
+the refresh branch, execute it with probability $1/q$ for a fixed
+power of two $q$ and otherwise hold. This preserves the stationary
+law and replaces the refresh probabilities in the coupling bounds
+by $p_{N,m}/(4q)$ and $1/(4q)$ respectively. In the proved ranges
+after preprocessing, one may take $q$ between a polynomial upper bound for the expected
+refresh cost and twice that bound. The extra coin costs fewer than
+two expected fair bits by stopping at the first one.
+With a mutable random-access word and direct generation of a
+uniform edge for a repeated pair, the expected work per step from
+every start is then $O(\log(N+R))$ in random bits and elementary
+address and label work. The number of steps is still polynomial.
+This only redistributes the work. Copying an entire tuple in a
+reference implementation costs more. A successful refresh can
+change every gate, and the bound is on expected work.
+
+There is also a bounded-work implementation for the sparse theorem
+if auxiliary memory and a change of the active buffer are allowed.
+Here are details to specify exactly what mixes. Pad the deterministic
+bit computation of one dyadic proposal to a fixed polynomial $T$
+microsteps, including generation of its random bits, writing a
+candidate into a second buffer and clearing the scratch memory.
+The last operation switches the displayed buffer on success and
+otherwise retains it. Include a reset of the inactive buffer and
+all scratch cells in the next cycle, before their use. Each microstep
+updates a bounded number of polynomially addressed cells. Use a
+fair holding coin at each microstep. The phase modulo $T$ is part
+of the state and work tapes must be consistent with a possible
+partial computation. Use the same execution time on all branches.
+One can address the two buffers by their roles, with a pointer swap
+as a unit operation. No permanent physical buffer identifier is part
+of the abstract state.
+
+At a cycle boundary a uniform displayed word stays uniform, and
+between boundaries it does not change. The stationary marginal is
+therefore uniform at each phase. More explicitly, start at a boundary
+with an independent uniform word, perform two full cycles to overwrite
+all previous workspace, and then choose a uniform phase and run to
+that phase without holds. This is stationary because at every subsequent
+boundary the joint law of the displayed and discarded buffers depends
+only on the previous uniform displayed word and fresh independent
+coins. The holding coin preserves this law.
+Two phases couple in expected $O(T^2)$ time by using independent
+holding coins until they agree. The phase difference walks on a cycle
+with probabilities $1/4,1/2,1/4$ and the mean hitting time of zero
+from $i$ is $2i(T-i)$. Thereafter share all coins. From the next
+boundary a common successful proposal couples the displayed words,
+and another full cycle erases all remaining discrepancies. In the
+sparse fast regime the worst initial expected coupling time is
+$O(T^2)$. Markov's inequality and restarting the coupling in blocks
+give $O(T^2(1+\log(1/\epsilon)))$ mixing of the lifted state.
+Each microstep costs $O(\log(N+m))$ bit work on a random-access
+machine with logarithmic addresses, hence $O(\log N)$ here.
+This construction uses the refresh alone. Its output projection
+can swap an entire word at once and need not be Markov on words
+alone. It supplies no bounded-slot mixing theorem.
+

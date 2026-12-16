@@ -220,6 +220,16 @@ coordinate chain restricted to that subset retains the product gap. Count
 logarithmic costs across every radius phase, even when the polynomial powers
 match.
 
+For an encoding that erases auxiliary holds, count physical gates on the
+closed trajectory for every permitted stopping index. Check ties and jumps
+when one instruction changes. Test that a splice keeps both the total length
+and the product, including across a nonidentity seam. In a density bound,
+sum the probabilities of the possible hold masks and count each tested
+random coordinate only once. When a randomized braid is used in reverse,
+fix its output and enumerate the reverse coins before imposing any input
+restrictions. A typical input alone gives no worst-case column bound.
+See `experiments/20261215-132054-lazy-bridge-mixing/` for worked checks.
+
 Every experiment directory should include:
 
 - objective and target distribution,
@@ -231,3 +241,39 @@ Every experiment directory should include:
 - known limitations and next change.
 
 Label empirical convergence as empirical. Do not promote it to a mixing-time claim without proof.
+
+For a direct sampler with hidden choices, group tiny random tapes by their
+public record. Check one tape per admissible final assignment and invert
+again after changing the assignment. Test the physical step count on the
+reconstructed tape. Charge each fallback to the probability of the event
+on which that particular table is used. For literal subsequences, compare
+uniform successful host-mask pairs with uniform hosts followed by uniform
+successful masks. Record missing witnesses and the full multiplicity law.
+
+For a path that transfers a prescribed product from one public record
+to another, fix the candidate transfer index before dropping its selection
+test. Sum over the fresh record's hidden endpoint before conditioning on
+erased length. Test that the prefix from one decoding and suffix from
+another still determine a compatible record. Count each tested index
+once. For a most-starts claim, average the individual TV distances and
+account for accumulated perturbation error over the full run. See
+`experiments/20261216-105420-marked-window-mixing/transfer.py`.
+
+For a state-dependent jump, check the frozen exterior again after
+each replacement. Enumerate auxiliary codes including rejected ones,
+test that each valid word occurs with the claimed multiplicity, and
+compare both directions of every transition. Test the larger set
+formed by the trap and its destinations as a separate cut. For a
+random trigger on the proposed word, account for the per-word mass
+before conditioning the generator on success. A one-sided trigger
+can destroy stationarity. See
+`experiments/20261216-114740-reversible-cap-jump/check.py`.
+
+For a padded rank sampler compare the number of literal words, the
+number of code indices, and the number of binary strings after rounding.
+Check a forced fallback with unused indices. For a random-length target,
+test exact per-word weights and the length marginal separately. Check
+the mass near the requested length as well as the mean. Charge
+exceptional work under the law that actually selects each length. When
+a geometric mixture uses interpolated moments, compare additional
+moments beyond the fitting range to an independent recurrence.

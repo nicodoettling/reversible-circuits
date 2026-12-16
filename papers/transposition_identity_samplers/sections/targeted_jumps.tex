@@ -1,0 +1,485 @@
+\section{Targeted jumps with uniform stationary law}
+\label{sec:targeted-jumps}
+
+The low-conductance cut constrains the \emph{support} of a transition
+rule. Changing how often we attempt a given local rewrite cannot
+overcome Theorem~\ref{thm:mw-linear-obstruction}. We study two changes
+to the set of possible moves. The first jumps out of the known rare
+component trap. The second repairs exceptional starts at the longer
+$N\log N$ scale. They have different guarantees.
+
+Throughout, products act rightmost first. Time and expected bit cost
+use explicit $N,m$. Write $H$ for the active pair heat bath, choosing
+a uniform nonwrapping adjacent pair and replacing it uniformly at fixed
+ordered product. Each new kernel has a half hold. All claims concern
+completed steps, including rejected proposals as holds.
+
+\subsection{Jumping from many small components}
+
+Take the full uniform identity law on $\Omega(N,m)$, $N\ge2$,
+$m\ge2$ even. Recall that $A_K$ means every support component has
+at most $2K$ gates. A sparse word in this set can consist almost
+entirely of disjoint doubled edges. We change a batch of components
+at once, allowing their positions to be scattered. We give an exact
+integer test for the exit probability at finite sizes.
+
+\begin{theorem}[Reversible escape from a component cap]
+\label{thm:targeted-cap}
+For integer $K\ge1$ and even budget $2\le L\le m$ the rule below
+defines a reversible irreducible kernel
+\[
+           P=\tfrac12 I+\tfrac14 H+\tfrac18 J+\tfrac18 R .
+\]
+It changes at most $L$ positions, possibly nonconsecutive, in
+expected polynomial bit time per step. In an eligible batch let $M$
+be the number of codes for the capped side, including invalid codes,
+and $D$ the number of destinations on the other side. From every
+word in $A_K$ with this batch,
+\[
+                 P(x,A_K^c)\ge \frac{D}{8\max(M,D)}.           \tag{TJ.1}
+\]
+There are absolute $C,\eta>0$ such that for every sufficiently large
+$N$, taking
+\[
+ L=2\left\lceil C N^{2/3}(\log N)^{4/3}/2\right\rceil,\qquad
+ L\le m\le N,\qquad 1\le K\le\eta L
+\]
+makes all batches from $A_K$ eligible with $D\ge M$. Thus from
+\emph{every} such word the expected first exit time is at most eight.
+Moreover, with the fixed priority order below, every nonempty subset
+of the union of the cap and its designated destinations has
+conditional one-step escape at least $1/32$.
+Under stationarity the probability that more than two slots
+change in a step is at most $\exp(-cL)$ for some $c>0$.
+\end{theorem}
+
+This covers the rare caps $K=\lfloor a_1 N/\sqrt m\rfloor$ of
+Theorem~\ref{thm:rare-cap-slow-band} in the common range, since
+$N/L^{3/2}=O(1/(\log N)^2)$. The theorem gives a bound for one
+family of cuts. We will also see why the balanced obstruction survives
+this particular rule.
+
+\paragraph{Freezing the exterior.}
+Fix an order on the $m$ slots, for instance their natural order.
+Until at most $L$ active slots remain, take the earliest active slot
+in this order and freeze \emph{all} slots in its current support
+component. If a frozen component exceeds the cap, turn off both
+$J$ and $R$. Write $r=2h$ for the remaining length and $n$ for the
+number of labels absent from the frozen word, including unused labels.
+Require $r>2K$, $r\ge4$ and $n\ge3$, otherwise both branches hold.
+
+The frozen slots and their values determine a fiber. Indeed each
+frozen component already spells identity. Every identity word on the
+remaining slots using only the $n$ labels gives the same freezing
+decisions by induction. All such words are equally likely given this
+exterior. Their physical order is the original slot order. We may
+therefore work on an ordinary identity fiber of size parameters $n,r$.
+The active capped words form a set $A$, which is exactly the part of
+$A_K$ in this fiber.
+
+\paragraph{An injective code with possible unused indices.}
+For a connected word of length $2k$ using a prescribed set of
+$v\le k+1$ labels, allow
+\[
+       U(k,v)=\binom{2k}{v-1}d_v^{\,2k-v+1}v^{v-2},
+                  \qquad d_v=\binom v2                         \tag{TJ.2}
+\]
+codes. For $v=2$ use just one. For $(k,v)=(2,3)$ use a table of
+the 24 connected words, obtained by enumerating the $3^4$ lists
+on three labels.
+
+To justify (TJ.2), choose the $v-1$ slots of the greedy spanning
+tree, scanning left to right and retaining each edge joining different
+current parts. Pull these letters to the front in order by
+$(a,b)\mapsto(b,bab)$. This is an invertible braid for fixed positions.
+The tree letters are unchanged and their product is a full cycle
+since each tree edge joins two cycles. Record all remaining gates.
+Their inverse product must be the full cycle prescribed for the tree.
+
+For a prescribed full cycle, root the ordered tree at the least label.
+Give this vertex name 0. Give each other vertex the index of its
+parent edge, from 1 through $v-1$. The resulting ordinary tree on
+$\{0,\ldots,v-1\}$ has a length $v-2$ Pr\"ufer code. Equivalently,
+successively delete the least leaf, recording its neighbor until two
+vertices remain. To invert, attach the least remaining name absent
+from the remaining code to the next recorded neighbor and finish
+with the last two names. Edge $i$ goes from name $i$ to its parent.
+The abstract product is a full cycle. Conjugate it to the prescribed
+one by matching successive images of 0 with successive images of the
+least label. This uniquely restores the labels. Undo the braid and
+check the greedy positions again. An incorrect cycle type or failed
+check means an invalid code. Thus every connected word has exactly
+one valid code.
+
+Set $M(n,0)=1$. For $h\ge1$ compute
+\[
+ M(n,h)=\sum_{k=1}^{\min(h,K)}
+        \sum_{v=2}^{\min(n,k+1)}
+   \binom{2h-1}{2k-1}\binom nv U(k,v)M(n-v,h-k).          \tag{TJ.3}
+\]
+This singles out the component of the first remaining slot, specifies
+its positions, labels and code and recurses on the rest. In particular
+$M=M(n,h)$ bounds $|A|$ and every word of $A$ occurs once. The
+decoder selects the summand and successive indices by integer division.
+There are polynomially many table entries and summands with polynomial
+bit lengths, since a complete description uses $O(m\log(N+m))$ bits.
+
+\paragraph{Choosing a destination set $B$.}
+Use the largest count among the following choices, with fixed ties.
+The choice depends only on the fiber parameters. Write $D=|B|$.
+Every destination has exactly one code and lies outside $A$.
+
+\begin{enumerate}
+\item For $3\le s\le\min(n,h+1)$ choose $s$ labels and an ordered
+tree on them in the first $s-1$ slots. Fill the next $r-2s+2$ slots
+arbitrarily on these labels. Use a deterministic correction in the
+last $s-1$ slots. In increasing order of labels, swap the prescribed
+label into its home position whenever necessary. This takes at most
+$s-1$ swaps. Pad by copies of a fixed square on the first two labels,
+which suffices by parity. The active word has one component. The
+number of such words is
+\[
+           D_s=\binom ns s^{s-2}(s-1)!\, d_s^{\,r-2s+2}.      \tag{TJ.4}
+\]
+The support, tree with its order and middle list are recoverable.
+For $R$ use all active words with this support size and a spanning
+tree in the first $s-1$ slots. On this larger set uniformly refresh
+the last two active gates at fixed product on these $s$ labels.
+This preserves the tree. At least two pairs are possible and only
+one can give the deterministic correction, since the preceding
+prefix is fixed. Otherwise $R$ holds.
+\item Optionally consider
+$3\le s<2\lceil h/K\rceil$, $s\le n$, up to a chosen cutoff at most
+$4\lceil\log_2(n+r+1)\rceil$. Use all active words with exactly $s$
+labels and with first edge in the first $\lfloor d_s/2\rfloor$ edges
+in lexicographic order on those labels. Capped words need at least
+$\lceil h/K\rceil$ disjoint nontrivial components. If $F(s,r)$
+counts words using all $s$ prescribed labels, this choice gives
+\[
+       D'_s=\binom ns \lfloor d_s/2\rfloor F(s,r)/d_s .
+\]
+Indeed relabeling makes the first gate uniform. The exact support
+recursion (UP.4) counts and indexes these words by successively
+splitting the index range according to the ordered choices of the
+next edge. Even the elementary bound $2^s$ on cycle types suffices
+for polynomial time at this cutoff.
+
+For $R$, on all words with this active support size, draw a uniform
+edge of that support and relabel to take the first edge to it.
+Match the sorted differences between the two edge sets by transpositions.
+This relabeling is the same involution in reverse. The new first edge
+is uniform and the chance to leave $B$ is at least $1/2$. Otherwise
+$R$ holds.
+\end{enumerate}
+
+\paragraph{The jump and the finite guarantee.}
+Put $Z=\max(M,D)$. On $A\cup B$ draw one uniform integer $i$
+between 1 and $Z$.
+\begin{itemize}
+\item From $A$, take destination $i$ in $B$ if $i\le D$. Otherwise hold.
+\item From $B$, decode $i$ on the capped side if $i\le M$. If
+valid, take this word. If invalid or $i>M$, draw a fresh uniform
+member of $B$.
+\end{itemize}
+Elsewhere $J$ holds. Every cross probability is exactly $1/Z$
+in both directions. The remaining probability on each row of $B$
+is the same, $1-|A|/Z$. This proves symmetry without computing
+$|A|$. The scatter $R$ is also symmetric by construction, so the
+full chain is reversible. Pair connectivity gives irreducibility.
+The jump and scatter use only active positions and (TJ.1) follows.
+
+Suppose $D\ge M$ in each eligible fiber and every capped word is
+eligible. For a subset of $A\cup B$ in one fiber let $a,b$ count
+its members in $A,B$. The jump contribution to outgoing mass under
+counting measure is at least $(aD-b|A|)/(8D)$ by symmetry, hence at
+least $(a-b)_+/8$ using nonnegativity. The scatter adds at least
+$b/16$ because it cannot enter $A$. The sum is at least $(a+b)/32$.
+Sum over the frozen exteriors. The claimed first exit bound follows
+by a geometric tail from (TJ.1).
+
+\paragraph{Why enough destinations exist.}
+We prove the asymptotic part of Theorem~\ref{thm:targeted-cap}.
+We need an absolute bound on the number of \emph{codes}, not just
+the number of valid words. Put
+\[
+         n_0=\left\lceil b\,r^{3/2}/(\log r)^2\right\rceil
+\]
+for a small fixed $b>0$. We first show that if $n\le n_0$ and
+$K\le a r$ for sufficiently small $a=a(b)>0$, then
+\[
+                     M(n,h)^{1/r}\le C_0 n_0\sqrt r             \tag{TJ.5}
+\]
+with absolute $C_0$ for large $r$. We may enlarge the alphabet to
+$n_0$ and even allow distinct components to reuse labels for this
+upper bound. Write $V_k=\sum_v\binom{n_0}v U(k,v)$ over the allowed
+sizes. As (TJ.3) counts sets of blocks on labeled positions,
+\[
+ M(n,h)\le r![z^h]\exp\!\left(\sum_{k=1}^K V_k z^k/(2k)!\right).
+\]
+Indeed for counts $u_k$ the number of position partitions is
+$r!/\prod_k((2k)!)^{u_k}u_k!$. Set $z=r/n_0^2$.
+Writing $g=k+1-v$, (TJ.2) and $v^{v-2}/v!\le e^v$ give
+\[
+ \frac{V_k z^k}{(2k)!}
+ \le n_0 C_1^k \left(\frac r{n_0}\right)^k
+       \max_v\left(\frac{k^2}{n_0}\right)^g
+                 (v/k)^{2(k+g)} .                           \tag{TJ.6}
+\]
+Here $2k-v+1=k+g$, $\binom{2k}{v-1}\le4^k$ and
+$(2k)!\ge(2k/e)^{2k}$. For $k\le\sqrt{n_0}$ the maximum is
+at most an absolute constant to the power $k$, so this part sums
+to $O(r)$. For the other $k$, put $y=(v-1)/k$. Since $v/k\le2y$
+and $2(k+g)\ge4g$, the $k$th root after division by $n_0$ is at most
+\[
+ C_2\max_{0<y\le1}(r/n_0)^y
+                  (rk^2/n_0^2)^{1-y} y^{4(1-y)}
+       \le C_3\big((\log r)^{-4}+a^2/b^2\big).
+\]
+For the last inequality use $r/n_0\le r^{-1/3}$ eventually,
+bounded $y^{-4y}$ and $\max y^4r^{-y/3}=O((\log r)^{-4})$.
+Choose $a/b$ small so this is at most $1/2$. The remaining sum
+is $o(1)$. Positivity of coefficients now bounds $M(n,h)$ by
+$r! z^{-h}e^{O(r)}$, proving (TJ.5).
+
+For any capped input, $L-2K<r\le L$ if anything was frozen, and
+$r=L$ otherwise. Each frozen component uses at most as many labels
+as gates. Since $m\le N$, we have $n\ge N-m+r\ge r$. Taking
+$s=\lfloor r/\log r\rfloor$ in (TJ.4) gives
+$D^{1/r}\ge c_0 r^2/(\log r)^2$ from the middle gates alone.
+Choose $b$ small enough that (TJ.5) gives $M\le D$.
+Then choose $\eta$ so small that $K\le ar$ and $r\ge L/2$.
+Finally choose $C$ large so $N\le n_0$ throughout. This completes
+the proof. The constants are asymptotic. At specified sizes
+(TJ.1)--(TJ.4) give the exact jump contribution directly.
+
+\paragraph{Frequency of large edits.}
+Here is a size estimate that also explains a limitation of the jump.
+In any eligible fiber with $r\le n\le r^2$ and $r$ large, $B$
+occupies at most $\exp(-c r)$ of the active identity fiber.
+For $s\le c_4 r/\log r$, bound the number of words on exactly
+$s$ labels by $\binom ns d_s^r$ and use (CB.4) in degree $n$ at
+length $r$. Since $n^{s/r}\le e^{2c_4}$, choosing $c_4$ small
+suffices. This covers the entire support size used for the optional
+list, even without the first-edge restriction.
+
+For larger $s$ in (TJ.4), fix the support, initial tree and middle.
+The correcting product has transposition distance $p\le s-1$.
+If $p\le(s-1)/2$, vary the padding squares freely to give at least
+$d_s^{(s-1-p)/2}$ corrections. Otherwise there are at least
+$p!/2^p$ shortest corrections. Indeed at distance $j$ there are
+at least $j/2$ distinct swaps putting some moved entry home and
+lowering the distance by one. Iterate and pad. In either case
+there are $\exp(\Omega(s\log s))$ choices with the same prefix
+and support, of which just one belongs to $B$.
+
+In the asymptotic range of Theorem~\ref{thm:targeted-cap}, every
+eligible exterior gives $r\ge L/2$ and $r\le n\le r^2$, even when
+the current active word is uncapped. Every nontrivial jump is
+incident to $B$, so its stationary probability is at most twice
+the mass of $B$ in this fiber. Only the optional scatter can
+change more than two slots, and its entire support size has the
+same exponential bound. Averaging over exteriors proves the
+frequency claim.
+
+\subsection{What the sparse jump leaves unresolved}
+
+For fixed priorities, contract each eligible $A\cup B$ with $D\ge M$
+to one state, leaving other words as singletons. Give the projected
+chain the original stationary flows between parts, divided by the
+source mass. If its gap is $\gamma$ (one for a singleton projection),
+then
+\[
+                 \gamma/26\le\operatorname{gap}(P)\le\gamma .
+\]
+Indeed write $\bar f$ for the conditional means and $V$ for the
+mean conditional variance. On each contracted part the jump alone
+has gap at least one before the factor $1/8$. Indeed if $f$ is
+centered there and $S$ is its sum on $A$, then
+$\langle f,Jf\rangle$ under counting measure equals
+$-2S^2/D+(1-|A|/D)S^2/D\le0$. Thus $V\le8\mathcal E_P(f,f)$.
+By laziness
+$\mathcal E_P(f-\bar f,f-\bar f)\le V$ and hence
+$\mathcal E_P(\bar f,\bar f)\le 2\mathcal E_P(f,f)+2V$.
+Use the projected inequality on $\bar f$ and add $V$. Testing
+functions constant on parts gives the other direction.
+No lower bound on $\gamma$ is presumed.
+
+\paragraph{How often must a large move occur?}
+For any uniform-stationary kernel on the balanced family of
+Theorem~\ref{thm:mw-linear-obstruction}, let $p_{\rm large}$ be the
+stationary probability of changing more than $\delta m$ positions.
+Writing $U$ for the balanced cap, the proof of that theorem gives
+\[
+ Q(U,U^c)\le e^{-cm}+p_{\rm large},\qquad
+ t_{\rm mix}(1/4)\ge
+ \frac{\pi(U)(\pi(U^c)-1/4)}{e^{-cm}+p_{\rm large}} .
+\]
+Indeed a small crossing needs a boundary input. Starting from the
+conditional law on $U$, the probability of any exit by time $t$ is
+at most $t Q(U,U^c)/\pi(U)$ by stationarity before conditioning.
+Both sides have mass $1/2+o(1)$. Thus polynomial mixing here requires
+at least inverse-polynomial frequency of actual large edits, even
+when the decision to attempt them depends on the state.
+
+\begin{proposition}[The balanced trap survives this jump]
+\label{prop:targeted-balanced}
+On the balanced family of Theorem~\ref{thm:mw-linear-obstruction},
+$P$ still requires $\exp(\Omega(m))$ steps in the worst case, for
+every choice of $L,K$ and the stated cutoffs. The same holds for
+mixtures over priorities and parameters independent of the word.
+\end{proposition}
+\begin{proof}
+Use the balanced cap in that theorem, which may differ from $A_K$.
+Its proof bounds the crossing flow from edits of at most $\delta m$
+slots by $\exp(-\Omega(m))$. The second scatter preserves component
+sizes, and the first scatter changes only two positions. Every
+nontrivial jump is incident to a designated destination.
+
+In a fiber with $r>\delta m$, $n\ge N-m$ and
+$n\asymp r^{3/2}/(\log r)^2$. In particular $r\le n\le r^2$
+eventually. The preceding size estimate bounds the stationary
+probability of a nontrivial jump in this fiber by $\exp(-\Omega(r))$.
+
+This estimate is uniform over the frozen exteriors. Summing with
+their stationary masses bounds the flow of large jumps, in both
+directions, by $\exp(-\Omega(m))$. The balanced crossing argument
+of Theorem~\ref{thm:mw-linear-obstruction} concludes the proof.
+\end{proof}
+
+\subsection{Repairing exceptional starts at long lengths}
+\label{sec:flagged-repair}
+
+Here the target is $\pi_{m,g}$ for \emph{any} product of the feasible
+parity, including identity for even $m$. The exceptional set in
+Theorem~\ref{thm:mw-typical} is defined using a probability that
+could be costly to evaluate. We can use a single random test instead.
+Only one fixed prefix ever needs a large update.
+
+\begin{theorem}[Symmetric randomized test]
+\label{thm:flagged-repair}
+For $N\ge3$, $d=\binom N2$ and an integer $\ell$ satisfying
+$C N\log(N+1)\le\ell\le m/2$, the kernel
+\[
+             P_*=\tfrac12 I+\tfrac14 H+\tfrac14 J_*
+\]
+below is reversible and has worst-case polynomial mixing with
+\[
+ \operatorname{gap}(P_*)\ge c/(m^{17}d^{14}),\qquad
+ t_{\rm mix}(\epsilon)\le C' m^{17}d^{14}
+             (m\log d+\log(1/\epsilon)),\qquad 0<\epsilon\le1/2.
+\]
+It has expected polynomial bit cost per step. Under stationarity
+the probability of even \emph{calling} the large-block completion
+trial in one step is at most $C_1 e^{-c_1\ell/N}$. A call changes
+at most the first $\ell$ gates. The active pair branch is unchanged.
+\end{theorem}
+
+Set $t=\lfloor\ell/8\rfloor$. For a word $x$ use $t$ symbols of
+the single-group encoding of Section~\ref{sec:marked-windows}
+starting empty on its initial gates. Flag a failure to mark all
+positions, or a failure to find an equal pair in any one of the
+three subsequent disjoint lists of $t$ gates at slots $t+1$ through
+$4t$. Write $p(x)$ for the flag probability over the encoding coins.
+One test uses only these first $4t$ gates. Put $G=\{x:p(x)\le1/2\}$.
+
+Let $h$ denote the product of the prefix to be updated. The active
+branch $J_*$ chooses one of two directions with a fair coin.
+\begin{enumerate}
+\item Test the current word. If flagged, try a length-$\ell$ word
+of product $h$ using \emph{one} unnormalized trial (EX.5).
+\item Generate $4t$ independent uniform gates $V$. Test $V$ instead.
+If flagged, try a length-$(\ell-4t)$ word of product
+$\eval{V}^{-1}h$ using one trial (EX.5), to follow $V$.
+\end{enumerate}
+Install the proposed prefix on success. A negative flag or failed
+trial holds. In particular we do not repeat until the trial succeeds.
+
+\begin{proof}
+Both trial lengths exceed $8N\lceil\log_2(N+1)\rceil$ for $C$ large.
+Write $a_N=\beta N!/4$ with the common count probability $\beta$
+in (EX.5). In the second direction the factor $d^{-4t}$ from $V$
+restores exactly the same per-word trial mass $a_N d^{-\ell}$ as
+in the first. Thus for distinct words $x,y$ sharing the exterior
+the transition probability of $J_*$ is
+\[
+         J_*(x,y)=a_N d^{-\ell}\frac{p(x)+p(y)}{2}.
+                                                               \tag{TJ.7}
+\]
+It is zero off this fiber. This gives reversibility. Replacing
+the unnormalized trials by independently repeated conditional draws
+would lose the common factor because the second endpoint varies.
+Expected polynomial cost follows from Theorem~\ref{thm:marked-exact}.
+
+In each exterior fiber the first $4t$ gates have density at most
+four relative to independent gates by (CB.7) applied to the
+remaining $\ell-4t$ gates and to the entire prefix. The waiting-time
+and repeat estimates of Theorem~\ref{thm:mw-typical} therefore give
+$\mathbb E p\le C_2 e^{-c_2\ell/N}$ on every fiber and under the
+independent pilot law. This proves the claimed rare-call estimate
+and gives conditional mass at least $1/2$ to $G$ on every fiber.
+Under the global law the good-pair variance estimate from the
+proof of Theorem~\ref{thm:mw-typical} still holds:
+\[
+ \tfrac12\sum_{x,y\in G}\pi(x)\pi(y)(f(x)-f(y))^2
+       \le C_3 m^{17} d^{14}\mathcal E_{P_*}(f,f).
+\]
+Indeed use the shorter tape length $t$ and three lists of length $t$
+in that proof. The required facts are $2t\le m-6$, success at least
+$1/2$ per good input, independent tape completion with probability
+at least $1/2$, and the count ratio for the six reserved slots.
+The same length and polynomial visit bounds hold, and $P_*$
+retains half the Dirichlet form of the half-lazy pair chain.
+
+Subtract the mean on $G$ from $f$. The displayed left side is then
+$\pi(G)\sum_G\pi f^2$. For a word outside $G$, (TJ.7) dominates a
+uniform conditional refresh to good words with mass coefficient
+$\rho/4$, where $\rho=\min_h a_N d^{-\ell} Z_{\ell,h}\ge
+1/[4(5N\lceil\log_2(N+1)\rceil+1)^2]$ by (EX.5), with the minimum
+over feasible products. Average
+$f(x)^2\le2(f(x)-f(y))^2+2f(y)^2$ over the conditional good words
+$y$ with the same exterior. Their conditional mass is at least
+$1/2$. Integrating over bad $x$ and using symmetry gives
+\[
+ \sum_{G^c}\pi f^2\le (64/\rho)\mathcal E_{P_*}(f,f)
+                                  +4\sum_G\pi f^2 .
+\]
+This proves the gap. The half hold and $\log Z_{m,g}\le m\log d$
+give the TV bound.
+\end{proof}
+
+\paragraph{Keeping the original local moves.}
+In either rule we can replace $H$ by the active part of $\Klocal$
+at $m\ge4$. Choose uniformly among feasible widths in $\{3,4,5\}$,
+then uniformly among nonwrapping windows of that width and refresh
+at fixed product. In the sparse rule require $L\ge\min(5,m)$ to
+retain the edit budget. In the frequency bound replace two by five.
+Each bond lies in such a window, so the
+connectivity argument still applies. The comparison following
+(MW.6) costs at most a factor four relative to pairs, since each
+width is at most five. Thus all the stated bounds hold with the
+same escape constants and possibly different mixing constants.
+
+\paragraph{A budget in expectation from every start.}
+One can tune the weights before any state test. Let $b=L$ for
+the sparse rule or $b=\ell$ for the prefix rule. On selection of
+an extra branch, execute it with probability $1/q$ and hold otherwise,
+for an integer $q\ge1$. The resulting matrix is the mixture of the
+original augmented kernel with weight $1/q$ and the kernel with
+all extra branches replaced by holds. It is reversible, and every
+escape probability and the gap are at least $1/q$ times their old
+values by linearity of the flows and the Dirichlet form. In particular
+$q=b$ gives at most $(w+1)/4$ expected changed positions from
+\emph{every} word, where $w=2$ for pairs and $w=5$ for $\Klocal$.
+The cap exit bound becomes $8L$ steps and the long-word mixing
+bound gains a factor $\ell$. The largest possible update still
+uses $b$ positions. This estimate concerns changed positions only.
+
+The long-length conclusion uses an available exact trial on a
+proper prefix. The fixed-slot gap and the balanced jump for sparse
+identities remain open at their respective scales.
+At $m=0$ the empty word
+is the only state, odd identity lengths are infeasible and feasible
+$N=2$ fibers are singletons. At $m=2$ the sparse rule reduces on
+its moving branch to a uniform doubled edge. The proofs do not need
+a near-minimal connected mixing assumption.
+

@@ -1,0 +1,597 @@
+\section{How small can a window be?}
+\label{sec:marked-windows}
+
+At lengths of order $N^{2/3}(\log N)^{4/3}$ we will need to allow
+a positive fraction of the word to change at once for a general
+polynomial mixing theorem. At sufficiently large lengths we can use
+just two gates. We first prove the positive result. The key is that
+a marked block can be decoded with \emph{any} specified product.
+When the desired product changes slightly, the decoding changes in
+a controlled way, even after erasing all holds.
+
+\begin{theorem}[Pair mixing by changing the product of a marked block]
+\label{thm:marked-windows}
+Let $N\ge3$, $d=\binom N2$, $m\ge C N^{3/2}\sqrt{\log N}$ and
+$\operatorname{sgn}(g)=(-1)^m$. Use the uniform law $\pi_{m,g}$ on
+ordered words of $m$ transpositions with rightmost-first product $g$.
+For any $2\le w\le m$, hold with probability $1/2$ and otherwise
+redraw a uniform nonwrapping window of length $w$ uniformly at fixed
+ordered product. This kernel and $\Klocal$ satisfy
+\[
+ \operatorname{gap}\ge \frac{c}{m^{11}d^{14}},\qquad
+ t_{\rm mix}(\epsilon)\le C' m^{11}d^{14}
+             \big(m\log d+\log(1/\epsilon)\big),\quad 0<\epsilon\le1/2.
+ \tag{MW.1}
+\]
+The constants are absolute. For $\Klocal$ the active width is uniform
+on the feasible members of $\{3,4,5\}$.
+\end{theorem}
+
+This includes $w=\max(2,\lceil\log_2 N\rceil)$. Such updates are
+implementable by the short-bridge recursion in
+Section~\ref{sec:additional-sampling-regimes}. Pair updates also give
+polynomial bit cost in explicit $N,m$. For general $w$ we count
+completed conditional draws. Theorem~\ref{thm:lazy-clock-mixing} and
+Theorem~\ref{thm:odd-middle-mixing} give other rate bounds in their
+respective ranges.
+
+\subsection{Preparing a block that can realize any product}
+
+We give the proof for all sufficiently large $N$ first. Set
+\[
+ L=m-6,\qquad k=\lfloor\min(m,N^2)/16\rfloor,\quad
+ q=k/N^2,\qquad t=\lfloor L/4\rfloor .
+\]
+In particular $4k+t\le L$ and $k/d<1/2$. For all the lengths from
+$L$ through $m$ we have $d^\ell/N!\le Z_{\ell,h}\le4d^\ell/N!$
+for the correct parity by (CB.7), writing $Z_{\ell,h}$ for the
+number of words of length $\ell$ and product $h$.
+
+\begin{lemma}[Weighted common neighbors]
+\label{lem:mw-cycles}
+The alternatives of Lemma~\ref{lem:clock-supply} hold whenever
+$k\ge C_0 N^{3/2}$ and $k/d<1/2$, for an absolute $C_0$.
+\end{lemma}
+\begin{proof}
+Unless there are at least $k^2/d$ equal position pairs, the first
+occurrences give a simple graph with $e\ge k/2$ edges. Write $a_v$
+for its degrees. Let $h_v\ge1$ with $\sum h_v\le3N$ and set
+$P_{ij}=\sum_{v\sim i,\,v\sim j}1/h_v$ for $i\ne j$. Then
+\[
+ \sum_{i\ne j}P_{ij}=\sum_v a_v(a_v-1)/h_v
+ \ge (2e)^2/(3N)-2e.
+\]
+Dropping entries below two loses at most $2N^2$, so the retained sum is
+at least $c k^2/N$. On each retained entry, ordered pairs of distinct
+common neighbors have weight at least $P_{ij}^2-P_{ij}\ge P_{ij}^2/2$.
+Multiply by $1/(h_i h_j)$ and sum. Cauchy--Schwarz with
+$\sum_{ij}h_i h_j\le9N^2$ gives at least $c' k^4/N^4$.
+Every simple four-cycle is counted eight times with weight
+$\prod_{v\text{ on cycle}} h_v^{-1}$.
+\end{proof}
+
+Use the initial extraction in Section~\ref{sec:lazy-clock-mixing}
+three times, working each time after the previously reserved squares.
+This leaves six identical gates at the front and a core of length $L$
+of product $g$. Here and below a density bound means an upper bound
+relative to the uniform law on the relevant product fiber, starting
+from a uniform original word. For one extraction, the input mass under
+counting measure at a specified remaining core is at most
+\[
+ C\left(\frac{k^2d}{k^2/d}+
+         \frac{k^4 N}{k^4/N^4}\right).
+\]
+Indeed the two residual gates of a four-cycle leave at most one
+vertex unspecified. The count ratio for deleting two gates is
+$O(d^{-2})$, giving density $O(d)$ per extraction. The new core
+therefore has density $O(d^3)$.
+
+On the core, use Lemma~\ref{lem:clock-stationary} successively on
+active suffixes, freezing one leading gate each time for $t$ gates.
+Its proof uses the earlier size hypothesis on $k$ only to supply
+weighted cycles. With Lemma~\ref{lem:mw-cycles}, the same reverse
+count (LC.3) applies since $k\ge N$. In particular the stationary step
+gives each gate probability at least $\alpha q/d$ to be first,
+from every input. We use this weaker branch directly. The sweep
+preserves the uniform core law by conditioning on each frozen prefix.
+Every physical preparation stage has density $O(d^{13})$, allowing
+$d^3$ for the entering core, $O(d^4)$ for an intermediate stage
+as in Lemma~\ref{lem:clock-stationary}, and $O(d^6)$ for attaching
+up to three squares. This bound includes the initial extractions.
+There are $O(m^2)$ elementary stages.
+
+Use the single-group rule of Lemma~\ref{lem:marked-assignments},
+starting empty at the identity deck. For clarity, a tape symbol
+$(i,j)\in[N]^2$ swaps entries at $i,j$, with a hold if $i=j$.
+Keep a public set $F$ of marked positions. If $i\notin F$ and
+$j\in F\cup\{i\}$, record $i$ and the label entering from $i$,
+hide $j$, and add $i$ to $F$. Otherwise record both positions and
+transport $F$ by the swap. Each record distinguishes the two cases.
+For $t$ independent uniform symbols, write $\mu$ for the
+\emph{subprobability} law of complete records, meaning $F=[N]$ at
+the end. Every such record $R$ has mass $N!/N^{2t}$, since exactly
+one tape gives each final deck. Denote by $D_R(h)$ the physical word
+obtained by decoding to deck $h$ and erasing holds.
+
+Encode the prepared core for $t$ symbols. Independently hold with
+probability $1/N$ at a uniform position. Otherwise consume the next
+gate in a fair orientation. Accept a complete record. At size $s<N$,
+conditional on the history so far, the probability of growth is at least
+\[
+ \frac{N-s}{N^2}+(1-1/N)\alpha q\,\frac{(N-s)s}{N(N-1)}
+ \ \ge\ c q\,\frac{(N-s)(s+1)}{N^2}.                    \tag{MW.2}
+\]
+Here the sweep can be exposed only as gates are consumed, since
+its randomness is independent of the hold and orientation choices.
+The expected time, truncated at $t$, is at most
+$C_1 N\log N/q$ by summing geometric waiting bounds. Choose $C$
+in the theorem so that $qt\ge 2C_1 N\log N$, using
+$q t\gtrsim\min(m^2/N^2,m)$. Acceptance has probability at least
+$1/2$ for every original word. An independent uniform tape of $t$
+symbols also completes with probability at least $1/2$.
+
+Condition the entire preparation and encoding jointly on acceptance
+separately for each input. All preceding stage bounds cost at most
+a factor of two. Let $T$ be the unconsumed core tail. For fixed
+$b=|T|$ we have the following pointwise bound on the joint mass,
+including the event of this length:
+\[
+ \Pr(R,T=u)\le C_2 d^3 \mu(R)d^{-b},\qquad |u|=b.         \tag{MW.3}
+\]
+Indeed $R,u$ force the encoded product $g\,\eval{u}^{-1}$, hence
+the unique tape and the entire core. A prescribed tape with $L-b$
+swaps has probability $d^{L-b}/N^{2t}$ given that core, before the
+success test. Multiply by $O(d^3)/Z_{L,g}$ and use the count estimate.
+In particular we do not condition the sweep on success for each
+individual realized core.
+
+\subsection{Keeping the physical length fixed}
+
+Let $\Delta$ be transposition distance. In reverse decoding a revealed
+swap is an isometry. A hidden step places the recorded label at the
+recorded position, swapping with its current position. This is the
+nonexpansive placement of Section~\ref{sec:lazy-clock-mixing}.
+If exactly one trajectory holds, the distance drops by at least one
+by parity. Thus in two decodings of the same record the number of
+mismatched holds is at most the initial reverse distance $\Delta(h,h')$.
+In particular
+\[
+        \big||D_R(h)|-|D_R(h')|\big|\le\Delta(h,h').     \tag{MW.4}
+\]
+This argument uses a complete record. It does not require the independent
+placement map of Proposition~\ref{prop:clock-limit} to be constant.
+
+Write $P,S$ for literal words on the two sides of the decoded block.
+Let $W$ be a list of $L$ independent uniform transpositions, with
+$W_j$ its prefix of length $j$. Consider
+\[
+ P\, D_R(h_j)\, S\, W_j,\qquad
+ h_j=\eval{P}^{-1}g\,\eval{S W_j}^{-1},\qquad 0\le j\le L. \tag{MW.5}
+\]
+The length $f(j)$ always has the parity of $L$. Increasing $j$ by
+one changes $h_j$ by distance one. Hence $f$ increases by zero or two.
+The same is true of inserting a single gate in $P$ or $S$ at fixed
+$j$. Whenever $f(0)\le L$, the level $f(j)=L$ is a nonempty interval
+since $f(L)\ge L$.
+
+Use the first index at this level. To compare before and after a
+deletion, let these first indices be $i,j$. Then $j\ge i$. If $j>i$,
+the old value at $j-1$ is $L$, since the new one there is $L-2$ and the deletion costs at most two.
+Traverse the old level from $i$ to $j-1$ and then compare with the
+new word at $j$. For $i=j$ compare directly. Reverse for insertion.
+Any other initial hit can be joined to the first by walking along its
+level. Each elementary comparison therefore has at most one outside
+edit and one extra final gate across the two sides.
+
+\paragraph{Changing which record is decoded.}
+Independently of the preparation, choose a uniform $t$-symbol tape
+conditioned on completion, with record $R_0$ and physical word $Z$.
+Use the same $R_0,Z,W$ for two independently prepared starting words.
+For each start perform the following operations.
+\begin{enumerate}
+\item Begin with $P$ empty, $S=T$ and $j=0$. Delete $T$ from the
+right, then build $S=Z$ from the left, one letter at a time, using
+(MW.5). The zero-index length stays at most $L$ by monotonicity on
+deletion and $2t\le L$ on insertion.
+\item At the resulting hit $j_*$ the word is $A Z W_{j_*}$, with
+$A=D_R(g\,\eval{Z W_{j_*}}^{-1})$. Now use $P=A$, record $R_0$
+and empty $S$. At $j_*$ this gives exactly the same word by uniqueness
+of the tape decoding. Walk to the first hit.
+\item Delete $P$ from the right one letter at a time. Both paths
+end at the same first hit for empty $P,S$ and record $R_0$.
+\end{enumerate}
+The common terminal word is random. We next bound the visits to
+individual words, including during the transfer of control.
+
+\paragraph{Physical realization.}
+Keep the six reserved gates at the front between comparisons. Align
+the two words in each comparison by tape index inside the decoded
+block and by corresponding letters elsewhere, using a dummy hold
+opposite any added or removed gate. The target products of the two
+decodings have distance at most two. At any aligned boundary the two
+physical prefix products $x,y$ have distance at most three. Within the
+block this follows from reverse nonexpansion for the partial decks
+started at identity and a possible distance-one change of $\eval P$.
+Outside the block use the common initial or final product and the
+at most two exterior edits. There are at most four mismatched emissions
+in all by the mismatched-hold bound preceding (MW.4). As total counts agree, the counts
+$i,j$ of old and new gates read so far differ by at most two.
+
+Use the new prefix, a length $r=6+i-j$ spelling of $y^{-1}x$ and
+the old suffix. The connector exists by parity and $4\le r\le8$.
+Pad a shortest spelling by equal pairs, using the reserved gates
+at the initial and final boundaries. Advancing one index rewrites
+at most nine consecutive gates at fixed product and length.
+Simulate each such rewrite by a fixed path inside that interval.
+Lemma~\ref{lem:all-endpoint-pair-connectivity} on the at most 36
+labels involved bounds its pair length by an absolute constant.
+Slide the final three squares back to the front by fixed Hurwitz
+moves. This takes $O(m)$ steps per comparison, hence $O(m^3)$ steps
+overall, including the preparation and the other path in reverse.
+
+\subsection{Bounding visits during and after the transfer}
+
+\begin{proof}[Proof of Theorem~\ref{thm:marked-windows}]
+Consider one path from a uniform input. Throughout, restrictions
+selecting a length or a comparison are kept until the indicated
+pointwise bound has been obtained. Dropping restrictions from a
+subprobability measure can then only increase the bound.
+
+For fixed $|T|$, (MW.3) bounds the starting record and tail by
+$O(d^3)$ times $\mu$ and an independent uniform gate list.
+For fixed $|Z|$, the mass of each possible $Z$ is at most
+$2d^{-|Z|}$, since before conditioning on completion the physical
+gates given their number are independent uniform. Thus in step 1,
+at any specified exterior length and comparison, the controlling
+record and the literal exterior lists, including $W$, are dominated
+by $O(d^3)$ times $\mu$ and independent uniform gates. Only prefixes
+of one literal list and $W$ are used.
+
+For steps 2 and 3 we need a different calculation. Sum out $T$ in
+(MW.3) at fixed $|T|$. Fix $j_*$ and keep the requirement that the
+transfer is made at $j_*$. Conditional on $R_0$, the original endpoint
+$\eval{Z}$ is uniform on $S_N$ before this requirement. In the
+dominating law it is independent of $R,W$. For fixed $R,W$ the map
+\[
+        \eval{Z}\longmapsto g\,\eval{W_{j_*}}^{-1}\eval{Z}^{-1}
+\]
+is a bijection. Drop the hit requirement, keeping this formula for
+the product of $A$. Summing over $R$ with law $\mu$ and over this
+uniform product reconstructs precisely the independent tape law
+restricted to completion. Thus for fixed $|A|=a$ the joint mass of
+$A,R_0,W$ is bounded by
+\[
+               C_3 d^3\,d^{-a}\mu(R_0)d^{-L}.             \tag{MW.6}
+\]
+Here $R_0$ itself cost at most twice $\mu$. It is essential in this
+calculation to sum over the hidden endpoint of $Z$ without first
+conditioning on its physical length.
+
+Fix one aligned index in a comparison and a word $z$ visited during
+its bounded local simulation. Outside the simulated window the new
+prefix and old suffix must occur literally in $z$. In the two
+dominating measures just established, the required exterior gates
+use distinct coordinates of independent lists. For the controlling
+record, test the corresponding tape indices in these two pieces.
+Every tested index occurs once, although they can come from two
+different decodings. For fixed hold masks the emission counts locate
+the window and hence all required gates. Each tested swap has two
+possible orientations and each tested hold has $N$ choices. An
+untested index has at most $N^2$ choices. These choices determine at
+most one public record. Indeed the two decodings have the same
+public set and unmarked entries at every step. At a hidden step any
+allowed partner gives that same public update, so mixing their
+symbols still gives the same record. An omitted index can be filled
+from either decoding. This argument also applies when the simulation
+lies outside the decoded block.
+
+Multiplying by the record mass $N!/N^{2t}$ gives a factor $N!$,
+a factor $d^{-1}$ for every prescribed physical gate in the block,
+and Bernoulli factors $1-1/N$ per swap and $1/N$ per hold. The latter
+sum to at most one over masks on the fixed tested indices. Including
+the exterior gates, at least $m-9$ physical gates were prescribed.
+Consequently the visit mass at this index and substep is at most
+\[
+          C_4 d^3 N! d^{-(m-9)}\le C_5 d^{12}\pi_{m,g}(z).
+\]
+At either end of a comparison the complete core test uses $L=m-6$
+gates. The square slides are fixed bijections on the full fiber at
+each intermediate stage, so the same bound suffices there.
+
+For explicit accounting allow $O(m^3)$ choices of initial tail length,
+transfer horizon and released prefix length in steps 2 and 3. In
+step 1 only the two literal lengths are needed. Allow $O(m^2)$
+choices of exterior edit and current horizon, with bounded choices of
+direction and comparison type. Each level traversal is monotone and
+the second horizon differs by at most one. A further $O(m)$ choices
+cover the aligned index and bounded substep or a slide stage.
+Thus the expected number of visits to $z$ along both paths is at most
+$C_6 m^6 d^{13}\pi_{m,g}(z)$, including preparation. Sharing the
+terminal randomness needs only addition of the two visit bounds.
+
+Every nontrivial pair transition used has probability at least
+$1/[2(m-1)d]$. Cauchy--Schwarz along the paths between independent
+uniform inputs, as in (LC.8), costs the path length times the visit bound divided by
+the minimum edge probability. This gives pair gap at least
+$c/(m^{10}d^{14})$. For width $w$, assign each bond a containing
+window. Each window is assigned at most $w-1$ bonds and its expected
+conditional variance dominates each assigned one. Thus its normalized
+chain form dominates the pair form times
+$(m-1)/[(w-1)(m-w+1)]\ge1/m$. Averaging also covers $\Klocal$.
+The lazy spectral bound with $\log Z_{m,g}\le m\log d$ gives (MW.1).
+For bounded $N$ excluded by the large-$N$ estimates, run the same
+proof with $k$ fixed large enough for extraction by repeated pairs
+and use the following simpler preparation. On a suffix of at least
+$2d+2$ slots, fully refresh its first $2d+2$ gates at fixed product
+by a bounded pair path. Every first gate is possible since the
+remaining length exceeds $N-1$ and has the required parity.
+All relevant fiber sizes are bounded on this finite range of $N$.
+This gives a positive uniform branch, and three repeated pairs can
+be extracted successively by pigeonhole. Increasing $C$ ensures
+enough slots and the acceptance estimate throughout.
+\end{proof}
+
+The proof separates preparation from the rest of the comparison.
+For instance, at $m\ge C N\log N$ it would suffice to reach three
+reserved squares and a complete record in polynomially many pair
+steps with polynomial intermediate density, polynomial density on
+the remaining uniform core before encoding, and inverse-polynomial
+joint success per input. The simpler sufficient condition of a
+constant uniform branch at each of the $t$ gates would give constant
+marking success. The preparation above does not give that condition
+at this shorter length. Even if the cycle count extended that far,
+the branch guaranteed by the present reverse count would only
+have mass of order $m/N^2$.
+
+
+\subsection{Logarithmic windows at the \texorpdfstring{$N\log N$}{N log N} length scale}
+
+We can dispense with the worst-case preparation if we allow a small
+exceptional set of starting words. The statement concerns the distance
+from each retained \emph{individual} word. Averaging the initial law
+before computing the distance would give zero by stationarity.
+
+\begin{theorem}[Most starting words]
+\label{thm:mw-typical}
+Take the same endpoint, laws and kernels as in
+Theorem~\ref{thm:marked-windows}. For $0<\epsilon\le1/2$ and
+$m\ge C N\log(N/\epsilon)$, at least a $1-\epsilon$ fraction of
+words $x$ under $\pi=\pi_{m,g}$ satisfy
+\[
+  \|P^u(x,\cdot)-\pi\|_{\rm TV}\le\epsilon,\qquad
+  u=\left\lceil C' m^{17}d^{14}
+            \big(m\log d+\log(1/\epsilon)\big)\right\rceil .
+\]
+Here $P$ denotes the chosen kernel. This includes the adjacent pair
+and logarithmic windows, for every feasible endpoint. Taking
+$\epsilon=N^{-a}$ for any fixed $a>0$ only changes the required
+constant at order $N\log N$.
+\end{theorem}
+\begin{proof}
+Use $t=\lfloor(m-6)/4\rfloor$ as before. After the first $t$ gates
+take three consecutive disjoint lists of $\lfloor m/8\rfloor$ gates.
+Require an equal pair somewhere in each, and require that the encoding
+of the initial segment completes with probability at least $1/2$
+over the independent hold and orientation choices. Call this good
+set $G$ and let $\beta=\pi(G^c)$.
+
+By (CB.7) the law of this entire prefix has density at most four
+relative to independent gates since the remaining suffix has length
+at least $m/4$. For independent gates, the chance of no repeat in a
+list of length $l$ is zero for $l>d$, and at most
+$\exp(-l(l-1)/(2d))$ otherwise. Encoding independent gates gives
+independent uniform tape symbols. The time to complete has expectation
+$O(N\log N)$ and an exponential upper tail beyond this scale.
+Indeed the waiting times have geometric parameters
+$p_s=(N-s)(s+1)/N^2$ for $0\le s<N$. With $\theta=1/(4N)$ the
+logarithm of each exponential moment is
+$-\log(1-(1-e^{-\theta})/p_s)\le 2\theta/p_s$.
+Their sum is $O(\log N)$. Exponential Markov and then ordinary Markov
+over the input gates give
+\[
+                       \beta\le C_1 e^{-c_1 m/N}
+\]
+after increasing the length constant.
+
+From any good input extract a chosen equal pair in each list using
+the extraction braid for those positions within that list, recolor and slide the squares to the
+front. Slides leave the initial segment unchanged. There are at most
+$m^6d^3$ choices of positions and original colors. For each fixed
+choice every padded stage is injective, including recoloring on
+the specified old color. For uniform original inputs restricted to
+$G$ (without renormalization) the stage density is at most $m^6d^3$.
+The remaining core has density $O(m^6d^{-3})$ by the count ratio.
+Skip the sweep. The per-input encoding now succeeds with
+probability at least $1/2$. Consequently (MW.3) and all resulting
+visit bounds hold on these inputs with at most an additional $O(m^6)$
+factor. Use the same independent completed tape and filler for two
+such inputs. The comparison for $P$, including the width transfer,
+therefore proves for all functions $f$
+\[
+ \frac12\sum_{x,y\in G}\pi(x)\pi(y)(f(x)-f(y))^2
+       \le C_2 m^{17}d^{14}\mathcal E_P(f,f).
+\]
+
+To pass to individual starting words, let $J$ propose an independent
+uniform word and accept exactly when at least one of the two words
+is outside $G$. Set $Q=P+(J-I)/4$. This symmetric stochastic matrix
+has diagonal at least $1/4$. The complementary part of the full
+variance sum is precisely $\mathcal E_J(f,f)$, so $Q$ has gap at
+least $c_2 m^{-17}d^{-14}$. Its smallest eigenvalue is at least
+$-1/2$ by the diagonal bound. Thus $Q$ has worst-case distance
+at most $\epsilon^2/2$ at the displayed time, by the spectral bound
+and $Z_{m,g}\le d^m$.
+The stationary average one-step TV difference between $P$ and $Q$
+is at most $\beta/2$. Telescoping the powers, using stationarity
+and TV contraction, gives
+\[
+ \sum_x\pi(x)\|P^u(x,\cdot)-\pi\|_{\rm TV}
+       \le \epsilon^2/2+u\beta/2\le\epsilon^2.
+\]
+The last inequality follows by enlarging $C$, since $m/N$ then
+dominates any required constant times $\log(Nm/\epsilon)$.
+Markov's inequality proves the claim for the original kernel $P$.
+The auxiliary transitions in $Q$ are used only for the estimate.
+\end{proof}
+
+
+\paragraph{The remaining worst-case problem.}
+For $m\ge C N\log N$ we can require $\pi(G)\ge3/4$. Set
+$K_0=C_2m^{17}d^{14}\ge1$ as in the variance bound above and write
+$\psi$ for the minimum of $Q_P(B,B^c)/\pi(B)$ over all nonempty
+$B\subseteq G^c$, taking $\psi=1$ if $G^c$ is empty. Then
+\[
+             \frac{\psi}{1+8K_0}\le\Phi(P)\le\psi .
+\]
+Indeed for $0<\pi(A)\le1/2$, set $q_A=Q_P(A,A^c)$.
+The variance bound on $G$ applied to $1_A$ gives
+$\pi(A\cap G)\le4K_0 q_A$ since $\pi(G\setminus A)\ge1/4$.
+For $B=A\setminus G$ stationarity gives
+$\psi\pi(B)\le Q_P(B,B^c)\le q_A+\pi(A\cap G)$.
+Add $\psi\pi(A\cap G)$ to obtain the lower bound. The upper bound
+follows from $\pi(G^c)\le1/4$. Thus at the base scale it suffices to
+bound escape from every subset of an exceptional
+set of mass at most $C_1 e^{-c_1m/N}$. Bounding escape from the
+whole exceptional set alone would leave its subsets unchecked.
+
+\subsection{An obstruction even for a linear fraction of the slots}
+\label{sec:mw-linear-obstruction}
+
+The all-length question has a different answer. We sharpen the
+component switching estimate by retaining the number of labels in
+each component. We then bound the \emph{total} size of all components
+larger than a doubled edge under the cap.
+
+\begin{theorem}[A linear budget obstruction]
+\label{thm:mw-linear-obstruction}
+There are absolute $c,\delta>0$ with the following properties.
+For every sufficiently large even $m$ there is an integer
+\[
+                  N_m\asymp m^{3/2}/(\log m)^2
+\]
+for which every kernel stationary for the uniform identity law
+changing at most $\delta m$ positions per step has
+$t_{\rm mix}(1/4)\ge \exp(cm)$. At time $\lfloor\exp(cm)\rfloor$
+a $1-o(1)$ fraction of starting words have distance at least
+$1/2-o(1)$ from stationarity. Additionally, for every sufficiently
+large $N$, at $m=2\lceil A N^{2/3}(\log N)^{4/3}/2\rceil$
+for a suitable fixed $A$, the same worst-case lower bound holds.
+The latter assertion need not have balanced mass.
+\end{theorem}
+
+\begin{proof}
+Use $h=m/2$ and the notation of Lemma~\ref{lem:component-switching}.
+Let $N$ range from $n_-=\lfloor b_-m^{3/2}/(\log m)^2\rfloor$
+to $n_+=\lceil b_+m^{3/2}/(\log m)^2\rceil$, with fixed positive
+constants to be chosen. In particular $m/N\le m^{-1/3}$ eventually.
+For a cap $K$ define
+\[
+ B_k=\binom hk\sup_{N-2m\le n\le N}\frac{U_{n,k}}{D_{n,k}},
+ \qquad 2\le k\le K .
+\]
+The switching proof gives $|A_u|u_k\le B_k |A_{u-e_k}|$ for the
+classes with prescribed counts $u=(Z_2,\ldots,Z_K)$ inside $A_K$.
+Consequently, for $Y=\sum_{k=2}^K k Z_k$,
+\[
+ \mathbb E[2^Y\mid A_K]\le\exp\!\left(\sum_{k=2}^K 2^k B_k\right),
+ \quad |A_K|\le D_{N,h}\exp\!\left(\sum_{k=2}^K B_k\right).
+ \tag{MW.7}
+\]
+Indeed iteration bounds $|A_u|$ by $D_{N,h}\prod B_k^{u_k}/u_k!$
+and $|A_K|\ge D_{N,h}$.
+
+For $2\le v\le k+1$, put $r=k+1-v$. The moment representation
+following (SC.2) gives, including $r=0$,
+\[
+ \frac{C(v,2k)}{(2k)!}\le v^{v-3}\frac{d_v^{2r}}{(2r)!},
+ \qquad d_v=\binom v2.
+\]
+Use $U_{n,k}=\sum_v\binom nv C(v,2k)$, $(n)_{2k}\ge(n/2)^{2k}$
+and $\binom hk k!\le m^k$. For an absolute constant $C_7$ this yields
+\[
+ B_k\le N C_7^k
+     \max_{2\le v\le k+1}
+     \left(\frac mN\right)^k
+     \left(\frac{k^2}N\left(\frac vk\right)^4\right)^r .
+ \tag{MW.8}
+\]
+Here $v^{v-3}/v!\le e^v$, $n\ge N/2$ and
+$1/(2r)!\le C_8^k k^{-2r}$ since $(k/r)^{2r}\le e^{2k/e}$
+for $r>0$. More explicitly, after the factorial estimates a summand is
+bounded by a constant to the power $k$ times
+$m^k n^{1-k-r}(v^4/k^2)^r$. This gives (MW.8) since $n\ge N/2$,
+absorbing the number of summands into $C_7^k$.
+
+Suppose $N\ge b\,m^{3/2}/(\log m)^2$ and $k\le a m$.
+With $y=(v-1)/k$ we have $r/k=1-y$ and $v/k\le2y$.
+Taking $k$th roots of (MW.8) after dividing by $N$ gives at most
+\[
+ C_9\max_{0<y\le1}
+ \left(\frac mN\right)^y
+ \left(\frac{m k^2}{N^2}\right)^{1-y} y^{4(1-y)}
+ \le C_{10}\big((\log m)^{-4}+a^2/b^2\big).
+ \tag{MW.9}
+\]
+Indeed $y^{-4y}$ is bounded,
+$y^4 m^{-y/3}=O((\log m)^{-4})$, and the middle factor is at most
+$1+(a/b)^2(\log m)^4$. Thus $B_k\le N 16^{-k}$ whenever $a/b$
+is sufficiently small and $m$ sufficiently large. For
+$k\le\sqrt N$, (MW.8) also gives $B_k\le N(C_{11}m/N)^k$.
+Together these estimates give
+$\sum_{k=2}^K 2^k B_k=O(m^2/N)+o(1)=o(m)$ for $K\le am$.
+
+First choose $b_->0$ small enough for (CB.4) below. Take $b=b_-/2$ and then fix $a>0$
+small enough for (MW.9), with $a<1/2$. Use $K=\lfloor am\rfloor$
+throughout the range of $N$. At $n_-$, (MW.7) and (CB.4) give
+\[
+ \pi(A_K)^{1/m}
+ \le \frac{N\sqrt m\,e^{o(1)}}{c_0 m^2/(\log m)^2}\le1/2
+\]
+by the choice of $b_-$. The same estimate holds, with the same cap,
+on any range with $N(\log m)^2/m^{3/2}$ between two sufficiently
+small fixed positive constants, choosing $a$ for that range.
+In particular for the even rounding in the theorem this ratio tends
+to $4/(9 A^{3/2})$. Choose $A$ large and the constants accordingly.
+
+At $n_+$ take $b_+$ large enough to apply (MW.9) with $a$ there
+replaced by $1/2$ and $b=b_+$. Thus (MW.7) applies even with the
+unrestricted cap $h$. A component above $K$ forces $Y>K$ in
+this unrestricted version, so $1-\pi(A_K)\le\exp(-\Omega(m))$.
+As $N$ increments by one, avoiding the new label recovers the old
+law. The cap is fixed and the chance to use that label is at most
+$2m/(N+1)=o(1)$. The first crossing therefore supplies $N_m$ with
+$\pi(A_K)=1/2+o(1)$.
+
+Finally, under the fixed cap (MW.7) gives
+$\Pr(Y>K/2\mid A_K)\le 2^{-K/2}e^{o(m)}$.
+After changing at most $b'$ gates, each new component can meet at
+most $b'+1$ old components, by contraction of old components.
+If $Y\le K/2$ its half-length is at most
+\[
+                 K/2+(b'+1)+b'/2 .
+\]
+The middle term allows every old doubled edge it meets. Choose
+$\delta=a/8$ so that this is at most $K$ for $b'\le\delta m$
+and large $m$. The conditional exit rate is at most $\exp(-c_1m)$.
+In the small-mass case use (RC.6). In the balanced case stationarity
+gives equal flows in both directions. The probability of any crossing
+in $\lfloor e^{cm}\rfloor$ steps from stationarity is exponentially
+small for $0<c<c_1$. Markov's inequality over the initial word gives
+the stated individual-start conclusion. Neither argument uses
+reversibility.
+\end{proof}
+
+Thus a width budget depending only on $N$ and valid at all identity
+lengths for polynomial mixing must be at least
+$\Omega(N^{2/3}(\log N)^{4/3})$. In particular logarithmic windows
+cannot give an all-length result. The gap to the $O(N\log N)$
+ideal upper bound of Theorem~\ref{thm:growing-window-mixing}
+remains. At $m\ge C N\log N$ the worst-case logarithmic-window question
+is still open below the sufficient range of Theorem~\ref{thm:marked-windows}.
+The lower bound concerns dynamics and does not imply a lower bound
+for direct sampling. Odd identity lengths are infeasible, the empty
+word and feasible $N=2$ fibers are singletons, and at $m=2$ the pair
+bath refreshes a uniform doubled edge on its active step. $\Klocal$
+has no available window there. Neither large-length proof assumes
+mixing at near-minimal connected lengths.
+

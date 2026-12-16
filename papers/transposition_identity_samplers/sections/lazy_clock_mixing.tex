@@ -1,0 +1,641 @@
+\section{Mixing at and Below Quadratic Length}
+\label{sec:lazy-clock-mixing}
+
+We allow an auxiliary instruction to do nothing when its requested label
+is already in place. This simplifies synchronization, but the number of
+actual gates now depends on the starting deck. We vary the number of
+instructions to keep the number of gates fixed. A preliminary sequence
+of local moves supplies enough randomness even from an arbitrary word.
+
+\begin{theorem}[Local mixing with a variable instruction count]
+\label{thm:lazy-clock-mixing}
+There are absolute constants $B,C,c>0$ with the following property.
+Let $N\ge3$, $d=\binom N2$, $m\ge B N^2/\log N$ and
+$g\in S_N$ with $\operatorname{sgn}(g)=(-1)^m$. On the uniform law
+$\pi_{m,g}$ of ordered length-$m$ transposition words of product $g$,
+both the adjacent pair heat bath and $\Klocal$ satisfy
+\[
+ \Phi\ge\frac{c}{m^{10}d^8},\qquad
+ \operatorname{gap}\ge\frac{c}{m^{14}d^8},\qquad
+ t_{\rm mix}(\epsilon)\le C m^{14}d^8
+       \bigl(m\log d+\log(1/\epsilon)\bigr),\quad 0<\epsilon\le1/2.
+ \tag{LC.1}
+\]
+Products act rightmost first. Both chains hold with probability $1/2$.
+Otherwise the first uses length two and the second chooses uniformly
+among feasible lengths in $\{3,4,5\}$. Each uses a uniform nonwrapping
+start and redraws uniformly at fixed ordered block product.
+\end{theorem}
+
+In particular this covers $g=\id$ at every fixed positive quadratic
+multiple, with even rounding and sufficiently large $N$. Theorem~\ref{thm:odd-middle-mixing}
+gives better quantitative bounds in its longer identity regime.
+All time bounds use explicit $N,m$, not a logarithmic wire count.
+
+Write $L=m-2$ and $Z_{\ell,g}$ for the size of the endpoint fiber.
+By (CB.7), increasing $B$ if necessary, for $\ell=L,m$ we have
+\[
+ d^\ell/N!\ \le Z_{\ell,g}\le 4d^\ell/N!.                     \tag{LC.2}
+\]
+In particular these fibers exist. We use
+Lemma~\ref{lem:all-endpoint-pair-connectivity} only to simulate rewrites
+of at most five consecutive gates. The union of the labels in the old
+and new windows has size at most twenty. Connectivity on just these
+labels therefore gives an absolute bound on the number of pair moves.
+Fix a path for each such rewrite, using only the window. We also use
+fixed braids, which are bijections at every elementary step. A forward
+Hurwitz move $(a,b)\mapsto(b,bab)$ carries $b$ left unchanged. Its inverse
+carries the left gate right unchanged. Extracting specified positions
+to the front in increasing order preserves their literal labels, since
+each extraction leaves all later chosen positions untouched.
+
+\subsection{Supplying a uniform gate from an arbitrary suffix}
+
+First take $N$ sufficiently large. Put
+\[
+ k=\left\lfloor\min(m,N^2)/16\right\rfloor,\qquad q=k/N^2 .
+\]
+Thus $k\ge N$, $q^4 N$ tends to infinity uniformly in the range of
+the theorem, and $k/d<1/2$. Implicit constants in this section are
+absolute. We first construct a stochastic matrix on any active suffix
+of at least $4k$ slots. Its rows will supply a uniform first gate.
+Controlling its column sums will let us use it inside a stationary
+preparation.
+
+\begin{lemma}[Weighted supply of squares]
+\label{lem:clock-supply}
+Let $D$ be a list of $k$ transpositions. Let $h_i\ge1$ with
+$\sum_i h_i\le3N$. Either $D$ has at least $k^2/d$ equal position pairs,
+or the following collection has total weight at least $c k^4/N^4$.
+Take the first position of each distinct gate of $D$. For each undirected simple
+four-cycle in this graph use its four positions in their original order,
+with weight $\prod_{i\text{ on cycle}} h_i^{-1}$.
+\end{lemma}
+\begin{proof}
+If the first alternative fails, the number of distinct gates is at least
+$k-k^2/d\ge k/2$, since each repeated occurrence costs at least one pair.
+Give each graph edge $ij$ matrix entry $1/\sqrt{h_i h_j}$ in a symmetric
+matrix $M$ with all other entries zero. The vector $(\sqrt{h_i})_i$
+gives a Rayleigh quotient at least $k/(3N)$. Thus
+$\operatorname{tr} M^4\ge(k/(3N))^4$. At most $2N^3$ closed walks
+in this trace repeat a vertex before returning, by equality of opposite
+vertices. Each contributes at most one. Since $k^4/N^4=q^4N^4\gg N^3$,
+the remaining trace, eight times the claimed weight, suffices.
+\end{proof}
+
+The four extracted gates have product of distance two from identity.
+Indeed the first three form a tree, so each joins two cycles and their
+product is a four-cycle. The fourth splits it. The result is a matching
+of two transpositions or a three-cycle. In the latter case its
+two-transposition spelling can use any of the three support vertices as
+the common endpoint. Thus we can rewrite the four gates as a square
+of any color followed by two residual gates.
+
+\begin{lemma}[One stationary preparation step]
+\label{lem:clock-stationary}
+On every active suffix of length at least $4k$ there is an endpoint-preserving
+kernel stationary for the uniform fiber, with a branch of probability
+$\alpha q$ emitting an exactly uniform first gate from every input,
+for an absolute $\alpha>0$. It has a padded realization by $O(m)$ legal
+pair moves and holds. From a uniform input each intermediate distribution
+is at most $C d^4$ times uniform.
+\end{lemma}
+\begin{proof}
+Call the first four consecutive blocks of $k$ gates $R,U,V,D$.
+Define a row-stochastic proposal $A$. Choose a uniform gate $x$.
+If $R$ contains $x$, bring its first occurrence to the front.
+Otherwise set
+\[
+ h_i=1+N\deg_U(i)/k ,
+\]
+where the degree counts occurrences. These weights sum to $3N$.
+In the first case of Lemma~\ref{lem:clock-supply} extract a uniformly
+chosen equal pair to the front of $D$ and recolor it $x,x$.
+In the second case sample a four-cycle proportionally to its weight,
+extract its four gates and replace them by $x,x,\beta,\gamma$.
+For a three-cycle choose the spelling whose common endpoint $v$ has
+smallest $h_v$ on its support. Break all ties deterministically.
+
+Move the square past $V,U,R$ to the front, preserving every gate
+it passes, by the square slides of
+Lemma~\ref{lem:all-endpoint-pair-connectivity}. Insert the second $x$
+unchanged into a uniform one of the $k+1$ gaps of $R$ by inverse
+Hurwitz moves. This enlarged block contains exactly one $x$, since
+conjugation by $x$ preserves the property of being different from $x$.
+In the four-cycle case next carry $\beta$ left through $V$ and into
+a uniform gap of $U$, then carry $\gamma$ left into a uniform gap
+of the resulting $V$. Both use forward Hurwitz moves. The gaps are
+independent. In the final order the blocks following $x$ have lengths
+$k+1,k+1,k+1,k-4$ in this case, and $k+1,k,k,k-2$ in the equal-pair
+case. The remainder is untouched.
+
+Fix an output. Its first gate fixes $x$. The present-in-$R$ branch
+contributes at most $k/d$ to its column sum by reversing each positional
+choice. On the other branches the position of the inserted $x$ is
+unique. The equal-pair branch has at most $k^2$ choices of original
+positions and $d$ choices of old color. Its contribution is at most
+\[
+ \frac{k^2 d}{d(k+1)(k^2/d)}=O(1/q).
+\]
+For the four-cycle branch fix the original four positions and the two
+residual insertion positions. The inserted gates are read literally
+at those positions, and all positional braids can be undone. Given the
+four original gate labels in order this determines at most one input.
+Their support contains the support of $\beta\gamma$. For a matching
+there are $O(1)$ possibilities. For a three-cycle there are $O(N)$,
+allowing for one lost vertex.
+
+For a matching we therefore sum over at most $O(k^2)$ residual choices
+including original labels, for fixed original positions. For a three-cycle
+we get the same bound \emph{with weights}. Choose the position of
+$\gamma$ and which of its endpoints is $v$. List, from left to right,
+all positions in the enlarged $U$ incident to $v$. For a candidate
+$\beta$ of zero-based rank $j$ in this list, $\deg_U(v)\ge j$ before
+insertion. All earlier entries of $U$ were untouched by that insertion
+and the subsequent insertion into $V$. The three supported vertices
+have weights $h_i\ge h_v$. The cycle weight is therefore at most
+$(1+Nj/k)^{-3}$. Its sum over ranks is at most $1+k/(2N)$ by integration.
+Including the missing vertex gives $O(kN(1+k/N))=O(k^2)$ since $k\ge N$.
+Hence the entire four-cycle contribution is bounded by
+\[
+ \frac{C k^4 k^2}{d(k+1)^3(k^4/N^4)}=O(1/q).                 \tag{LC.3}
+\]
+The three factors $k+1$ account for all three insertions.
+
+Choose $\lambda=\alpha q$ so small that $\lambda(A+A^{\mathsf T})$
+has row sums at most one. Complete with a diagonal holding probability.
+This symmetric kernel is stationary and has the stated forward branch.
+Realize the transpose by reversing the weighted paths with their original
+masses under counting measure. No efficient sampling from this auxiliary
+kernel is needed.
+
+For the intermediate bound fix a branch and positional choices, including
+gaps and $x$. Before the short rewrite all steps are bijections. During
+and after it, fixing the ordered original pair or four-cycle also determines
+the rewrite and the subsequent braids, with at most three residual
+spellings to allow for the choice using $U$. For fixed old and new short
+blocks even a partial rewrite is injective on the allowed inputs, since
+the exterior stays unchanged. There are at most $d$ old pairs and
+$O(N^4)$ old four-cycles. Sum the upper bounds on path weights over $x$
+and the gaps, whose uniform factors cancel. For pairs this costs at most
+$C k^2d/(k^2/d)$, and for four-cycles at most
+$C k^4 N^4/(k^4/N^4)=O(d^4)$. The present branch costs at most $k/d$.
+Pad each path to a common length before reversing. Under uniform input
+the reversed paths have the same intermediate masses at reversed times.
+This proves the claim.
+\end{proof}
+
+\subsection{Removing the loss in the uniform branch}
+
+The factor $1/q$ in (LC.3) comes from an insertion with $k+1$
+possible locations for the partner of $x$. We will instead keep its
+location fixed and randomize its label by a sequence of Hurwitz moves.
+The reverse count will then gain a factor of order $1/d$ in place
+of $1/(k+1)$.
+
+For $b\in T_N$ let $M_b$ be the symmetric transition matrix on $T_N$
+that stays put or conjugates by $b$ with equal probabilities. Call
+a list $b_1,\ldots,b_k$ good if every entry of $M_{b_1}\cdots M_{b_k}$
+is at most $2/d$.
+
+\begin{lemma}[Random passage through a prepared interval]
+\label{lem:clock-passage}
+Suppose each gate of a length-$k$ list, conditional on its predecessors,
+has a uniform branch of mass $\alpha q$ as in
+Lemma~\ref{lem:clock-stationary}. Carry an arbitrary fixed gate $x$
+rightward through the list using independent fair choices of the two
+Hurwitz moves. The list left behind is good with probability at least
+$1/2$. For any fixed good output list and final carried gate, the
+fraction of reverse coin strings recovering a specified initial $x$
+is at most $2/d$.
+\end{lemma}
+\begin{proof}
+At one crossing of the current gate $y$ with a list entry $a$, the
+outputs are $(a,aya)$ or $(yay,y)$. Each possible map from $a$ to
+the new list entry is a bijection for fixed $y$ and coin. Thus the
+output list retains the conditional uniform branch, by exposing the
+input list and coins from left to right. In reverse, from $(b,z)$
+the preceding carried gate is $bzb$ or $z$. Consequently the fraction
+in question is an entry of $M_{b_k}\cdots M_{b_1}$, the transpose of
+the forward matrix. This counts all reverse coins with equal weights
+before imposing any additional constraints.
+
+For the good-list probability, let $f$ be a zero-sum real row vector
+on unordered pairs, with $f_{ij}=f_{ji}$, and $s_i=\sum_{j\ne i}f_{ij}$.
+Use counting norm on the pairs. Each $M_b$ is an orthogonal projection,
+and summing over exchanges of two neighbors of the same vertex gives
+\[
+ \sum_b\bigl(\|f\|^2-\|fM_b\|^2\bigr)
+ =\tfrac12\sum_i\sum_{\substack{j<l\\j,l\ne i}}(f_{ij}-f_{il})^2
+ =(N-1)\|f\|^2-\tfrac12\sum_i s_i^2\ge\tfrac N2\|f\|^2.
+\]
+Indeed $\sum_i s_i=0$, so $\sum_{i<j}(s_i+s_j)^2=(N-2)\sum_i s_i^2$.
+Apply Cauchy--Schwarz to $\sum_i s_i^2=\sum_{i<j}(s_i+s_j)f_{ij}$.
+Thus the conditional expected squared norm contracts by a factor
+at most $1-\alpha q/(N-1)$. Apply this to each evolving row minus
+the uniform row. The expected sum of squared deviations of all entries
+is at most $d\exp(-\alpha q k/(N-1))$. A bad list has squared deviation
+at least $1/d^2$. Since $qk/(N-1)\ge q^2N\gg\log N$, Markov's inequality
+proves the result.
+\end{proof}
+
+\begin{lemma}[Constant probability of a uniform gate]
+\label{lem:clock-amplification}
+On a suffix of at least $5k$ gates a stationary preparation step can
+supply an exactly uniform first gate with absolute constant branch
+probability $\rho>0$. It uses $O(m^2)$ elementary stages, each having
+density $O(d^4)$ from a uniform input.
+\end{lemma}
+\begin{proof}
+First apply Lemma~\ref{lem:clock-stationary} successively to $k$ suffixes,
+freezing one more leading gate at each step. This produces the list $R$
+of length $k$, with the conditional uniform branch, from every input.
+The whole sweep is stationary, by conditioning on each already frozen
+prefix. Starting from this configuration consider again the four blocks
+$R,U,V,D$. Choose a uniform $x$ independently. Always create $x,x$
+from $D$, using the same two alternatives as before, whether or not
+$x$ occurs in $R$. Move the square unchanged to the front. Keep the
+first $x$ and carry the second right through exactly $R$ by the random
+passage of Lemma~\ref{lem:clock-passage}. The word now begins with
+$x,R',y$, where $y$ is the final carried gate. Insert the residual
+gates into $U,V$ as before when applicable. Retain the path only if
+$R'$ is good. Its law depends on $R,x$ and the passage coins alone,
+since the extraction and the square slide leave $R$ intact. Thus for
+each input and each $x$ at least half the conditional mass is retained.
+
+This gives a substochastic proposal. To bound a column first sum over
+the pre-sweep inputs, using stationarity of the sweep under counting
+measure. For a fixed retained output, $x,R',y$ are known. Each reverse
+coin string determines a unique original $R$ and carried input.
+By the lemma the total coin weight compatible with $x$ is at most
+$2/d$. The count for $U,V,D$ is unchanged. The two column bounds are
+therefore
+\[
+ \frac{k^2d}{d(k^2/d)}\,\frac{2}{d}=O(1),\qquad
+ \frac{C k^4 k^2}{d(k+1)^2(k^4/N^4)}\,\frac{2}{d}=O(1).
+\]
+Here the good-list test is imposed on the \emph{output} of the passage.
+Using only a good input list would not give the displayed reverse
+estimate.
+
+Add the transpose, scale by a sufficiently small absolute constant
+and complete the diagonal as before. Each possible first gate now
+has mass at least $\rho/d$ from every input, which gives the asserted
+mixture. The intermediate stage bounds for the sweep follow by
+stationarity between its steps. For subsequent stages drop the
+retention test. For each fixed string of passage coins the passage is
+a braid bijection. Thus the proof of the earlier intermediate density
+bound applies, summing the coin weights to one in place of summing
+the gap choices for $x$. Reversal of the retained paths preserves these
+bounds. The sweep accounts for the $O(m^2)$ time.
+\end{proof}
+
+
+\subsection{Two synchronizing intervals and the encoded law}
+
+Expose a square at the very front of the input and give it a fixed
+color $u_*$. Use the rule of Lemma~\ref{lem:clock-supply} on the first
+$k$ gates with all $h_i=1$, extracting an equal pair uniformly if
+available in the stated quantity and otherwise a uniform simple
+four-cycle. In the latter case use a fixed residual spelling. This always
+succeeds. The remaining core has length $L$ and product $g$. For uniform
+input its density relative to $\pi_{L,g}$ is $O(d)$. Indeed for a
+specified core the sum of input probabilities of producing it, under
+counting measure on inputs, is at most
+\[
+ C\left(\frac{k^2d}{k^2/d}+
+          \frac{k^4 N}{k^4/N^4}\right).
+\]
+The two residual gates at the front of the core in the second term
+leave at most one vertex unspecified. Multiply by $Z_{L,g}/Z_{m,g}
+=O(d^{-2})$ from (LC.2). Intermediate densities in this initial
+extraction are $O(d^4)$ as in Lemma~\ref{lem:clock-stationary}.
+
+Apply Lemma~\ref{lem:clock-amplification} to the core, freeze its first
+gate, and repeat on the remaining suffix until $2k$ gates have been frozen. There are always
+$5k$ active slots available. Each step preserves $\pi_{L,g}$ by
+conditioning on the frozen prefix, so the final core density remains
+$O(d)$. The entire preparation takes $O(m^3)$ elementary stages.
+On the physical word each stage has density $O(d^7)$ relative to
+$\pi_{m,g}$, allowing $O(d)$ for the entering core, $O(d^4)$ for an
+intermediate stage and $O(d^2)$ for attaching the fixed square.
+Crucially, from any initial word each successive frozen gate has a
+uniform branch of probability $\rho$, conditional on all preparation
+history up to that step.
+
+\paragraph{Lazy instructions.}
+For a uniform pair $(i,j)\in[N]^2$ place label $i$ at position $j$,
+swapping with its current position or holding if already there.
+At any deck the probability of a hold is $1/N$, and each particular
+gate has probability $(1-1/N)/d$. Common instructions are nonexpansive
+in transposition distance $D$. For decks one swap apart, equal positions
+of $i$ give identical right updates. Otherwise placing $i$ either
+merges the decks or leaves them one swap apart. Use a geodesic for
+general decks. Moreover, when exactly one deck holds, parity forces
+a decrease of at least one. Thus over any common interval the number
+of mismatched hold decisions is at most the initial distance minus
+the final distance.
+
+Use an instruction array of blocks $A_1,A_2,C_1,C_2$ with lengths
+$k,k,4L,4L$, respectively. Call its unconditional independent law
+$\mu$. From the prepared core choose a uniform starting deck in $S_N$.
+Use independent hold decisions of probability $1/N$. At a hold choose a
+uniform position $j$ and request its current label. Otherwise use the
+next core gate, requesting one of its two orientations uniformly.
+Stop encoding at the $L$th actual gate and fill unused instructions
+independently with law $\mu$. If the array ends too early the encoding
+fails. For probability calculations we can continue the reference after
+the core by ordinary independent instructions.
+
+Accept when both $A_i$ are constant maps on \emph{all} decks and both
+$C_i$ emit at least $L$ gates from every entrance deck. The latter
+condition ensures that encoding finished. We claim the joint success
+probability is at least $1/m$ separately for each original input.
+In each $A_i$ track the set of positions where some deck can differ
+from the reference, starting afresh with all positions. It is enough
+to maintain a superset. At a reference hold at $j$, delete $j$.
+At a reference gate placing the label from $u$ at $j$, send $j$ to $u$
+in the set, fixing the other positions and merging duplicates.
+Indeed all decks now agree at $j$. Outside $u,j$ any position from
+which another deck took that label already disagreed. If both $u,j$
+were good, both remain good.
+
+Expose the preparation of each of the first $2k$ physical gates only
+when requested. This is equivalent to the original experiment by
+independence of the hold decisions, starting deck and orientation coins.
+Conditional on this history, when the superset has size $s>0$ the
+next instruction decreases it with probability at least
+\[
+ \frac{s}{N^2}+
+ (1-1/N)\rho\,\frac{s(s-1)}{N(N-1)}
+ \ \ge\ a s^2/N^2                                         \tag{LC.4}
+\]
+for an absolute $a>0$. No hypothesis about the preparation law given
+a particular final core is used.
+
+Set $J=\lceil 8/(a q)\rceil$. For large $N$, $J<N$ and $4J\le k$.
+Truncate the time to reach size $J$ at $k$. Its expectation is at most
+$\sum_{s>J} N^2/(as^2)\le k/8$, by bounding the time spent at each
+size by a geometric waiting time. By Markov's inequality, with probability
+at least $1/2$ we reach $J$ in at most $\lfloor k/2\rfloor$ instructions. For each
+remaining size allow $\lfloor k/(2J)\rfloor$ trials. At size $s\le J$ the chance
+of a decrease within that allowance is at least
+$1-\exp(-a qs^2/(4J))\ge c(s/J)^2$.
+The product of these bounds is at least $c^J(J!/J^J)^2\ge\exp(-C J)$.
+This applies to the second block conditional on the first block's
+exposed past as well. Hence both synchronize with probability at least
+$\exp(-C'/q)$. Choosing $B$ large enough makes this at least
+$N^{-1/2}$ for sufficiently large $N$, since
+$q^{-1}\le 32\max(1,\log N/B)$.
+
+In each $C_i$ the reference emits at least $L+N$ gates except with
+probability $\exp(-cL)$ by the binomial tail bound. This includes
+the independent continuation. Mismatched holds cost at most $N-1$
+for any other deck, simultaneously. Subtracting these two failure
+probabilities proves the stated acceptance bound.
+For the finitely many smaller $N$ increase $B$ so $m\ge 2d$ and
+$\lfloor m/16\rfloor\ge 10N^2\log(2N)$. Extract a single repeated pair
+uniformly among equal pairs as in (MF.10), omit the suffix preparation
+and use $\lfloor m/16\rfloor$ instructions per $A_i$. From reference
+holds alone the expected superset size after $t$ steps is at most
+$N(1-N^{-2})^t$, giving the same conclusion. The extraction density
+bounds follow by (MF.10) and (LC.2), which apply equally to a fixed
+product here.
+
+Condition the entire experiment separately for each input on acceptance.
+All physical preparation bounds incur a factor at most $m$. Let $\nu$
+be the resulting array law for uniform original input. Then
+\[
+                        \nu\le C m^2 d\,\mu .                   \tag{LC.5}
+\]
+To see this, fix the array and a proposed stopping index. Traversing up
+to that index and right multiplying the output by $g^{-1}$ gives a
+constant map because a complete $A_i$ has been used. Its unique fixed
+deck is the only possible starting deck. Thus the array and stopping
+index specify the core. Relative to $\mu$, each actual gate costs
+a factor $d$ and each hold costs one. Before conditioning, this gives
+at most $C d\, d^L/(N!Z_{L,g})$ using the final core density, after
+summing over preparation histories. Apply (LC.2), sum over $O(m)$
+stopping indices and allow $m$ for conditioning. Unused coordinates
+retain their full product law before the success test.
+
+\subsection{Changing the instruction count at fixed physical length}
+
+Independently encode two independent uniform words. Replace coordinates
+of the first array by those of the second, from left to right. At each
+replacement an entire common $A_i$ is constant and an entire common
+$C_i$ has the required capacity. This is because each block outside
+the one being edited comes intact from one of the accepted arrays.
+
+\begin{lemma}[Crossing the level of $L$ gates]
+\label{lem:clock-level}
+In each array along this interpolation one can choose a prefix ending
+at or after the second $A$ block whose closed trajectory emits exactly
+$L$ gates. Consecutive arrays can be joined using $O(m)$ comparisons at
+this same level. Each comparison changes at most one instruction on
+the common prefix and adds or removes at most one final instruction.
+The two trajectories have a common deck just after an unchanged
+constant block.
+\end{lemma}
+\begin{proof}
+For each horizon $n$ from the end of $A_2$ through the array end,
+close the trajectory by applying $g^{-1}$ on the right at the seam.
+There is exactly one such trajectory by constancy. Cut immediately
+after the unchanged constant block. Its exit deck is fixed independently
+of $n$ and of which array we use. From this cut, traverse to the horizon,
+apply the seam and traverse the initial portion up to the cut.
+
+Let $F(n)$ count emitted gates. Increasing $n$ by one inserts a single
+instruction. A hold changes nothing. A swap adds one and puts the decks
+at distance one. The seam is an isometry, and on the common remainder
+at most one hold decision differs. Since the count has the parity
+of $g$, the increment is zero or two. The initial count is below $L$,
+and the final count is at least $L$ by capacity. Thus the level set
+is a nonempty integer interval. At a fixed horizon replacing a single
+instruction changes the count by at most two. Indeed if the two
+emission indicators at that instruction are $e,e'$, the local count
+difference is $|e-e'|$ and subsequent differences cost at most $e+e'$.
+
+Take the first hit in each array. Suppose their indices are $n<n'$,
+interchanging the arrays if necessary. At $n'-1$ the later array has
+count $L-2$, so the earlier one still has count $L$. Walk along the
+earlier level from $n$ to $n'-1$, then compare with the later array
+at $n'$. Equal first hits require only the direct comparison. The
+original encoding's own stopping horizon can be joined to its first
+hit along its level, and likewise at the other end. This also covers
+long intervals on which the count is constant.
+\end{proof}
+
+\paragraph{Splicing the two trajectories.}
+Orient each comparison from the longer prefix (old) to the shorter
+(new), reversing the resulting path when necessary. Use the common cut
+of Lemma~\ref{lem:clock-level}. In this cyclic reading a core with gates
+$t_1,\ldots,t_L$, cut after $j$ gates, becomes
+\[
+ t_{j+1},\ldots,t_L,\quad g^{-1}t_1g,\ldots,g^{-1}t_jg .
+\]
+This is the actual trajectory from the cut if, after the seam, we
+record the actual deck multiplied on the right by $g$. Its final deck
+is the common cut deck multiplied by $g$. To realize this order
+physically, first slide the reserved square unchanged past the first
+$j$ gates. Then rotate those $j$ gates to the back, one at a time,
+by forward Hurwitz moves. Carrying the first gate $t$ to the end of a
+word of product $g$ conjugates it by its suffix $tg$, giving $g^{-1}tg$.
+The square is now at the front. Each of these schedules is a fixed
+braid bijection for fixed $j$, of length $O(m^2)$.
+
+Align instruction indices cyclically, using a dummy hold on the new
+side for the possible missing last instruction before the seam.
+After any number of aligned indices write $i,j$ for the old and new
+numbers of actual gates emitted, and $P,Q$ for the respective recorded
+decks. Put $D=D(P,Q)$ and $r=2+i-j$. Then
+\[
+                      0\le D\le r\le4.                         \tag{LC.6}
+\]
+Indeed on common instructions neither $D+i-j$ nor $D+j-i$ increases,
+since a mismatched hold lowers $D$. At an exceptional index these
+quantities increase by at most twice the old and twice the new emission
+indicator respectively. The old side has at most two exceptional gates
+and the new side at most one. Both quantities start at zero. This proves
+(LC.6), and $D$ and $r$ have the same parity.
+
+Use the new prefix of $j$ gates, a deterministic length-$r$ spelling
+of $Q^{-1}P$, and the old suffix after $i$ gates. Pad a shortest
+spelling by squares, choosing $u_*^2$ for the initial and final
+connectors. The word has length $m$ and product $g$. Advancing one
+index changes only the connector and possibly one old gate, replacing
+them by possibly one new gate and the next connector. The two windows
+have equal length at most five and equal product. Empty and one-slot
+windows require no move. Simulate all others by the bounded pair paths
+above. At the end slide the square to the front and undo the new
+side's braid schedule. This constructs a physical path using only
+nonwrapping pair moves.
+
+\subsection{Counting visits}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lazy-clock-mixing}]
+There are $O(m^2)$ comparisons and each costs $O(m^2)$ elementary steps,
+so including both preparations the length is at most $T=C m^4$.
+We bound the expected number of visits to a particular word $z$ along
+the random path between independent uniform inputs.
+
+For the comparison portion first dominate the two accepted arrays by
+$C m^4 d^2$ times the law of two independent product arrays, by (LC.5).
+Index possible comparisons by the coordinate currently replaced, one
+horizon and a bounded choice of type, direction and common cut. This
+gives $O(m^2)$ indices including the two end adjustments. A given index
+occurs only a bounded number of times, since each traversal of a level
+is monotone and the two horizons in a comparison differ by at most one.
+We keep the event selecting a comparison only until we have derived
+necessary tests on the product arrays.
+
+Fix such an index and an aligned instruction step in its splice. Even
+partway through the bounded simulation the word outside the updated
+window is the new prefix before this step and the old suffix after it.
+For each possible common cut deck, prescribe the hold masks of these
+two pieces. Their numbers of emissions locate the window in $z$.
+The prefix therefore prescribes gate tests from the cut deck, and the
+window product in $z$ determines the old deck at which to start testing
+the suffix. After the seam one undoes the fixed conjugation when testing
+actual instructions. There is no test at the step being simulated.
+Each tested instruction index is used once, from a predetermined source
+array, even when the two trajectories use shared instructions. Thus
+these tests use distinct independent variables. If $b$ gates are
+prescribed, the probability for a given mask is
+\[
+          d^{-b}(1-1/N)^b (1/N)^{\#\text{holds}}.
+\]
+A dummy hold has weight one. Here $b\ge m-5$. The Bernoulli factors
+sum to at most one over possible masks, because the two tested index
+sets are fixed before the masks are chosen. Discarding all other
+requirements and summing over at most $N!$ cut decks bounds the mass by
+\[
+             N!d^{-(m-5)}\le4d^5\pi_{m,g}(z).                 \tag{LC.7}
+\]
+This bound applies at each of the bounded number of substeps, also
+when paths are used backwards. At the two ends of a comparison the
+full core test similarly gives $4d^2\pi_{m,g}(z)$, since $L=m-2$.
+The square slides and rotations are fixed bijections for each choice
+of the number of real gates before the cut. Allow $O(m)$ choices and
+$O(m^2)$ steps on each side.
+
+Consequently the expected visit count is at most $R\pi_{m,g}(z)$ with
+\[
+ R\le C\bigl[m^4 d^7+
+        m^4d^2\,m^2\bigl(m d^5+m^3 d^2\bigr)\bigr]
+       \le C' m^9 d^7 .                                      \tag{LC.8}
+\]
+The first term includes both preparations, their per-input conditioning
+factor and the reversed final preparation. The comparison terms count
+visits without conditioning the product arrays on a selected horizon.
+
+Each nontrivial pair edge has probability at least
+$p_*=[2(m-1)d]^{-1}$. For a cut of mass at most $1/2$, independent
+endpoints force an outward crossing with probability at least half the
+cut mass. The expected number of outward crossings is at most $R/p_*$
+times its stationary outward flow. Similarly Cauchy--Schwarz along
+each path and the visit bound give
+$\operatorname{Var}_{\pi_{m,g}} f\le TR\,\mathcal E_P(f,f)/p_*$,
+where $P$ denotes the half-lazy pair chain. This proves both polynomial
+bounds for pairs. The conditional-variance comparison in
+Corollary~\ref{cor:dense-project-mixing} uses only containment of pairs
+in triples, so it applies at every product and gives
+$\mathcal E_{\Klocal}\ge\mathcal E_P/6$. Apply it to indicators and
+arbitrary functions respectively. The lazy reversible mixing estimate
+with $\log Z_{m,g}\le m\log d$ gives (LC.1).
+\end{proof}
+
+\subsection{A limitation of synchronization by independent placements}
+
+\begin{proposition}[Cost of a constant instruction map]
+\label{prop:clock-limit}
+For $N-1\le t\le N^2/32$, a block of $t$ independent uniform
+placement instructions is constant on all decks with probability at
+most $\exp(-cN^2/t)$. In particular, when $m=o(N^2/\log N)$ no law
+dominated by a polynomial in $N,m$ times product measure on $O(m)$
+instructions can be supported on arrays containing such a synchronizing
+interval.
+\end{proposition}
+\begin{proof}
+The image of all decks consists of all bijections between a set of $s$
+free positions and a set of $s$ free labels, with the other entries fixed.
+Initially $s=N$. If both the requested position and label are free,
+the placement fixes that entry and every assignment of the remaining
+free entries is possible. If only the position is free, the old location
+of the requested label becomes free in its place. If only the label is
+free, the old label at the requested position becomes free instead.
+In either case swapping back recovers every required preimage.
+If neither is free, the fixed entries simply update. Thus until $s=1$
+the size drops by one with probability $s^2/N^2$ and otherwise holds.
+The map is constant exactly upon reaching size one.
+
+Set $r=\lfloor N^2/(8t)\rfloor$. Once at size $r$, at least $r-1$
+further decreases are necessary. Their number in the available time
+is dominated by a binomial variable with $t$ trials and probability
+$r^2/N^2$. The probability of at least $r-1$ successes is at most
+\[
+ \left(\frac{e t r^2}{(r-1)N^2}\right)^{r-1}
+ \le (e/4)^{r-1}\le\exp(-c N^2/t).
+\]
+Shorter blocks than $N-1$ cannot synchronize. A constant subinterval
+makes the whole array constant, so even an adaptively chosen interval
+satisfies the claimed obstruction after polynomial domination.
+\end{proof}
+
+This is an obstruction to one encoding. It supplies no mixing lower
+bound for the local chains. At $t$ of order $N^2/\log N$, the same
+two-stage waiting-time argument as for (LC.4), with exact decrease
+probability $s^2/N^2$ and $J=\lceil 8N^2/t\rceil$, gives a polynomial
+lower bound on synchronization under product measure. The order of the sufficient
+length in Theorem~\ref{thm:lazy-clock-mixing} is thus optimal for
+encodings requiring such a constant interval with polynomial density
+on a linear number of independent placements.
+
+The proof concerns the original local updates. Auxiliary holds never
+occupy physical slots. At odd identity lengths the fiber is empty.
+At $m=0$ it is a singleton, and for $N=2$ every feasible fiber is
+a singleton. At $m=2$ the pair chain refreshes the whole word on its
+active branch and $\Klocal$ has no window. The argument does not address
+near-minimal connected lengths or the all-endpoint $N\log N$ regime.
+The explicit slow band of Corollary~\ref{cor:explicit-slow-length-band}
+is unchanged.

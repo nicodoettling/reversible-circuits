@@ -1,5 +1,215 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Sparse global refresh and prescribed mean length (2026-12-16)
+
+**Proved by single-session author arguments, pending independent review.**
+[Section 26](papers/transposition_identity_samplers/sections/length_refresh.tex)
+and the [implementation and checks](experiments/20261216-130439-length-refresh/report.md)
+use ordered transposition words, rightmost-first product and explicit N,m.
+The unreconciled October sampler remains provisional. The new proposal
+has a different proof and uses code rejection with empty slots in the
+index range. It uses no unproved connected mixing hypothesis.
+
+- For every fixed c<c_* about 0.30833 the uniform fixed-length identity
+  law has an exact sampler in expected polynomial bit time for even
+  m<=c N^(2/3)(ln N)^(4/3). A single polynomial-work attempt is a
+  uniform refresh with probability Z/2^ceil(log2 M), otherwise a hold.
+  This probability is at least (1-o(1))/2 in that range. The modified
+  walk keeps a half hold and quarter pair heat bath, giving worst-case
+  O(1+log(1/epsilon)) mixing in completed steps.
+- On the scale f=N^(2/3)(ln N)^(4/3), the balanced obstruction is at
+  m~c_* f. For m~c f at fixed c>c_* and on that balanced family the
+  global code itself is slow. An upper code estimate and two matching
+  spanning-tree half-words give the same leading exponent. The greedy
+  positions then force exponentially many wasted indices in the large
+  component. The threshold concerns this proposal and the cap event.
+  Fixed all-length polynomial sampling remains open.
+- At any rational mean the bounded rule samples exactly, uniformly
+  conditional on length, in expected polynomial bit time. Its
+  quarter-refresh walk has TV <= (3/4)^u. At the balanced family the
+  mean absolute deviation is o(m). At linear means draws are usually
+  much shorter. The missing lengths have exponentially small total
+  mass. Uncapped maximum entropy instead puts almost all probability
+  on the empty word for polynomial means. This revises the historical
+  Gibbs question below without changing the fixed-length target.
+- Thinning gives expected logarithmic step work on a mutable word
+  at polynomial cost in steps. A buffered sparse implementation also
+  gives a worst-case logarithmic microstep with auxiliary memory.
+  A buffer swap can change every gate. The supplied Python reference
+  implements the high-level kernels. Its tuple copies have extra cost.
+
+Next check the matching constants in (LR.7)-(LR.8), the early-tail
+restriction (LR.9), and the entropy law's suppressed middle (LR.12).
+For fixed targets, seek a connected sampler when t gates use order
+t/log t labels and control the total cost of the other components.
+The [integration receipt](notes/project-map/integration-2026-12-16-length-refresh.md)
+retains prior map drift. Older statements in AGENTS.md predate the
+constructive pair connectivity proof and current quantitative results.
+
+## Can a reversible move escape the trap? (2026-12-16)
+
+**Proved by single-session author arguments, pending referee review.**
+[Section 25](papers/transposition_identity_samplers/sections/targeted_jumps.tex)
+adds two separate moves. The obstruction in Section 24 already permits
+state-dependent weights and nonreversibility. A change to the set of
+possible transitions is essential. Both new kernels have a half hold
+and retain active pair updates with probability 1/4. The project active
+{3,4,5} rule can replace pairs with the stated edit budget adjustment.
+
+- **Rare component trap.** For uniform identity words, freeze complete
+  components until a batch of at most L positions remains. A reversible
+  jump trades the capped side for a larger set of destinations. The
+  scatter branch exits that destination set. If all capped inputs are
+  eligible and pass D>=M, first exit from the cap takes at most eight
+  steps in expectation and every subset of the cap plus destinations
+  has escape at least 1/32 for fixed priority. This holds asymptotically
+  for L the even ceiling of C N^(2/3)(log N)^(4/3), L<=m<=N even,
+  component limit 2K with 1<=K<=eta L. Under stationarity the chance
+  of changing more than two slots with the pair version is exp(-Omega(L)).
+  This counts edits. Computing the selection test still takes work.
+- **Unresolved sparse gap and proved limitation.** Contract successful
+  batches as in Section 25.2. The projected gap is within a factor 26
+  of the original augmented gap. Its polynomial lower bound is open.
+  At the balanced family of Theorem 24.4 these two destination choices
+  are exponentially rare for any macroscopic batch, so even this
+  augmentation remains exponentially slow there. A replacement needs
+  appreciable stationary mass on both sides.
+- **Long words.** For all feasible endpoints the symmetric randomized
+  flag gives a worst-case gap >= c/(m^17 d^14) at
+  C N log(N+1)<=ell<=m/2, d=binom(N,2), N>=3. Its fixed-prefix
+  completion trial is called with probability O(exp(-c ell/N)) under
+  stationarity. Use exactly one unnormalized attempt on a positive
+  test. Repeating to success would change the reverse probabilities.
+  Worst-case mixing of the unmodified local chain at this length is open.
+
+[Report, code and exact checks](experiments/20261216-114740-reversible-cap-jump/report.md).
+The [map receipt](notes/project-map/integration-2026-12-16-targeted-jumps.md)
+preserves pre-existing drift. The earlier conditional irreducibility
+description in AGENTS.md predates the constructive all-endpoint proof.
+
+## How small can the heat-bath window be? (2026-12-16)
+
+**Proved by single-session author arguments, pending referee review.**
+[Section 24](papers/transposition_identity_samplers/sections/marked_windows.tex)
+uses rightmost-first products, a half hold, uniform nonwrapping start
+and exact same-product refresh. For every feasible endpoint, N>=3,
+the conclusions include every fixed choice of width 2 through m and
+the project K345 mixture. For identity take even m.
+
+- **Worst case.** At m>=C N^(3/2) sqrt(log N), gap >= c/(m^11 d^14),
+  d=binom(N,2). Pairs alone have gap >= c/(m^10 d^14). This lowers
+  the sufficient length by order sqrt(N)/(log N)^(3/2). The previous
+  quantitative bounds remain available on their own ranges.
+- **Most starts.** At m>=C N log(N/epsilon), at least a 1-epsilon
+  fraction of individual words have TV <= epsilon after
+  O(m^17 d^14 (m log d+log(1/epsilon))) steps. This reaches the
+  N log N scale at fixed inverse-polynomial error. The exceptional
+  set matters for the unresolved worst-case base question.
+- **All lengths.** For every sufficiently large N there is an even
+  m of order N^(2/3)(log N)^(4/3) at which even delta m changed slots
+  per step force exp(Omega(m)) worst-case time. A balanced family
+  also gives slowness from almost every start. Thus a logarithmic
+  window cannot work uniformly in m. The existing O(N log N) ideal
+  all-length upper bound remains.
+
+A complete marking record decodes to any product. Check the release of
+the first record in (MW.6) before fixing the second block's erased length.
+The first open step is a polynomial-density preparation with polynomial
+success probability from every word at the base length. The earlier
+barrier on constant maps of independent placements remains valid.
+See the [report](experiments/20261216-105420-marked-window-mixing/report.md)
+and [claim ledger](experiments/20261216-105420-marked-window-mixing/claim-ledger.md).
+Earlier entries retain their dated scope.
+
+## Uniform positions at linear target length (2026-12-15)
+
+**Proved by a single-session author argument, pending external review.**
+The target in [Section 23](papers/transposition_identity_samplers/sections/uniform_positions.tex)
+is uniform on increasing m-position sets spelling identity on each given
+host. Multiple occurrences of the same word count separately. Theorem
+23.1 is exact on every host, including reporting no witness. On uniform
+identity hosts and positive even m=Theta(N), expected bit time is
+exp(O((N log N)^(2/3))) for M=N^2 m and exp(O(sqrt(N) log N)) for
+M=N^3 m. Exceptional hosts can cost much more.
+
+Theorem 23.2 uses at most N^2 independent short uniform identities
+and polynomial additional work. Except on a superpolynomially small
+host fraction, conditional on success it has superpolynomially small
+position TV at M=N^2 m and is exact at M=N^3 m. The exception is not
+certified per input. The new short-word source takes exp(O(sqrt(N/log N)))
+expected bit time at m=Theta(N) by sampling support size and deferring
+rare tables. This remains the cost of the full faster method. No
+polynomial linear-length sampler or local mixing improvement follows.
+
+Lemma 23.3 sharpens the TV for the resulting word averaged over hosts
+to O(log^4(N) m^2/(sqrt(N) M)) at both schedules. Check the disjoint
+edges in the common positions, the exact correction products and the
+rare factorial fallback. See the [report](experiments/20261215-220640-uniform-linear-subsequences/report.md),
+[reference implementations](experiments/20261215-220640-uniform-linear-subsequences/positions.py)
+and [claim ledger](experiments/20261215-220640-uniform-linear-subsequences/claim-ledger.md).
+Earlier entries retain their dated scope.
+
+## Short identities from long hosts and exact direct sampling (2026-12-15)
+
+**Proved in a single-session author argument, pending external review.**
+Write L=ceil(log2(N+1)), B=8NL and d=binom(N,2). For N>=2 and
+m>=B the [new proof](papers/transposition_identity_samplers/sections/short_identity_extraction.tex)
+gives an exact uniform sampler at every endpoint of sign (-1)^m in
+expected polynomial bit time in N,m. It hides partners of marked
+insertions, samples a compatible tail and tests the swap count only
+after recovering the prefix. Rare fallback paths can be expensive.
+This reduces the sufficient order for fixed-accuracy direct sampling by
+a factor of N over the earlier rank recursion and adds exactness.
+It implements the growing-window refresh for m>=B. The local pair and
+K345 mixing questions below remain separate.
+
+For even m>=B, from a uniform identity host of even length M>=m+2dB,
+Theorem 22.2 returns literal increasing indices with probability at
+least 1/24. The successful law is exactly uniform and keeps the first
+m-B gates. For TV error delta<1/24 on the host the output TV is at most
+24 delta. Use fresh hosts for retries. Simply concatenating short
+identities forces all joins and does not supply the required law.
+
+At even 2<=m<=N and M>=N^2 m, Theorem 22.3 gives vanishing error
+for uniform choice among all successful sets of positions. Efficient
+selection remains open. Proposition 22.6 shows why a few large chunks
+fail at linear m. The existing sparse sampler can be transferred with
+unchanged error, and any general exact extractor with a freely chosen
+polynomial host of length at least B would yield a direct sampler.
+The gap between sparse and N log N remains. See the [audit](experiments/20261215-184458-short-identity-extraction/report.md)
+and [claim ledger](experiments/20261215-184458-short-identity-extraction/claim-ledger.md).
+Review the assignment bijection and the midpoint cost test first.
+Prior dated entries retain their original scope.
+
+## All-endpoint local mixing below quadratic length (2026-12-15)
+
+**Proved in a new single-session author argument, pending external review.**
+For N>=3, m>=B N^2/log N and every product of sign (-1)^m, the unchanged
+half-lazy pair and K345 kernels on the full uniform fixed-product fiber have
+gap >= c/(m^14 d^8) and Phi >= c/(m^10 d^8), where d=binom(N,2).
+Worst-case TV mixing takes at most C m^14 d^8 (m log d+log(1/epsilon))
+individual updates for 0<epsilon<=1/2. For identity take even m. This
+settles polynomial mixing at quadratic length within the new argument.
+Keep the sharper rates below at even m>=C N^(7/2) log N.
+
+[Theorem 21.1](papers/transposition_identity_samplers/sections/lazy_clock_mixing.tex)
+uses weighted four-cycles to expose squares even without repeated gates.
+An initial stationary sweep and a random Hurwitz passage through the
+prepared block yield a constant uniform branch for the next gate.
+Auxiliary label placements can hold. A variable stopping index lets
+one erase all holds and still splice trajectories at fixed physical
+length. Proposition 21.7 rules out requiring a constant interval under
+polynomial domination by O(m) independent placements below this order.
+
+The sufficient length improves by N^(3/2)(log N)^2 over the most recent
+handoff. The explicit worst-case slow band through small linear lengths
+is unchanged. The transition, sharp rates and all-endpoint N log N base
+remain unresolved. The older fallback-map synchronization question is
+separate. See the [proof audit](experiments/20261215-132054-lazy-bridge-mixing/report.md)
+and [ledger](experiments/20261215-132054-lazy-bridge-mixing/claim-ledger.md)
+for checks and limitations. Review the output-list conditioning in
+Lemmas 21.4–21.5 first. Older entries retain their dated scope.
+
 ## Uniform middle-deck and tensorized dense improvement (2026-12-15)
 
 **Proved with correlated internal audit:** for N>=3 and even

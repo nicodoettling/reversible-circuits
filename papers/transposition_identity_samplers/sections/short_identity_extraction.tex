@@ -1,0 +1,599 @@
+\section{Shortening Bridges and an Exact Direct Sampler}
+\label{sec:short-identity-extraction}
+
+After a long identity word has mixed, can we read a shorter identity
+word from it? A fixed prefix almost never works. We give an adaptive
+procedure that keeps all but $O(N\log N)$ gates of the desired output
+as one literal prefix and finds the remaining gates in order farther
+along the host. Its main ingredient also yields an exact sampler without
+a host. At much shorter lengths we bound the error from choosing
+uniformly among all successful sets of positions and show why keeping
+a few long stretches cannot work.
+
+Use rightmost-first products on $N\ge2$ labels. Let $d=\binom N2$,
+$L=\lceil\log_2(N+1)\rceil$, $B=8NL$, and let $h_l(g)$ denote the
+probability of product $g$ for $l$ independent uniform transpositions.
+Write $U_{l,g}$ for the uniform law of such words conditional on $g$.
+For $l\ge2NL$ equation (CB.7) gives
+\[
+ 1\le N!h_l(g)\le3 \quad\text{if }\operatorname{sgn}(g)=(-1)^l ,
+ \qquad h_l(g)=0\quad\text{otherwise}.                 \tag{EX.1}
+\]
+Indeed for $N\ge3$,
+$N^2\exp(-l/(N-1))\le N^{2-2/\log 2}\le 3^{-0.88}<\log(3/2)$.
+The case $N=2$ is exact. The factor of two from the
+reachable parity class is included here.
+
+\begin{theorem}[Exact bridges above a multiple of $N\log N$]
+\label{thm:marked-exact}
+For every $m\ge B$ and every $g$ of sign $(-1)^m$, there is an exact
+sampler for $U_{m,g}$ with expected bit time polynomial in $N,m$.
+The input labels are explicit and randomness consists of fair bits.
+\end{theorem}
+
+\begin{theorem}[Literal extraction]
+\label{thm:literal-extraction}
+Let $m\ge B$ and $M\ge m+2dB$ both be even. Given one word of law
+$U_{M,\id}$, a randomized algorithm returns failure or $m$ strictly
+increasing indices. It succeeds with probability at least $1/24$.
+Conditional on success the actual gates at those indices have law
+$U_{m,\id}$. The first $m-B$ indices are $1,\ldots,m-B$.
+The expected bit time is polynomial in $N,M$. The guarantee averages
+over the input word. Fresh independent hosts may be used for retries.
+\end{theorem}
+
+The sufficient host length includes $M=N^2 m$ since $2d=N(N-1)$.
+Only the direct theorem is needed to generate a short word from scratch.
+Both statements concern sampling, independently of any mixing-time bound.
+
+There is also an implementation consequence for
+Theorem~\ref{thm:growing-window-mixing}. Its own block length
+$B_0=\lceil8N\log(N+1)\rceil$ satisfies $2B_0\ge B$ since
+$L\le2\log(N+1)$ (check $2\le N\le4$ directly). At $m\ge B$,
+a refresh in that theorem uses either the whole word or a union of
+length at least $2B_0$. Thus every such conditional draw has expected
+polynomial bit cost. This does not implement all whole-word updates
+at $m<B$ or bound mixing of the fixed-size pair chain there.
+
+\subsection{The cost of cutting at predetermined positions}
+
+For even $0\le m\le M$ fix an $m$-subset of positions.
+Move the selected letters to the front in their original order by $(a,b)\mapsto(b,bab)$. They are
+unchanged and the whole procedure is bijective. Therefore under
+$U_{M,\id}$ the success probability of product identity is
+\[
+              \frac{h_m(\id)h_{M-m}(\id)}{h_M(\id)}.       \tag{EX.2}
+\]
+Given success every selected identity word has the same number of
+completions. This applies equally to any mask drawn independently of
+the word.
+
+Suppose $M-m\ge8NL$ and $m$ grows with $N$. The ratio in (EX.2)
+is at most $3h_m(\id)$. For even $j\le m$, $h_m(\id)\le h_j(\id)$
+by even spectral moments of the symmetric transposition walk.
+An identity word of length $j$ uses at most $j$ labels. Indeed its
+nontrivial components on $v$ vertices need at least $2v-2\ge v$ gates
+each. Thus with $j=\min(m,2\lfloor N/8\rfloor)$, for large $N$,
+\[
+ h_j(\id)\le \binom Nj
+    \left(\frac{\binom j2}{d}\right)^j\le(ej/N)^j .
+\]
+This is smaller than every inverse power of $N$, by separating
+$j\le\sqrt N$ and $j>\sqrt N$. Even a polynomial-size predetermined
+list of masks fails with high probability. Choosing uniformly among
+the successful masks of each host has a different bias. For example,
+at $N=3,M=6,m=4$, every host has a witness but the output TV distance
+is $17/567$ by complete enumeration in the accompanying check.
+
+\subsection{Uniform choice among successful subsequences}
+
+There is a positive statistical result even at the slow lengths.
+It concerns the number of valid sets of positions. Two different sets
+spelling the same word count separately.
+
+\begin{theorem}[Uniform choice given all witnesses]
+\label{thm:many-witnesses}
+Let $2\le m\le N$ be even and let $M\ge N^2m$ be even. In a word of
+law $U_{M,\id}$ let $X$ count the $m$-subsets spelling an identity.
+Put
+\[
+  \xi=\frac{N^2m}{M}\min\left\{\frac{\sqrt m}{N},
+                                  \frac{(\log N)^2}{m}\right\}.
+\]
+Then $\operatorname{Var}(X)/(\mathbb E X)^2=O(\xi^2)$ and
+$\Pr(X=0)=O(\xi^2)$. Given $X>0$, selecting uniformly among the $X$
+witnesses produces a word within $O(\xi)$ in TV of $U_{m,\id}$,
+averaging over the host. This gives an error bound of order
+$(\log N)^2/N$ at linear $m$ and $M=N^2m$, and a further factor $N$
+improvement at $M=N^3m$. The theorem supplies no polynomial-time
+implementation of this selection rule.
+\end{theorem}
+\begin{proof}
+Write $h=h_m(\id)$, $R=h^{-1/m}$. For independent uniform gates
+consider two fixed masks intersecting in $j$ places. Conditional on the
+letters of the first mask, the second has $m-j$ independent gates
+interspersed with fixed transpositions. Move the fixed ones together
+by conjugating the independent ones. Their new laws are still
+independent uniform. The chance of the second identity is at most
+\[
+  \max_x h_{m-j}(x) \le h^{1-j/m}.
+\]
+Indeed for the symmetric transition matrix $W$ of the transposition
+walk, Cauchy--Schwarz bounds the absolute matrix entries of $W^a$
+by the common diagonal of $|W|^a$, with spectral absolute value.
+The diagonal is common by translation invariance. Power means on the
+spectral measure at the identity bound this diagonal by
+$h^{a/m}$ for $0\le a\le m$ because $m$ is even. For $j=0,1$ the
+conditional probability is exactly $h$, by independence or by
+conjugacy of the single shared letter. Thus the joint probability
+divided by $h^2$ is one for $j=0,1$ and at most $R^j$ otherwise.
+
+Under the bridge, the law of any at most $2m$ specified letters has
+density $1+O(\Delta)$ relative to independent gates, with
+$\Delta=N^2\exp(-(M-2m)/(N-1))$, by the sorting proof of (EX.2)
+and (CB.7) for sufficiently large $N$. This holds multiplicatively
+also for both mask events together. For two independent uniformly
+chosen masks the intersection size $J$ satisfies
+\[
+  \Pr(J=j)\le\mathbb E\binom Jj
+   =\binom mj\frac{(m)_j}{(M)_j}\le\frac{(m^2/M)^j}{j!}.
+\]
+Consequently the relative variance is at most
+\[
+ O(\Delta)+(1+O(\Delta))\sum_{j\ge2}\frac{(m^2R/M)^j}{j!}.
+                                                               \tag{EX.3}
+\]
+
+To bound $R$, pair the $m$ slots and assign pairwise disjoint edges
+to the pairs. The pairing is recoverable from the word. Hence
+\[
+  h\ge\frac{(m-1)!!\,(N)_m}{2^{m/2}d^m},
+  \qquad R=O(N/\sqrt m),
+\]
+using $(N)_m\ge(N/e)^m$ and $(m-1)!!\ge(m/2)!$.
+For large $N$ and $m\ge 2\log N$ confine the word to
+$s=\lfloor m/\log N\rfloor$ fixed labels. Matching two independent
+half-word products gives
+$h\ge (\binom s2/d)^m/s!$ by Cauchy--Schwarz. This gives
+$R=O((N\log N/m)^2)$, also true for smaller $m$ by the first bound.
+Thus $m^2R/M=O(\xi)=o(1)$ and $\Delta=O(\xi^2)$.
+Equation (EX.3) and Chebyshev's inequality prove the first two claims.
+
+Finally draw a uniform mask and condition on its product being identity.
+Its letters now have exactly the target law by (EX.2). The resulting
+host law has density $X/\mathbb E X$ relative to the original host.
+Given that host, the successful mask is uniform. The two host laws are
+within $\tfrac12\sqrt{\operatorname{Var}(X)}/\mathbb E X$ in TV.
+Conditioning the original host on $X>0$ costs another $\Pr(X=0)$ in
+TV. Apply the same uniform witness choice to both laws.
+\end{proof}
+
+For a fixed host $t_1,\ldots,t_M$, let $D_i(a,x)$ count subsequences
+of length $a$ and product $x$ starting at or after $i$. Splitting
+according to the use of position $i$ gives
+\[
+ D_i(a,x)=D_{i+1}(a,x)+D_{i+1}(a-1,t_i x).
+\]
+Use $D_{M+1}(a,x)=\mathbf{1}_{\{a=0,x=\id\}}$ and zero for negative
+length. Choose skip or take with weights given by the two summands.
+The table can have order $N!$ products in a layer. Conditioning on a
+specific host generally destroys the conjugacy symmetry of the
+independent-gate recursion.
+
+\subsection{Leaving a random permutation unspecified}
+
+We use a lazy auxiliary walk with \emph{distinguishable} holds.
+One step with $c$ hold choices is uniform among
+\[
+ (i,j),\ i\ne j,\qquad (i,i,a),\ 1\le a\le c .
+\]
+There are $N(N-1+c)$ possibilities. The first kind swaps the entries
+at positions $i,j$ of a deck $p$, thus right multiplying by $(i\,j)$.
+The others hold. The distinct choices are needed for counting even
+though the final word discards all holds.
+
+Put $K=\max(1,\lfloor\sqrt N/2\rfloor)$ and $t=NL$.
+Draw a prefix of two independent stages of $t$ and $5t$ steps, the first
+with $c=K$ and the second with $c=1$, starting at the identity deck.
+A record reveals part of the prefix while leaving assignments of labels
+to positions unspecified. A group consists of a set of positions and
+an equally large set of labels occupying them. Both sets are public.
+The correspondence between them is hidden. Outside all groups the
+current deck entries are public.
+
+\paragraph{First stage.}
+Start $K$ disjoint empty groups numbered $1,\ldots,K$.
+Give ungrouped positions rank $K+1$ and grouped positions their group
+number. For a swap $(i,j)$, propose the group of $j$, if any. For a hold
+$(i,i,a)$ propose group $a$. Insert $i$ into the proposed group exactly
+when its number is strictly less than the current rank of $i$.
+The record for an insertion reveals the destination group, $i$ and
+the entering label $p(i)$, hiding the partner $j$ and even whether
+there was a hold. The deck still performs the drawn step. Remove $i$
+and its entering label from their previous group if needed. Add the
+position and label to the destination sets.
+
+On any other step reveal the entire symbol and transport the group
+positions by its swap, keeping each group's label set. Once any group
+has size $K$, cease insertions until the end of this stage, revealing
+and transporting on all remaining steps. At that end keep the winning
+group alone, revealing all other assignments. If there was no winner,
+reveal the full prefix, including the second stage, as a fallback.
+
+\paragraph{Second stage.}
+With one retained group apply the same rule with one hold choice.
+The group grows until the prefix ends. If its size after
+$\lfloor5t/2\rfloor$ steps of this stage is less than $9N/10$, or if more than $K$ positions remain
+outside at the end, reveal the whole final deck. We refer to this
+case also as fallback. It suffices to reveal the final deck since
+the record can then be inverted.
+
+\begin{lemma}[Exact remaining assignments]
+\label{lem:marked-assignments}
+At the end, write $k$ for the remaining group size, taking $k=0$ on
+fallback. Conditional on the public record, all $k!$ assignments are
+equiprobable and each determines the entire prefix uniquely.
+\end{lemma}
+\begin{proof}
+Inductively there is one equally weighted prehistory for each tuple
+of assignments inside the current groups. A revealed step transports
+these assignments bijectively. At an insertion, condition first on the
+revealed incoming label, which fixes the old entry at $i$ even if that
+position belonged to another group. All assignments on the remaining
+donor positions are still available. For a receiving group of size $s$
+the possible partners are exactly its $s$ positions and $i$ itself,
+the latter represented by the single hold tagged with that group.
+All choices have equal mass. Every assignment on the enlarged group
+determines the partner by locating the incoming label in it. Swap back
+to recover the old assignment. This proves the induction also for
+transfers between groups. The stopping rules use public sizes. Revealing
+discarded assignments just fixes the corresponding coordinates of a
+Cartesian product. Reverse the recorded steps to recover the literal
+prefix, including all its hold decisions.
+\end{proof}
+
+\subsection{An exact unnormalized trial}
+
+Let $a_1,a_2$ be modes of the two binomial counts of actual swaps,
+with trial counts $t,5t$ and respective swap probabilities
+$(N-1)/(N-1+c)$ for $c=K,1$.
+Take $a=a_1+a_2$ and let $\beta$ be the probability that the
+\emph{total} count is $a$. Then
+$\beta\ge(5t+1)^{-2}$ by independence. Append $b=m-a\ge2NL$
+independent uniform actual gates with product $Q$. Before imposing
+the endpoint, conditional on total count $a$ the erased prefix and
+tail form exactly $m$ independent uniform gates. This follows even
+conditional on any fixed mask of holds.
+
+We sample from this joint experiment with two tests. The order of the
+tests is essential since the hidden assignments can affect the count.
+Given the public record let $F$ be the positions of the remaining group.
+Only the entries $p(i)$ with $i\notin F$ are used at this point.
+Compute the probability $q$ of the tail constraints
+\[
+            Q(g^{-1}(p(i)))=i,\qquad i\notin F.             \tag{EX.4}
+\]
+Indeed $pQ=g$ requires $p=gQ^{-1}$. These constraints are sufficient
+because the unused labels fill precisely $F$. For each compatible tail
+there is exactly one successful prefix assignment. The conditional
+endpoint probability is $q/k!$, bounded by $3/N!$ by (EX.1), since
+(EX.4) allows exactly $k!$ tail permutations before parity restrictions.
+
+\begin{enumerate}
+\item Keep the record with probability $N!q/(4k!)$, otherwise fail.
+\item Draw a uniform tail subject to (EX.4). Recover the deck $gQ^{-1}$
+and invert the record. Fail if the recovered total number of swaps
+is different from $a$. Otherwise erase holds and append the tail.
+\end{enumerate}
+
+Conditional on a fixed record, each compatible tail has mass before the
+count test equal to $N!/(4k!d^b)$. Before the count test this gives
+precisely $N!/4$ times the original joint measure restricted to $pQ=g$.
+Hence every output word of product $g$ has identical unnormalized mass
+$\beta N!/(4d^m)$ and the trial returns a word with probability
+\[
+                 \frac{\beta N!}{4}h_m(g)
+                 \ \ge\ \frac{1}{4(5t+1)^2}.               \tag{EX.5}
+\]
+In particular $\beta$ depends on $N$ alone, which will allow us to
+compare two different lengths without knowing either bridge count.
+
+\paragraph{Computing and sampling the tail.}
+Write $r=N-k$. Outside fallback, track the images of the ordered
+$r$-tuple in (EX.4), applying gates from right to left. Start with
+the specified arguments and terminate at the specified images. The
+number of ways to finish in zero steps is the indicator of the target
+tuple. For positive remaining length sum the preceding layer at the
+$d$ possible next tuples, counting each gate separately. This computes
+$q$ as an integer divided by $d^b$. Sampling each gate proportionally
+to its continuation count and reversing the list produces a uniform
+compatible tail. The table has at most $(b+1)N^r$ entries. For $r=0$
+draw independent gates directly.
+
+In fallback the entire required product is fixed. Use the cycle-type
+recursion of Section~\ref{sec:additional-sampling-regimes}. For clarity,
+the count of words of length $l$ and product $x$ is constant on cycle
+types. It is the identity indicator at zero and the sum of the
+length-$(l-1)$ counts at $(i\,j)x$ over all $i<j$. Compute rows
+using one representative of each type, then sample using the literal
+permutation and the individual summands. This costs
+$\exp(O(\sqrt N))\operatorname{poly}(N,m)$ bit operations. Indeed for
+$u=N^{-1/2}$ the partition generating function gives
+\[
+ \log p_{\rm part}(N)\le uN+
+ \sum_{j\ge1}\frac{1}{j(e^{uj}-1)}
+ \le uN+\frac{2}{u}.
+\]
+All counts have polynomial bit length. In particular these recursions
+never require enumerating permutations of an unspecified group.
+
+\subsection{Why the exceptional tables are affordable}
+
+We bound cost under the original record law, before any acceptance
+test. Until the first group wins, the total grouped population $S$
+is nondecreasing. Transfers preserve $S$. An ungrouped first position
+and either a grouped partner or a hold increase it, with probability
+\[
+  \frac{(N-S)(S+K)}{N(N-1+K)}\ge\frac{S+K}{2N}.
+\]
+Indeed $S<K^2\le N/4$ until a win for $N\ge4$, and $S=0$ before
+winning for $N=2,3$. By $K^2$ increases some group must have won.
+In the second stage, starting at $K$, the size $k$ increases with
+probability $(N-k)(k+1)/N^2$.
+
+Thus each of the two hitting times, for a first win and for reaching
+$\lceil9N/10\rceil$ after a win, is dominated by a sum of independent
+geometric waiting times. For the first take parameters
+$p=(S+K)/(2N)$ for $0\le S<K^2$, and for the second take
+$p=k(N-k)/N^2$ for $K\le k<9N/10$. One may thin the increase events
+at each size and put zero waiting time at sizes skipped by early
+stopping. All parameters are at least $K/(10N)$. The respective sums
+of reciprocals satisfy
+\[
+  2N\sum_{S=0}^{K^2-1}\frac1{S+K}\le N(\log N+O(1)),\qquad
+  N\sum_{K\le k<9N/10}\left(\frac1k+\frac1{N-k}\right)
+  \le N(\tfrac12\log N+O(1)).
+\]
+With $\theta=K/(80N)$ a geometric variable on $\{1,2,\ldots\}$ obeys
+\[
+  \log\mathbb E e^{\theta G_p}
+  =-\log(1-(1-e^{-\theta})/p)
+  \le \frac{8\theta}{7p}.
+\]
+Both tests allow at least $t$ steps and $L\ge\log N/\log 2$.
+Since $8/7<1/\log 2$, the probability of no winner by $t$ or of
+missing $9N/10$ by the second-stage midpoint is at most
+\[
+  2\exp\{\theta N((8/7)\log N+O(1)-L)\}
+    =\exp(-\Omega(\sqrt N\log N)).                         \tag{EX.6}
+\]
+
+Conditional on any history reaching $9N/10$ on time, the outside count
+$r=N-k$ subsequently drops by one with probability at least $9r/(10N)$.
+For $1\le j\le N$ the falling factorial $(r)_j$ therefore contracts
+in conditional expectation by a factor at most $1-9j/(10N)$ per step,
+since $(r-1)_j/(r)_j=1-j/r$ for $r\ge j$. At the end, before any
+fallback, this gives
+\[
+ \Pr(r\ge j\mid\text{midpoint history})
+ \le N^j\exp(-9jt/(4N))\le N^{-2.2j}.                      \tag{EX.7}
+\]
+In particular the probability of fallback is
+$\exp(-\Omega(\sqrt N\log N))$, paying for the cycle-type table.
+For the remaining records even a quadratic search through the tuple
+table costs at most $N^{2r}\operatorname{poly}(N,m)$. Its expectation
+is polynomial by summing (EX.7). The midpoint test ensures that a history
+outside the scope of (EX.7) always uses the cycle-type table.
+
+Sampling a rational coin by integer rejection takes an expected
+polynomial number of bit operations in its bit length. All the trial
+weights have polynomial bit length. By (EX.5), independent repetition
+to success has polynomial expected bit cost, proving
+Theorem~\ref{thm:marked-exact}. In this argument one divides mean trial
+cost by trial success probability, since entry into a trial depends only
+on previous trials. No independence of cost and outcome within a trial
+is required. Individual runs can have superpolynomial cost.
+
+\subsection{Comparing endpoint probabilities without counting them}
+
+\begin{lemma}[Exact ratio coin]
+\label{lem:marked-ratio}
+For $u,v\ge B$ and endpoints $g,h$ of the respective reachable signs
+there is an expected polynomial bit algorithm returning one with
+probability $z=h_u(g)/(4h_v(h))$ and zero otherwise.
+\end{lemma}
+\begin{proof}
+Let $p,p'$ be the respective probabilities of success in a single
+trial (EX.5). Then $z=p/(4p')\le3/4$ by (EX.1). For $i\ge0$ put
+\[
+ H_i=512\cdot 2^i,\qquad c_i=1+\frac{1}{32\cdot2^i},
+ \qquad z_0=z,\qquad z_{i+1}=c_i z_i .
+\]
+All $z_i\le(3/4)\exp(1/16)<4/5$. Start at level $i=0$ and height
+$j=1$. While $0<j<H_i$ move down one with probability $z_i/(1+z_i)$,
+otherwise up one. To implement one move select a numerator or denominator
+trial with odds $(\prod_{a<i}c_a)/4$ to one. Run the selected trial
+from scratch. Repeat this selection on failure until a success, moving
+down for the numerator and up for the denominator. The relative success
+weights give exactly the required odds $z_i$.
+
+At zero return one. At height $H_i$, with probability $c_i^{-H_i}$
+enter level $i+1$ at the same height, otherwise return zero. The value
+$z_i^j$ is harmonic for each interior move and is preserved in
+expectation at level changes. The upward drift is at least $1/9$.
+Stopping at the boundary or after a fixed number of moves bounds the
+mean number of moves per entered level by $9H_i$, by summing the drift
+and using $j\le H_i$. The chance of continuing to another level is at
+most $c_i^{-H_i}\le e^{-8}$. Thus termination holds almost surely.
+Taking expectations of the bounded harmonic value up to termination
+gives the claimed probability.
+
+The trial race has polynomial expected cost per move by (EX.5).
+The selection odds have $O((i+1)^2)$ bits. The boundary coin uses
+integers with $O((i+1)H_i)$ bits, computable by repeated squaring.
+Even with quadratic multiplication, the resulting costs, polynomial
+in $N,u,v$ times $O((i+1)^6 H_i^2)$ per entered level, are summable
+against $e^{-8i}$.
+\end{proof}
+
+\subsection{Extracting a literal subsequence}
+
+\begin{proof}[Proof of Theorem~\ref{thm:literal-extraction}]
+Write the host as $A,R,D$ of lengths $m-B,2dB,s$ respectively,
+where $s=M-(m-B)-2dB\ge B$. Use the same letters for word products
+in formulas. With respect to independent uniform gates the joint density
+of the first two parts is
+\[
+           \frac{h_s((AR)^{-1})}{h_M(\id)}.
+\]
+Use Lemma~\ref{lem:marked-ratio} to retain the host with probability
+\[
+               \frac{h_B(A^{-1})}{4h_s((AR)^{-1})}.        \tag{EX.8}
+\]
+All signs match by construction. The resulting subprobability density
+is $h_B(A^{-1})/(4h_M(\id))$. Its mass is
+$h_m(\id)/(4h_M(\id))\ge1/12$ by (EX.1). Thus on retention $A$ has
+exactly the prefix law of the desired short bridge, and $R$ consists
+of independent uniform gates independent of $A$.
+
+Draw $Y$ independently given $A$ from $U_{B,A^{-1}}$ by
+Theorem~\ref{thm:marked-exact}. Scan $R$ for the letters of $Y$ in
+order, taking the first possible match at every step. Report failure
+if the scan runs out. For each fixed $Y$ the probability of a complete
+match is
+\[
+ \Pr\{\operatorname{Bin}(2dB,1/d)\ge B\}
+ \ge 1-\exp(-B/4)\ge1/2.
+\]
+Indeed each fresh gate hits the next prescribed letter with conditional
+probability $1/d$, extending the prescription arbitrarily after the
+last hit. This probability of completion is independent of the word,
+so conditioning on a complete match leaves the exact law of $AY$
+unchanged. Return the prefix indices followed by the matched positions.
+\end{proof}
+
+\paragraph{Imperfect hosts and retries.}
+If the host law is within TV distance $\delta<1/24$ of uniform, the
+success probability is at least $1/24-\delta$ and the successful output
+law is within $24\delta$ of the target. Indeed include a failure symbol
+and apply TV contraction. If $p,p'$ are the exact and perturbed success
+probabilities and $\mu,\mu'$ the two conditional laws, then
+\[
+ 2p\,d_{\rm TV}(\mu,\mu')\le
+ \|p\mu-p'\mu'\|_1+|p-p'|\le 2\delta.
+\]
+Reusing the same host until success can change its weighting. The
+guarantee uses a fresh host for each independent retry. Simply
+concatenating short identity words leaves every original cut at the
+identity, so it does not supply the required host law.
+
+\subsection{How much of a long word survives in the slow regime?}
+
+There is an obstruction even if the extraction rule chooses its cuts
+after seeing the entire host. Write $V$ for the number of labels touched
+by a word and use natural logarithms in this subsection.
+
+\begin{proposition}[Short supports and contiguous runs]
+\label{prop:extract-runs}
+Fix $0<\alpha<1/3$. Let $N^{2/3+\alpha}\le m=o(N\log N)$ be even.
+Under $U_{m,\id}$,
+\[
+       c_\alpha m/\log N\le V\le C_\alpha m/\log N
+\]
+except with probability $\exp(-\Omega_\alpha(m))$. Suppose $M$ is
+polynomial in $N$, even, and $M-m\ge B$. For any rule extracting
+an ordered length-$m$ subsequence of a uniform identity host with at
+least inverse-polynomial success and exact conditional output law,
+the following hold with probability tending to one given success:
+\begin{enumerate}
+\item No retained contiguous run of host positions has length greater
+than $C_\alpha m/\log N$.
+\item The number of runs is at least
+$\displaystyle c\,m\log(N\log N/m)/\log M$
+for some constant $c>0$.
+\end{enumerate}
+These conclusions persist for an $o(1)$ error in conditional output TV.
+In particular at $m\asymp N$ one needs at least order
+$N\log\log N/\log N$ runs. At $m\asymp N^\rho$ with $2/3<\rho<1$
+one needs linearly many runs in $m$.
+\end{proposition}
+\begin{proof}
+Set $d_v=\binom v2$ and $s=\lfloor m/\log N\rfloor$. For large $N$,
+$2\le s\le N$. Restricting to $s$ fixed labels and matching two
+half-word products gives at least $d_s^m/s!$ identity words by
+Cauchy--Schwarz (reverse the second half).
+
+On a given support of size $v$, mark the gates that are a last
+occurrence of some label. There are at least $\lceil v/2\rceil$ such
+gates. At any marked gate, for the current prefix permutation $p$,
+a label $i$ that never reappears must have $p(j)=i$ for its partner
+$j$. Indeed right multiplication swaps positions and the final entry
+at $i$ must be $i$. There are at most $v$ choices for this gate, by
+choosing $i$ and solving for $j$. Marking just $\lceil v/2\rceil$
+such times and summing over choices bounds the number of words by
+\[
+  \binom Nv\,2^m d_v^m (v/d_v)^{\lceil v/2\rceil}.
+\]
+For $v\ge3$, divide by the lower bound and take logarithms.
+With $y=v\log N/m$, $s!\le e^m$, $d_v/d_s\le 8y^2$ and $v/d_v\le4/v$,
+the log probability of $V=v$ is at most
+\[
+  C_0m+2m\log y+v\bigl(\log N-\tfrac32\log v+C_0\bigr).
+\]
+For $y\ge1$ the parenthesis is at most $-\alpha\log N$ for all
+sufficiently large $N$. The bound is at most $-2m$ for large enough
+$y$ depending only on $\alpha$. For small $y$ omit the last-occurrence
+restriction entirely. The bound becomes
+$C_0m+2m\log y+v(1+\log N)$, valid also for $v=2$, and is at most
+$-2m$ for $y$ sufficiently small. Summing proves the support estimate.
+
+Let $v=\lfloor C_\alpha m/\log N\rfloor=o(N)$.
+By the same sorting as in (EX.2) and (EX.1), any fixed $a\le m$
+positions have density at most three relative to independent gates.
+The probability that their support is at most $v$ is at most
+\[
+ 3\binom Nv(d_v/d)^a\le 3(eN/v)^v(v/N)^{2a}.             \tag{EX.9}
+\]
+Taking $a=v$ and summing over the at most $M$ starting points rules
+out every such contiguous run with superpolynomially small exception
+probability. For $a=m$, at most $M^{2j}$ masks consist of $j$ runs
+since the endpoints specify them. Summing (EX.9) over
+$j\le m\log(N/v)/(4\log M)$ still gives a superpolynomially small
+probability. Here $\log(N/v)\sim\log(N\log N/m)\to\infty$.
+Dividing these two host exceptions by the success probability still
+gives $o(1)$. On successful outputs the support exceeds $v$ with
+probability $o(1)$ by the first part and the assumed TV accuracy.
+This proves both conclusions.
+\end{proof}
+
+\subsection{Equivalence at arbitrary target lengths}
+
+For positive even $m$, suppose one can choose an even host length
+$M\ge\max(m,B)$ polynomial in $N,m$. Exact literal extraction with
+inverse-polynomial success in expected polynomial time is equivalent
+to direct exact sampling at $m$ in expected polynomial time.
+
+In one direction, generate a fresh host on each attempt by
+Theorem~\ref{thm:marked-exact} and repeat extraction until success.
+Conversely take any even $M\ge2dm+B$. Let $R$ be the first $2dm$
+host gates. Retain the host using the coin
+$h_B(\id)/(4h_{M-2dm}(R^{-1}))$. As in (EX.8), retention has
+probability at least $1/12$ and makes $R$ independent uniform gates.
+Draw a length-$m$ word from the given sampler independently and match
+it in order in $R$. Every fixed word has the same chance of matching,
+at least $1-e^{-m/4}$. This also transfers an approximate sampler
+with its original error unchanged. In particular it applies to the
+sparse samplers of Section~\ref{sec:additional-sampling-regimes} for
+even $m\le N^{2/3}\log N/4$ with their stated error. For $m\ge8L$
+the choice $M=N^2m$ suffices. This construction presupposes a short
+sampler. In Theorem~\ref{thm:literal-extraction} only the final $B$
+output gates are sampled anew, and the required slack is independent
+of $m$.
+
+At $m=0$ the empty word suffices. At $m=2$ sample a uniform doubled
+edge. For $N=2$ the feasible word at each length is unique, and odd
+identity lengths are impossible. The construction gives no new general
+polynomial bound at lengths of order $N$, including $2(N-1)$, the
+minimum length for connected support on all labels. A direct sampling
+result also leaves the local-chain mixing problem at these lengths open
+where it is not already resolved by a bottleneck.

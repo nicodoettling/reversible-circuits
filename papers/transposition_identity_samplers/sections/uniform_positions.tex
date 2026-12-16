@@ -1,0 +1,515 @@
+\section{Uniform identity subsequences at linear length}
+\label{sec:uniform-positions}
+
+Fix a host $H=(t_1,\ldots,t_M)$ on $N\ge2$ labels. A witness is a
+set of $m$ positions whose letters in increasing order multiply to
+$\id$. Products act rightmost first. Let $X(H)$ count these sets and
+let $\nu_H$ be uniform on them, or the point mass at a failure symbol
+if $X=0$. In particular two sets spelling the same word count twice.
+Our first objective is $\nu_H$ for the given host. The distribution
+of the word after averaging over random hosts is a separate question.
+
+Keep the notation $d=\binom N2$, $h=h_m(\id)$ and $U_{m,\id}$
+from Section~\ref{sec:short-identity-extraction}. In asymptotic
+statements $m$ is positive and even, $cN\le m\le CN$ for fixed
+$0<c<C$, and the host has law $U_{M,\id}$ at the indicated length.
+All algorithms use fair bits. Polynomial factors in the explicit $N,M$
+are absorbed in the exponential bounds.
+
+\begin{theorem}[Uniformity for every fixed host]
+\label{thm:certified-positions}
+There is an exact sampler for $\nu_H$ for every input host.
+At linear $m$ its expected bit time over the random host and the
+algorithm is at most
+\[
+\begin{array}{c|c}
+ M & \text{expected bit time}\\ \hline
+ N^2m & \exp(O((N\log N)^{2/3}))\\
+ N^3m & \exp(O(\sqrt N\log N)).
+\end{array}
+\]
+The cost can be much larger on exceptional hosts.
+\end{theorem}
+
+\begin{theorem}[A faster method for random hosts]
+\label{thm:typical-positions}
+A second algorithm uses at most $N^2$ independent draws from
+$U_{m,\id}$ and polynomial additional bit time in expectation.
+With probability $1-\exp(-\Omega((\log N)^2))$ over the host,
+it succeeds with probability $1-e^{-\Omega(N)}$ on that host and
+its conditional law on success satisfies
+\[
+\begin{array}{c|c}
+ M & \text{TV distance to }\nu_H \\ \hline
+ N^2m & \exp(-\Omega((\log N)^2))\\
+ N^3m & 0 .
+\end{array}
+\]
+The exceptional hosts need not be recognizable. Including generation
+of the short words, an unconditional implementation takes
+$\exp(O(\sqrt{N/\log N}))$ expected bit time. A polynomial-time
+implementation of the short-word draws at these lengths remains open.
+\end{theorem}
+
+These two methods address different uses of the same identity.
+Insert the positions in an arbitrary order. If $I$ is the set
+already inserted and $P_I$ its product in increasing order, put
+\[
+ y_j=S_j^{-1}t_j S_j,\qquad
+ S_j=\prod_{i\in I,\ i>j}^{\longrightarrow}t_i,\qquad
+ P_{I\cup\{j\}}=P_Iy_j.                                      \tag{UP.1}
+\]
+Only the internal calculation uses conjugates. The output always
+consists of the original positions in increasing order. Allowing
+many insertion orders spreads one choice over nearly all the host.
+The normalizations of those choices must be corrected.
+
+\subsection{How many choices does a typical host supply?}
+
+\begin{lemma}[Concentration and the lower tail]
+\label{lem:position-counts}
+At the two stated host lengths, with $\mu=\binom M m h$,
+\[
+ \mathbb E[(X/\mu-1)^2]=O\left(\frac{(\log N)^8}{N}
+                    \left(\frac{m^2}{M}\right)^2\right),
+ \qquad
+ \Pr(X<\mu/8)\le e^{-\Omega(N^{9/8})}.                      \tag{UP.2}
+\]
+Consequently uniform witness choice on a random host, conditional
+on existence, gives a short word within
+$O((\log N)^4 m^2/(\sqrt N M))$ in TV of $U_{m,\id}$.
+\end{lemma}
+\begin{proof}
+First use independent uniform host letters, temporarily of length $D$.
+The confinement argument in Theorem~\ref{thm:many-witnesses}
+gives $R=h^{-1/m}=O((\log N)^2)$ at all linear lengths.
+For an overlap of size $j$ the joint hit probability divided by $h^2$ is
+$\mathbb E f_j^2$, where $f_j$ is the density of $j$ specified
+letters of a uniform short bridge relative to independent letters.
+Indeed conditional on these letters the exclusive gates of the two
+masks are independent. Sorting the specified gates to the front shows
+that both conditional hit probabilities are $h f_j$. As in that theorem,
+$f_j\le R^j$, $\mathbb E f_j=1$, and $f_0=f_1=1$.
+
+For $2\le j\le N^{1/4}$, let $a$ be the number of letters among
+the $j$ sharing a label with at least one other letter. Fix their
+indices and values. The remaining gates are disjoint from one another
+and from these values. Their admissible ordered lists are a single
+orbit under relabeling fixing the exposed labels. Their probability
+under independent letters is at least $1-O(j^2/N)$ by a union bound.
+Averaging over the remaining letters for fixed exposed values therefore
+gives
+\[
+                f_j\le R^a/(1-O(j^2/N)).
+\]
+Here the marginal on the $a$ exposed coordinates has density at most
+$R^a$ by the same sorting and spectral bound. We use this inequality
+pointwise even when the exposed set is determined by the list.
+
+If $a>0$, then $a\ge2$ and at least $\lceil a/2\rceil$ of the $2j$
+label draws repeat earlier labels. Indeed a connected group of $u\ge2$
+edges uses at most $u+1$ labels and gives at least $u-1\ge u/2$
+repetitions. Reveal each edge as an ordered pair of distinct uniform
+labels. Each draw repeats with conditional probability at most
+$2j/(N-1)$. A union bound over repeated draws gives
+$\Pr(a=k)\le (C_1j^2/N)^{\lceil k/2\rceil}$ for $k\ge2$.
+Summing the resulting geometric majorant, since
+$jR^2/\sqrt N=o(1)$, gives
+\[
+                 \mathbb E f_j^2-1=O(j^2R^4/N).            \tag{UP.3}
+\]
+For larger $j$ use $\mathbb E f_j^2\le R^j$.
+
+For two independent uniform masks let $J$ be the overlap and
+$\lambda=m^2/D$. Then $\Pr(J=j)\le\lambda^j/j!$ and
+$\mathbb E[J(J-1)]\le\lambda^2$. If $D\ge N^{15/8}$,
+$\lambda R=O(N^{1/8}(\log N)^2)$.
+The contribution from $j>N^{1/4}$ is smaller than every inverse
+polynomial by the factorial bound. Since $j^2\le2j(j-1)$ for $j\ge2$,
+the relative variance is $O(\lambda^2R^4/N)$ plus that negligible
+remainder. At $D=M$ the first two moments transfer to the identity
+host with exponentially small relative error by sorting the at most
+$2m$ involved positions and applying (CB.7) to the complement.
+The TV claim follows by the same change of host measure as in
+Theorem~\ref{thm:many-witnesses}.
+
+For the stronger lower tail put $D=\lceil N^{15/8}\rceil$.
+The preceding variance bound is $o(1)$ at this size. Reserve the last
+$8N\lceil\log_2(N+1)\rceil$ host positions, leaving $M'$ positions.
+First consider these $M'$ letters independent. Partition a uniformly
+random ordering of the indices into $K=\lfloor M'/D\rfloor$ disjoint
+groups of size $D$, discarding the remainder. Read each group in the
+original order. The counts in the groups divided by $\binom Dm h$
+are independent, and each is at least $1/2$ with probability $1-o(1)$.
+Thus their average is at least $3/8$ except with probability
+$e^{-\Omega(K)}$ by the binomial tail bound. Given the host, the
+mean of that average over partitions equals the witness count on $M'$
+positions divided by $\binom{M'}m h$, by uniform inclusion of each mask.
+If the latter ratio is below $1/4$, Markov's inequality gives conditional
+probability at least $1/3$ that the average is below $3/8$.
+Hence that event of a small host count has probability
+$e^{-\Omega(K)}$. The reserved tail gives density at most three for
+the $M'$ letters under the identity host by (EX.1).
+Finally $\binom{M'}m/\binom M m=1-o(1)$ and $K=\Omega(N^{9/8})$.
+\end{proof}
+
+\subsection{A short-word source with smaller tables}
+
+The faster method will use independent short identity words. Here is
+a way to generate these with an improved expected time bound even
+without a polynomial sampler. For $v$ given labels let $A_v(p,r)$
+count $r$-gate completions from product $p$ to identity.
+The cycle-type table of Section~\ref{sec:short-identity-extraction}
+computes these counts in $\exp(O(\sqrt v))\operatorname{poly}(N,m)$
+bit time. If $u$ labels are still required to occur and are fixed
+points of $p$, the number of allowed completions is
+\[
+    \sum_{j=0}^u(-1)^j\binom uj A_{v-j}(p_{-j},r),          \tag{UP.4}
+\]
+where $p_{-j}$ deletes any $j$ of these fixed points. This is
+inclusion-exclusion. At degree below two only the empty product is
+available. Along a prefix the unused labels are always fixed.
+Using (UP.4) after each prospective literal next gate samples uniformly
+on a prescribed full support. Summing the cost of all smaller tables
+retains the same bound up to polynomial factors.
+
+For $2\le v\le\min(m,N)$ write $Z_v$ for the global number of words
+using exactly $v$ labels. Evaluate it by (UP.4) with $p=\id,u=v,r=m$,
+times $\binom Nv$, only when needed. Let
+$s=\max(2,\min(N,\lfloor m/\lceil\log_2(N+1)\rceil\rfloor))$
+and $k_v=\lceil v/2\rceil$. Define
+\[
+ D_0=\left(\binom s2\right)^m/s!,\qquad
+ U_v=\binom Nv\binom m{k_v}v^{k_v}
+                     \left(\binom v2\right)^{m-k_v}.
+\]
+The last-use bound in Proposition~\ref{prop:extract-runs} gives
+$Z_v\le U_v$ and confinement gives $D_0\le\sum_v Z_v$.
+Use proposal weights $Z_v$ where $U_v\ge2^{-m}D_0$ and $U_v$
+elsewhere. In the latter case compute $Z_v$ on selection and retain
+with probability $Z_v/U_v$. Restart on failure. Choose a uniform
+$v$-subset and use (UP.4) on it. The resulting word is exactly uniform.
+
+At linear $m$ the upper-tail calculation of
+Proposition~\ref{prop:extract-runs} gives $U_v<2^{-m}D_0$ for
+$v>C_2m/\log N$. Indeed changing $s$ by a constant factor changes
+the log denominator by $O(m)$, and for $y=v\log N/m\ge1$ the log
+ratio is at most $O(m)+2m\log y-c_2my$ for some $c_2>0$.
+All the precomputed tables therefore cost $\exp(O(\sqrt{N/\log N}))$
+including polynomial factors. The extra proposal mass is at most
+$N2^{-m}D_0$, which also pays for the rare $\exp(O(\sqrt N))$ tables.
+This proves the stated expected cost for the short-word source.
+
+\subsection{Converting a short-word draw to random positions}
+
+We prove Theorem~\ref{thm:typical-positions}. The input to one trial
+is an independent uniform identity word. At a stage with $r$ letters
+remaining let $w$ be this residual word. We need a list of weighted
+choices, each emitting a letter $t$ and leaving a word $v$ with
+$tv$ of the same product as $w$. Write $K(w;t,v)$ for their total
+weight. The required normalization is
+\[
+           \sum_{w}K(w;t,v)=1 \qquad\text{for every }(t,v).       \tag{UP.5}
+\]
+The sum is over inputs. Outgoing weights need not sum to one.
+They must be dispersed over possible letters even when $w$ has repeats.
+
+\paragraph{Constructing the weights backwards.}
+Fix $(t,v)$ and choose an anchor $i$ uniformly in $\{1,\ldots,r\}$.
+Undo the passage $(a,t)\mapsto(t,tat)$ to place $t$ at $i$,
+obtaining $x$. If $t$ occurs only once, take $w=x$.
+Otherwise choose one of the other occurrences of $t$ uniformly.
+At these two positions and their intervening word $V$, make the change
+\[
+           (t,V,t)\longmapsto(b,(bt)V(tb),b).              \tag{UP.6}
+\]
+The middle notation denotes conjugation of each individual letter.
+Choose $b$ uniformly among edges making the two displayed copies the
+only occurrences of $b$ in $w$. Forbidden edges are precisely those
+outside the segment together with the letters of $tVt$ read as
+individual conjugates. There are at most $r-2$ forbidden choices.
+For $r>d$ omit the pair operation entirely and take $w=x$.
+The passage and (UP.6)
+preserve products. The backward choices define (UP.5).
+
+The forward list is polynomial to generate. For a singleton anchor
+emit its letter with weight $1/r$ and pass it to the front, then erase
+it. At an anchor whose letter $b$ occurs twice, undo (UP.6) for every
+$t$. Give this choice weight $1/(rF(c_t(x)-1))$, where $F$ is the
+number of allowed replacements in (UP.6) and $c_t(x)$ is the number
+of occurrences in the recovered $x$. Pass the recovered anchor to
+the front and erase it. No letter occurring three or more times in
+$w$ can be an anchor for this rule. For $r>d$ simply use each anchor
+with weight $1/r$. All arithmetic here is rational with polynomial
+bit lengths.
+
+For $r\le d$ set $a_t=\sum_v K(w;t,v)$ and $B_r=1+r/(d-r+2)$.
+A given $t$ receives at most one singleton contribution and at most
+$r$ pair contributions each of weight at most $1/(r(d-r+2))$.
+For $r\ge2$ the total per anchor is bounded by the larger of $1/r$ and
+$d/(r(d-r+2))$. Thus
+\[
+                \max_t a_t\le B_r/r,\qquad
+                \sum_t a_t\le B_r.                         \tag{UP.7}
+\]
+For $r=1$ the anchor is a singleton so the same bounds hold
+directly. In particular $\sum_{r=1}^m\log B_r=O(m^2/d)=O(1)$ at
+linear length for large $N$.
+
+\paragraph{One trial.}
+Start with the empty set and $Z=1$. At each step choose an unused
+position $j$ and a residual $v$ proportionally to
+$K(w;y_j,v)$, using (UP.1). On a zero sum fail. Multiply $Z$ by
+\[
+       z_r=\frac{d}{M-m+r}\sum_{j\notin I}a_{y_j}.           \tag{UP.8}
+\]
+Add $j$ and replace $w$ by $v$. At the end keep the set with
+probability $\min(1,Z/N)$. On failure repeat independently on the
+same host, up to $N^2$ trials. This use of one fixed host is justified
+by the conditional position law proved below.
+
+Write $(M)_m=M!/(M-m)!$. For fixed $H$, denote the trial path
+measure before the final
+acceptance by $Q_H$ and assign $Z=0$ on early failure. The measure
+$ZQ_H$ has mass $1/\mu$ on each witness. Indeed for each ordered
+listing of a witness the factors (UP.8) cancel the local denominators.
+The last residual is empty. Summing backwards using (UP.5) gives one,
+and the initial product must be identity by (UP.1). The remaining
+mass per listing is
+\[
+          \frac{1}{d^m h}\frac{d^m}{(M)_m}
+            =\frac{1}{m!\mu}.
+\]
+No other listing can be completed. In particular with no clipping
+the accepted sets are exactly uniform, regardless of how variable
+the individual path weights are.
+
+\paragraph{Controlling the large weights.}
+Consider the random-host law weighted further by $ZQ_H$, normalized
+to a probability. By the mass per listing and (EX.2), one may first choose the mask
+uniformly, then draw the host conditioned on this mask succeeding.
+Choose a uniform listing of the mask and reconstruct the auxiliary
+trajectory using the backward rule.
+Conditional on the mask letters, listing and backward choices, the
+other $M-m$ letters are independent uniform after fixed conjugations
+and conditioning their product to be identity, by stable sorting.
+On either half of those coordinates their joint density relative to
+independent gates is at most three by (EX.1). Further conjugations
+in (UP.1) are fixed under this conditioning.
+
+For $x\ge1$, with exception probability at most $6e^{-x}$ at one
+step, (UP.7) and the bounded independent sum inequality give
+\[
+ z_r\le B_r\left(1+C_3\left[
+      \frac dM+\sqrt{\frac{dx}{Mr}}+\frac{dx}{Mr}
+                      \right]\right).                     \tag{UP.9}
+\]
+Indeed the $r$ remaining witness positions contribute at most $B_r$
+before the factor $d/(M-m+r)$. On each half of the other positions,
+under independent gates the summands $a_{y_j}/B_r$ have mean at most
+$1/d$, second moment at most $1/(dr)$ and range $[0,1/r]$.
+For clarity, for independent centered variables bounded above by $b$
+in absolute value and total variance at most $V$, the upper deviation
+$\sqrt{2Vx}+2bx$ has probability at most $e^{-x}$. Expanding the
+exponential gives a log moment bound $Vt^2/(2(1-bt))$ for
+$0<t<1/b$ and exponential Markov with
+$t=\sqrt{2x}/(\sqrt V+b\sqrt{2x})$ gives the asserted bound.
+Apply this separately to both halves and use the density bound.
+
+A union bound over the $m$ steps gives, except with probability
+at most $6m e^{-x}$ under the weighted law,
+\[
+   \log Z\le C_4\left(1+\sqrt{mdx/M}+
+                         (dx/M)\log(2m)\right).            \tag{UP.10}
+\]
+At $M=N^2m$ choose $x=c_4(\log N)^2$ with $c_4>0$ sufficiently
+small. The right side is below $\log N$ for large $N$. Put
+$D_H=\int_{\{Z>N\}} Z\,dQ_H$. The mean over hosts of $D_H$ is at
+most $\exp(-\Omega((\log N)^2))$ since the normalizing constant
+$\mathbb E X/\mu$ is bounded by (UP.2). Markov's inequality, halving
+the exponent, gives the same order of bound for $D_H$ outside a host
+exception of that order. On $X\ge\mu/8$, the measure of accepted paths
+multiplied by $N$ loses at most $D_H$ from $ZQ_H$. Thus the conditional
+TV error is at most $8D_H$ and success per trial is at least $1/(16N)$
+for large $N$ on the stated good hosts. Independent repetition proves
+the first row of Theorem~\ref{thm:typical-positions}.
+
+At $M=N^3m$ we can control \emph{every} path on a typical host.
+Fix $I$ and $w$ before drawing the host. Given the letters of $I$,
+the other positions have density at most three on each half as before,
+with their product after sorting fixed to $P_I^{-1}$. The bound
+(UP.9) holds directly without conditioning on a successful mask.
+There are at most $(m+1)(Md)^m$ choices of $I,w$. Take
+$x=4m\log(Md)$ and use a union bound. Now the right side of
+(UP.10) is $O(1+\sqrt{\log N})<\log N$ for large $N$.
+Consequently no path clips on these hosts. This proves conditional
+exactness and, by (UP.2), the success bound in the second row.
+The short-word source above gives the unconditional time claim.
+\hfill$\square$
+
+\subsection{An exact envelope for every host}
+
+We now prove Theorem~\ref{thm:certified-positions}. This version uses
+the full degree-$N$ cycle-type table of the ordinary walk. With $r$
+positions remaining to select and current product $p$, set
+\[
+       p_t=\frac{A_N(pt,r-1)}{A_N(p,r)} .
+\]
+This is the law of the first letter of an independent uniform
+completion. The probabilities telescope in any insertion order, by
+(UP.1). On a complete witness their product is $1/(d^m h)$.
+
+For every reachable state and each $t$, the number $F_t$ of copies
+of $t$ in a uniform completion satisfies
+\[
+ \mathbb E F_t=rp_t,\qquad
+ \mathbb E[F_t(F_t-1)]\le r(r-1)/d.
+\]
+Indeed sorting any one or two positions to the front keeps the
+selected letters. The $d$ possible identical pairs have the same
+product, so each has probability at most $1/d$. The second assertion
+also holds at $r=1$. By nonnegativity of the variance,
+$rp_t\le 1+r/\sqrt d$. Consequently we may use the integer
+\[
+ s_r=\max\left(1,\left\lfloor
+  \frac{r\lfloor\sqrt d\rfloor}{\lfloor\sqrt d\rfloor+r}
+                         \right\rfloor\right),\qquad
+             p_t\le 1/s_r,\qquad s_r\asymp r               \tag{UP.11}
+\]
+where the comparison uses $r\le m=O(N)$. Thus for any collection
+of available positions the sum of their weights $p_{y_j}$ is at most
+the average of the $s_r$ largest letter frequencies among their
+$y_j$'s, including zeros. This follows by placing the unit mass on
+the largest frequencies subject to the cap $1/s_r$.
+
+\paragraph{Partition the selected ranks.}
+Use blocks of $b$ consecutive \emph{selected ranks}, allowing a final
+shorter block. Let $g=\lceil m/b\rceil$ and let block $i$ contain
+$q_i+1$ ranks. The last selected position $e_i$ in each block is a
+delimiter. Set $e_0=0$ and $L_i=e_i-e_{i-1}$.
+A feasible list has $L_i\ge q_i+1$ and $e_g\le M$.
+Process blocks in increasing order. In block $i$ choose the $q_i$
+interior positions in any order in $(e_{i-1},e_i)$, then insert $e_i$.
+Only the positions already inserted in this block affect the suffix
+conjugation (UP.1) for its remaining candidates.
+
+For each possible pair of delimiters and interior step $k=0,\ldots,q_i-1$,
+enumerate every $k$-subset of this open interval. Compute the average
+in (UP.11) using its conjugated remaining letters. Let $C_{ik}$ be
+the maximum of these averages, with $r=m-\sum_{a<i}(q_a+1)-k$.
+Use cap one at each delimiter. Define
+\[
+ U(e_1,\ldots,e_g)=\prod_i\frac{\prod_{k<q_i} C_{ik}}{q_i!},
+ \qquad U=\sum_{(e_1,\ldots,e_g)} U(e_1,\ldots,e_g).
+                                                               \tag{UP.12}
+\]
+Each factor depends just on two successive delimiters, so a suffix
+sum table evaluates $U$ and samples the list proportionally to its
+weight. The cost including all maxima is $M^{O(b+1)}$ times a
+polynomial in $N,m$. Products of the $s_r$ and the $q_i!$ give common
+denominators with polynomial bit length.
+
+At an interior step take position $j$ with probability $p_{y_j}/C_{ik}$,
+failing with any remaining probability. At a delimiter take it with
+probability $p_{t_{e_i}}$, otherwise fail. Update by (UP.1).
+Every witness has a unique delimiter list and exactly $\prod_i q_i!$
+orders. Multiplication and cancellation in (UP.12) give the one-trial
+mass of each witness as
+\[
+                     \frac{1}{U d^m h}.                    \tag{UP.13}
+\]
+A zero continuation is never chosen. This proves equality of all
+successful probabilities for every host, without a concentration
+assumption.
+
+Put $R_H=Ud^m/\binom M m$. Try at most
+$\min(N!,4M^2\max(1,\lceil R_H\rceil))$ times. On exhausting these
+trials use the exact fixed-host skip/take recursion following
+Theorem~\ref{thm:many-witnesses}, including detection of $X=0$.
+This fallback also gives $\nu_H$ and costs at most
+$\exp(O(N\log N))\operatorname{poly}(M)$ in expectation. Hence
+the entire algorithm is exact. At $m=0$ return the empty mask.
+Odd $m$ or $m>M$ has no witness. At $m=2$ one may simply sample a
+uniform equal pair of positions, and for $N=2$ every even-size mask
+works.
+
+\paragraph{Cost on long random hosts.}
+We give details because a small probability of using the factorial
+fallback alone would not justify an expected time bound. For every
+$x\ge C_5\log N$, with host exception probability at most $e^{-b x}$,
+simultaneously for all the maxima in (UP.12),
+\[
+ d C_{ik}\le
+ \left(\sqrt{L_i}+C_6\sqrt{dx}\,(1+\sqrt{b/r})\right)^2.    \tag{UP.14}
+\]
+To see this, fix the interval, the $k$ inserted positions and a set
+of $s_r$ edge types. Condition on the letters of the inserted positions.
+All remaining conjugations are fixed. Under independent letters, the
+count of the specified types on the interval is binomial with mean
+at most $L_i s_r/d$. For an identity host, split the $M-k$ remaining
+positions into two halves. Conditional on the fixed positions each
+half has density at most three relative to independent letters, by
+sorting and (EX.1). Apply the deviation estimate used in (UP.9) to
+the interval within each half, with parameter $C_7(b+s_r)x$.
+The sum of their reference means is at most $L_i s_r/d$.
+After scaling by $d/s_r$, (UP.11) gives (UP.14). The number of
+choices for each $r$ is bounded by $M^{b+3}d^{s_r}$, so absolute
+constants sufficiently large for the two polynomial schedules give
+the asserted exception bound by a union bound.
+
+Take $b\to\infty$ with $b=o(m)$ and put $Q=\sum_i q_i=m-g$.
+Across the $Q$ interior steps,
+$\sum_{i,k}\sqrt{L_i}\le\sqrt{Q b M}$ and
+$\sum_{i,k}(1+\sqrt{b/r})\le Q+2\sqrt{bm}=O(Q)$.
+Apply arithmetic-geometric mean to the square roots in (UP.14).
+For each list,
+\[
+ \prod_{i,k} d C_{ik}
+    \le \left(\sqrt{b M/Q}+C_8\sqrt{dx}\right)^{2Q}.
+\]
+There are at most $M^g$ lists,
+$\prod_i q_i!\ge (Q/(eg))^Q$ by convexity, and
+$\binom M m\ge (M^m/m!)\exp(-O(m^2/M))$.
+Using $gb=m+O(b)$ and $Q=m-g$ gives
+\[
+ \log\max(1,R_H)
+   \le C_9\left((b+g)\log N+
+                 m\sqrt{\frac{d x m}{bM}}\right).          \tag{UP.15}
+\]
+Indeed the leading interior term after factorial division is
+$(e M/m)^Q(bgm/Q^2)^Q$, whose second factor costs
+$\exp(O(b+g))$. Delimiters, the list count and Stirling's remaining
+factors cost at most $\exp(O((g+1)\log N))$.
+
+For $M=N^2m$ choose $b=\lceil(N^2/\lceil\log_2(N+1)\rceil)^{1/3}\rceil$.
+For $M=N^3m$ use $b=1+\lfloor\sqrt N\rfloor$. With $x=C_5\log N$,
+(UP.15) gives the respective exponents stated in the theorem.
+The same orders bound the log of the \emph{mean} of $\max(1,R_H)$.
+Indeed on successive integer levels of $x$ use the next bound times
+the preceding exception probability. Writing
+$A=C_9m\sqrt{dm/(bM)}$, the inequality
+$A\sqrt{x+1}\le bx/2+O(A^2/b+A)$ leaves a summable geometric series.
+Here $A^2/b=O(m^2/b^2)$ in the first case and $O(m^2/(N b^2))$
+in the second. Both fit the stated exponents.
+
+Finally on $X\ge\mu/8$ the trial success probability is at least
+$1/(8R_H)$ by (UP.13). When the $N!$ cutoff is inactive, the probability
+of factorial fallback on such hosts is at most $e^{-M^2/2}$.
+For the active cutoff use the mean bound on $R_H$ and Markov's
+inequality at order $N!/M^2$. The skip/take table can be indexed by
+permutation ranks, or built by sorting transitions and merging rows,
+in $N!\operatorname{poly}(N,M)$ bit time. Thus this last probability
+also pays for the fallback. Equation (UP.2) covers all hosts with
+$X<\mu/8$, even at factorial cost. The cycle table, precomputation
+and expected trial count now give Theorem~\ref{thm:certified-positions}.
+\hfill$\square$
+
+\paragraph{Remaining problem.}
+The fast conversion in Theorem~\ref{thm:typical-positions} isolates
+the cost of generating an ordinary short bridge. Its successful
+position law is conditional on the host. Even exact uniformity of
+positions only gives the averaged short-word guarantee of (UP.2).
+A polynomial-time construction of the short-word source, or another
+efficient implementation of uniform witness choice in the linear
+regime, is still needed. None of these algorithms changes the local
+heat-bath dynamics.

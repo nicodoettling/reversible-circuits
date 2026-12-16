@@ -4,41 +4,41 @@
 
 Recommendations, not launched runs. Effort estimates are planning judgments, not promises.
 
-## T-SPARSE-EXACT-AUDIT: Finish the interrupted exact sparse-sampler review (active audit/integration)
+## T-SPARSE-EXACT-AUDIT: Check the new sparse transition proof and preserve the separate October audit (active audit/integration)
 
-Finish the frozen candidate's missing blind and implementation reviews and reconcile its complete exact-law/expected-bit-cost chain. Retain the completed R5 review and J3/J4 evidence without treating them as final acceptance.
+Audit the padded profile switching and matched exponential rates of Section 26. The October candidate still needs its own missing reviews for exact-version acceptance.
 
-- Nearest evidence: [P-SPARSE-EXACT](RESULTS.md#p-sparse-exact), [S-SPARSE](RESULTS.md#s-sparse), [S-COUNTS](RESULTS.md#s-counts), [S-QUOTIENT](RESULTS.md#s-quotient)
-- Advance: Could upgrade the sparse near-uniform regime to exact sampling, or expose a precise flaw without repeating completed construction work.
-- First test: Read the partial R4/R6 artifacts and R5's conditional interfaces, freeze the current sources, and isolate the first unfinished implementation/cost obligation. A fresh blind context must not inherit the candidate proof or its favorable theory verdict.
-- Positive: A complete exact-version reconciliation closing the declared sparse ranges with literal-word law and expected bit cost.
-- Negative: A checked counterexample or material proof objection with its dependency cone, preserving any valid restricted result.
+- Nearest evidence: [P-SPARSE-EXACT](RESULTS.md#p-sparse-exact), [S-SPARSE](RESULTS.md#s-sparse), [S-COUNTS](RESULTS.md#s-counts), [S-QUOTIENT](RESULTS.md#s-quotient), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition)
+- Advance: A separate exact construction reaches the sparse scale with a leading constant. Earlier candidate review cannot substitute for its audit.
+- First test: Recompute (LR.7)-(LR.9) including entropy, cycle naming, the power-of-two rounding and the early unselected letters. Keep the archived review blind if resumed.
+- Positive: A reviewed sparse theorem and explicit scope for each matched proof version.
+- Negative: A failure of either proof with the supported scope of the other retained.
 - Stop or pivot: No acceptance from finite laws alone, no all-length conclusion and no unchanged rerun of the original authors. Record a precise inconclusive gap if independent review cannot be completed.
 - Effort: One separately authorized bounded review allocation; no launch from this card.
 - Uncertainty: Moderate: analytic review and finite production checks exist, but full blind/implementation reconciliation is incomplete.
-- Rationale: The closest unfinished deliverable already has substantial preserved work; a fresh coordinator should finish or explicitly dispose of it before inventing a new ladder.
+- Rationale: The new argument closes the previous length range internally. Independent scrutiny is now the primary obligation.
 
 ## T-MASS: Pay the connected decoder's cost under the global law (active research)
 
 Freeze a useful upper envelope for the FPT decoder and bound its total expected cost under exact global component selection, or prove a new negligible-error dispatch policy in an explicitly new length regime.
 
-- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-COUNTS](RESULTS.md#s-counts), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow), [P-SPARSE-EXACT](RESULTS.md#p-sparse-exact)
+- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-COUNTS](RESULTS.md#s-counts), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow), [P-SPARSE-EXACT](RESULTS.md#p-sparse-exact), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean)
 - Advance: Determines which new decoder would materially improve the global sampler and can turn a limited primitive into a meaningful length theorem.
 - First test: Identify an explicit usable coefficient/base constant in the FPT proof; write the marked-component expectation of its full cost envelope. Compare with the inherited sparse moment argument and the growing-genus eligibility obstruction before doing scaling experiments.
 - Positive: A proved cost/mass bound that gives a genuinely enlarged global length regime under declared decoder/bit assumptions.
 - Negative: A scoped obstruction to the proposed envelope or dispatch policy, not a lower bound on every sampler's actual runtime.
-- Stop or pivot: Do not merely enlarge the logarithmic support cutoff or redo fixed-genus existence. A divergent upper-envelope moment alone does not establish actual computational hardness.
+- Stop or pivot: Do not merely enlarge the logarithmic support cutoff or redo fixed-genus existence. A divergent upper-envelope moment alone does not establish actual computational hardness. Focus on lengths below 8N ceil(log2(N+1)), where the new direct sampler gives no general guarantee.
 - Effort: One bounded 2-4-hour diagnostic/proof-target pass using existing counts, with a named asymptotic lemma as the deliverable.
 - Uncertainty: Medium for useful falsification; high for a sharp transition theorem.
-- Rationale: Uses the newly available connected decoder and exact assembly while confronting the actual global gap.
+- Rationale: A large component at balance uses order m/log m labels. Check total cost including those inputs, now that the smaller sparse range has an independent sampler.
 
 ## T-AUDIT: Human-readable certification and manuscript reconciliation (active audit/integration)
 
 Make the strongest internally accepted theorem chains suitable for external/human review. Prioritize all-genus coefficient normalization, forced two-child allocations and signed bit costs, retaining existing dense/sparse review obligations.
 
-- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-G2](RESULTS.md#s-g2), [S-CUT2](RESULTS.md#s-cut2), [S-DENSE](RESULTS.md#s-dense), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow)
+- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-G2](RESULTS.md#s-g2), [S-CUT2](RESULTS.md#s-cut2), [S-DENSE](RESULTS.md#s-dense), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [S-LITERAL-EXTRACTION](RESULTS.md#s-literal-extraction), [S-WITNESS-MOMENT](RESULTS.md#s-witness-moment), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-LINEAR-SOURCE](RESULTS.md#s-linear-source), [S-POSITION-COUNTS](RESULTS.md#s-position-counts), [S-EXACT-POSITIONS](RESULTS.md#s-exact-positions), [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions)
 - Advance: Turns a large internally accepted archive into a reviewable theorem chain without changing the mathematical target.
-- First test: Independently reconstruct repeated-cycle normalization and a two-positive-genus forced-allocation identity, then audit the all-genus denominator bound against the exact frozen proofs and review inputs.
+- First test: Check the two uses of the weighted trajectory law, the rare lower tail and the active factorial cutoff in Section 23. Audit Lemma 22.4 and EX.5 through EX.7, especially histories that miss the midpoint and later recover. Independently reconstruct repeated-cycle normalization and a two-positive-genus forced-allocation identity, then audit the all-genus denominator bound against the exact frozen proofs and review inputs.
 - Positive: A concise scoped review with every prerequisite resolved or explicitly conditional, followed by a manuscript update of that exact theorem.
 - Negative: A numbered material objection and the precise affected descendants; retain surviving restricted claims and reopen only the dependency cone.
 - Stop or pivot: Do not rewrite all papers or launch broad literature review. Stop each audit at a concrete objection/closed dependency list; record accepted scope, not consensus by model count.
@@ -60,46 +60,46 @@ Remove or materially improve the exponential genus factor in the existing litera
 - Uncertainty: High for uniform polynomial genus dependence; the existing exponential bound is internally accepted.
 - Rationale: The old genus-two stepping stone is complete; only a genuinely stronger parameter bound would advance this route.
 
-## T-FIXED-LENGTH: Improve accuracy without increasing bridge length (reserve research)
+## T-FIXED-LENGTH: Close the range between sparse and exact N log N sampling (reserve research)
 
-At fixed feasible N,m, find a positive exact connection primitive or a controlled approximation whose accuracy improves with b in poly(N,m,b), rather than changing m to satisfy the dense bound.
+At a fixed uncovered length, especially m of order N, prove exact sampling or tunable TV error with an explicit bit bound.
 
-- Nearest evidence: [S-DENSE](RESULTS.md#s-dense), [S-STAR](RESULTS.md#s-star), [G-ALL](RESULTS.md#g-all), [O-TABLE](OBSTRUCTIONS.md#o-table)
+- Nearest evidence: [S-LINEAR-SOURCE](RESULTS.md#s-linear-source), [S-POSITION-COUNTS](RESULTS.md#s-position-counts), [S-EXACT-POSITIONS](RESULTS.md#s-exact-positions), [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [S-LITERAL-EXTRACTION](RESULTS.md#s-literal-extraction), [S-WITNESS-MOMENT](RESULTS.md#s-witness-moment), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE](RESULTS.md#s-sparse), [G-ALL](RESULTS.md#g-all), [O-GROW](OBSTRUCTIONS.md#o-grow), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean)
 - Advance: Could fill accuracy gaps even where an approximate length-dependent theorem already exists.
-- First test: Isolate one rank-lift branch law; require actual labeled endpoint sampling with exact/controlled connection weights. Compare to existing exact star completion before introducing new tables.
-- Positive: A precision-aware rank lift with an explicit accumulated TV and complexity bound.
+- First test: Seek a polynomial short-word source for Theorem 23.2 or bound the aggregate cost of selecting positions without building full cycle or block tables.
+- Positive: A proved new global length or accuracy regime with an efficient labeled decoder.
 - Negative: A finite counterexample to a proposed branch law, or a proved state-size/variance obstruction for that implementation.
-- Stop or pivot: Reject full labeled endpoint enumeration and naive pointed-type tables as known superpolynomial implementations; do not call them general hardness.
+- Stop or pivot: Retire the fixed-accuracy question at m>=8N ceil(log2(N+1)). Avoid blind masks, few-cut extraction and uncompressed factorial tables.
 - Effort: One bounded 4-hour formulation/falsification pass after the active targets.
-- Uncertainty: High; exact star counts do not solve the joint old/star branch distribution.
-- Rationale: Broad impact, but less concrete than the connected decoder reduction and not currently the shortest path.
+- Uncertainty: High. Fixed-host exactness and typical-host conversion are established with subexponential total cost.
+- Rationale: A prescribed mean can have exponentially little mass at the desired length. Require a direct sampler or a law with an efficient conditioning guarantee.
 
-## T-HEATBATH: Audit and lower the dense local-mixing threshold (reserve research/audit)
+## T-HEATBATH: Reach exceptional words with local moves and cross the balanced cut with a new proposal (reserve research/audit)
 
-Externally referee the dense N^(7/2) log N and sparse slow theorems, lower the sufficient dense length, or identify a different slow cut beyond small-linear lengths. Quadratic and all-endpoint base mixing remain distinct open targets.
+Audit the marked-record transfer and seek a purely local worst-case gap at order N log N. Separately study the projected sparse jump chain and design balanced destinations.
 
-- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow), [HB-DENSE-STAGED](RESULTS.md#hb-dense-staged), [HB-DENSE-FOREST](RESULTS.md#hb-dense-forest), [HB-DENSE-MIDDLE](RESULTS.md#hb-dense-middle), [O-SUPERLINEAR-CAP-ESCAPE](OBSTRUCTIONS.md#o-superlinear-cap-escape), [O-LOCAL-COLLAPSE-HYBRID](OBSTRUCTIONS.md#o-local-collapse-hybrid)
+- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow), [HB-DENSE-STAGED](RESULTS.md#hb-dense-staged), [HB-DENSE-FOREST](RESULTS.md#hb-dense-forest), [HB-DENSE-MIDDLE](RESULTS.md#hb-dense-middle), [O-SUPERLINEAR-CAP-ESCAPE](OBSTRUCTIONS.md#o-superlinear-cap-escape), [O-LOCAL-COLLAPSE-HYBRID](OBSTRUCTIONS.md#o-local-collapse-hybrid), [HB-LAZY-CLOCK](RESULTS.md#hb-lazy-clock), [O-PLACEMENT-SYNCHRONIZATION](OBSTRUCTIONS.md#o-placement-synchronization), [HB-MARKED-WINDOWS](RESULTS.md#hb-marked-windows), [HB-TYPICAL-WINDOWS](RESULTS.md#hb-typical-windows), [O-LINEAR-WINDOW-BUDGET](OBSTRUCTIONS.md#o-linear-window-budget), [HB-CAP-JUMP](RESULTS.md#hb-cap-jump), [O-CAP-JUMP-BALANCE](OBSTRUCTIONS.md#o-cap-jump-balance), [HB-FLAGGED-REPAIR](RESULTS.md#hb-flagged-repair), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean)
 - Advance: Would advance a distinct mixing theorem, not merely produce another direct sampler.
-- First test: Audit the uniform odd-middle kernel, virtual triple certificates and conditional tensorization. Seek stronger higher-distance progress or a new all-root entropy argument; b/N progress alone gives N^3 log^2 N with current phases. Do not reuse the refuted local-collapse hybrid shortcut. Superlinear component caps have the stated polynomial escape obstruction.
-- Positive: A verified lower length threshold, an all-endpoint base bound, or an efficient exact implementation of the ideal growing-window kernel. Dense identity mixing itself is now proved internally.
+- First test: Check (MW.6) before fixing the second physical length. For the sparse projection, test the cut enlarged beyond both the cap and the destinations. Check total stationary flow before simulating a proposal.
+- Positive: A verified shorter length, stronger rates, all-endpoint N log N base estimate or wider slow band.
 - Negative: A concrete gap in the dense proof or a bottleneck in a regime below its sufficient threshold; do not seek a contradictory dense bottleneck without identifying a failed premise.
 - Stop or pivot: Do not seek a universal polynomial fixed-slot gap, infer full mixing from profile expansion, or substitute an auxiliary kernel without comparison.
 - Effort: A bounded new target requires separate authorization; no historical campaign resume.
-- Uncertainty: Dense identity mixing proved internally; quadratic and all-endpoint base-scale mixing unresolved; universal small-slot mixing refuted.
-- Rationale: Uniform distance-two coupling is now O(N^3); all-root staging yields N^(7/2) log N, and tensorization improves gap to c/(m^4d^3). Sparse slow band unchanged; fixed-fraction superlinear caps ruled out as exponential traps.
+- Uncertainty: A rare warning suffices at long lengths with a prefix update. The purely local question and efficient balanced jumps are open.
+- Rationale: The new sparse refresh mixes below c_*. Its large component code fails at balance. Local-only mixing remains open at the long-word base.
 
 ## T-ALTERNATIVES: Different generators or cryptographic target (reserve scope decision)
 
 Specify a distinct generator/representation/access model before using expansion or hardness claims. No such theorem is inherited for all-transposition fixed-length bridges.
 
-- Nearest evidence: [ALT-EXPANDER](RESULTS.md#alt-expander), [ALT-CRYPTO](RESULTS.md#alt-crypto), [ALT-NOISE-ATTACK](OBSTRUCTIONS.md#alt-noise-attack)
+- Nearest evidence: [ALT-EXPANDER](RESULTS.md#alt-expander), [ALT-CRYPTO](RESULTS.md#alt-crypto), [ALT-NOISE-ATTACK](OBSTRUCTIONS.md#alt-noise-attack), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [S-UNCAPPED-MEAN](RESULTS.md#s-uncapped-mean)
 - Advance: Could provide a useful benchmark or independently meaningful security question, but changes the problem.
 - First test: Write the target distribution and input size, then check whether the claimed sampler/attack needs unavailable endpoint-completion counts or assumes an efficient gate implementation.
 - Positive: A correctly scoped benchmark theorem or falsifiable hardness assumption with explicit adversarial interfaces.
 - Negative: An elementary distinguisher or a proved normalization/representation mismatch.
 - Stop or pivot: Reject unchanged noisy six-relator/path-star constructions using ALT-NOISE-ATTACK. Freeze any new generator/representation/security game; no endpoint-to-word-security or expander-to-bridge inference.
 - Effort: Short specification pass only unless the user prioritizes the alternative.
-- Uncertainty: High; currently a proposal, not a supported hardness frontier.
+- Uncertainty: Both variable-length laws have exact samplers at their stated scopes. The unbounded one degenerates at zero. Other model changes still need explicit specifications.
 - Rationale: Retained for discoverability; avoid spending sampler work on an undeclared new model.
 
 ## T-RETIRED: Do not rerun completed or refuted assignments (retired)
