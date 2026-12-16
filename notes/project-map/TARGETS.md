@@ -20,17 +20,17 @@ Audit the padded profile switching and matched exponential rates of Section 26. 
 
 ## T-MASS: Pay the connected decoder's cost under the global law (active research)
 
-Freeze a useful upper envelope for the FPT decoder and bound its total expected cost under exact global component selection, or prove a new negligible-error dispatch policy in an explicitly new length regime.
+Control the actual connected decoding cost under the true global profiles. Replace the partition envelope of (FB.3) throughout at least one uncovered interval.
 
-- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-COUNTS](RESULTS.md#s-counts), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow), [P-SPARSE-EXACT](RESULTS.md#p-sparse-exact), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean)
+- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-COUNTS](RESULTS.md#s-counts), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow), [P-SPARSE-EXACT](RESULTS.md#p-sparse-exact), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [O-TREE-CORRECTION](OBSTRUCTIONS.md#o-tree-correction), [S-FAST-REFRESH](RESULTS.md#s-fast-refresh), [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget)
 - Advance: Determines which new decoder would materially improve the global sampler and can turn a limited primitive into a meaningful length theorem.
-- First test: Identify an explicit usable coefficient/base constant in the FPT proof; write the marked-component expectation of its full cost envelope. Compare with the inherited sparse moment argument and the growing-genus eligibility obstruction before doing scaling experiments.
+- First test: Start at m~cF above c_*. Compare the maximum-component tail (FB.4) and the mass at V of order m/ln N with the full cost of a candidate decoder.
 - Positive: A proved cost/mass bound that gives a genuinely enlarged global length regime under declared decoder/bit assumptions.
 - Negative: A scoped obstruction to the proposed envelope or dispatch policy, not a lower bound on every sampler's actual runtime.
-- Stop or pivot: Do not merely enlarge the logarithmic support cutoff or redo fixed-genus existence. A divergent upper-envelope moment alone does not establish actual computational hardness. Focus on lengths below 8N ceil(log2(N+1)), where the new direct sampler gives no general guarantee.
+- Stop or pivot: A divergent upper-envelope moment is not a computational lower bound. Focus below both proved long thresholds and preserve the rare components in cost estimates.
 - Effort: One bounded 2-4-hour diagnostic/proof-target pass using existing counts, with a named asymptotic lemma as the deliverable.
 - Uncertainty: Medium for useful falsification; high for a sharp transition theorem.
-- Rationale: A large component at balance uses order m/log m labels. Check total cost including those inputs, now that the smaller sparse range has an independent sampler.
+- Rationale: The computable bound in Section 34 is subexponential in the intermediate range. Its particular test probability is too small above balance.
 
 ## T-AUDIT: Human-readable certification and manuscript reconciliation (active audit/integration)
 
@@ -64,42 +64,42 @@ Remove or materially improve the exponential genus factor in the existing litera
 
 At a fixed uncovered length, especially m of order N, prove exact sampling or tunable TV error with an explicit bit bound.
 
-- Nearest evidence: [S-LINEAR-SOURCE](RESULTS.md#s-linear-source), [S-POSITION-COUNTS](RESULTS.md#s-position-counts), [S-EXACT-POSITIONS](RESULTS.md#s-exact-positions), [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [S-LITERAL-EXTRACTION](RESULTS.md#s-literal-extraction), [S-WITNESS-MOMENT](RESULTS.md#s-witness-moment), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE](RESULTS.md#s-sparse), [G-ALL](RESULTS.md#g-all), [O-GROW](OBSTRUCTIONS.md#o-grow), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean)
+- Nearest evidence: [S-LINEAR-SOURCE](RESULTS.md#s-linear-source), [S-POSITION-COUNTS](RESULTS.md#s-position-counts), [S-EXACT-POSITIONS](RESULTS.md#s-exact-positions), [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [S-LITERAL-EXTRACTION](RESULTS.md#s-literal-extraction), [S-WITNESS-MOMENT](RESULTS.md#s-witness-moment), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE](RESULTS.md#s-sparse), [G-ALL](RESULTS.md#g-all), [O-GROW](OBSTRUCTIONS.md#o-grow), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [S-FULL-CYCLE](RESULTS.md#s-full-cycle), [S-FAST-REFRESH](RESULTS.md#s-fast-refresh), [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget), [S-MEAN-REPLICAS](RESULTS.md#s-mean-replicas)
 - Advance: Could fill accuracy gaps even where an approximate length-dependent theorem already exists.
 - First test: Seek a polynomial short-word source for Theorem 23.2 or bound the aggregate cost of selecting positions without building full cycle or block tables.
 - Positive: A proved new global length or accuracy regime with an efficient labeled decoder.
 - Negative: A finite counterexample to a proposed branch law, or a proved state-size/variance obstruction for that implementation.
-- Stop or pivot: Retire the fixed-accuracy question at m>=8N ceil(log2(N+1)). Avoid blind masks, few-cut extraction and uncompressed factorial tables.
+- Stop or pivot: Retire the fixed-accuracy question at the least of the proved long thresholds. Avoid blindly sampling masks or using uncompressed cycle tables.
 - Effort: One bounded 4-hour formulation/falsification pass after the active targets.
 - Uncertainty: High. Fixed-host exactness and typical-host conversion are established with subexponential total cost.
-- Rationale: A prescribed mean can have exponentially little mass at the desired length. Require a direct sampler or a law with an efficient conditioning guarantee.
+- Rationale: The full-support mean law may assign exponentially little mass to the desired length. Require an efficient uniform fixed draw or a conditioning guarantee.
 
-## T-HEATBATH: Reach exceptional words with local moves and cross the balanced cut with a new proposal (reserve research/audit)
+## T-HEATBATH: Audit both local ranges and bridge the remaining lengths with global moves (reserve research/audit)
 
-Audit the marked-record transfer and seek a purely local worst-case gap at order N log N. Separately study the projected sparse jump chain and design balanced destinations.
+Audit the stationary suffix operation and the weighted release proof. Improve the sparse range or design affordable global moves on the intermediate lengths.
 
-- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow), [HB-DENSE-STAGED](RESULTS.md#hb-dense-staged), [HB-DENSE-FOREST](RESULTS.md#hb-dense-forest), [HB-DENSE-MIDDLE](RESULTS.md#hb-dense-middle), [O-SUPERLINEAR-CAP-ESCAPE](OBSTRUCTIONS.md#o-superlinear-cap-escape), [O-LOCAL-COLLAPSE-HYBRID](OBSTRUCTIONS.md#o-local-collapse-hybrid), [HB-LAZY-CLOCK](RESULTS.md#hb-lazy-clock), [O-PLACEMENT-SYNCHRONIZATION](OBSTRUCTIONS.md#o-placement-synchronization), [HB-MARKED-WINDOWS](RESULTS.md#hb-marked-windows), [HB-TYPICAL-WINDOWS](RESULTS.md#hb-typical-windows), [O-LINEAR-WINDOW-BUDGET](OBSTRUCTIONS.md#o-linear-window-budget), [HB-CAP-JUMP](RESULTS.md#hb-cap-jump), [O-CAP-JUMP-BALANCE](OBSTRUCTIONS.md#o-cap-jump-balance), [HB-FLAGGED-REPAIR](RESULTS.md#hb-flagged-repair), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean)
-- Advance: Would advance a distinct mixing theorem, not merely produce another direct sampler.
-- First test: Check (MW.6) before fixing the second physical length. For the sparse projection, test the cut enlarged beyond both the cap and the destinations. Check total stationary flow before simulating a proposal.
-- Positive: A verified shorter length, stronger rates, all-endpoint N log N base estimate or wider slow band.
+- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow), [HB-DENSE-STAGED](RESULTS.md#hb-dense-staged), [HB-DENSE-FOREST](RESULTS.md#hb-dense-forest), [HB-DENSE-MIDDLE](RESULTS.md#hb-dense-middle), [O-SUPERLINEAR-CAP-ESCAPE](OBSTRUCTIONS.md#o-superlinear-cap-escape), [O-LOCAL-COLLAPSE-HYBRID](OBSTRUCTIONS.md#o-local-collapse-hybrid), [HB-LAZY-CLOCK](RESULTS.md#hb-lazy-clock), [O-PLACEMENT-SYNCHRONIZATION](OBSTRUCTIONS.md#o-placement-synchronization), [HB-MARKED-WINDOWS](RESULTS.md#hb-marked-windows), [HB-TYPICAL-WINDOWS](RESULTS.md#hb-typical-windows), [O-LINEAR-WINDOW-BUDGET](OBSTRUCTIONS.md#o-linear-window-budget), [HB-CAP-JUMP](RESULTS.md#hb-cap-jump), [O-CAP-JUMP-BALANCE](OBSTRUCTIONS.md#o-cap-jump-balance), [HB-FLAGGED-REPAIR](RESULTS.md#hb-flagged-repair), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [HB-CUT-PREP](RESULTS.md#hb-cut-prep), [HB-SPARSE-PAIR](RESULTS.md#hb-sparse-pair), [HB-STACK](RESULTS.md#hb-stack), [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit), [O-LENGTH-EDIT](OBSTRUCTIONS.md#o-length-edit), [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget)
+- Advance: A worst-case local theorem now reaches order N log N at a large constant. Quantitative improvements and new lengths are still useful.
+- First test: Reconstruct (CP.3–5) and the (MW.6) interface. At the sparse end test the lost-label estimate (SP.5). For global moves check both sides of the early cut.
+- Positive: A reviewed sharper local range or a polynomial-cost proposal mixing across the intermediate regime.
 - Negative: A concrete gap in the dense proof or a bottleneck in a regime below its sufficient threshold; do not seek a contradictory dense bottleneck without identifying a failed premise.
 - Stop or pivot: Do not seek a universal polynomial fixed-slot gap, infer full mixing from profile expansion, or substitute an auxiliary kernel without comparison.
 - Effort: A bounded new target requires separate authorization; no historical campaign resume.
-- Uncertainty: A rare warning suffices at long lengths with a prefix update. The purely local question and efficient balanced jumps are open.
-- Rationale: The new sparse refresh mixes below c_*. Its large component code fails at balance. Local-only mixing remains open at the long-word base.
+- Uncertainty: Both local arguments await independent review. The smaller specific base of the window reductions and a fast balanced jump remain open.
+- Rationale: Small edits already fail below balance. The stationary suffix operation removes exceptional starts at the stated large constant.
 
 ## T-ALTERNATIVES: Different generators or cryptographic target (reserve scope decision)
 
 Specify a distinct generator/representation/access model before using expansion or hardness claims. No such theorem is inherited for all-transposition fixed-length bridges.
 
-- Nearest evidence: [ALT-EXPANDER](RESULTS.md#alt-expander), [ALT-CRYPTO](RESULTS.md#alt-crypto), [ALT-NOISE-ATTACK](OBSTRUCTIONS.md#alt-noise-attack), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [S-UNCAPPED-MEAN](RESULTS.md#s-uncapped-mean)
+- Nearest evidence: [ALT-EXPANDER](RESULTS.md#alt-expander), [ALT-CRYPTO](RESULTS.md#alt-crypto), [ALT-NOISE-ATTACK](OBSTRUCTIONS.md#alt-noise-attack), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [S-UNCAPPED-MEAN](RESULTS.md#s-uncapped-mean), [HB-STACK](RESULTS.md#hb-stack), [O-LENGTH-EDIT](OBSTRUCTIONS.md#o-length-edit), [S-MEAN-REPLICAS](RESULTS.md#s-mean-replicas)
 - Advance: Could provide a useful benchmark or independently meaningful security question, but changes the problem.
 - First test: Write the target distribution and input size, then check whether the claimed sampler/attack needs unavailable endpoint-completion counts or assumes an efficient gate implementation.
 - Positive: A correctly scoped benchmark theorem or falsifiable hardness assumption with explicit adversarial interfaces.
 - Negative: An elementary distinguisher or a proved normalization/representation mismatch.
 - Stop or pivot: Reject unchanged noisy six-relator/path-star constructions using ALT-NOISE-ATTACK. Freeze any new generator/representation/security game; no endpoint-to-word-security or expander-to-bridge inference.
 - Effort: Short specification pass only unless the user prioritizes the alternative.
-- Uncertainty: Both variable-length laws have exact samplers at their stated scopes. The unbounded one degenerates at zero. Other model changes still need explicit specifications.
+- Uncertainty: Uniform capped words transfer from the top length. The auxiliary chain attains every rational mean but a switch can replace the display and linear means can give mostly short words.
 - Rationale: Retained for discoverability; avoid spending sampler work on an undeclared new model.
 
 ## T-RETIRED: Do not rerun completed or refuted assignments (retired)

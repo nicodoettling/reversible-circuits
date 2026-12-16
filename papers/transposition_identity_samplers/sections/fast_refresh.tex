@@ -1,0 +1,740 @@
+\section{Exact refresh just above \texorpdfstring{$N\log N$}{N log N}}
+\label{sec:fast-refresh}
+
+We improve the length threshold in Theorem~\ref{thm:marked-exact}.
+Three changes matter. The two orientations of a crossing both grow
+the marked set. Possible seeds may overlap, since we decide which
+one counts only after reconstructing the tape. Finally we use
+swaps \emph{before} the group became large to randomize its few
+surviving exterior entries. The argument for the last point runs
+backwards.
+
+\begin{theorem}[Long uniform refresh]
+\label{thm:fast-refresh}
+Fix $\epsilon>0$. For $N\ge2$, $m\ge(1+\epsilon)N\log N$ and
+$\operatorname{sgn} g=(-1)^m$, the uniform distribution on ordered
+length-$m$ transposition words of product $g$ can be sampled exactly
+in expected bit time polynomial in $N,m$. Logarithms are natural.
+The products act rightmost first. The constants may depend on
+$\epsilon$.
+\end{theorem}
+
+Consequently, a half hold and half independent refresh has
+TV error at most $2^{-u}$ after $u$ steps from every start.
+Thinning the refresh by a polynomial power-of-two factor as at
+the end of Section~\ref{sec:length-refresh} gives logarithmic
+\emph{expected} work per step and polynomial mixing. A refresh
+may change all gates. This proves neither a bounded worst-case
+cost for this kernel nor a two-gate gap at the new constant.
+
+\subsection{Two auxiliary estimates}
+
+As in (EX.1), $h_b(x)$ is the product probability for $b$ independent
+uniform transpositions, $d=\binom N2$. We use the following
+strengthening of the character estimate in (CB.7).
+For any sufficiently small fixed $\delta>0$ and
+$b\ge(1/2+\delta)N\log N$,
+\[
+  \max_{\operatorname{sgn} x=(-1)^b}
+      |N!h_b(x)/2-1|
+  \le \exp\big(N^2e^{-(2-\delta)b/N}\big)-1+o(1).
+                                                            \tag{FR.1}
+\]
+Indeed use the same paired diagrams, dimensions and contents ratios.
+When $j=N-\lambda_1\le\delta N/2$, the positive ratio is at most
+$1-2j(N-j)/(N(N-1))$ by concentrating the lower rows in one row
+and dropping the column subtraction. Sum using the dimension
+bound of (CB.7). For larger $j$ keep as large rows all rows of
+size at least $\eta N$, for a fixed sufficiently small $\eta>0$.
+Let $sN$ entries lie outside them. Choosing the row sets and
+the remaining tableau bounds the squared dimension by
+$e^{O_\eta(N)}N^{sN}$, since below the specified rows the
+squared dimension is at most $(sN)!$. The ratio is at most both
+$1-\delta/2$ and $(1-s)^2+\eta$ by the sum of squared row lengths.
+Uniformly for $0\le s\le1$,
+\[
+ \min(1-\delta/2,(1-s)^2+\eta)^{1/2+\delta}
+                               \le e^{-s-c_\delta}
+\]
+for small enough $\eta$, by compactness and the strict inequality
+at $\eta=0$ (use the first bound at zero). Even allowing $2^N$
+diagrams, these terms sum to $o(1)$. This proves (FR.1).
+In particular $N!h_m(g)=2+o(1)$ for the lengths in the theorem,
+taking $\delta$ small enough.
+
+The second estimate is about recovering an ordered tuple of $r$
+distinct points, with prescribed distinct targets. Suppose that
+for $D$ steps the tuple is moved by transpositions of a possibly
+growing, predetermined set of $n\ge(1-\rho)N$ points containing
+its current entries. Each unordered pair has probability $1/Z$
+where $\binom n2\le Z\le d+KN$ may depend on the step,
+$K=o(N)$, and the rest of the probability holds. Here and below
+$0<\rho<\delta/20$ is fixed, $r\le\rho N$.
+Write $P_j$ for the maximum probability that any specified $j$
+entries agree with any prescribed distinct values. Then
+\[
+ P'_j\le (1-\lambda j)P_j+(4j/N^2)P_{j-1},
+ \qquad \lambda=2(1-\delta)/N.                               \tag{FR.2}
+\]
+For a next target in the allowed set, swaps of two specified
+entries or two others, and holds, contribute at most
+$(1-j(n-j)/Z)P_j$. For one specified entry swapped with another
+position the other $j-1$ must match and at most one choice
+of partner works. Targets outside the set give probability zero.
+These bounds imply (FR.2) for large $N$.
+By induction $P_j\le((1-\lambda)^D+4/N)^j$:
+use $(1-x)^j\ge1-jx$ on the fractional decrease in the base.
+Extra full-set transpositions or fixed permutations cannot increase
+the maximum. This estimate holds from every initial tuple.
+
+\subsection{The underlying tape}
+
+Take a small rational $0<\delta<\min(1/100,\epsilon/20)$ and rational
+$0<\rho<\delta/20$. We prove the theorem for large $N$. Put
+$L=N\sum_{i=1}^N1/i$, $K=\lfloor\sqrt{\rho N}\rfloor$,
+\[
+ t_0=\lceil(1/4+\delta)L\rceil,\qquad
+ t=\lceil(1+6\delta)L\rceil.
+\]
+Use $t_0$ steps uniform on $d$ unordered swaps and $KN$ holds
+(one per position and seed), then $t-t_0$ steps uniform on
+$d$ swaps and $N$ holds (one per position). Let $a$ be a mode of
+the total swap count and $\beta$ its probability. Thus
+$\beta\ge1/(t+1)$. Append $b=m-a$ independent uniform swaps.
+For large $N$, $b\ge0$. If there are $a$ swaps on the tape, the
+erased tape and appended swaps together form exactly $m$
+independent uniform gates.
+
+For each seed maintain an initially empty marked set. An unordered
+swap crossing that set adds the exterior position. A hold at an
+exterior position adds it if the tag is that seed in the first
+stage, or always in the second stage. The other symbols leave
+the set alone. Run these rules on the \emph{same} tape, allowing
+sets to overlap. Select the least seed with at least $K$ marks
+at $t_0$, if any. This decision will be tested at the very end.
+A particular monitored seed with $s$ marks grows with probability
+\[
+          p_s=\frac{(N-s)(s+1)}{d+cN},\quad
+          c=K\ \text{or}\ 1.                                \tag{FR.3}
+\]
+In the first stage the union with $s$ marks grows with probability
+$(N-s)(s+K)/(d+KN)$. Until a winner exists its size is below $K^2$.
+
+For a fixed seed alone, conditional on its binary growth schedule,
+a growth step chooses a uniform remaining position and then a
+uniform partner among itself and all currently marked positions.
+A self-partner means the appropriate hold. A nongrowth step is
+uniform over the symbols causing no growth. It swaps two marked
+positions, swaps two unmarked ones, or holds. The final marked set
+is uniform given its size. These facts follow by counting the
+symbols independently at each step. Hide every growth partner,
+and reveal the other data including the label entering the set
+at each growth. The $k!$ assignments on the $k$ final marked
+positions remain equiprobable, each with a unique history,
+by the insertion proof of Lemma~\ref{lem:marked-assignments}.
+In particular the unmarked entries are independent of all hidden
+partners conditional on the schedule, positions and nongrowth
+symbols. We have yet to test the swap count, the endpoint and
+which seed won.
+
+\subsection{Separating exceptional histories}
+
+Here are precise deadlines for a monitored winner. Start at
+$k=K$ at time $t_0$. For each $k< h=\lceil\rho N\rceil$
+allow
+\[
+       \left\lceil(1/2+\delta)N
+              \sum_{i=k}^{\min(2k,h)-1}1/i\right\rceil + \left\lceil NK\lceil\sqrt{L/N}\rceil/k\right\rceil
+\]
+more steps for the size to reach $\min(2k,h)$ and advance $k$
+to that value. For $h<2k$ use a full doubling interval instead. The sum of the added second terms is $O(N\sqrt{\log N})$
+by geometric summation. The last deadline is
+at most $(1/2+2\delta)L$ for large $N$. In addition, after
+the \emph{first} hit $T$ of $h$, require the first hit $T'$ of
+$N-\lfloor\rho N\rfloor$ within $C_\rho N$ further steps.
+Round this last allowance up. The time $T$ can precede $t_0$.
+Use the first failed doubling deadline if there is one, and test
+the requirement on $T'$ only if no doubling deadline failed.
+
+Use a separate exceptional branch for each of the following
+events, with the indicated prefix length $f$. An event here can
+be a superset of the failure it handles. Later we check the exact
+branch on the reconstructed tape.
+\begin{itemize}
+\item For no winner use union size $<K^2$ at $f=t_0$.
+\item For a seed failing a doubling deadline use size at least
+$k$ at the start of that interval and below the required size
+at its end $f$.
+\item For each possible $T$ up to the last doubling deadline and each
+seed use
+a first hit at $T$ and failure to hit the second threshold by
+$f=T+\lceil C_\rho N\rceil$.
+\end{itemize}
+Write $P$ for the probability of such an event under the raw tape.
+In each case $P\le\exp(-\Omega_\delta(k))$, using $k=K$ for
+the first case and $k=N$ for the last (constants may also
+depend on $\rho$). In fact every exponent is $\omega(\sqrt N)$.
+For the first case, until $K^2$ the union
+has growth probability at least $2(1-2\rho)(s+K)/N$ for
+large $N$. Its sum of mean waiting times is at most
+$N(\log K+O(1))/(2(1-2\rho))$. For each doubling through $h$
+use the same lower bound with $s$ replacing $s+K$ and sum
+from $k$ to one below the required size. In both cases the
+allowed time exceeds the sum by a fixed relative margin and
+all rates are at least $c k/N$. For independent geometric
+waiting times the bound follows as in (EX.6), using
+$\theta=c'k/N$ with $c'$ small enough to make
+$-\log(1-(1-e^{-\theta})/p)\le(1+\delta/2)\theta/p$.
+The first case has an extra $\Omega_\delta(N\log N)$ time
+allowance beyond this estimate of the means. In the doubling
+case the added term alone yields a further exponent of
+$\Omega_\delta(K\sqrt{\log N})$.
+Between the two thresholds the rates are bounded below by
+a positive constant depending on $\rho$, so a large enough
+$C_\rho$ gives the last bound, including across a change of
+hold count. For example $C_\rho=100/\rho^2$ suffices.
+
+For a prefix of length $f$ put
+\[
+       H_f=N!h_{2\lfloor(m-f)/2\rfloor}(\id).
+\]
+This bounds $N!h_l(x)$ for every $l\ge m-f$ by Cauchy--Schwarz
+at even times and sup-norm contraction thereafter.
+By (FR.1) we have $\log H_f=o(k)$ uniformly over the three
+kinds of exceptions. Indeed the first two deadlines satisfy
+$f\le (N/2)\log k+3\delta N\log N+O_\rho(N)$ by summing
+the harmonic intervals. Thus $b'=2\lfloor(m-f)/2\rfloor$
+is above $(1/2+\delta)N\log N$ and
+$N^2e^{-(2-\delta)b'/N}=o(k)$. For the last case use
+$f\le(1/2+2\delta)L+O_\rho(N)$ and $k=N$.
+Combining both bounds, $P H_f\le\exp(-\omega(\sqrt N))$ in
+every case. Indeed the first and doubling exponents also have
+the extra margins just established.
+
+Each $P$ and the law of the prefix conditional on this event
+can be computed with ordinary forward or backward probability
+tables in time, size and test flags. The relevant size process is
+(FR.3) or its union version. Draw an admissible size history,
+then each literal step uniformly among symbols causing the
+chosen transition. The union can itself be updated without
+the separate seed sets. Each $H_f$ is exact by (SC.2) and the
+component recursion. All the above tables have polynomial
+bit lengths.
+
+\subsection{The good branch and its exact endpoint test}
+
+For each seed consider all growth schedules satisfying its size
+tests, without yet testing the least winning index.
+Condition first on just its schedule up to $T'$.
+Write $r$ for the final number of unmarked positions and
+$F$ for their set. In particular $0\le r\le\rho N$.
+For any full schedule, draw $F$ uniformly among $r$-sets.
+The following test integrates out the hidden $N-r$ assignments.
+
+Start an ordered tuple at the increasing list of $F$, and a set
+$U=F$. Trace the unmarked entries through the tape in reverse.
+\begin{itemize}
+\item At a growth in forward time add a uniform position from
+$[N]\setminus U$ to $U$, leaving the tuple fixed.
+This is the position marked at that step. Conditional on $F$
+the growth order is uniform.
+\item At a nongrowth draw a uniform admissible symbol for the
+then marked set $[N]\setminus U$. Apply any swap inside $U$
+to the tuple. The other admissible symbols do not affect it.
+\end{itemize}
+The resulting tuple is $p(F)$ in list order for the tape deck $p$.
+Apply $g^{-1}$ and then the $b$ independent appended gates in
+reverse order, requiring the final tuple to equal the starting
+list of $F$. This is precisely (EX.4), with $F$ now denoting
+the exterior. Write $q$ for its probability. On success the
+endpoint uniquely specifies the marked assignment, namely
+$p=gQ^{-1}$ for appended product $Q$. Thus the conditional
+probability of the endpoint alone is $q/(N-r)!$.
+
+Here is a polynomial-size-in-$N$ times $\exp(O(r))$ calculation
+of $q$ and an exact draw given this tuple test. Before applying
+$g^{-1}$ the prescribed targets are $g(F)$, since the appended
+uniform transpositions can equivalently be conjugated by $g$.
+Use this latter description with targets $y_i$ and current tuple
+$x_i$. Make one directed arrow $y_i\to x_i$ per coordinate.
+This partial permutation is a collection of cycles and paths,
+including loops. Every image lies in $U$, so in a path only its
+initial vertex can lie outside $U$. Keep the multiset of lengths,
+the kind of each component (cycle, path starting inside, path
+starting outside), and $|U|$. All other vertices are classified
+by membership in $U$. At the appended steps $U=[N]$.
+
+Two configurations with these data differ only by a simultaneous
+permutation of the ambient labels and a reordering of the pairs.
+All transition probabilities and the final all-loop test are
+invariant under those transformations. Thus one representative
+per type suffices to compute continuation probabilities by
+enumerating all choices of the next symbol or position. An ordered
+composition of $r$ with three decorations per part already bounds
+the number of multisets by $\exp(O(r))$ for positive $r$. For
+$r=0$ no table is needed. To draw a path use the actual labeled
+tuple and set, weighting each literal choice by its continuation
+probability. Keep actual marked swaps and holds even when they
+leave the tuple unchanged. Undo any conjugation of the appended
+gates. The selected growth positions and nongrowth symbols
+determine the entering labels by tracing unmarked entries forward.
+Use the insertion decoder to recover all hidden partners.
+All denominators per step depend only on the fixed schedule,
+so the bit lengths are polynomial.
+
+\paragraph{Tilting the schedule.}
+For each of the first $T$ symbols that is not a growth, the
+backward tuple on the unmarked set satisfies (FR.2). Before the
+hit there are fewer than $\rho N$ marks up to rounding and at
+least $T-h$ such nongrowth symbols. Conditional even on all growth
+positions, the nongrowth denominator is $d+cN-(N-s)(s+1)$.
+Define the rational upper bound
+\[
+ D_T=4+N(1-\lambda)^{\max(0,T-h)} .
+\]
+Equation (FR.2) gives $(N)_r q\le D_T^r$, for every $F$, where
+$(N)_r=N!/(N-r)!$. No randomness of the appended gates is needed
+for this inequality.
+
+After $T'$ the outside count decreases from at most $\rho N$
+with probability at least $\lambda r$ at current value $r$ by
+(FR.3). Therefore for every $j$ its falling factorial moment
+contracts at rate at least $\lambda j$ per step. In particular
+for any fixed $A\ge1$, conditional on the schedule through $T'$,
+\[
+  \mathbb E (A D_T)^r
+   \le\exp\{A D_T N\exp(-\lambda(t-T'))\}=1+o(1).
+                                                            \tag{FR.4}
+\]
+Expand the power using binomial moments to get the inequality.
+For the limit use $T'\le(1/2+2\delta)L+O_\rho(N)$ and
+$T'-T=O_\rho(N)$. The exponent is bounded by a constant times
+$N e^{-\lambda(t-T')}+N^2e^{-\lambda t}$, which tends to zero.
+Draw the remaining growth schedule with likelihood multiplied
+by $D_T^r/Z$, where $Z=\mathbb E D_T^r$ is calculated by the
+size recursion backwards from the terminal weights $D_T^r$.
+This tilt has polynomial bit complexity. By (FR.4) the expected
+cost of the tuple table under it is polynomial, including
+ordinary polynomial overhead and exact integer sampling.
+
+\subsection{Combining the trials}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fast-refresh}]
+Use one good branch per seed and the exceptional branches above,
+choosing uniformly among all $J$ branches. Use a common multiplier
+$M$ at least one, at least all $P H_f$, and at least all good
+normalizers $Z$. Take the maximum itself, so $M=O(1)$.
+There are polynomially many possible $T,T'$ and all these
+numbers are rational of polynomial bit length.
+
+On an exceptional branch first flip a coin of probability
+$P H_f/M$. On failure end the trial. On success draw the prefix
+conditioned on its event. Draw the remaining hold mask by the
+original independent probabilities, failing unless the total
+swap count is $a$. Draw the hold tags and positions as usual.
+For the remaining $l$ actual gates, including the appended ones,
+the required product $x$ is fixed, and $l\ge m-f$. Compute its
+probability by the cycle-type table of Section~\ref{sec:short-identity-extraction}.
+Accept with probability $N!h_l(x)/H_f$, then draw from the
+conditional table, failing on a zero probability.
+The rare initial coin pays for this table.
+
+On a good branch draw the fixed seed's growth schedule by (FR.3)
+up to $T'$, failing if the size tests cannot hold, and use the
+tilted continuation just described. If $T'$ occurs early, later size requirements for this seed
+are automatic. Check any earlier deadlines on the saved schedule.
+Draw $F$ and compute $q$. Accept with probability
+\[
+                       \frac{Z}{M}\frac{(N)_r q}{D_T^r}.
+\]
+If accepted draw the conditioned tuple trajectory, recover the
+whole tape and fail unless it contains exactly $a$ swaps.
+In either branch finally recompute the actual winning seed and
+the first failure, if any, on the literal tape. Return the erased
+word with its appended gates only on the unique correct branch.
+
+On each exceptional branch the two test factors, conditioning
+on the event and drawing the suffix at its required product
+multiply the original tape probability by $N!/M$ on successful
+outcomes. On each good branch the tilt and test multiply to
+$(N)_r q/M$, exactly $N!/M$ times the conditional endpoint
+probability. The subsequent conditional draw preserves this
+same multiplier on individual outcomes. A fixed good seed
+requires no conditioning on how the other seed sets evolved.
+The final check partitions the desired tapes and the original
+erased law at the swap count is independent uniform. Thus every
+word of the required product has trial mass
+$\beta N!/(J M d^m)$ and the trial success probability is
+$\beta N!h_m(g)/(J M)\ge1/\operatorname{poly}(N)$ by (FR.1).
+Expected trial cost is polynomial by (FR.4) and the exception
+estimates. Independent repetition proves the result.
+
+For definiteness the finitely many small degrees can use the
+cycle-type recursion directly. A uniform way to handle rounding
+is to use this fallback if $K<1$, $K\ge h$, the second threshold
+is at most $h$, $t>m$, the last allowed cutoff exceeds $t$, or
+the bounds on transition rates in (FR.2) or after $T'$ fail
+(the corresponding finite integer inequalities can be checked
+directly). Only finitely many degrees are affected for fixed
+$\epsilon$. The cases $N=2$ and $m=0$ are singletons for a
+feasible endpoint and identity never has odd length.
+\end{proof}
+
+\subsection{Allowing the relative slack to vanish}
+
+\begin{corollary}[An additive allowance]
+\label{cor:additive-refresh}
+The same exact conclusion holds uniformly at
+$m\ge N\log N+C N\log\log N$ for an absolute $C$ and large $N$.
+More explicitly let $u=\sum_{i=1}^N1/i$, $v=\sum_{i=1}^{\lceil u\rceil}1/i$
+and $L=Nu$. The sufficient bound $m\ge L+40Nv$ works.
+\end{corollary}
+
+\begin{proof}
+We first sharpen (FR.1) to
+\[
+  \max_{\operatorname{sgn} x=(-1)^b}
+    |N!h_b(x)/2-1|\le
+       \exp(C_1N^2e^{-2b/N})-1+o(1)
+      \quad (\tfrac12 N\log N\le b\le 1.1N\log N).            \tag{FR.5}
+\]
+For longer lengths use contraction from the upper end of this
+interval, on the appropriate parity class at each step.
+For a positive ratio let $j$ be the number of entries below
+the first row, $k$ the second row length, $x=j/N$, $y=k/N$.
+By the contents bound the ratio is at most
+$A=(1-x)^2+xy$. Indeed every lower row has length at most $k$,
+and dropping the column subtraction and using
+$(A N^2-N)/(N^2-N)\le A$ suffices. For fixed $j,k$ the sum of
+squared dimensions is at most
+\[
+           \binom Nj^2\binom jk^2(j-k)!
+           \le \frac{N^{2j}}{j!}4^j(e/j)^k .
+\]
+Here choose the entries in the first two rows, and use the sum
+of squared dimensions on the remaining labels. The inequality
+uses $(j)_k\ge(j/e)^k$ by the geometric mean of the largest
+$k$ factors of $j!$.
+
+For $1\le j\le N/8$,
+$\log A\le -2x+xy/(1-x)^2$. When $j\le\sqrt N$ the positive
+term times $b$ is $O(k)$, and otherwise it is at most
+$0.2 k\log N$, absorbed by $j^{-k}$.
+Sum over $k$, absorbing a factor $j+1$ into $C_1^j$, then over $j$
+to get the claimed exponential series. For $j\ge N/8$ the
+dimension bound is at most $9^N N^{j-k}$ using the multinomial
+form. Uniformly on the compact range $1/8\le x\le1$,
+$0\le y\le\min(x,1-x)$,
+\[
+                    A e^{2(x-y)}<1.
+\]
+To see this, maximize $\log A+2(x-y)$ in $y$. For $x\le1/2$
+the maximum is $2\log(1-x)+2x<0$ at zero. From $1/2$ to $2/3$
+the maximum is $\log(x/2)+4x+2/x-5$ at
+$y=1/2-(1-x)^2/x$. This is convex in $x$ and negative at both
+endpoints. Above $2/3$ the maximum is
+$\log(1-x)+4x-2$, largest at $3/4$ and negative. Use continuity
+of the original product at $x=1$.
+Thus the larger $j$ contribute $o(1)$ even after summing all
+$j,k$. This proves (FR.5).
+
+Here are the changes in the schedule. Keep the same symbols, tests,
+tilts and final branch check. Set
+\[
+ \begin{split}
+ K&=\lfloor\sqrt N/4\rfloor,\quad \rho=1/(100u),
+ \quad\lambda=2(1-1/u)/N,\\
+ t_0&=\lceil L/4+2Nv\rceil,\qquad t=\lceil L+30Nv\rceil .
+ \end{split}
+\]
+The estimates for the rates in (FR.2) and the late factorial
+moments hold with this $\lambda$ because $K/N=o(1/u)$.
+For a doubling starting at $k$, including the last partial one,
+use the allowance
+\[
+    \left\lceil(1/2+1/u)N\sum_{i=k}^{2k-1}1/i\right\rceil
+       +\left\lceil 2Nv\sqrt{K/k}\right\rceil .
+\]
+Use $\lceil10Nv\rceil$ for $T'-T$. The added doubling terms
+sum to at most $7Nv+O(\log N)$ by a geometric series.
+Thus every doubling deadline $f$ from $k$, and the first deadline
+with $k=K$, satisfies $f\le (N/2)\log k+11Nv$.
+Use the actual last doubling deadline in enumerating possible
+$T$. It is at most $L/2+11Nv$, hence $T'\le L/2+22Nv$
+on good histories. Both terms bounding the exponent in (FR.4)
+still vanish: they are bounded by constants times
+$N e^{-\lambda(L/2+8Nv)}$ and $N^2 e^{-\lambda(L+20Nv-O(1))}$.
+
+We detail the waiting-time estimates because a relative
+margin tending to zero need not pay for the exceptional table.
+For the union through $K^2$, the exact sum of mean waiting times
+is
+\[
+ \frac{d+KN}{N+K}
+    \sum_{s=0}^{K^2-1}\left(\frac1{s+K}+\frac1{N-s}\right)
+       =L/4+O(N).
+\]
+The sum of squared reciprocal rates is $O(N^2/K)$.
+For independent geometric waiting times with rates $p_i$,
+at $0<\theta\le\min p_i/4$ their log moment is at most
+$\theta\sum_i1/p_i+2\theta^2\sum_i1/p_i^2$ by the formula
+above. Taking $\theta=cK/N$ for small absolute $c$ gives
+failure probability at most $e^{-\Omega(Kv)}$.
+
+For a doubling interval the mean is at most
+$N(1/2+1/(2u))\sum_{i=k}^{2k-1}1/i$ by (FR.3) up through
+$h=\lceil\rho N\rceil$. Its squared reciprocal sum is
+$O(N^2/k)$ and the minimum rate is at least $c k/N$.
+Put $w=1/u+v\sqrt{K/k}$. The allowed time exceeds the mean
+by at least $c'Nw$. Use $\theta=c''(k/N)\min(w,1)$ for small
+$c''$. This gives failure probability at most
+\[
+     \exp(-\Omega(k\min(w^2,w)))
+                  \le \exp(-\Omega(k/u^2+Kv)).
+\]
+For $w\le1$ use $kw^2\ge Kv^2$, and otherwise
+$kw\ge v\sqrt{Kk}$. Between $h$ and the high threshold,
+the sum of means is at most $2Nv$ for large $N$, by summing
+$(d+KN)/((N-s)(s+1))$ by partial fractions. The minimum
+rate is at least $c/u$. Taking $\theta=c'/u$ gives failure
+probability at most $e^{-\Omega(Nv/u)}$.
+
+By (FR.5) the corresponding $\log H_f$ are at most
+$O(1+k/u^{50})$ for the first two tests and
+$O(1+N/u^{30})$ for the last, since $v\ge\log u$ and
+$m\ge L+40Nv$. Thus $P H_f\le\exp(-\omega(\sqrt N))$
+in every case. The endpoint probability still has
+$N!h_m(g)=2+o(1)$. Harmonic numbers have polynomial bit length
+and ceilings involving square roots can use integer comparisons.
+The previous trial proof now applies unchanged.
+\end{proof}
+
+\subsection{A linear additive allowance by testing the actual prefix}
+
+\begin{theorem}[Linear slack]
+\label{thm:linear-slack}
+With the same endpoint and cost conventions there is an absolute
+constant $C$ such that $m\ge N\log N+CN$ suffices for exact
+uniform sampling in expected polynomial bit time.
+One explicit, conservative threshold is
+$m\ge L+4AN$ with $L=NH_N$ and $A=10^6$.
+\end{theorem}
+
+The improvement is asymptotic. The previous schedules remain
+useful for smaller degrees. Two features of the proof are important.
+We can afford an expensive suffix table when an observable event
+on the first half of a bridge is rare under independent gates.
+Also, we can keep track of the accumulated loss of mixing rate
+during growth, in place of charging the worst rate at every step.
+
+\paragraph{A computable envelope.}
+Write $M_i(x)$ for the number of invariant $i$-subsets of $x$ and
+$B(x)=\sum_{i=0}^N16^{-i}M_i(x)$.
+For all sufficiently large $N$ we have
+\[
+ N!h_b(x)\le 8B(x)\quad(b\ge L/2+20N),\qquad
+ \sup_g\mathbb E B(P^{-1}g)^2=O(1)\quad(f\ge L/2),         \tag{FR.6}
+\]
+where $P$ is the product of $f$ independent uniform gates.
+
+Here are details. We use the inductive Pieri rule as stated in
+A.~Snowden, \emph{Algebraic Structures in Representation Stability}
+(July 3, 2019), Section 2.2, p.~15, unnumbered induction formula.
+For a complex Specht module of shape $\mu$ on $j$ letters, adjoining
+the trivial representation on $N-j$ letters and inducing to $S_N$
+gives one copy of each shape obtained by adding a horizontal strip.
+The action on cosets is on $j$-subsets, and inversion does not change
+the cycle type. For $j\le N/8$ the resulting character is bounded
+in absolute value by $f_\mu M_j(x)$ by tracing the fixed cosets.
+The summand with $j$ boxes below the top row is uniquely
+$(N-j,\mu)$. All other lower shapes $\nu$ are contained in $\mu$
+by interlacing. For each size $l<j$ their dimensions sum to at
+most $f_\mu$, since each standard tableau can be extended along
+a fixed chain to $\mu$. Induction by subtraction therefore gives
+\[
+ |\chi_{(N-j,\mu)}(x)|\le
+             f_\mu\sum_{i=0}^j 2^{j-i}M_i(x).
+\]
+This estimate also follows by summing the possible decreasing
+chains of sizes. It uses no estimate for a character at a typical
+permutation.
+
+Take $b_0=\lceil L/2+20N\rceil$. Use absolute ratios to time $b_0$
+in the character expansion, pairing conjugate shapes. The large
+$j\ge N/8$ contribution is $o(1)$ as in (FR.5). For positive
+ratios and $1\le j\le N/8$, write $k=\mu_1$. The argument of
+(FR.5) gives
+\[
+ \sum_{\mu:\,\mu_1=k} f_{(N-j,\mu)}f_\mu
+ \le \binom Nj\binom jk^2(j-k)!
+ \le N^j4^j(e/j)^k .
+\]
+At $b_0$ the correction to $-2jb_0/N$ in the log ratio bound
+is at most $k$ for $j\le\sqrt N$ and $0.2k\log N$ above that.
+Thus after summing $k$, the coefficient of
+$\sum_{i\le j}2^{j-i}M_i$ before pairing is at most
+$(8e^2 N e^{-2b_0/N})^j\le 32^{-j}$. Summing the geometric
+series, including the trivial and sign characters, proves the
+first inequality of (FR.6).
+
+For $i\le N/2$, Pieri with the trivial $i$-letter module decomposes
+$M_i$ into characters of shapes $(N-j,j)$ for $0\le j\le i$.
+Their nonnegative ratios are $1-2j(N-j+1)/(N(N-1))$ for large $N$.
+At time $f$, even with a fixed translate, the absolute contribution
+for $j>0$ is bounded by
+\[
+  \binom Nj e^{-2fj(N-j)/N^2}\le (eN^{j/N}/j)^j .
+\]
+Their sum is bounded. Up to $\sqrt N$ use $(2e/j)^j$,
+then through $N/3$ use $(eN^{-1/6})^j$, and thereafter
+$(3e/\sqrt N)^j$. Complementation gives the other sizes.
+Pointwise, $B^2\le\sum_l(3/16)^l M_l$ by grouping pairs of
+invariant subsets by their union. This proves (FR.6).
+
+\paragraph{Drawing a prefix.}
+Under independent gates the tilted law of the first $f$ gates
+with density $B(P^{-1}g)/Z_0$ is exactly samplable in polynomial
+expected bit time, including the computation of $Z_0$.
+Mark a subset $D$ with weight $16^{-|D|}$ and require $P(D)=g(D)$.
+For fixed $i=|D|$ and $j=|D\cap g(D)|$, the number of choices
+and their uniform sampler follow by a binary coloring of each
+cycle of $g$. Track the number of ones and of consecutive pairs
+of ones, storing the first and last bits to close each cycle.
+To compute the probability of reaching $g(D)$ in $f$ swaps,
+the current overlap $z$ with this fixed target has transition
+multiplicities $(i-z)^2$ upwards and $z(N-2i+z)$ downwards,
+with the remaining gates holding. Use terminal overlap $i$.
+Multiply counts by the weights and these probabilities, sum for
+$Z_0$, and draw by the same tables, using literal swaps at every
+choice. Reverse the swaps for the product convention. These
+rational recursions have polynomial bit length.
+
+The first inequality of (FR.6) needs only hold for large degrees.
+To make the method uniform, test the sufficient numerical bounds
+in its proof with rational arithmetic, or use the following
+certificate. With $b=m-f$ sum $f_\lambda^2 |r_\lambda|^b$ for
+the large positive-ratio shapes only via the upper bounds of (FR.5):
+sum $\binom Nj^2\binom jk^2(j-k)! A_{j,k}^b$ over
+$j\ge N/8$, $1\le k\le\min(j,N-j)$, where
+$A_{j,k}=(1-j/N)^2+jk/N^2$. Require this sum at most one.
+For each smaller positive $j$ require
+$\sum_k\binom Nj\binom jk^2(j-k)! A_{j,k}^b\le32^{-j}$.
+The same proof shows eventual success. Failure permits direct
+cycle-type fallback in finitely many degrees.
+
+\paragraph{Milestones for the new trial.}
+Use $u=H_N$, $K=\lfloor\sqrt N/4\rfloor$,
+$h=\lceil N/64\rceil$, $R=\lfloor N/64\rfloor$,
+$t_0=\lceil L/4+AN\rceil$, $t=\lfloor L+4AN\rfloor$,
+$f=\lceil L/2+3AN\rceil$. Use the same tagged symbols as before.
+Choose the same least winner at $t_0$. With $s_i$ the number
+of marks after step $i$ for that seed, let $T,T'$ denote the
+first hits of $h,N-R$. Require
+\[
+ T\le f-AN,\qquad T'\le T+AN,\qquad
+                  \sum_{i=0}^{T-1}s_i\le N^2.                \tag{FR.7}
+\]
+No winner or any failure is one exceptional event. It can be
+tested using the hold pattern and only the first $f$ actual swaps.
+
+The raw probability of this event is at most
+$\exp(-100\sqrt N)$ for all sufficiently large $N$.
+For the union through $K^2$ the waiting mean is $L/4+O(N)$
+as before. From $K$ at $t_0$ to $h$ the mean is at most
+$L/4+O(N)$ by partial fractions. For both, geometric rates are
+at least $K/N$ and the sum of squared reciprocal rates is at most
+$4N^2/K$ for large $N$, using $p_s\ge(s+K)/N$ for the union
+and $p_s\ge s/N$ for the second process. The geometric log moment
+bound above with $\theta=K/(8N)$ gives the assertion with room
+to union bound over seeds. From $h$ to $N-R$ the rates are at
+least $1/100$ for large $N$, so the middle delay has probability
+$e^{-\Omega(N)}$. For the area, for each fixed seed even before
+selection dominate its waiting at $1\le s<h$ by independent
+geometrics of rates $s/N$ (use independent uniforms at each size).
+At exponent $1/(8N)$ the log moment of each waiting time times
+$s$ is at most $1/8+2/64$. Summing over $s<h$ gives an
+$e^{-\Omega(N)}$ area failure bound. Initial waiting at zero
+contributes no area.
+
+\paragraph{Two bounds on terminal survivors.}
+Use $\lambda=2(1-3/u)/N$ and $\lambda_0=1.8/N$.
+For $r\le N/u$ take $D=4+16N(1-\lambda)^{T-h}$.
+For $r>N/u$ use $D=4+N(1-\lambda_0)^{T-h}$.
+On a good schedule $(N)_r q\le D^r$ for the same tuple test.
+Indeed in the reverse estimate (FR.2), a nongrowth step before
+$T$ with $s$ marks allows the rate
+$\lambda_i=\lambda-2s/N^2$ in the first case, since
+$(N-s-j)/(d+KN)\ge\lambda_i$ for $j\le r$. In the second
+case $j\le R$ permits rate $\lambda_0$. In both cases the rate
+is at least $1/N$ eventually. The induction giving (FR.2)
+uses the bound $(4/N+\prod_i(1-\lambda_i))^j$ with varying
+rates: one step with current base $a$ costs at most
+$(1-j\lambda_i)a^j+(4j/N^2)a^{j-1}\le
+((1-\lambda_i)a+4/N^2)^j$.
+By (FR.7) the product for small $r$ exceeds the constant-rate
+product by a factor at most $\exp(2/(1-\lambda))\le16$.
+
+To check the price of this tilt, after $T'$ dominate the survivor
+count by a pure death chain from $R$ with death probabilities
+$p_z=z(N+1-z)/(d+KN)$ at size $z$. This uses common uniforms
+when counts coincide. For $1\le j\le R$ the function
+\[
+ G_j(z)=(z)_j\prod_{l=j+1}^{z}\frac{N+1-l}{N+1-l-j}
+       \quad(z\ge j),\qquad G_j(z)=0\quad(z<j)
+\]
+is increasing and has one-step expectation $(1-p_j)G_j(z)$,
+by taking its ratio at $z-1,z$. Also $G_j(R)\le(2N)^j$.
+Hence
+\[
+ \Pr(r=j\mid T',\text{past})\le (2N)^j e^{-p_j(t-T')}/j!.
+\]
+For $j\le N/u$, $p_j\ge j\lambda$ and for the rest
+$p_j\ge j\lambda_0$. Thus for every fixed $a\ge1$ the conditional
+expectation of $(aD)^r$ is bounded by an absolute constant
+depending on $a$. Indeed in the first series the exponential
+base before dividing by $j!$ is at most
+\[
+ C_a\left(N e^{-\lambda(t-T')}+
+       N^2 e^{-\lambda(t-T'+T-h)}\right)=O_a(1)
+\]
+by $T'\le f$ and $T'-T\le AN$. With $\lambda_0$ the base
+is $O_a(N^{1/5})$ and the sum starts above $N/u$, so the
+factorial dominates. This proves bounded cost for the tuple
+tables after tilting by the piecewise terminal weight $D^r$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:linear-slack}]
+Use the previous good branches with the new tests and terminal
+weight. The normalizer $Z$ is computed by the same backward
+recursion for the two possible formulas at the final size.
+Use a common $M$ at least one, all such $Z$ and $8Z_0$,
+taking their maximum. There are polynomially many pairs $T,T'$
+satisfying the time bounds. The estimates give $M=O(1)$.
+
+Use just one exceptional branch. Draw the original mask of
+holds and swaps, with all hold data. Fail unless the number of
+swaps on the tape is the chosen mode. For the first $f$ of the
+$m$ actual swaps, including appended ones if needed, use the
+tilted prefix above independently of this mask. Fail unless
+the exceptional event holds. Only now form the full cycle-type
+table for the remaining $b=m-f$ swaps and product $x=P^{-1}g$.
+Accept with probability $Z_0 N!h_b(x)/(M B(x))$ and complete
+by the exact conditional table. This probability is valid by
+(FR.6) and the multiplier on each accepted outcome is $N!/M$,
+as in the good branches. The final winner and branch tests again
+partition all tapes. Thus the same trial mass proof applies.
+
+By Cauchy--Schwarz, (FR.6) and the raw failure bound, the
+probability of forming the expensive table is
+$O(\exp(-50\sqrt N))$. Indeed we may generate $m$ independent
+swaps before testing the mask, charging only events of the
+required count. The table costs at most $\exp(6\sqrt N)$
+times a polynomial by the partition estimate of Section~\ref{sec:short-identity-extraction},
+even allowing linear search for each lookup. This gives
+polynomial expected trial cost. Since $m\ge L+4AN$, the
+spectral estimate (FR.5) and contraction give $N!h_m(g)$
+bounded below by a positive constant for feasible parity
+(use the same small-row estimate at $L+20N$).
+The finitely many degrees outside the rate inequalities,
+milestone order or envelope certificate use the direct table.
+This proves the assertion.
+\end{proof}

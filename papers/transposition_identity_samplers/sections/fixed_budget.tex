@@ -1,0 +1,186 @@
+\section{One fixed-length walk with a computable update probability}
+\label{sec:fixed-budget}
+
+For the remaining lengths it is useful to give an explicit guarantee,
+even though we do not get a polynomial bound throughout. The following
+walk pays for an exact refresh according to the distribution of its
+most expensive component. A table used very rarely can be large.
+The probability of trying a refresh is fixed before reading the current
+word. Hence a hard current word gets the same chance to escape as any
+other word.
+
+\begin{theorem}[A fixed-length guarantee]
+\label{thm:fixed-budget}
+Use the uniform identity law for $N\ge2$ and even $m\ge0$.
+There is one reversible walk with expected polynomial bit cost
+per step from every state, and a polynomial-time computable
+$p=p(N,m)>0$ such that
+\[
+   \sup_w\|P^j(w,\cdot)-\pi\|_{\rm TV}\le(1-p)^j .
+                                                               \tag{FB.1}
+\]
+For every fixed $0<c<c_*$, $p\ge1/8$ for sufficiently large
+$N$ throughout $m\le c F_N$. At or above the least of the explicit long thresholds in
+Theorem~\ref{thm:marked-exact}, Corollary~\ref{cor:additive-refresh}
+and Theorem~\ref{thm:linear-slack}, $p=1/4$. Everywhere else
+\[
+         1/p\le \exp\big(O(\sqrt{m/\log N})\big)
+                              \operatorname{poly}(N,m).        \tag{FB.2}
+\]
+This last estimate also bounds the expected bit time of a direct
+exact sample. In the intermediate range the cost of a single
+successful move can be superpolynomial.
+\end{theorem}
+
+\paragraph{Kernel.}
+Hold with probability $1/2$. With probability $1/4$ use the
+dyadic adjacent kernel at fixed length from
+Section~\ref{sec:length-edits} (including its internal holds).
+With probability $1/4$ test $b$ independent fair bits and
+refresh the entire word if all are zero. Otherwise hold.
+Use $b=0$ in the long range and its direct sampler, preferring
+the first applicable method in the displayed order. Here are the
+remaining parameters.
+
+Let $V$ denote the largest number of vertices of a nontrivial
+support component, taking $V=0$ for the empty word. Let $p_j$
+count integer partitions of $j$, and put
+\[
+ R(j)=\left\lceil(p_j/(N+m+2))^4\right\rceil
+ \qquad E=\mathbb E_\pi R(V),\qquad b=\lceil\log_2 E\rceil .
+                                                               \tag{FB.3}
+\]
+The polynomial divisor lets small tables run unthinned. In
+particular $R(j)=1$ for every feasible $j\le4$.
+The probability in (FB.1) is $p=2^{-b-2}$. To compute $E$, use
+(TJ.3) with the actual connected counts from (SC.2) and restrict
+the number of vertices of each part to at most $j$.
+Differences of these counts give the distribution of $V$.
+The partition numbers follow by multiplying the geometric series
+for part sizes through $N$, truncated above degree $N$.
+These operations take polynomial bit time.
+
+\paragraph{Exact draw at a given component size.}
+Choose a uniform integer index for the full fiber. Subdivide by the
+component containing the first remaining slot, choosing its size,
+labels, positions, connected index and the residual index by (TJ.3).
+It remains to decode a connected word on $j$ specified vertices.
+Here is a version of the last-letter recursion that charges only
+the largest number of vertices. For a prescribed product $g$
+and length $t$, tabulate counts by cycle type of $g$. For each
+last gate $x=(a\,b)$ the preceding product is $gx$. Either the
+preceding word is connected on the same vertices, or it has
+exactly two parts with $a$ and $b$ separated, including possible
+isolates. In the second case the two cycles of $gx$ containing
+$a,b$ must be distinct and are assigned to their respective
+sides. For every other cycle size $i$, assign a number $r_i$
+of its $n_i$ remaining cycles to the first side, with multiplicity
+$\binom{n_i}{r_i}$. For a split of the preceding slots into $u$
+and $t-1-u$, multiply by $\binom{t-1}u$ and the two child counts
+for the restricted products. Add the connected case with its one
+child. The base at length zero is one on a single vertex and zero
+otherwise. The two sides are distinguished, so there is no division
+by two. Choices by subdivision of an integer interval use literal
+cycles, labels and interleavings. Recursion gives a bijection by
+the unique last gate and the unique components of its prefix.
+
+The number of possible vectors $(r_i)$ is at most
+$(j+1)p_j$, by viewing one as a partition of at most $j$
+and using monotonicity of the partition numbers.
+The count table through degree $j$ has at most
+$(m+1)(j+1)p_j$ entries. Each uses polynomially many bits
+by the gate count bound. Even a linear scan for each lookup,
+including lookups for the child pairs, uses at most
+$\operatorname{poly}(N,m)R(j)$ bit work for the whole table
+and decoder, absorbing the divisor of (FB.3) into the polynomial. Each positive recursive call consumes a gate.
+The necessary lower bound $t\ge j+\#\mathrm{cycles}(g)-2$
+used for pruning follows because at least $j-1$ letters merge
+previously distinct support components, hence merge cycles.
+For $j=1$ only zero length is possible. No growing-genus formula
+for a general endpoint is required.
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed-budget}]
+The draw just described costs at most
+$\operatorname{poly}(N,m) E$ in expectation, including binary
+rejection for the initial integer. This cost times $2^{-b}$
+is polynomial. Uniform refresh, the local kernel and holds
+are each symmetric, so the mixture is reversible. At the first
+successful refresh the word has exactly the required law.
+This proves (FB.1) and the long-range assertion.
+
+For $m\le c F_N$, use the component switching bounds in (LR.4)
+with literal components. Since $p_j\le\exp(O(\sqrt j))$ and
+a component with $2k$ gates has at most $k+1$ vertices,
+\[
+           E-1\le\sum_{k\ge4} B_k\exp(O(\sqrt{k+1}))=o(1).
+\]
+Indeed up to $\sqrt N$ the sum is $O(m^4/N^3)$ as in (LR.6),
+absorbing the extra factor into the geometric constant.
+Above that cutoff the geometric bounds for intermediate $k$
+absorb it as well. At a positive fraction of $m$ use the
+strict exponential margin in (LR.8). For degrees larger than
+the reference degree at a fixed ratio above $b_*$, use the
+monotone raw-code comparison in the proof of
+Theorem~\ref{thm:sparse-refresh} throughout, including its
+cutoff at the reference degree. Bounded $m$ follows directly.
+Thus $b\le1$ eventually.
+
+It remains to bound $E$ on $cF_N\le m\le C_0N\log N$
+for fixed positive $c,C_0$. Write $l=\log N$ and
+$z=\eta l^2/m$ with a small fixed $\eta>0$. Allowing different
+components to reuse labels gives the exponential series upper
+bound
+\[
+  Z_m z^m/m!\le\exp\Big(\sum_{j=2}^N A_j\Big),\qquad
+  A_j=\binom Nj\sum_{t=2j-2}^m C(j,t)z^t/t!,
+\]
+with zero odd counts. This counts unordered sets of components
+on ordered gate slots. Marking one component with at least $s$
+vertices gives the same bound times $\sum_{j\ge s} A_j$
+for words having $V\ge s$. By (TC.4) and $j!\ge(j/e)^j$,
+\[
+      A_j\le(C_1 N/j^2)^j
+                     \sum_{t=2j-2}^m (j^2z)^t/t!.
+\]
+For $j\le N^{3/5}$ we have $jz=o(1)$ uniformly, so this is at
+most $z^{-2}(C_2 N z^2)^j$. Their sum is $O(N^2z^2)=O_c(m)$.
+For $j>N^{3/5}$ the first factor is at most $e^{-jl/6}$.
+The sum is at most $(1+e j^2 z/m)^m$ since
+$(m)_t\ge(m/e)^t$. Its logarithm is at most
+$C_3\sqrt\eta\, j l$ by $\log(1+x^2)\le2x$.
+Choose $\eta$ so $A_j\le e^{-jl/12}$ in this range.
+
+On the other hand confine the word to
+$u=\lfloor m/((C_0+1)l)\rfloor$ labels and match the products
+of two half-words. This gives
+$Z_m\ge\binom u2^m/u!$ and $Z_m z^m/m!\ge e^{-O(m)}$.
+Thus for a large fixed $C_4$,
+\[
+              \Pr(V>C_4 m/l)\le e^{-m}.                    \tag{FB.4}
+\]
+Here $m/l\gg N^{3/5}$ and if the cutoff exceeds $N$ the
+probability is zero. This tail pays for the worst
+$\exp(O(\sqrt N))$ table. Below the cutoff
+$R(V)\le\exp(O(\sqrt{m/l}))$, proving (FB.2).
+\end{proof}
+
+After preprocessing, an additional $b_0$ bits in the test replace
+$p$ by $2^{-b_0}p$. Choose $2^{b_0}$ between a polynomial upper
+bound for the expected step cost and twice that bound. Stopping
+the test at the first one costs fewer than two expected fair bits.
+This gives $O(\log(N+m))$ expected work on a mutable random-access
+word, at a polynomial factor in steps, as in
+Section~\ref{sec:length-refresh}. The unslowed version already
+has polynomial expected work per step at every length. A long
+table can take exponential space in an individual call. The
+guarantee in (FB.2) is not polynomial in general. For example
+at $m\sim c F_N$ with $c>c_*$, the large component in
+Section~\ref{sec:length-refresh} gives $V=\Omega(m/\log m)$
+with probability bounded below. Distinct subsets of the parts
+$2,\ldots,\lfloor\sqrt V\rfloor$, padded with ones, give
+$p_V\ge\exp(\Omega(\sqrt V))$. Thus the refresh probability
+itself is exponentially small in $\sqrt{m/\log m}$ there.
+The local part cannot compensate on this family by the cut
+of Theorem~\ref{thm:early-barrier}. Indeed its stationary
+flow divided by the smaller side mass is exponentially small,
+and the refresh adds at most $p$ to that ratio.

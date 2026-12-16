@@ -471,3 +471,57 @@ The balanced family has m~c_* N^(2/3)(ln N)^(4/3). The sparse binary refresh wit
 - Adjudication: [lr-report](../../experiments/20261216-130439-length-refresh/report.md), [lr-ledger](../../experiments/20261216-130439-length-refresh/claim-ledger.md)
 - Logical dependencies: [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-LINEAR-WINDOW-BUDGET](OBSTRUCTIONS.md#o-linear-window-budget)
 - Regressions / disagreements: Both Python checks were replayed with identical outputs, as specified in the run manifest. The earlier exact sparse candidate retains its provisional status. Earlier Gibbs feasibility discussion is historical.
+
+<a id="o-early-edit"></a>
+## O-EARLY-EDIT: Exponential obstruction before the balanced length
+
+At m~c N^(2/3)(ln N)^(4/3), fixed c>0.218395116184... as specified by (LE.4), an edit budget at most eta(c)m forces exp(Omega(m)) worst-case time.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Reconstructed rate for the total length outside isolated doubled edges, both stationary points, cap transfer and the smaller side exit argument.
+- Model: global; parameters: Even m, uniform fixed or uniform capped. Stationary lifts with the same displayed edit bound allowed.
+- Guards: Reordering and one common relabeling are free. The allowed fraction depends on the fixed coefficient.
+- Assumptions: (LE.3–5), literal connected count rates of (LR.7–9).
+- Remaining obligation: Find efficient jumps changing enough gates to cross the valley at balance.
+- Limitations: Single-session derivation pending independent mathematical review. Reordering and one common relabeling are free. The allowed fraction depends on the fixed coefficient.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-27](../../papers/transposition_identity_samplers/sections/length_edits.tex), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-profiles-test](../../experiments/20261216-133428-gate-edits/profiles.py), [ge-profiles-data](../../experiments/20261216-133428-gate-edits/profiles.jsonl), [ge-results-test](../../experiments/20261216-133428-gate-edits/check.py), [ge-results-data](../../experiments/20261216-133428-gate-edits/results.jsonl), [lr-proof](../../papers/transposition_identity_samplers/sections/length_refresh.tex), [conductance-proof](../../papers/transposition_identity_samplers/sections/conductance_obstruction.tex)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh)
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
+
+<a id="o-length-edit"></a>
+## O-LENGTH-EDIT: Insertions and deletions under arbitrary stationary length laws
+
+For liminf mean/F>=c_* and mean<=rho N for fixed rho<1/3, order sqrt(N)/ln N edits with small constant force exp(Omega(sqrt(N))) worst-case time. At mean=O(F) here both scales improve to F and exp(Omega(F)).
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked cutoff strip, mean dichotomy, factorial moments, genus tail and two-coordinate conditioning, including 106 mixed moments.
+- Model: length-law; parameters: F=N^(2/3)(ln N)^(4/3). Finite mean and conditional uniformity, including lifts. Scaled budget in (LL.4).
+- Guards: Applies to actual edits of the display. The proof gives no threshold claim at 1/3.
+- Assumptions: (LE.6–9) and the conditioned Poisson estimate in Section 31. The (RC.4) counting step is rederived from (CB.2–4).
+- Remaining obligation: Increase the linear range or exploit genuinely global display changes.
+- Limitations: Single-session derivation pending independent mathematical review. Applies to actual edits of the display. The proof gives no threshold claim at 1/3.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-27](../../papers/transposition_identity_samplers/sections/length_edits.tex), [ge-31](../../papers/transposition_identity_samplers/sections/linear_length_cap.tex), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-profiles-test](../../experiments/20261216-133428-gate-edits/profiles.py), [ge-profiles-data](../../experiments/20261216-133428-gate-edits/profiles.jsonl), [lr-proof](../../papers/transposition_identity_samplers/sections/length_refresh.tex), [mw-proof](../../papers/transposition_identity_samplers/sections/marked_windows.tex), [cap-escape-proof](../../papers/transposition_identity_samplers/sections/superlinear_cap_escape.tex), [conductance-proof](../../papers/transposition_identity_samplers/sections/conductance_obstruction.tex)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [S-COUNTS](RESULTS.md#s-counts)
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
+
+<a id="o-tree-correction"></a>
+## O-TREE-CORRECTION: Spanning tree bias after exact correction
+
+The independent tree proposal corrected by Metropolis is uniform with gap min L/2 on nonsingletons. A doubled star gives exponential worst-case time.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked greedy prefix rank, all tree subset multiplicities and the minimum-density test function. Verified 30720 connected codes at S4 length six.
+- Model: global; parameters: Connected full support at even t>=2v−2, or global true profile draw with independent proposals in components.
+- Guards: Standalone half-lazy independence kernel. Local mixtures could escape the witness.
+- Assumptions: (TC.2–5), (TJ.2–3), (SC.2).
+- Remaining obligation: Control atypical low multiplicities with a different move.
+- Limitations: Single-session derivation pending independent mathematical review. Standalone half-lazy independence kernel. Local mixtures could escape the witness.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-32](../../papers/transposition_identity_samplers/sections/tree_correction.tex), [ge-trees](../../experiments/20261216-133428-gate-edits/tree_walk.py), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-tree-test](../../experiments/20261216-133428-gate-edits/tree_check.py), [ge-tree-data](../../experiments/20261216-133428-gate-edits/tree.jsonl), [tj-proof](../../papers/transposition_identity_samplers/sections/targeted_jumps.tex), [cap-escape-proof](../../papers/transposition_identity_samplers/sections/superlinear_cap_escape.tex)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: [S-FULL-CYCLE](RESULTS.md#s-full-cycle), [S-COUNTS](RESULTS.md#s-counts)
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.

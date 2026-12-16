@@ -24,7 +24,7 @@ Statuses below are scoped to exact claims. `accepted-inherited` means a recorded
 - **public-local-rewrite-code:** Public invertible cyclic-rank maps inside NCT same-product windows {2,3,4,5}, half-lazy nonwrapping public program R. Dyadic offsets with quantified negligible heat-bath marginal bias. Code_R=Phi_R(palindromes), uniform clean codeword then exactly t marked independent gate replacements versus iid uniform gate list. Full (R,Y) public; n>=4,m=2n^2,T=m^2,t=floor(m/16).
 - **interleaved-fault-recovery:** Public invertible nonwrapping NCT cyclic-rank rewrites; n>=4,m=2n^2,T=m^2,t=floor(m/16); uniform palindrome source and exactly t distinct internal marked replacement slots. Publish (R,Y) and parameters. Recover any source and at most t marked faults whose literal replay matches Y; this is not terminal-only noise or a uniform-bridge target.
 - **positions:** Uniform on increasing m-position sets spelling identity in a given host. Count each occurrence separately. The host law for average-case performance is specified independently.
-- **length-law:** Uniform ordered identity words conditional on length under a specified Gibbs law or adjacent even lengths. The length itself is random.
+- **length-law:** Uniform ordered identity words conditional on length under an explicit length law, including bounded unions, Gibbs weights, mixtures or adjacent even lengths.
 
 All direct samplers below use independent fair bits in their mathematical model; seeded finite PRNG tests are reproducibility checks, not a proof of exact randomness.
 
@@ -1566,6 +1566,132 @@ For any positive rational mean, a mixture of geometric half lengths gives exact 
 - Logical dependencies: [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [S-COUNTS](RESULTS.md#s-counts), [S-SHORT](RESULTS.md#s-short), [S-MARKED-EXACT](RESULTS.md#s-marked-exact)
 - Regressions / disagreements: Both Python checks were replayed with identical outputs, as specified in the run manifest. The earlier exact sparse candidate retains its provisional status. Earlier Gibbs feasibility discussion is historical.
 
+<a id="hb-stack"></a>
+## HB-STACK: Uniformity over all words through a cap
+
+Push and pop of terminal squares plus dyadic pairs are reversible and irreducible. Polynomial mixing is equivalent to polynomial mixing of pairs at the cap.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Recomputed directed edge masses, padding multiplicities and lifted variance. Exhausted full dyadic rows through S4 cap 6.
+- Model: length-law; parameters: Even cap R, N>=2. Half hold, quarter pair, eighth push, eighth pop. Excess and unavailable choices hold.
+- Guards: Uniform over individual words in the union. At N>=3 the top has mass at least 1−1/d.
+- Assumptions: Constructive pair connectivity, deterministic padding and (LE.1–2).
+- Remaining obligation: Lower the required cap within the regions where the fixed top can mix.
+- Limitations: Single-session derivation pending independent mathematical review. Uniform over individual words in the union. At N>=3 the top has mass at least 1−1/d.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-27](../../papers/transposition_identity_samplers/sections/length_edits.tex), [ge-stack](../../experiments/20261216-133428-gate-edits/stack.py), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-results-test](../../experiments/20261216-133428-gate-edits/check.py), [ge-results-data](../../experiments/20261216-133428-gate-edits/results.jsonl), [conductance-proof](../../papers/transposition_identity_samplers/sections/conductance_obstruction.tex)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds)
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
+
+<a id="hb-cut-prep"></a>
+## HB-CUT-PREP: Worst-case adjacent mixing at order N log N
+
+For m>=32768N ceil(log2(N+1)) pairs, feasible fixed widths and the project mixture have gap at least c m^-54 from every start.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Reconstructed square exposure, reverse score and column bounds, prefix-specific suffix stationarity, conditioning and density exponents. Tested adaptive suffix permutations.
+- Model: endpoint; parameters: N>=3, feasible endpoint. Half-lazy uniform nonwrapping bond and exact redraw at fixed product.
+- Guards: Large sufficient constant. Logarithmic worst-case work applies to the dyadic pair implementation.
+- Assumptions: (CP.1–5), marked tape comparison (MW.3–6), (EX.1).
+- Remaining obligation: Audit the marked-record interface independently and reduce the constant.
+- Limitations: Single-session derivation pending independent mathematical review. Large sufficient constant. Logarithmic worst-case work applies to the dyadic pair implementation.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-28](../../papers/transposition_identity_samplers/sections/cut_preparation.tex), [ge-27](../../papers/transposition_identity_samplers/sections/length_edits.tex), [ge-stack](../../experiments/20261216-133428-gate-edits/stack.py), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-carrier-test](../../experiments/20261216-133428-gate-edits/carrier.py), [ge-carrier-data](../../experiments/20261216-133428-gate-edits/carrier.jsonl), [ge-replicas-test](../../experiments/20261216-133428-gate-edits/replica_check.py), [ge-replicas-data](../../experiments/20261216-133428-gate-edits/replicas.jsonl), [mw-proof](../../papers/transposition_identity_samplers/sections/marked_windows.tex), [extract-proof](../../papers/transposition_identity_samplers/sections/short_identity_extraction.tex), [conductance-proof](../../papers/transposition_identity_samplers/sections/conductance_obstruction.tex)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: [HB-MARKED-WINDOWS](RESULTS.md#hb-marked-windows), [S-MARKED-EXACT](RESULTS.md#s-marked-exact)
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
+
+<a id="s-mean-replicas"></a>
+## S-MEAN-REPLICAS: Reversible bounded-work walk for every rational mean
+
+A seven-coordinate walk has the prescribed mean, full even support through V, exact uniformity conditional on length and polynomial worst-case mixing. Each preallocated step costs O(log(N+V+b)) bit work.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked registers by exact color weights and flows, selector mean at every stack length, product variance, abstract clock paths and whole small display laws.
+- Model: length-law; parameters: Positive rational mean of b bits, even V>=max(32768N ceil(log2(N+1)), twice the mean). Empty output at zero.
+- Guards: Switching the displayed pointer may change every gate. Linear means can give mostly short words. The optional sparse rank circuit is theoretical.
+- Assumptions: Sections 27–29. Optional low rank lift uses (LR.10).
+- Remaining obligation: Obtain concentration at linear means or appreciable mass at a given hard length.
+- Limitations: Single-session derivation pending independent mathematical review. Switching the displayed pointer may change every gate. Linear means can give mostly short words. The optional sparse rank circuit is theoretical.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-29](../../papers/transposition_identity_samplers/sections/mean_replicas.tex), [ge-27](../../papers/transposition_identity_samplers/sections/length_edits.tex), [ge-28](../../papers/transposition_identity_samplers/sections/cut_preparation.tex), [ge-replicas](../../experiments/20261216-133428-gate-edits/replicas.py), [ge-stack](../../experiments/20261216-133428-gate-edits/stack.py), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-replicas-test](../../experiments/20261216-133428-gate-edits/replica_check.py), [ge-replicas-data](../../experiments/20261216-133428-gate-edits/replicas.jsonl), [ge-results-test](../../experiments/20261216-133428-gate-edits/check.py), [ge-results-data](../../experiments/20261216-133428-gate-edits/results.jsonl), [lr-proof](../../papers/transposition_identity_samplers/sections/length_refresh.tex)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: [HB-STACK](RESULTS.md#hb-stack), [HB-CUT-PREP](RESULTS.md#hb-cut-prep), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh)
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
+
+<a id="hb-sparse-pair"></a>
+## HB-SPARSE-PAIR: Polynomial local mixing at short identity lengths
+
+For sufficiently small c>0 adjacent pairs mix in polynomial time up to c N^(3/8)(ln N)^(1/4). The fixed width baths and project mixture inherit it where defined.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked two-particle tail, reverse decision counts with a lost label, free-slot preservation, weighted iteration and permutation path densities.
+- Model: global; parameters: N>=2, even m>=2, half-lazy nonwrapping exact adjacent pair heat bath.
+- Guards: Identity required. No claim for all short products.
+- Assumptions: Fair carrier, weighted reverse release (SP.1–6), disjoint doubled-edge paths.
+- Remaining obligation: Improve the collision or weighted reverse bound and push toward the early obstruction.
+- Limitations: Single-session derivation pending independent mathematical review. Identity required. No claim for all short products.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-30](../../papers/transposition_identity_samplers/sections/sparse_pair_paths.tex), [ge-28](../../papers/transposition_identity_samplers/sections/cut_preparation.tex), [ge-stack](../../experiments/20261216-133428-gate-edits/stack.py), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-release-test](../../experiments/20261216-133428-gate-edits/release.py), [ge-release-data](../../experiments/20261216-133428-gate-edits/release.jsonl), [ge-reverse-test](../../experiments/20261216-133428-gate-edits/reverse_check.py), [ge-reverse-data](../../experiments/20261216-133428-gate-edits/reverse.jsonl), [ge-replicas-test](../../experiments/20261216-133428-gate-edits/replica_check.py), [ge-replicas-data](../../experiments/20261216-133428-gate-edits/replicas.jsonl), [mw-proof](../../papers/transposition_identity_samplers/sections/marked_windows.tex)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: [HB-MARKED-WINDOWS](RESULTS.md#hb-marked-windows)
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
+
+<a id="s-full-cycle"></a>
+## S-FULL-CYCLE: All feasible lengths for a specified full cycle
+
+Exact uniform completions from any prefix to an unspecified full cycle, or from identity to any prescribed full cycle, take expected polynomial bit work.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Reconstructed the transposition scalar and compared every starting permutation through degree 6 and residual length 9.
+- Model: endpoint; parameters: Degree v>=2, remaining length r with positive (TC.1).
+- Guards: Full cycle endpoint. Does not provide a general identity completion count.
+- Assumptions: Determinant on the sum-zero hyperplane and elementary exterior power trace.
+- Remaining obligation: Extend to a useful larger set of endpoints without exponential tables.
+- Limitations: Single-session derivation pending independent mathematical review. Full cycle endpoint. Does not provide a general identity completion count.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-32](../../papers/transposition_identity_samplers/sections/tree_correction.tex), [ge-trees](../../experiments/20261216-133428-gate-edits/tree_walk.py), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-tree-test](../../experiments/20261216-133428-gate-edits/tree_check.py), [ge-tree-data](../../experiments/20261216-133428-gate-edits/tree.jsonl)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
+
+<a id="s-fast-refresh"></a>
+## S-FAST-REFRESH: Exact endpoint bridges just above N ln N
+
+Exact direct sampling for all feasible endpoints in expected polynomial bit time at m>=N H_N + min(40N H_ceil(H_N),4000000N) where H is harmonic. This covers (1+epsilon)N ln N for fixed positive epsilon asymptotically.
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked trial weights, survivor tilt, rare event price, row estimate, rounded schedules, subset ranks, death eigenfunctions and literal reverse orbits.
+- Model: endpoint; parameters: N>=2 and sign=(-1)^m. Half hold plus independent draw gives TV at most 2^-j after j steps.
+- Guards: The constants are large. A rare call can be expensive. Finite tests use compact schedules or fallback.
+- Assumptions: (FR.1–7), inductive Pieri formula, actual prefix tilt, reversed survivor tuple, tagged overlapping seeds and the exceptional branches.
+- Remaining obligation: Reduce the additive slack and practical table cost.
+- Limitations: Single-session derivation pending independent mathematical review. The constants are large. A rare call can be expensive. Finite tests use compact schedules or fallback.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-33](../../papers/transposition_identity_samplers/sections/fast_refresh.tex), [ge-long](../../experiments/20261216-133428-gate-edits/long_refresh.py), [ge-survivors](../../experiments/20261216-133428-gate-edits/survivors.py), [ge-linear](../../experiments/20261216-133428-gate-edits/linear_refresh.py), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-survivors-test](../../experiments/20261216-133428-gate-edits/survivor_check.py), [ge-survivors-data](../../experiments/20261216-133428-gate-edits/survivors.jsonl), [ge-long-test](../../experiments/20261216-133428-gate-edits/long_check.py), [ge-long-data](../../experiments/20261216-133428-gate-edits/long.jsonl), [ge-spectrum-test](../../experiments/20261216-133428-gate-edits/spectrum.py), [ge-spectrum-data](../../experiments/20261216-133428-gate-edits/spectrum.jsonl), [ge-linear-test](../../experiments/20261216-133428-gate-edits/linear_check.py), [ge-linear-data](../../experiments/20261216-133428-gate-edits/linear.jsonl), [extract-proof](../../papers/transposition_identity_samplers/sections/short_identity_extraction.tex), [extract-code](../../experiments/20261215-184458-short-identity-extraction/sampler.py), [conductance-proof](../../papers/transposition_identity_samplers/sections/conductance_obstruction.tex)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds)
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
+
+<a id="hb-fixed-budget"></a>
+## HB-FIXED-BUDGET: A computable fixed-length refresh probability
+
+At every even m a reversible uniform walk has TV <=(1−p)^j and expected polynomial step cost. Default p>=1/8 eventually below the sparse coefficient with fixed slack, p=1/4 in the long range. Else 1/p <= poly(N,m) exp(O(sqrt(m/ln N))).
+
+- Effective status: **accepted-reviewed**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked exact rank bijections and cost test, largest component tail by marked series, and flow bound for the failure family.
+- Model: global; parameters: N>=2. Half hold, quarter dyadic pair kernel, quarter attempt with a test depending only on N and m.
+- Guards: Single calls can have large tables. This rule is provably slow at m~cF for fixed c>c_*.
+- Assumptions: (FB.1–4), (TC.4), connected ranks by last gate, (LR.4–8), (SC.2).
+- Remaining obligation: Replace the partition table with a decoder having polynomial mean cost under the true profiles.
+- Limitations: Single-session derivation pending independent mathematical review. Single calls can have large tables. This rule is provably slow at m~cF for fixed c>c_*.
+- Version / verdict binding: 2026-12-16. Sections 27–34 and stated interfaces checked by the author. All twelve logs reproduced. No independent certification.
+- Evidence: [ge-34](../../papers/transposition_identity_samplers/sections/fixed_budget.tex), [ge-32](../../papers/transposition_identity_samplers/sections/tree_correction.tex), [ge-fixed](../../experiments/20261216-133428-gate-edits/fixed.py), [ge-stack](../../experiments/20261216-133428-gate-edits/stack.py), [ge-long](../../experiments/20261216-133428-gate-edits/long_refresh.py), [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md), [ge-manifest](../../experiments/20261216-133428-gate-edits/run_manifest.md), [ge-replay](../../experiments/20261216-133428-gate-edits/replay.py), [ge-fixed-test](../../experiments/20261216-133428-gate-edits/fixed_check.py), [ge-fixed-data](../../experiments/20261216-133428-gate-edits/fixed.jsonl), [ge-replicas-test](../../experiments/20261216-133428-gate-edits/replica_check.py), [ge-replicas-data](../../experiments/20261216-133428-gate-edits/replicas.jsonl), [lr-proof](../../papers/transposition_identity_samplers/sections/length_refresh.tex), [tj-proof](../../papers/transposition_identity_samplers/sections/targeted_jumps.tex), [cap-escape-proof](../../papers/transposition_identity_samplers/sections/superlinear_cap_escape.tex)
+- Adjudication: [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- Logical dependencies: [S-COUNTS](RESULTS.md#s-counts), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [S-FAST-REFRESH](RESULTS.md#s-fast-refresh), [O-TREE-CORRECTION](OBSTRUCTIONS.md#o-tree-correction), [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit)
+- Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
+
 ## Imported Literature
 
 These are inherited source translations, not a fresh literature audit.
@@ -1588,6 +1714,7 @@ These are inherited source translations, not a fresh literature audit.
 - **E-WATERMARK-SIGN-OWF**: [Goyal, Kim, Manohar, Waters and Wu, Watermarking Public-Key Cryptographic Primitives, CRYPTO 2019](https://www.cs.utexas.edu/~dwu4/papers/WatermarkPK.pdf), Corollary 3.12 and signing-capability definitions. OWFs give public-marking/extraction collusion-resistant watermarkable signatures. Coordinator and watermark worker checked exact theorem and game scope; no independent full proof rederivation. Match uniform/nonuniform assumptions explicitly.
 - **E-TIMELOCK-RANDOMIZED-ENCODING**: [Bitansky, Goldwasser, Jain, Paneth, Vaikuntanathan and Waters, Time-Lock Puzzles from Randomized Encodings, ePrint 2015/514](https://eprint.iacr.org/2015/514.pdf), Definitions 3.6/3.8; Theorems 3.4/3.7/3.10/3.11 in ePrint version. OWFs give weak time-locks, and OWFs plus all-circuit iO give succinct time-locks, under a separate nonparallelizing-language premise. Exact indexed primary theorem/definition text and older author-hosted version checked; weak/strong generation costs and nonuniform scope retained. Full proofs not independently rederived.
 - **E-WATERMARK-PRF-INJECTIVE**: [Cohen, Holmgren, Nishimaki, Vaikuntanathan and Wichs, Watermarking Cryptographic Capabilities](https://justinholmgren.com/papers/watermarking.pdf), Theorems 5.4 and 6.1; Definition 4.3. Checked PRF message-embedding route requires injective OWFs and all-circuit iO, with lunch-time marking queries. Coordinator and watermark worker checked named hypotheses and restrictions; no claim that ordinary history OWFs satisfy injectivity or that this dependency is necessary for every alternative construction.
+- **E-PIERI**: [Andrew Snowden, Algebraic Structures in Representation Stability, July 3, 2019](https://websites.umich.edu/~asnowden/msri19/course.pdf#page=15), Section 2.2, p. 15, unnumbered inductive Pieri formula. Induction of a complex Specht module times the trivial representation adds a horizontal strip with multiplicity one. Fixed cosets index invariant subsets. Inversion preserves cycle types. Checked the inductive formula and horizontal strip definition against the character inequality and two-row decomposition in (FR.6), December 16.
 
 ## Nonlogical Relations
 
@@ -1658,3 +1785,9 @@ These links do not supply proof prerequisites.
 - [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean) **does-not-imply** [G-ALL](RESULTS.md#g-all): Very low probability at intermediate lengths prevents an efficient conditioning argument. [lr-proof](../../papers/transposition_identity_samplers/sections/length_refresh.tex), [lr-ledger](../../experiments/20261216-130439-length-refresh/claim-ledger.md)
 - [S-UNCAPPED-MEAN](RESULTS.md#s-uncapped-mean) **does-not-imply** [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean): The uncapped law puts almost all probability at zero for polynomial means. [lr-proof](../../papers/transposition_identity_samplers/sections/length_refresh.tex), [lr-ledger](../../experiments/20261216-130439-length-refresh/claim-ledger.md)
 - [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition) **does-not-imply** [O-LINEAR-WINDOW-BUDGET](OBSTRUCTIONS.md#o-linear-window-budget): The greedy tree code failure is specific to these global proposals. [lr-proof](../../papers/transposition_identity_samplers/sections/length_refresh.tex), [lr-ledger](../../experiments/20261216-130439-length-refresh/claim-ledger.md)
+- [HB-CUT-PREP](RESULTS.md#hb-cut-prep) **covers** [HB-MARKED-WINDOWS](RESULTS.md#hb-marked-windows): Covers its asymptotic length range with a different rate. [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- [HB-CUT-PREP](RESULTS.md#hb-cut-prep) **covers** [HB-TYPICAL-WINDOWS](RESULTS.md#hb-typical-windows): Reaches all starts at sufficiently large constant times N log N. [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- [S-FAST-REFRESH](RESULTS.md#s-fast-refresh) **covers** [S-MARKED-EXACT](RESULTS.md#s-marked-exact): Improves the asymptotic coefficient. Retain the old finite threshold. [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- [S-MEAN-REPLICAS](RESULTS.md#s-mean-replicas) **does-not-imply** [G-ALL](RESULTS.md#g-all): Having every even length in the support permits very small mass at a given length. [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit) **does-not-imply** [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget): Edit lower bounds alone do not control the independent global part. [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- [S-FULL-CYCLE](RESULTS.md#s-full-cycle) **does-not-imply** [G-ALL](RESULTS.md#g-all): Tree multiplicities defeat the proposed conversion. [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)

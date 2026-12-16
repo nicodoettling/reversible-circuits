@@ -1,0 +1,186 @@
+\section{Sampling through a spanning tree and the cost of the correction}
+\label{sec:tree-correction}
+
+One way to avoid the rejected greedy positions of (LR.9) is to
+admit \emph{every} choice of a spanning tree. The resulting proposal
+always succeeds and can be sampled in expected polynomial time.
+Its bias is exactly computable. Even after correcting this bias,
+the proposal can be very slow. We first give a useful positive
+subroutine. All products act rightmost first.
+
+\subsection{An exact sampler for a cycle of full length}
+
+\begin{lemma}[Counting completions to one cycle]
+\label{lem:cycle-completions}
+Let $v\ge2$, $d=\binom v2$, and $p\in S_v$. Write
+\[
+      \sum_{j=0}^{v-1}a_j z^j=
+            \frac{\prod_{A\text{ cycle of }p}(1-z^{|A|})}{1-z}.
+\]
+The number of length-$r$ lists of transpositions with
+$p\,\eval w$ a full cycle is
+\[
+               B_r(p)=\frac1v\sum_{j=0}^{v-1}a_j(d-vj)^r ,
+                                                 \tag{TC.1}
+\]
+where $0^0=1$. If positive, this allows exact uniform sampling
+with expected polynomial bit work in $v,r$. For $p=\id$ one
+can also impose any specified full cycle, at every feasible length.
+\end{lemma}
+\begin{proof}
+On the sum-zero hyperplane $H$ in $\mathbb R^v$ the polynomial
+is $\det(I-zp|_H)$. At $z=1$ it equals $v$ for a full cycle and
+zero otherwise. The coefficient $a_j$ is $(-1)^j$ times the
+trace of the action on $\bigwedge^j H$, by expansion in an
+eigenbasis over $\mathbb C$.
+
+For a transposition $(a\,b)$ let $P_{ab}$ be orthogonal projection
+onto $e_a-e_b$. On $H$ the transposition acts by $I-2P_{ab}$.
+On $\bigwedge^j H$ its action is $I-2D_j(P_{ab})$, where $D_j(M)$
+applies $M$ to one factor at a time and sums over the $j$ choices.
+Indeed terms applying this rank-one projection twice vanish.
+Now $\sum_{a<b}P_{ab}=vI/2$ on $H$, by direct summation.
+Thus the sum of transpositions on the exterior power is
+$(d-vj)I$. Raise this sum to the $r$th power and take traces
+after multiplying by the action of $p$. This proves (TC.1)
+without any character table.
+
+Use the $B_{r-1}(pt)$ in a fixed order on transpositions $t$
+to subdivide an integer index and recurse. The coefficients and
+counts use polynomially many bits, and a uniform integer can be
+drawn by binary rejection. When starting at identity, the terminal
+cycle is uniform by relabeling. Relabel to a prescribed cycle by
+matching the successive images of vertex 1. Each possible terminal
+cycle gives a bijection of its fiber to that target. The feasibility
+condition here is $r\ge v-1$, $r\equiv v-1\pmod 2$, since a
+transposition merges or splits cycles and one can pad a tree by
+squares.
+\end{proof}
+
+\subsection{A directly implementable jump}
+
+Take one connected identity component on all $v$ labels at even
+length $t\ge2v-2$. Let $C=C(v,t)$ and let $\tau(w)$ count spanning
+trees in the support multigraph, distinguishing slots even for equal
+letters. Put
+\[
+           M=\binom t{v-1}v^{v-2}B_{t-v+1}(\id).
+\]
+Pick uniformly a set of $v-1$ slots, a length-$(t-v+1)$ tail
+whose product is a full cycle, and one of the $v^{v-2}$ ordered
+trees of the inverse product. Use (TC.1) and the tree decoder of
+(TJ.2). Undo the extraction braid with the chosen slots. This
+proposes $w$ with probability $\tau(w)/M$. Indeed for fixed slots
+the selected letters are unchanged when pulled to the front.
+Each tree subset of each word gives exactly one such code.
+The number $\tau(w)$ is computable by taking the determinant of
+the edge-incidence matrix times its transpose after one vertex
+row has been dropped. Cauchy--Binet gives one squared minor per
+set of $v-1$ slots. A disconnected set has deficient rank and
+a tree has minor of absolute value one by leaf deletion.
+All this takes polynomial bit time apart from integer draws,
+which have polynomial expected cost.
+
+\begin{proposition}[Exact gap of the corrected jump]
+\label{prop:tree-correction}
+Hold with probability $1/2$. Otherwise propose $y$ as above
+and accept with probability $\min(1,\tau(w)/\tau(y))$.
+The chain is reversible for uniform connected identity words.
+On nonsingleton fibers its gap is exactly
+\[
+                  \frac{C\min_w\tau(w)}{2M}.                 \tag{TC.2}
+\]
+At $t=2v-2$ it is at most $\exp(-\Omega(v))$ as $v\to\infty$.
+For $v\to\infty$, $t/v\to\infty$,
+\[
+              \log(1/\operatorname{gap})
+                 =(v-1)\log(t/v)+O(v+\log t).               \tag{TC.3}
+\]
+\end{proposition}
+\begin{proof}
+The off-diagonal probability is $\min(\tau(w),\tau(y))/(2M)$.
+Compare to independent uniform refresh and test the indicator
+of a minimum-tree state to obtain equality. Take the star with
+each edge doubled consecutively and all remaining slots repeating
+one of its edges. This gives
+$\tau=2^{v-2}(t-2v+4)$. At minimum length,
+$C=(2v-2)!v^{v-3}$ by (SC.2) and
+$B_{v-1}(\id)=(v-1)!v^{v-2}$ by the tree code.
+Thus $M/C=v^{v-1}/(v-1)!$, proving the first bound.
+
+Here is a uniform improvement to the crude count of greedy
+positions. For all feasible $v,t$,
+\[
+                   C(v,t)\le (4e^2)^{v-1} v^{v-2}d^{t-v+1}.
+                                                              \tag{TC.4}
+\]
+In the greedy code of (TJ.2), fix the tail and consider the
+binary pattern of selected and residual slots. At every prefix
+containing $i$ selected slots and $j$ residual ones, the first
+$j$ letters of the coded tail have graph rank at most $i$,
+where rank is $v$ minus the number of components including isolates.
+Before extraction every residual letter was internal to a part
+of the forest at that prefix. Pulling the selected prefix letters
+to the front only conjugates within these parts. Later selected
+letters conjugate the whole residual prefix by the same permutation.
+This proves the rank condition.
+
+Average the number of admissible patterns over an independent
+uniform tail of length $t-v+1$. Stop at the last selection.
+Ignore for a moment every tail letter that does not increase
+rank. The remaining pattern ends with selection number $v-1$ and
+contains at most $v-2$ increases. There are at most $4^{v-1}$
+such binary patterns, by summing $\binom{v-2+i}{i}$ from $i=0$
+through $v-2$. Before any one of these events, if the rank
+is $h$, the probability of a nonincrease is at most
+$\binom{h+1}2/d\le h/(v-1)$ by summing internal pairs.
+Nonincreases leave the partition fixed. Sum over all numbers
+of such letters immediately preceding the event, even allowing
+an infinite tail. This costs a factor at most $(v-1)/(v-1-h)$.
+For the event with $b$ preceding events we have
+$h\le\lfloor b/2\rfloor$ by the rank condition. The product
+of factors is at most
+$((v-1)^{v-1}/(v-1)!)^2\le e^{2(v-1)}$.
+There are no choices after the final selection. Multiplying
+by the number of tails and tree indices gives (TC.4).
+
+Also $B_{t-v+1}(\id)\ge d^{t-v+1}e^{-(v-1)}$.
+In the last $v-1$ random steps, whenever the cycle count is one
+more than the remaining steps, require a join. Before this first
+tight time every step preserves feasibility by parity. With $j+1$
+cycles at least a fraction $j/(v-1)$ of edges join different
+cycles, by maximizing internal pairs. The product of required
+probabilities is at least $(v-1)!/(v-1)^{v-1}$.
+Thus $M/C\ge\binom t{v-1}e^{-O(v)}$ by (TC.4), while
+$M/C\le\binom t{v-1}$ since it is an average number of trees.
+Combine $1\le\min\tau\le2^{v-2}(t-2v+4)$ with (TC.2)
+and the elementary binomial bounds to obtain (TC.3).
+\end{proof}
+
+\paragraph{On the full fixed-length space.}
+There is a direct global version. Choose the labeled supports and
+ordered position sets from their exact uniform-word marginal,
+using (TJ.3) with the actual connected counts from (SC.2).
+Propose independently inside every selected component by the
+tree jump before correction. The proposal-to-uniform probability
+ratio at $w$ is
+\[
+                 L(w)=\prod_i C_i\tau(w_i)/M_i,             \tag{TC.5}
+\]
+over nontrivial components. Hold with probability $1/2$ and
+otherwise apply the proposal with acceptance
+$\min(1,L(w)/L(y))$. All choices have polynomial expected
+bit cost in $N,m$. Again the uniform stationary law is exact
+and the gap on a nonsingleton is $\min L/2$. This independent
+proposal alone is exponentially slow even when the offending
+profile is rare. Indeed take $v=\min(N-2,m/2+1)$, a doubled
+star of length $2v-2$ and, if necessary, a single disjoint
+edge repeated for all remaining gates. Its latter factor in
+(TC.5) is one. As $\min(N,m)$ grows the gap is at most
+$\exp(-\Omega(\min(N,m)))$ by the minimal-length calculation.
+Equivalently from this word even the chance of leaving in one
+step is at most $L(w)/2$. At $N=2$ or $m=0$ the target is
+trivial and at $m=2$ the proposal is exact. Odd identity lengths
+are excluded. This obstruction concerns the specified independent
+proposal. A mixture with local steps can leave the witness by
+other routes.

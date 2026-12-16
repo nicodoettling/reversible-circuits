@@ -61,7 +61,7 @@ the number of identity factorizations when the length grows linearly with $N$.
 
 We consider identity words of a prescribed length without requiring their
 support graphs to be connected. At all even lengths
-$m\ge8N\lceil\log_2(N+1)\rceil$ we give an exact sampler in expected
+$m\ge(1+\epsilon)N\log N$ for each fixed $\epsilon>0$ we give an exact sampler in expected
 polynomial time. At length $m=2N^3$, we give a polynomial-time
 sampler for $\pi_{N,m}$ with negligible error.
 
@@ -107,6 +107,19 @@ $\epsilon$ from $\pi_{N,m}$ from every starting word.
 Section~\ref{sec:models} gives the full definitions.
 
 \paragraph{Exact direct sampling and shortening.}
+For each fixed $\epsilon>0$, Theorem~\ref{thm:fast-refresh}
+gives exact sampling at every $m\ge(1+\epsilon)N\log N$ for
+all prescribed products of feasible parity, in expected polynomial
+bit time. The algorithm follows a growing set of positions.
+Both orientations of a crossing can enlarge that set. To recover
+positions still outside the set, we trace them backwards and
+group the partial permutations into paths and cycles.
+Corollary~\ref{cor:additive-refresh} gives an explicit additive
+allowance of order $N\log\log N$. Theorem~\ref{thm:linear-slack}
+reduces this to order $N$ by weighting a prefix according to
+invariant subsets of its residual product.
+The following larger threshold is useful for literal extraction.
+
 Put $b=8N\lceil\log_2(N+1)\rceil$.
 Theorem~\ref{thm:marked-exact} gives exact uniform sampling at every
 $m\ge b$ for any feasible product in expected bit time polynomial in
@@ -123,6 +136,14 @@ Theorem~\ref{thm:refresh-transition} locates the transition in the
 probability of a large support component and shows where this
 particular proposal slows down.
 
+Theorem~\ref{thm:fixed-budget} gives a single walk with explicit
+refresh probability at every even length. It uses exact component
+counts to budget the most expensive connected table. At intermediate
+lengths the inverse refresh probability is at most
+$\exp(O(\sqrt{m/\log N}))\operatorname{poly}(N,m)$. At a fixed
+coefficient above $c_*$ on the transition scale, this particular
+walk still requires superpolynomial time.
+
 Allowing a random length gives another option. Theorem~\ref{thm:mean-refresh}
 achieves every nonnegative rational mean with bounded output length
 and uniformity conditional on length. At a linear mean the length
@@ -130,6 +151,11 @@ distribution has two widely separated regions. At the balanced
 component transition the mean absolute deviation is only $o(m)$
 when the requested mean is $m$. Proposition~\ref{prop:uncapped-refresh}
 explains why removing the ceiling can put almost all mass on the empty word.
+The alternative of Theorem~\ref{thm:mean-replicas} uses a reversible
+walk with logarithmic worst-case work per step in a random-access
+model. It has a specified finite length law with full even support.
+Its mean is exact. The displayed length need not be close to that
+mean, and switching the active word can change every gate.
 
 For even $m\ge b$, a uniform identity word of even length
 $M\ge m+N(N-1)b$ also supplies a uniform identity word of length $m$
@@ -177,7 +203,35 @@ In fact, Theorem~\ref{thm:mw-linear-obstruction} gives a balanced family
 at $m\asymp N^{2/3}(\log N)^{4/3}$ where changing even a small constant
 fraction of the word per step requires $\exp(\Omega(m))$ steps.
 
-\paragraph{Polynomial mixing at sufficiently large length.}
+Theorem~\ref{thm:early-barrier} gives the same conclusion
+throughout $m\sim cN^{2/3}(\log N)^{4/3}$ for every fixed
+$c>0.2184$, including lengths where global refresh is fast.
+Theorems~\ref{thm:random-length-barrier}
+and~\ref{thm:linear-length-cap} allow insertions and deletions
+under any stationary length distribution with finite mean
+and uniformity given length. Their mean range extends
+from the balanced scale to every fixed linear coefficient below
+$1/3$. Corollary~\ref{cor:scaled-budget} gives a length-dependent
+lower bound on the number of edits required in a step.
+The edit bound counts changed letters, even with unlimited
+reordering and one common relabeling.
+
+\paragraph{Polynomial mixing at short and long lengths.}
+Theorems~\ref{thm:sparse-pair} and~\ref{thm:cut-preparation}
+give worst-case polynomial mixing for pairs and $\Klocal$ at
+their feasible even lengths
+\[
+ m\le c_1N^{3/8}(\log N)^{1/4}
+   \quad\text{or}\quad m\ge32768N\lceil\log_2(N+1)\rceil .
+\]
+Here $c_1>0$ is absolute. At the long end the result holds
+for every prescribed product of feasible parity. Dyadic rounding
+with holds permits worst-case $O(\log(N+m))$ bit work per pair
+step, including randomness. For the unweighted union of all
+identity words through an even cap, Theorem~\ref{thm:stack-comparison}
+transfers both ranges from the cap by allowing insertion and
+deletion of equal pairs. For larger $m$ we retain sharper rates.
+
 For an absolute constant $B>0$, every $N\ge3$, every even
 $m\ge BN^{3/2}\sqrt{\log N}$, and every $0<\epsilon\le1/2$,
 Theorem~\ref{thm:marked-windows} proves that
@@ -317,16 +371,25 @@ role. Adjusting the length of a random suffix compensates for holds.
 The two paths meet at a common random word. Their elementary repairs
 affect at most nine consecutive slots and admit bounded pair simulations.
 
-\paragraph{Reducing the remaining mixing question.}
-Endpoint estimates also show that an ideal heat bath with blocks of order
-$N\log N$ mixes rapidly when exact conditional draws count as single
-operations (Theorem~\ref{thm:growing-window-mixing}). Simulating such updates
-locally requires a further estimate. Our comparison theorems reduce
-longer-word mixing to adjacent-pair gaps for words with arbitrary prescribed
-products at lengths of order $N\log N$
-(Theorems~\ref{thm:base-length-reduction} and~\ref{thm:single-base-length}).
-Those gaps remain unresolved. The reductions identify a concrete target
-for improving the dense threshold.
+Section~\ref{sec:cut-preparation} adapts the preparation to the
+cut between marked and unmarked positions. When there are too
+few crossings, a transposition carried through the list tends to
+meet internal gates. The two possible rewrites at those meetings
+spread the arriving mass. A reverse probability calculation bounds
+the concentration on any word. At short lengths, the same passages
+can instead free pairs of slots for unused labels. A weighted
+reverse calculation handles the loss of an old label.
+
+The long-word result resolves worst-case mixing at the order of
+the block length in Theorem~\ref{thm:growing-window-mixing}.
+It does not settle the gap at each smaller numerical constant
+in the base-length reductions. Earlier discussions of the open
+asymptotic scale describe the status before
+Section~\ref{sec:cut-preparation}. Section~\ref{sec:tree-correction}
+explains a separate issue in global sampling. Counting all tree
+subsets gives an efficient proposal whose bias can be corrected
+exactly, but the corrected walk can still wait exponentially long
+to leave a single word.
 
 \subsection{Further questions and organization}
 

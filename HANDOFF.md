@@ -1,5 +1,70 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Fixed-length guarantees and gate edits (2026-12-16)
+
+**Proved by single-session author arguments, pending independent review.**
+[Report, code and exact checks](experiments/20261216-133428-gate-edits/report.md)
+and Sections 27–34 of the manuscript. These supersede the earlier
+frontier paragraphs below at the scopes given here. All products act
+rightmost first. Time is polynomial in explicit degree N and gate
+length m where claimed. Put F=N^(2/3)(ln N)^(4/3).
+
+- [One fixed walk](papers/transposition_identity_samplers/sections/fixed_budget.tex)
+  has exact uniform stationary law and TV bound (1-p)^j after j steps
+  for a computable p. Expected work per step is polynomial from
+  every input and can be thinned to logarithmic at polynomial cost
+  in steps. At even m<=cF for every fixed c<c_* about 0.308333,
+  p>=1/8 eventually. The [long sampler](papers/transposition_identity_samplers/sections/fast_refresh.tex)
+  handles every feasible product at m>=N ln N+O(N)
+  by a tilted prefix and a two-rate survivor bound. The explicit
+  linear allowance has a large constant, so retain the earlier
+  finite thresholds. There p=1/4. The intermediate
+  inverse probability is at most exp(O(sqrt(m/ln N))) times a
+  polynomial. It is superpolynomial on the transition scale above
+  c_*. Individual successful calls can require large tables.
+- [Cut preparation](papers/transposition_identity_samplers/sections/cut_preparation.tex)
+  gives the original half-lazy pairs, feasible fixed widths and
+  {3,4,5} a worst-case gap >= c m^-54 from
+  m>=32768 N ceil(log2(N+1)), all feasible endpoints. A stationary
+  suffix operation targets the current marked cut. At short even
+  identity lengths the [weighted release comparison](papers/transposition_identity_samplers/sections/sparse_pair_paths.tex)
+  proves polynomial mixing up to c N^(3/8)(ln N)^(1/4) for small
+  absolute c. Dyadic pair steps take logarithmic worst-case work.
+  Prior most-starts and exceptional-start questions at order N ln N
+  are resolved at a sufficiently large constant. The particular
+  smaller base length from the reductions is still open.
+- [Push and pop](papers/transposition_identity_samplers/sections/length_edits.tex)
+  preserve uniformity over every word through an even cap, including
+  empty. Mixing transfers both ways up to polynomial factors from
+  pairs at the cap. For fixed or uniform capped m~cF at any fixed
+  c>0.218395116... small fractional edits are exponentially slow.
+  [The variable-length obstruction](papers/transposition_identity_samplers/sections/linear_length_cap.tex)
+  includes any stationary lift uniform conditional on length, with
+  finite mean mu, liminf mu/F>=c_* and mu<=rho N for fixed rho<1/3.
+  See (LL.4) for the scaled budget. At linear means even an order
+  sqrt(N)/ln N edit budget with small constant fails. No tail
+  hypothesis is needed. This concerns actual gate edits.
+- [The prescribed-mean walk](papers/transposition_identity_samplers/sections/mean_replicas.tex)
+  has worst-case logarithmic work per step after polynomial setup.
+  For any positive rational mean it has full even support through a
+  specified finite cap and exact conditional uniformity. The reversible
+  state contains multiple buffers. The display can change all gates.
+  Linear means can give mostly short words. The optional sparse rank
+  circuit for better concentration near balance is a proof construction.
+- [Full-cycle completions](papers/transposition_identity_samplers/sections/tree_correction.tex)
+  give exact sampling at every feasible length for a prescribed
+  full cycle. Accepting every spanning-tree subset instead of only
+  greedy positions produces a tree-count bias. Its exact independent
+  Metropolis correction is exponentially slow from a doubled star.
+
+**Unresolved.** Seek a polynomial-cost connected decoder in place
+of the partition table in (FB.3), with a bound on its average over
+actual component sizes. Controlling typical starts does not suffice.
+The [integration receipt](notes/project-map/integration-2026-12-16-gate-edits.md)
+records the evidence and inherited drift. The older conditional
+irreducibility language in AGENTS.md predates constructive connectivity.
+
+
 ## Sparse global refresh and prescribed mean length (2026-12-16)
 
 **Proved by single-session author arguments, pending independent review.**

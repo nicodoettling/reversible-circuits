@@ -1,0 +1,180 @@
+\section{A reversible walk at any prescribed mean with bounded step cost}
+\label{sec:mean-replicas}
+
+The preceding obstruction counts changed gates. If a word can be
+displayed by a pointer to a maintained buffer, a step with small
+computational cost can still change many displayed gates.
+Here we give such a walk with full length support, without
+calling a general bridge sampler in any step. The stationary
+distribution is uniform conditional on length. It is a different
+length law from (LR.11).
+
+\begin{theorem}[A bounded-work walk for every mean]
+\label{thm:mean-replicas}
+Let $N\ge2$ and let $\mu>0$ be rational of bit length $b$.
+Use any even
+\[
+ V\ge\max(32768N\lceil\log_2(N+1)\rceil,2\mu)
+\]
+and any even $0\le a<\mu$ for which the uniform length-$a$ law
+has a reversible polynomially mixing bounded-work implementation.
+The choices $a=0,2$ whenever allowed suffice for existence, and
+Lemma~\ref{lem:rank-clock} below also allows every even $a\le S$
+in (LR.10).
+There is a half-lazy reversible walk on auxiliary states whose
+stationary displayed word $W$ satisfies
+\[
+  0\le|W|\le V,\qquad \mathbb E|W|=\mu,\qquad
+  \Pr(W=w\mid |W|=r)=1/Z_r\quad(w\in\Omega(N,r)).
+\]
+Every even length through $V$ has positive probability.
+For the specified choices, worst-case mixing is polynomial in
+$N,V,b,\log(1/\epsilon)$, with polynomial initialization and
+space and worst-case $O(\log(N+V+b))$ bit work per step in a
+random-access model. For polynomial $V,b$ this is polylogarithmic
+in $N$. The empty word handles $\mu=0$ separately.
+\end{theorem}
+
+\paragraph{Choice of display.}
+Maintain three independent coordinates with uniform stationary
+outputs at length $a$, at length $V$, and on $\mathcal U_V$.
+Call these words $X,Y,Z$, and write $r=|Z|$. Keep independent
+uniform registers $I,J$ on $\{0,\ldots,V-1\}$, a fair bit $B$,
+and a flag with probability
+\[
+                         q=\frac{2(\mu-a)}{V-a}
+\]
+of being on. All these probabilities refer to stationarity.
+Use the following deterministic readout.
+\begin{enumerate}
+\item With the flag off, display $X$.
+\item With the flag on and $I<a$, display $Y$.
+\item Otherwise display $Z$ for $B=1$. For $B=0$ display $Y$ if
+$J\ge r$ and the empty word otherwise.
+\end{enumerate}
+In the third case the conditional mean given $r$ is
+$r/2+(1-r/V)V/2=V/2$. Consequently the mean with the flag on is
+$(V+a)/2$, and the overall mean is $\mu$. Every selection uses
+only lengths and independent registers, so the conditional word
+law is uniform, even if several branches can give the same length.
+The branch displaying $Z$ has probability $(\mu-a)/V>0$.
+This also gives the length law explicitly as a mixture of the
+uniform union with point masses at $0,a,V$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:mean-replicas}]
+Use the fixed-length dyadic pair kernel at $V$ and the stack walk
+at cap $V$ from Section~\ref{sec:length-edits}. Both have polynomial
+inverse gap by (LE.1) and (CP.1), with $N=2$ handled separately.
+Use the given chain at $a$, the singleton at zero or the dyadic
+pair walk at two. For $I,J$ use uniform binary proposals holding
+on excess. Refresh $B$ by a fair bit.
+
+For $q=p/h$ in lowest terms, make one entry of weight $2^i$
+for every set bit $i$ of $p$ and of $h-p$, colored on or off
+respectively. If a largest entry has weight $2^j$ with $j\ge1$, split
+it into one unit and one entry $2^i$ for each $0\le i<j$,
+all of its color.
+Sort by increasing weight. There are $l=O(1+\log h)$ entries,
+adjacent weights have ratio one or two, and the total on weight
+is $p$ out of $h$.
+Walk on these entries by moving right with probability $1/4$,
+left with probability $1/4$ for equal weights and $1/8$ for
+a smaller left weight, and otherwise holding. Missing directions
+give holds. This uses three fair bits. Detailed balance gives
+exactly the stated weights. For the gap subtract the value at
+the last entry and telescope along the path from each entry to
+the last. Each path costs at most $l$ by Cauchy--Schwarz,
+and the total weight to the left of an edge, including its
+left endpoint, is at most $l$ times the left endpoint's weight.
+The inverse gap is therefore at most $4l^2$ for a nontrivial
+path. Only a position, a precomputed comparison bit and the
+entry color need be accessed at each step. The work is
+$O(\log(l+1))$ bits even for a long rational.
+
+Hold with probability $1/2$ and otherwise select uniformly among
+the seven coordinates and one further hold. The product law is
+reversible. By conditioning on all but one coordinate in the
+independent-coordinate variance inequality, the gap is at least
+the least nontrivial coordinate gap divided by 16. The log inverse
+minimum mass is polynomial in the indicated inputs for these
+coordinates. The display is a function of the chain,
+so TV can only decrease. With preallocated word arrays the local
+changes take a bounded number of accesses. The table accesses and
+bit choices satisfy the stated work bound. No part of this
+argument requires the displayed process alone to be Markov.
+\end{proof}
+
+\paragraph{Length accuracy and limits.}
+The flag is off with probability $1-q$, and
+\[
+              \mathbb E\big|\,|W|-\mu\,\big|
+                  \le (\mu-a)+qV .
+\]
+For $\mu\sim c_* F_N$ take the largest even $a\le S$ strictly
+below $\mu$. Then $a\sim\mu$, giving mean absolute deviation
+$o(\mu)$. At linear means and $V$ of order $N\log N$, using
+$a\le S$ gives $q=\Theta(1/\log N)$. Most outputs then have
+the shorter length. There is no efficient recovery of a given
+intermediate length from full support alone. Accessing all the
+gates of a displayed word still takes linear output time.
+
+\subsection{Reversible implementation of a sparse refresh}
+
+\begin{lemma}[Clock for a partially valid index set]
+\label{lem:rank-clock}
+Suppose each desired word is represented by exactly one valid
+$b'$-bit index. The proportion $p$ of valid indices is at least
+inverse polynomial, and testing validity and decoding have
+deterministic polynomial bit cost. There is a reversible lift
+with uniform displayed word and polynomial inverse gap, using
+logarithmic bit work per step on polynomially addressed memory.
+\end{lemma}
+\begin{proof}
+The abstract states are $(x,y,t)$ with $x$ a valid index, $y$
+any index and $0\le t\le T$ a clock. Use uniform measure on this
+product. For $b'=0$ the displayed law is trivial. For positive
+$b'$, hold with probability $1/2$. Give each direction of one
+clock step probability $1/8$, holding on excess. With probability
+$1/8$ at $t=0$ propose to flip a uniform bit of $y$ with dyadic
+rounding. With probability $1/8$ at $t=T$ interchange $x,y$
+if $y$ is valid. Inapplicable branches hold. All edges are symmetric.
+
+For a function $f$ let $f_0(x,y)=f(x,y,0)$ and $g(x)=\mathbb E_y f_0(x,y)$.
+Writing $\mathcal E$ for the form of the lifted chain,
+\[
+  \mathbb E(f-f_0)^2\le C(T+1)^2\mathcal E,\qquad
+  \mathbb E(f_0-g)^2\le C b'(T+1)\mathcal E
+\]
+by clock paths and the cube inequality at zero. For independent
+valid $x,y$ bound $(g(x)-g(y))^2$ along
+\[
+       g(x),\ f_0(x,y),\ f(x,y,T),\ f(y,x,T),\
+                    f_0(y,x),\ g(y).
+\]
+Each inner clock difference costs $O((T+1)^2/p)\mathcal E$ by
+Cauchy--Schwarz and conditioning on validity. The interchange
+costs $O((T+1)/p)\mathcal E$, and the outer terms cost
+$O(b'(T+1)/p)\mathcal E$. This proves the claimed bound.
+
+For a physical realization store the active rank and its complete
+decoded word. The other buffer at phase zero contains the candidate
+rank, blank output and blank scratch. Use a fixed polynomial
+Boolean circuit for validity and output, producing a fixed dummy
+output on failure and retaining a validity bit. Such a circuit
+can be built by unrolling the bounded computation, including a
+polynomial scan for any data-dependent addresses. Compute each gate
+into a new bit by exclusive-or, copy the results into the candidate
+output, and reverse the gate computations to clear the scratch.
+Let $T$ count these elementary operations. Intermediate states
+are precisely the partial computations on the stored indices.
+A reverse clock step undoes one operation. At $T$ both valid
+buffers have identical format and empty scratch, so switching
+their roles is a pointer operation. Buffer identities are abstract
+roles. There is no extra permanent physical color. All addresses
+and clock arithmetic have logarithmic bit length. A starting valid
+index can be obtained for the code in Section~\ref{sec:length-refresh}
+by using the component description of a repeated fixed gate
+(one component on two labels) or the empty description.
+For $a\le S$ (LR.3) gives $p\ge1/4$. The proof uses a change of
+display, with no bound on changed gate positions.
+\end{proof}

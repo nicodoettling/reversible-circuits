@@ -277,3 +277,15 @@ the mass near the requested length as well as the mean. Charge
 exceptional work under the law that actually selects each length. When
 a geometric mixture uses interpolated moments, compare additional
 moments beyond the fitting range to an independent recurrence.
+
+For a lift with a displayed word, test balance on the actual state
+and aggregate stationary weights over every display fiber. Record
+edits to the displayed gates separately from work on memory cells.
+For a path comparison with input-dependent success, distinguish
+a column sum before normalization from the column sum after conditioning.
+Reverse every local choice on the emitted letters. Check the stage
+bounds as well as the final weight. For overlapping candidate records
+on a shared tape, recompute the winning candidate after decoding.
+Enumerate missed deadlines and tied wins. A conditional sampler for an
+exceptional event still needs its original probability in the trial.
+See experiments/20261216-133428-gate-edits/long_check.py.
