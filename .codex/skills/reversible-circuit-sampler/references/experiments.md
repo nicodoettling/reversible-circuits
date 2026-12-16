@@ -289,3 +289,24 @@ on a shared tape, recompute the winning candidate after decoding.
 Enumerate missed deadlines and tied wins. A conditional sampler for an
 exceptional event still needs its original probability in the trial.
 See experiments/20261216-133428-gate-edits/long_check.py.
+
+For a lift that builds a proposal over multiple ticks, check stationary
+occupation at a fixed observation time as well as output frequencies at
+successful decisions. Separate the time before switching from the time
+spent clearing the old buffer. Vary preparation durations and test a
+deliberately outcome-dependent cleanup as a negative control. For a
+strict bit-work budget inspect address sizes, allocation, reset, carries
+and loop counters, including on invalid ranks. Compare limb arithmetic
+to exact integers at threshold crossings and on the empty input.
+See experiments/20261216-220035-logarithmic-walk/serial_check.py.
+
+For recursive samplers with auxiliary digits, test both directions
+of the full bijection, including the unused quotient. Different
+inputs can give different recursion trees. Prove prefix divisibility
+of adaptive radices and check that the inverse recovers the tree
+without side information. Enumerate small abstract objects on both
+sides independently of the transport, including infeasible orders.
+Use a separate cycle-type walk for count checks. Count agreement
+alone does not verify output multiplicities. See check_diagrams.py,
+check_counts.py and check_inverse.py in
+experiments/20261216-224903-all-length.

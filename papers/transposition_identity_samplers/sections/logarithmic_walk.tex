@@ -1,0 +1,559 @@
+\section{Fixed length with logarithmic work at every step}
+\label{sec:logarithmic-walk}
+
+A walk can prepare a new word in a second buffer and switch the
+display only when the replacement is ready. This can cross the cuts
+of Section~\ref{sec:length-edits} in one step. The difficulty is to
+control the time spent preparing even the least likely replacements.
+Simply interrupting a slow proposal can bias the answer.
+
+\begin{theorem}[Two clocks for fixed-length words]
+\label{thm:logarithmic-walk}
+Use explicit $N\ge2$, rightmost-first products, fair bits and
+polynomially many preallocated random-access bits. For each even
+$m\ge0$ there is a half-lazy reversible walk with auxiliary memory
+whose stationary displayed word is uniform on $\Omega(N,m)$.
+Each step costs $O(\log(N+m))$ bit work in the worst case.
+From every state of the lift the mixing time at TV accuracy
+$0<\epsilon<1/2$ is at most
+\[
+  \operatorname{poly}(N,m)\log(1/\epsilon)
+  \begin{cases}
+  1 & m\le cF_N\ \text{or}\ m\ge M_N,\\
+  \exp(O(\sqrt{m/\log N})) & \text{otherwise},
+  \end{cases}                                                \tag{LW.1}
+\]
+where $F_N=N^{2/3}(\log N)^{4/3}$, $0<c<c_*$ is fixed as in
+(LR.1), and the computable threshold below satisfies
+\[
+                 M_N\le \tfrac72 N\log N+O(N\log\log N).
+\]
+At $m\ge M_N$ one can prescribe any product of sign $(-1)^m$,
+including at odd $m$. A directed walk has the same guarantees
+and can start with just the given word and blank working storage.
+\end{theorem}
+
+Here $\log$ is natural. The bit bound becomes $O(\log N)$ for
+$m=N^{O(1)}$. Copying a whole answer still costs at least $m$
+gate writes. The word alone need not be Markov. This result gives
+no small bound on the number of gates changed at a switch. For
+comparison, Theorem~\ref{thm:linear-slack} reaches shorter long
+lengths with an expected cost guarantee.
+
+\subsection{Encoding a long word by transfers among sorted groups}
+
+Write $d=\binom N2$, $D=d+N^2$ and $T=\lfloor mD/d\rfloor$.
+The alphabet has the $d$ swaps of positions and $N^2$ holds
+$(p,i)$, one per position and group name. The deck starts at
+identity, so a swap of positions multiplies on the right. We will
+index \emph{records} of $T$ symbols. A record and a prescribed
+final deck recover at most one tape.
+
+Initially there are $N$ named singleton groups. In each group make
+public the set of positions and the set of labels occupying them,
+but keep the assignment hidden. Before each symbol sort the groups
+by decreasing size $a_1\ge\cdots\ge a_N$ with ties broken by name.
+Use ranks $i,j$ for the current ordering, retaining the permanent
+names for the alphabet. For $i<j$ and $a_j>0$, a cross swap between
+the two groups or a hold at $p$ in $j$ tagged by the name of $i$
+causes a transfer. Here $p$ is the position on side $j$ in the
+swap case as well. Transfer position $p$ and its \emph{old}
+label $x$ from $j$ to $i$. Record the groups, $p$ and $x$, hiding
+whether there was a swap and its partner. For all other symbols
+record the symbol itself and leave the public sets alone. Empty
+groups never receive a transfer.
+
+For every record prefix there is exactly one compatible tape prefix
+per tuple of internal assignments. Indeed, to undo a transfer find
+$x$ in the enlarged group. Its presence at $p$ means a tagged hold.
+Otherwise undo the swap of $p$ with the location of $x$. Removing
+$p,x$ from the receiver restores both groups and the induction
+applies. Every other symbol has a prescribed inverse. Thus to
+decode against $g$ check equality of the final public label sets
+with the images under $g$ of the position sets, undo the tape and
+require exactly $m$ swaps. Erase the holds. Every target word then
+has exactly
+\[
+                    L=\binom Tm(N^2)^{T-m}
+\]
+records. This includes tapes that end with many groups.
+
+\paragraph{Integer intervals for all records.}
+Let $a^{ij}$ denote the sorted sizes after the transfer. Under
+independent uniform symbols the transition to this child has weight
+$(a_i+1)a_j/D$ for each pair, adding coincident outcomes.
+Call the transition operator $P$. The number of public transfer
+choices for that pair is $a_j^2$, since $p,x$ vary independently.
+There are $D-\sum_{i<j}(a_i+1)a_j$ other choices. Put
+$F(a)=N!/\prod_i a_i!$. Suppose positive rational functions obey
+\[
+                  V_0\ge F,\qquad P V_s\le V_{s+1}.          \tag{LW.2}
+\]
+With $s$ symbols left use the integer capacity
+\[
+ B_0(a)=1,\qquad B_s(a)=\lfloor D^s V_s(a)/F(a)\rfloor
+ \quad(s>0).
+\]
+Give each public choice a consecutive interval of width
+$B_{s-1}(\text{child})$ in a fixed order. The sum fits because
+$a_j^2 F(a)/F(a^{ij})=(a_i+1)a_j$, including the bound at
+$s=1$. Floors only reduce the sum of child widths. Unused ranks
+fail. Each leaf has a distinct rank, obtained by adding the left
+offsets. Padding the root to the next power of two gives success
+probability at least
+\[
+ \frac{\Pr(\operatorname{Bin}(T,d/D)=m)\,N!h_m(g)}
+ {2V_T(1,\ldots,1)},                                         \tag{LW.3}
+\]
+where $h_m(g)$ is the independent product probability. Indeed the
+number of valid ranks is $Ld^m h_m(g)$. The binomial term is at
+least $1/(T+1)$ since $\lfloor(T+1)d/D\rfloor=m$ is a mode.
+For even identity use $N!h_m(\id)\ge1$ by matching two independent
+half products and Cauchy--Schwarz. For other endpoints we impose
+$m\ge 2N\lceil\log_2(N+1)\rceil$ and use (EX.1).
+
+\paragraph{A bound without a table of shapes.}
+Let $H=\sum_{i=1}^N1/i$, $r=N-a_1$ and set
+\[
+ W_b(a)=\prod_j(1+b(j-1))^{a_j},\qquad
+ G_z(r)=\sum_{\ell=0}^r\binom r\ell\binom N\ell z^\ell,\qquad
+ V_s(a)=W_{b_s}(a)G_{z_s}(r).
+\]
+Take $z_0=(16H)^{-2}$, $b_0=H/z_0$. The multinomial expansion
+with weights $1/(H(j-1))$ for $j\ge2$ gives
+$r!/\prod_{j\ge2}a_j!\le H^r\prod_{j\ge2}(j-1)^{a_j}$.
+The term $\ell=r$ in $G$ gives $V_0\ge F$.
+
+In the following rules round the new $b$ upwards to a multiple
+of $1/(64N^6)$. Write $b,z$ for the current parameters.
+\begin{enumerate}
+\item While $b>1/(NH)$ multiply $b$ by $1-\theta N/D$ with
+$\theta=(1-1/H)/4$. After rounding use $z'=z_0(b'/b_0)^2$.
+\item While $b>1/N^2$ multiply $b$ by $1-\theta N/D$ with
+$\theta=1/(3(1+1/H))$, keeping $z$ fixed.
+\item Thereafter keep both parameters fixed.
+\end{enumerate}
+Rounding costs at most $1/(64N^4)$ in relative decrease, less
+than $\theta N/D$ even for $N=2$. Let $s_*$ count the two moving
+phases. Since the relative decreases are at least
+$(\theta-O(N^{-3}))N/D$, we have
+\[
+ s_*\le\frac DN\big[(4+O(1/H))\log(b_0NH)
+       +(3+O(1/H))\log(N/H)\big]+2 .
+\]
+Use $M_N=\max\{2N\lceil\log_2(N+1)\rceil,\lceil d s_*/D\rceil\}$.
+This gives the stated leading constant. At the end
+$W\le\exp(bN^2)\le e$ and $G\le\exp(zN^2)\le e$.
+Thus (LW.3) is at least $1/(2e^2(T+1))$ in this range. All
+parameters, capacities and offsets have polynomial bit length.
+Enumeration of public choices at one node takes polynomial work,
+and only a single path is traversed. A given word can be encoded
+using any placement and choice of the holds.
+
+\begin{lemma}
+The displayed $V_s$ satisfy (LW.2).
+\end{lemma}
+\begin{proof}
+Suppose $r>0$, the case $r=0$ being constant. Let $h$ denote
+the mean of $\ell$ under the normalized terms of $G_z(r)$.
+Cancelling binomial factors gives
+\[
+  G_z(r-1)/G_z(r)=1-h/r,\qquad
+  h^2\le\mathbb E\ell^2=z\mathbb E[(r-\ell)(N-\ell)]\le zrN .
+\]
+Set $u_j=b(j-1)/(1+b(j-1))$ and $S=\sum_j a_j u_j$.
+After a transfer, resorting can only decrease $W$ compared
+with leaving the entries in place. Its ratio is at most
+$(1+b(i-1))/(1+b(j-1))$. Also $r$ cannot grow and decreases by
+one for $i=1$. Keeping just $a_i a_j$ of each transition weight
+in the decrease gives
+\[
+ D(1-PV_s/V_s)\ \ge\
+ Q+a_1(1-S/r)h,\qquad
+ Q=\sum_{i<j}a_i a_j\frac{b(j-i)}{1+b(j-1)}.                  \tag{LW.4}
+\]
+In particular $Q\ge a_1S$. For $2\le i<j$ the weighted average of
+$(j-i)/(j-1)$ with weights $a_i$ is at least $1/2$, since both
+sequences decrease. Put $A_j=\sum_{2\le i<j}a_i$. Under weights
+$a_j/r$ on $j\ge2$ the functions $A_j,u_j$ are both increasing.
+Their covariance is nonnegative, and
+$\sum_{j\ge2}a_jA_j=(r^2-\sum_{j\ge2}a_j^2)/2\ge r(r-a_2)/2$.
+Consequently
+\[
+        Q\ge (a_1+(r-a_2)/4)S\ge NS/4 .
+\]
+
+In phase one the relative decrease $1-V_{s+1}/V_s$ is at most
+$(\theta N/D)(S+2h)$ by the product inequality
+$1-\prod(1-x_i)\le\sum x_i$ and averaging over $\ell$.
+If $a_1\ge3N/4$, (LW.4) is at least
+$a_1\max(S,h)\ge N(S+2h)/4$, since $S,h\le r$.
+Otherwise $r>N/4$, and
+\[
+ h\le 2r\sqrt z\le 2\sqrt{z_0}(1+1/b_0)S\le S/(4H)
+\]
+by $S\ge rb/(1+b)$ and $b\le b_0$. Now $NS/4\ge\theta N(S+2h)$.
+
+In phase two we need only $\theta NS$ on the right of (LW.4).
+For independent $X,Y$ of law $\Pr(X=j-1)=a_j/N$,
+$\mathbb E\min(X,Y)\le(2/3)\mathbb E X$. Indeed any decreasing
+mass function is a mixture of uniforms on initial intervals
+(the weight at length $k$ is $k(a_k-a_{k+1})/N$ with $a_{N+1}=0$).
+For a uniform interval of length $k$ the sum of squared tails is
+$(k-1)(2k-1)/(6k)$, and for mixtures apply convexity to each
+squared tail. Hence $\mathbb E|X-Y|\ge(2/3)\mathbb E X$, giving
+\[
+ Q\ge\frac{bN^2\mathbb E|X-Y|}{2(1+bN)}
+       \ge\frac{NS}{3(1+bN)}\ge\theta NS .
+\]
+This proves the moving bounds. Each transfer weakly decreases
+the frozen function as well.
+\end{proof}
+
+\subsection{Polynomial storage at intermediate lengths}
+
+We now construct a code for identity when $m<M_N$. For $m>0$
+use the component intervals (TJ.3). On $j$ vertices and $t=2k$
+slots take the exact connected width $C(j,t)$ if $j\le v$ or
+$k\le3$, and (TJ.2) otherwise. At $j=2$ always take one.
+Let $B(v)$ count all descriptions, including invalid ranks.
+Choose the least integer $v\ge2$ for which $B(v)\le2Z_m$.
+This exists by $v=\min(N,m/2+1)$ and is computable in polynomial
+bit time by (SC.2) and (TJ.3). Widths are nonincreasing with $v$.
+The resulting binary code has one valid rank per word and valid
+fraction at least $1/4$. For $m\le cF_N$ even the original padded
+upper estimate in the proof of Theorem~\ref{thm:sparse-refresh}
+gives $B(2)/Z_m=1+o(1)$.
+
+For fixed $c,C_0>0$ and $cF_N\le m\le C_0N\log N$, we claim
+\[
+                          v=O(m/\log N).                      \tag{LW.5}
+\]
+It matters here that the tail must pay for \emph{invalid} ranks.
+Mark one component of at least $s$ vertices as in (FB.4) but
+bound every width by $U(t/2,j)$ of (TJ.2), using its displayed
+formula even for the short lists. The resulting series satisfies
+\[
+ A_j\le(C_1N/j^2)^j\sum_{t=2j-2}^m(j^2z)^t/t!,
+ \qquad z=\eta(\log N)^2/m .
+\]
+Indeed $\binom{t}{j-1}\le2^t$, $j^2/4\le d_j\le j^2/2$
+and $\binom Nj\le(eN/j)^j$. Thus the upper bound is of exactly
+the form used for (FB.4). With sufficiently small fixed $\eta$,
+the sum over $j\le N^{3/5}$ is $O_c(m)$ and
+$A_j\le e^{-j\log N/12}$ above this cutoff. The same lower bound
+$Z_m z^m/m!\ge e^{-O(m)}$ applies. Consequently at
+$s=\lceil C_2 m/\log N\rceil$ with $C_2$ large, at most
+$e^{-m}Z_m$ descriptions have such a component, counting all
+invalid ones among them. With $v=s-1$ all smaller components
+use exact lists, so all other descriptions are valid. This proves
+(LW.5), trivially also when $s>N$.
+
+\paragraph{Counting while discarding intermediate tables.}
+The last-letter subdivision of Section~\ref{sec:fixed-budget}
+needs counts on specified endpoints, including connected counts.
+Here is a polynomial-space implementation. For an endpoint with
+cycle multiplicities $\nu=(\nu_i)$ on $q=\sum i\nu_i$ labels
+let $Z_\nu(t)$ count unrestricted words to this particular endpoint.
+Let $R_t(p)$ be the sum over \emph{all} length-$t$ words on $q$
+labels of the monomial $\prod_i p_i^{\nu_i}$ of the product.
+The initial polynomial is $p_1^q$. Splitting one cycle or joining
+two gives $R_{t+1}=K R_t$ where
+\[
+ K=\tfrac12\sum_{a,b\ge1}
+ \left((a+b)p_a p_b\partial_{a+b}
+          +ab p_{a+b}\partial_a\partial_b\right).
+\]
+Here $\partial_i$ differentiates in $p_i$. Ordered cut distances
+and ordered pairs of cycles count each swap twice.
+
+For clarity we derive the evaluation formula. Substitute
+$p_j=\sum_{i=1}^q x_i^j$, put $E_i=x_i\partial_{x_i}$ and
+$\Delta=\det(x_i^{q-j})_{i,j=1}^q$. On symmetric polynomials,
+\[
+ Kf=\frac{\sum_i E_i^2(\Delta f)}{2\Delta}
+     -\tfrac12\sum_{j=1}^q(q-j)^2 f
+     -(q-\tfrac12)\sum_i E_i f .
+\]
+Indeed the constant term cancels by the determinant expansion.
+The mixed product rule gives $ab p_{a+b}$ for $p_a,p_b$.
+For $p_k$ use
+$\sum_i x_i^k E_i\log\Delta
+=\sum_{i<j}(x_i^{k+1}-x_j^{k+1})/(x_i-x_j)$.
+Expanding the quotient gives
+$(q-(k+1)/2)p_k+\frac12\sum_{a=1}^{k-1}p_a p_{k-a}$,
+which gives the first-order term above.
+
+For $\lambda\vdash q$ pad the rows with zeros. Alternating
+monomials in $\Delta p_1^q$ have strictly decreasing sorted
+exponents $\lambda_i+q-i$. Taking their coefficients by the
+multinomial formula, and applying the diagonal operator, gives
+\[
+ \begin{split}
+ R_t(p)&=\sum_{\lambda\vdash q}
+   q!\det\!\left[\frac1{(\lambda_i-i+j)!}\right]\,
+   \kappa_\lambda^t\,\det[h_{\lambda_i-i+j}],\\
+ \kappa_\lambda&=\sum_i\left(\binom{\lambda_i}2-(i-1)\lambda_i\right),
+ \qquad
+ \sum_{j\ge0} h_j u^j=\exp\left(\sum_{i\ge1}p_i u^i/i\right).
+ \end{split}                                                 \tag{LW.6}
+\]
+Negative subscripts and reciprocal negative factorials give zero,
+and $0^0=1$. To check the second determinant, partial fractions
+of $\prod_i(1-x_i u)^{-1}$ give
+$h_j=\sum_i x_i^{j+q-1}/\prod_{l\ne i}(x_i-x_l)$.
+Interpolation of powers of degree below $q-1$ gives the same
+identity for $1-q\le j<0$. Factoring the matrix using this sum
+gives $\det(x_i^{\lambda_j+q-j})/\Delta$, as needed. Zero rows
+of the partition may be dropped with the corresponding columns.
+Only $p_1,\ldots,p_q$ occur in the determinants after expansion
+by weighted degree. Their Jacobian in the $x_i$ is a nonzero
+multiple of the Vandermonde, so the formula is a polynomial identity
+in independent variables.
+
+Write $\nu!=\prod_i\nu_i!$, $|\nu|_w=\sum i\nu_i$ and
+\[
+ \mathcal D_\nu f=
+ \sum_{0\le a\le\nu}(-1)^{\sum_i(\nu_i-a_i)}
+                \prod_i\binom{\nu_i}{a_i}\, f(a).
+\]
+On polynomials of weighted degree at most $q=|\nu|_w$, this
+extracts $\nu!$ times the coefficient of $p^\nu$. Indeed each
+surviving exponent dominates the corresponding $\nu_i$, forcing
+equality throughout. Divide the resulting coefficient of $R_t$
+by the number $q!/(\nu!\prod_i i^{\nu_i})$ of endpoints of this
+type to get $Z_\nu(t)$.
+
+For the connected count introduce formal variables $y,z$ for
+labels and letters. Use
+\[
+ A(x,y,z)=\sum_{\beta\le\nu,\ 0\le u\le t}
+    Z_\beta(u)\frac{x^\beta y^{|\beta|_w}z^u}{\beta!\,u!}.
+\]
+The empty set contributes just $1$. A component uses a set of
+distinguishable endpoint cycles and a set of letter positions.
+Taking sets of components therefore exponentiates their series,
+including singleton isolates. The desired connected count is
+\[
+              t!\,\mathcal D_\nu [y^qz^t]\log A(x,y,z),        \tag{LW.7}
+\]
+with differences in $x$. Truncation does not affect the required
+coefficient. For each grid point evaluate the logarithm in two
+variables truncated at $q,t$, for instance by differentiating
+in $y$ and using $A\,\partial_y\log A=\partial_y A$.
+
+Each grid has size $\prod_i(1+\nu_i)\le(q+1)p_q$, where $p_q$
+is the partition number. Stream these grids and the partitions
+in (LW.6) without retaining their values. Only constantly many
+such enumerations nest. The $h_j$ have denominators dividing $j!$
+at integer points by the multinomial expansion over cycle types,
+and only $j\le2q$ are needed. Determinants can be computed by
+rational elimination with intermediate entries ratios of minors.
+The log series through size $q$ uses powers at most $q$ of $A-1$,
+whose coefficient denominators divide $q!\,t!$. These bounds and
+the polynomial bit sizes of ranks and grid entries give polynomial
+bit sizes throughout. In the last-letter decoder each branch
+scan uses at most $\operatorname{poly}(N,m)(q+1)p_q$ children,
+and only the chosen children recurse. There are $O(m+N)$ chosen
+nodes. Since $p_q\le\exp(O(\sqrt q))$ as in
+Section~\ref{sec:short-identity-extraction}, the entire decoder
+uses polynomial space and deterministic time
+$\operatorname{poly}(N,m)\exp(O(\sqrt v))$. Larger components
+use only the polynomial tree decoder. This proves the claimed
+cost at all intermediate lengths by (LW.5).
+
+\subsection{Steps, stationarity and worst-case mixing}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:logarithmic-walk}]
+Both constructions give a $b'$-bit index with the same positive
+number of valid representations for each word. Write $p$ for the
+valid fraction. A deterministic decoder has polynomial space and
+a time bound $A\ge1$ of the form in (LW.1) without the accuracy
+factor. We may take a computable power-of-two bound, using the
+explicit loops or the partition number at the chosen cutoff.
+In particular $\log A$ is polynomial and $p^{-1}$ is polynomial.
+For $m=0$ or $N=2$ use the singleton display. At $m=2$ the
+identity words are exactly the doubled edges, covered by the
+short lists. No odd identity length is feasible.
+
+\paragraph{Reversible clock.}
+Use the chain in Lemma~\ref{lem:rank-clock} on indices. The active
+index $x$ is valid and the candidate $y$ arbitrary. At each step
+hold with probability $1/2$. Give probability $1/8$ each to
+advancing the computation one operation, undoing one operation,
+flipping a proposed bit of $y$ at phase zero, and exchanging buffers
+at the final phase if $y$ is valid. For the bit draw use
+$\lceil\log_2 b'\rceil$ bits with excess choices holding. All
+unavailable actions hold. For $b'=0$ take the single trivial state.
+If the computation lasts $J$ operations, uniform measure on
+$(x,y,t)$ for $0\le t\le J$ is reversible. Equal multiplicity
+makes its display uniform. The variance proof of that lemma is
+on indices and directly gives inverse gap
+\[
+             O(((J+1)^2+b'(J+1))/p).
+\]
+The logarithm of the state count is $O(b'+\log(J+1))$.
+The active index can be initialized with the repeated fixed gate
+or a valid long tape. To encode a specified intermediate word
+one may invert the same subdivisions, summing preceding counts,
+within the decoder time bound. For the tree part use the greedy
+extraction and tree code of (TJ.2).
+
+One must avoid an exponentially addressed circuit when $A$ is
+large. Use a polynomial-size Boolean circuit for \emph{one}
+deterministic machine step on a polynomial-size configuration,
+fixing a halted configuration. It may scan the whole tape. Compute
+into scratch, exclusive-or the answer into a destination register
+and uncompute, giving an involution $U_0$ with clean scratch.
+To exclusive-or the result after $2^h$ steps use one blank middle
+register at level $h$ and the three calls
+\[
+ U_{h-1}(\text{source},\text{middle}),\quad
+ U_{h-1}(\text{middle},\text{destination}),\quad
+ U_{h-1}(\text{source},\text{middle}).
+\]
+The last clears the middle register. Copy out the word and valid
+flag (a fixed dummy word on failure), then reverse the computation.
+This uses $O(1+\log A)$ registers and
+$J\le\operatorname{poly}(N,m)A^{O(1)}$ elementary operations.
+Use a traversal stack for the three calls. Each frame stores the
+level, register addresses and which child is being visited. Descent
+and return are separate clock edges. Popped data can be regenerated
+from the parent and child number, so each edge can be traversed
+in either direction. A leaf has a local program counter for the
+polynomial single-step circuit. Include the copy and initialization
+loops in the same manner. This represents the abstract phase by
+its unique place in the traversal. No step updates a binary integer
+of length $\log J$ in one operation. All addresses, frame fields
+and local counters have $O(\log(N+m))$ bits. Buffer names are
+logical roles, with a pointer interchange at the final phase.
+Only consistent partial computations belong to the state space.
+These bounds give (LW.1) by the lazy spectral estimate.
+
+\paragraph{Directed clock.}
+Here one can work directly with the word. At a clean boundary
+wait for $k=\lceil\log_2(16J)\rceil$ consecutive heads, tossing
+one fair coin per step and returning the run count to zero on tails.
+Then use a fixed $J$ steps to generate a fresh independent index
+one bit at a time, decode into the spare buffer, switch on validity,
+and clear the inactive buffer and scratch, one cell at a time.
+Return to the clean boundary with run count zero. The reversible
+program above suffices. Alternatively run the deterministic
+machine for a padded number of steps with nested loops of depth
+$O(1+\log A)$, charging descent and return as above. The latter
+version needs no inverse for the input word. The only waiting is
+the stated run of heads. There is no additional laziness.
+
+At clean boundaries the word kernel is $(1-p)I+p\pi$ where $\pi$
+is the desired uniform law. Start there with law $\pi$. The
+expected occupation in one cycle divided by its expected duration
+is stationary by telescoping the initial and final laws. During
+the wait and all steps before the switch the display is the old
+uniform word, independent of the waiting time. After the switch
+it is again uniform and the cleanup duration is fixed. This proves
+uniformity at stationarity even accounting for dirty scratch.
+Use the states reachable from clean starts.
+
+For a coupling, from any state a clean boundary with zero run
+count is reached within $J$ steps with probability at least $1/2$:
+finish an ongoing computation or toss tails on the first waiting
+step. From such a return, the probability of being clean with zero
+run count at time $2J+1$ from the original start is at least
+$1/2-(2J+1)2^{-k}$ by requiring a final tail and excluding a run
+by the union bound. Two independent copies thus synchronize their
+clocks with probability bounded below by an absolute constant.
+Once synchronized use identical randomness. The expected wait
+from zero for $k$ heads is $2^{k+1}-2$ by the first-step recursion.
+Hence with constant probability a full common trial finishes
+within a further $O(J)$ steps. With probability $p$ its fresh
+index is valid, in which case cleanup leaves the states identical.
+Repeating this block bound proves mixing in
+$O((J/p)\log(1/\epsilon))$ steps, including the auxiliary memory.
+\end{proof}
+
+\subsection{An implementation with early rejection}
+
+A third schedule is useful in practice. For instance, a record
+that lands in an unused interval can be discarded immediately.
+
+\begin{proposition}[Variable preparation time]
+\label{prop:variable-preparation}
+Start clean with a displayed word. Prepare an independent trial
+of success probability $p>0$, uniform on success, without using
+the display. The preparation time may depend on the trial.
+Switch buffers on success and otherwise retain the old display.
+Clear the inactive buffer and scratch in a fixed number of steps.
+Repeat, making every elementary step half-lazy. If a cycle uses
+at most $J$ productive steps, the lift on reachable states has
+uniform stationary display and
+\[
+ t_{\rm mix}(\epsilon)
+   =O\big((J^2+J/p)\log(1/\epsilon)\big),\qquad 0<\epsilon<1/2.
+\]
+\end{proposition}
+\begin{proof}
+First ignore the holding coins. The stationary occupation
+argument applies unchanged. Before the decision the displayed
+word is independent of the duration. After it, all outcomes have
+the same cleanup duration. Half laziness preserves this law.
+
+Couple two chains by drawing the remaining productive paths up
+to the first clean boundaries independently. Use the same stream
+of independent trials thereafter, indexed by cycle number. These
+trials have matching durations even if the displays differ.
+Run independent half-lazy clocks until their productive step
+counts, each measured relative to its own first clean boundary,
+agree. This synchronization uses only the holding coins and the
+two initial offsets. The difference starts in $[-J,J]$ and has
+increments $-1,0,1$ of probabilities $1/4,1/2,1/4$. It hits
+zero before reaching distance $2J$ with probability at least
+$1/2$. The expected time to one of these two boundaries is at
+most $8J^2$ by stopping the squared difference minus half the
+time, first with a finite time cap. Thus with constant probability
+it hits zero in $O(J^2)$ steps. From equality onward share the
+holding coins. If still before the first boundaries the chains
+reach them together. Otherwise they are at matching points of the
+common stream. After a successful common trial and cleanup all
+memory agrees. Allowing one partial cycle, $O(J/p)$ further steps
+suffice with constant probability by the geometric trial law and
+the mean holding time. Iterating the joint bound proves the claim.
+\end{proof}
+
+\paragraph{Serial arithmetic for the sorted transfers.}
+For each $1\le s<T$ write $b_s=P_s/Q_s$ in lowest terms.
+Rounding ensures these integers have $O(\log N)$ bits. In the
+capacity formula factor the unrounded width as $A_{s,r}U_s(a)$,
+where
+\[
+ A_{s,r}=\frac{D^sG_{z_s}(r)}{N!\,Q_s^N},\qquad
+ U_s(a)=\prod_j a_j!\,(Q_s+(j-1)P_s)^{a_j}.
+\]
+The latter is an integer at most
+$H_s=(N(Q_s+(N-1)P_s))^N$. In polynomial setup take a shift $k$
+in whole fixed-size limbs such that $2^k>H_s\operatorname{den}(A_{s,r})$
+and store $\lceil 2^k A_{s,r}\rceil$. Multiplying this integer
+by $U_s(a)$ and discarding the low $k$ bits gives exactly $B_s(a)$.
+The upward error before the floor is less than one unit of the
+original rational denominator. A separate rule gives $B_0=1$.
+
+Precompute the small factors $Q_s+(j-1)P_s$. For a width
+calculation multiply successively by the $2N$ small factors,
+including the factorial factors. A single fixed-size limb times
+an $O(\log N)$-bit factor, with a carry, costs $O(\log N)$ bit
+operations. Comparisons and subtractions also process one limb
+per step. The list of groups can be sorted one comparison at a
+time. Scan positions and labels with individual counters, and undo
+a transfer by scanning for its label. This implements the long
+walk with polynomial setup and storage, without an unrolled
+circuit. All loops have polynomial bounds and use a bounded
+number of indices per step. The stationary statement concerns a
+walk observed at a fixed time. For an exact independent sample
+one may instead stop at the first successful decision.
+
+The remaining issue is the number of operations in a trial. One
+sufficient improvement would be a uniformly polynomial-time,
+polynomial-space connected decoder for all endpoints required at
+the selected cutoff in (LW.5). Large components beyond the cutoff
+already have a bounded tree decoder. No clock here turns a large
+decoder time into polynomial mixing merely by dividing it into
+cheap steps.

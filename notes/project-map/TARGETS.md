@@ -4,6 +4,20 @@
 
 Recommendations, not launched runs. Effort estimates are planning judgments, not promises.
 
+## T-MASS: Audit the positive connected reconstruction and global code (active audit/integration)
+
+Check both directions of Lemmas 36.2–4, including preservation of the root block and adaptive divisibility.
+
+- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-COUNTS](RESULTS.md#s-counts), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow), [P-SPARSE-EXACT](RESULTS.md#p-sparse-exact), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [O-TREE-CORRECTION](OBSTRUCTIONS.md#o-tree-correction), [S-FAST-REFRESH](RESULTS.md#s-fast-refresh), [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget), [HB-LOG-WALK](RESULTS.md#hb-log-walk), [S-LABEL-REMOVAL](RESULTS.md#s-label-removal), [S-ALL-LENGTH](RESULTS.md#s-all-length)
+- Advance: A checked proof would settle the identity sampler question even in the middle range.
+- First test: Reconstruct the zero-flow case of (AL.3) when a cycle and a path cross the same cut. Then invert a code with more than one child.
+- Positive: An independent reconstruction of the bijections and bit complexity.
+- Negative: A concrete mismatch in multiplicity, connectivity, or a failing prefix of the code.
+- Stop or pivot: Check the counterexample against both code directions. A failure of this construction alone would not prove hardness.
+- Effort: One bounded 2-4-hour diagnostic/proof-target pass using existing counts, with a named asymptotic lemma as the deliverable.
+- Uncertainty: New author proof with independent finite tests. External review outstanding.
+- Rationale: Section 36 claims a uniform polynomial construction for all connected sizes. Review it before resuming earlier average-cost approaches.
+
 ## T-SPARSE-EXACT-AUDIT: Check the new sparse transition proof and preserve the separate October audit (active audit/integration)
 
 Audit the padded profile switching and matched exponential rates of Section 26. The October candidate still needs its own missing reviews for exact-version acceptance.
@@ -18,25 +32,11 @@ Audit the padded profile switching and matched exponential rates of Section 26. 
 - Uncertainty: Moderate: analytic review and finite production checks exist, but full blind/implementation reconciliation is incomplete.
 - Rationale: The new argument closes the previous length range internally. Independent scrutiny is now the primary obligation.
 
-## T-MASS: Pay the connected decoder's cost under the global law (active research)
-
-Control the actual connected decoding cost under the true global profiles. Replace the partition envelope of (FB.3) throughout at least one uncovered interval.
-
-- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-COUNTS](RESULTS.md#s-counts), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow), [P-SPARSE-EXACT](RESULTS.md#p-sparse-exact), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [O-TREE-CORRECTION](OBSTRUCTIONS.md#o-tree-correction), [S-FAST-REFRESH](RESULTS.md#s-fast-refresh), [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget)
-- Advance: Determines which new decoder would materially improve the global sampler and can turn a limited primitive into a meaningful length theorem.
-- First test: Start at m~cF above c_*. Compare the maximum-component tail (FB.4) and the mass at V of order m/ln N with the full cost of a candidate decoder.
-- Positive: A proved cost/mass bound that gives a genuinely enlarged global length regime under declared decoder/bit assumptions.
-- Negative: A scoped obstruction to the proposed envelope or dispatch policy, not a lower bound on every sampler's actual runtime.
-- Stop or pivot: A divergent upper-envelope moment is not a computational lower bound. Focus below both proved long thresholds and preserve the rare components in cost estimates.
-- Effort: One bounded 2-4-hour diagnostic/proof-target pass using existing counts, with a named asymptotic lemma as the deliverable.
-- Uncertainty: Medium for useful falsification; high for a sharp transition theorem.
-- Rationale: The computable bound in Section 34 is subexponential in the intermediate range. Its particular test probability is too small above balance.
-
 ## T-AUDIT: Human-readable certification and manuscript reconciliation (active audit/integration)
 
 Make the strongest internally accepted theorem chains suitable for external/human review. Prioritize all-genus coefficient normalization, forced two-child allocations and signed bit costs, retaining existing dense/sparse review obligations.
 
-- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-G2](RESULTS.md#s-g2), [S-CUT2](RESULTS.md#s-cut2), [S-DENSE](RESULTS.md#s-dense), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [S-LITERAL-EXTRACTION](RESULTS.md#s-literal-extraction), [S-WITNESS-MOMENT](RESULTS.md#s-witness-moment), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-LINEAR-SOURCE](RESULTS.md#s-linear-source), [S-POSITION-COUNTS](RESULTS.md#s-position-counts), [S-EXACT-POSITIONS](RESULTS.md#s-exact-positions), [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions)
+- Nearest evidence: [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-G2](RESULTS.md#s-g2), [S-CUT2](RESULTS.md#s-cut2), [S-DENSE](RESULTS.md#s-dense), [S-SPARSE](RESULTS.md#s-sparse), [O-GROW](OBSTRUCTIONS.md#o-grow), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [S-LITERAL-EXTRACTION](RESULTS.md#s-literal-extraction), [S-WITNESS-MOMENT](RESULTS.md#s-witness-moment), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-LINEAR-SOURCE](RESULTS.md#s-linear-source), [S-POSITION-COUNTS](RESULTS.md#s-position-counts), [S-EXACT-POSITIONS](RESULTS.md#s-exact-positions), [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions), [S-ALL-LENGTH](RESULTS.md#s-all-length), [HB-ALL-LENGTH](RESULTS.md#hb-all-length)
 - Advance: Turns a large internally accepted archive into a reviewable theorem chain without changing the mathematical target.
 - First test: Check the two uses of the weighted trajectory law, the rare lower tail and the active factorial cutoff in Section 23. Audit Lemma 22.4 and EX.5 through EX.7, especially histories that miss the midpoint and later recover. Independently reconstruct repeated-cycle normalization and a two-positive-genus forced-allocation identity, then audit the all-genus denominator bound against the exact frozen proofs and review inputs.
 - Positive: A concise scoped review with every prerequisite resolved or explicitly conditional, followed by a manuscript update of that exact theorem.
@@ -44,48 +44,48 @@ Make the strongest internally accepted theorem chains suitable for external/huma
 - Stop or pivot: Do not rewrite all papers or launch broad literature review. Stop each audit at a concrete objection/closed dependency list; record accepted scope, not consensus by model count.
 - Effort: Separate bounded review sessions per theorem; human review time is not estimated by agent throughput.
 - Uncertainty: Moderate; prior exact-version audits exist, but are correlated and do not replace human certification.
-- Rationale: Important for trustworthy reuse; explicitly an audit target, not a claim of new mathematics.
+- Rationale: Place independent review of the Section 36 sampler and lift alongside the existing review queue.
 
-## T-CONNECTED: Improve the remaining genus dependence (reserve research)
+## T-CONNECTED: Check the all-genus identity decoder and its scope (reserve research)
 
-Remove or materially improve the exponential genus factor in the existing literal connected decoder, uniformly over feasible support, endpoint and genus. Genus-two existence and a generic genus-three extension are completed targets, not new allocations.
+Review the new identity reconstruction and delimit extensions to prescribed endpoints.
 
-- Nearest evidence: [R-CONNECTED](RESULTS.md#r-connected), [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-G2](RESULTS.md#s-g2), [S-CUT2](RESULTS.md#s-cut2), [O-GROW](OBSTRUCTIONS.md#o-grow)
-- Advance: Removes the actual missing primitive in an already exact component-selection pipeline; a uniform-in-g construction would give a global arbitrary-length sampler.
-- First test: Locate the exponential coefficient/marker inventory in the accepted FPT proof and freeze one compression hypothesis with a literal conditional-decoding contract, not just scalar counting.
-- Positive: A verified new connected decoder, or an explicit uniform-in-g reduction with error and bit bounds. Fixed-g progress must state its dependence on g.
-- Negative: A counterexample to a proposed state compression or a quantified obstruction to polynomial allocation/mark-forgetting for that mechanism.
-- Stop or pivot: Do not repeat the completed fixed-genus constructions or infer a global theorem from logarithmic-genus cost. Stop a compression when exact forced allocation or signed bit bounds fail; preserve the counterexample.
+- Nearest evidence: [R-CONNECTED](RESULTS.md#r-connected), [S-GENUS-FPT](RESULTS.md#s-genus-fpt), [S-G2](RESULTS.md#s-g2), [S-CUT2](RESULTS.md#s-cut2), [O-GROW](OBSTRUCTIONS.md#o-grow), [S-LABEL-REMOVAL](RESULTS.md#s-label-removal), [S-ALL-LENGTH](RESULTS.md#s-all-length)
+- Advance: The integer transport addresses the previous genus cost specifically at identity.
+- First test: Locate each use of unit sources and sinks in Lemma 36.3.
+- Positive: Verified polynomial construction for connected identities or another explicit class.
+- Negative: An obstruction to extending the boundary condition.
+- Stop or pivot: Do not infer arbitrary prescribed endpoints from the identity proof.
 - Effort: One bounded 4-hour design/falsification pass, then separately authorize implementation and adversarial audit if a concrete law survives.
-- Uncertainty: High for uniform polynomial genus dependence; the existing exponential bound is internally accepted.
-- Rationale: The old genus-two stepping stone is complete; only a genuinely stronger parameter bound would advance this route.
+- Uncertainty: Independent audit outstanding.
+- Rationale: Retain earlier endpoint results where the boundary cycles differ.
 
-## T-FIXED-LENGTH: Close the range between sparse and exact N log N sampling (reserve research)
+## T-FIXED-LENGTH: Review the all-length reversible walk and seek a smaller implementation (reserve research)
 
-At a fixed uncovered length, especially m of order N, prove exact sampling or tunable TV error with an explicit bit bound.
+Check the polynomial compiler, selector and worst-start bound, then seek practical instruction counts.
 
-- Nearest evidence: [S-LINEAR-SOURCE](RESULTS.md#s-linear-source), [S-POSITION-COUNTS](RESULTS.md#s-position-counts), [S-EXACT-POSITIONS](RESULTS.md#s-exact-positions), [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [S-LITERAL-EXTRACTION](RESULTS.md#s-literal-extraction), [S-WITNESS-MOMENT](RESULTS.md#s-witness-moment), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE](RESULTS.md#s-sparse), [G-ALL](RESULTS.md#g-all), [O-GROW](OBSTRUCTIONS.md#o-grow), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [S-FULL-CYCLE](RESULTS.md#s-full-cycle), [S-FAST-REFRESH](RESULTS.md#s-fast-refresh), [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget), [S-MEAN-REPLICAS](RESULTS.md#s-mean-replicas)
-- Advance: Could fill accuracy gaps even where an approximate length-dependent theorem already exists.
-- First test: Seek a polynomial short-word source for Theorem 23.2 or bound the aggregate cost of selecting positions without building full cycle or block tables.
-- Positive: A proved new global length or accuracy regime with an efficient labeled decoder.
-- Negative: A finite counterexample to a proposed branch law, or a proved state-size/variance obstruction for that implementation.
-- Stop or pivot: Retire the fixed-accuracy question at the least of the proved long thresholds. Avoid blindly sampling masks or using uncompressed cycle tables.
+- Nearest evidence: [S-LINEAR-SOURCE](RESULTS.md#s-linear-source), [S-POSITION-COUNTS](RESULTS.md#s-position-counts), [S-EXACT-POSITIONS](RESULTS.md#s-exact-positions), [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions), [S-MARKED-EXACT](RESULTS.md#s-marked-exact), [S-LITERAL-EXTRACTION](RESULTS.md#s-literal-extraction), [S-WITNESS-MOMENT](RESULTS.md#s-witness-moment), [O-EXTRACTION-RUNS](OBSTRUCTIONS.md#o-extraction-runs), [S-SPARSE](RESULTS.md#s-sparse), [G-ALL](RESULTS.md#g-all), [O-GROW](OBSTRUCTIONS.md#o-grow), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [S-FULL-CYCLE](RESULTS.md#s-full-cycle), [S-FAST-REFRESH](RESULTS.md#s-fast-refresh), [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget), [S-MEAN-REPLICAS](RESULTS.md#s-mean-replicas), [S-SORTED-RECORDS](RESULTS.md#s-sorted-records), [HB-LOG-WALK](RESULTS.md#hb-log-walk), [S-ALL-LENGTH](RESULTS.md#s-all-length), [HB-ALL-LENGTH](RESULTS.md#hb-all-length)
+- Advance: Would confirm low step cost throughout the identity range.
+- First test: Compare the two physical selectors in (AL.7) and verify conditioning on a valid input only once.
+- Positive: Independent verification of the full lifted gap and a costed implementation.
+- Negative: A nonconstant local access requirement or a failed variance comparison.
+- Stop or pivot: Retain the distinction between local bit work and literal gate edits.
 - Effort: One bounded 4-hour formulation/falsification pass after the active targets.
-- Uncertainty: High. Fixed-host exactness and typical-host conversion are established with subexponential total cost.
-- Rationale: The full-support mean law may assign exponentially little mass to the desired length. Require an efficient uniform fixed draw or a conditioning guarantee.
+- Uncertainty: The general reversible circuit is an author construction. The compiled tests are finite fixtures.
+- Rationale: Section 36 now supplies the exact source at intermediate lengths. The clock proof allows a global switch.
 
-## T-HEATBATH: Audit both local ranges and bridge the remaining lengths with global moves (reserve research/audit)
+## T-HEATBATH: Audit both local ranges and refine the literal edit frontier (reserve research/audit)
 
-Audit the stationary suffix operation and the weighted release proof. Improve the sparse range or design affordable global moves on the intermediate lengths.
+Audit the stationary suffix operation and weighted release proof. Improve the sparse range or narrow the window threshold.
 
-- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow), [HB-DENSE-STAGED](RESULTS.md#hb-dense-staged), [HB-DENSE-FOREST](RESULTS.md#hb-dense-forest), [HB-DENSE-MIDDLE](RESULTS.md#hb-dense-middle), [O-SUPERLINEAR-CAP-ESCAPE](OBSTRUCTIONS.md#o-superlinear-cap-escape), [O-LOCAL-COLLAPSE-HYBRID](OBSTRUCTIONS.md#o-local-collapse-hybrid), [HB-LAZY-CLOCK](RESULTS.md#hb-lazy-clock), [O-PLACEMENT-SYNCHRONIZATION](OBSTRUCTIONS.md#o-placement-synchronization), [HB-MARKED-WINDOWS](RESULTS.md#hb-marked-windows), [HB-TYPICAL-WINDOWS](RESULTS.md#hb-typical-windows), [O-LINEAR-WINDOW-BUDGET](OBSTRUCTIONS.md#o-linear-window-budget), [HB-CAP-JUMP](RESULTS.md#hb-cap-jump), [O-CAP-JUMP-BALANCE](OBSTRUCTIONS.md#o-cap-jump-balance), [HB-FLAGGED-REPAIR](RESULTS.md#hb-flagged-repair), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [HB-CUT-PREP](RESULTS.md#hb-cut-prep), [HB-SPARSE-PAIR](RESULTS.md#hb-sparse-pair), [HB-STACK](RESULTS.md#hb-stack), [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit), [O-LENGTH-EDIT](OBSTRUCTIONS.md#o-length-edit), [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget)
+- Nearest evidence: [O-LOCAL-BOTTLENECK](OBSTRUCTIONS.md#o-local-bottleneck), [HB-CONDUCTANCE-BOUNDS](RESULTS.md#hb-conductance-bounds), [HB-DECOMP](RESULTS.md#hb-decomp), [HB-WINDOW-REDUCTIONS](RESULTS.md#hb-window-reductions), [HB-QUADRATIC-REDUCTIONS](RESULTS.md#hb-quadratic-reductions), [HB-DENSE-PAIR-MIXING](RESULTS.md#hb-dense-pair-mixing), [HB-DENSE-REFRESHED](RESULTS.md#hb-dense-refreshed), [HB-ENDPOINT-BUFFER](RESULTS.md#hb-endpoint-buffer), [O-RARE-CAP-SLOW](OBSTRUCTIONS.md#o-rare-cap-slow), [HB-DENSE-STAGED](RESULTS.md#hb-dense-staged), [HB-DENSE-FOREST](RESULTS.md#hb-dense-forest), [HB-DENSE-MIDDLE](RESULTS.md#hb-dense-middle), [O-SUPERLINEAR-CAP-ESCAPE](OBSTRUCTIONS.md#o-superlinear-cap-escape), [O-LOCAL-COLLAPSE-HYBRID](OBSTRUCTIONS.md#o-local-collapse-hybrid), [HB-LAZY-CLOCK](RESULTS.md#hb-lazy-clock), [O-PLACEMENT-SYNCHRONIZATION](OBSTRUCTIONS.md#o-placement-synchronization), [HB-MARKED-WINDOWS](RESULTS.md#hb-marked-windows), [HB-TYPICAL-WINDOWS](RESULTS.md#hb-typical-windows), [O-LINEAR-WINDOW-BUDGET](OBSTRUCTIONS.md#o-linear-window-budget), [HB-CAP-JUMP](RESULTS.md#hb-cap-jump), [O-CAP-JUMP-BALANCE](OBSTRUCTIONS.md#o-cap-jump-balance), [HB-FLAGGED-REPAIR](RESULTS.md#hb-flagged-repair), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [O-REFRESH-TRANSITION](OBSTRUCTIONS.md#o-refresh-transition), [S-BOUNDED-MEAN](RESULTS.md#s-bounded-mean), [HB-CUT-PREP](RESULTS.md#hb-cut-prep), [HB-SPARSE-PAIR](RESULTS.md#hb-sparse-pair), [HB-STACK](RESULTS.md#hb-stack), [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit), [O-LENGTH-EDIT](OBSTRUCTIONS.md#o-length-edit), [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget), [HB-LOG-WALK](RESULTS.md#hb-log-walk), [HB-ALL-LENGTH](RESULTS.md#hb-all-length)
 - Advance: A worst-case local theorem now reaches order N log N at a large constant. Quantitative improvements and new lengths are still useful.
 - First test: Reconstruct (CP.3–5) and the (MW.6) interface. At the sparse end test the lost-label estimate (SP.5). For global moves check both sides of the early cut.
 - Positive: A reviewed sharper local range or a polynomial-cost proposal mixing across the intermediate regime.
 - Negative: A concrete gap in the dense proof or a bottleneck in a regime below its sufficient threshold; do not seek a contradictory dense bottleneck without identifying a failed premise.
 - Stop or pivot: Do not seek a universal polynomial fixed-slot gap, infer full mixing from profile expansion, or substitute an auxiliary kernel without comparison.
 - Effort: A bounded new target requires separate authorization; no historical campaign resume.
-- Uncertainty: Both local arguments await independent review. The smaller specific base of the window reductions and a fast balanced jump remain open.
+- Uncertainty: The new lifted result permits full replacements and says nothing about a small fixed edit budget.
 - Rationale: Small edits already fail below balance. The stationary suffix operation removes exceptional starts at the stated large constant.
 
 ## T-ALTERNATIVES: Different generators or cryptographic target (reserve scope decision)

@@ -6,7 +6,9 @@ Documentary consolidation: 2026-12-16 (Europe/Berlin).
 
 **Question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
 
-**Current answer.** Exact sampling in expected polynomial bit time holds for all feasible endpoints from the least of 8N ceil(log2(N+1)), N H_N + 40N H_ceil(H_N) and N H_N + 4000000N, with H the harmonic numbers. For uniform identity words there is also a separate exact construction at even m<=c N^(2/3)(ln N)^(4/3) for every fixed 0<c<c_* about 0.30833. Polynomial-time sampling at every fixed length remains open. The consolidated campaigns add exact connected genus-two constructions and a uniform exact connected sampler with cost A C^(g+1)(N+g+2)^15. This is polynomial at logarithmic genus but does not close the global intermediate-length gap. The older October exact sparse global candidate has unfinished review and remains provisional.
+**Current answer (2026-12-17).** The [Section 36 author proof](experiments/20261216-224903-all-length/proof.pdf) gives exact uniform identity words for every even length in expected bit time polynomial in m and log N. A reversible lift mixes in polynomially many steps from every consistent state. Each step uses constant local tape work and can replace the whole display. An observable stopping rule gives an exact word in fewer than eight clock passages on average. [Sampler and finite checks](experiments/20261216-224903-all-length/report.md) · [integration and review status](notes/project-map/integration-2026-12-17-all-length.md). Independent proof review is outstanding.
+
+**Other endpoints and earlier methods.** Exact sampling in expected polynomial bit time holds for all feasible endpoints from the least of 8N ceil(log2(N+1)), N H_N + 40N H_ceil(H_N) and N H_N + 4000000N, with H the harmonic numbers. For uniform identity words there is also a separate exact construction at even m<=c N^(2/3)(ln N)^(4/3) for every fixed 0<c<c_* about 0.30833. The consolidated campaigns add exact connected genus-two constructions and a uniform exact connected sampler with cost A C^(g+1)(N+g+2)^15. This is polynomial at logarithmic genus and uses a different connected decoder. The older October exact sparse global candidate has unfinished review and remains provisional.
 
 **Local mixing.** Worst-case polynomial mixing of unmodified adjacent pairs holds for all feasible products at m>=32768N ceil(log2(N+1)) and for identity at even m<=c N^(3/8)(ln N)^(1/4) for small absolute c. The original feasible-width mixture inherits these bounds. At m~c N^(2/3)(ln N)^(4/3), fixed c>0.218395116... as specified in Section 27, even a small fraction of edits takes exponential worst-case time. A separate obstruction extends to arbitrary length weights in the range of Section 31.
 
@@ -52,8 +54,15 @@ Documentary consolidation: 2026-12-16 (Europe/Berlin).
 
 **Gate edits and global refreshes (2026-12-16).** The [proofs, programs and checks](experiments/20261216-133428-gate-edits/report.md) give the two local ranges, a computable fixed-length guarantee and a reversible logarithmic-work walk for every prescribed rational mean. The latter is uniform conditional on length and may switch the whole display. The fixed-length rule is still slow on some intermediate lengths. Single-session author arguments await independent review. See the [integration receipt](notes/project-map/integration-2026-12-16-gate-edits.md).
 
+**Strict work per step (2026-12-16).** [Section 35 and finite checks](experiments/20261216-220035-logarithmic-walk/report.md) give a fixed-length uniform display with polynomial storage and worst-case O(log(N+m)) bit work per step. Polynomial mixing is obtained below the sparse threshold with fixed slack and from M_N <= (7/2)N ln N + O(N ln ln N). The intermediate upper bound is subexponential. Switching buffers may change all gates. [Author argument awaiting independent review](notes/project-map/integration-2026-12-16-logarithmic-walk.md).
+
 ## Surviving Samplers
 
+- Exact global sampling at every feasible identity length, including the transition regime. [S-ALL-LENGTH](notes/project-map/RESULTS.md#s-all-length)
+- A reversible lifted walk with constant local tape work per move. Switching buffers can change every gate. [HB-ALL-LENGTH](notes/project-map/RESULTS.md#hb-all-length)
+- A bijection with auxiliary marks reconstructs connected words one label at a time. [S-LABEL-REMOVAL](notes/project-map/RESULTS.md#s-label-removal)
+- Fixed length with strict logarithmic work per step, including an early-rejection implementation. The display can change globally. [HB-LOG-WALK](notes/project-map/RESULTS.md#hb-log-walk)
+- Deterministically bounded proposal for all endpoints above the Section 35 threshold, including exceptional records. [S-SORTED-RECORDS](notes/project-map/RESULTS.md#s-sorted-records)
 - One reversible uniform fixed-length kernel with a computable refresh probability, including a subexponential upper bound in the remaining gap. [HB-FIXED-BUDGET](notes/project-map/RESULTS.md#hb-fixed-budget)
 - Exact endpoint bridges from N ln N plus an explicit O(N) allowance. [S-FAST-REFRESH](notes/project-map/RESULTS.md#s-fast-refresh)
 - Worst-case long pair mixing at m>=32768N ceil(log2(N+1)), with logarithmic work per dyadic step. [HB-CUT-PREP](notes/project-map/RESULTS.md#hb-cut-prep)
@@ -102,10 +111,10 @@ Documentary consolidation: 2026-12-16 (Europe/Berlin).
 
 ## Precise Gaps
 
-- The averaged short-word TV improves at linear length. Polynomial-time generation of a short uniform word or a successful set remains open. [S-POSITION-COUNTS](notes/project-map/RESULTS.md#s-position-counts)
+- The averaged short-word TV improves at linear length. Section 36 supplies the independent uniform short words for the typical-host method. [S-POSITION-COUNTS](notes/project-map/RESULTS.md#s-position-counts)
 - A uniform successful mask in a uniform host of length N^2 m has vanishing bias for even m<=N. The general efficient choice of such a mask remains unresolved. [S-WITNESS-MOMENT](notes/project-map/RESULTS.md#s-witness-moment)
-- Exact macro assembly is available. The connected primitive's exponential genus dependence must be removed or paid in expectation to obtain a global theorem in new regimes; the stronger uniform-polynomial sufficient condition remains open. [R-CONNECTED](notes/project-map/RESULTS.md#r-connected)
-- Polynomial-time fixed-length sampling throughout the intermediate range is open. The nonlocal possibilities exceed the scope of the edit lower bounds. [G-ALL](notes/project-map/RESULTS.md#g-all)
+- The positive connected bijection in Section 36 gives a proposed polynomial implementation of this sufficient condition for identity. [R-CONNECTED](notes/project-map/RESULTS.md#r-connected)
+- Historical all-length question. Section 36 addresses it with a new author proof. Review the positive bijection and the reversible lift. [G-ALL](notes/project-map/RESULTS.md#g-all)
 - Support-profile cuts have conductance Theta(N^-3) at m>=C N log N. Restricted-fiber estimates remain separate from the new full mixing proof. [HB-CONDUCTANCE-BOUNDS](notes/project-map/RESULTS.md#hb-conductance-bounds)
 - Worst-case mixing at order N log N follows from HB-CUT-PREP at a large constant. The specific smaller base of these reductions remains a separate question. [HB-WINDOW-REDUCTIONS](notes/project-map/RESULTS.md#hb-window-reductions)
 - Quadratic mixing is now polynomial. The existing Omega(N^4) time lower bound leaves a wide quantitative gap. Earlier quadratic cut reductions retain their scoped constants. [HB-QUADRATIC-REDUCTIONS](notes/project-map/RESULTS.md#hb-quadratic-reductions)

@@ -1,5 +1,68 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Exact uniform words and a reversible lift for all even lengths (2026-12-17)
+
+**Author proof, pending independent review.**
+[Theorem 36.1](papers/transposition_identity_samplers/sections/all_length.tex),
+[standalone PDF](experiments/20261216-224903-all-length/proof.pdf),
+[tests and sampler](experiments/20261216-224903-all-length/report.md).
+The identity target uses all transpositions, rightmost factor first.
+Every even m and N at least two are covered, including disconnected
+words and the empty word. Odd lengths are infeasible.
+
+- Marked cycle graphs give a positive bijection removing one label
+  from a connected word. Each smaller component has tagged holds.
+  The critical point is preserving the marked cycles and the union
+  of the paths in (AL.3). This proves the count recurrence and
+  supplies an inverse constructing the actual word.
+- Every word gets equally many integer codes. Fewer than two trials
+  suffice in expectation. Omitting isolates at the top assembly makes
+  expected bit time polynomial in m and log N. The executable sampler
+  is sample.py in the linked experiment. Both code directions are tested.
+- Worst-start mixing of a half-lazy reversible lift is polynomial in m,
+  log N and log(1/error). Each step takes constant local tape work,
+  or O(log(N+m)) bit work with random access. A full clock passage
+  refreshes all working bits. Scoring only the step just after arrival
+  gives an exactly uniform word in fewer than eight attempts on average.
+  Polynomial setup and storage are required. The general reversible compilation is a proof
+  construction. The clock interpreter is tested on small programs.
+- A switch can replace every displayed gate. Sections 27 and 31 still
+  rule out universal fast mixing for small literal edit budgets.
+  The new proof concerns identity endpoints. Retain the distinct
+  general-product guarantees of Sections 33 and 35.
+
+The historical all-length gap below is addressed by this construction.
+The next review should check the surplus choices in Lemma 36.3,
+the variable radices in (AL.5) and the clock comparison including the
+selector in (AL.7). The older AGENTS.md summary predates the later
+positive regimes and obstructions.
+
+## Strict logarithmic work at fixed length (2026-12-16)
+
+**Author proof, pending independent review.**
+[Section 35](papers/transposition_identity_samplers/sections/logarithmic_walk.tex)
+and [verification report](experiments/20261216-220035-logarithmic-walk/report.md).
+The stationary display is exactly uniform over ordered identity words
+of each fixed even length m. The reversible lift and a separate directed
+lift use polynomial random-access space, with worst-case O(log(N+m))
+bit work per step. This is O(log N) for polynomial m. An entire prepared
+word can replace the display in one pointer switch.
+
+- Worst-start mixing is polynomial in explicit N,m and log(1/error)
+  below the sparse threshold with fixed slack in (LR.1) and from
+  M_N <= (7/2)N ln N + O(N ln ln N) onwards. The latter covers every
+  prescribed endpoint of feasible parity. Sorted transfers allocate
+  rank intervals even to histories that retain many separate groups.
+  Section 33 has a better length threshold for expected cost.
+- The intermediate bound is poly(N,m) exp(O(sqrt(m/ln N))) at fixed
+  accuracy. The padded tail and polynomial-space connected counts
+  are both needed. Fast mixing throughout this range is open.
+- Programs implement both full decoders and the clock operations.
+  The serial directed long walk runs directly with fixed-size limbs.
+  The tiny circuit compiler is for tests only. General circuit
+  generation and the space-efficient traversal are proved constructions.
+  Preserve the literal edit lower bounds in Sections 27 and 31.
+
 ## Fixed-length guarantees and gate edits (2026-12-16)
 
 **Proved by single-session author arguments, pending independent review.**

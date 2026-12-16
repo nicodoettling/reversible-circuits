@@ -11,6 +11,14 @@ Cryptographic Questions** and its separate experimental supplement.
 - [preamble.tex](preamble.tex) supplies shared notation and formatting.
   Both documents use the section files in `sections/`.
 
+[Section 36](sections/all_length.tex) gives an author proof of exact
+uniform sampling for every feasible identity length and polynomial
+mixing of a reversible walk with auxiliary memory. One local tape
+instruction can switch the full displayed word. See the [standalone
+proof](../../experiments/20261216-224903-all-length/proof.pdf) and
+[runnable sampler](../../experiments/20261216-224903-all-length/report.md).
+Independent review is pending.
+
 The main paper has three parts. The first presents direct sampling in the
 explicit transposition model, including the rank-recursive sampler and the
 other reviewed sampling regimes. The second develops local dynamics:

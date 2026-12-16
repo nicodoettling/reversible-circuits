@@ -253,22 +253,22 @@ A sampler for connected identity words for L<v<=min(N,m/2+1), ell=2v-2+2g<=m, g>
 - Regressions / disagreements: Historical checks and counterexamples are retained in the cited artifacts; not rerun in this mapping. No new exact-scope disagreement identified by this documentary trace.
 
 <a id="g-all"></a>
-## G-ALL: All-length global sampling remains open
+## G-ALL: Historical all-length gap and pending review
 
-No recorded theorem gives a uniform polynomial negligible-error sampler for every feasible length. In particular another sampler for all even m^4<=N^3 remains unresolved.
+The historical record before Section 36 stated the following. No recorded theorem gives a uniform polynomial negligible-error sampler for every feasible length. In particular another sampler for all even m^4<=N^3 remains unresolved. The Section 36 author proof now addresses this question, with independent review pending.
 
 - Effective status: **open**; source: T0 existence unresolved
 - Mapping depth: statement-traced. Documentary trace of the stated scope and cited verdict; no proof rederivation, experiment rerun, or formal verification by this mapping.
 - Model: global; parameters: N and m variable; negligible in N, not merely fixed accuracy.
 - Guards: Do not conflate gaps in sufficient ranges with computational hardness or an impossibility interval.
 - Assumptions: Named source inputs and exact probability/bit model in the linked statement; no local-walk mixing assumption unless explicitly stated.
-- Remaining obligation: Find another mechanism covering the intermediate length/accuracy pairs.
+- Remaining obligation: Independent review of the proposed solution in S-ALL-LENGTH and HB-ALL-LENGTH.
 - Limitations: Exact short and sufficient sparse/dense regimes coexist. Per-instance certificates may cover inputs outside the displayed windows.
-- Version / verdict binding: No scoped acceptance is inherited for this record; the linked source and stated mapping depth delimit its status.
-- Evidence: [boundary-report](../../experiments/20260922-sparse-boundary/coordinator_report.md), [phase](../../experiments/20260905-bridge-length-phase-diagram/phase_diagram.md)
+- Version / verdict binding: Historical documentary record only. Preserve the earlier evidence. The new argument has its own provisional record.
+- Evidence: [boundary-report](../../experiments/20260922-sparse-boundary/coordinator_report.md), [phase](../../experiments/20260905-bridge-length-phase-diagram/phase_diagram.md), [al-report](../../experiments/20261216-224903-all-length/report.md), [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex)
 - Adjudication: None recorded for this scope.
 - Logical dependencies: None at this map's granularity.
-- Regressions / disagreements: Historical checks and counterexamples are retained in the cited artifacts; not rerun in this mapping. No new exact-scope disagreement identified by this documentary trace.
+- Regressions / disagreements: Historical checks and counterexamples are retained in the cited artifacts; not rerun in this mapping. The historical gap is now addressed by the Section 36 author proof, still awaiting independent review.
 
 <a id="hb-irred"></a>
 ## HB-IRRED: Local heat-bath qualitative foundations
@@ -1692,6 +1692,96 @@ At every even m a reversible uniform walk has TV <=(1−p)^j and expected polyno
 - Logical dependencies: [S-COUNTS](RESULTS.md#s-counts), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [S-FAST-REFRESH](RESULTS.md#s-fast-refresh), [O-TREE-CORRECTION](OBSTRUCTIONS.md#o-tree-correction), [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit)
 - Regressions / disagreements: Script outputs reproduced byte for byte with Python 3.14.4. Parameters and qualifications in the verification manifest. Earlier open ranges are historical. The checkpoint second-moment hypothesis was removed in the final proof.
 
+<a id="s-sorted-records"></a>
+## S-SORTED-RECORDS: Sorted groups give bounded-time trials for long bridges
+
+Each fixed-product word has equally many valid ranks. A deterministic polynomial-bit trial succeeds with probability at least 1/(2e²(T+1)) above the explicit threshold.
+
+- Effective status: **provisional**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked transfer inversion, factorial ratios, both drift phases, rounding, integer floors and serial arithmetic.
+- Model: endpoint; parameters: N>=2, sign(g)=(-1)^m, m>=M_N with M_N <= (7/2)N ln N + O(N ln ln N). T=floor(mD/d).
+- Guards: Finite constants are large. Section 33 has a better length range for expected work.
+- Assumptions: (LW.2–4), (EX.1) for general endpoints, Cauchy–Schwarz for even identity.
+- Remaining obligation: Independently audit the drift and reduce the sufficient length.
+- Limitations: Author argument pending independent review. Finite constants are large. Section 33 has a better length range for expected work.
+- Version / verdict binding: 2026-12-16. Internal author proof check and reproducible finite tests only. Independent review outstanding.
+- Evidence: [lw-proof](../../papers/transposition_identity_samplers/sections/logarithmic_walk.tex), [lw-report](../../experiments/20261216-220035-logarithmic-walk/report.md), [lw-ledger](../../experiments/20261216-220035-logarithmic-walk/claim-ledger.md), [lw-manifest](../../experiments/20261216-220035-logarithmic-walk/run_manifest.md), [lw-replay](../../experiments/20261216-220035-logarithmic-walk/replay.py), [lw-records](../../experiments/20261216-220035-logarithmic-walk/records.py), [lw-serial](../../experiments/20261216-220035-logarithmic-walk/serial.py), [lw-verify](../../experiments/20261216-220035-logarithmic-walk/verify.py), [lw-steps](../../experiments/20261216-220035-logarithmic-walk/serial_check.py), [lw-data](../../experiments/20261216-220035-logarithmic-walk/results.jsonl), [lw-serial-data](../../experiments/20261216-220035-logarithmic-walk/serial.jsonl), [extract-proof](../../papers/transposition_identity_samplers/sections/short_identity_extraction.tex)
+- Adjudication: [lw-report](../../experiments/20261216-220035-logarithmic-walk/report.md), [lw-ledger](../../experiments/20261216-220035-logarithmic-walk/claim-ledger.md)
+- Logical dependencies: [S-MARKED-EXACT](RESULTS.md#s-marked-exact)
+- Regressions / disagreements: Three logs matched byte for byte with Python 3.14.4. See the verification manifest. The earlier project guide predates the later local and global results. Retain the expected-time and literal-edit distinctions.
+
+<a id="hb-log-walk"></a>
+## HB-LOG-WALK: Uniform fixed-length display with strict logarithmic work
+
+A reversible lift and directed variants use O(log(N+m)) bit work per step and polynomial space. Polynomial mixing at even m<=cF for fixed c<c_* or m>=M_N. The remaining upper bound at fixed accuracy is poly(N,m) exp(O(sqrt(m/ln N))).
+
+- Effective status: **provisional**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked marked padded counts, finite differences for specified endpoints, polynomial storage, clock paths and coupling for variable duration. Verified cleanup bias and physical balance on small examples.
+- Model: global; parameters: Explicit N>=2 and even m. F=N^(2/3)(ln N)^(4/3). The long branch handles all feasible products.
+- Guards: Preallocated random access. A pointer switch may change every displayed gate. General reversible compilation is theoretical.
+- Assumptions: (LW.1–7), rank clock of Lemma 29.2, padded (TJ.2–3), (SC.2), (LR.4–8), marked argument from (FB.4).
+- Remaining obligation: Find a polynomial decoder at the intermediate support cutoff or a proposal avoiding it.
+- Limitations: Author argument pending independent review. Preallocated random access. A pointer switch may change every displayed gate. General reversible compilation is theoretical.
+- Version / verdict binding: 2026-12-16. Internal author proof check and reproducible finite tests only. Independent review outstanding.
+- Evidence: [lw-proof](../../papers/transposition_identity_samplers/sections/logarithmic_walk.tex), [lw-report](../../experiments/20261216-220035-logarithmic-walk/report.md), [lw-ledger](../../experiments/20261216-220035-logarithmic-walk/claim-ledger.md), [lw-manifest](../../experiments/20261216-220035-logarithmic-walk/run_manifest.md), [lw-replay](../../experiments/20261216-220035-logarithmic-walk/replay.py), [lw-records](../../experiments/20261216-220035-logarithmic-walk/records.py), [lw-stream](../../experiments/20261216-220035-logarithmic-walk/stream.py), [lw-clock](../../experiments/20261216-220035-logarithmic-walk/walk.py), [lw-serial](../../experiments/20261216-220035-logarithmic-walk/serial.py), [lw-verify](../../experiments/20261216-220035-logarithmic-walk/verify.py), [lw-clocks](../../experiments/20261216-220035-logarithmic-walk/clock_check.py), [lw-steps](../../experiments/20261216-220035-logarithmic-walk/serial_check.py), [lw-data](../../experiments/20261216-220035-logarithmic-walk/results.jsonl), [lw-clock-data](../../experiments/20261216-220035-logarithmic-walk/clocks.jsonl), [lw-serial-data](../../experiments/20261216-220035-logarithmic-walk/serial.jsonl), [ge-29](../../papers/transposition_identity_samplers/sections/mean_replicas.tex), [ge-34](../../papers/transposition_identity_samplers/sections/fixed_budget.tex), [ge-fixed](../../experiments/20261216-133428-gate-edits/fixed.py), [lr-proof](../../papers/transposition_identity_samplers/sections/length_refresh.tex), [tj-proof](../../papers/transposition_identity_samplers/sections/targeted_jumps.tex), [cap-escape-proof](../../papers/transposition_identity_samplers/sections/superlinear_cap_escape.tex)
+- Adjudication: [lw-report](../../experiments/20261216-220035-logarithmic-walk/report.md), [lw-ledger](../../experiments/20261216-220035-logarithmic-walk/claim-ledger.md)
+- Logical dependencies: [S-SORTED-RECORDS](RESULTS.md#s-sorted-records), [S-SPARSE-REFRESH](RESULTS.md#s-sparse-refresh), [S-COUNTS](RESULTS.md#s-counts)
+- Regressions / disagreements: Three logs matched byte for byte with Python 3.14.4. See the verification manifest. The earlier project guide predates the later local and global results. Retain the expected-time and literal-edit distinctions.
+
+<a id="s-label-removal"></a>
+## S-LABEL-REMOVAL: Positive bijection for connected identities
+
+A connected word on n labels with auxiliary marks corresponds to an identity on n-1 labels with positive even tagged holds in each component and auxiliary marks. This gives n C(n,t)=A(n-1,t) and polynomial reconstruction in either direction.
+
+- Effective status: **provisional**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked all contraction cases and inverses, separate root and cycle units, connectivity, dimensions and termination. Both chronological fibers exhausted for small signed lists.
+- Model: connected-endpoint; parameters: n>=2, t even, all transpositions, connected upper identity.
+- Guards: Unit boundary cycles. Additional multiplicities are necessary on both sides.
+- Assumptions: Cycle reading, spanning forest parities and the block-preserving integer transport in Lemmas 36.2 and 36.3. No external count theorem required.
+- Remaining obligation: Independently review (AL.2–3), including missing stubs and the empty root.
+- Limitations: Author proof. Unit boundary cycles. Additional multiplicities are necessary on both sides.
+- Version / verdict binding: 2026-12-17. Single-session author audit, independent finite enumeration methods and byte replay. No independent proof certification.
+- Evidence: [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex), [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-manifest](../../experiments/20261216-224903-all-length/run_manifest.md), [al-replay](../../experiments/20261216-224903-all-length/replay.py), [al-current](../../experiments/20261216-224903-all-length/current.py), [al-cycles](../../experiments/20261216-224903-all-length/cycles.py), [al-test-graphs](../../experiments/20261216-224903-all-length/check_diagrams.py), [al-graph-data](../../experiments/20261216-224903-all-length/diagrams.jsonl), [al-test-counts](../../experiments/20261216-224903-all-length/check_counts.py), [al-count-data](../../experiments/20261216-224903-all-length/counts.jsonl), [al-test-sampler](../../experiments/20261216-224903-all-length/check_sampler.py), [al-sampler-data](../../experiments/20261216-224903-all-length/results.jsonl), [al-rooted-data](../../experiments/20261216-224903-all-length/rooted.jsonl), [al-seam-data](../../experiments/20261216-224903-all-length/seam.jsonl)
+- Adjudication: [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Eight streams totaling 223 JSONL rows matched with Python 3.14.4. The manifest binds the replay inputs. The earlier project guide and G-ALL predate the new proof. Independent review remains outstanding.
+
+<a id="s-all-length"></a>
+## S-ALL-LENGTH: Exact uniform identity sampling at every even length
+
+A polynomial integer code gives precisely R codes per global word and a polynomial inverse. The active-label version gives exact sampling in expected bit time polynomial in m and log N.
+
+- Effective status: **provisional**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Reconstructed both code directions including the unused quotient. Compared actual permutation counts through degree 14 and length 50. Tested all small words, marked multiplicities, and labels up to 1024 bits.
+- Model: global; parameters: N>=2, even m>=0. Uniform ordered identity words, including disconnected support.
+- Guards: Entire transposition alphabet. Odd lengths empty. No general nonidentity endpoint result.
+- Assumptions: Fair bits, (AL.1), component assembly, prefix divisibility in (AL.5–6), binary indexing of active labels.
+- Remaining obligation: Independently audit the adaptive radix bijection and its bit complexity.
+- Limitations: Author proof. Entire transposition alphabet. Odd lengths empty. No general nonidentity endpoint result.
+- Version / verdict binding: 2026-12-17. Single-session author audit, independent finite enumeration methods and byte replay. No independent proof certification.
+- Evidence: [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex), [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-manifest](../../experiments/20261216-224903-all-length/run_manifest.md), [al-replay](../../experiments/20261216-224903-all-length/replay.py), [al-tables](../../experiments/20261216-224903-all-length/all_length.py), [al-inverse](../../experiments/20261216-224903-all-length/ranking.py), [al-compact](../../experiments/20261216-224903-all-length/compact.py), [al-cli](../../experiments/20261216-224903-all-length/sample.py), [al-test-codes](../../experiments/20261216-224903-all-length/check_inverse.py), [al-code-data](../../experiments/20261216-224903-all-length/inverse.jsonl), [al-test-counts](../../experiments/20261216-224903-all-length/check_counts.py), [al-count-data](../../experiments/20261216-224903-all-length/counts.jsonl), [al-test-sampler](../../experiments/20261216-224903-all-length/check_sampler.py), [al-sampler-data](../../experiments/20261216-224903-all-length/results.jsonl), [al-example](../../experiments/20261216-224903-all-length/example.jsonl)
+- Adjudication: [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md)
+- Logical dependencies: [S-LABEL-REMOVAL](RESULTS.md#s-label-removal)
+- Regressions / disagreements: Eight streams totaling 223 JSONL rows matched with Python 3.14.4. The manifest binds the replay inputs. The earlier project guide and G-ALL predate the new proof. Independent review remains outstanding.
+
+<a id="hb-all-length"></a>
+## HB-ALL-LENGTH: A fast reversible lift at all even identity lengths
+
+Constant local tape work per step and polynomial setup, storage and worst-start mixing in m, log N and log(1/error). Random-access bit cost O(log(N+m)) per step. The stationary display is exactly uniform. An observable stopping rule also gives an exact word in expected polynomial time.
+
+- Effective status: **provisional**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked uniform occupation including invalid proposals, selector and phases, clock energy with scan resampling, conditional exchange and the TV conversion. Small physical and abstract tests.
+- Model: global; parameters: N>=2, even m>=0, 0<error<1/2, all consistent states.
+- Guards: A display switch can change all gates. Copying is extra. The word alone need not be Markov. The general reversible compiler is theoretical.
+- Assumptions: Equal codes, deterministic polynomial decoder, moving tape heads, fixed schedule and (AL.7).
+- Remaining obligation: Independent audit of compilation and mixing constants. Efficient implementation is a further goal.
+- Limitations: Author proof. A display switch can change all gates. Copying is extra. The word alone need not be Markov. The general reversible compiler is theoretical.
+- Version / verdict binding: 2026-12-17. Single-session author audit, independent finite enumeration methods and byte replay. No independent proof certification.
+- Evidence: [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex), [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-manifest](../../experiments/20261216-224903-all-length/run_manifest.md), [al-replay](../../experiments/20261216-224903-all-length/replay.py), [al-clock](../../experiments/20261216-224903-all-length/clock.py), [al-test-clock](../../experiments/20261216-224903-all-length/check_clock.py), [al-clock-data](../../experiments/20261216-224903-all-length/clock.jsonl)
+- Adjudication: [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md)
+- Logical dependencies: [S-ALL-LENGTH](RESULTS.md#s-all-length)
+- Regressions / disagreements: Eight streams totaling 223 JSONL rows matched with Python 3.14.4. The manifest binds the replay inputs. The earlier project guide and G-ALL predate the new proof. Independent review remains outstanding.
+
 ## Imported Literature
 
 These are inherited source translations, not a fresh literature audit.
@@ -1791,3 +1881,9 @@ These links do not supply proof prerequisites.
 - [S-MEAN-REPLICAS](RESULTS.md#s-mean-replicas) **does-not-imply** [G-ALL](RESULTS.md#g-all): Having every even length in the support permits very small mass at a given length. [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
 - [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit) **does-not-imply** [HB-FIXED-BUDGET](RESULTS.md#hb-fixed-budget): Edit lower bounds alone do not control the independent global part. [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
 - [S-FULL-CYCLE](RESULTS.md#s-full-cycle) **does-not-imply** [G-ALL](RESULTS.md#g-all): Tree multiplicities defeat the proposed conversion. [ge-report](../../experiments/20261216-133428-gate-edits/report.md), [ge-ledger](../../experiments/20261216-133428-gate-edits/claim-ledger.md)
+- [HB-LOG-WALK](RESULTS.md#hb-log-walk) **does-not-imply** [G-ALL](RESULTS.md#g-all): The intermediate exponent in (LW.1) is still superpolynomial in general. [lw-report](../../experiments/20261216-220035-logarithmic-walk/report.md), [lw-ledger](../../experiments/20261216-220035-logarithmic-walk/claim-ledger.md)
+- [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit) **does-not-imply** [HB-LOG-WALK](RESULTS.md#hb-log-walk): A switch of the displayed memory address can change the entire word. [lw-report](../../experiments/20261216-220035-logarithmic-walk/report.md), [lw-ledger](../../experiments/20261216-220035-logarithmic-walk/claim-ledger.md)
+- [S-ALL-LENGTH](RESULTS.md#s-all-length) **covers** [G-ALL](RESULTS.md#g-all): The author proof addresses the historical gap. Independent review is outstanding. [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex)
+- [HB-ALL-LENGTH](RESULTS.md#hb-all-length) **analogous-to** [HB-LOG-WALK](RESULTS.md#hb-log-walk): The all-identity result uses an equal-size code and retains a physical selector. Preserve Section 35 for long nonidentity endpoints. [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex)
+- [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit) **does-not-imply** [HB-ALL-LENGTH](RESULTS.md#hb-all-length): A single tape operation can switch the entire displayed word. [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex)
+- [S-ALL-LENGTH](RESULTS.md#s-all-length) **covers** [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions): The exact independent short-word input is available in polynomial expected time. The typical-host qualification remains. [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex), [positions-proof](../../papers/transposition_identity_samplers/sections/uniform_positions.tex)
