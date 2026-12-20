@@ -1,0 +1,60 @@
+% !TeX root = ../main.tex
+\sheet{What distribution are we sampling?}{sec:target}
+
+Fix a public alphabet $S$ of distinct equally weighted permutations of a
+set of $N$ points. A symbol denotes one entire gate, not each elementary
+operation used to implement it. A word is an ordered list. Products act
+rightmost first. For feasible $L$ put
+\[
+  \Omega_S(L;g)=\{(s_1,\ldots,s_L)\in S^L:s_1\cdots s_L=g\},\qquad
+  U=\mathrm{Unif}\bigl(\Omega_S(L;\id)\bigr).
+\]
+Thus $U$ is the law of independent uniform letters \emph{conditioned} on
+return. Cyclic shifts are distinct words when their lists differ. There is
+no quotient by group relations. Inverse evaluation does not put an inverse
+letter in $S$. The empty word is the unique solution at $L=0$.
+
+\topic{A reference algorithm and its cost}
+Let $C_t(g)$ count length-$t$ completions of a prefix whose product is $g$.
+The next letter goes on the right, so
+\[
+ C_0(g)={\bf1}_{g=\id},\quad
+ C_t(g)=\sum_{s\in S}C_{t-1}(gs),\qquad
+ \Pr(s\mid g,t)=\frac{C_{t-1}(gs)}{C_t(g)}.
+\]
+Start at $g=\id,t=L$. The fractions telescope to $1/C_L(\id)$ for each
+solution. This conditioned-walk rule, often called a Doob transform, is
+exact. Tabulating it over the generated group can be prohibitive. The
+first opportunity is to find states with identical completion counts.
+
+More generally, split a word into a visible choice $z$ and hidden choices.
+If $W(z)$ hidden assignments give identity, the correct law is
+\[
+              \Pr_U(z)=W(z)\big/\sum_{z'}W(z').
+\]
+Sampling $z$ uniformly and then completing uniformly works only if the
+positive counts agree. This is the issue behind both the CNOT and C1 samplers.
+
+\topic{What an approximation promises}
+For output law $P$, total variation $\TV(P,U)=\tfrac12\sum_w|P(w)-U(w)|$
+is the largest discrepancy on any event. Invalid words count as error.
+For computational comparison, give the observer the parameters, the public
+rules and $q$ independent full outputs. Compare $P^{\otimes q}$ to
+$U^{\otimes q}$ for every polynomially bounded $q$. The acceptance gap must
+be negligible, meaning smaller than every inverse polynomial eventually.
+Statistical error $\delta$ costs at most $q\delta$ in this game. The
+converse need not hold.
+
+For example, suppose an efficient decoder turns fair bits into a law
+within $\delta$ of $U$. Feeding it pseudorandom bits adds at most the
+bit source's distinguishing advantage: any word test can run on the
+decoded bits. Yet if $\sigma$ seed bits determine the entire word,
+its support has size at most $2^\sigma$, so
+$\TV(P,U)\ge 1-2^\sigma/|\Omega_S(L;\id)|$.
+
+\key{Cost convention.} Write $n=\lceil\log_2 N\rceil$. Transposition
+algorithms below are polynomial in $N,L$, not necessarily in $n,L$.
+The later families use $n,L$ or a polynomially related index $k$. Each
+family is fixed before sampling. Exact expected time permits an unbounded
+number of fair-bit trials; strict polynomial time requires a bound on every
+tape. A capped algorithm must account for its fallback probability.

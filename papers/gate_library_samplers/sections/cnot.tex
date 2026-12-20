@@ -1,0 +1,51 @@
+% !TeX root = ../main.tex
+\sheet{Two CNOT libraries, two counting methods}{sec:cnot}
+
+A controlled NOT (CNOT) adds one bit into another modulo two. Even
+these gates behave differently depending on which pairs are allowed.
+
+\topic{A star: retain only four counts and one bit}
+On $d$ bits $x$ and a target bit $z$, let $X_i$ flip $x_i$ and $Y_i$
+add $x_i$ to $z$. A prefix acts by
+\[
+             (x,z)\longmapsto(x+a,\ z+b\cdot x+c)
+             \quad\text{over }\F_2 .
+\]
+Appending $X_i$ on the right toggles $a_i$ and adds $b_i$ to $c$;
+appending $Y_i$ just toggles $b_i$. The central bit matters: the word
+$X_iY_iX_iY_i$ restores $x$ but flips $z$.
+
+Record $c$ and the four counts $h_{uv}=\#\{i:(a_i,b_i)=(u,v)\}$.
+Permuting indices preserves the answer, leaving at most
+$2\binom{d+3}{3}$ states. In the recurrence of Section~\ref{sec:target},
+each class contributes $h_{uv}$ copies of its $X$ transition and the
+same number of its $Y$ transition. After choosing a transition, choose
+one of its actual indices uniformly. For $d\ge1$ this gives an exact
+expected-polynomial sampler at every even length. Both kinds of label must
+occur evenly per coordinate, so odd lengths are impossible.
+
+\topic{A line: retain the order of the gates}
+On $n$ wires use just $g_i=I+E_{i,i+1}$ for $1\le i<n$, where $E_{ij}$
+has a single one. These generate the upper unitriangular matrices over
+$\F_2$. Each label must occur evenly, but consecutive labels interact:
+\[
+         g_i g_{i+1}=g_{i+1}g_i+E_{i,i+2}.
+\]
+\textbf{Sparse sampler.} Maximal runs of consecutive active indices act
+on disjoint sets of wires. Count interleavings exactly, enforce identity
+on short runs and test the full endpoint. The project bounds acceptance
+of the uniform proposal by at least $1/2$ for even $L$ with $16L\le n-1$.
+
+\textbf{Dense sampler.} Start with independent letters, leaving marked
+choices hidden. A pair of adjacent indices can be ordered in two ways.
+In the full product that choice changes row $i$ by a known suffix row
+and preserves lower rows. Solve the resulting binary systems from the
+bottom up, drawing free bits uniformly. Full rank gives the same number
+of completions for every compatible endpoint. Rank-deficient cases need
+separate weighting: the exact algorithm can afford expensive midpoint
+counts because those cases are sufficiently rare.
+
+For $n\ge3$ both the sparse range and even $L\ge1024n^6$ admit exact
+expected-polynomial sampling and a strict version polynomial also in
+$\log(1/\epsilon)$ for TV error $\epsilon$. The gap between regimes remains.
+\evidence{Triangular CNOT campaign, including the star control. Neither sampler uses a hardness assumption.}

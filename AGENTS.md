@@ -7,6 +7,11 @@ and does not replace them. Follow
 [the map update protocol](notes/project-map/UPDATE_PROTOCOL.md) when integrating
 new results; a map entry is not independent proof certification.
 
+Before selecting premises or preparing a run, apply the
+[project assumption policy](GOAL_SPEC.md#assumption-policy-2026-12-19).
+Include its exclusions in worker instructions and check indirect dependencies
+before accepting a result. This policy supersedes older run instructions.
+
 This repository studies sampling and hardness questions for reversible
 circuits that compute the identity.  A circuit is an ordered word of gates,
 and it computes the identity exactly when the product of its gates is the

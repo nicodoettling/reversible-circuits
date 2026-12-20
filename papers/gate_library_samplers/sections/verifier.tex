@@ -1,0 +1,103 @@
+% !TeX root = ../main.tex
+\sheet{Turning a verifier into reversible gates}{sec:clock}
+
+Start with the repaired two-check library T1. It is designed so that
+words of length $L=4m+4$ can return only in a specified cyclic order.
+This order is enforced by the gates, not promised to the sampler.
+Write $d=\lceil\log_2 L\rceil$. A point consists of $L$ clock residues
+modulo $2^d$, two $m$-bit checks, an $m$-bit address $u$, a witness $w$
+and a three-bit color. Every point is tested, even with arbitrary initial
+checks or witness bits.
+
+\topic{How the labels force a word}
+Each tag $i$ rotates the clock forward by one, adds $i$ at coordinate
+zero, and subtracts $(i+1)\bmod L$ at coordinate one. At length $L$
+the displacement at each coordinate is the current tag minus the cyclic
+successor of the preceding tag. Both lie in $[0,L)$, so equality modulo
+$2^d$ means equality. Rotate the word to start with tag zero; this only
+conjugates the product.
+
+In increasing tag order, the data actions read
+\[
+ \underbrace{X_0}_{m}\quad\alpha\quad
+ \underbrace{X_1}_{m}\quad\beta\quad
+ \underbrace{X_2}_{m}\quad\alpha^{-1}\quad
+ \underbrace{X_3}_{m}\quad\beta^{-1}.
+\]
+Each $X$ contains one pair of possible labels per address bit. A zero
+does nothing to the data. A one flips that bit and its copies in the
+indicated checks:
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Registers toggled for a one & $X_0$ & $X_1$ & $X_2$ & $X_3$\\
+\midrule
+Address & yes & yes & yes & yes\\
+Check 1 & yes & yes & no & no\\
+Check 2 & yes & no & yes & no\\
+\bottomrule
+\end{tabular}
+\end{center}
+For strings $x_0,\dots,x_3$ in the four lists, check closure forces
+$x_0=x_1=x_2$; address closure then forces $x_3=x_0$. Write $x$ for
+this common string. There are $8m+4$ public letters including four
+single-choice markers. The inverse signs above refer only to color
+actions; even those markers advance the clock.
+
+\topic{How a failure of membership spoils identity}
+The marker $\alpha$ cycles colors $(0\,1\,2)$ if $u=0$.
+The marker $\beta$ cycles $(2\,3\,4)$ if $w$ certifies that $u$ is
+inadmissible. With four equal copies, on initial address $u=x$ the
+two controls can both fire. The color action is then the nontrivial
+commutator $(0\,3\,2)$; if either control is off, the remaining cycles
+cancel. Thus \emph{one} witness against $x$ spoils global identity.
+The number of such witnesses never enters the word count. There are
+exactly $L|D_k|$ words, one per admissible address and starting tag.
+\evidence{T1 repair with V3 predicate; the next page specifies the witness and the full-group variant.}
+
+\sheet{Same bridges, different generated groups}{sec:group}
+
+\topic{What goes inside the marker?}
+The verifier checks a proposed record, not all computations. For example,
+a decomposition into three nontrivial factors disproves the required
+modulus shape. A primality certificate can exclude a prime modulus.
+Square-root records certify signs. For a high-branch S3 pattern a single
+accepting computation on the indicated $u$ rules it out. A proposed trace
+can be checked step by step, including the last write to each visited cell.
+Invalid signs, syntax, unit conditions and the special address also need
+explicit cases. These checks are one public Boolean condition.
+
+The reviewed V3 predicate accepts a violation if \emph{some} cyclic
+placement of the record passes, with a special guard requiring a zero
+witness on one designated invalid address. This preserves the existence
+of a witness and makes its bits relevant. The witness is part of the
+permutation domain, not a clean auxiliary input or part of the sampled
+word. The reviewed encoding uses $h=96k^4+O(k^3)$ witness bits, hence
+\[
+      n=Ld+3m+h+3,\qquad N=2^n,\qquad L=16kc+8=\Theta(\sqrt n).
+\]
+The alphabet is succinct and polynomial in $n$, not constant-size.
+A marker can require a polynomial-size circuit, not just one Toffoli.
+
+\topic{How the strongest variant reaches the alternating group}
+\textbf{T1} leaves some parts of the domain invariant. In \textbf{V4},
+surround each data action $g_{i,b}$ by coordinate changes:
+$H_i g_{i,b} H_{i+1}^{-1}$, with indices modulo $L$. At indices
+$3,4,5,6$ use respectively a bit rotation, a NOT, a SWAP and a Toffoli;
+elsewhere use the identity. Adjacent changes cancel in successor order.
+The full data group becomes alternating, but clock and data still act
+separately. The combined action is transitive.
+
+\textbf{V5} places a single 3-cycle $W$ of \emph{whole points} across the
+boundary between tags 7 and 8. Multiply the former on the right by
+$W^{-1}$ and the latter on the left by $W$. They again cancel in order,
+up to conjugation at the cut. In a wrong order at length $L$, the V4
+clock moved every point. The alteration can affect at most $3L<N$ inputs
+of the product, so it cannot produce a new return. The project gives
+a specific triple linking clock values and a generation proof for $\Alt(N)$.
+
+\key{Scope.} The identity words and their probabilities at $L$ are unchanged.
+The claim already fails in general at $2L$. Knowing the generated group
+does not determine the short-word law. Nor does adding all inverse letters
+preserve it. V5 is a directed, purpose-built alphabet.
+\evidence{V3, V4.1 and V5.1; Decision 06. These are paper constructions, not newly tested implementations.}

@@ -42,7 +42,28 @@ status. Maintenance instructions are in
 
 ## Context
 
-### Current User Priority: Alternative-Generator Hardness (2026-11-14)
+### Current User Priority: Arbitrary Reversible Endpoints (2026-12-19)
+
+The [new goal and paired research designs](notes/reversible-xio-20261219/README.md)
+extend identity-word sampling to the permutation of a short input circuit R.
+Randomize its public gate list, preserving every input-output pair and using
+length of order N^(1-epsilon), N=2^n. Distinguish matching the uniform law
+at that endpoint from hiding which equivalent implementation was supplied.
+The former implies the latter under matching definitions. The
+[gate-library companion](papers/gate_library_samplers/README.md) records
+the earlier identity results, not an arbitrary-endpoint construction. The
+two five-hour studies [launched on 19 December](notes/reversible-xio-20261219/RUNBOOK.md)
+in separate worktrees. Results require review and integration.
+
+The pairing-free follow-up (`campaign/xio-pairing-free-20261219`, base
+`1172f72`, uncommitted results) reports a conditional construction for
+equivalent descriptions. Its nonuniform IND-evIPFE premise is excluded
+by the [project assumption policy](GOAL_SPEC.md#assumption-policy-2026-12-19).
+The uniform variant is excluded too. Retain the proof for provenance, but
+do not count it as a solution or build on that premise. The general
+pairing-free goal remains open under the accepted premises.
+
+### Previous User Priority: Alternative-Generator Hardness (2026-11-14)
 
 The next investigation should return to **candidate hardness assumptions for
 pseudorandom identity bridges in alternative generating sets**, rather than

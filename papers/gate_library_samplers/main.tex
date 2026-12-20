@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scale=.90]{tgheros}
+\usepackage[margin=24mm,top=25mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{microtype,booktabs,tabularx,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Identity bridges across reversible gate libraries},
+  pdfauthor={Reversible circuits project},pdfdisplaydoctitle=true}
+\definecolor{ink}{HTML}{18343D}
+\definecolor{teal}{HTML}{006862}
+\definecolor{rust}{HTML}{994015}
+\setlength{\parindent}{0pt}
+\linespread{1.105}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.4em}
+\setlist{leftmargin=1.6em,nosep,itemsep=3pt,topsep=2pt}
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Reversible circuits\quad / \quad Research notes}
+\fancyhead[R]{\small\sffamily\color{teal}Identity bridges}
+\fancyfoot[L]{\small\sffamily\color{ink}Project synthesis\quad / \quad 19 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\sffamily\LARGE\bfseries\color{ink}}
+  {\color{teal}\thesection}{.6em}{}
+\titlespacing*{\section}{0pt}{0pt}{6pt}
+\newcommand{\topic}[1]{\par\addvspace{9pt}\noindent{\sffamily\bfseries\large\color{teal}#1}\par\nobreak}
+\newcommand{\key}[1]{\textbf{\color{rust}#1}}
+\newcommand{\sheet}[2]{\clearpage\section{#1}\label{#2}}
+\newcommand{\evidence}[1]{\par\vfill{\small\sffamily\color{ink}\hrulefill\par
+  \noindent\hyperref[sec:sources]{\textbf{Source guide}}\quad #1\par}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Alt}{\operatorname{Alt}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\bits}{\{0,1\}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\rowlink}[2]{\hyperref[#1]{\textsf{\textbf{#2}}}}
+\begin{document}
+\pdfbookmark[1]{Overview}{overview}
+{\sffamily\bfseries\fontsize{25}{29}\selectfont\color{ink}
+ Identity bridges across\\reversible gate libraries\par}
+{\sffamily\large\color{teal}Exact sampling, statistical approximation and pseudorandom words\par}
+
+Choose a sequence of reversible gates that undoes itself on \emph{every} input.
+It is easy to do so by repeating an involution twice. It is harder to make the
+sequence look like a uniformly chosen solution. For instance, three possible
+swaps on three symbols give $27$ identity words of length four, but joining
+two doubled swaps produces only $9$. The observer sees the whole word.
+
+\topic{What changes when we change the gates?}
+\begingroup\small
+\renewcommand{\arraystretch}{1.37}
+\begin{tabularx}{\linewidth}{@{}p{.228\linewidth}YY@{}}
+\toprule
+\textbf{Library} & \textbf{How to obtain a bridge} & \textbf{What the project found}\\
+\midrule
+\rowlink{sec:trans}{Transpositions} &
+Count cycle types, sample support components, or remove one point at a time. &
+Global statistical samplers for short, sparse and dense ranges.\\
+\rowlink{sec:cnot}{Star and triangular CNOT} &
+Count by symmetries or solve hidden binary choices row by row. &
+Exact sampling at every feasible star length and in two triangular regimes.\\
+\rowlink{sec:k}{Kassabov K144} &
+Test and reject whole words using a short-word identity test. &
+Near-uniform at a growing but very short length. Expansion alone is insufficient.\\
+\rowlink{sec:rot}{Signed rotations} &
+Take differences of random intermediate vectors. &
+Exact statistical sampler; pseudorandom vectors save streaming space.\\
+\rowlink{sec:c1}{C1 affine gates} &
+Balance translations and correct one ordered dot product. &
+Statistical sampling is efficient at the studied lengths; seeds save storage.\\
+\rowlink{sec:sign}{S2 and S3} &
+Encode an admissible string four times and randomize the starting position. &
+Conditional separation in time for specially constructed gates, with an important length caveat.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\topic{Three questions to keep separate}
+\textbf{Validity:} does every output have product identity?
+\textbf{Statistics:} does it assign nearly the right probability to every
+\emph{event} of words? \textbf{Computation:} can any efficient observer tell
+the difference? The last criterion permits a sampler to miss almost every
+possible word. Sections~\ref{sec:lwe} and~\ref{sec:hidden} explain two very
+different ways that relaxation can help.
+
+\key{Where is the gain?} At lengths quadratic in the wire count, signed
+rotations and C1 already have polynomial-time statistical samplers.
+Pseudorandomness lets a writer remember less between gates. S3 asks a
+different question: could \emph{any} statistical sampler run in polynomial
+time at every sufficiently large parameter? The conditional argument
+against this relies on exceptional parameters that encode decision problems.
+
+\key{Reading guide.} For a complete elementary example, start with
+\hyperref[sec:rot]{signed rotations}. For the main conditional result, read
+Sections~\ref{sec:sign}--\ref{sec:limits} in order. This note summarizes
+internally reviewed arguments; it is not an independent proof certification.
+\input{sections/target}
+\input{sections/transpositions}
+\input{sections/cnot}
+\input{sections/k144}
+\input{sections/rotations}
+\input{sections/affine}
+\input{sections/lwe}
+\input{sections/signs}
+\input{sections/verifier}
+\input{sections/hidden}
+\input{sections/limits}
+\input{sections/sources}
+\end{document}

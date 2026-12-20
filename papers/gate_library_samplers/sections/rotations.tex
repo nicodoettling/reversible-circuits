@@ -1,0 +1,53 @@
+% !TeX root = ../main.tex
+\sheet{Signed rotations: sample differences}{sec:rot}
+
+Take $d\ge2$ registers modulo $q=2^w\ge4$. Write $R e_j=e_{j+1\bmod d}$
+for rotation by one coordinate, starting at index zero. There are $2q$
+public gates:
+\[
+             g_{u,b}(x)=u e_0+(-1)^b R x,\qquad
+             u\in\Z/q,\quad b\in\bits .
+\]
+They generate translations together with rotation and global negation,
+a nonabelian group of order $2d q^d$. For a word of length $L$, put
+$\sigma_t=(-1)^{\sum_{j<t} b_j}$. Substituting from the right gives
+\[
+  g_{u_0,b_0}\cdots g_{u_{L-1},b_{L-1}}(x)
+    =\sigma_L R^Lx+\sum_{t=0}^{L-1}\sigma_t u_t e_{t\bmod d}.
+\]
+Thus $L=rd$, the sign bits have even parity, and each column of signed
+increments sums to zero. These conditions are also sufficient.
+
+\topic{Exact sampler for any positive multiple of the period}
+\begin{enumerate}
+\item Choose $L-1$ fair sign bits. Set the last to their parity.
+\item Set $Y_0=Y_r=0$. Draw $Y_1,\ldots,Y_{r-1}$ independently and
+uniformly from $(\Z/q)^d$. These are cumulative translation vectors.
+\item For $t=ad+j$, emit $(u_t,b_t)$ with
+$u_t=\sigma_t(Y_{a+1,j}-Y_{a,j})\bmod q$.
+\end{enumerate}
+Each column telescopes. Conversely, from a return, sum its signed
+increments one row at a time to recover all the $Y_a$. This is a
+bijection, so the procedure samples all $2^{L-1}q^{d(r-1)}$ returns
+uniformly. There is no rejection, hidden weighting or mixing estimate.
+
+\topic{Example: two rows of three gates}
+Take $q=8$, $d=3$, $Y_1=(1,2,3)$. The right three increments cancel the
+left three by column, even though neither row returns by itself.
+\begin{center}
+\begin{tabular}{@{}lrrr@{\qquad}rrr@{}}
+\toprule
+Position $t$ &0&1&2&3&4&5\\
+\midrule
+Sign bit $b_t$ &1&0&0&0&1&0\\
+Preceding sign $\sigma_t$ &$+$&$-$&$-$&$-$&$-$&$+$\\
+Signed increment $\sigma_tu_t$ &1&2&3&7&6&5\\
+Emitted shift $u_t$ &1&6&5&1&2&5\\
+\bottomrule
+\end{tabular}
+\end{center}
+If one instead concatenates independent closed rows, $Y_1$ is always
+zero. Under the uniform law this event has probability $1/512$.
+The computational samplers replace the \emph{internal vectors}, not the
+closing equations. Even a very biased vector source still closes exactly.
+\evidence{Signed rotations F2Q and F2Q-S; Section~\ref{sec:lwe} gives the two vector sources.}

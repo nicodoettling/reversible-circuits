@@ -1,0 +1,58 @@
+% !TeX root = ../main.tex
+\sheet{What pseudorandomness buys in storage}{sec:lwe}
+
+Imagine a writer with fresh fair bits and irrevocable left-to-right
+output. It cannot reread its output or rewind its random tape. All retained
+bits count, including seeds, buffers and control state. At a row boundary
+in Section~\ref{sec:rot}, the suffix must supply the inverse prefix endpoint.
+A near-uniform bridge can have roughly $2^n$ different translations there.
+After the cut, the writer has only its state and fresh coins. If the state
+cannot identify the needed correction, new coins cannot reliably supply it.
+This is the intuition behind the project's statistical space lower bounds.
+
+\topic{The precise assumptions used here}
+Let $H$ be a uniform $j^2\times j$ matrix modulo $Q$, $s$ a uniform
+$j$-vector, and $e_i$ the sum of $h$ independent differences of fair bits.
+The decisional learning with errors (LWE) premise compares $(H,Hs+e)$ to $(H,v)$ for
+independent uniform $v$. All initial draws are independent. The claimed
+gap is negligible in $j$ against uniform classical polynomial-time tests.
+\[
+\renewcommand{\arraystretch}{1.4}
+\begin{array}{ccc}
+ & Q & h\\ \hline
+ \text{DLWE-S} &2^{4\lceil\log_2(j+1)\rceil}&\lceil\log_2(j+1)\rceil^2\\
+ \text{DLWE-B} &2^{6\lceil\log_2(4j)\rceil}&j^2
+\end{array}
+\]
+At the quadratic lengths below the reported word TV is $1-\negl(k)$.
+Yet under the indicated premise, even polynomial batches pass the
+computational comparison in Section~\ref{sec:target}. Every output closes exactly.
+
+\topic{Three ways of using the noisy linear map}
+\textbf{Replay a seed (C1R and F2Q-S).} Keep a matrix of $4j$ rows and
+a short state encoding a secret and an approximate error draw. Split the
+bits of the noisy product into a new state and output bits. Regenerate
+the same stream whenever the closure calculation needs an earlier value.
+In C1 this reconstructs tags and provisional coefficients. In rotations
+two cursors reconstruct consecutive boundaries. The proof replaces steps
+in order so the state entering the next replacement is uniform. Under
+DLWE-S both writers use $O(k^2\log k)$ retained bits at $j=k$ versus
+$\Omega(n)$ for statistical writers at the studied quadratic lengths.
+For C1 alone, choosing $j=\lceil k^{1/D}\rceil$ for a sufficiently large
+fixed $D$ gives a separate $O_\eta(n^\eta)$ variant for each fixed
+$0<\eta<1$. The time can grow substantially.
+
+\textbf{Compress each boundary (F2Q).} Take $d=k^4$, $q=2^{\lceil\log_2(4k)\rceil}$,
+$n=d\log_2q$, $L=n^2$. Form a $k^2$-square matrix as the product of two
+thin factors of inner dimension $k$ modulo $q^6$. Round to $q$ levels.
+Add independent DLWE-B errors before rounding and compare to the clean rounding.
+Store the first $k$ noise-induced rounding changes per column. Flatten
+to obtain $Y_a$. Clipping costs a negligible term in the DLWE-B comparison;
+using the same clipped vector on both sides preserves exact closure.
+Retaining two such descriptions costs $O(k^3\log k)$ bits.
+
+\textbf{Compute the correction (C1P, DLWE-S).} In the single-turn example set
+$x=As+e$. Then $b\cdot x=(b^\top A)s+b\cdot e$. Knowing $s,e$ can save
+reads of a prepared table. A separate many-turn construction groups
+matching runs. The result counts private cell reads, not total time.
+\evidence{Quadratic LWE campaign. Both libraries still have polynomial-time statistical alternatives.}

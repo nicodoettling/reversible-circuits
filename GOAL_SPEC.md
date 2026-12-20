@@ -1,8 +1,39 @@
-# Goal Specification: Hardness-Grounded Identity Words in Alternative Generating Sets
+# Goal Specification: Randomized Reversible Circuits
+
+## Current goal (2026-12-19)
+
+Given a short reversible circuit R on n wires, randomize its description
+while implementing exactly the same permutation, using a fixed public length
+of order N^(1-epsilon) for N=2^n and constant epsilon>0. Seek computational
+indistinguishability from the uniform word law at that endpoint. Also study
+the weaker xiO-style comparison between equivalent inputs separately.
+
+The [current contract and two research designs](notes/reversible-xio-20261219/README.md)
+specify the basis, observer scale, size budget, and independent deliverables.
+They supersede the identity-only default below, not the evidence for it.
+Both investigations [launched on 19 December](notes/reversible-xio-20261219/RUNBOOK.md).
+The designs do not establish either result.
+
+## Assumption policy (2026-12-19)
+
+For all project goals, exclude evasive LWE, decomposed LWE, evasive
+inner-product functional encryption (including IND-evIPFE), and related
+evasive-style assumptions. This applies to public- and private-coin
+variants, uniform and nonuniform formulations, and dependencies inherited
+through other primitives. Changing the name or restricting the sampler
+does not make such a premise admissible.
+
+Check the full dependency chain before selecting a construction. An
+ordinary decision LWE premise does not by itself trigger this exclusion,
+but proving only the precondition of an excluded implication is insufficient.
+If a premise is borderline, leave it out pending explicit user approval.
+This is a research policy, not a claim that any assumption has been refuted.
+
+## Previous goal: hardness-grounded identity words
 
 Date: 2026-11-20
 
-This file states the project's current goal and its two reserve goals.  It
+The following is the November goal and its two reserve goals. It
 replaces the mixing-only specification of 2026-08-11 as the default target,
 following the user direction of 2026-11-14 recorded in `HANDOFF.md` and in
 the [alternative-generator hardness brief](notes/alternative-generator-hardness-20261114.md).
