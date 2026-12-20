@@ -4,6 +4,20 @@
 
 Recommendations, not launched runs. Effort estimates are planning judgments, not promises.
 
+## T-XIO-FORMULAS: Find short correlated formulas for public graph questions (arbitrary endpoints)
+
+Keep the Q121 Section 1 law unchanged. For k=floor(n/3), H=2^k, fixed 0<alpha<=1/8, 0<beta<1-alpha, find a formula of size <=H^(1-alpha-beta) or blank in poly(N,s) time. Require expected absolute signed correlation >=(n+1)^(-c) over questions and coins for fixed c, and Q130 Section 6 comparison of the entire answer including failures.
+
+- Nearest evidence: [XIO-GENERAL](RESULTS.md#xio-general), [XIO-PRINT](RESULTS.md#xio-print), [XIO-RANK](RESULTS.md#xio-rank), [XIO-LISTS](RESULTS.md#xio-lists)
+- Advance: A sufficient route to unrestricted comparison B if the reductions and both orientations check out.
+- First test: Derive a score and literal size bound from the public graph alone, checking whether the required structure actually persists on Q121 row tables.
+- Positive: Prove the bounds for every polynomial-size source and audit the end-to-end compiler, including localization, fixed length and all-tape fallbacks.
+- Negative: State exactly which representation or restricted table promise fails. Failure of this route would not refute comparison B.
+- Stop or pivot: Do not count another printer for supplied formulas as a discovery algorithm. Keep restricted successes separate and look for another sufficient task if the needed structure is absent.
+- Effort: Separate proof investigation; no run authorized by this card.
+- Uncertainty: High: no uniform construction of such answers is known here.
+- Rationale: Q130 separates the missing formula discovery guarantee from the cost of printing its answer.
+
 ## T-SPARSE-EXACT-AUDIT: Finish the interrupted exact sparse-sampler review (active audit/integration)
 
 Finish the frozen candidate's missing blind and implementation reviews and reconcile its complete exact-law/expected-bit-cost chain. Retain the completed R5 review and J3/J4 evidence without treating them as final acceptance.

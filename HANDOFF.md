@@ -1,5 +1,34 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Arbitrary endpoints: comparison B checkpoint (2026-12-20)
+
+[Direct investigation](experiments/20261219-xio-direct/report.md) at
+`14fc7f8`: **open for unrestricted polynomial-size sources**. The target
+is exact compilation on the same n wires using positive NOT, CNOT and
+Toffoli, in poly(N) time for N=2^n, to common length Theta(N^(1-epsilon)).
+Two equivalent inputs, even of different lengths, must give indistinguishable
+complete words given both inputs and poly(N) fresh calls. This does not
+require uniform sampling among words for that endpoint.
+
+- [Q131](experiments/20261219-xio-direct/cut-free-lists.md) gives identical
+  words under fixed-degree graph equations and sufficiently long triangular
+  lists in both directions. No shared intermediate cut is needed.
+- [Q132](experiments/20261219-xio-direct/translation-rank.md) and
+  [Q133](experiments/20261219-xio-direct/projected-translation-rank.md)
+  give table-only formulas under different separation and rank conditions.
+  The reversible application needs the promises on the required restrictions
+  of both the permutation and its inverse, not just on the whole table.
+- [Q129](experiments/20261219-xio-direct/path-products.md) and
+  [Q130](experiments/20261219-xio-direct/formula-products.md) print *given*
+  computations. The missing step on this route is to **find** short,
+  correlated formulas for [Q121's public questions](experiments/20261219-xio-direct/universal-graph.md)
+  with the required full-description comparison, or to avoid that task.
+
+These are restricted unconditional arguments and a sufficient route, not
+a general solution. The 104 reproduced checks cover finite instances only.
+See the [integration record](notes/project-map/integration-2026-12-20-xio-direct.md)
+for review scope. Earlier priorities below are historical.
+
 ## Current Research Map (2026-10-01)
 
 Start with [PROJECT_MAP.md](PROJECT_MAP.md) for the consolidated frontier,

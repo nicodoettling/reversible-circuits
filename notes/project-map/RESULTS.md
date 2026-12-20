@@ -18,6 +18,7 @@ Statuses below are scoped to exact claims. `accepted-inherited` means a recorded
 - **noisy-words:** Frozen M0: complete fixed-length transposition identity words from a specified construction versus global uniform bridges, passed through identical hidden uniform-k-subset independent replacement noise and exposing the same public setup.
 - **experiment:** Finite diagnostic or separate graph-process experiment; no asymptotic sampler theorem implied.
 - **relaxed-endpoint:** Uniform length-m all-transposition words with N-cycles(eval(w))<=k, identity center; a different target from exact bridges. Kernel and correction budget must be declared.
+- **reversible-description:** Comparison B: positive NOT, CNOT and two-control Toffoli with distinct wires, rightmost acts first, N=2^n. Recompile a short word on its original n wires, exactly on every input and random tape. Compare complete output words from equivalent spellings, not with a uniform endpoint fiber.
 
 All direct samplers below use independent fair bits in their mathematical model; seeded finite PRNG tests are reproducibility checks, not a proof of exact randomness.
 
@@ -276,7 +277,7 @@ The exact lazy random-scan {3,4,5} chain is stationary/reversible for global uni
 - Remaining obligation: None for the recorded restricted statement; generalizations are separate records.
 - Limitations: Neither polynomial path length nor congestion follows. A slow J does not by itself imply slow K.
 - Version / verdict binding: The linked verdict names the cited statement/version; all linked files are pinned at integration. Where no historical hash was recorded, this is a documentary scope match, not proof of historical byte identity. See exact reviewer/date in the verdict.
-- Evidence: [scope](../../GOAL_SPEC.md), [hb-irred](../../experiments/20260811-polynomial-mixing-resolution/cycle-01/mission-M01/proof.md)
+- Evidence: [scope](history/1650532/GOAL_SPEC.md), [hb-irred](../../experiments/20260811-polynomial-mixing-resolution/cycle-01/mission-M01/proof.md)
 - Adjudication: [hb-irred-audit](../../experiments/20260811-polynomial-mixing-resolution/cycle-01/mission-M01-audit/report.md)
 - Logical dependencies: None at this map's granularity.
 - Regressions / disagreements: Historical checks and counterexamples are retained in the cited artifacts; not rerun in this mapping. AGENTS/GOAL_SPEC/manuscript still describe classification or irreducibility as conditional; this later scoped audit closes that qualitative issue.
@@ -438,7 +439,7 @@ No hardness theorem for global statistical bridge sampling is recorded. Noisy pe
 - Remaining obligation: A precise assumption/construction plus sign, cycle-type, support, character, meet-in-the-middle and syntax-leakage tests.
 - Limitations: Do not infer cryptographic hardness from any failed sampler or uncovered length interval.
 - Version / verdict binding: No scoped acceptance is inherited for this record; the linked source and stated mapping depth delimit its status.
-- Evidence: [handoff](../../HANDOFF.md)
+- Evidence: [handoff](history/1650532/HANDOFF.md)
 - Adjudication: None recorded for this scope.
 - Logical dependencies: None at this map's granularity.
 - Regressions / disagreements: Historical checks and counterexamples are retained in the cited artifacts; not rerun in this mapping. No new exact-scope disagreement identified by this documentary trace.
@@ -874,6 +875,78 @@ The foreground report gives exact ordered-subsequence completion probabilities u
 - Adjudication: None recorded for this scope.
 - Logical dependencies: None at this map's granularity.
 - Regressions / disagreements: Original counterexamples and exact finite checks retained; see source reconciliation. This integration reproduces only the named genus clean check. Original provisional banners and later exact verdicts are separately retained; incomplete I2 reviews are not upgraded.
+
+<a id="xio-print"></a>
+## XIO-PRINT: Reversible printing of given formulas and triangular rules (Q129-Q130)
+
+For fixed rational eta>0 a supplied S-node Boolean formula can be printed as p += q times its value with O_eta(S^(1+eta)) conditional or unconditional bit additions. All other bank bits are restored for every initialization. For m=O(n) supplied quadratic triangular updates Q129 separately gives poly(n) 1.63^m cost.
+
+- Effective status: **provisional**; source: Internal constructive lemmas.
+- Mapping depth: statement-traced. Statements and limits traced at the December checkpoint; finite checks reproduced separately.
+- Model: reversible-description; parameters: Constant bank size depending on eta for formulas. Binary gates, NOT, literals, constants and ternary multiplexers. Slot localization costs an additional poly(n) factor.
+- Guards: The bank uses an existing sufficiently large slot register. Formula size counts repeated subtrees. Q129's quadratic bound is not a bound for unrestricted degrees.
+- Assumptions: Constructive path-sum and localization arguments; no cryptographic premise.
+- Remaining obligation: Find a short representation with the required comparison law, not just a fast way to evaluate a given one.
+- Limitations: No formula discovery theorem. No general conversion of shared circuits to small formulas.
+- Version / verdict binding: Internal arguments, not an independent end-to-end proof review. See integration-2026-12-20-xio-direct.md.
+- Evidence: [xio-q129](../../experiments/20261219-xio-direct/path-products.md), [xio-q130](../../experiments/20261219-xio-direct/formula-products.md), [xio-report](../../experiments/20261219-xio-direct/report.md)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Path and formula product checks are finite. The forward cost does not settle Q121.
+
+<a id="xio-lists"></a>
+## XIO-LISTS: Two triangular lists without a shared intermediate cut (Q131)
+
+The graph of y=P(x) must be exactly the common zeros of degree <=D equations. Require independent linear masks of y of length floor(n/4), each polynomial of degree <=D in x and previous masks, and a reverse list of length floor(n/2) with x,y exchanged. Then the compiler produces identical complete words for all descriptions of that endpoint. The two orientations can be swapped.
+
+- Effective status: **provisional**; source: Restricted unconditional construction.
+- Mapping depth: statement-traced. Statements and limits traced at the December checkpoint; finite checks reproduced separately.
+- Model: reversible-description; parameters: Fixed D>=2 over F2; fixed polynomial input bound s(n). Deterministic poly(N,s) compilation, eventual length 2^floor((1-epsilon)n) for constant epsilon>0 depending on D.
+- Guards: All three conditions are required by this sufficient criterion. No masks or equations are supplied. Includes unequal source lengths. Outside the promise only length and correctness are claimed.
+- Assumptions: Q129 and the Q124 routing argument, conditional on the structural promises; no cryptographic premise.
+- Remaining obligation: Audit the whole compilation chain; handle arbitrary endpoints without these structural promises.
+- Limitations: Not a theorem for arbitrary two-pass circuits. Growing-degree variants not adjudicated here.
+- Version / verdict binding: Internal arguments, not an independent end-to-end proof review. See integration-2026-12-20-xio-direct.md.
+- Evidence: [xio-q131](../../experiments/20261219-xio-direct/cut-free-lists.md), [xio-q129](../../experiments/20261219-xio-direct/path-products.md), [xio-q124](../../experiments/20261219-xio-direct/one-sided-sweep.md), [xio-report](../../experiments/20261219-xio-direct/report.md)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: [XIO-PRINT](RESULTS.md#xio-print)
+- Regressions / disagreements: Finite list checks only. Dropping the common cut does not drop the separate list requirements.
+
+<a id="xio-rank"></a>
+## XIO-RANK: Short formulas from separated sums of quotient tables (Q132-Q133)
+
+For a known m-bit Boolean table equal to an affine term plus a sum of functions g_i of onto d-bit linear projections A_i, find a formula in poly(2^m) time without being given the decomposition. Q132 costs poly(m) 2^d under a high-degree condition. Q133 allows unequal translation ranks at cost poly(m) 2^(m-k/2), k=m-d.
+
+- Effective status: **provisional**; source: Restricted scalar proofs and application, author scope.
+- Mapping depth: statement-traced. Statements and limits traced at the December checkpoint; finite checks reproduced separately.
+- Model: reversible-description; parameters: d,k and separation h linear in m, dim A_i(ker A_j)>=h for i!=j. Q132: degree >=d-1 per summand, count t<=h/8. Q133: at most t terms, rank over F2 of [g_i(x+y)] >=2^(d-s), a=512 s t^2, 64a<=h and 16(2a+1)t<=h<=min(k,d); see (133.1).
+- Guards: For the Q32 application choose a live coordinate set of dimension floor(n/3) in each orientation. The conditions must hold for every scalar output on every coset for that orientation.
+- Assumptions: The structural promises above and Q32 for reversible routing, no cryptographic premise.
+- Remaining obligation: Establish the needed promises on restricted tables for more endpoints, or obtain formulas by other means.
+- Limitations: A whole-table rank lower bound need not imply the needed restriction hypotheses. Q133 buys rank flexibility, not more summands at fixed separation.
+- Version / verdict binding: Internal arguments, not an independent end-to-end proof review. See integration-2026-12-20-xio-direct.md.
+- Evidence: [xio-q132](../../experiments/20261219-xio-direct/translation-rank.md), [xio-q133](../../experiments/20261219-xio-direct/projected-translation-rank.md), [xio-q32](../../experiments/20261219-xio-direct/fixed-subcubes.md), [xio-report](../../experiments/20261219-xio-direct/report.md)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Finite projected-rank checks reproduced. Two internal reviews of Q133 preceded the final writeup; not a separate certification of its final text.
+
+<a id="xio-general"></a>
+## XIO-GENERAL: Comparison B for arbitrary short reversible descriptions
+
+For every fixed polynomial source bound s(n), recompile any input in bounded poly(N,s) time to public length Theta(N^(1-epsilon)), epsilon>0 constant. Require exact same-wire functionality everywhere, and negligible-in-N gap between distributions of complete words for every equivalent pair.
+
+- Effective status: **open**; source: Open. Q121 and Q130 give a sufficient task, not its general solution.
+- Mapping depth: statement-traced. Statements and limits traced at the December checkpoint; finite checks reproduced separately.
+- Model: reversible-description; parameters: N=2^n. Both sources including unequal lengths and all public information are given to nonuniform poly(N) tests with poly(N) fresh calls. No setup.
+- Guards: Not a uniform-word requirement. Identical words on a subclass suffice there only. All-tape correctness and comparison are separate obligations.
+- Assumptions: Only unconditional proofs or reductions to independent falsifiable pairing-free premises within the plan's exclusions. The earlier conditional route is outside scope.
+- Remaining obligation: Obtain the short, correlated and comparable formula answers in Q130 Section 6 for Q121 Section 1 in both orientations, or bypass this sufficient task.
+- Limitations: Neither the public question count nor a short source description proves the required formula size and score.
+- Version / verdict binding: Internal arguments, not an independent end-to-end proof review. See integration-2026-12-20-xio-direct.md.
+- Evidence: [xio-plan](../../experiments/20261219-xio-direct/plan.md), [xio-report](../../experiments/20261219-xio-direct/report.md), [xio-q121](../../experiments/20261219-xio-direct/universal-graph.md), [xio-q130](../../experiments/20261219-xio-direct/formula-products.md)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: The 104 finite checks do not prove an asymptotic conclusion. No general conclusion follows from Q131 or the separate scalar promises in Q132-Q133.
 
 ## Imported Literature
 

@@ -20,7 +20,7 @@ the whole words are identical. These are internal proofs only.
   specified hypotheses on every restricted table in both
   orientations, Q32 gives a restricted compiler. They are
   **not** known to hold for arbitrary polynomial-size words.
-  It is newer than the 103 recorded checks below.
+  The new finite rank check brings the total below to 104.
 * **No shared middle register required**, [Q131](
   cut-free-lists.md). It now suffices to have bounded-degree
   graph equations, ordered rules for a quarter of the output

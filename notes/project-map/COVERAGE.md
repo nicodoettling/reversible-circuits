@@ -2,9 +2,25 @@
 
 # Coverage and Conflicts
 
-Actual filesystem inventory, including dirty/untracked research, with runtime worktrees excluded. The 2026-11-06 consolidation imports both campaign histories and traces their exact statements/internal reconciliations without new asymptotic proof certification. I1, genus-scaling and the two noisy-word attacks have inherited scoped internal verdicts; exact sparse sampling and foreground projections remain provisional. Older October author records retain their previous statuses/source pins. Historical preparation documents are not current launch authority. One named clean genus check was reproduced; most raw archive microclaims were not freshly reviewed. No formalization branch was discovered. See integration-2026-11-06-campaigns.md and the earlier dated integration receipts for exact read depth and preserved disagreements.
+The 2026-12-20 delta maps selected results of the direct comparison B experiment. Other newly discovered research is pending. See [December receipt](integration-2026-12-20-xio-direct.md). Actual filesystem inventory, including dirty/untracked research, with runtime worktrees excluded. The 2026-11-06 consolidation imports both campaign histories and traces their exact statements/internal reconciliations without new asymptotic proof certification. I1, genus-scaling and the two noisy-word attacks have inherited scoped internal verdicts; exact sparse sampling and foreground projections remain provisional. Older October author records retain their previous statuses/source pins. Historical preparation documents are not current launch authority. One named clean genus check was reproduced; most raw archive microclaims were not freshly reviewed. No formalization branch was discovered. See integration-2026-11-06-campaigns.md and the earlier dated integration receipts for exact read depth and preserved disagreements.
 
-Discovery baseline: 4573 entries; 920 ledger/mission branches. Counts are navigation inventory, not numbers of reviewed theorems.
+Discovery baseline: 5578 entries; 920 ledger/mission branches. Counts are navigation inventory, not numbers of reviewed theorems.
+
+## xio-direct: Arbitrary reversible endpoints: direct comparison B
+
+619 discovered entries. Restricted constructions provisional; general question open.. Depth: Selected statements Q32, Q121, Q124 and Q129-Q133, report and finite checks; no complete dependency audit..
+
+Unmapped microclaims and role notes remain at source scope. No uniform endpoint sampler inferred.
+
+Records: [XIO-PRINT](RESULTS.md#xio-print), [XIO-LISTS](RESULTS.md#xio-lists), [XIO-RANK](RESULTS.md#xio-rank), [XIO-GENERAL](RESULTS.md#xio-general)
+
+## late-2026-pending: Other November and December generator work and run briefs
+
+387 discovered entries. Pending separate integration; historical run instructions are not launch authorization.. Depth: Inventory only for this delta..
+
+No new proof verdicts or change to transposition records.
+
+Records: Pending; no mathematical record inferred.
 
 ## authority: Project authority and navigation
 
@@ -120,7 +136,7 @@ Records: Pending; no mathematical record inferred.
 
 ## operations: Operational instructions, environment and runner smoke
 
-41 discovered entries. inventoried; out of mathematical scope. Depth: project skill read; remaining operational material inventory-only.
+40 discovered entries. inventoried; out of mathematical scope. Depth: project skill read; remaining operational material inventory-only.
 
 No environment changes or launches; historical bwrap instructions are not current research claims. Directory symlinks are not followed.
 
@@ -272,20 +288,20 @@ Records: [S-GENUS-FPT](RESULTS.md#s-genus-fpt)
 
 ## Unresolved and Reconciled Discrepancies
 
-- **C-IRRED (documentarily reconciled):** AGENTS/GOAL_SPEC and manuscript retain conditional Hurwitz-classification wording. M01 plus its nonauthor audit record the checked Ben-Itzhak--Teicher translation and qualitative irreducibility for m>=4. Quantitative mixing remains open; m=2 is excluded. [scope](../../GOAL_SPEC.md), [manuscript-status](../../papers/transposition_identity_samplers/sections/theoretical_status.tex), [hb-irred](../../experiments/20260811-polynomial-mixing-resolution/cycle-01/mission-M01/proof.md), [hb-irred-audit](../../experiments/20260811-polynomial-mixing-resolution/cycle-01/mission-M01-audit/report.md)
-- **C-MEANLIFT (documentarily reconciled):** The old three-obligation plan includes a separate mean-lift lemma; the archived JSTV combination removes it. Projection and restricted-fiber estimates are still missing; do not launch another generic mean-lift mission. [scope](../../GOAL_SPEC.md), [hb-resolution](../local-heatbath-polynomial-mixing-resolution-resolution.md), [hb-ledger](../local-heatbath-polynomial-mixing-resolution-resolution-ledger.md)
-- **C-DENSE (documentarily reconciled):** HANDOFF/manuscript emphasize 2N^3. September 5 strengthens the length/error theorem. This changes a sufficient regime, not a lower bound on minimum necessary length. [handoff](../../HANDOFF.md), [manuscript-dense](../../papers/transposition_identity_samplers/sections/rank_recursive_sampler.tex), [dense-statement](../../experiments/20260905-bridge-length-phase-diagram/roles/r2-dense-threshold/report.md), [dense-audit](../../experiments/20260905-bridge-length-phase-diagram/roles/r1-short-exact/fresh_dense_audit.md)
+- **C-IRRED (documentarily reconciled):** AGENTS/GOAL_SPEC and manuscript retain conditional Hurwitz-classification wording. M01 plus its nonauthor audit record the checked Ben-Itzhak--Teicher translation and qualitative irreducibility for m>=4. Quantitative mixing remains open; m=2 is excluded. [scope](history/1650532/GOAL_SPEC.md), [manuscript-status](../../papers/transposition_identity_samplers/sections/theoretical_status.tex), [hb-irred](../../experiments/20260811-polynomial-mixing-resolution/cycle-01/mission-M01/proof.md), [hb-irred-audit](../../experiments/20260811-polynomial-mixing-resolution/cycle-01/mission-M01-audit/report.md)
+- **C-MEANLIFT (documentarily reconciled):** The old three-obligation plan includes a separate mean-lift lemma; the archived JSTV combination removes it. Projection and restricted-fiber estimates are still missing; do not launch another generic mean-lift mission. [scope](history/1650532/GOAL_SPEC.md), [hb-resolution](../local-heatbath-polynomial-mixing-resolution-resolution.md), [hb-ledger](../local-heatbath-polynomial-mixing-resolution-resolution-ledger.md)
+- **C-DENSE (documentarily reconciled):** HANDOFF/manuscript emphasize 2N^3. September 5 strengthens the length/error theorem. This changes a sufficient regime, not a lower bound on minimum necessary length. [handoff](history/1650532/HANDOFF.md), [manuscript-dense](../../papers/transposition_identity_samplers/sections/rank_recursive_sampler.tex), [dense-statement](../../experiments/20260905-bridge-length-phase-diagram/roles/r2-dense-threshold/report.md), [dense-audit](../../experiments/20260905-bridge-length-phase-diagram/roles/r1-short-exact/fresh_dense_audit.md)
 - **C-GENUS (documentarily reconciled):** The September 5 phase diagram leaves genus-one connected sampling open. September 7 closes it via two accepted constructions. Frozen provisional headers are superseded only by exact-version scoped audits, not rewritten. [phase](../../experiments/20260905-bridge-length-phase-diagram/phase_diagram.md), [g01-ledger](../../experiments/20260907-genus-one-sampler/claim_ledger.md), [g01-synthesis-audit](../../experiments/20260907-genus-one-sampler/roles/r2-structural/synthesis_audit.md), [cut-audit](../../experiments/20260907-genus-one-sampler/roles/r1-recursive/structural_audit.md)
 - **C-STRONG (pending audit):** The September 22 blind report claims a stronger all-N obstruction; canonical accepted delivery proves the explicit j>=64 subsequence. Both are retained, but the broader quantifier is not inherited as accepted. [boundary-blind](../../experiments/20260922-sparse-boundary/roles/r5-referee/blind_report.md), [boundary-obstruction](../../experiments/20260922-sparse-boundary/obstruction.md), [boundary-referee](../../experiments/20260922-sparse-boundary/roles/r5-referee/integration_audit_v2.md)
 - **C-M340 (pending fresh audit):** M340 author-refutes complete-label cross-cell residual transport. Final L-0337 explicitly withholds promotion. M341/M342 initialized assignments are not new results. M339 accepts only a conditional pivot theorem with a rho>0 correction. [hb-m340](../../experiments/20260811-polynomial-mixing-resolution/cycle-102/mission-M340-cross-cell-residual-flow/report.md), [hb-m339](../../experiments/20260811-polynomial-mixing-resolution/cycle-102/mission-M339-m337-fresh-referee/report.md), [hb-ledger](../local-heatbath-polynomial-mixing-resolution-resolution-ledger.md)
-- **C-INDEX (navigation repaired, historical files preserved):** Top-level summaries and the experiment index are not a complete current ledger. The map becomes a navigation layer; exact statements/verdicts remain authoritative. Manuscript integration is still a separate review task. [scope](../../GOAL_SPEC.md), [handoff](../../HANDOFF.md), [phase-ledger](../../experiments/20260905-bridge-length-phase-diagram/claim_ledger.md), [boundary-ledger](../../experiments/20260922-sparse-boundary/claim_ledger.md)
+- **C-INDEX (navigation repaired, historical files preserved):** Top-level summaries and the experiment index are not a complete current ledger. The map becomes a navigation layer; exact statements/verdicts remain authoritative. Manuscript integration is still a separate review task. [scope](history/1650532/GOAL_SPEC.md), [handoff](history/1650532/HANDOFF.md), [phase-ledger](../../experiments/20260905-bridge-length-phase-diagram/claim_ledger.md), [boundary-ledger](../../experiments/20260922-sparse-boundary/claim_ledger.md)
 
 ## Read Register
 
 Full files are fingerprinted; listed read scopes may be excerpts only.
 
-- [scope](../../GOAL_SPEC.md): Decision question, exact kernel, baseline, routes and role definitions; historical scope, not current sampler frontier.
-- [handoff](../../HANDOFF.md): Context, dense recursive section, expected-length and hardness sections; selected sections, not a new cryptographic audit.
+- [scope](history/1650532/GOAL_SPEC.md): Historical bytes at 1650532, not current instructions. Decision question, exact kernel, baseline, routes and role definitions; historical scope, not current sampler frontier.
+- [handoff](history/1650532/HANDOFF.md): Historical bytes at 1650532, not current instructions. Context, dense recursive section, expected-length and hardness sections; selected sections, not a new cryptographic audit.
 - [manuscript-status](../../papers/transposition_identity_samplers/sections/theoretical_status.tex): Complete section read; conditional wording compared with later archived audits.
 - [manuscript-dense](../../papers/transposition_identity_samplers/sections/rank_recursive_sampler.tex): Theorem statement and named recurrence/complexity passages previously inspected; no fresh line-by-line proof review.
 - [expander](../../papers/transposition_identity_samplers/sections/expander_gate_sets.tex): Whole section read; different generator model and transfer caveats.
@@ -449,6 +465,16 @@ Full files are fingerprinted; listed read scopes may be excerpts only.
 - [noise-viability-report](../../experiments/20261029-noisy-bridge-viability/report.md): Documentary statement/verdict trace through the cited exact reconciliation; file and locator pinned, not a new full-proof audit. Partial-review status is explicit in the associated record.
 - [noise-viability-reconciliation](../../experiments/20261029-noisy-bridge-viability/reconciliation-v1.md): Documentary statement/verdict trace through the cited exact reconciliation; file and locator pinned, not a new full-proof audit. Partial-review status is explicit in the associated record.
 - [projection-foreground](../../experiments/20261028-bridge-projections/report.md): Documentary statement/verdict trace through the cited exact reconciliation; file and locator pinned, not a new full-proof audit. Partial-review status is explicit in the associated record.
+- [xio-plan](../../experiments/20261219-xio-direct/plan.md): Comparison B and exclusions; model and quantifiers.
+- [xio-report](../../experiments/20261219-xio-direct/report.md): Opening scope, December ledger, tests and inventory. No independent audit of the full proof chain.
+- [xio-q32](../../experiments/20261219-xio-direct/fixed-subcubes.md): Interface for the reversible application; cost and two orientations.
+- [xio-q121](../../experiments/20261219-xio-direct/universal-graph.md): Public question, comparison, and open step.
+- [xio-q124](../../experiments/20261219-xio-direct/one-sided-sweep.md): Routing prerequisite cited in Q131; statement only.
+- [xio-q129](../../experiments/20261219-xio-direct/path-products.md): Fixed-degree forward evaluation and localization.
+- [xio-q130](../../experiments/20261219-xio-direct/formula-products.md): Supplied formula theorem and prediction requirement.
+- [xio-q131](../../experiments/20261219-xio-direct/cut-free-lists.md): Fixed-degree theorem and proof scope, not the clocked extensions.
+- [xio-q132](../../experiments/20261219-xio-direct/translation-rank.md): Top-degree case with many summands.
+- [xio-q133](../../experiments/20261219-xio-direct/projected-translation-rank.md): Rank promise, price, budget and live-coset application.
 
 ## Branch Retrieval
 

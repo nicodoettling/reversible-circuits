@@ -2,21 +2,30 @@
 
 # Research Project Map
 
-Documentary consolidation: 2026-11-10 (Europe/Berlin).
+Documentary consolidation: 2026-12-20 (Europe/Berlin).
 
-**Question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
+**Arbitrary endpoints (2026-12-20):** Can we recompile any short reversible circuit into a word of length Theta(N^(1-epsilon)) on the same n wires, N=2^n, hiding which equivalent implementation was given? **Open.** [The direct checkpoint](experiments/20261219-xio-direct/report.md) gives identical words on restricted classes. Printing a supplied formula is not a procedure for finding one. [Review scope](notes/project-map/integration-2026-12-20-xio-direct.md).
 
-**Current answer:** Global near-uniform samplers survive in short, sparse and sufficiently long regimes; no all-length theorem is established. The consolidated campaigns add exact connected genus-two constructions and a uniform exact connected sampler with cost A C^(g+1)(N+g+2)^15. This is polynomial at logarithmic genus but does not close the global intermediate-length gap. An exact sparse global candidate has unfinished review and remains provisional.
+**Transposition question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
+
+**Transposition answer:** Global near-uniform samplers survive in short, sparse and sufficiently long regimes; no all-length theorem is established. The consolidated campaigns add exact connected genus-two constructions and a uniform exact connected sampler with cost A C^(g+1)(N+g+2)^15. This is polynomial at logarithmic genus but does not close the global intermediate-length gap. An exact sparse global candidate has unfinished review and remains provisional.
 
 **Two different frontiers:** Connected words can now be sampled at every genus with exponential genus cost. The global question is whether that cost can be paid under the exact component law, or replaced by a uniform polynomial bound. The local {3,4,5} heat-bath mixing question is separate and remains open; direct sampling proves no gap for that walk.
 
 **Evidence level:** Campaign results are documentary imports of exact statements and scoped internal verdicts, not fresh mathematical certification. Same-model reviews are correlated. Initial provisional banners are retained alongside later exact reconciliations. The older October author records keep their provisional scope; the large heat-bath archive remains only partly traced. Interrupted sparse-sampler reviews are not accepted by this consolidation.
 
-**Conventions:** Products act rightmost first. The core word models are labeled and ordered; auxiliary graph models are declared separately. Time is polynomial in N and m, not log N wires. Odd identity length is infeasible; m=0 is the empty word; m=2 is a uniform doubled transposition; N=2 has one word at each even length. For a connected identity component on v labels, ell=2v-2+2g defines its nonnegative genus g, a measure of length beyond the minimum.
+**Transposition conventions:** Products act rightmost first. The core word models are labeled and ordered; auxiliary graph models are declared separately. Time is polynomial in N and m, not log N wires. Odd identity length is infeasible; m=0 is the empty word; m=2 is a uniform doubled transposition; N=2 has one word at each even length. For a connected identity component on v labels, ell=2v-2+2g defines its nonnegative genus g, a measure of length beyond the minimum.
 
 **Graph-directed macro distinction:** HB-NONLOCAL-LIFT gives constructive all-endpoint pair-chain connectivity and a polynomial gap comparison, leaving general mixing open. HB-TREE-MACRO gives a separate fast completed-sequence sampler for minimal full-cycle words by decoding tree slides; it does not bound ordinary adjacent Hurwitz mixing.
 
 **New-question diagnostics (2026-11-10):** [Four research questions](notes/research-questions-2026-11-06.md) remain separate from the sampler frontier. The first [planted-subsequence experiment](experiments/20261110-planted-subsequence/report.md) gives exact planting laws, finite attacks and a conditional recursive sampler requiring stronger nonuniform security. The [growing-plant follow-up](experiments/20261110-planted-scaling/report.md) derives inverse-polynomial leakage for polylogarithmic or N-gate plants in an N^2-gate host in the explicit transposition model, refuting negligible-in-N security for those schedules. The N-gate host with a polylogarithmic plant remains unresolved. These author arguments have exact checks but no independent proof review; no hard regime or secure construction is established. Q1-Q3 remain proposed directions.
+
+## Reversible Description Compilation
+
+- Exact compilation without a shared intermediate cut when the graph and two triangular lists have bounded degree. [XIO-LISTS](notes/project-map/RESULTS.md#xio-lists)
+- Short formulas from separated quotient tables under explicit rank or degree conditions, with an extra restriction promise for reversible use. [XIO-RANK](notes/project-map/RESULTS.md#xio-rank)
+- Near-linear reversible printing of a supplied formula with a constant register of uninitialized bits. [XIO-PRINT](notes/project-map/RESULTS.md#xio-print)
+- Comparison B for arbitrary polynomial-size descriptions is open. One sufficient route requires finding short correlated formulas. [XIO-GENERAL](notes/project-map/RESULTS.md#xio-general)
 
 ## Surviving Samplers
 
