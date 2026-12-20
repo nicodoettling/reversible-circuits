@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{06675E}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Testing a single random rewrite}
+\fancyhead[R]{\small\color{ink}Research note \quad 18 December 2026}
+\fancyfoot[R]{\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\scr}{\mathsf{Scr}}
+\newcommand{\adv}{\operatorname{Adv}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+{\color{ink}\huge\bfseries Testing a single random rewrite\par}
+{\large Prefix parity, a quadratic time obstruction, and a finite cubic test\par}
+\medskip
+
+\status{Result}
+The proposed $M^3$ schedule at $\kappa=n^4$ remains open.
+We give a computer-assisted asymptotic obstruction for $t\le M^2/32$
+at the same dimensions. We also find an empirical distinguishing test
+at cubic time on shorter words. Independent review is pending.
+
+\section{Game and results}
+Use even $n\ge26$ and $\kappa=n^4$ unless another length is specified.
+The alphabet consists of $d=n\binom{n-1}{2}$ ordinary Toffolis
+$T(a,b\to c)$ on distinct wires with unordered positive controls. Products
+act rightmost first. Let $\mathcal J$ be the set of all ordered eight-gate
+identity words. Put $J=|\mathcal J|$.
+For any public words $P,Q$ of total length $\kappa-8$, choose $H$
+uniformly in $\mathcal J$. In $H$ choose a uniform nonwrapping window
+of four gates, and replace it by a uniform four-gate word of the same
+product, including the original word. Denote the result by $H'$.
+This single random update has no lazy coin.
+
+The scrambler $\scr_t$ appends $\kappa$ copies of
+$g_*=T(0,1\to2)$ to its input, giving $M=2\kappa$ letters.
+On each of $t$ attempts, hold with probability $1/2$. Otherwise choose
+one of the $M-3$ windows uniformly and perform the same conditional
+resampling there. The challenge, including the full executable word, is
+\[
+  (P,Q,H,\scr_t(PHQ)) \qquad\text{or}\qquad
+  (P,Q,H,\scr_t(PH'Q)).
+\]
+The goal is advantage at most $2^{-\kappa^\alpha}$ for some fixed
+$0<\alpha<1$ for every nonuniform polynomial-size test with advice fixed
+before $H$, uniformly over the contexts for all large even $n$. Advantage
+is the absolute difference of acceptance probabilities. Capping the
+integer draws as in the original proposal changes a world's probabilities
+by at most $(2t+O(1))2^{-\kappa^2}$, immaterial to our conclusions.
+
+\begin{theorem}\label{th:short}
+For any $t\le\lfloor M^2/32\rfloor$, some contexts and nonuniform
+polynomial-size tests have advantage at least $1/\poly(n)$ in the
+public game for all sufficiently large even $n$. This holds even with
+identity endpoints. Thus these shorter schedules fail the premise.
+\end{theorem}
+
+\status{Empirical finding}
+For $n=\kappa=26$, $t=52^3$, changing the intermediate wire of one
+four-gate implementation produced a $15.92$ percentage-point difference
+on held-out trials. This is a chosen edit with a nonidentity endpoint.
+Section~\ref{sec:finite} quantifies the substantial loss in converting
+it to a statement about a uniformly random public identity.
+
+\newpage
+\section{A finite lemma for all wire counts}
+Write $\Pi(w)$ for the set of literal gates occurring an odd number of
+times in $w$. Call a four-letter word exceptional if our certificate below
+does not guarantee that its product determines $\Pi(w)$. For a uniform
+word of four independent letters let $p$ be the exceptional probability.
+
+\begin{lemma}[Exhaustive certificate]\label{lem:census}
+For $n\ge26$, all words outside the exceptional set have the same
+$\Pi$ as every equal-product replacement. With $(n)_r$ the falling
+factorial, we obtain the bound
+\[
+ p\ \le\ \frac{176(n)_3+7040(n)_4+16152(n)_5+4112(n)_6+400(n)_7}{16d^4}
+       =O(n^{-5}).
+\]
+\end{lemma}
+
+\begin{proof}
+A word uses at most twelve wires. Scan its four triples, assigning new
+indices in order of first use. Put old controls in index order, a lone
+new control second, and two new controls in successive unused positions.
+Targets are processed last within each triple. For $r$ distinct indices
+and $b$ gates that introduce both controls, each template has weight
+$(n)_r/2^b$. Indeed for any labeled word there are exactly two choices
+of orientation at each double introduction and no other freedom. The
+weighted count across templates counts each labeled word once.
+
+Compute each output coordinate XOR its input coordinate as a polynomial
+over $\F$ with $x^2=x$. Toggle monomials by symmetric difference and
+multiply by union of their variable sets. The active support consists
+of the changed outputs and variables in these polynomials. Canonicalize
+under permutations of this support. Try every order of changed outputs,
+sort remaining variables by their counts of monomial occurrences in the
+ordered outputs, and try every permutation within ties. Minimize the
+resulting list of polynomials lexicographically. These operations cover
+all isomorphisms since each sort key is preserved under an isomorphism
+matching the ordered outputs. All minimizing orders relative to one
+minimizer give exactly the automorphisms.
+
+Group words by this canonical product. Certify a group if every odd gate
+uses only active wires, the transported odd sets agree across templates,
+and every automorphism of the canonical product preserves that set.
+These checks imply equality for all actual labeled realizations. Mark
+all other groups exceptional. The census in \texttt{census.cpp} yields
+94,249 templates, 11,991 product classes and 316 marked classes. Summing
+$2^{4-b}$ for marked templates by $r$ gives the displayed coefficients
+and zero for $8\le r\le12$. This is a finite exhaustive argument for all
+$n\ge26$ since every pattern is then available. Only the falling
+factorials depend on $n$.
+
+A separate truth-table replay in \texttt{audit.cpp} checks active supports,
+representatives and automorphisms. It also compares all 830,817
+four-letter words over three, four and five wires to direct enumeration.
+The general conclusion uses the exhaustive pattern calculation.
+\end{proof}
+
+\newpage
+\section{A slow statistic under an independent word}
+
+Let $X$ be a word of $M$ independent uniform gates. This law is stationary
+and reversible under the lazy updates by direct conditional sampling.
+It is an auxiliary law only. Write $Y_t$ for the word after $t$ updates
+from $X$, without additional padding. Fix a gate $a$ and set
+\[
+ Z_j(w)=(-1)^{\#\{i\le j:w_i=a\}},\qquad
+ F(w)=\frac{1}{d}\sum_{j=1}^d Z_j(w).
+\]
+The first $d$ cuts suffice. Write $V=\operatorname{Var}F(X)$ and
+$\rho=1-2/d$. Independence gives
+\[
+ V=\frac{d+2\sum_{j=1}^{d-1}(d-j)\rho^j}{d^2}
+      -\left(\frac1d\sum_{j=1}^d\rho^j\right)^2
+ \longrightarrow 1-\frac{1-e^{-2}}{2}
+                    -\frac{(1-e^{-2})^2}{4}>0.38 .
+\]
+
+\begin{lemma}\label{lem:energy}
+For one step let $\mathcal E=\frac12\mathbb E(F(Y_1)-F(X))^2$. Then
+\[
+ \mathcal E\le E_*=\frac{(\sqrt{72}/d+\sqrt{8p})^2}{M-3},
+ \qquad
+ \operatorname{Cov}(F(X),F(Y_t))\ge V(1-E_*/V)^t
+\]
+whenever $E_*\le V$.
+\end{lemma}
+
+\begin{proof}
+The chance of an active step starting within the first $d$ letters is
+$d/(2(M-3))$. Conditional on a particular such start, each old and
+resampled block is marginally uniform. Split the increment of $F$ into
+cuts internal to that block and cuts at or after its end.
+
+There are at most three internal cuts. Their contribution has absolute
+value at most $6/d$ and vanishes unless $a$ occurs in at least one of
+the two blocks, a probability at most $8/d$. Including the factor
+$1/2$ in the energy gives an upper bound $72/(d^2(M-3))$ for this part.
+
+All later cuts contribute zero unless the two odd sets differ at $a$.
+The symmetric difference has at most eight elements, and it is empty
+unless the old block is exceptional. Transitivity of wire renaming on
+the alphabet gives probability at most $8p/d$ for membership of the
+fixed gate $a$. The absolute increment here is at most two, giving
+energy at most $8p/(M-3)$. The triangle inequality in $L^2$ proves
+the first bound, including the cross term.
+
+The transition operator is self-adjoint with spectrum in $[0,1]$ by
+laziness. Its spectral measure at the centered statistic, normalized by
+$V$, has mean $1-\mathcal E/V$. Apply convexity of $x^t$ for integer
+$t\ge1$ to get the covariance bound. Time zero is immediate.
+\end{proof}
+
+\newpage
+\section{Moving from the auxiliary law to the public game}
+
+Put $r=(\kappa-8)/2$ and let $U$ be the first $r$ letters of $X$.
+Use the actual start $W_U=U U^{-1}G$ where $G=g_*^8$. Its appended
+suffix is exactly the prescribed padding. Couple to the independent
+word by using the same attempts, windows and conditional randomness.
+The two inputs agree in the first $r$ places, and $d<r$.
+
+A discrepancy can propagate toward the first $d$ places only through an
+active window straddling the current agreement boundary. There are at most
+three such windows and each costs at most three positions of agreement.
+Equivalently track a conservative boundary which never moves right.
+Thus the probability of affecting $F$ by time $t$ is at most
+\[
+ \eta=\Pr\left\{\mathrm{Bin}\left(t,\frac{3}{2(M-3)}\right)
+           \ge\left\lceil\frac{r-d+1}{3}\right\rceil\right\}.
+\]
+For $t\le M^2/32$, the mean is at most $(3/64+o(1))M$ and the threshold
+is $(1/12+o(1))M$. Hence $\eta=\exp(-\Omega(M))$ or smaller.
+
+Let $B(U)=\mathbb E F(\scr_t(W_U))$. Since $F(X)$ depends only on $U$,
+the covariance with $B(U)$ is at least $V(1-E_*/V)^t-4\eta$.
+Indeed the two coupled statistics differ by at most two on the failure
+event, and $|F(X)-\mathbb EF(X)|\le2$. Now
+$tE_*=O(M(d^{-2}+p))=O(1/n)$.
+The covariance stays above a positive constant for large $n$.
+Because $|F|\le1$, the range of $B$ is at least that covariance.
+Consequently two fixed starts are separated with constant advantage
+by some threshold of $F$ (integrate the threshold indicators over
+$[-1,1]$). The threshold can be hardwired.
+
+\subsection{From two starts to one hidden edit}
+Let $\epsilon$ bound advantage in the public game for all contexts and
+the polynomial-size tests used here. Fix a context and a test of the
+final word alone. Write $f(h)$ for its acceptance probability starting
+with inserted identity $h$. Write $K$ for the hidden update on
+$\mathcal J$. It is symmetric, and every positive entry is at least
+$1/(5d^3)$ since the fourth letter is determined by the first three.
+For an edge $f(u)>f(v)$, also require the public $H$ to belong to
+$L=\{a:f(a)\ge f(u)\}$. This table fits in nonuniform polynomial advice
+since $J\le d^7$. Its advantage is
+\[
+ \frac1J\sum_{a\in L,\,b\notin L}K(a,b)(f(a)-f(b))
+         \ \ge\ \frac{f(u)-f(v)}{5d^3J}.
+\]
+Internal terms cancel, and all crossing terms are nonnegative.
+Therefore each selected edge inside the eight letters costs at most
+$5d^3J\epsilon$.
+
+\newpage
+\section{Conversion cost and finite experiments}\label{sec:finite}
+Any eight-letter identity $AB$ with four letters per half goes in one
+step to $B^{-1}B$. Change the central pair to $g_*g_*$, slide the pair
+out, and repeat. At most $1+4+3+2+1=11$ four-letter edits reach $G$.
+Short edits borrow unchanged neighbors. Thus any change of the identity
+costs at most $22\cdot5d^3J\epsilon$.
+
+For an arbitrary equal-product edit $A\to B$ in the first $\kappa-8$
+gates, slide $G$ from the right to just after $A$. Sliding across one
+gate $a$ uses two changes of identity, first to $a^8$ and then back one
+position over. Make the two changes
+\[
+                  A G\ \longrightarrow\ A A^{-1}B
+                      \ \longrightarrow\ G B .
+\]
+Return $G$ to the right end. This costs at most $4(\kappa-12)+10$
+changes of identity in total. The per-edit loss factor is therefore
+\[
+             L_\kappa=(4(\kappa-12)+10)\cdot110d^3J .
+\]
+Every $U U^{-1}$ can be transformed into $g_*^{2r}$ in at most
+$r(r+1)/2$ edits by the same middle-pair procedure, reserving $G$.
+The two starts separated in the preceding section therefore have
+advantage at most $r(r+1)L_\kappa\epsilon$. The polynomial denominator
+proves Theorem~\ref{th:short}. All these starts have identity product.
+
+\status{Finite chosen-edge test}
+Take $A=T(3,4\to5)$, $C=T(6,5\to7)$, $E=T(3,4\to8)$ and
+$D=T(6,8\to7)$. The two words $ACAC$ and $EDED$ both add
+$x_3x_4x_6$ to $x_7$. Follow each by four copies of $g_*$, then the
+same segment of a path around a cycle, then $G$. Section~1 padding
+is appended as usual. Accept if $A$ or $C$ occurs anywhere in the
+output. In the primary replication at $n=\kappa=26$, $t=M^3$,
+the counts were 379 versus 53 out of 2,048 per arm, a gap of 0.15918.
+The 95\% Hoeffding interval for the gap is $[0.1167,0.2017]$ under
+independent trials. At $\kappa=40$ we observed 31 versus 8 hits in 256 per arm.
+At $\kappa=52$ the difference was inconclusive with 21 versus 17
+hits in 512 per arm. These are empirical observations.
+
+Even the primary interval's lower end translates by $L_{26}$ to only about
+$1.17\cdot10^{-34}$ for some public-game test at these smaller dimensions.
+This conversion is an existence argument with advice. It gives no measured
+advantage on uniform $H$. The specified $\kappa=26^4$
+would require $763{,}431{,}653{,}293{,}457{,}408$ attempts per run.
+At $M^3$ the coupling bound loses control of the agreement boundary
+and the covariance estimate no longer supplies an inverse-polynomial
+lower bound. The original security claim remains unresolved.
+
+\status{Public-game check}
+With uniform $H$ and $n=26$, $\kappa=26^4$, the first gate matched
+$H$'s first letter more often in the unedited world by 0.0981 at
+$t=M$ and 0.0083 at $t=8M$ (4,096 trials each).
+At $n=\kappa=26$, the same test had zero observed difference over
+4,096 trials at $t=M^3$. Sparse hits limit the resolution of this check.
+\end{document}

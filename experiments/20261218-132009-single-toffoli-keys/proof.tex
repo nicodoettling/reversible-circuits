@@ -1,0 +1,969 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Permutation keys and four-gate hiding}
+\fancyhead[R]{\small\color{ink}Research note \quad 18 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\op}{\mathsf{Shift}}
+\newcommand{\code}{\mathsf{Code}}
+\newcommand{\can}{\mathsf{can}}
+\newcommand{\mask}{\mathsf{Mask}}
+\newcommand{\adv}{\operatorname{Adv}}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+{\color{ink}\huge\bfseries Hiding one Toffoli on a random key\par}
+{\large From a restricted permutable PRP to a compiler for four-gate rewrites\par}
+\medskip
+\status{Conditional result}
+One can obtain hiding of every four-gate rewrite with a loss of eight
+single-key advantages. The security challenge exposes one key for either
+$P_s$ or $gP_s$, for one public Toffoli $g$. The construction needs an
+additional public operation satisfying explicit equalities of descriptions.
+Neither general obfuscation nor a joint security game on circuit pairs
+is a premise of this reduction. Constructing the operation together with
+secure compact keys in the standard model remains open.
+Sections 11--13 give a second route with only a prescribed key experiment.
+It yields a native Toffoli candidate and a provable attack on short masks.
+Sections 14--18 repair the mask for any prescribed polynomial number
+of adaptive oracle queries. A low-depth PRF gives one fixed oracle-secure family. Exposed descriptions remain open.
+
+\section{What the compiler releases}
+Use $n\ge3$ wires, $N=2^n$, security parameter $\lambda$, and ordered
+words of length $m$ in ordinary positive Toffolis. Products act rightmost
+first, on all assignments. A rewrite replaces four consecutive gates by
+four gates of equal product. Smaller windows can be embedded if $m\ge4$.
+For $m<4$ the four-slot game has no edges. The empty circuit stays empty.
+
+For each internal cut draw an independent seed $s_i$, giving a permutation
+$P_i=P_{s_i}$ of the $N$ states. Use public identity masks at the two
+ends. For $w=w_1\cdots w_m$, release a list of executable factors
+\[
+  \boxed{\quad P_{i-1}^{-1}\,w_i\,P_i \qquad (1\le i\le m),
+                      \qquad P_0=P_m=\id.\quad}                    \tag{1}
+\]
+The product telescopes to $w$. The list exposes the complete description
+of every factor. Internal seeds and the intermediate keys of the proof are
+private. There is no noise, walk, stopping rule or uniformity premise.
+The compiler sees only its own word. It receives no alternate implementation,
+location of a change or proof path.
+
+\status{Output model}
+The factors are polynomial-size descriptions with a public efficient
+evaluator and inverse. They can be Boolean circuits. If native same-width
+Toffoli words are required, one must also supply such a rendering for the
+ordinary factors. Simply realizing arbitrary permutations with initialized
+workspace does not establish same-width, all-state correctness. This
+construction changes the randomizer. It gives no security conclusion for
+the previous cubic walk.
+
+\status{Two distinctions}
+The compilers here protect one small move, even in a long adversarial
+context. They do not require hiding all factorizations of a given product
+in one step. Also, a mask distribution that can be chosen separately for
+each possible gate would make the isolated test trivial. The base mask
+law must be shared across all gates that can cross a cut.
+
+\newpage
+\section{A single-key game and a public operation}
+Let $\mathcal B_j$ be the set of products of at most $j$ Toffolis, including
+$\id$. Use the shortest, then lexicographically first description in each
+class. For $j\le4$ this is polynomial in $n$. Enumerate the $O(n^{12})$
+candidates and compare products on at most 24 active wires. The constants
+are large. In particular no general equivalence algorithm is needed.
+
+\status{Security premise, open}
+For a common seed distribution, a public algorithm $\op(s,g,b)$ gives a
+key $t_b$ evaluating $g^bP_s$ and its inverse. Each test receives $g$
+and one $t_b$. For each public gate $g$, bound the absolute difference
+in acceptance probabilities by $\epsilon$. Use polynomial-size nonuniform
+classical tests, arbitrary advice independent of fresh coins, and parameters
+$n,m$ polynomially bounded in $\lambda$. All procedures have polynomial
+cost in the indicated lengths. Generator coins can be included in the
+seed. No challenge seed is revealed. Here $g$ can be any one of
+$d=n\binom{n-1}{2}$ gates. With a uniform public $g$ instead, multiply
+the bound by $d$ by rejecting unless the desired gate appears.
+
+This is the output shift of
+\href{https://opencryptology.org/2025/486/versions/20250716T143701Z.pdf\#page=53}
+{Shmueli and Zhandry, Definition 37}, restricted to one gate and classical
+tests. Ordinary secret-key PRP security can be required as well. This
+proof uses only the shift game. Their Theorem 39 assumes subexponentially
+secure iO and one-way functions. We do not invoke that construction.
+
+\status{Additional algebraic premise, open for secure compact keys}
+On ordinary seeds $a,s$, let $\code(a,H,s)$ describe $P_a^{-1}H P_s$
+for $H\in\mathcal B_4$. Accept the identity boundary symbol in either
+outer position. There must be public operations $R,L$ consuming the
+challenge key on the right or left. For $t_b=\op(s,g,b)$ require
+\begin{align}
+ R(a,H,g,t_b)&=\code(a,\can(Hg^b),s),\label{eq:right}\\
+ L(g,t_b,H,a)&=\code(s,\can(g^bH),a).\label{eq:left}
+\end{align}
+The equalities concern the \emph{actual strings}. It suffices to impose
+them where $H$ and its indicated update belong to $\mathcal B_4$.
+In particular, for $b=0$ the ordinary description must be recovered
+regardless of the challenged gate. No output of $\code$ needs to be
+accepted as a new seed. Exact pointwise equalities suffice. Independent
+fresh serialization coins with equal conditional laws at every fixed
+seed and token also suffice.
+
+\status{Why this matters}
+The shift game allows a serializer to append the public gate $g$ to a key.
+Naively writing a masked factor as three visible subprograms also reveals
+its middle gate. Execution alone cannot establish (\ref{eq:right}) and
+(\ref{eq:left}). The operations must remove such traces. This observation
+identifies a gap in a direct reduction from the usual definition, without
+claiming an impossibility of all other reductions.
+
+\newpage
+\section{Eight challenges suffice}
+\begin{lemma}
+At two adjacent slots one may change
+\[
+          (A,B)\longrightarrow (Ag,gB)
+\]
+for a single Toffoli $g$, paying at most $\epsilon$, provided all four
+individual blocks belong to $\mathcal B_4$. Other slots may be held fixed
+in any context of admissible blocks.
+\end{lemma}
+\begin{proof}
+Sample all seeds except the cut between these two slots. Let $a,c$ be
+the adjacent outer seeds, possibly the boundary symbol. Using the one
+challenge token, output
+\[
+               R(a,A,g,t_b),\qquad L(g,t_b,B,c).
+\]
+Build the rest normally with the same sampled outer seeds. For each
+fixed choice of all seeds, the two strings have exactly the required
+joint law by (\ref{eq:right}) and (\ref{eq:left}). Both use the same
+unknown $s$. Thus the full list has the correct distribution in each
+world, even with access to all the other factors and arbitrary evaluations
+of them. One test on this list is a single-key test with polynomial overhead.
+\end{proof}
+\begin{theorem}
+Under the premises of Section 2, the compiler (1) hides any chosen
+equal-product four-slot rewrite with advantage at most $8\epsilon$.
+\end{theorem}
+\begin{proof}
+The following four transfers use the gates $a,c,d,d$ respectively, at
+cuts $1,2,3,2$ inside the window. Parentheses delimit the four slots.
+Write $1$ for the identity block.
+\[
+\begin{aligned}
+(a,b,c,d)&\longrightarrow (1,ab,c,d)\\
+         &\longrightarrow (1,abc,1,d)\\
+         &\longrightarrow (1,abc,d,1)\\
+         &\longrightarrow (1,abcd,1,1).
+\end{aligned}
+\]
+Each block is stored canonically. Equal-product words therefore end at
+the very same intermediate tuple, even if they mention different wires.
+Reverse the other four transfers and sum the eight advantages. The actual
+compiler never performs this schedule.
+\end{proof}
+A weaker form of the laws suffices at cost $12\epsilon$. Move only
+$(g,H)$ to $(1,gH)$, with $H\in\mathcal B_3$. Move $c$ past $d$ by
+merging them in the fourth slot, then push $b$ to that slot in two steps
+and $a$ in three. The common tuple is $(1,1,1,abcd)$.
+This option requires a right operation only on a single gate being
+cancelled and a left operation only on a block of at most three gates.
+
+\status{Error accounting}
+If the simulated \emph{joint} view is within TV distance $\eta$ of its
+claimed law in each branch, the bound is $8(\epsilon+2\eta)$. Marginal
+agreement averaged over the unknown seed does not suffice.
+
+
+\newpage
+\section{Replacing the gate by point swaps}
+\status{Conditional variant}
+Here we change the algebraic premise as well as the security experiment.
+For each Toffoli $g$, order its $D=2^{n-3}$ disjoint point swaps by the
+free bits. The two controls equal one. The target distinguishes the two
+points of each pair. Write $\Delta_j$ for the product of the first $j$,
+so $\Delta_0=1$, $\Delta_D=g$. A comparison of the free bits with $j$
+implements the prefix and its inverse in $O(n)$ Boolean gates.
+
+A transfer $(A,B)\to(Ag,gB)$ now has intermediate pairs
+\[
+             (A\Delta_j,\Delta_j^{-1}B),\qquad 0\le j\le D.
+\]
+If $\sigma_j$ is the next swap then
+$\Delta_{j+1}=\Delta_j\sigma_j$, so the consecutive changes have exactly
+the form of the lemma. Use ordinary canonical blocks at the endpoints.
+At interior indices a description can retain $(A,g,j)$ or $(g,j,B)$
+with its orientation. Use exactly the same description in both adjacent
+hybrids. No search for canonical forms of arbitrary succinct functions is
+involved.
+
+Require the two public operations of Section 2 for these specified
+incidences, with $\sigma_j$ in place of $g$. They have to return the
+corresponding adjacent descriptions of the two links. Security of
+one key shifted by one public point swap of this type, with worst-case
+advantage $\epsilon_{\rm pt}$, then costs
+\[
+                 8\cdot 2^{n-3}\epsilon_{\rm pt}.
+\]
+The challenge points differ on one bit. They need not be consecutive
+integers in a fixed binary order. A neighbor-only premise requires
+relabeling together with the corresponding compatibility of keys and
+links. The free-bit ordering and the two controls are public.
+
+\status{Parity}
+If the key syntax reveals sign, one point swap is perfectly detectable.
+A pure Toffoli on $n\ge4$ is even. For such $n$, replace the shift by
+two successive disjoint swaps and keep only even prefixes. The cost
+becomes $8\cdot 2^{n-4}\epsilon_{\rm pair}$. This avoids the change of
+sign. Other structural tests can remain, and native compilation of the
+keys does not follow. At $n=3$ each gate is itself one swap.
+
+\status{Quantifiers}
+The exposed point swap may be chosen worst case. Averaging over all
+points incurs an extra loss when isolating a particular shift. In every
+variant a well-defined ordinary code at a shared intermediate is essential.
+An algorithm that depends on which neighboring step will be compared
+need not define a hybrid sequence.
+
+\newpage
+\section{What this gives for obfuscation}
+\status{Conditional implication}
+The previous
+\href{../20261218-110716-four-gate-hybrids/proof.pdf}{compiled path
+argument, Theorem 1}, pending independent review, associates to a
+Boolean circuit of description bound $S$ on $k$ inputs a Toffoli word
+of width $n=O(S+1)$ and common length $m\ge C(S+1)^3$. Equivalent
+circuits have a path of at most $2^k\poly(S+1,m)$ equal-product four-slot
+edits with the same length and width. A common initialization and readout
+recover the Boolean function. This input is separate from the key
+reduction, which holds for any chosen native rewrite.
+
+Use (1) on the compiled word, with the same initialization and readout.
+The resulting executable Boolean circuit has polynomial size. The
+nonuniform bounds allow hardwiring the tested original pair along with
+any single edge. The distinguishing advantage is at most
+\[
+       2^k\poly(S+1,m)\cdot 8\epsilon .
+\]
+For example, take $m=\Theta((S+1)^3)$ and require
+$\epsilon\le 2^{-\lambda^\alpha}$ for a fixed $\alpha>0$ against
+polynomial-size nonuniform tests. Choose the internal security parameter
+$\lambda$ polynomial in $S+\ell+1$ so that $\lambda^\alpha\ge
+2(k+\ell+1)$ for external parameter $\ell$. For the point variant use
+$2(k+n+\ell+1)$ instead. The polynomial factor is absorbed for
+polynomially bounded $S$ in $\ell$. The algorithm never enumerates the
+Boolean inputs or the point swaps. Ordinary negligible shift error alone
+does not justify this step.
+
+\subsection{How small can the security game be?}
+Fixing one particular gate forever is too weak without further structure.
+For that gate $g_0$, take a secret PRP $F_k$, a random bit $r$, and
+$P_{r,k}=g_0^r F_k$. Return $(r\oplus b,k)$ when shifting by $g_0$.
+This game has zero advantage. The base is still a PRP under ordinary
+secret-key oracle access, since composition with a fixed permutation
+preserves the uniform reference. This gives no shared law for all shifts.
+
+One fixed shift does suffice if there is exact symmetry. For example,
+suppose every wire permutation $\rho$ admits a distribution-preserving
+seed relabeling $s\mapsto s'$ with $P_{s'}=\rho P_s\rho^{-1}$ and a
+public token relabeling taking $\op(s,g_0,b)$ to
+$\op(s',\rho g_0\rho^{-1},b)$ in law for both bits. Any ordinary
+Toffoli is such a conjugate. Without this extra hypothesis use the
+uniform public gate experiment from Section 2.
+
+\status{Scope}
+Requiring the full descriptions of the two raw masks at each cut would
+defeat the goal. The observer could multiply the exposed factors by the
+known masks and read off every hidden letter. Only the encodings of the
+links are released.
+
+\newpage
+\section{A standard-model case with perfect hiding}
+\status{Proved for a fixed public layout}
+Assign a public wire set $S_i$ to each slot in advance. A letter there
+may be any allowed gate supported in $S_i$, including an optional idle.
+Both words have the same layout. For width $r\ge2$ edits set
+\[
+  U_i=\bigcup_{j=\max(1,i-r+2)}^{\min(m,i+r-1)} S_j
+                  \qquad(1\le i<m).
+\]
+Every slot in any length-$r$ window straddling cut $i$ is included.
+Choose $P_i$ independently uniform in a finite group $G_i$ containing
+all legal gates of these slots. The full symmetric group on assignments
+to $U_i$ works, acting trivially on the other wires. Store each factor
+by its truth table on the fixed set $U_{i-1}\cup S_i\cup U_i$,
+with $U_0=U_m=\varnothing$. The tables cost polynomial time and space if
+these sets have size $O(\log n)$. Uniform table permutations have an
+exact expected-polynomial sampler by selecting successive unused images.
+Bounded sampling with negligible failure gives the corresponding TV error.
+
+\begin{proposition}
+For any cut groups with canonical serialization, two words $w,v$ give
+the same output law if their products agree and
+\[
+     D_i=(w_1\cdots w_i)^{-1}(v_1\cdots v_i)\in G_i
+                           \quad\text{for all }i<m .
+\]
+Otherwise their supports are disjoint, provided descriptions determine
+the individual functions.
+\end{proposition}
+\begin{proof}
+Equality of the first $i$ factors' products forces
+$(w_1\cdots w_i)P_i=(v_1\cdots v_i)Q_i$, hence $Q_i=D_i^{-1}P_i$.
+This gives the necessary conditions. If they hold, the change to $Q_i$
+is a bijection of independent uniform masks. Prefix equality implies
+equality of every factor by cancellation. Canonical serialization gives
+literal equality.
+\end{proof}
+For a permitted single rewrite $D_i=1$ outside the window. Inside, the
+common prefix cancels and all remaining gates belong to $G_i$. Thus
+the distributions agree exactly. Equivalently a one-gate shift at such
+a cut uses a uniform table and can be absorbed by actual composition.
+
+\status{Native version}
+For constant $r$ and constant slot widths with positive Toffolis, take
+the groups generated by the local Toffolis instead. On the constant-size
+union at each output position, breadth-first enumeration yields a fixed
+native representative for every reachable product. This is a polynomial
+bound with potentially prohibitive constants. Pair padding and the
+five-gate identity $BCBC\,T(x,i\to h)$ for $B=T(x,i\to j)$,
+$C=T(x,j\to h)$ on four distinct wires permit fixed lengths with at
+least two spare slots for $n\ge4$. Each gate acts correctly on arbitrary
+assignments. The layout restriction is essential.
+
+\newpage
+\section{Where statistical hiding fails}
+For $r=4$, let the first and eighth slots use wires $0,1,2$ and the six
+middle slots use $3,4,5$. Compare $a b^6 a$ with eight idles for
+$a=T(0,1\to2)$ and $b=T(3,4\to5)$. Both compute identity. At cut four
+$D_4$ acts on the first three wires while the cut group uses only the
+last three. Evaluating the first four factors on bits $0,1,2$ initialized
+to $1,1,0$ reveals the word with certainty. The example is a global pair,
+outside the local guarantee. It also rules out a path of legal layout
+edits between these words.
+
+\begin{theorem}
+Let the common random permutation $P$ have entropy at most $s$ bits.
+For an integer $2\le d\le n-2$, set $J=\binom{n-1}{d}$. Then
+\[
+ \max_{g\ \mathrm{Toffoli}} \TV(P,gP)
+          \ \ge\ \frac{1-s/J}{L_d},
+\]
+where $L_2=1$ and
+$L_d=2(L_{\lceil d/2\rceil}+L_{1+\lfloor d/2\rfloor})$ for $d>2$.
+\end{theorem}
+\begin{proof}
+Fix a target bit. For each size-$d$ control set $C$ among the other
+wires let $h_C$ toggle this target by the product of the bits in $C$.
+One spare wire $u$ suffices. Split the controls as above. Toggle $u$
+by the first product and the target by $u$ times the second product,
+then repeat this pair. The initial $u$ cancels. Recursion can borrow
+any wire outside a subcall's controls and target, since it is restored.
+This proves the stated native length. The $J$ toggles commute and are
+independent by evaluating at controls supported on exactly $C$.
+
+Their group acts freely by left multiplication on the set of permutations.
+Choose one representative per orbit and write $P$ as its orbit index $Z$
+and a $J$-bit word $X$ of toggles. Each $h_C$ flips its own coordinate.
+Writing $\delta=\max_g\TV(P,gP)$, each such flip costs at most $L_d\delta$
+by the triangle inequality and invariance under translation. For a bit
+of conditional bias $p=\Pr[X_j=1\mid Z,X_{-j}]$, the TV cost of the
+flip is the expectation of $|2p-1|$. Binary entropy satisfies
+$H_2(p)\ge1-|2p-1|$ by concavity. Thus
+\[
+ s\ge H(X\mid Z)\ge\sum_j H(X_j\mid Z,X_{-j})\ge J(1-L_d\delta).
+\]
+\end{proof}
+When $s=\poly(n)$, choose a large enough constant $d$ to obtain a
+constant statistical gap. This applies also to keys by deterministic
+evaluation. A fixed-length key space closed under arbitrary repeated
+exact gate shifts would contain an entire orbit of size at least $2^J$.
+The construction therefore separates ordinary seeds, shifted keys and
+terminal link descriptions. These are information bounds, with no
+general efficient distinguishing algorithm implied.
+
+\newpage
+\section{An efficient test for a class of weak keys}
+\begin{theorem}
+Assume the inverse functions $P_s^{-1}$ lie in a binary vector space of
+vector-valued functions of dimension at most $D$, polynomial in $n$.
+Choose any constant $d$ with $2\le d\le n-2$ and $\binom{n-1}{d}>D$.
+Some one-gate shift has a polynomial-size nonuniform distinguisher of
+advantage at least $1/((D+1)L_d)$ using only inverse evaluations.
+\end{theorem}
+\begin{proof}
+Choose $D+1$ distinct size-$d$ sets $C_j$ and let $x_j$ have ones exactly
+on $C_j$ and zero target. On this list of points, $h_{C_j}$ changes
+$x_j$ and fixes the rest. Restrict the given vector space to this list,
+obtaining a subspace $V$ of dimension at most $D$ in $n(D+1)$ bits.
+A basis fits in polynomial advice. Membership is testable by binary
+linear algebra.
+
+For every permutation $f=P_s^{-1}$ the vectors
+\[
+             (f\circ h_{C_j}-f)|_{\{x_1,\ldots,x_{D+1}\}}
+\]
+are linearly independent. Each has a nonzero block exactly at position
+$j$, by injectivity. Since $f$ restricts to $V$, some $f\circ h_{C_j}$
+must fall outside $V$. Averaging over seeds fixes a single $j$ for which
+the rejection rate is at least $1/(D+1)$, versus zero for $f$.
+
+Factor this $h_{C_j}$ into $L_d$ native gates and telescope the acceptance
+rates from $f$ to $f\circ h_{C_j}$. One step
+has absolute gap at least $1/((D+1)L_d)$. To simulate it from a shifted
+key, use the factorization in the order that builds the product by
+\emph{prepending} each new gate to the input-side word. If the current
+word is $u$, compare $f\circ u$ and $f\circ g\circ u$ by querying the
+inverse key at $u(x_i)$. This uses polynomial-size advice and queries.
+\end{proof}
+The same argument applies when both tokens expose a common removable
+suffix $R_s$ independent of $g,b$ and $P_s=B_sR_s$ with the inverse of
+$B_s$ in such a space. Postcompose inverse evaluations with the recovered
+$R_s$ and run the test. A complicated exposed suffix does not help.
+
+\status{Examples}
+Bounded-degree algebraic normal forms of the inverse have polynomial
+span at fixed degree. For affine inverses the four queries at
+$0,e_a,e_b,e_a+e_b$ give XOR zero. Shifting by $T(a,b\to t)$ changes
+the last input by $e_t$, giving a nonzero XOR by invertibility. This
+distinguishes perfectly. A uniform random permutation would also fail
+these low-degree identities. This test targets the shift game itself.
+
+\newpage
+\section{An ideal experiment with shared opaque labels}
+\status{Oracle model only}
+Here is a consistency check for the algebraic and computational
+requirements. It uses a trusted service with exponentially large private
+tables. It supplies no standard-model implementation or evidence for the
+earlier walk. The adversary is classical, has a fixed query budget, and
+its advice is independent of the fresh tables.
+
+Take $\lambda$-bit seeds, plus the identity boundary. Draw independent
+uniform random permutations $P_s$ on the $n$-bit states. The service
+assigns random distinct opaque labels of $4\lambda$ bits in separate
+namespaces for tokens and links, as needed, for sufficiently large
+$\lambda$ and polynomial $n$. An equivalent specification assigns them
+all in advance. A public request with a seed and $(g,b)$ returns the
+token indexed by $(s,g^b)$, evaluating $g^bP_s$. For valid tokens
+$(s,\alpha),(t,\beta)$ and $H\in\mathcal B_4$ a link request returns
+the terminal label indexed by
+\[
+                       (s,\alpha^{-1}H\beta,t).
+\]
+Here the index uses the actual middle permutation. A terminal label
+$(s,F,t)$ evaluates $P_s^{-1}F P_t$. Both label types allow inversion.
+The public identity boundary is available. Internal indices remain
+private. Use the same terminal namespace for all such products, including
+products outside $\mathcal B_4$, so there is no test for overflow.
+Invalid labels fail. Terminal labels cannot serve as new tokens.
+Using unshifted tokens for ordinary seeds realizes both laws exactly.
+
+\begin{proposition}
+For $q=\poly(\lambda)$ classical requests the advantage on a fresh
+challenge seed is $O(q2^{-\lambda})$.
+\end{proposition}
+\begin{proof}
+Until the challenge seed $s_*$ is guessed or an unseen valid label is
+guessed, couple the two experiments by setting $P'_s=S_sP_s$, where
+$S_{s_*}=g$, $S_s=1$ elsewhere. This preserves the random permutation
+law. Couple the challenge labels $(s_*,1)$ and $(s_*,g)$. All other
+available tokens are unchanged. Link labels encountered in the first
+experiment correspond to
+$(s,F,t)\mapsto(s,S_s F S_t^{-1},t)$. This is injective on the
+encountered labels, preserves all equalities, and preserves forward
+and inverse evaluations. It works also when the same hidden token occurs
+on both sides or in many queries. Lazy random label assignment hence
+gives the identical view up to the stated bad events.
+
+A hidden seed hit costs $O(q2^{-\lambda})$ by symmetry among untried
+seeds, including prechallenge requests. The two namespaces together
+contain at most $2^{2\lambda}\poly(n)$ valid labels because all middle
+products have length at most six. Unseen-label guesses cost
+$O(q\poly(n)2^{-2\lambda})$. The bounds include adaptive queries.
+\end{proof}
+
+\newpage
+\section{What remains to construct}
+\status{First open step}
+Construct public polynomial-time $\op,\code,R,L$ in the standard model
+for a common compact seed distribution on all $n$ wires. First check
+the two one-sided equations in the twelve-transfer version on literal
+outputs. Then test the single exposed key under one arbitrary Toffoli.
+The security premise has to cover all public operations on that key.
+Restricting the observer to function queries would weaken the game.
+
+The algebra alone is easy to satisfy. Store $(s,g^b)$ transparently
+and serialize the triple $(a,H,s)$ literally, using the public operation
+to multiply and canonicalize its middle block. This meets the equations
+and loses the security game perfectly. In the other direction, hiding
+the shift under the usual key game alone gives no specified operation
+for reconciling the two incident descriptions. The simultaneous
+requirement is the central unresolved construction problem.
+
+\subsection{Checks and limitations}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Width & Four-letter words & Ordered equal pairs & Transfer checks\\
+\midrule
+3 &81&675&810\\
+4 &20,736&451,128&207,360\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each word the two schedules were checked against its product on all
+assignments. Equality across pairs follows by grouping common destination
+tuples. Further checks include the exact two joint laws on $24^3$
+mask choices in one three-wire example, the prefix criterion on 6,561
+ordered word pairs with restricted masks, single and double swap prefixes
+through eight wires, and a direct test of the ideal-label change of
+variables. Finite tests have no asymptotic security interpretation.
+
+\status{Threat model}
+Sign, cycles, fixed points, support, and every character of the whole
+product agree on a valid rewrite. A factor can leak through any of these,
+through an exposed boundary, or just through syntax. The shift premise
+must resist all polynomial tests on the key. Straight seed enumeration
+on a $\lambda$-bit space costs $2^\lambda$ candidates. A short exact
+factorization permitting a polynomial meet-in-the-middle search must
+be checked on an actual proposed family. No such secure standard-model
+family is claimed here.
+
+\status{Dependency summary}
+The reduction of one rewrite is independent of any compiled path,
+spin theorem or transposition mixing estimate. Boolean iO further uses
+the cited path theorem and the quantitative bound. The ideal service
+requires a different model. The fixed layout theorem is unconditional
+and does not extend to an arbitrary choice of wires per slot. The two
+negative results concern the common mask distribution and a restricted
+inverse family respectively.
+
+\newpage
+\section{A second route with no public composition equations}
+\status{A concrete one-key assumption}
+Prescribe \emph{how the permuted key is generated}. It will have a forward
+description and an inverse description. A distinguisher sees both in full.
+This route requires their joint security, which cannot be inferred by
+testing either description separately. It supplies a directly testable
+alternative to the algebraic interface in Section 2.
+
+Let $F(a,H,c)$ be any fixed public randomized algorithm returning a
+description of $P_a^{-1}H P_c$, given the two actual mask seeds and a
+\emph{literal} block of zero to four gates. Require identical output
+laws on equal-product blocks of length exactly four, for fixed $a,c$.
+This is free to arrange by canonicalizing those four gates or uniformly
+redrawing them at their product. Other lengths need no such requirement.
+Every invocation uses independent fresh coins.
+
+Draw independent mask seeds $a,s,c$. Pick a public uniform ordinary
+Toffoli $g$, and a public $H$ of uniform length $j\in\{0,1,2,3\}$ with
+independent uniform gates. Reveal $g,H,a,c$ and the following two strings,
+keeping $s$ private. The symbol $[]$ denotes an empty block.
+\[
+\begin{array}{c|cc}
+     & U & V\\ \hline
+ b=0 & F(a,[g],s)&F(s,H,c)\\
+ b=1 & F(a,[],s)&F(s,[g]H,c)
+\end{array}
+\]
+They give two executable descriptions of one shifted key because
+\[
+        gP_a U=g^bP_s,\qquad
+        V P_c^{-1}H^{-1}=P_s^{-1}g^b.
+\]
+Also $UV=P_a^{-1}gHP_c$ in both branches. Test the absolute difference
+$\xi$ in acceptance probabilities on the full key. No adversarial
+circuit pair or arbitrary outer word occurs in the challenge.
+
+\begin{theorem}
+If the above test has advantage at most $\xi$, the compiler using $F$
+in (1), with one extra empty slot at each end, hides a chosen native
+four-gate rewrite with advantage at most $48d^4\xi$.
+\end{theorem}
+\begin{proof}
+A requested $(g,H)$ has probability $1/(4d^{1+j})\ge 1/(4d^4)$.
+Reject off this event. At the requested cut, use the public $a,c$ as
+the two surrounding masks and the received strings as the two factors.
+The two extra slots ensure that both surrounding masks really are iid
+interior seeds, including for a rewrite at either end. Sample everything
+else normally. Each transfer $([g],H)\to([],[g]H)$ thus costs at most
+$4d^4\xi$. Use the twelve transfers of Section 3 on literal blocks.
+Only the final filled fourth slot needs equality across different
+four-gate spellings. This proves the claim.
+\end{proof}
+
+\newpage
+\section{A native experiment for the second route}
+\status{Candidate, unresolved at full length}
+For even $n\ge4$ take even $L=n^4$. Each $P_s$ is a length-$L$ word of
+independent uniform positive Toffolis. For exterior boundary identities use
+$L$ copies of the first gate in lexicographic order. For $F(a,H,c)$,
+redraw a four-letter $H$ uniformly at its product, leaving shorter blocks
+alone. Pad the middle to eight letters, first appending the five-letter
+identity from Section 6 if its length is odd, then identical gate pairs.
+Form $P_a^{-1}\,H_{\rm padded}\,P_c$ at length $M=2L+8$.
+Take $M^3$ attempts, holding with probability $1/2$ and otherwise choosing
+a uniform nonwrapping window from the $M-3$ starts. Resample uniformly
+over all same-product four-letter words on all $n$ wires, including self.
+Release the final word, with no history. The samples use exact uniform
+integer draws. For a strict time cap use $L^2$ rejection attempts per
+draw with a fixed fallback, retaining the old block on exhaustion. The
+resulting TV error is at most a polynomial times $2^{-L^2}$ if using
+next-power-of-two draws. Exact canonicalization of the initial four gates
+also avoids any fallback issue at the joining step.
+
+The compiled list has $(m+2)M$ native gates with the same action on
+every state. Releasing the concatenation retains the public boundaries.
+This is a longer compiler than the single walk on a padded input.
+
+\status{Terminology}
+Pure Toffoli masks fix the zero vector and every unit vector, so they
+are distinguishable from uniform permutations by ordinary oracle queries.
+The premise used is the \emph{output shift} experiment. To obtain an
+ordinary secret-key PRP as well, given an independent secure PRP $J_k$
+take $P_s J_k$ and include $k$ in the shifted key. Its forward and inverse
+use $J_k$ and $J_k^{-1}$ on the corresponding sides. Shift security
+follows by sampling $k$ independently. Secret-key oracle PRP security
+follows by replacing $J_k$ by a uniform permutation. This wrapper does
+not repair any weakness of the shift game.
+
+\status{Empirical, reduced lengths}
+At $n=26$, 512 independent pseudorandom trials per branch and length
+gave the following hits for occurrence of $g$ anywhere in the indicated
+link. The prescribed walk duration was used at each reduced size.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$L$ & $M^3$ & $U$, bit 0 & $U$, bit 1 & $V$, bit 0 & $V$, bit 1\\
+\midrule
+12&32,768&503&1&6&511\\
+22&140,608&508&1&4&510\\
+\bottomrule
+\end{tabular}
+\end{center}
+For four simultaneous two-sided differences the independent-trial
+95\% Hoeffding half-width is $\sqrt{\log(160)/512}<0.100$.
+The next result isolates a separate defect of the mask itself.
+
+\newpage
+\section{An attack using just one evaluation}
+\begin{theorem}
+For even $L$ and the iid masks in Section 12, every correct implementation
+of the shifted key, regardless of the amount of scrambling, admits a
+one-query test with gap at least
+\[
+        \left(1-\frac{2}{\binom n2}-\frac1d\right)^L,
+        \qquad d=(n-2)\binom n2.
+\]
+\end{theorem}
+\begin{proof}
+Let $x$ have ones exactly at the two controls of $g$ and let $y=gx$.
+Choose $x$ or $y$ fairly. Accept when the shifted forward permutation
+fixes the chosen input. Write $K$ for the symmetric transition matrix
+of one uniform Toffoli on bit strings and $v=(e_x-e_y)/\sqrt2$.
+The signed gap equals
+\[
+  \tfrac12\big(K^L(x,x)+K^L(y,y)-K^L(x,y)-K^L(y,x)\big)
+      = v^\top K^L v.
+\]
+A weight-$w$ input moves with probability $\binom w2/\binom n2$,
+and $K(x,y)=K(y,x)=1/d$. Thus $v^\top K v$ is the base shown above.
+Apply convexity of $z\mapsto z^L$ for even $L$ to the spectral measure
+of $v$. The $L=0$ case gives gap one directly.
+\end{proof}
+
+For $n\ge4$ the bound is $\exp(-\Theta(L/n^2))$ with absolute constants.
+Hiding to advantage $\xi$ therefore requires
+$L=\Omega(n^2\log(1/\xi))$. In particular $L=O(n^2\log n)$ cannot
+give negligible shift advantage in $n$. At $L=n^4$ the bound rules out
+a target $2^{-L^\alpha}$ with $\alpha>1/2$. For smaller exponents the
+full-size question remains. In applying Section 5 with $L=n^4$, increase
+$n$ by extra unused input wires to absorb the hybrid loss.
+
+\status{Exact finite check}
+Track the three designated bits and the number of ones on the other
+wires. For any target bit currently equal to $b$, exactly
+$\binom{w-b}{2}$ choices of the controls flip it. These counts give an
+integer recursion for the exact probabilities, with denominator $d^L$.
+Cross-checking against literal all-state propagation through seven wires
+gave agreement. At $n=26$ the following gaps are rounded.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$L$ &12&22&128&512\\
+\midrule
+One-query gap &0.927865&0.872821&0.485831&0.106456\\
+Lower bound &0.927166&0.870540&0.446356&0.039694\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are lower bounds on the joint key experiment. They do not
+automatically give attacks on the compiled word, because that word
+does not reveal $a,c$. The reduction only goes from security of the
+key to security of the word.
+\newpage
+\section{A replacement mask for positive Toffolis}
+\status{Proved, one-query version}
+Let $Y$ be the strings of Hamming weight at least two. Every positive
+Toffoli fixes its complement pointwise. It is enough for the shift
+experiment to compare with a uniform permutation of $Y$ extended by
+the identity. The comparison in this section and the next two concerns
+black-box queries, with no view of the implementing strings.
+
+A sweep visits each wire once in a prescribed order. At pivot $i$, if
+bit $i$ is one, apply an independent uniform invertible binary linear
+map to the other $n-1$ bits. If it is zero, do nothing. On one input
+in $Y$ this is the following kernel $K_i$. When active it refreshes
+uniformly on $Y_i=\{x\in Y:x_i=1\}$, since the nonpivot vector is
+nonzero and the linear group acts transitively on nonzero vectors.
+It leaves every other state alone.
+
+\begin{lemma}
+For any order, two rows of one sweep on $Y$ have TV distance at most
+$1/2$. After $r$ independent sweeps the bound is $2^{-r}$.
+\end{lemma}
+\begin{proof}
+Couple two chains, using identical refreshes whenever both are active
+at a pivot. Assume the first active pivot of the first input occurs
+no later than the first active pivot $j$ of the second input in this
+order. If these times agree the chains coalesce. Otherwise the second
+input stays unchanged until $j$. Condition on the last active pivot
+$i$ of the first chain before $j$ and its history just before $i$.
+The fresh uniform choice in $Y_i$ is conditioned only on zero bits
+at the intervening positions. Bit $j$ is one with probability at
+least $1/2$, since among the remaining nonpivot bits the all-zero
+choice is excluded. Thus both chains refresh at $j$ with probability
+at least $1/2$. Iterate the coupling.
+\end{proof}
+The inverse sweep has the same form in the opposite order. The uniform
+law on $Y$ is stationary. Consequently a single forward query gives
+shift advantage at most $2^{1-r}$ by comparison with uniformity. For
+an inverse query the two starts are $z,gz$, giving at most $2^{-r}$.
+Off $Y$ both branches agree. These bounds are independent of the
+particular gate.
+
+\status{Implementation}
+Draw independent basis rows in order by rejection outside the old span.
+Each draw succeeds with probability at least $1/2$. Binary elimination
+on dimension $p=n-1$ uses at most $p(p-1)+3p$ row additions including
+swaps. Controlling each addition by pivot $i$ gives an ordinary
+Toffoli. Reverse the elimination as needed to implement the matrix.
+The cost is $O(n^3)$ gates per sweep with no clean ancilla. Padding as
+in Section 6 gives fixed lengths. All gate identities hold on all states.
+
+\newpage
+\section{Handling many points with two controlled updates}
+\status{Proved for any preset polynomial query budget}
+Fix $q\ge1$ polynomial in $n$ and a desired error $2^{-t}$ for positive
+integer $t$. Write
+\[
+  \ell=\lceil\log_2(16q)\rceil,\qquad
+  h=\lceil\log_2(64n\ell(q+1)^2)\rceil .
+\]
+Use sufficiently large $n$ so $h\le\lfloor(n-1)/2\rfloor$ and $q\le|Y|$.
+Keep the controlled uniform linear map at each pivot. At the same
+pivot append two more updates, both controlled by that bit.
+Split the nonpivot bits into balanced halves $u,v$. Write $[u]_h$ for
+the first $h$ bits of $u$. In execution order apply
+\[
+           v\gets v\oplus f([u]_h),\qquad
+           u\gets u\oplus f'([v]_h).
+\]
+Choose fresh independent uniform function tables to the indicated
+output lengths, subject to $f(0)=f'(0)=0$.
+
+\begin{lemma}
+On $q$ ordered distinct inputs in $Y$, one pivot update is within
+$\beta=q(q+1)2^{-h}+q2^{-(n-1)}$ in TV of independent applications of
+$K_i$ to the $q$ inputs.
+\end{lemma}
+\begin{proof}
+The active nonpivot vectors are nonzero and distinct. The uniform linear
+map sends each and every pairwise difference individually to a uniform
+nonzero vector. Its first $h$ bits vanish with probability at most
+$2^{-h}$. By a union bound the first addresses are all nonzero and
+distinct except with probability at most $\binom{q+1}{2}2^{-h}$.
+On success, the new $v$ halves are independent uniform strings,
+conditional on the linear images. Couple them to independent ideal draws.
+
+The second addresses on those ideal draws fail the same check with at
+most the same probability. On success use the second table to couple
+the new $u$ halves to fresh independent uniform strings. This is a
+coupling up to failure, with no assertion of uniformity conditional
+on both checks passing. The ideal draws of the full nonpivot vectors
+cost a further $q2^{-(n-1)}$ to exclude the zero vector. Inactive inputs
+agree identically throughout.
+\end{proof}
+
+\status{Native realization}
+Expand each table bit in binary algebraic normal form. Its constant term
+is zero. Implement each monomial together with the pivot as an additional
+control using Section 7. A spare wire exists for sufficiently large $n$.
+The balanced recursion has length $O((h+1)^2)$ since the control count
+minus one halves up to rounding. Each pivot
+uses $O(n^2+n2^h(h+1)^2)$ gates. This is polynomial in $n,q$.
+
+\newpage
+\section{Adaptive forward and inverse access}
+\begin{theorem}
+Take $B=nq+t+1$ independent blocks of $\ell$ sweeps of the modified
+pivots of Section 15. The resulting permutation $P$ is a polynomial-size
+positive Toffoli word in $n,q,t$. For any fixed public Toffoli $g$, every
+classical algorithm making at most $q$ adaptive forward or inverse queries
+has advantage at most $2^{-t}$ between $P$ and $gP$.
+\end{theorem}
+\begin{proof}
+Use the chain on ordered distinct $q$-tuples in $Y$. Every actual
+pivot acts by a permutation, so the uniform tuple law is stationary.
+Over one block the error relative to $q$ independent one-point chains
+is at most $n\ell\beta$ by coupling until failure. The actual tuple
+always stays distinct. The independent chains need only be compared
+while they agree with the actual tuple. Two rows of the independent
+block are within $q2^{-\ell}$ by the one-point lemma and a union bound.
+Hence the maximum row distance in the actual block is at most
+\[
+                        2n\ell\beta+q2^{-\ell}\le 1/2.
+\]
+Couple block by block to a stationary start. After $B$ blocks every
+row is within $2^{-B}$ of the uniform tuple law. The same holds for
+shorter tuples by extending a fixed tuple to $q$ distinct inputs.
+
+Fix the coins of an adaptive adversary. Any consistent transcript
+specifies $j\le q$ distinct input-output pairs on $Y$, after reversing
+inverse queries and removing repeats. The reference permutation is
+uniform on $Y$ and fixes the complement. This transcript then has
+probability $1/(|Y|)_j\ge 2^{-nq}$, where the subscript denotes a
+falling factorial. Invalid transcripts have probability zero in every
+world. The tuple estimate bounds the absolute error for this transcript
+by $2^{-B}$, hence the relative error by $2^{nq-B}$. Postcomposing by
+$g$ preserves the reference. Summing errors on accepting transcripts
+and comparing both worlds gives $2^{1+nq-B}=2^{-t}$.
+\end{proof}
+
+\status{Application and limit}
+In Section 11, set $W=g^bP_s$. Then $U=P_a^{-1}gW$ and
+$V=W^{-1}H P_c$. Given the public data, each black-box query to either
+factor or inverse uses at most one query to $W$ or its inverse.
+Thus the theorem protects this restricted interface. Choose $t$ larger
+by one bit and cap basis sampling with a union bound for strict polynomial
+time. Padding can use one common even bound on mask lengths.
+
+The compiler size depends on the query budget. The theorem supplies
+neither one fixed construction for all polynomial query budgets nor
+security of the exposed descriptions. The remaining assumption can
+now be tested on masks with a proved bound on this source of leakage.
+The earlier presence experiments used iid gates. They say nothing
+about the full descriptions for this new ensemble.
+\newpage
+\section{Removing dependence on the query budget}
+\status{A sharper conversion}
+Take two independent copies $Q_1,Q_2$ of the same random permutation
+law and set $P=Q_2^{-1}Q_1$. Suppose the transition matrix $K$ on
+ordered distinct $q$-tuples in $Y$ for one copy has all rows within
+$\delta$ of uniformity. On this space of size $D=(|Y|)_q$, the composed
+law has transition matrix $KK^\top$. Every entry satisfies
+\[
+  \sum_z K(x,z) K(y,z)
+        \ \ge\ \frac{1}{D}\big(1-2\delta\big).
+\]
+Indeed, for nonnegative $a,b$,
+$ab\ge1-(1-a)_+-(1-b)_+$, as is seen by truncating both at one.
+Apply this pointwise to $DK(x,z),DK(y,z)$ and average. The average
+deficit below one of either row is its TV distance from uniform.
+The transpose appears because inverting any permutation transposes
+its tuple action. Independence of the copies is essential.
+
+Summing over unused outputs yields the same relative lower bound for
+every shorter tuple. The transcript argument in Section 16 now gives
+the lower bound $1-2\delta$ times the uniform reference probability
+for every adaptive transcript. This holds for $P$ and $gP$. Both
+laws therefore contain a common subdistribution of mass at least
+$1-2\delta$ and their TV distance is at most $2\delta$. No factor
+$2^{nq}$ is lost. For the preset budget one may accordingly replace
+$B=nq+t+1$ by $B=t+1$ in each of two independent copies.
+
+\status{Ideal large tables}
+Use $h=\lfloor(n-1)/2\rfloor$ and exactly $n$ sweeps per copy. The
+resulting algorithm with true random function tables is only an ideal
+experiment. For any polynomial $q=q(n)$, the same pivot coupling and
+one-point lemma give
+\[
+  \delta\le\delta_* =
+ 2 n^2\big(q(q+1)2^{-h}+q2^{-(n-1)}\big)+q2^{-n}.
+\]
+Each actual row is within $n^2\beta$ of the corresponding product of
+independent one-point chains. Between two such independent products
+the distance is at most $q2^{-n}$. Thus the displayed expression
+bounds the maximum row distance in the actual tuple chain. Its
+uniform stationary distribution is an average of its rows, proving
+the same bound on distance to stationarity.  The bound is exponentially small for every polynomial $q$.
+There are $4n^2$ independent random tables across the two copies.
+
+\newpage
+\section{One fixed family under a low-depth PRF assumption}
+\begin{theorem}
+Assume a classically secure PRF on $h=\lfloor(n-1)/2\rfloor$ input
+bits with enough output bits for either half, and efficiently constructible
+bounded-fan-in Boolean circuits of depth $O(\log n)$ after hardwiring
+the secret key. There is a fixed polynomial-size, positive-Toffoli-only
+mask family on $n$ wires, with no initialized workspace, computationally
+indistinguishable from a uniform permutation of $Y$ fixing its complement
+under classical polynomially many adaptive forward and inverse queries.
+\end{theorem}
+\begin{proof}
+Replace each table in Section 17 by $f_k(x)=F_k(x)\oplus F_k(0)$,
+truncated as needed and using independent keys. A true random $F$
+gives exactly the stipulated table law. One can simulate forward and
+inverse permutation queries using forward PRF queries alone since
+the triangular updates undo themselves. Independent-table hybrids
+cost at most $4n^2$ times the single-PRF advantage for tests with the
+simulation overhead. Ideal tables can be sampled lazily. Section 17
+bounds the remaining adaptive transcript distance by $2\delta_*$.
+
+To realize this on the given wires, expand each output bit to a formula
+over AND, XOR and constants of depth $O(\log n)$. For every subformula
+write its value as a constant $c$ plus a function $A$ vanishing at zero.
+For an AND use
+\[
+                 (c+A)(d+B)=cd+(AB+cB+dA).
+\]
+XOR is componentwise. The nonconstant part has a constant-free
+AND/XOR formula of logarithmic depth, ignoring zero terms. Its guarded
+addition $x_i A\to x_j$ means XOR into $x_j$. A variable is one Toffoli.
+For XOR concatenate the two implementations. For AND choose a spare $w$,
+add $x_i A$ to $w$ and add $wB$ to $x_j$, then repeat both. The net
+addition is $x_iAB$ and the spare is restored. Recursive calls can use
+any wire outside the address bits and their own source and destination,
+because all other wires are restored on arbitrary input. There are at
+least three nonaddress wires for large $n$. Growth is at most a constant
+factor per formula level, hence polynomial. The entire composition uses
+the original wires. Sample linear bases with negligible truncation error.
+\end{proof}
+This gives the shift experiment with at most twice the oracle bound.
+For exponentially small advantage, one must also require appropriate
+quantitative PRF security. The guard excludes zero-address constants.
+For context, \href{https://arxiv.org/abs/2502.07159}{Gay, He, Kocurek
+and O'Donnell} study random three-bit permutations. Their merged
+paper flags a withdrawn earlier computational claim. We use no such
+claim and assume low-depth PRFs explicitly.
+
+\status{Remaining gap}
+A simulator with PRF oracle access can answer evaluations. It cannot
+generally print a circuit containing the keyed computation. Protecting
+the two descriptions in Section 11 remains the open step for this route.
+\end{document}

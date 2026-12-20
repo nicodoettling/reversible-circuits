@@ -310,3 +310,42 @@ Use a separate cycle-type walk for count checks. Count agreement
 alone does not verify output multiplicities. See check_diagrams.py,
 check_counts.py and check_inverse.py in
 experiments/20261216-224903-all-length.
+
+## Stationary flow through a statistic
+
+For a uniform pair heat bath, validate a proposed cut on the actual
+stationary flow. The observed statistic need not be Markov. For each
+fixed exterior with a completions on one side and b on the other,
+the unnormalized contribution of the active redraw is ab/(a+b).
+Include the bond-selection probability, laziness and total state
+normalization. In a separate check enumerate literal transitions on
+tiny fibers and compare integer crossing totals in both directions.
+If transitions can skip values of the statistic, test noncontiguous
+unions of levels. Exhaust all unions up to complement when feasible.
+A restricted minimum is an upper bound on global conductance.
+
+## Implicit word walks
+
+Declare the code multiplicity and all random or deterministic auxiliary
+coordinates. Check replacement validity against an independent integer
+comparison and recompute cursor flags from scratch on tiny intervals.
+Count the actual dyadic transition probabilities, including rejected
+proposals and changes of direction. For a stopping rule compare the
+unnormalized output masses on successful paths from every starting
+code, including paths that recross a digit. Conditioning on a proposed
+digit can differ from conditioning on its value after rejection.
+Record setup, step, profile query and full decoding costs separately.
+
+## Conditional exposure of a circuit
+
+For a word walk that opens a hidden assembly, resamples one group
+and closes it, check the conditional law in addition to round trips.
+On a tiny fiber, fix all shared settings and enumerate both values of
+the refreshed group independently with their correct weights. Sum the
+joint masses of the two literal outputs. Check symmetry and compare
+both marginals to direct word enumeration. Record which groups were
+fully enumerated. Separately check size bias in the component order,
+unused positions in partial shuffles, and uniqueness of the addresses
+read during recursive decoding. A valid preimage chosen arbitrarily
+can have the wrong law. See check_heat.py and check_words.py in
+experiments/20261217-140048-forest-splice.

@@ -1,0 +1,604 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Full exposure and stationary Toffoli words}
+\fancyhead[R]{\small\color{ink}Research note \quad 18 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+{\color{ink}\huge\bfseries Two tests on a single exposed circuit\par}
+{\large A conditional Boolean iO construction and a prefix attack\par}
+\medskip
+\status{Main result}
+Two experiments on uniform independent Toffoli words suffice for
+full-description hiding of a chosen four-gate change. Each experiment
+releases one complete output word. The reduction handles both uses of
+a shared secret mask. The experiments have no adversarial context,
+equivalence promise or obfuscator in their definition. Neither required
+security bound has been proved. A direct attack rules out short masks.
+
+\section{The two tests}
+Use $n\ge4$ wires. Each of the $d=n\binom{n-1}{2}$ letters is an ordinary
+positive Toffoli. Products act rightmost first. Public descriptions
+are complete ordered lists. For length $m\ge4$, $R_i$ redraws a
+nonwrapping four-slot block uniformly among all equal-product quadruples,
+including the current one. Let
+\[
+ K_m=\tfrac12 I+\frac1{2(m-3)}\sum_{i=1}^{m-3}R_i.
+\]
+Every $R_i$ averages on classes of words, hence is symmetric. The iid
+uniform word law is stationary and reversible. We do not condition on
+identity or require global mixing. The following tests concern absolute
+differences of acceptance probabilities, with polynomial-size nonuniform
+classical distinguishers and polynomial advice independent of fresh coins.
+
+Take even $L\ge4$, $r=L+1$, $M=2L+5$. The concrete proposal is even
+$n\ge26$, $L=n^4$, $t=r^3$, $T=M^3$.
+
+\status{A. Predict the old first letter}
+Draw $Z$ uniformly iid of length $r$, $J$ an independent uniform
+letter, and $W\sim K_r^t(Z)$. Bound by $\alpha$ the advantage between
+\[
+                       (Z_1,W) \qquad\text{and}\qquad (J,W).
+\]
+
+\status{B. Detect one extra update}
+Draw $X$ uniformly iid of length $M$, $I$ a uniform window position,
+and $X'\sim R_I(X)$. Bound by $\beta$ the advantage between
+\[
+                 (X,I,K_M^T(X)) \qquad\text{and}\qquad
+                 (X,I,K_M^T(X')) .
+\]
+The entire old word is public. Only the replacement, walks and random
+coins are private. The position is public on both sides. A test may
+read, edit, invert, truncate or otherwise compute on the output.
+
+\newpage
+\section{Compiler and security statement}
+Let $z$ be one fixed real gate. Pad the input with $zz$ at each end.
+Write the padded word as $w_1\cdots w_m$. Draw independent uniform
+iid length-$L$ words $S_i$ at the internal cuts. Set $S_0=S_m=z^L$,
+both identities. For a five-letter block $B$ define
+\[
+         \F(a,B,s)=K_M^T(a^{-1} B s).
+\]
+Here inversion of a word is reversal. Publish every gate of the
+concatenation of independently randomized factors
+\[
+          \boxed{\quad \F(S_{i-1},w_i z^4,S_i)\quad(1\le i\le m).\quad}
+\]
+The boundaries are public. The length is $mM$. Every move preserves
+the product. The adjacent masks telescope and the padding evaluates to
+identity. Correctness is pointwise on every assignment, even dirty
+work wires. The compiler runs on just one input. It never uses the
+alternate circuit, the location of a change, or the $t$-step walk.
+
+\begin{theorem}\label{th:result}
+If the two bounds on page 1 hold with polynomial overhead for the
+reductions, then any two equal-length inputs differing in four contiguous
+letters of equal product give full outputs of distinguishing advantage
+at most
+\[
+  \boxed{\quad 5d\alpha+
+       d^5(M-3)\left(15+\frac{20t}{L-2}\right)\beta . \quad}       \tag{1}
+\]
+\end{theorem}
+
+\status{Time and sampling}
+All lengths and times are polynomial in $n$ and the input length.
+For each possible replacement one can compare products on the union of
+at most 24 active wires. Enumerating all $d^4$ candidates takes polynomial
+time with a large constant. The proof uses exact uniform draws. For a strict
+time bound use rejection from a power-of-two range with $n^2$ attempts per
+draw, keeping the old block on exhaustion. Other draws can use a fixed
+fallback. The additive error for a polynomial number of draws, including
+those in reductions, is at most $\poly(n,m,t,T)2^{-n^2}$. The finite
+tests use a faster earlier enumerator.
+
+\status{Scope}
+Both tests concern stationary words even though individual trajectories
+stay in a product fiber. The implication uses those precise games. It
+does not follow from the ability to evaluate forward and inverse functions
+under a secret key. The earlier \href{../20261218-132009-single-toffoli-keys/proof.pdf}
+{two-description test, Section 11} required security of a correlated pair
+as a premise. Here the pair is produced in the proof.
+
+\newpage
+\section{Transporting one hidden letter}
+Fix two consecutive slots in a changed four-slot window. The exterior
+masks $a,c$ and shared mask $s$ are independent iid length-$L$ words.
+This holds even at the ends of the original input by the added padding.
+The reduction builds all other factors using the sampled exterior masks
+and fresh independent interior seeds. In particular it must preserve
+the correlations with adjacent factors outside the selected pair.
+
+Let $P,Q$ be fixed four-letter words and $x,y$ single letters. We
+compare the two central blocks
+\[
+              (P x,\ x Q)\quad\longleftrightarrow\quad(P y,\ y Q).
+                                                               \tag{2}
+\]
+Both products equal $PQ$. Write $Z_0=x s$. For $h\ge0$ draw
+$Z_h\sim K_r^h(Z_0)$. At stage $h$ the two released factors are
+\[
+  K_M^T(a^{-1}P Z_h),\qquad K_M^T(Z_h^{-1}Q c),                    \tag{3}
+\]
+with independent final walks. Only their joint distribution is used.
+The case $h=0$ gives the left side of (2). The same definition starts
+from $y$ on the right.
+
+\begin{lemma}
+At stage $t$, switching from initial $x$ to initial $y$ costs at
+most $d\alpha$.
+\end{lemma}
+\begin{proof}
+If $x=y$ the cost is zero. In A, run the final test with the received
+word in (3) if the public letter is $x$, run its complement if it is
+$y$, and reject otherwise. The independent branch cancels in the signed
+difference. The test gap is exactly the desired signed difference divided
+by $d$. It uses the same received word twice.
+\end{proof}
+
+\status{Recovering an earlier condition}
+If $U$ is iid of length $r$, generate $V\sim K_r^h(U)$ and keep the
+sample only if $V_1=x$. By reversibility the joint law of $(V,U)$
+is the ordinary forward walk from stationarity. Success probability is
+$1/d$, and $U$ on success has the law of $Z_h$. In a security reduction
+one simply rejects on failure. There is no need to evaluate a density or
+find a history. This identity lets an attacker supplied with a public
+iid start implement the nonstationary condition used by the proof.
+
+\newpage
+\section{Using the same mask twice without revealing it}
+\begin{lemma}\label{lem:increment}
+Replacing $h$ by $h+1$ in (3) costs at most
+$2d^5(M-3)\beta/(L-2)$.
+\end{lemma}
+\begin{proof}
+Consider a nonlazy step first, choosing a uniform inner window $j$
+among the $r-3=L-2$ possibilities. Change the first occurrence of
+the mask in (3), then the second. For each of these two comparisons
+one factor is the challenged output. The other has to be simulated
+at the old or the new mask. We first explain how to handle both.
+
+For B, conditional on the public index, exterior letters and window
+product, the old window $u$ and the replacement $v$ are independent
+uniform elements of the same fiber. Let $Y_u$ be the final walk started
+with $u$ and let $Y_*$ denote a final walk from a fresh third draw in
+this fiber. For any polynomial test $D$ which can use both $u,v$ and
+all the indicated public data,
+\[
+\begin{split}
+ \mathbb E[D(u,v,Y_u)-D(u,v,Y_v)]
+ ={}&\mathbb E[D(u,v,Y_u)-D(u,v,Y_*)]\\
+    &+\mathbb E[D(u,v,Y_*)-D(u,v,Y_v)] .
+\end{split}
+\]
+The first term is a B test with $u$ public and $v$ independently
+simulated. The second is the negative of a B test with $v$ public
+and $u$ independently simulated. Thus the price of using both
+possible windows as auxiliary data is at most $2\beta$ in this
+averaged experiment. This step avoids an independence error that
+would arise from separately bounding the two marginal outputs.
+
+To embed the first comparison, require $I$ to lie in the $L-2$ windows
+wholly in the last $r$ letters of $X$. Require the four positions of
+$P$ to match. The first $L$ letters then supply $a^{-1}$ and the last
+$r$ give the old inner word. Use the one-letter reverse check on that
+old word, also when the public window represents the new one. The
+auxiliary draw just described supplies whichever window is missing.
+The reduction now knows both inner words, can produce the other factor,
+and can build all surrounding factors. The acceptance filter before
+the actual test has probability
+\[
+                    \frac{L-2}{M-3}\,d^{-4}\,d^{-1}.
+\]
+It depends on the reconstructed \emph{old} word and leaves the uniform
+window and the conditional redraw with precisely the desired law.
+
+For the second comparison use the first $r$ letters reversed, the
+fixed $Q$ and the exterior $c$. Reversal transports a uniform redraw
+to a uniform redraw at the inverse product. Add the two bounds and
+multiply by $1/2$ for the lazy inner step.
+\end{proof}
+
+\newpage
+\section{Five transfers and fifteen ordinary edits}
+The two paths of $t$ steps and the central A test charge each transfer
+(2) at most
+\[
+              d\alpha+4t d^5\frac{M-3}{L-2}\beta .                \tag{4}
+\]
+A change of four letters in a single five-letter block at equal product
+costs at most $d^5(M-3)\beta$. Indeed require the corresponding public
+index and the one unchanged central letter. On one four-letter pattern
+run the test, on the other run its complement, otherwise reject. The
+fresh replacement law is identical on the two patterns. Each occurs
+together with the central letter and specified position with probability
+$d^{-5}/(M-3)$. The surrounding masks remain iid and can be reused
+to build all other factors.
+
+\status{Explicit schedule}
+Consider input $abcd$ with each letter followed by $z^4$ in its own
+slot. All rewrites below occur on the \emph{starting blocks} in the
+proof. A square can slide across a letter in a three-letter edit,
+extended by one unchanged neighbor in the block.
+\begin{enumerate}
+\item Move $a$ across the two $zz$ pairs to get $z^4a$.
+Change $bz^4$ to $aabzz$. These three ordinary edits allow (2)
+with $x=a$, $y=z$, $P=z^4$, $Q=abzz$.
+The two slots become $z^5,zabzz$.
+\item Change $zabzz$ to $zazzb$ and $cz^4$ to $bbczz$.
+Use (2) with $x=b$, $y=a$, $P=zazz$, $Q=bczz$.
+Change $zazza$ to $z^5$. Thus the four slots now read
+$(z^5,z^5,abczz,dz^4)$. This uses three more ordinary edits.
+\item Change $abczz$ to $abcdd$. For the alternate input $a'b'c'd'$
+of the same product, change the first four letters of this slot to
+$a'b'c'd'$. Apply (2) with $x=d$, $y=d'$, $P=a'b'c'd'$, $Q=z^4$.
+Change $a'b'c'd'd'$ to $a'b'c'zz$. These are three ordinary edits
+and one transfer.
+\item Reverse the first two stages of the alternate word.
+\end{enumerate}
+This gives five transfers and fifteen ordinary edits. Combining these
+costs proves Theorem~\ref{th:result}. The argument permits coincident
+letters and edits that happen to be holds. It uses no idle symbol,
+optimal decomposition, or paths on the full permutation table.
+
+\newpage
+\section{Boolean iO and which security is needed}
+\status{Conditional consequence}
+Use the prior \href{../20261218-110716-four-gate-hybrids/proof.pdf}
+{compiled path theorem, Theorem 1 and equation (7)}, which is an
+author argument awaiting independent review. For Boolean size bound
+$S$ and $k$ inputs it provides common-width, common-length native
+lifts of equivalent circuits with a path of at most
+$2^k\poly(S,m)$ four-letter rewrites. The implementation uses
+$O(S+1)$ wires, common length at least $C(S+1)^3$ and polynomial
+preparation. Additional unused wires are allowed. The compiler does
+not traverse this path.
+
+Use the construction on page 2 on the lift, with its fixed initialization
+and readout. For each hybrid, a nonuniform test may hardwire the
+original Boolean pair and the edge. By (1) the advantage is at most
+\[
+  2^k\poly(S,m)
+       \left(5d\alpha+d^5(M-3)
+                 \left(15+\frac{20t}{L-2}\right)\beta\right).
+\]
+If both tests have advantage at most $2^{-n^\gamma}$ for some fixed
+$0<\gamma<1$ and all polynomial-size nonuniform tests, choose $n$
+even and polynomially large in $S+\lambda+1$ to fit the lift and
+satisfy $n^\gamma\ge 2(k+\lambda+1)$. This gives general Boolean iO
+at external security parameter $\lambda$. The error from bounded
+sampling remains negligible. Ordinary negligible error at a single
+step need not survive the exponential path length.
+
+\status{A concrete implementation of the lift}
+Let $s,t$ be two selector bits and $w$ the work wires. A reversible
+AND/NOT evaluator $A$ writes the result in $w_o$ on initially zero
+work with both selectors one. For fresh registers $i,j,h$, construct
+$X$ adding $x_i s t [w=0]$ to $j$ and
+$V=A^{-1}T(w_o,j\to h)A$. The commutator $XVX^{-1}V^{-1}$ toggles
+$h$ by $x_i s t [w=0]C(x)$ on every state. For $X$, the factors are
+$s,t$ and $s+w_a$ over $\mathbb F_2$ for the work wires. Multiply
+them on a balanced tree by using a borrowed register in the commutator
+of two controlled additions. The code in \texttt{boolean.py} implements
+this calculation and the examples in Section 8. The construction of
+the general proof path is a separate dependency.
+
+\status{Scope of the assumptions}
+A includes the problem of producing an exposed key for shifted masks.
+B asks whether one can detect an extra step \emph{given} the starting
+word. In B both potential outputs always have the same product for each
+public input. Exposing the original word in A instead would allow a
+direct consistency test. The disclosure pattern matters.
+
+\newpage
+\section{A lower bound for A and an upper bound for B}
+\status{A. A syntax test}
+Put $k=\min(r,\lfloor n^{5/2}\rfloor)$. Choose $j$ uniformly from
+$1,\ldots,k$ and test whether the advertised letter occurs an odd
+number of times among the first $j$ output positions. For
+$t=o(rk)$ as $n\to\infty$ the gap tends to one. In addition, for
+absolute constants $c,C>0$ the test that simply compares the old
+letter to the first output letter has gap at least
+\[
+                 \frac c k (1-C/(rk))^t
+\]
+for sufficiently large $n,r$. These claims use the prior
+\href{../20261218-113701-public-identity-test/proof.pdf}
+{four-letter census, Lemma 1}, pending independent review.
+
+\begin{proof}
+Fix one gate $a$. Let $f$ be the average over the $k$ prefixes of
+$(-1)$ raised to the count of $a$, and $h=\mathbf1_{X_1=a}-1/d$.
+At stationarity $\langle h,f\rangle=-2(1-1/d)d^{-1}
+k^{-1}\sum_{j=1}^k(1-2/d)^{j-1}=-(2+o(1))/d$.
+By wire symmetry the signed odd-count test gap is
+$-d\langle h,K_r^t f\rangle/2$.
+
+The census bounds the probability that a random update changes any
+gate-count parity by $O(n^{-5})$. By symmetry and at most eight
+toggles the probability for $a$ is $O(n^{-5}/d)$. Only $O(k)$
+windows can matter. At most three prefixes cut that window, contributing
+a change of at most $6/k$ and only if $a$ appears in either block,
+of probability at most $8/d$. All later prefixes need a parity change.
+Thus $\langle f,(I-K_r)f\rangle=O((k n^{-5}+1/k)/(rd))=O(1/(rkd))$.
+The lazy chain is positive semidefinite. The squared norm of
+$(I-K_r^t)f$ is at most $t$ times this energy. Cauchy--Schwarz gives
+the first claim.
+
+Discard eigenvectors of $I-K_r$ above $C/(rk)$. The discarded part
+of $f$ has norm $O(1/\sqrt{Cd})$, so with $C$ large the retained
+correlation with $h$ has magnitude at least $1/d$. Center $f$ first.
+Its variance is at most $4k/d$ since it equals one unless $a$ occurs.
+The retained squared norm of $h$ is therefore at least $1/(4kd)$.
+The first-letter equality gap is $d\langle h,K_r^t h\rangle$, proving
+the second bound.
+\end{proof}
+For polynomial $r$ the second bound excludes $t=O(rk\log n)$ for
+negligible error. It does not exclude the intended cubic time.
+
+\newpage
+\section*{7 continued \quad A bound even for unlimited computation}
+\status{B. Unconditional upper bound}
+Write $\beta_{\rm TV}$ for the TV distance in experiment B. Then
+\[
+           \beta_{\rm TV}\ \le\ \sqrt{\frac{2M\log d}{T+1}}.        \tag{5}
+\]
+This holds with the old word and the window index visible. No gap or
+mixing estimate for a product fiber is needed.
+
+\begin{proof}
+Use natural logarithms. For a stationary chain $(X_j)$ write
+$J_t=I(X_0;X_t)$ for mutual information. The differences
+\[
+ J_t-J_{t+1}= I(X_1;X_{t+1}\mid X_0)
+\]
+are nonnegative and nonincreasing by the Markov property, stationarity
+and conditional data processing. Their sum through $T$ is at most
+$H(X_0)=M\log d$. In particular the last difference is at most
+$M\log d/(T+1)$.
+
+Write $p_x=K_M^T(x,\cdot)$ and $q_x=K_M^{T+1}(x,\cdot)$.
+Let $R$ be the average of the nonlazy window redraws, so
+$K_M=(I+R)/2$. Convexity, the triangle inequality and then Pinsker's
+inequality give
+\begin{align*}
+\beta_{\rm TV}
+ &\le \mathbb E_{x,v\sim R(x)}\TV(p_x,p_v)\\
+ &\le 2\mathbb E_{x,v\sim K_M(x)}\TV(p_v,q_x)\\
+ &\le \sqrt{2\mathbb E_{x,v\sim K_M(x)}
+                   D_{\rm KL}(p_v\Vert q_x)}
+ =\sqrt{2(J_T-J_{T+1})}.
+\end{align*}
+In each expectation $x$ is stationary. The middle expression averages
+the two distances to $q_x$ using the lazy coin. This proves (5).
+\end{proof}
+
+\status{What it buys}
+For any fixed inverse-polynomial target on the B contribution in (1),
+$T$ can be enlarged polynomially, holding $t$ fixed as a polynomial.
+For example let $C_B=d^5(M-3)(15+20t/(L-2))$ and take
+$T\ge 2M\log(d) C_B^2/\eta^2$. Then a single chosen edge costs
+at most $5d\alpha+\eta$. This reduces that limited goal to A alone.
+At cubic time (5) gives only $O(\sqrt{\log d}/M)$ before the loss.
+Choosing $\eta$ exponentially small by this method would take
+exponential time. A computational bound is still needed for Boolean iO.
+
+\newpage
+\section{Cutting an exposed Boolean obfuscation}
+\status{Direct attack}
+Consider $(x_0\wedge x_1)\wedge x_2$ and $x_0\wedge(x_1\wedge x_2)$.
+Use the same work wires 3 and 4 and the same public layout.
+Their guarded lifts first differ at
+$g=T(0,1\to3)$ versus $h=T(1,2\to3)$.
+The lifts have identical action on all states. Common length padding
+can be appended. Let $D$ be the known common literal prefix before this
+gate, including the two new padding gates.
+
+Read the published word through the end of the first differing factor.
+All earlier masks cancel, so the prefix product is exactly $DgS$ or
+$DhS$, where $S$ is an iid length-$L$ mask. Precompose on the output
+side by $gD^{-1}$. This gives $S$ versus $ghS$. Let $x$ have ones
+exactly on wires 0 and 1, and let $y=gx$. The product $gh$ interchanges
+$x,y$. Choose one of $x,y$ fairly and accept if the recovered permutation
+fixes that point. The adversary uses only the released list and public
+Boolean pair. The readout of the complete Boolean program is identical
+in both cases.
+
+\begin{theorem}
+For even $L$, at every outer walk duration, this attack has gap
+\[
+  v^\top P^L v \ \ge\
+  \left(1-\frac{2}{\binom n2}-\frac1d\right)^L,\qquad
+  v=(e_x-e_y)/\sqrt2,
+\]
+where $P$ applies one iid uniform Toffoli to a bit string.
+\end{theorem}
+\begin{proof}
+The gap is the average return probability on $x,y$ minus the average
+probability of moving to the opposite point. This is the displayed
+quadratic form. The matrix $P$ is symmetric. At weight $w$ the
+probability of moving is $\binom w2/\binom n2$, and $P(x,y)=1/d$.
+Thus $v^\top P v$ is the base shown above. Apply convexity of $z^L$
+for even $L$ to the spectral measure of $v$.
+\end{proof}
+
+\status{Consequence}
+$L=O(n^2\log n)$ fails negligible security for this compiler outright.
+At $L=n^4$ the estimate excludes target error $2^{-n^\gamma}$ for
+$\gamma>2$, leaving the proposed smaller exponents open. At $n=26$
+the exact gaps for $L=12,22,128,512$ are respectively $0.927865$,
+$0.872821$, $0.485831$, $0.106456$ rounded. The integer recursion in
+\texttt{prefix.py} counts the three relevant bits and the remaining weight.
+The attack also applies at any known cut of a compiler with the same
+product structure, whenever the relative prefix permutation swaps two
+points as above.
+
+\newpage
+\section{Separating two kinds of exposure}
+\status{Observed on the actual reduced compiler}
+At $n=26,L=22$, both raw lifts have 58 letters. After the four guard
+letters and expansion each release has 3,038 gates. The affected factor
+has zero-based index 26, with end cut 1,323. A syntax test accepts if
+$g$ occurs anywhere in this 49-letter factor. With four fresh seeds,
+512 draws per world, the hits were 509 versus 4, a gap of $0.98633$.
+The independent-trial 95\% Hoeffding interval clipped to the possible
+range is $[0.9014,1]$. This is an attack on a reduced compiler. The
+semantic prefix attack shows that such a signal alone cannot identify
+leakage solely due to the spelling of a permutation.
+
+\status{A diagnostic that equalizes all factor maps}
+For this pair only, let $u,v$ be the two starting words. Compute
+$D_i=(u_1\cdots u_i)^{-1}(v_1\cdots v_i)$, including the guard letters.
+Draw the mask at every internal cut as $D_i^{b_i}S_i$, independently
+uniform in the exponent modulo the order of $D_i$, times an independent
+random tail. Use fixed lengths per cut. Couple the second world by
+decreasing every exponent by one. The new mask is $D_i^{-1}$ times
+the old one, so the two prefix products agree at every boundary.
+Cancellation gives equality of all factor functions jointly. For the
+example the orders are 1, 2 and 4 by exact enumeration on the 13 used
+wires. This is a paired diagnostic. An obfuscator given only its own
+input cannot generally compute these differences.
+
+At the affected factor, the left difference is identity and the right
+difference is $gh$. The left mask has 22 iid gates. Use either $zz$ or
+$gh$ followed by 20 iid gates for the right mask. A second spelling
+uses $z^8$ or $(zhz)(zhzhg)$ followed by 14 iid gates, since $zhzh=g$
+for $z=T(0,1\to2)$. At other cuts, bounded powers of their own
+difference can be padded to a common length by squares. Only the
+affected factor is read, and only its exact marginal was simulated.
+With opposite bits, identical tails and independent final walks, the
+same presence test gave the following paired results.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Spelling & Pairs & First hits & Second hits & Signed gap\\
+\midrule
+Two letters &512&256&256&0\\
+Eight letters &512&264&263&0.00195\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two simultaneous 95\% Hoeffding half-widths are $0.13084$.
+The test is inconclusive after matching. Other descriptions or
+other tests can behave differently.
+
+\newpage
+\section{An exact local fix and a wider attack}
+\status{Proved}
+For any polynomial $b\ge2$ there is a one-input preprocessing that
+makes the joint law of any $b-1$ published factors exactly independent
+of a fixed-length input, even if the inspected indices are chosen
+adaptively. Here an inspection gives the entire string of one factor.
+Unrestricted description access still defeats this modification for
+short masks.
+
+Use a public catalogue of all $d$ native letters at each original slot.
+For the catalogue entry $g$ share the selector bit
+$\mathbf1_{\{\text{old letter}=g\}}$ as $b$ uniform bits with that XOR,
+independently across entries. Represent zero as $z^4$ and one as a
+four-gate relay $ABAB=g$. For $g=T(i,j\to k)$ use
+$A=T(i,j\to u)$ and $B=T(i,u\to k)$ with distinct spare $u$.
+Each entry computes the indicated power of $g$. Append $z^{12}$
+and apply the page 2 compiler to the enlarged word.
+
+For each entry, any $b-1$ shares are jointly uniform. Regardless of
+how the inspected indices are chosen, each noticed factor depends on
+at most one share, its two masks and its private walk. Sample the
+masks consistently and any newly noticed share as a fresh fair bit.
+Until $b$ distinct shares of a single entry are read, this simulation
+gives exactly the real law. The distribution of lengths is fixed.
+For the full security implication, the
+\href{../20261218-110716-four-gate-hybrids/proof.pdf}{earlier five-letter
+buffer lemma and padding argument} connect each realization to its
+original word with common padding. Contract each relay and cancel
+squares, increasing slack from at least twelve. This adds polynomial
+path length and retains the conditional reduction. No security follows
+just from independence of the small views.
+
+\status{A test reading $b$ factors}
+Read the first factor of every share in the catalogue entry for $g$
+at the first differing slot of the AND pair. These indices are four
+positions apart, so conditional on the bits their masks and walk coins
+are independent. If a binary detector has acceptance probabilities
+$p_0,p_1$ on a single share, XOR of its $b$ predictions has absolute
+gap $|p_0-p_1|^b$. Indeed the expected sign of each prediction is
+$1-2p_i$. Taking products and averaging subject to the parity constraint
+gives the claimed difference.
+
+At $n=26,L=22$, testing for $T(0,1\to4)$ gave 1 versus 512 hits out
+of 512 each. For $b=8$ the plug-in gap is $0.98448$ with a 95\%
+lower bound $0.48349$ from the common single-bit confidence event.
+The experiment estimated the two one-bit rates. The power formula is
+exact. Also, at the end of the entire catalogue entry, the old prefix
+attack still works for every $b$.
+
+\newpage
+\section{A modification protecting every complete factor map}
+\status{Conditional under the earlier oracle-mask result}
+Take the full output of the page 2 compiler, with factors $Y_i$.
+Draw new independent masks $R_i$ at every internal cut, identity at
+the ends. Before release, rerandomize each whole
+$R_{i-1}^{-1}Y_i R_i$ with a public product-preserving word algorithm,
+for example the same four-slot walk at the new length. Use fixed
+padded lengths and keep all masks private. This operation is efficient
+postprocessing of the original output, so the implication from A and B
+is preserved. A rule that leaves the mask boundaries readable can be
+undone and is unsuitable for a security claim.
+
+If the $R_i$ are independent uniform permutations of the strings of
+weight at least two, extended by fixing the other strings, then all
+prefix functions at internal boundaries are independent uniform
+permutations on that domain. Indeed, conditional on the entire old
+output, they have the form $(Y_1\cdots Y_i)R_i$. The final product
+is fixed. All complete factor functions can be recovered by taking
+successive prefix differences. Thus their joint functional law depends
+only on the endpoint.
+
+Replacing one $R_i$ at a time by a secure forward-and-inverse oracle
+PRP on this domain gives the same conclusion computationally for
+arbitrary polynomially many adaptive queries to complete factors,
+inverses and their products, up to a polynomial loss. A simulator can
+answer every such query, sampling ideal permutations by deferred
+decisions. A candidate native family, conditional on low-depth PRFs,
+is described in \href{../20261218-132009-single-toffoli-keys/proof.pdf}
+{the preceding note, Sections 14--18}. That author proof awaits review.
+Full gate-list access includes arbitrary cuts \emph{inside} a factor.
+The oracle simulation cannot print those gates. There is no claim of
+an unconditional repair of description security.
+
+\status{Remaining question}
+The most useful one-word target appears to be A at long times. For
+a public letter and one full output, is there still a test that can
+recover evidence of the original first letter, once evaluations of the
+endpoint cease to help? B has a quantitative information bound, but
+it too needs a much smaller computational error for the iO reduction.
+No proof of either required bound or of their failure at the intended
+full schedule is given here.
+
+\status{Parameter and review limits}
+The proposed asymptotic law uses all $n$ wires. Pure Toffolis do not
+exist below three wires. The compiler handles empty inputs by its
+guards, and a width-four edge exists only for input length at least four.
+Identity length need not be even in this alphabet. The even mask length
+only supplies the deterministic boundary identities. No transposition
+sampler, spin completeness result or group-wide mixing theorem is assumed.
+\end{document}

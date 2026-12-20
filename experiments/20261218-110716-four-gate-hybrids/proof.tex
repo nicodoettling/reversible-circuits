@@ -1,0 +1,724 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{06675E}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Four-gate rewrites and obfuscation}
+\fancyhead[R]{\small\color{ink}Research note \quad 18 December 2026}
+\fancyfoot[R]{\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\scr}{\mathsf{Scr}}
+\newcommand{\adv}{\operatorname{Adv}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+{\color{ink}\huge\bfseries From a single four-gate rewrite to iO\par}
+{\large A conditional reduction using ordinary positive Toffoli gates\par}
+\medskip
+\status{Author argument, pending independent review}
+We give a deterministic path construction and isolate one unproved
+computational hypothesis. The path may take exponential time.
+Every intermediate circuit has polynomial size at the parameters
+used for obfuscation. The proposed obfuscator never traverses this path.
+
+Let $\mathcal T_n$ consist of the $\binom{n-1}{2}n$ ordinary gates
+$T(a,b\to c)$ on distinct wires, with unordered positive controls.
+They add $x_ax_b$ to $x_c$ over $\F$. Products act rightmost first on
+every assignment to the wires. A word means its complete ordered list,
+with all wire labels public. Write $W\leftrightarrow W'$ if they differ
+only in a nonwrapping window of four consecutive gates whose old and new
+products are equal. A smaller equal-length edit embeds in such a window
+by leaving its other letters alone. There is no idle letter.
+
+\begin{theorem}[Path for compiled Boolean circuits]\label{thm:path}
+For Boolean circuits on $k$ inputs with common output arity and common
+description bound $S$ counting inputs, outputs and bounded-fan-in gates,
+there is an explicit polynomial-time compiler to Toffoli words on
+$O(S+1)$ wires. At a common padded length $B\ge C(S+1)^3$ for an
+absolute $C$, any two equivalent circuits have compiled words joined by
+\[
+             \ell\le 2^k\,\poly(S+1,B)
+\]
+four-gate rewrites. Every intermediate word has exactly $B$ gates, and
+its permutation is the same on every state. Runtime includes the output length. The compiler allows extra
+wires chosen in advance. The Boolean function is recovered by a fixed
+initialization and readout. Unequal functions give unequal permutations.
+\end{theorem}
+
+\begin{theorem}[Computational consequence]\label{thm:io}
+Suppose a polynomial-time functionality-preserving randomizer hides
+each four-gate rewrite in the quantitative game of Section~\ref{sec:game},
+with advantage at most $2^{-\kappa^\alpha}$ for some fixed $0<\alpha<1$
+against polynomial-size nonuniform distinguishers. Then general Boolean
+indistinguishability obfuscation follows with polynomial overhead.
+\end{theorem}
+
+\status{Scope}
+This is a chosen-pair, full-description claim. It needs no uniform
+identity sampler, no security of random starts, and no separate hiding
+hypothesis for arbitrary identity words. Its quantitative assumption
+is stronger than ordinary negligible single-edge advantage. Section~\ref{sec:local} shows that one random update inside a public uniform
+eight-gate identity suffices. Security of the heat bath remains open. A proof for this restricted
+image of a compiler leaves open a polynomial peak bound without
+extra wires for arbitrary input words in the supplied spin paper.
+
+\newpage
+\section{The assumption and the hybrid loss}\label{sec:game}
+
+Use an even security parameter $\kappa$, $25\le n\le\kappa$, and
+$B=\kappa$. Inputs $W,W'$ are any adjacent words in $\mathcal T_n^B$.
+For a first specific candidate, append $\kappa$ copies of the same
+public gate $g_*=T(1,2\to3)$ to either word. This suffix is identity.
+At length $M=2\kappa$ take $T=M^3$ steps. Hold with probability $1/2$.
+Otherwise choose a uniform start in $1,\ldots,M-3$ and redraw the
+four gates uniformly among \emph{all} ordered Toffoli quadruples with
+the old product, including the old block. No wrapping or gate noise
+is used. The output law $\scr_{\kappa,n}(W)$ is the final word.
+The complete algorithm is public and the fresh coins and history are
+private. Only this finite-time distribution enters the game.
+
+Enumeration costs polynomial time in $n$ per update, since a candidate
+and the old block touch at most 24 wires together. Exact finite choices
+can be implemented by drawing from the next power of two and repeating
+on overflow. For strict polynomial time, cap each choice at $\kappa^2$
+attempts and hold on exhaustion. The error is at most
+$2M^3 2^{-\kappa^2}$ in TV, and every outcome remains correct.
+Fix the capped algorithm for the computational test. The cubic schedule
+is a concrete conjecture to test. The reduction also applies to another
+specified polynomial-time randomizer with the stated interface.
+
+\status{Conjecture (four-gate hiding)}
+For some fixed $0<\alpha<1$, for every polynomial $q$ and all sufficiently
+large even $\kappa$, uniformly over $n,W,W'$ as above, all auxiliary
+strings $z$ of length at most $q(\kappa)$ independent of fresh coins, and
+all Boolean distinguishers $D$ of size at most $q(\kappa)$, require
+\[
+\begin{split}
+ \big|\Pr[D(W,W',z,\scr_{\kappa,n}(W))=1]
+  -\Pr[D(W,W',z,\scr_{\kappa,n}(W'))=1]\big|
+       \le 2^{-\kappa^\alpha}.
+\end{split}
+\]
+The challenge promise is decidable in polynomial time. The same bound
+is needed for worst-case edges, even at nonidentity endpoints.
+This formulation strengthens the required \emph{advantage} only.
+A bound for adversaries of subexponential size is unnecessary here.
+
+\begin{proof}[Proof of Theorem~\ref{thm:io} given Theorem~\ref{thm:path}]
+For external security parameter $\lambda$, choose a common even
+$\kappa$ polynomial in $\lambda+S+1$ large enough for the path bound,
+the width, and $\kappa^\alpha\ge 2(k+\lambda)$. An integer exponent
+larger than $\max(3,1/\alpha)$ and a sufficient fixed factor work.
+Compile the given circuit at length $\kappa$, apply $\scr$ once and
+supply the fixed initialization and readout. Correctness is pointwise.
+
+For a fixed challenge pair, hardwire the original descriptions and all
+auxiliary information into the final test. At any edge on the path this
+test can ignore the edge descriptions. By the triangle inequality the
+advantage is at most
+\[
+           2^k\,\poly(S+1,\kappa)\,2^{-\kappa^\alpha}.
+\]
+It is negligible for $S$ polynomial in $\lambda$. The quantifiers
+permit using any edge on the path without efficiently finding it.
+The compiler needs only its own input circuit.
+\end{proof}
+
+\newpage
+\section{One random update inside an eight-gate identity}\label{sec:local}
+
+It suffices to draw the challenged
+rewrite at random inside a short identity. The surrounding circuit
+is still adversarial. Write $d=|\mathcal T_n|$ and
+$\mathcal J=\{H\in\mathcal T_n^8:\ H=\id\text{ as a permutation}\}$.
+Both $\mathcal J$ and the local update below can be enumerated in
+polynomial time by truth tables on at most 24 active wires per comparison.
+
+\status{Alternative single assumption}
+For every public prefix $P$ and suffix $Q$ with $|P|+|Q|=\kappa-8$,
+sample $H$ uniformly in $\mathcal J$. Choose a uniform start in
+$\{1,\ldots,5\}$ and redraw the four letters in $H$ there uniformly
+at the same product. Call the result $H'$. This single update has no
+extra lazy coin. Both the position and $H'$ are private. Require
+\[
+  (P,Q,H,\scr(PH Q))\qquad\text{and}\qquad
+  (P,Q,H,\scr(PH' Q))
+\]
+to have distinguishing advantage at most $\epsilon=2^{-\kappa^\alpha}$
+with the other quantifiers, auxiliary data and independent randomizer
+coins of Section~\ref{sec:game}. Fix advice before drawing $H$. The uniform draws define the game
+exactly. Capping the draws as in Section~\ref{sec:game} costs a negligible
+additive $O(2^{-\kappa^2})$. Revealing $H$ matters. Without it the two
+starting distributions are already identical by stationarity.
+
+\begin{proposition}\label{prop:local}
+Theorem~\ref{thm:io} still holds under this alternative assumption alone.
+The worst-case four-gate game implies the alternative game by averaging.
+In the reverse direction we obtain security for four-letter changes in
+words with eight reserved slots, with only polynomial loss.
+\end{proposition}
+
+\begin{proof}
+Fix $P,Q$ and a polynomial-size test of the final word, with arbitrary
+fixed advice. Let $f(u)$ be its acceptance probability on $\scr(PuQ)$.
+The update matrix $K$ on $\mathcal J$ is symmetric by equal-product
+resampling. Every nontrivial legal edge has $K(u,v)\ge1/(5d^3)$
+since the fourth letter is determined by the first three. For such an
+edge with $f(u)>f(v)$ take $L=\{a:f(a)\ge f(u)\}$. Its membership
+table fits in nonuniform polynomial advice since $|\mathcal J|\le d^7$.
+Gate the test on the event $H\in L$. Its advantage is
+\[
+ \frac{1}{|\mathcal J|}\sum_{a\in L,\,b\notin L}K(a,b)(f(a)-f(b))
+ \ \ge\ \frac{f(u)-f(v)}{5d^3|\mathcal J|}.
+\]
+Internal terms cancel and every crossing term is nonnegative. Thus
+each edge costs at most $5d^{10}\epsilon$.
+
+Any $UV\in\mathcal J$ with four letters per half goes in one step
+to $V^{-1}V$. Recolor the middle equal pair to $g_*g_*$, slide it
+to the end and repeat. At most $1+4+3+2+1=11$ steps reach $G=g_*^8$.
+Thus any change of the identity block costs at most $110d^{10}\epsilon$.
+
+Compile at length $\kappa-8$ and append $G$ before randomization.
+A buffer $G$ moves past any letter $a$ by changing $G$ to $a^8$ and
+back one position over. To replace $U$ by $V$ of equal product and
+length four, bring $G$ immediately to the right, and use
+\[
+                 U G\ \longrightarrow\ U U^{-1}V
+                        \ \longrightarrow\ G V .
+\]
+Both substitutions change an eight-letter identity. Return $G$ to
+the end. These $O(\kappa)$ changes per original edge increase only the
+polynomial factor in the hybrid sum. Apply Section~\ref{sec:game}
+with room for eight more slots.
+\end{proof}
+
+\status{One sufficient scale}
+Even restricting this game to $\kappa=n^4$ for even $n$ suffices.
+Increase $n$ polynomially in $S+\lambda+1$ to fit the compiler, with
+$n^{4\alpha}\ge 2(k+\lambda)$. Leave unused wires untouched initially.
+This uses $2n^4$ gates at output, polynomial in the wire count.
+
+\newpage
+\section{Why decomposition matters}
+
+Shmueli and Zhandry, \href{https://opencryptology.org/2025/486/versions/20250716T143701Z.pdf}
+{\emph{On One-Shot Signatures, Quantum vs Classical Binding, and
+Obfuscating Permutations}}, July 2025 version, Definition 38, use
+permutation sequences with small forward and inverse circuits at every
+index. Their steps can compose on the right with a swap of neighboring
+\emph{points}. Their involution example in Section 5 already includes
+Toffoli permutations. Theorem 39 assumes subexponentially secure
+one-way functions and iO. We borrow the decomposition idea only.
+We do not invoke a PRP construction to prove iO.
+
+\status{Proved illustration}
+An ordinary Toffoli on $n$ wires has exactly $2^{n-3}$ disjoint point
+swaps on $N=2^n$ states. Index by assignments to the other $n-3$ wires.
+Every prefix has a small self-inverse circuit using a threshold comparison
+on this index. The number of arbitrary point swaps is optimal, because
+each transposition changes the cycle count by one. With the target bit
+as the least significant bit these are also neighbor swaps of integer
+labels. This is a semantic decomposition. An intermediate permutation
+can differ from its predecessor on a publicly named input, making the
+two immediately distinguishable by execution. A literal size-four
+rewrite in our game must preserve the entire permutation instead.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.28\linewidth}p{.29\linewidth}p{.34\linewidth}@{}}
+\toprule
+ & Decomposition of a permutation & Present path of implementations\\
+\midrule
+What changes & A pair of points & At most four literal gates\\
+What stays small & Forward and inverse circuits & The entire intermediate word\\
+What stays fixed & Domain & All-state circuit functionality\\
+Index of the long path & Point or neighbor swaps & Boolean inputs and local proof steps\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Our construction separates the Boolean inputs by testing them on
+read-only wires. For any one input, a reversible evaluator moves a
+specified assignment of its work wires to another specified assignment.
+We move a gate conditioned on that assignment through the evaluator.
+The two implementations then agree on the output bit for that input.
+We perform this substitution recursively, retaining only the pending
+siblings along one recursion branch. There is no materialized truth table.
+
+\subsection{The temporary rewrite calculus}
+To make this idea literal, first allow the following changes in context,
+in either direction. A later padding argument removes all length changes.
+\begin{enumerate}
+\item Insert or delete $gg$ for a native gate $g$. Swap two commuting gates.
+\item Replace a four-letter word by an equal four-letter word.
+\item On four distinct wires allow the relay contraction
+\[
+ A=T(x,i\to j),\quad B=T(x,j\to h),\qquad
+                   ABAB\ \longleftrightarrow\ T(x,i\to h).
+\]
+\end{enumerate}
+The last equality follows by evaluating the two toggles of $h$.
+A free group cancellation of whole words is implemented letter by
+letter. Reversing any derivation gives the reverse path. Inverting each
+word is also available, since a reversed relay is exchangeable for
+the displayed one by rule 2. Macro equalities below always denote
+derivable transformations, with their cost accounted for.
+
+\newpage
+\section{Controlled additions as words}\label{sec:calculus}
+
+There are two disjoint sets of wires. Base wires $q$ carry variables.
+Other wires are used as source, destination and intermediate registers.
+All may start in arbitrary states. A label $a$ is a base variable or
+the XOR of two base variables. Write $E_{ij}(a)$ for adding $a\,x_i$
+to $x_j$. Its word consists of one or two ordinary Toffolis. For a
+nonempty list $F$ of labels, $E_{ij}(F)$ will add
+$x_i\prod_{a\in F}a$ to $x_j$. Set $[U,V]=UVU^{-1}V^{-1}$.
+On a path of distinct register wires, split $F$ into consecutive
+nonempty lists $L,R$. For the register $h$ at the split define
+\[
+             E_{ij}(F)=[E_{ih}(L), E_{hj}(R)].                    \tag{1}
+\]
+This action follows by direct evaluation and restores all intermediate
+registers. A balanced word splits after $\lfloor |F|/2\rfloor$ at
+every node. With $r=|F|$ it has length $O(r^2)$, since each leaf
+has depth at most $\lceil\log_2 r\rceil$ and every level doubles copies.
+A word with an arbitrary root split and balanced children also has
+length $O(r^2)$. Call these the allowed forms in the next lemma.
+The endpoints are fixed. Internal registers are chosen freely and
+distinctly along the path.
+
+\begin{lemma}[Ordered products]\label{lem:forms}
+For a fixed list of $r$ labels, any two allowed forms and their
+inverses can be transformed into one another by the temporary rules.
+The number of edits is polynomial in $r$, peak length $O(r^2)$ and
+a pool of $O(r)$ extra register wires suffices.
+\end{lemma}
+
+\begin{proof}
+We give details because equality as permutations alone would not prove
+a rewrite lemma. For one label, its one or two letters commute and
+square to identity. For two single-variable labels the four-letter
+bracket can change its intermediate wire, exchange the two variables
+or invert by rule 2. For sums, expand the bracket by the free identities
+\[
+ [UV,W]=U[V,W]U^{-1}[U,W],\qquad
+ [U,VW]=[U,V]V[U,W]V^{-1}.                                      \tag{2}
+\]
+A resulting single-variable bracket can move to a fresh intermediate
+wire by rule 2. It then commutes letter by letter with both original
+types of factors, sharing only a source or only a destination. Thus
+remove the conjugators in (2) one expansion at a time. The resulting
+brackets commute with one another after fresh choices and can be
+inverted individually. This proves the base cases, including reversal
+of label order at size two.
+
+Assume the assertion at all smaller sizes, and first compare forms
+\emph{up to inversion}. Consider three consecutive nonempty pieces with
+balanced words $A,B,C$ along consecutive parts of one path. Put
+$D=[A,B]$ and $E=[B,C]$. We can commute $A,C$ letter by letter.
+The induction hypothesis permits commuting $D,E$ because both have fewer
+than $r$ labels and their four endpoints are distinct. Change all
+internal wires to disjoint fresh ones, commute, then change back.
+Induction also gives $E^{-1}=E$ by a path.
+
+
+Writing $\,{}^U V=UVU^{-1}$, the two expansions of $ABC$ in reverse
+order give
+\[
+  D E\, C B A= A B C= {}^A E\,{}^C D\, C B A .
+\]
+Cancel the common tail. Commute $D,E$ and rearrange to obtain
+\[
+  [D,C]=D({}^C D)^{-1}
+          = E^{-1}{}^A E= [E,A]=[A,E]^{-1}.                    \tag{3}
+\]
+The reversal in (3) is deliberate. No involution statement for a
+size-$r$ bracket has been used. Each displayed manipulation is a
+constant number of substitutions in smaller words, commutations and
+free insertions or cancellations.
+
+For any two distinct cuts $a<b$, partition into lengths $a,b-a,r-b$.
+Equation (3) moves the root from cut $b$ to cut $a$, up to inversion.
+The child words on either side can be put in the required forms by
+induction, including the possibly unbalanced $D$ and $E$. Use a fresh
+connecting path of registers for (3), matching each of the two outer
+root wires when distinct. To handle coincident roots let
+$p=\lfloor r/2\rfloor$ and $p'=p+1<r$ for $r\ge3$. From the starting
+cut go to $p$ if necessary, with a fresh root. To reset the root at $p$
+take $p\to p'\to p$ through a fresh root. Choose the root at this last
+$p$ to be the desired one if the goal cut is $p$, or fresh otherwise,
+then go to the desired cut. At each rotation with distinct roots pick
+all remaining internal wires fresh. When the cut positions are fixed,
+child forms can be changed individually by induction, first to fresh
+auxiliaries if needed. All context wires may be used temporarily since
+the substitutions are identities of permutations on arbitrary states.
+
+It remains to invert a root $Z=[U,V]$. We can move $Z$ to a form
+or its inverse whose internal wires avoid $U$, by the preceding
+up-to-inversion argument. It shares only the source with $U$ and
+commutes with it letter by letter. Undo those changes to get $UZ=ZU$
+by a path. But $UZU^{-1}=Z^{-1}$ by $U=U^{-1}$ at smaller size and
+free cancellation. This closes the induction without assuming the
+new root's order. It suffices to do this inversion at the balanced
+cut on the route through $p$.
+
+\textit{Cost.} Each call uses a bounded number of direct smaller calls
+and polynomial work outside them. In particular commuting two smaller
+forms costs a bounded number of changes of representation and at most
+a quadratic number of swaps in their written lengths. For precision,
+route each input and output to a balanced form separately, using only
+rotations between an arbitrary cut and $p$, or between $p$ and $p'$.
+To invert a balanced form use the two rotations through $p'$ just
+described without invoking inversion at size $r$ again.
+The only direct recursive calls in a rotation concern one of its three
+pieces, a child of an endpoint form, or the two-piece lists of $D,E$.
+In the last case one can request their prescribed cut or the balanced
+cut. When changing their internal registers for commutation use a
+balanced fresh form.
+
+For $r\ge 40$, a child call of size $r'>0.9r$ can only involve a
+nearly full two-piece list or an original child of that size. The
+original child is balanced. In the two-piece list one piece has size
+$p$ or $r-p$ and the other has size at least $0.9r-\lceil r/2\rceil$.
+Thus every requested split in that call has both pieces in
+$[r'/4,3r'/4]$. Its own direct calls have sizes at most $0.8r'$.
+Along each branch the size therefore shrinks by a fixed factor every
+two levels above a constant threshold. This proves polynomial work.
+During one recursive substitution only a constant number of $O(r^2)$
+words wait in the context. Summing along the active branch gives
+$O(r^2)$ peak length and $O(r)$ simultaneously reserved registers.
+\end{proof}
+
+\subsection{The label manipulations we actually need}
+
+\begin{lemma}\label{lem:labels}
+The following operations on balanced words are derivable at polynomial
+cost, with quadratic peak length in the maximum list size and linear
+auxiliary width. In the formulas endpoints $i,j$ are suppressed. Lists
+are concatenated inside $E$ and multiplication outside $E$ is word
+concatenation.
+\begin{enumerate}
+\item Permute the labels. Replace two copies of a variable $x$ by one.
+\item Split a label $x+y$ by
+$E(F,x+y)=E(F,x)E(F,y)$.
+\item If $F$ contains a distinguished variable $s$ and $x\ne s$, then
+\[
+                 E(F)=E(F,s+x)\,E(F,x).                         \tag{4}
+\]
+If $F$ contains $s$ and $s+x$, then $E(F,x)$ reduces to the empty word.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For adjacent swaps use the size-two base case. For longer lists,
+move the root cut if necessary to put the two positions into the same
+balanced child. When they straddle the middle cut, shift it by one.
+Recurse on that child, changing both its copies in the bracket, and
+restore a balanced root with the new list. The child has size at most
+$\lceil r/2\rceil+1$ and can always be chosen strictly smaller for
+$r\ge3$. Polynomial cost follows by geometric shrinkage for large $r$.
+Arbitrary permutations take at most $r^2$ adjacent swaps. To contract
+a duplicate, arrange it as a two-leaf child or use the base case directly,
+then apply the native relay contraction and rebalance.
+
+For a split, isolate the last label by a root cut. Write
+$[U,VW]=[U,V]V[U,W]V^{-1}$ with $V,W$ the single-variable words.
+The second bracket can be reexpressed with internal registers avoiding
+$V$ by Lemma~\ref{lem:forms}. Only the final target is shared, so $V$
+commutes past it. Cancel and rebalance. For an empty $F$ the split is
+the definition. Now $E(F,s)=E(F)$ when $s$ occurs in $F$. Expand
+$E(F,s+x)$ and cancel $E(F,x)^2$ to obtain (4).
+Finally expand the label $s+x$ in $E(F,x)$ when both $s$ and $s+x$
+occur. The two lists have a duplicate $s$ and a duplicate $x$
+respectively. Contracting leaves identical terms, which cancel by
+Lemma~\ref{lem:forms}. The transformations use sequential calls with
+only a bounded number of outstanding words per level.
+\end{proof}
+
+\section{Moving a test for a single input through the evaluator}
+
+Reserve two base wires $s,t$ as selectors. For ordinary base wires
+$q_1,\ldots,q_d$ other than the selectors define a list $F_z$ for
+$z\in\{0,1\}^d$. Include $s,t$ and one label per bit, $q_u$ for
+$z_u=1$ and $s+q_u$ for $z_u=0$. Its product is
+$s t\,{\bf1}_{q=z}$ even when the selectors start arbitrarily.
+We write $E_{ij}(F_z)$ for a test of this assignment.
+
+\begin{lemma}[Transport]\label{lem:transport}
+Let $g$ be an ordinary Toffoli acting on base wires, never targeting
+$s,t$. Write $g_*z$ for its effect on $z$ with both selectors one.
+There is a path under the temporary rules
+\[
+             g E_{ij}(F_z)g\quad\longrightarrow\quad
+                      E_{ij}(F_{g_*z})                         \tag{5}
+\]
+of polynomial length in $d+1$, quadratic peak and linear auxiliary width.
+\end{lemma}
+\begin{proof}
+Put the label of the target $q_u$ last, writing $F_z=(F,a)$.
+Represent this test by $[U,V]$, with $U=E_{ih}(F)$ and $V=E_{hj}(a)$.
+All letters in $U$ commute with $g$, since none uses $q_u$.
+Write the controls of $g$ as $b,c$. Set $Y=T(q_u,h\to j)$. Then
+\[
+       gYgY =
+       [\,T(b,h\to v),\ T(c,v\to j)\,]                          \tag{6}
+\]
+is an equal-length four-letter rule with a fresh register $v$. Both
+sides add $bc\,x_h$ to $x_j$. Insert a square $YY$ as needed, and
+commute the resulting bracket past $Y$ since $h$ is a common control, $j$ is a common
+target and the intermediate $v$ is fresh. If $a=s+q_u$ the extra $T(s,h\to j)$
+also commutes with $g$. Thus $gVg$ becomes $V E_{hj}(b,c)$.
+
+Conjugation distributes over a bracket by free insertion of inverse
+pairs. Use (2) and remove its conjugators exactly as in the split proof.
+This gives the word
+\[
+                   E_{ij}(F,a)\ E_{ij}(F,b,c).
+\]
+If a control is zero at the specified assignment, the latter word
+vanishes by Lemma~\ref{lem:labels}. Otherwise both are already positive
+labels in $F$, including possible selectors. Contract duplicates to
+get $E_{ij}(F)$ as the second word. Equation (4) and cancellation then
+complement the last label in the first word. If needed, use that two
+tests with the same endpoints can commute by disjoint internal wires.
+These are exactly the two cases of (5). No test relies on an
+intermediate register being zero.
+\end{proof}
+
+Applying (5) successively to a word $A$ gives
+$A E_{ij}(F_z) A^{-1}=E_{ij}(F_{A_*z})$ by a path.
+The costs add over the gates. The inverse path will be as useful as
+the forward one.
+
+\section{The compiler and the path over Boolean inputs}
+
+Use input wires $x$, work wires $w$, selectors $s,t$ and a disjoint
+set of register wires. All circuit sizes and register names are
+normalized to public bounds. Choose a reversible evaluator $A$ on
+$(x,w,s,t)$ which preserves $s,t,x$ and writes the answer into a
+designated work wire $w_o$ whenever $s=t=1,w=0$. No other behavior
+is prescribed for the computation on dirty work. We do need a
+permutation on all wires. For an AND of distinct arguments use one
+Toffoli into a fresh work bit. Copy by using $s$ as the second control,
+negate by also toggling on $s,t$, and implement constants similarly.
+An AND of an argument with itself is a copy. Using an AND/NOT basis
+with fresh targets gives $O(S+1)$ gates and base wires.
+
+Take distinct register wires $i,j,h$ and let $F_p$ be the list with
+selectors $s,t$, a zero test for each work bit and a test for a prefix
+$p$ of the input. Free input bits have no labels. With (1) formed on
+a path avoiding $h$, set
+\[
+ X_p=E_{ij}(F_p),\qquad V_A=A^{-1}T(w_o,j\to h)A,\qquad
+ R_p(A)=[X_p,V_A].
+\]
+The compiled word for one output is $R_\emptyset(A)$. On every state
+$V_A$ is a toggle on $h$ controlled by $j$ and the computed work bit.
+Consequently $R_p(A)$ leaves all other bits unchanged and adds to $x_h$
+the value
+\[
+       x_i\,s\,t\,{\bf1}_{w=0}\,{\bf1}_{x\ {\rm starts\ with}\ p}\,C(x).
+                                                                    \tag{7}
+\]
+In particular set the two selectors and $x_i$ to one, work and output
+to zero, and read $x_h$. Every other register can be arbitrary. For
+multiple outputs concatenate one such word for each output, using
+distinct $h$ wires and a common source, excluding all output wires
+from the internal paths. The implementation and the readout are
+independent of which equivalent circuit was given, apart from $A$.
+
+\subsection{Base case of the path}
+For a full assignment $p$ set $z=(p,0^{|w|})$. Free insertions give the conjugated expression
+\[
+ R_p(A)=
+ A^{-1}[\, A X_p A^{-1},\, T(w_o,j\to h)\,] A .
+\]
+Transport (5) changes the inner bracket to the form of (1) for the list
+$(F_{A_*z},w_o)$ with endpoints $i,h$. The final path of registers for the first factor
+is chosen to avoid $h$. If the computed bit is zero, the list contains
+$s,s+w_o,w_o$ and the word reduces to empty. Otherwise remove the
+duplicate $w_o$ and use inverse transport. The result is respectively
+the empty word or $E_{ih}(F_z)$. Choose the same canonical internal
+registers regardless of $A$. This is a polynomial sequence of actual
+temporary rules from either implementation to a common word for that
+one input. A common word would be impossible for a differing output.
+
+\subsection{Induction and peak length}
+Let $A,D$ implement equivalent Boolean circuits. Assume we can
+transform both child words $R_{p0}(A),R_{p1}(A)$ to their counterparts
+for $D$. Equation (4) gives $X_p=X_{p0}X_{p1}$ by a path.
+Use (2) to write
+\[
+ R_p(A)=X_{p0}\,R_{p1}(A)\, X_{p0}^{-1}\,R_{p0}(A).             \tag{8}
+\]
+Transform the two child occurrences \emph{one at a time}. The
+surrounding $X_{p0}$ is independent of the Boolean implementation.
+Undo (8) for $D$. No commutation of the two child computations is
+assumed. In particular (8) never requires an already expanded table
+of assignments.
+
+For a single output the binary recursion visits $2^{k+1}-1$ nodes.
+Each node uses $\poly(S+1)$ work outside recursive calls. Every
+pending level holds $O((S+1)^2)$ gates outside its active child, and
+the local calculations use quadratic peak by the lemmas. At depth
+at most $k$ this gives $O((S+1)^3)$ peak. Transform outputs
+sequentially. The remaining compiled output words together have
+size $O((S+1)^3)$, and the total work remains $2^k\poly(S+1)$.
+A linear register pool suffices because substitutions restore every
+unmentioned register on all inputs, so the same dirty pool can be
+reused inside each pending context.
+
+\section{Removing every length change with four-gate moves}
+\label{sec:padding}
+\begin{lemma}\label{lem:five}
+On $n\ge5$ wires, any two five-Toffoli identity words are connected
+by a bounded number of four-gate rewrites.
+\end{lemma}
+\begin{proof}
+Two such words sharing their first or last gate differ by one
+permitted move. Make a bipartite graph with two copies of every gate
+as vertices. An edge joins the first gate on the left to the last
+on the right for each five-letter identity. We exhibit a connected
+bounded-diameter subgraph.
+
+For fixed control $x$, identify $T(x,i\to j)$ with the arc $i\to j$
+on the other wires. Consecutive arcs $i\to j$, $j\to h$ through
+three distinct vertices give gates $A,B$ in the relay rule. The word
+$ABAB\,T(x,i\to h)$ is identity. Its cyclic rotations realize edges
+from $A$ to $B$ and from $B$ to $A$, using the two internal orders
+$BA$ and $AB$ across the cyclic seam.
+
+The undirected adjacency graph of these arcs is connected. A directed
+arc $i\to j$ can be reversed along
+\[
+          (i,j),\ (j,h),\ (h,l),\ (l,j),\ (j,i)
+\]
+using two more distinct vertices. After identifying reverse arcs, any
+two edges of the complete graph are at distance at most two under
+incidence. Thus the original arc graph has bounded diameter. A
+directed triangle gives an odd cycle, allowing either parity of a
+connecting walk at bounded cost. Hence its bipartite double cover is
+connected with bounded diameter. The fixed-$x$ and fixed-$y$ subgraphs
+overlap in both copies of $T(x,y\to j)$ for $j$ distinct from $x,y$.
+This proves the claim for all gates. Consecutive graph edges provide
+successive five-letter words with one shared endpoint, as required.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:path}]
+Let $H$ bound the unpadded peak and $B\ge H+12$.
+After each simulated edit keep all unused positions at the right,
+filled by equal pairs and, for odd slack, a single five-gate identity.
+Fix canonical choices in advance. A square slides by
+$gg\,a\leftrightarrow a\,gg$ and can change label freely.
+A five-gate identity slides past $a$ as well. Choose a four-gate
+relay $U$ for $a$, possible for any gate. With the buffer to the
+right of $a$, use Lemma~\ref{lem:five} to set it to $Ua$. Then
+$aUa$ is a five-gate identity followed by $a$. The reverse slide
+is symmetric. Two five-gate identities turn into five squares by
+setting them to $W,W^{-1}$ and sliding out the middle squares in
+succession. The reverse operation is also available.
+
+Free cancellation uses or returns one square. To contract $ABAB=g$
+bring a square immediately after it and make that square $gg$.
+Move $gg$ to the left of the four letters by the square slides.
+In $ggABAB$ keep the first $g$. The remaining $gABAB$ is a
+five-gate identity. Return it to the suffix and normalize the padding.
+For expansion use the reversed procedure. If the suffix has no
+five-gate identity, convert five pairs to two such identities first.
+The slack bound covers these operations. Equal-length rules need no
+buffer. Each temporary rule costs $O(B)$ four-gate edits, using
+unchanged neighbors to extend shorter moves. Choose the universal
+constant large enough to absorb the slack and the width requirements.
+\end{proof}
+
+\status{Spin check}
+At $n\ge25$ the union of wires touched by a pair of four-gate blocks
+has size at most 24. Consequently each physical step respects the
+proper-wire spin invariant of Theorem 3.1 of the supplied
+\emph{Exactly Two Classes of Reversible Identity Circuits} (November 14).
+Our proof needs no completeness result about that invariant.
+The ability to put extra wires in the initial compiler layout is
+essential to the scope. There is no claim of polynomial peak for
+arbitrary original words without extra wires. The fixed length
+and unrestricted placement of ordinary Toffolis also distinguish
+the model from point-transposition words.
+
+\section{Falsification and the remaining problem}
+
+\status{Proved negative controls}
+Consider $W=(a,b,\ldots)$ and $W'=(b,a,\ldots)$ for distinct commuting
+gates with common suffix, for example disjoint gates. The first letter
+is exposed. With $M=2\kappa$ the probability of never selecting the first window on an active step
+is at least
+$(1-1/(2(M-3)))^T$. Testing for first letter $a$ gives advantage at
+least twice this probability minus one. This rejects short times such
+as $T\le\kappa$ for large $\kappa$.
+
+A different implementation might propose \emph{one} uniform quadruple
+and hold if its product is wrong. Even at $T=M^3$ this version fails.
+For $d=|\mathcal T_n|$ any prescribed product has at most $d^3$
+representations, since the first three determine the last. A step
+changes the first letter with probability at most $1/(2(M-3)d)$.
+At $n=\kappa$, the same test therefore has advantage at least
+$1-M^3/((M-3)d)=1-O(1/\kappa)$. This calculation does not apply to
+the exact conditional draw. Both negative controls also refute the
+corresponding eight-gate game by the cut argument. Take $P$ empty
+and the adjacent identities $a^2b^6$ and $b^8$ for distinct gates.
+The first-letter estimates require only differing first letters.
+
+\status{Boundary cases}
+For $k=0$ the path consists of the leaf calculation. A Boolean
+difference at even one input is visible by (7). With $N=2$ states
+there is one wire and no ordinary Toffoli. With at least three wires
+the empty word and equal pairs are identities but no width-four
+updates exist at those lengths. Odd lengths need separate treatment
+here since a five-gate relay identity exists for $n\ge4$. The even
+security parameter makes the public suffix an identity.
+
+\status{Why statistical security is different}
+If every edge in the game had TV distance bounded by $2^{-\kappa^\alpha}$,
+the path of Theorem~\ref{thm:path} with the chosen security enlargement
+would give statistical overlap for every equivalent compiled pair.
+For the polynomial walk, two histories meeting at a word would then
+certify equivalence in NP, implying $\mathsf{NP}=\mathsf{coNP}$.
+This argument works even though the path used for the hybrid is long.
+The short histories would come from the randomizer. Computational
+indistinguishability allows disjoint output supports. Conversely, ordinary
+negligible computational advantage alone does not ensure a negligible
+sum over $2^k$ terms for general $k$.
+
+\status{Open single-edge test}
+Does the exact conditional four-gate walk, with the specified common
+padding, achieve the quantitative computational bound in Section~\ref{sec:game}?
+The claim concerns ordered descriptions with the initial pair given.
+Both worlds have identical action, so permutation sign, cycle type,
+support, fixed points and all endpoint characters are identical as well.
+Searching both history trees is exponential in the general time budget.
+Syntax can still reveal provenance. A useful test is to compare
+different four-letter relay implementations using different middle wires,
+in a long chosen context, after the exact walk. A distinguisher for
+this specific family at the claimed schedule would falsify the premise.
+Small-case failures or successes alone do not decide it.
+
+\status{Review priorities}
+Check the bounded number of smaller calls in Lemma~\ref{lem:forms},
+especially the nearly full child when a cut is near an endpoint.
+Check the conjugation in (6), the right-to-left interpretation in (8),
+and the reversibility of the odd-slack conversion. The accompanying
+program checks local equalities and selected complete padding traces.
+It does not implement a general full derivation generator or prove
+any security assertion. There is no claim of a literature priority
+search or independent certification.
+\end{document}

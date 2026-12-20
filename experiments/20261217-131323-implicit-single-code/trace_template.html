@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One code, twenty gates</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 4%;max-width:980px;background:#faf9f5;color:#142d34;font:16px/1.5 system-ui,sans-serif}
+h1{font:normal clamp(30px,5vw,47px)/1.1 Georgia,serif;margin:10px 0}p{margin:10px 0}.meta{font-weight:650;font-size:12px;letter-spacing:1.6px;color:#44616a;text-transform:uppercase}
+.card{margin:22px 0 16px;padding:20px;background:#fff;border:1px solid #d5dcd8;border-radius:12px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+b{display:block;font:600 26px/1.2 system-ui}small,.hint{color:#496169;font-size:14px}
+svg{display:block;width:100%;height:auto}.controls{display:flex;align-items:center;gap:12px;margin:12px 0}
+input{flex:1;min-width:40px;accent-color:#076c67}button{cursor:pointer;background:#e6eeed;color:#153f42;border:1px solid #b5c9c6;border-radius:6px;padding:7px 12px;font:inherit}
+button:disabled{opacity:.42}#gates{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:10px 0}
+.gate{text-align:center;background:#f1f3f4;border-radius:5px;padding:9px 0;font:14px monospace}
+.edit{background:#d3eee7;color:#12534e;border-bottom:3px solid #147367}
+#strip{display:flex;gap:2px;height:20px;margin-top:8px}#strip span{background:#d7e5ea;flex:1}#strip .cursor{background:#df773d}
+#strip .head{background:#0d7368;flex:3}#strip .read{background:#80acae}
+@media(max-width:680px){#stats{grid-template-columns:repeat(2,1fr)}#gates{grid-template-columns:repeat(5,1fr)}.card{padding:10px}button{padding:6px}}
+</style>
+<div class="meta">Section 38 &nbsp; / &nbsp; Persistent cursor &nbsp; / &nbsp; N = 100 &nbsp; / &nbsp; m = 20</div>
+<h1>One code, twenty gates</h1>
+<p>Move the slider through a recorded walk. A step can change the leading digit and one suffix digit. Each frame decodes to an identity word.</p>
+<div class="card">
+<div id="stats"></div>
+<svg id="plot" viewBox="0 0 840 195" aria-label="Isolated doubled edges over 128 moves"></svg>
+<div class="controls"><button id="back">←</button><input id="index" type="range" min="0" max="128" value="0" aria-label="Recorded step"><button id="next">→</button><button id="jump">Next cut crossing</button></div>
+<div class="hint">Teal shows the isolated-pair count q. Shaded rows mark the cut containing counts 0–5 and 7.</div>
+</div>
+<div class="card">
+<div id="code"></div><div id="strip"></div>
+<p class="hint">The first cell is the leading digit. The orange marker locates the cursor among 32 suffix digits.</p>
+<div id="gates"></div><small>Gates are read in slot order. Green cells changed since the preceding frame. Labels run from 1 to 100.</small>
+</div>
+<p class="hint">The trajectory starts with twenty copies of (1, 2). The cut is the best union of q levels for the physical pair walk at this size. These 128 steps use seed 71 and illustrate the implicit walk. The mixing guarantee follows from the passage proof. Full decoding was done offline for this display.</p>
+<script>
+const frames=DATA_HERE;
+const byId=id=>document.getElementById(id);
+const inCut=q=>q<=5||q===7;
+const X=i=>36+6.1*i,Y=q=>163-14.6*q;
+function crossing(t){for(let i=t+1;i<frames.length;i++)if(inCut(frames[i].q)!==inCut(frames[i-1].q))return i;return -1}
+function show(t){
+ let f=frames[t],prev=frames[Math.max(0,t-1)];
+ let edits=f.word.map((a,i)=>a.join()!==prev.word[i].join());
+ byId('index').value=t;
+ byId('stats').innerHTML=[['Step',t],['Isolated pairs',f.q],['Used labels',f.v],['Changed gates',edits.filter(Boolean).length]].map(a=>'<div><small>'+a[0]+'</small><b>'+a[1]+'</b></div>').join('');
+ let svg='';
+ for(let q=0;q<=10;q++){
+ if(inCut(q))svg+='<rect x="36" width="781" y="'+(Y(q)-7.3)+'" height="14.6" fill="#f3e7d8"/>';
+ svg+='<text x="12" y="'+(Y(q)+4)+'" font-size="12">'+q+'</text>';
+ }
+ for(let i=0;i<=128;i+=16)svg+='<text text-anchor="middle" x="'+X(i)+'" y="188" font-size="12">'+i+'</text>';
+ svg+='<path d="M'+frames.map((a,i)=>X(i)+' '+Y(a.q)).join(' L')+'" fill="none" stroke="#146d66" stroke-width="2.1"/>';
+ svg+='<path d="M'+X(t)+' 6 V172" stroke="#b65c36" stroke-width="2"/><circle fill="#b65c36" cx="'+X(t)+'" cy="'+Y(f.q)+'" r="5"/>';
+ byId('plot').innerHTML=svg;
+ byId('code').textContent='Leading digit '+f.H.toLocaleString('en-US')+'   ·   Cursor '+f.p+'   ·   '+(inCut(f.q)?'Inside the cut':'Outside the cut');
+ byId('strip').innerHTML='<span class="head"></span>'+'<span class="read"></span>'.repeat(f.p)+'<span class="cursor"></span>'+'<span></span>'.repeat(32-f.p);
+ byId('gates').innerHTML=f.word.map((a,i)=>'<div class="gate '+(edits[i]?'edit':'')+'">'+a.join(', ')+'</div>').join('');
+ byId('back').disabled=t===0;byId('next').disabled=t===128;byId('jump').disabled=crossing(t)<0;
+}
+byId('index').oninput=e=>show(+e.target.value);
+byId('next').onclick=()=>show(+byId('index').value+1);
+byId('back').onclick=()=>show(+byId('index').value-1);
+byId('jump').onclick=()=>show(crossing(+byId('index').value));
+show(crossing(0));
+</script></html>

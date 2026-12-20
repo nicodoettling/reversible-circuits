@@ -1,0 +1,50 @@
+# Files changed in the local mixing study
+
+41 paths relative to f6918c46e048339aa330fb67e978da69df5bcb6e. All changes remain in the working tree.
+
+## Updated
+
+- [.codex/skills/reversible-circuit-sampler/references/experiments.md](../../.codex/skills/reversible-circuit-sampler/references/experiments.md)
+- [HANDOFF.md](../../HANDOFF.md)
+- [PROJECT_MAP.md](../../PROJECT_MAP.md)
+- [notes/project-map/COVERAGE.md](../../notes/project-map/COVERAGE.md)
+- [notes/project-map/RESULTS.md](../../notes/project-map/RESULTS.md)
+- [notes/project-map/TARGETS.md](../../notes/project-map/TARGETS.md)
+- [notes/project-map/catalogue.json](../../notes/project-map/catalogue.json)
+- [papers/transposition_identity_samplers/README.md](../../papers/transposition_identity_samplers/README.md)
+- [papers/transposition_identity_samplers/identity_transposition_samplers.pdf](../../papers/transposition_identity_samplers/identity_transposition_samplers.pdf)
+- [papers/transposition_identity_samplers/main.pdf](../../papers/transposition_identity_samplers/main.pdf)
+- [papers/transposition_identity_samplers/main.tex](../../papers/transposition_identity_samplers/main.tex)
+- [papers/transposition_identity_samplers/sections/introduction.tex](../../papers/transposition_identity_samplers/sections/introduction.tex)
+- [papers/transposition_identity_samplers/sections/next_steps.tex](../../papers/transposition_identity_samplers/sections/next_steps.tex)
+- [papers/transposition_identity_samplers/sections/theoretical_status.tex](../../papers/transposition_identity_samplers/sections/theoretical_status.tex)
+
+## Added
+
+- [experiments/20261217-124821-local-cycle-cuts/changed-files.md](../../experiments/20261217-124821-local-cycle-cuts/changed-files.md)
+- [experiments/20261217-124821-local-cycle-cuts/check_fold.py](../../experiments/20261217-124821-local-cycle-cuts/check_fold.py)
+- [experiments/20261217-124821-local-cycle-cuts/check_levels.py](../../experiments/20261217-124821-local-cycle-cuts/check_levels.py)
+- [experiments/20261217-124821-local-cycle-cuts/check_local.py](../../experiments/20261217-124821-local-cycle-cuts/check_local.py)
+- [experiments/20261217-124821-local-cycle-cuts/check_surgery.py](../../experiments/20261217-124821-local-cycle-cuts/check_surgery.py)
+- [experiments/20261217-124821-local-cycle-cuts/checkpoint.md](../../experiments/20261217-124821-local-cycle-cuts/checkpoint.md)
+- [experiments/20261217-124821-local-cycle-cuts/claim-ledger.md](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md)
+- [experiments/20261217-124821-local-cycle-cuts/cut_scan.py](../../experiments/20261217-124821-local-cycle-cuts/cut_scan.py)
+- [experiments/20261217-124821-local-cycle-cuts/cuts.py](../../experiments/20261217-124821-local-cycle-cuts/cuts.py)
+- [experiments/20261217-124821-local-cycle-cuts/example.jsonl](../../experiments/20261217-124821-local-cycle-cuts/example.jsonl)
+- [experiments/20261217-124821-local-cycle-cuts/fold.jsonl](../../experiments/20261217-124821-local-cycle-cuts/fold.jsonl)
+- [experiments/20261217-124821-local-cycle-cuts/levels.jsonl](../../experiments/20261217-124821-local-cycle-cuts/levels.jsonl)
+- [experiments/20261217-124821-local-cycle-cuts/local.py](../../experiments/20261217-124821-local-cycle-cuts/local.py)
+- [experiments/20261217-124821-local-cycle-cuts/plan.md](../../experiments/20261217-124821-local-cycle-cuts/plan.md)
+- [experiments/20261217-124821-local-cycle-cuts/probe.jsonl](../../experiments/20261217-124821-local-cycle-cuts/probe.jsonl)
+- [experiments/20261217-124821-local-cycle-cuts/probe.py](../../experiments/20261217-124821-local-cycle-cuts/probe.py)
+- [experiments/20261217-124821-local-cycle-cuts/proof.pdf](../../experiments/20261217-124821-local-cycle-cuts/proof.pdf)
+- [experiments/20261217-124821-local-cycle-cuts/proof.tex](../../experiments/20261217-124821-local-cycle-cuts/proof.tex)
+- [experiments/20261217-124821-local-cycle-cuts/replay.py](../../experiments/20261217-124821-local-cycle-cuts/replay.py)
+- [experiments/20261217-124821-local-cycle-cuts/report.md](../../experiments/20261217-124821-local-cycle-cuts/report.md)
+- [experiments/20261217-124821-local-cycle-cuts/results.jsonl](../../experiments/20261217-124821-local-cycle-cuts/results.jsonl)
+- [experiments/20261217-124821-local-cycle-cuts/run_manifest.md](../../experiments/20261217-124821-local-cycle-cuts/run_manifest.md)
+- [experiments/20261217-124821-local-cycle-cuts/scan.jsonl](../../experiments/20261217-124821-local-cycle-cuts/scan.jsonl)
+- [experiments/20261217-124821-local-cycle-cuts/second-checkpoint.md](../../experiments/20261217-124821-local-cycle-cuts/second-checkpoint.md)
+- [experiments/20261217-124821-local-cycle-cuts/surgery.jsonl](../../experiments/20261217-124821-local-cycle-cuts/surgery.jsonl)
+- [notes/project-map/integration-2026-12-17-local-cycle-cuts.md](../../notes/project-map/integration-2026-12-17-local-cycle-cuts.md)
+- [papers/transposition_identity_samplers/sections/local_cycle_cuts.tex](../../papers/transposition_identity_samplers/sections/local_cycle_cuts.tex)

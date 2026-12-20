@@ -1,0 +1,719 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{06675E}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Reversible identity words}
+\fancyhead[R]{\small\color{ink}Research note \quad 17 December 2026}
+\fancyfoot[R]{\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+{\color{ink}\huge\bfseries Uniform identity circuits with compact gates\par}
+{\large Exact sampling, local moves and the role of spin\par}
+\medskip
+Let $N=2^n$. For a specified finite alphabet $S$ of distinct reversible
+instructions on $n$ wires, sample uniformly from
+\[
+  \Omega_S(n,m)=\{(g_0,\ldots,g_{m-1})\in S^m:g_0\cdots g_{m-1}=\id\}.
+\]
+Products act rightmost first on \emph{all} inputs. The order and starting
+position of a word matter. Length counts the instructions of $S$.
+Changing the alphabet changes the target, even under exact compilation.
+NCT means positive NOT, CNOT and two-control Toffoli with distinct wires
+and unordered controls. All results below are author arguments awaiting
+independent review. Section~\ref{sec:pairs} uses an additional project input.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.31\linewidth}p{.13\linewidth}p{.49\linewidth}@{}}
+\toprule
+Alphabet & Length & Result at this length\\
+\midrule
+12 instructions generating $A_N$ & $N$ & Exact draw in $O(N)$ small random choices.
+Cyclic pairs and a rotation mix rapidly.\\[2pt]
+24 instructions generating $S_N$ & $N$ & Exact draw. Cyclic pairs alone mix rapidly.
+Odd instructions require an appropriate gate model.\\[2pt]
+Rotation of wires followed by a three-bit permutation & $n$ & Generates $A_N$.
+Exact draw and rapid cyclic pair mixing.\\[2pt]
+Two allowed Toffoli targets, one common control & all feasible & Exact in expected
+$\poly(n,m)$ time. Restricted group.\\[2pt]
+All distinct products of two point swaps & $N$ &
+Exact rejection correction. Expected $\poly(N)$ cost conditional on the
+Section 36 source sampler.\\[2pt]
+All ordinary Toffolis or NCT & $N$ &
+Many frozen positive-spin words even for linear windows. Direct efficient
+global sampling remains open here.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{What the complexity obstruction requires}
+\status{Proved implication}
+Suppose a sampler given only public dimensions outputs only identities
+and every identity word can be produced on some polynomial-length tape
+in polynomial time. In particular,
+a bounded polynomial-time, always correct, full-support sampler has
+this property. Guessing the tape certifies identity. With variable
+compact widths and lengths covering arbitrary NCT circuits this implies
+$\mathsf{NP}=\mathsf{coNP}$.
+Indeed the all-state compiler in Section~\ref{sec:io} before idle padding maps a Boolean
+circuit to an identity exactly when it computes zero. If even lengths are
+required, those compiled circuits already have even length. Square padding
+allows any sufficiently large common even length. Separately, two
+polynomial-length, efficiently verifiable rewrite histories meeting at a word
+certify equality. Even tiny overlap suffices in this second argument.
+
+A polynomial \emph{expectation} alone gives no such worst-case tape bound
+for each output. Small total variation can omit rare words. At $m=N$,
+evaluating all $N$ inputs already takes polynomial time in the output
+length. This explains why the compact-input collapse argument loses force
+there. Counting completions remains a separate problem.
+
+\newpage
+\section{A cyclic alphabet with an exact factorization}\label{sec:cyclic}
+
+First use $L=N$ \emph{labels}, with $P(x)=x+1\bmod L$, and set $s=3$.
+Alternatively use $L=n$ \emph{wires}, with $P$ sending the bit at $i$
+to $i+1\bmod L$, and set $s=2$. An instruction has the form $hP$.
+In the label model $h$ permutes the first four labels and fixes all others.
+In the wire model $h$ acts by any permutation of the first three bits,
+independently of the remaining wires. Indices start at zero. Let $K$
+be the full permutation group on the first $s$ labels, or on the $2^s$
+assignments to the first $s$ wires, respectively. These give $K=S_3,S_4$.
+
+\begin{theorem}[One full turn]\label{thm:gauge}
+Assume $L\ge10$ for labels and $L\ge9$ for wires. The map
+\[
+ (a_0,\ldots,a_{L-1})\longmapsto
+ (a_0^{-1}P a_1,\ a_1^{-1}P a_2,\ \ldots,\ a_{L-1}^{-1}P a_0)
+ \tag{1}
+\]
+is a bijection from $K^L$ to the full length-$L$ identity fiber in the
+corresponding alphabet. In the label case with $L$ even, retaining only
+the 12 odd $h$ gives exactly the tuples with alternating parities of $a_i$.
+There are $2\cdot3^L$ such words.
+\end{theorem}
+
+\begin{proof}
+Each output is a legal instruction since $Pa_{i+1}P^{-1}$ acts on
+positions $1,\ldots,s$. The product telescopes to $P^L=\id$.
+For the converse, write $g_i=h_iP$ and $H_i=P^i h_i P^{-i}$.
+Then $\prod_i H_i=\id$. Extend indices cyclically.
+Write $U_i=[i,i+s)$ modulo $L$ and
+$F_i(k)=H_i\cdots H_{i+k-1}$. A factor $H_j$ acts on $[j,j+s]$.
+For $k=2s,2s+1$, the supports of $F_i(k)$ and the inverse complementary
+product intersect only in $U_i\cup U_{i+k}$. They compute the same map,
+so that map is supported on this union. In the wire case this uses
+that the intersection of two support sets is a support set. Changing any
+input bit outside the intersection leaves the outputs in the intersection
+unchanged, and all outside coordinates are fixed.
+
+In the label case, an input in $U_i$ is fixed by all but the first $s$
+factors before those factors act. Its image lies in $[i,i+2s)$, disjoint
+from $U_{i+k}$. Thus $F_i(k)$ permutes $U_i$ separately. This restriction
+is independent of the two choices of $k$.
+
+For wires, the same order of execution implies that the output on
+$U_{i+k}$ is independent of the input on $U_i$. Apply this fact to the
+complementary product $F_{i+k}(L-k)=F_i(k)^{-1}$, using $L-k\ge2s$.
+In the inverse direction the output on $U_i$ is independent of the
+input on $U_{i+k}$. A bijection $(u,v)\mapsto(f(u,v),g(v))$ with this
+inverse property is a product map. Indeed $g$ is onto, and the original
+$u$ is a function of $f(u,v)$ alone, necessarily a bijection. The first
+factor is the same at the two lengths, since the extra right factor
+acts away from $U_i$ and from the input support of that first factor.
+
+In both cases write $F_i(k)=D_i E_{i,k}$ on the disjoint sets $U_i,U_{i+k}$.
+Compare $F_i(2s+1)=H_i F_{i+1}(2s)$ away from $U_{i+2s+1}$.
+It follows that $H_i=D_i D_{i+1}^{-1}$. Taking
+$a_i=P^{-i}D_i^{-1}P^i$ gives (1). For any tuple producing the word,
+telescoping on the interval recovers the same $D_i$, proving uniqueness.
+Finally $\operatorname{sgn} h_i=\operatorname{sgn} a_i\operatorname{sgn} a_{i+1}$
+for labels. This proves the parity assertion.
+\end{proof}
+
+\newpage
+\subsection{Sampling and literal moves}
+
+\status{Proved}
+Sample each $a_i$ independently and uniformly in $K$. With the odd-$h$
+restriction choose the starting parity by a fair bit, then independently
+draw from the required three choices per site. Output (1).
+The number of random choices and operations on constant-size permutations
+is linear in $L$. Exact uniform choices from a finite range use expected
+constant time here. The cost of writing a lowered NCT circuit is separate.
+
+On a circle choose one of the $L$ bonds uniformly, including the last-to-first
+bond. A pair $(g_i,g_{i+1})$ has replacements
+\[
+             (g_i x,\ x^{-1}g_{i+1}),\qquad x\in K.                 \tag{2}
+\]
+In the odd-$h$ case use $x\in A_3$. This is the entire pair fiber.
+Indeed equality forces $x=g_i^{-1}g_i'=g_{i+1}(g_{i+1}')^{-1}$.
+Its support is in the intersection of $[-1,s)$ and $[0,s+1)$.
+Parity gives the indicated restriction, and conversely every listed choice
+works. The seam is legal because cyclic rotation preserves identity.
+A uniform choice is exactly a fresh redraw of $a_{i+1}$ in its allowed set.
+
+For the unrestricted alphabets hold with probability $1/2$ and otherwise
+apply (2). The worst-start TV distance after $t$ steps is at most
+$L(1-1/(2L))^t$ by covering all sites. With odd $h$ there are exactly
+two pair components, indexed by the parity of $a_0$. Use probabilities
+$1/2,1/4,1/4$ for hold, pair and one-place left rotation. Rotation is a
+bijection of the fiber and flips the parity. This version is stationary
+and need not be reversible. Its TV bound is
+\[
+              2^{-t}+L(1-1/(4L))^t .
+\]
+Indeed, mark half the steps in distribution for a fair hold-or-rotate
+choice, and split the remaining half equally between hold and pair.
+In the original moving coordinates the refreshed sites are uniform
+independently of the rotations. After all sites have been refreshed
+the entries there are independent uniforms of the original parities.
+Given the step types and at least one marked step, rotation parity is
+fair. The two failure probabilities give the bound. A circular buffer
+permits a pointer rotation, but this operation can change every displayed
+position. A nonwrapping pair kernel fixes $a_0$ itself. Neither distinction
+should be dropped.
+
+\subsection{Generation and cost}
+
+\status{Proved}
+The 24 label instructions generate $S_N$ by the shift and adjacent
+transpositions. For $N$ even the 12 restricted instructions are all even.
+Taking ratios gives $A_4$ on the first four labels. Also $(0\,1)P$
+cycles $1,\ldots,N-1$ and fixes zero. Conjugation gives all
+$(0\,i\,\,i+1)$ for $1\le i<N-1$. These generate $A_N$.
+Along a path, conjugating $(0\,j\,k)$ by $(0\,i\,j)$ yields
+$(i\,0\,k)$, giving all triples through zero up to inversion. Products
+give every other triple. In fact nine instructions suffice if we keep only
+the odd $h$ occurring in (1). The two overlapping copies of $S_3$ have
+intersection of size two, so their product has 18 elements, nine odd.
+These include the three adjacent transpositions on the four labels, whose
+pairwise products generate $A_4$. This restriction leaves the identity
+law and pair updates on that law unchanged.
+
+\newpage
+The wire alphabet contains $P$ and hence generates all three-bit gates
+on consecutive triples. Adjacent swaps allow arbitrary placement. On three
+bits a transposition along an edge of the cube is a Toffoli conjugated by
+NOTs to set control polarities. These edge swaps generate every three-bit
+permutation by connectivity. Together with the construction below this
+gives $A_N$ on the full state space. Every embedded three-bit permutation
+and wire swap is even at the widths used here. The wire rotation needs
+$O(n)$ NCT gates. The length-$n$ law samples exactly one traversal of
+the wires. It does not cover multiple traversals.
+
+For clarity, here is an all-state NCT implementation of the even label
+instructions for $n\ge4$. To flip a target controlled by $k\le n-2$
+positive controls, borrow an arbitrary spare. For $k\ge3$, split the
+controls into groups of sizes $1+\lfloor(k-1)/2\rfloor$ and
+$\lceil(k-1)/2\rceil$. Let $A$ toggle the spare on the first group and $B$
+toggle the target on the spare and second group. Then $ABAB$ restores
+the spare and applies the desired flip. Use the target as spare in $A$
+and one first-group bit in $B$. The recurrence on $k-1$ has two copies
+of each half, so the cost is $O(k^2)$, with native base cases. Negative
+controls use conjugating NOTs.
+
+For distinct $a,b,c\in\mathbb F_2^n$ extend $b-a,c-a$ by independent
+directions $u,v$. A flip on a two-dimensional affine plane implements
+$A=(a\,b)(a+u\,\,b+u)$ by a change of affine coordinates, an $(n-2)$-control
+flip and reversal of the coordinates. Similarly obtain
+$B=(a\,c)(a+v\,\,c+v)$. Their planes share only $a$, so $ABAB=(a\,b\,c)$.
+Binary elimination uses $O(n^2)$ elementary row operations, implemented
+by CNOTs, swaps and NOTs. Pairing transpositions expresses any even
+permutation as a product of triples. This also proves the generation
+claim used for the wire alphabet.
+
+Writing $F$ for increment modulo $N/2$ on the low bits gives
+$P=(0\,\,N/2)F$. The factor $h(0\,\,N/2)$ permutes at most five labels
+evenly. It needs a constant number of triples. Increment $F$ uses a
+sequence of controlled flips with the high bit available as spare.
+This proves an $O(n^3)$ bound per instruction, with no clean ancilla.
+The unrestricted label alphabet includes odd permutations and cannot be
+lowered in this way on the same $n$ wires. None of these compilers samples
+uniformly among all elementary implementations.
+
+\section{Literal Toffolis with two targets}\label{sec:two}
+\status{Proved}
+For $n\ge4$, use one common selector $z$, two data bits $y=(u,v)$ and
+$k=n-3$ read-only bits $x_i$. The $2k+2$ gates are
+$T(z,x_i\to u)$, $T(z,x_i\to v)$, $T(z,u\to v)$ and $T(z,v\to u)$.
+These are literal ordinary positive Toffolis. This restricted alphabet
+is noncommutative. It fixes the entire slice $z=0$.
+
+\newpage
+On $z=1$ the current permutation of the data has the form
+\[
+                  y\longmapsto G y+\sum_{i=1}^{k} c_i x_i,\qquad
+                  G\in\mathrm{GL}_2(\mathbb F_2),\quad c_i\in\mathbb F_2^2 .
+\]
+It is identity exactly when $G=I$ and all $c_i=0$. Prepend gates.
+The last two types apply a shear to $G$ on the left and to every column
+$c_i$. A read-only control adds a unit vector to its column. Keep $G$
+and the histogram $h$ of the four possible column values. The latter
+transition from column value $v$ has multiplicity $h_v$ for each of the
+two unit vectors. Thus the number of completing prefixes satisfies
+\[
+ C_0(q)={\bf1}_{q=q_0},\qquad
+ C_j(q)=\sum_{q\to q'} d(q,q')C_{j-1}(q')
+\]
+with $q_0$ the identity state and $d$ the transition multiplicity.
+The formula holds from \emph{each} array with the stated histogram,
+by induction. There are at most $6\binom{k+3}{3}$ states, at most ten
+transition types and $O(m\log n)$ bits per count. The code only visits
+histograms reachable in at most $m$ steps, sufficient for every path
+from $q_0$ of this length. Retain the actual columns when sampling.
+Choose a transition proportional to its summand and then a uniform
+eligible control. Each finished literal identity has probability
+$1/C_m(q_0)$. Empty fibers are detected. Expected bit cost is polynomial
+in $n,m$, including at $m=2^n$. The all-placement problem remains open.
+
+\section{A correction for paired transpositions}\label{sec:pairs}
+
+\status{Proved correction, conditional algorithm}
+Use the distinct-letter alphabet $\mathcal B_N$ of all products of two
+point swaps, including identity. Its letters have respectively $D=\binom N2$,
+3 and 2 ordered decompositions for identity, a three-cycle and a double
+transposition. This follows by considering equal, incident and disjoint
+swaps. For $N\ge3$, draw an exact uniform $2m$-swap identity from the
+project's Section 36 sampler. Group adjacent pairs and retain each
+resulting letter $g$ with probability $2/c(g)$, independently, where
+$c(g)$ is its multiplicity. Restart the entire draw upon any rejection.
+Each output has the same accepted weight $2^m$. At $N=2$ return the
+singleton directly.
+
+\begin{proposition}
+For $m=N$ even, the mean number of independent source words is
+$N^{O(1)}$. This bound concerns the rejection overhead alone.
+\end{proposition}
+
+\begin{proof}
+Work in the group algebra of $S_N$ with normalized regular trace $\tau$,
+the coefficient of identity. Let $T,B,C$ be the sums of all transpositions,
+all letters in $\mathcal B_N$ and all three-cycles respectively. Then
+\[
+ T^2-2B=(D-2)I+C,\qquad
+ \PP(\text{accept})=\frac{\tau((2B)^N)}{\tau(T^{2N})}.
+\]
+All three sums are commuting self-adjoint operators. On their joint
+spectrum use $L^p$ norms with the normalized trace weights. It suffices to
+bound $\|(D-2)I+C\|_N/\|T^2\|_N$ by $O(\log N/N)$, by the reverse triangle
+inequality and evenness of $N$.
+
+
+Set $q=N/\log N$ using natural logs, $r=\lfloor q\rfloor$.
+Restrict to the first $r$ labels and match the endpoints of two length-$N$
+words, reversing one half. Cauchy--Schwarz gives
+$\tau(T^{2N})\ge\binom r2^{2N}/r!$, hence $\|T^2\|_N\ge c q^4$
+for large $N$.
+
+Write $J_i=\sum_{j<i}(j\,i)$. Direct expansion gives
+$\sum_i J_i^2=D I+C$, as each oriented triple has a unique largest label.
+Use the standard symmetric-group representation facts in
+\href{https://people.eecs.berkeley.edu/~jswright/papers/debiased-keyl.pdf}
+{Pelecanos, Spilecki and Wright, Section 2.4.3, Theorems 2.29 and 2.36
+and Corollary 2.33}. In the Young basis of shape $\lambda$ the eigenvalue
+of $J_i$ is column minus row of the box containing $i$. Thus $\sum_iJ_i^2$
+has value $Q=\sum_{(i,j)\in\lambda}(j-i)^2$.
+The regular representation contains each irreducible with multiplicity
+its dimension $f^\lambda$, the number of standard tableaux, giving weight
+$(f^\lambda)^2/N!$. The group algebra here uses unnormalized transposition
+sums and complex representations. Reversing multiplication would preserve
+these central sums.
+
+Call rows of length at least $N^{3/4}$ long and let $R$ be their total size.
+For fixed long lengths $a_1,\ldots,a_\ell$ summing to $u$, delete these
+top rows. For remaining shape $\mu$ the number of tableaux is at most
+$N! f^\mu/((N-u)!\prod a_i!)$. Choose the entries in the deleted rows
+and use their forced order. Squaring, dividing by $N!$ and summing over
+$\mu$ uses $\sum_\mu(f^\mu)^2=(N-u)!$. The resulting probability is at most
+\[
+  \frac{N^u}{\prod_i(a_i!)^2}\le(e^2/\sqrt N)^u .
+\]
+There are at most $2^u$ lists. Consequently
+$\PP(R=u)\le N^{-u/4}$ for large $N$ and $u\ge1$.
+This implies $\|R\|_{3N}=O(q)$, since in the moment sum it suffices to
+maximize $u\exp(-u\log N/(12N))$ and multiply by $N^{1/(3N)}$.
+The same applies to the total $R'$ of long columns by transposing tableaux.
+Short rows contribute at most $N^{5/2}$ to the sum of cubed row lengths,
+and long ones contribute at most $R^3$. Bounding $(i-j)^2$ by $i^2+j^2$
+therefore gives
+\[
+ \|Q\|_N\le 2N^{5/2}+\|R\|_{3N}^3+\|R'\|_{3N}^3=O(q^3).
+\]
+The perturbation in the first display is $Q-2$, as a random eigenvalue.
+The ratio bound follows. Thus acceptance is at least
+$(1-O(1/q))^N=\exp(-O(\log N))$ for large $N$.
+\end{proof}
+
+The same proof allows keeping only double transpositions and rejecting
+all other letters, replacing the perturbation by $D I+3C$. For $N\ge5$
+these letters generate $A_N$ by appending the same disjoint swap to two
+incident swaps. This variant needs no multiplicity correction on acceptance.
+The expected polynomial bit claim for either sampler uses the author proof
+of the Section 36 decoder, still pending independent review. This argument
+does not transfer a local spectral gap, and the number of distinct
+instructions grows exponentially in $n$.
+
+\newpage
+\section{Ordinary Toffoli and NCT at exactly \texorpdfstring{$2^n$}{2 to the n} gates}
+\label{sec:frozen}
+\status{Proved}
+For either library the half-lazy heat bath chooses $k$ uniformly from
+$2,\ldots,\min(b,m)$ on an active step, then a uniformly placed
+nonwrapping window and a uniform same-length replacement with equal product.
+Hold when there is no feasible width. The uniform identity law is reversible
+by symmetry. The following obstruction holds for \emph{every} choice of
+windows through $b$, including cyclic ones and the feasible $\{3,4,5\}$ mix.
+
+\begin{theorem}\label{thm:freeze}
+Let $d\ge4$ be a power of two with $d+3\le n$. Put
+\[
+       L=d(d^2-1),\qquad J=(d+1)(d^2+d+1),\qquad M=L(L+1)+3J .
+\]
+At every integer $m\ge M$, there is a literal ordinary Toffoli identity
+which is frozen under all same-length NCT windows of width below $d$.
+There are at least
+$2^{\lfloor(m-M)/(L+4(L+1))\rfloor}$ such words.
+Every exhibited word omits a wire and has positive canonical spin.
+In particular, at $m=2^n$ for all sufficiently large $n$, the largest
+power of two $d\le n-3$ gives at least $2^{\Omega(2^n/n^3)}$ isolated
+positive words, for all $b<d$.
+\end{theorem}
+
+\begin{proof}
+Use a common control $z$ and write $i\to j$ for $T(z,i\to j)$.
+Let $P$ follow the cycle $0\to1\to\cdots\to d-1\to0$, in that written
+order, and let $Q$ insert vertex $d$ on the closing edge.
+Any string of these two blocks has every run of fewer than $d$ edges
+on a simple directed path, even across a cyclic seam. Consecutive
+visits to the same vertex are separated by at least $d$ edges.
+
+Here is the short-path argument from the December 10 local-moves note.
+A path of $k$ edges changes exactly $k$ targets, each by the original
+predecessor bit times $z$, since execution goes backwards. Every length-$k$
+NCT realization targets each exactly once. Under uniform input every
+intermediate configuration is uniform. The required toggle probability
+$1/4$ forces Toffoli at each target. On $z=0$ the permutation at each stage
+maps that slice onto itself, so the controls must include $z$ or a toggle
+would occur there. On $z=1$ the other control must supply the original
+predecessor. Only the predecessor before being targeted can do this,
+since every changed coordinate then equals the XOR of two distinct
+original variables. Thus all gates and their order are forced. Extra
+spectator wires and an optional idle do not help.
+
+It remains to hit the prescribed length without an idle or a square
+at a seam. On $z=1$ let $A$ be the linear map of a cycle of size $r$,
+considered on its own data coordinates. Then $(A+I)^r=A$.
+Indeed $B=A+I$ sends the basis vectors $e_j$ to $e_{j+1}$ for
+$j<r-1$ and sends $e_{r-1}$ to $e_0+e_1$.
+Hence $B^r=I+B$ on the cyclic basis. For $r=d$ the characteristic-two
+power rule gives $A^d=A+I$ and $A^{d^2}=A$. For $r=d+1$ it gives
+$A^d=(A+I)^{-1}$ and $A^{d^2}=(A+I)A^{-1}$. On $z=0$ every map
+is identity. Therefore
+\[
+           F=P^{d^2-1},\qquad H=Q^{d^2+d+1}
+\]
+are identity words of lengths $L,J$. In the product $P^{-1}Q$ the shared
+path cancels. Its three remaining edges are triangular in the order
+$d-1,d,0$. On $z=1$ this is a unipotent three-by-three matrix, whose
+fourth power is identity. Thus
+\[
+                       G=(P^{d^2-2}Q)^4
+\]
+is an identity of length $4(L+1)$ written entirely in forward cycles.
+
+As $J$ is odd, choose $0\le c<4$ with $u=m-cJ$ divisible by four.
+Choose $0\le y<L/4$ congruent to $u/4$ modulo $L/4$. Then
+$x=(u-4y(L+1))/L$ is a nonnegative integer for $m\ge M$.
+Use $F^xG^yH^c$. For the stated multiplicity first reserve as many
+length-$|FG|$ intervals as the bound permits. Fill each independently
+by $FG$ or $GF$ and use the construction on the remainder.
+These strings differ at the first possible detour. The common support
+uses at most $d+2$ wires. Finally $M=O(n^6)$, which establishes the
+specialization to $2^n$.
+\end{proof}
+
+\subsection{How spin enters}
+\status{Proved using the supplied spin construction}
+In \emph{Exactly Two Classes of Reversible Identity Circuits}, revised
+November 14, Lemma 3.2 and Theorem 3.1 give compatible lifts on $n\ge6$
+wires and invariance for a replacement whose combined wire support is
+proper. Theorem 4.1 allows unrestricted intermediate lengths and all
+proper-wire semantic replacements in the full model. We use only the
+invariance and the double-transposition calculation of Lemma 2.1.
+No completeness theorem for the pure Toffoli subalphabet is required.
+The older four-wire counterexample is outside the hypothesis.
+
+For an NCT identity no wire occurs exactly once. If it is targeted once
+and never used again its change survives. If used only as a control once,
+comparing inputs differing just there gives a nontrivial difference on
+the other wires, preserved by the bijective suffix. Thus a length-$k$
+equal-product replacement has combined support at most $3k$, by applying
+this observation to the $2k$-gate difference identity. In particular
+$3k<n$ suffices for spin conservation. Every word constructed above can
+be deleted in a single unrestricted proper-wire move, yet it is isolated
+at fixed length under the stated windows. This explicitly separates the
+two notions of connectivity.
+
+Both signs occur at the specified exponential length for large $n$.
+The borrowed-wire construction with $n-2$ positive controls uses only
+ordinary Toffoli gates and gives a double transposition $D$. Its literal
+square has spin $-1$ by Lemma 2.1. Pad by identical-gate pairs, each
+positive, to reach any sufficiently large even length. For even lengths
+positive spin has at least half the uniform mass. Split the word into two
+halves, reversing the second. For each semantic midpoint let $a,b$ count
+the two possible lifts of a half. Gate lifts are involutions by the local
+sections. The positive and negative counts contributed there are $a^2+b^2$
+and $2ab$, respectively. Exact balance is not implied.
+
+At $m=2^n$ the sign itself can be computed in polynomial output time.
+The supplied Section 12.2--12.3 gives an explicit skew matrix of order
+at most $mN/2$ for the canonical root list. For an identity its Pfaffian
+is $\pm 2^{M'/2}$ where $M'$ is that list length. Pivoting by simultaneous
+row and column swaps, keeping their signs, and eliminating pairs in
+$\mathbb F_3$ takes $O((M')^3)$ operations. Divide by $2^{M'/2}$ in
+that field. The signs remain distinct. The supplied polynomial-space
+result at arbitrary compact widths does not give a polynomial-time
+algorithm in $n,m$ by this calculation.
+
+\subsection{What a typical word looks like locally}
+\status{Proved}
+The obstruction is worst-case. In either full literal alphabet, a uniform
+length-$N$ identity has a $1-o(1)$ fraction of adjacent disjoint-wire pairs
+with probability $1-o(1)$. In fact if $\nu_k$ is any fixed cyclic window
+law of length $k\le N/2$ and $U$ is one uniform instruction, then
+\[
+                \|\nu_k-U^{\otimes k}\|_{\TV}
+                 =O\left(\sqrt{k\log n/n}\right).
+\]
+To see this, write $D_n$ for the alphabet size and take
+$r=\lceil 2\log_2 n\rceil$, $v=n-r$. Count only words on $v$ wires.
+Two independent half words there have matching products with probability
+at least $1/(2^v)!$ by Cauchy--Schwarz. Reversing the second gives
+\[
+ \log\frac{D_n^N}{|\Omega_S(n,N)|}
+ \le N\log(D_n/D_v)+\log((2^v)!)=O(N\log n/n).
+\]
+Here $D_v$ is $v\binom{v-1}2$ for Toffoli, plus $v^2$ for NCT.
+This log ratio is relative entropy from the iid law. By rotation
+invariance and entropy subadditivity it is at least
+$\lfloor N/k\rfloor$ times the window relative entropy. Pinsker's
+inequality proves the claim. Two independent gates meet on a wire with
+probability at most $9/n$. Apply the window bound and Markov's inequality.
+In particular among the fixed disjoint position pairs almost all can
+be swapped independently, so with high probability a component has at
+least $2^{(1-o(1))N/2}$ words when pair moves are available. This lower
+bound gives no large \emph{fraction} of the full fiber and no mixing rate.
+
+\newpage
+\section{Two computational tests sufficient for iO}\label{sec:io}
+
+\status{Conditional}
+Use a security parameter $\lambda$. Width and input size are polynomial
+in $\lambda$. The challenge is the \emph{entire executable circuit},
+including any published metadata. There is no gate noise. The adversary
+may be a polynomial-size nonuniform circuit with the candidate descriptions
+and polynomial auxiliary information independent of the fresh coins.
+Security means negligible distinguishing advantage uniformly over the
+specified input families for each polynomial resource bound.
+
+\textbf{Compiler input.}
+Use the project's all-state implementation $L_C$ from the manuscript
+section \emph{Computational Hiding and Its Limits}.
+With common register sizes it realizes
+\[
+ (x,y,w,b,a)\longmapsto
+ (x,y\oplus [w=0]C(x),w,b,a)
+\]
+for arbitrary initial registers. Briefly, compute into work bits by XOR,
+copy into $y$ and uncompute. The resulting $U$ is an XOR on $y$ by some
+$F(x,w)$ with $F(x,0)=C(x)$. Let $Q$ toggle $b$ on $w=0$, and $V$ apply
+$U$ controlled by $b$. Then $QVQV$ has the displayed action. The spare
+$a$ and the earlier controlled-flip construction implement the controls.
+Add one more untouched spectator wire and pad to common length $s$
+with idles $I$, using at least six wires overall. Thus equivalent Boolean circuits have identical permutations
+and equal lifts, as their difference omits a wire. Normalize the size and
+width bounds publicly before the challenge.
+
+\textbf{A concrete schedule to test.}
+Use NCT plus one idle as the working alphabet. Let $K_l$ be the half-lazy
+uniform nonwrapping same-product heat bath at length $l$ with widths
+uniform among feasible members of $\{2,3,4,5\}$, holding if none are feasible.
+Write $p=\lambda+n+s$, $L=2p^2$, $B=L+s$, $M=2B$,
+$t=L^3$, $u=M^3$. For $|W|\le l$ put
+\[
+ R_{l,j}(W)=K_l^j(W I^{l-|W|}).
+\]
+At an active step choose the start uniformly among valid positions and
+redraw uniformly conditional on the old product. Each call uses fresh
+coins. The padding and exponents specify
+a falsifiable instance, with no claimed evidence that these times suffice.
+Only the final output is published. Every replacement can be generated
+by enumeration and tested on at most 30 wires, a polynomial cost with a
+large constant. Finite uniform draws can be capped after $p^2$ power-of-two
+rejection attempts apiece, falling back to a hold. This preserves legality,
+with negligible total perturbation. Use the same convention in both tests.
+
+\begin{enumerate}
+\item \textbf{Hiding on identities (conjectured).}
+For each pair of padded compiler outputs $A,D$ of length $s$ with equal
+permutations, require
+\[
+            R_{L,t}(A^{-1}D) \ \approx_c\ R_{L,t}(A^{-1}A).
+\]
+The right side starts from a syntactic cancellation. A sufficient
+stronger premise is convergence in computational indistinguishability
+from every such start to the same reference identity law. Sampling a
+fresh identity with no dependence on the start says nothing about
+this test.
+\item \textbf{Hiding one certified replacement (conjectured).}
+For any length-$B$ inputs $W,W'$ related by one legal local rewrite,
+require
+\[
+              R_{M,u}(W)\ \approx_c\ R_{M,u}(W').
+\]
+Here the common suffix padding is additional. The agreed rewrite
+itself may be public. This test has no semantic-equivalence oracle and
+applies at all products. A negligible bound is needed uniformly across
+edges, including edges chosen with auxiliary input.
+\end{enumerate}
+
+\begin{proposition}
+If the two tests hold, then
+\[
+              \mathcal O(C)=R_{M,u}(I^{2s}L_C I^{L-2s})
+\]
+with the common padded $L_C$ is an indistinguishability obfuscator for
+Boolean circuits under the stated adversary model.
+\end{proposition}
+\begin{proof}
+Correctness holds for every coin string by initializing work and output
+registers to zero and reading $y$. For equivalent inputs let $A,D$ be
+their compiled words. Consider the following two distributions used only
+in the proof:
+\[
+           R_{M,u}(A\,R_{L,t}(A^{-1}D)),\qquad
+           R_{M,u}(A\,R_{L,t}(A^{-1}A)).
+\]
+They are indistinguishable by the first test and efficient randomized
+postprocessing. Fix any inner history in the first distribution.
+Within the first $B$ positions reverse that history. This leaves
+$A A^{-1} D I^{L-2s}$. Replace the middle inverse pair by two idles,
+commute idles past letters as needed, and repeat until the first
+$2s$ slots are idle. This uses $O(s^2)$ further pair moves, each
+a legal edge even when a gate itself is idle. Thus the outer inputs
+are connected to $I^{2s}D I^{L-2s}$ by at most $t+O(s^2)$ certified
+edges. The second test and the triangle inequality bound the change
+after fresh outer randomization by a polynomial times negligible.
+Uniformity of the bound permits averaging over the inner histories.
+The other distribution connects in exactly this way to
+$I^{2s} A I^{L-2s}$. The three comparisons prove the claim.
+\end{proof}
+
+\status{Limits}
+No step joins $A^{-1}D$ to $A^{-1}A$ by a presumed short path.
+That comparison is computational. Statistical overlap in the first test
+for all equivalent compiled pairs would itself certify equivalence in NP.
+A random-start average in the second test is insufficient. Neither test is
+established, and their conjunction has iO strength. An advantage of the
+second test is that it can be challenged with explicitly generated,
+certified neighboring words at any product. A first experiment should
+try moving a changed gate across the padding boundary, recording its
+position and testing gate, motif and support statistics on held-out
+instances. No practical security is inferred.
+
+The reduction does not independently sample semantic halves. The split-circuit pseudorandomness claim in the local mixing
+literature was challenged by
+\href{https://opencryptology.org/2026/3120}{Zhandry, \emph{Distinguishing
+Split Random Reversible Circuits}, ePrint 2026/3120}.
+That result has a different experiment. Hardness of recovering histories
+or distinguishing noisy endpoint products would also require a separate
+reduction to imply either test.
+
+\newpage
+\section{Boundary cases and next questions}
+
+\status{Proved}
+For every alphabet the empty word is unique. At length one only an
+explicit identity letter is possible. At length two each admissible
+first gate has its unique inverse as second gate. The cyclic constructions
+claim only the displayed single-turn lengths. The formula can fail for
+small circles, as the literal counts at $N=4,6$ demonstrate.
+Ordinary NCT and Toffoli gates are involutions. Odd lengths need not be
+empty. With a fixed selector $z$ and another control $x$, take
+$A=T(z,x\to u)$, $B=T(z,u\to v)$, $C=T(z,x\to v)$.
+Then $ABABC=\id$. For $N=2$ ordinary Toffoli is unavailable, NCT has
+only NOT and thus one word per even length, and the paired-point alphabet
+contains only identity. Single point transpositions have empty odd fibers,
+one doubled choice per transposition at length two and one word at every
+even length for $N=2$. All numerical evidence is scoped to the checks in
+the accompanying report.
+
+\subsection{A supply of movable pairs for the full Toffoli problem}
+
+\status{Proved}
+Let $m=2h$ and let $D$ be the size of any nonempty finite alphabet of
+distinct involutions. In a uniform identity let $X$ count equal pairs in
+the fixed disjoint slots $(1,2),(3,4),\ldots,(m-1,m)$, now numbered from one.
+Then
+\[
+             \PP\{X\le h/(2D)\}
+             \le e^{-(1-\log 2)h/(2D)}+2^{-h/2}.
+\]
+This gives $\Omega(2^n/n^3)$ mobile squares with exponentially high
+probability on the $2^n/n^3$ scale for both full libraries at $m=2^n$.
+
+Indeed let $P$ denote the average right-translation matrix of a gate on
+the generated group. It is symmetric and stochastic. Use normalized
+trace $\tau$ and put $p_{2h}=\tau(P^{2h})$, the unconditioned return
+probability. The event that every pair is equal shows $p_{2h}\ge D^{-h}$.
+The weighted matrix for one pair with weight $1/2$ on equality is
+$P^2-I/(2D)$. Thus
+\[
+ \E 2^{-X}=\frac{\tau((P^2-I/(2D))^h)}{p_{2h}}
+              \le (1-1/(2D))^h+2^{-h}.
+\]
+For eigenvalues $x$ of $P^2$ above $1/(2D)$ use
+$x-1/(2D)\le x(1-1/(2D))$. Below the threshold take absolute values.
+Markov's inequality proves the claim. Each square can slide past any
+gate via $aa\,b\leftrightarrow b\,cc$, a legal length-three move for
+every $c$. Hence $X$ selected pairs can be gathered, relabeled, and
+reinserted in $O(mX)$ legal moves. No congestion estimate follows.
+
+\status{Proved approximate extension}
+At $m=N$ for either full library, insert a uniform doubled gate in a uniform
+one of the $h$ aligned slots of a uniform length-$(m-2)$ identity.
+The result has TV error $O(\sqrt{\log n/n})$ from the length-$m$ target.
+Indeed each output has exactly $X$ preimages including the slot, so the
+density is $X/\E X$. Here $\E X=h p_{m-2}/(D p_m)\ge h/D$ and
+$\E X(X-1)=h(h-1)p_{m-4}/(D^2p_m)$. The power-mean inequality on the
+absolute eigenvalues gives $p_{m-4}/p_m\le p_m^{-4/m}$.
+Section~\ref{sec:frozen} gives $\log(1/p_m)=O(m\log n/n)$. Thus the
+squared coefficient of variation is $O(D/h+\log n/n)$, proving the
+bound by Cauchy--Schwarz.
+
+\status{Unresolved}
+A next step is to bound the number of short descriptions of each
+intermediate word when moving these pairs to simulate larger replacements.
+The one-pair extension needs the shorter input law. Its error bound cannot
+simply be summed over $N/2$ insertions. The cyclic models also leave a
+second traversal open, since the complementary interval then need not
+have restricted support.
+\end{document}

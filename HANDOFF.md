@@ -1,5 +1,99 @@
 # Handoff: Random Reversible Identity Circuits and Symmetric-Group Hardness
 
+## Reconnecting a forest of circuits (2026-12-17)
+
+**Author proof conditional on the Section 36 connected correspondence.
+Independent review remains pending.**
+[Section 39](papers/transposition_identity_samplers/sections/forest_splice.tex)
+· [proof](experiments/20261217-140048-forest-splice/proof.pdf)
+· [walk and tests](experiments/20261217-140048-forest-splice/report.md)
+· [interactive example](experiments/20261217-140048-forest-splice/explore.html).
+
+[The elementary fold](experiments/20261217-140048-forest-splice/fold.py)
+in Proposition 39.4 is independent of Section 36. Insert a wire on a
+pair's first slot and release it on the second. The half-lazy fold moves
+from three isolated pairs to a connected circuit with probability 1/2
+at N=m=6. It is reversible but fixes many words. See the exact
+[flow checks](experiments/20261217-140048-forest-splice/fold.jsonl).
+
+Two shuffles of wires and times feed a forest of smaller circuits. Reassign
+their bundles to change many components with one decision. On ordinary
+words, open the assembly conditionally, refresh one group of settings,
+then reassemble. For N at least 3 and positive even m the gap is at least
+1/(8m), at expected polynomial bit cost in m and log N per step.
+The other chain stores individual instructions, including dormant settings.
+Worst-case steps cost O(log(N+m)) bit work with random access. Setup,
+storage, mixing and readout are polynomial. Exit from every smaller union
+of isolated-pair and used-name profiles has probability at least 1/16
+on words and 1/128 on the stored instructions. Both moves can affect many
+displayed gates. Check the conditional exposure and seek faster access to
+an individual gate, starting with the minimum connected case.
+
+## Fast mixing on a single implicit word (2026-12-17)
+
+**Author proof conditional on the connected construction of Section 36.
+Independent review remains pending.**
+[Section 38](papers/transposition_identity_samplers/sections/implicit_cursor.tex)
+· [standalone proof](experiments/20261217-131323-implicit-single-code/proof.pdf)
+· [walk and tests](experiments/20261217-131323-implicit-single-code/report.md)
+· [interactive trajectory](experiments/20261217-131323-implicit-single-code/trace.html).
+
+- The walk holds one valid rank at all times. A leading digit and
+  one cursor digit can change on each move. For all even m, the
+  persistent version mixes from any legal state in O(m log(1/error))
+  steps. A reversible version takes O(m² log(1/error)). An observable
+  stopping rule gives an exact uniform word in expected O(m) or
+  O(m²) steps respectively. Each move costs O(log(N+m)) bit work.
+- Recycle a register of size Q! 2^(3m/2) for Q=min(N,m). Only
+  ancestor sizes occupy factors while processing a child. Undo
+  siblings in reverse. This reduces the code to O(m log N) bits.
+  See (IC.1–3). The connected input is (IC.2).
+- Group by isolated doubled edges and used vertices. The leading
+  digit gives at least 1/20 one-step escape from every state on any
+  smaller union of these profiles. In particular the earlier cuts
+  can be crossed by changing many implicit gates. The obstruction
+  to small literal edits remains. The optional profile index also
+  gives O(log(N+m)) bit work per update and query after polynomial
+  preprocessing.
+- Setup and full decoding still take polynomial time in m and log N.
+  A short read of an arbitrary gate is open. The Section 36 walk
+  below keeps a materialized word available. The new implementation
+  calls its marked conversion only for encoding and readout.
+  Audit the passage certificate (IC.6), phase mixing (IC.7), and
+  the new use of the shared register.
+
+## Adjacent pairs below the two-thirds exponent (2026-12-17)
+
+**Author proof, independent review pending.**
+[Section 37](papers/transposition_identity_samplers/sections/local_cycle_cuts.tex),
+[standalone PDF](experiments/20261217-124821-local-cycle-cuts/proof.pdf),
+[implementation and checks](experiments/20261217-124821-local-cycle-cuts/report.md).
+The full ordered identity fiber uses all transpositions, rightmost first.
+
+- Theorem 37.1 improves the short range of Section 30. At every
+  fixed positive delta and large N, even m up to N^(2/3-delta)
+  admits worst-start polynomial mixing of the ordinary half-lazy
+  adjacent-pair heat bath. See (LCu.1) for the stronger uniform range.
+  The mixing bound is polynomial in N, m and log(1/error).
+  The dyadic implementation uses O(log(N+m)) bit work per update.
+  No global proposals, tables or second word enter the dynamics.
+- The proof allows four-letter components on three labels in
+  the meeting set. Separate label losses before bounding the tail
+  of the random trajectories in (LCu.6). Rewrite cycles on their
+  original slots. Randomizing the order of the output forest pays
+  for the possible input orders. Audit the inverse counts in
+  (LCu.7–8) and the concentration of path visits first.
+- Proposition 37.2 bounds the gain from any stationary reweighting
+  by 4(m-1) on every cut for this family of moves. Section 27
+  still gives an exponential worst-start obstruction near
+  c N^(2/3)(ln N)^(4/3) above its stated constant, even with
+  more edits per step. The short and long positive ranges are
+  separate. The all-length lift below can change the full display.
+- Proposition 37.5 computes exact stationary flow for any union of
+  levels of the isolated-pair count. At N=100, m=20 the best such
+  cut groups 0 through 5 with 7. A threshold misses it. This
+  diagnostic cannot rule out a worse cut within a level.
+
 ## Exact uniform words and a reversible lift for all even lengths (2026-12-17)
 
 **Author proof, pending independent review.**

@@ -19,6 +19,36 @@ proof](../../experiments/20261216-224903-all-length/proof.pdf) and
 [runnable sampler](../../experiments/20261216-224903-all-length/report.md).
 Independent review is pending.
 
+[Section 37](sections/local_cycle_cuts.tex) gives an author proof
+of worst-start polynomial mixing for adjacent pairs through every
+fixed exponent below two thirds. Each step reads and rewrites just
+two adjacent gates. See the [standalone proof](../../experiments/20261217-124821-local-cycle-cuts/proof.pdf)
+and [cut search](../../experiments/20261217-124821-local-cycle-cuts/report.md).
+Independent review is pending.
+
+[Section 38](sections/implicit_cursor.tex) gives a walk on a single
+implicit code. Its persistent version takes O(m) moves at constant
+error, and its reversible version takes O(m²). Each move uses
+O(log(N+m)) bit work. See the [walk and examples](../../experiments/20261217-131323-implicit-single-code/report.md)
+and [standalone proof](../../experiments/20261217-131323-implicit-single-code/proof.pdf).
+Both depend on the Section 36 bijection. Independent review is pending.
+
+[Section 39](sections/forest_splice.tex) reuses the same shuffles of wires
+and gate times to reconnect a forest of subcircuits. The word walk has
+gap at least $1/(8m)$ at positive even length for $N\ge3$. A related
+walk has logarithmic steps on stored instructions. Both use Section 36.
+[Six-wire explorer](../../experiments/20261217-140048-forest-splice/explore.html)
+· [checks and limitations](../../experiments/20261217-140048-forest-splice/report.md).
+
+[Section 53](sections/stationary_rewrites.tex) asks whether a single
+extra rewrite can be detected when the original random Toffoli word,
+the location and the entire final word are public. It gives the exact
+loss for embedding a chosen edit, a conditional Boolean iO construction,
+and a compact simulation of a finite transposition walk. Assumption B
+is open. The path proofs await independent review.
+[Verification record](../../experiments/20261219-092532-b-padding-lift/report.md)
+· [Earlier computational-moves audit](https://github.com/nicodoettling/reversible-circuits/blob/748d4f77d28ea9659b2ed50a3ebe0d913e6c216d/experiments/20261113-computational-moves/reviews/20261114-audit/reconciliation-v1.md).
+
 The main paper has three parts. The first presents direct sampling in the
 explicit transposition model, including the rank-recursive sampler and the
 other reviewed sampling regimes. The second develops local dynamics:

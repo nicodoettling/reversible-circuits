@@ -25,6 +25,7 @@ Statuses below are scoped to exact claims. `accepted-inherited` means a recorded
 - **interleaved-fault-recovery:** Public invertible nonwrapping NCT cyclic-rank rewrites; n>=4,m=2n^2,T=m^2,t=floor(m/16); uniform palindrome source and exactly t distinct internal marked replacement slots. Publish (R,Y) and parameters. Recover any source and at most t marked faults whose literal replay matches Y; this is not terminal-only noise or a uniform-bridge target.
 - **positions:** Uniform on increasing m-position sets spelling identity in a given host. Count each occurrence separately. The host law for average-case performance is specified independently.
 - **length-law:** Uniform ordered identity words conditional on length under an explicit length law, including bounded unions, Gibbs weights, mixtures or adjacent even lengths.
+- **stationary-toffoli:** Positive Toffolis. At length M hold with probability 1/2 or uniformly redraw one uniform nonwrapping four-slot block at its product. B exposes an iid initial word, the update location and the final word. The logical simulation uses a separate transposition chain.
 
 All direct samplers below use independent fair bits in their mathematical model; seeded finite PRNG tests are reproducibility checks, not a proof of exact randomness.
 
@@ -1782,6 +1783,240 @@ Constant local tape work per step and polynomial setup, storage and worst-start 
 - Logical dependencies: [S-ALL-LENGTH](RESULTS.md#s-all-length)
 - Regressions / disagreements: Eight streams totaling 223 JSONL rows matched with Python 3.14.4. The manifest binds the replay inputs. The earlier project guide and G-ALL predate the new proof. Independent review remains outstanding.
 
+<a id="hb-local-cycle-cuts"></a>
+## HB-LOCAL-CYCLE-CUTS: Adjacent pairs below the two-thirds exponent
+
+The ordinary half-lazy pair heat bath has worst-start polynomial mixing under (LCu.1), in particular through every fixed exponent below 2/3. The dyadic variant uses O(log(N+m)) bit work per step. Conditional variance transfers the positive range to every fixed width at least two and the feasible-width mixture.
+
+- Effective status: **provisional**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked (LCu.2–9), including disappearing labels, suffix exclusion, bounded-degree cycles, spelling multiplicity, physical gap updates and level paths.
+- Model: global; parameters: N>=3, even m>=2 with m³ exp(C log(2m)/log log(4m)) <= c N². Absolute C large and c small. Mixture for m>=4.
+- Guards: Uniform full identity fiber. Polynomial time in explicit N, m and log(1/error). No useful finite onset claimed.
+- Assumptions: Component transports, the loss-aware two-particle estimate, ordered cycle counting, gap conjugations and polynomial path congestion within Section 37.
+- Remaining obligation: Audit the two-copy exclusion and the inverse slot counts. Attempt to remove the subpolynomial loss.
+- Limitations: Author proof. Uniform full identity fiber. Polynomial time in explicit N, m and log(1/error). No useful finite onset claimed.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent counting methods and byte replay. No independent proof certification.
+- Evidence: [lcu-proof](../../papers/transposition_identity_samplers/sections/local_cycle_cuts.tex), [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md), [lcu-manifest](../../experiments/20261217-124821-local-cycle-cuts/run_manifest.md), [lcu-replay](../../experiments/20261217-124821-local-cycle-cuts/replay.py), [lcu-local](../../experiments/20261217-124821-local-cycle-cuts/local.py), [lcu-test-local](../../experiments/20261217-124821-local-cycle-cuts/check_local.py), [lcu-test-fold](../../experiments/20261217-124821-local-cycle-cuts/check_fold.py), [lcu-test-cycle](../../experiments/20261217-124821-local-cycle-cuts/check_surgery.py), [lcu-local-data](../../experiments/20261217-124821-local-cycle-cuts/results.jsonl), [lcu-fold-data](../../experiments/20261217-124821-local-cycle-cuts/fold.jsonl), [lcu-cycle-data](../../experiments/20261217-124821-local-cycle-cuts/surgery.jsonl)
+- Adjudication: [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Five streams totaling 77 rows matched with Python 3.14.4. The example and 140 exploration rows also matched. AGENTS.md predates the positive and negative mixing results. Independent review remains outstanding.
+
+<a id="hb-slot-capacity"></a>
+## HB-SLOT-CAPACITY: Cut flow limits for adaptive reweighting
+
+Every stationary policy modifying slots in one of L allowed sets has flow at most 4L times that of the uniform half-lazy conditional heat bath on each cut. Polynomial worst-start mixing transfers for polynomial L.
+
+- Effective status: **provisional**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Checked both marginals, normalization, lifting, conditioning on the small side and the integral argument.
+- Model: global; parameters: Finite uniform display. L=m-1 for adjacent pairs. Hidden memory allowed.
+- Guards: Counts completed updates. Does not bound the cost of a general conditional redraw. The local pair version is directly implementable.
+- Assumptions: Stationary marginals, comparison within each exterior and the variance argument of Proposition 37.2.
+- Remaining obligation: Independent proof review.
+- Limitations: Author proof. Counts completed updates. Does not bound the cost of a general conditional redraw. The local pair version is directly implementable.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent counting methods and byte replay. No independent proof certification.
+- Evidence: [lcu-proof](../../papers/transposition_identity_samplers/sections/local_cycle_cuts.tex), [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md), [lcu-manifest](../../experiments/20261217-124821-local-cycle-cuts/run_manifest.md), [lcu-replay](../../experiments/20261217-124821-local-cycle-cuts/replay.py), [lcu-local](../../experiments/20261217-124821-local-cycle-cuts/local.py), [lcu-test-local](../../experiments/20261217-124821-local-cycle-cuts/check_local.py), [lcu-local-data](../../experiments/20261217-124821-local-cycle-cuts/results.jsonl)
+- Adjudication: [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Five streams totaling 77 rows matched with Python 3.14.4. The example and 140 exploration rows also matched. AGENTS.md predates the positive and negative mixing results. Independent review remains outstanding.
+
+<a id="hb-pair-cut-scan"></a>
+## HB-PAIR-CUT-SCAN: Cuts missed by isolated-pair thresholds
+
+The pair heat bath has exact stationary flow (LCu.11) on every union of isolated-pair counts. A bounded-width dynamic program brackets the minimum. At N=100,m=20 the unique optimum up to complement includes 0 through 5 and 7.
+
+- Effective status: **provisional**; source: proved by author argument with finite checks
+- Mapping depth: proof-reviewed. Matched literal directed flux. Verified both small examples via a separate recurrence and every subset up to complement. Checked the rounding bound and the grid.
+- Model: global; parameters: Uniform half-lazy unrounded pair updates. Nontrivial level unions and even feasible identity lengths.
+- Guards: The restricted optimum need not equal global conductance. The finite examples do not establish an asymptotic slowdown.
+- Assumptions: Residual extensions in Proposition 37.5 and leading-bit grouping. The large scan uses (AL.1) only for counts. The two exact counterexamples also have an independent cycle-type calculation.
+- Remaining obligation: Independent proof review and cuts within an individual level.
+- Limitations: Author proof. The restricted optimum need not equal global conductance. The finite examples do not establish an asymptotic slowdown.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent counting methods and byte replay. No independent proof certification.
+- Evidence: [lcu-proof](../../papers/transposition_identity_samplers/sections/local_cycle_cuts.tex), [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md), [lcu-manifest](../../experiments/20261217-124821-local-cycle-cuts/run_manifest.md), [lcu-replay](../../experiments/20261217-124821-local-cycle-cuts/replay.py), [lcu-cuts](../../experiments/20261217-124821-local-cycle-cuts/cuts.py), [lcu-test-levels](../../experiments/20261217-124821-local-cycle-cuts/check_levels.py), [lcu-test-scan](../../experiments/20261217-124821-local-cycle-cuts/cut_scan.py), [lcu-test-local](../../experiments/20261217-124821-local-cycle-cuts/check_local.py), [lcu-local-data](../../experiments/20261217-124821-local-cycle-cuts/results.jsonl), [lcu-level-data](../../experiments/20261217-124821-local-cycle-cuts/levels.jsonl), [lcu-scan-data](../../experiments/20261217-124821-local-cycle-cuts/scan.jsonl), [lcu-example](../../experiments/20261217-124821-local-cycle-cuts/example.jsonl), [lcu-probe](../../experiments/20261217-124821-local-cycle-cuts/probe.py), [lcu-probe-data](../../experiments/20261217-124821-local-cycle-cuts/probe.jsonl)
+- Adjudication: [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md)
+- Logical dependencies: [S-LABEL-REMOVAL](RESULTS.md#s-label-removal)
+- Regressions / disagreements: Five streams totaling 77 rows matched with Python 3.14.4. The example and 140 exploration rows also matched. AGENTS.md predates the positive and negative mixing results. Independent review remains outstanding.
+
+<a id="s-recycled-code"></a>
+## S-RECYCLED-CODE: A shared register for an implicit identity word
+
+A polynomial two-way bijection gives exactly Q! 2^(3m/2) ranks per word for Q=min(N,m). The code uses O(m log N) bits with contiguous intervals per pair of isolated component count and used label count.
+
+- Effective status: **provisional**; source: author proof using the Section 36 connected bijection for word applications
+- Mapping depth: proof-reviewed. Inverted both orders, checked all words in small fibers and every auxiliary integer through N=4,m=4. Tested large labels and each profile endpoint.
+- Model: global; parameters: N>=3, even m>=2. Singleton targets can use a trivial code.
+- Guards: Setup and decoding require polynomial time in m and log N. No logarithmic gate access proved.
+- Assumptions: Section 36 marked conversion (IC.2), child register returned before promotion, ancestor divisibility and assembly counts.
+- Remaining obligation: Independent review of the Section 36 bijection and the reverse sibling order.
+- Limitations: Author proof. Setup and decoding require polynomial time in m and log N. No logarithmic gate access proved.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent arithmetic checks and byte replay. No independent proof certification.
+- Evidence: [ic-proof](../../papers/transposition_identity_samplers/sections/implicit_cursor.tex), [ic-report](../../experiments/20261217-131323-implicit-single-code/report.md), [ic-ledger](../../experiments/20261217-131323-implicit-single-code/claim-ledger.md), [ic-manifest](../../experiments/20261217-131323-implicit-single-code/run_manifest.md), [ic-replay](../../experiments/20261217-131323-implicit-single-code/replay.py), [ic-book](../../experiments/20261217-131323-implicit-single-code/codebook.py), [ic-test-book](../../experiments/20261217-131323-implicit-single-code/check_codes.py), [ic-test-group](../../experiments/20261217-131323-implicit-single-code/check_grouped.py), [ic-codes](../../experiments/20261217-131323-implicit-single-code/codes.jsonl), [ic-profiles](../../experiments/20261217-131323-implicit-single-code/grouped.jsonl)
+- Adjudication: [ic-report](../../experiments/20261217-131323-implicit-single-code/report.md), [ic-ledger](../../experiments/20261217-131323-implicit-single-code/claim-ledger.md)
+- Logical dependencies: [S-LABEL-REMOVAL](RESULTS.md#s-label-removal)
+- Regressions / disagreements: Six streams totaling 123 rows matched with Python 3.14.4. The trace matched separately. AGENTS.md predates the new local and implicit results. Independent review remains outstanding.
+
+<a id="hb-implicit-cursor"></a>
+## HB-IMPLICIT-CURSOR: Linear mixing in moves on one implicit code
+
+All even identity lengths admit a half-lazy walk with O(m log(1/error)) worst-start moves and an exact stop after O(m) moves in expectation. A reversible version takes O(m² log(1/error)) and O(m²) respectively. Each move costs O(log(N+m)) bit work.
+
+- Effective status: **provisional**; source: author proof using the Section 36 connected bijection for word applications
+- Mapping depth: proof-reviewed. Checked comparisons, parity, holds, last valid draw, intermediate proposals, and mixing of both cursor schedules. All tiny stationary columns and successful passage masses.
+- Model: global; parameters: Full transposition alphabet. Uniform stationary implicit word. Includes phase and rank from every legal initial state.
+- Guards: A leading digit can change the whole word. Setup, readout and explicit copying are separate.
+- Assumptions: Equal code theorem for the word application. Uniform-rank motion follows from digit symmetry, certified passages and cursor coupling in (IC.4–7).
+- Remaining obligation: Audit the passage minorization and reduce the readout cost.
+- Limitations: Author proof. A leading digit can change the whole word. Setup, readout and explicit copying are separate.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent arithmetic checks and byte replay. No independent proof certification.
+- Evidence: [ic-proof](../../papers/transposition_identity_samplers/sections/implicit_cursor.tex), [ic-report](../../experiments/20261217-131323-implicit-single-code/report.md), [ic-ledger](../../experiments/20261217-131323-implicit-single-code/claim-ledger.md), [ic-manifest](../../experiments/20261217-131323-implicit-single-code/run_manifest.md), [ic-replay](../../experiments/20261217-131323-implicit-single-code/replay.py), [ic-walk](../../experiments/20261217-131323-implicit-single-code/walk.py), [ic-test-cursor](../../experiments/20261217-131323-implicit-single-code/check_cursor.py), [ic-test-runs](../../experiments/20261217-131323-implicit-single-code/check_runs.py), [ic-cursor](../../experiments/20261217-131323-implicit-single-code/cursor.jsonl), [ic-data](../../experiments/20261217-131323-implicit-single-code/results.jsonl), [ic-example](../../experiments/20261217-131323-implicit-single-code/example.jsonl)
+- Adjudication: [ic-report](../../experiments/20261217-131323-implicit-single-code/report.md), [ic-ledger](../../experiments/20261217-131323-implicit-single-code/claim-ledger.md)
+- Logical dependencies: [S-RECYCLED-CODE](RESULTS.md#s-recycled-code)
+- Regressions / disagreements: Six streams totaling 123 rows matched with Python 3.14.4. The trace matched separately. AGENTS.md predates the new local and implicit results. Independent review remains outstanding.
+
+<a id="hb-implicit-cuts"></a>
+## HB-IMPLICIT-CUTS: One-step escape and exact online component profiles
+
+Each smaller union of profiles has exit probability at least 1/20 per step from every state on its side. A static polynomial index gives exact profile access and updates in O(log(N+m)) bit work.
+
+- Effective status: **provisional**; source: author proof using the Section 36 connected bijection for word applications
+- Mapping depth: proof-reviewed. Checked all residue changes for small and selected larger cases. Read 36,864 updated profiles against full rank search. Five full-change witnesses, including the Section 37 example.
+- Model: global; parameters: Profiles count isolated doubled edges and used vertices at fixed even length. Both cursor schedules.
+- Guards: A query returns these statistics. It does not answer arbitrary gate queries.
+- Assumptions: The interval layout (IC.3), the final leading proposal, integer floor counts (IC.5), composition of order classes.
+- Remaining obligation: Extend the maintained information to individual gate queries.
+- Limitations: Author proof. A query returns these statistics. It does not answer arbitrary gate queries.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent arithmetic checks and byte replay. No independent proof certification.
+- Evidence: [ic-proof](../../papers/transposition_identity_samplers/sections/implicit_cursor.tex), [ic-report](../../experiments/20261217-131323-implicit-single-code/report.md), [ic-ledger](../../experiments/20261217-131323-implicit-single-code/claim-ledger.md), [ic-manifest](../../experiments/20261217-131323-implicit-single-code/run_manifest.md), [ic-replay](../../experiments/20261217-131323-implicit-single-code/replay.py), [ic-book](../../experiments/20261217-131323-implicit-single-code/codebook.py), [ic-observe](../../experiments/20261217-131323-implicit-single-code/observe.py), [ic-test-runs](../../experiments/20261217-131323-implicit-single-code/check_runs.py), [ic-test-profile](../../experiments/20261217-131323-implicit-single-code/check_observe.py), [ic-test-group](../../experiments/20261217-131323-implicit-single-code/check_grouped.py), [ic-data](../../experiments/20261217-131323-implicit-single-code/results.jsonl), [ic-queries](../../experiments/20261217-131323-implicit-single-code/observe.jsonl), [ic-profiles](../../experiments/20261217-131323-implicit-single-code/grouped.jsonl), [ic-trace](../../experiments/20261217-131323-implicit-single-code/trace_demo.py), [ic-controls](../../experiments/20261217-131323-implicit-single-code/trace_template.html), [ic-demo](../../experiments/20261217-131323-implicit-single-code/trace.html)
+- Adjudication: [ic-report](../../experiments/20261217-131323-implicit-single-code/report.md), [ic-ledger](../../experiments/20261217-131323-implicit-single-code/claim-ledger.md)
+- Logical dependencies: [HB-IMPLICIT-CURSOR](RESULTS.md#hb-implicit-cursor)
+- Regressions / disagreements: Six streams totaling 123 rows matched with Python 3.14.4. The trace matched separately. AGENTS.md predates the new local and implicit results. Independent review remains outstanding.
+
+<a id="s-two-order-forest"></a>
+## S-TWO-ORDER-FOREST: Two ancestral orders and a circuit forest
+
+Forests with even slot packets, descendant tags, colors and two ancestral orders count (N!)² times the word count, including with fixed component sets. Two independent shuffles and recursive weighted choices realize the uniform word law without ranking words.
+
+- Effective status: **provisional**; source: author proof using the Section 36 connected bijection for word applications
+- Mapping depth: proof-reviewed. Summed parent maps, packet weights and explicit extension counts for N through 6. Compared with literal profiles on small fibers.
+- Model: global; parameters: Full transposition alphabet. N>=2 and even m.
+- Guards: The two orders used for counting differ from the operational wire and time shuffles. The marked connection still has to be evaluated.
+- Assumptions: Section 36 marked correspondence (FS.2–3), subtree sizes, root choices and assembly weights (FS.4–5).
+- Remaining obligation: Independent audit of the marked connection and recursive weighting.
+- Limitations: Author proof. The two orders used for counting differ from the operational wire and time shuffles. The marked connection still has to be evaluated.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent arithmetic checks and byte replay. No independent proof certification.
+- Evidence: [fs-proof](../../papers/transposition_identity_samplers/sections/forest_splice.tex), [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md), [fs-manifest](../../experiments/20261217-140048-forest-splice/run_manifest.md), [fs-replay](../../experiments/20261217-140048-forest-splice/replay.py), [fs-board](../../experiments/20261217-140048-forest-splice/board.py), [fs-menu](../../experiments/20261217-140048-forest-splice/menu.py), [fs-test-forests](../../experiments/20261217-140048-forest-splice/check_forests.py), [fs-forests](../../experiments/20261217-140048-forest-splice/forests.jsonl)
+- Adjudication: [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md)
+- Logical dependencies: [S-LABEL-REMOVAL](RESULTS.md#s-label-removal)
+- Regressions / disagreements: Seven streams totaling 87 rows matched with Python 3.14.4. The six-wire explorer matched separately. AGENTS.md predates the new local and implicit results. Independent review remains outstanding.
+
+<a id="hb-forest-splice"></a>
+## HB-FOREST-SPLICE: A reversible walk directly on words by reconnecting subcircuits
+
+Opening an assembly conditionally, refreshing one group and closing gives gap at least 1/(8m). From each word in a union S of profiles the one-step exit probability is (1−ν(S))/8.
+
+- Effective status: **provisional**; source: author proof using the Section 36 connected bijection for word applications
+- Mapping depth: proof-reviewed. Checked every tiny word through (4,6), joint first-decision flows for (3,4) and (4,4), and the actual six-wire example.
+- Model: global; parameters: N>=3, positive even m. Half-lazy, full transposition alphabet. Profiles count isolated doubled edges and used names.
+- Guards: An ordinary step takes expected polynomial bit time in m and 1+log N. The move can change many displayed gates.
+- Assumptions: The forest law, inverse marked conversion with uniform upper decorations, disjoint addresses, conditional variance in (FS.6).
+- Remaining obligation: Check conditional exposure independently and reduce reconstruction work.
+- Limitations: Author proof. An ordinary step takes expected polynomial bit time in m and 1+log N. The move can change many displayed gates.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent arithmetic checks and byte replay. No independent proof certification.
+- Evidence: [fs-proof](../../papers/transposition_identity_samplers/sections/forest_splice.tex), [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md), [fs-manifest](../../experiments/20261217-140048-forest-splice/run_manifest.md), [fs-replay](../../experiments/20261217-140048-forest-splice/replay.py), [fs-board](../../experiments/20261217-140048-forest-splice/board.py), [fs-lift](../../experiments/20261217-140048-forest-splice/circuit.py), [fs-test-words](../../experiments/20261217-140048-forest-splice/check_words.py), [fs-test-heat](../../experiments/20261217-140048-forest-splice/check_heat.py), [fs-words](../../experiments/20261217-140048-forest-splice/results.jsonl), [fs-heat](../../experiments/20261217-140048-forest-splice/heat.jsonl), [fs-test-moves](../../experiments/20261217-140048-forest-splice/check_moves.py), [fs-moves](../../experiments/20261217-140048-forest-splice/moves.jsonl), [fs-demo](../../experiments/20261217-140048-forest-splice/demo.py), [fs-controls](../../experiments/20261217-140048-forest-splice/template.html), [fs-explore](../../experiments/20261217-140048-forest-splice/explore.html)
+- Adjudication: [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md)
+- Logical dependencies: [S-TWO-ORDER-FOREST](RESULTS.md#s-two-order-forest)
+- Regressions / disagreements: Seven streams totaling 87 rows matched with Python 3.14.4. The six-wire explorer matched separately. AGENTS.md predates the new local and implicit results. Independent review remains outstanding.
+
+<a id="hb-forest-board"></a>
+## HB-FOREST-BOARD: A short update to one stored wiring instruction
+
+Reversible local choices take O(log(N+m)) bit work, with mixing O(D(B+1) log((D+1)/ε)), D=O((m+1)³) and B=O(m(1+log N)). Exit from every smaller profile union is at least 1/128. Independent redraws with expected logarithmic step cost also give an exact coupon stop.
+
+- Effective status: **provisional**; source: author proof using the Section 36 connected bijection for word applications
+- Mapping depth: proof-reviewed. Checked row weights and flows, monotone coupling, profile jumps and 15 seeded coupon stops.
+- Model: global; parameters: N>=3, positive even m, uniform stationary word marginal on an augmented chain, indexed random access.
+- Guards: Polynomial setup, storage including dormant fields, and readout. The exact stop needs independent redraws.
+- Assumptions: Forest reading law and product stationarity, short weighted choices, common heights and columns, coupling and union bound.
+- Remaining obligation: Check the height coupling independently. Seek fast arbitrary gate queries.
+- Limitations: Author proof. Polynomial setup, storage including dormant fields, and readout. The exact stop needs independent redraws.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent arithmetic checks and byte replay. No independent proof certification.
+- Evidence: [fs-proof](../../papers/transposition_identity_samplers/sections/forest_splice.tex), [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md), [fs-manifest](../../experiments/20261217-140048-forest-splice/run_manifest.md), [fs-replay](../../experiments/20261217-140048-forest-splice/replay.py), [fs-menu](../../experiments/20261217-140048-forest-splice/menu.py), [fs-board](../../experiments/20261217-140048-forest-splice/board.py), [fs-walk](../../experiments/20261217-140048-forest-splice/walk.py), [fs-test-cards](../../experiments/20261217-140048-forest-splice/check_cards.py), [fs-cards](../../experiments/20261217-140048-forest-splice/cards.jsonl), [fs-test-moves](../../experiments/20261217-140048-forest-splice/check_moves.py), [fs-moves](../../experiments/20261217-140048-forest-splice/moves.jsonl), [fs-examples](../../experiments/20261217-140048-forest-splice/examples.jsonl), [fs-demo](../../experiments/20261217-140048-forest-splice/demo.py), [fs-controls](../../experiments/20261217-140048-forest-splice/template.html), [fs-explore](../../experiments/20261217-140048-forest-splice/explore.html)
+- Adjudication: [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md)
+- Logical dependencies: [S-TWO-ORDER-FOREST](RESULTS.md#s-two-order-forest)
+- Regressions / disagreements: Seven streams totaling 87 rows matched with Python 3.14.4. The six-wire explorer matched separately. AGENTS.md predates the new local and implicit results. Independent review remains outstanding.
+
+<a id="hb-cycle-fold"></a>
+## HB-CYCLE-FOLD: Fold doubled swaps by inserting and releasing wires
+
+An elementary half-lazy gate operation is reversible on the full fiber. At N=m=6 it connects any three isolated pairs into one four-wire circuit with probability 1/2.
+
+- Effective status: **provisional**; source: self-contained author proof of reversibility and a counterexample to mixing of this kernel alone
+- Mapping depth: proof-reviewed. All reverse weights checked on seven listed fibers, including 72,315 words with 21,960 ordered nontrivial transitions at (6,6).
+- Model: global; parameters: N>=2, even m, full transposition alphabet.
+- Guards: This operation has frozen states and can have small acceptance. Expected polynomial bit work in m and 1+log N.
+- Assumptions: Slot selection, unique cycle recognition and a bijection of proposals including the dropped tail. No Section 36 dependency.
+- Remaining obligation: Try to extend the operation beyond isolated pairs while controlling the reverse volume.
+- Limitations: Author proof. This operation has frozen states and can have small acceptance. Expected polynomial bit work in m and 1+log N.
+- Version / verdict binding: 2026-12-17. Single-session author audit with independent arithmetic checks and byte replay. No independent proof certification.
+- Evidence: [fs-proof](../../papers/transposition_identity_samplers/sections/forest_splice.tex), [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md), [fs-manifest](../../experiments/20261217-140048-forest-splice/run_manifest.md), [fs-replay](../../experiments/20261217-140048-forest-splice/replay.py), [fs-fold](../../experiments/20261217-140048-forest-splice/fold.py), [fs-test-fold](../../experiments/20261217-140048-forest-splice/check_fold.py), [fs-fold-data](../../experiments/20261217-140048-forest-splice/fold.jsonl), [fs-demo](../../experiments/20261217-140048-forest-splice/demo.py), [fs-controls](../../experiments/20261217-140048-forest-splice/template.html), [fs-explore](../../experiments/20261217-140048-forest-splice/explore.html)
+- Adjudication: [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Seven streams totaling 87 rows matched with Python 3.14.4. The six-wire explorer matched separately. AGENTS.md predates the new local and implicit results. Independent review remains outstanding.
+
+<a id="alt-stationary-b"></a>
+## ALT-STATIONARY-B: Detecting one extra Toffoli update
+
+B asks for gap at most 2^(-n^gamma). A test of a prescribed equal-product edit inside an m-gate word with public inverse pads gives a B test with loss d^m (M-3)/(M-m+1).
+
+- Effective status: **open**; source: B conjectured, prediction and conditioning identities proved
+- Mapping depth: statement-and-verdict-traced. Exact residual zero for every public coefficient in seven small cases. Conditional pair weights differ from uniform equal-product pairing.
+- Model: stationary-toffoli; parameters: Even n>=26, d=n binom(n-1,2), M=2n^4+5, T=M^3, fixed 0<gamma<1.
+- Guards: The chosen input is padded. Ordinary negligible advantage can be insufficient when m grows.
+- Assumptions: Polynomial-size nonuniform classical tests with advice fixed before fresh draws. No identity conditioning.
+- Remaining obligation: Bound the prediction advantage with both candidate words and a full output exposed.
+- Limitations: The chosen input is padded. Ordinary negligible advantage can be insufficient when m grows.
+- Version / verdict binding: Section 53, December 19. Single-session integration and finite replay. Independent review pending.
+- Evidence: [sr-section](../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex), [sr-report](../../experiments/20261219-092532-b-padding-lift/report.md), [sr-previous](../../experiments/20261218-135317-exposed-stationary/proof.tex), [sr-algebra](../../experiments/20261219-092532-b-padding-lift/check.py), [sr-outputs](../../experiments/20261219-092532-b-padding-lift/results.jsonl)
+- Adjudication: [sr-report](../../experiments/20261219-092532-b-padding-lift/report.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Exact residual zero for every public coefficient in seven small cases. Conditional pair weights differ from uniform equal-product pairing. No earlier target is resolved by changing the observation model.
+
+<a id="alt-toffoli-io"></a>
+## ALT-TOFFOLI-IO: Conditional Boolean iO from a stationary comparison
+
+The depth-first Boolean compiler uses a path of at most 2^k times a polynomial in S,m at cubic padded length. Polynomially increasing the physical width absorbs the path and insertion losses under B.
+
+- Effective status: **conditional**; source: author path argument and conditional implication
+- Mapping depth: statement-and-verdict-traced. Finite checks concern the reduction and identities. They do not prove the full compiler path or cryptographic security.
+- Model: stationary-toffoli; parameters: Boolean description bound S, k inputs, m of order (S+1)^3 fixed before increasing n as in Section 53.4.
+- Guards: The path is a proof device. Its polynomial peak uses spare wires and does not give a polynomial-length derivation for all equivalent circuits.
+- Assumptions: Quantitative B and the positive-Toffoli path theorem. No fault-recovery or first-letter premise.
+- Remaining obligation: Independently audit the ordered products, transport and padding proofs. Statistical B at this precision would imply NP=coNP under the path theorem.
+- Limitations: The path is a proof device. Its polynomial peak uses spare wires and does not give a polynomial-length derivation for all equivalent circuits.
+- Version / verdict binding: Section 53, December 19. Single-session integration and finite replay. Independent review pending.
+- Evidence: [sr-section](../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex), [sr-report](../../experiments/20261219-092532-b-padding-lift/report.md), [sr-path](../../experiments/20261218-110716-four-gate-hybrids/proof.tex), [sr-algebra](../../experiments/20261219-092532-b-padding-lift/check.py), [sr-outputs](../../experiments/20261219-092532-b-padding-lift/results.jsonl)
+- Adjudication: [sr-report](../../experiments/20261219-092532-b-padding-lift/report.md)
+- Logical dependencies: [ALT-STATIONARY-B](RESULTS.md#alt-stationary-b)
+- Regressions / disagreements: Finite checks concern the reduction and identities. They do not prove the full compiler path or cryptographic security. No earlier target is resolved by changing the observation model.
+
+<a id="alt-guarded-swaps"></a>
+## ALT-GUARDED-SWAPS: Logical transposition paths in compact Toffoli words
+
+Guarded codes implement bounded logical edits by paths of four-slot Toffoli changes. A walk of h attempts on the expansion of a logical gates stores at most 5h exceptional positions. A uniform Hurwitz reordering of a doubled gate almost always has an incompressible midpoint.
+
+- Effective status: **provisional**; source: author argument with finite checks
+- Mapping depth: statement-and-verdict-traced. All 9,701 logical words through length five on 2 to 4 points. Three 128-bit runs of 128 attempts used 155, 224 and 189 exceptions.
+- Model: stationary-toffoli; parameters: k logical bits, a gates, a 2^(k-3) logical swaps. Expected bit cost polynomial in k,a,h for the finite logical law.
+- Guards: Guarded slice with restored work registers. The code paths do not transfer the native transition probabilities or a mixing bound.
+- Assumptions: The local path argument uses the ordered-product and padding lemmas. The counting obstruction and the sparse logical sampler are independent of B.
+- Remaining obligation: Independently audit the derivations for incident swaps and guarded conjugation.
+- Limitations: Guarded slice with restored work registers. The code paths do not transfer the native transition probabilities or a mixing bound.
+- Version / verdict binding: Section 53, December 19. Single-session integration and finite replay. Independent review pending.
+- Evidence: [sr-section](../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex), [sr-report](../../experiments/20261219-092532-b-padding-lift/report.md), [sr-path](../../experiments/20261218-110716-four-gate-hybrids/proof.tex), [sr-algebra](../../experiments/20261219-092532-b-padding-lift/check.py), [sr-outputs](../../experiments/20261219-092532-b-padding-lift/results.jsonl), [sr-logical](../../experiments/20261219-092532-b-padding-lift/logical.py), [sr-walks](../../experiments/20261219-092532-b-padding-lift/logical.jsonl)
+- Adjudication: [sr-report](../../experiments/20261219-092532-b-padding-lift/report.md)
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: All 9,701 logical words through length five on 2 to 4 points. Three 128-bit runs of 128 attempts used 155, 224 and 189 exceptions. No earlier target is resolved by changing the observation model.
+
 ## Imported Literature
 
 These are inherited source translations, not a fresh literature audit.
@@ -1887,3 +2122,15 @@ These links do not supply proof prerequisites.
 - [HB-ALL-LENGTH](RESULTS.md#hb-all-length) **analogous-to** [HB-LOG-WALK](RESULTS.md#hb-log-walk): The all-identity result uses an equal-size code and retains a physical selector. Preserve Section 35 for long nonidentity endpoints. [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex)
 - [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit) **does-not-imply** [HB-ALL-LENGTH](RESULTS.md#hb-all-length): A single tape operation can switch the entire displayed word. [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex)
 - [S-ALL-LENGTH](RESULTS.md#s-all-length) **covers** [S-TYPICAL-POSITIONS](RESULTS.md#s-typical-positions): The exact independent short-word input is available in polynomial expected time. The typical-host qualification remains. [al-report](../../experiments/20261216-224903-all-length/report.md), [al-ledger](../../experiments/20261216-224903-all-length/claim-ledger.md), [al-proof](../../papers/transposition_identity_samplers/sections/all_length.tex), [positions-proof](../../papers/transposition_identity_samplers/sections/uniform_positions.tex)
+- [HB-LOCAL-CYCLE-CUTS](RESULTS.md#hb-local-cycle-cuts) **covers** [HB-SPARSE-PAIR](RESULTS.md#hb-sparse-pair): The stronger sparse range uses the same literal pair walk. [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md), [lcu-proof](../../papers/transposition_identity_samplers/sections/local_cycle_cuts.tex)
+- [HB-ALL-LENGTH](RESULTS.md#hb-all-length) **does-not-imply** [HB-LOCAL-CYCLE-CUTS](RESULTS.md#hb-local-cycle-cuts): The full display may change in a single move of the lift. [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md), [lcu-proof](../../papers/transposition_identity_samplers/sections/local_cycle_cuts.tex)
+- [HB-PAIR-CUT-SCAN](RESULTS.md#hb-pair-cut-scan) **does-not-imply** [HB-LOCAL-CYCLE-CUTS](RESULTS.md#hb-local-cycle-cuts): Cuts splitting levels require a separate expansion argument. [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md), [lcu-proof](../../papers/transposition_identity_samplers/sections/local_cycle_cuts.tex)
+- [HB-SLOT-CAPACITY](RESULTS.md#hb-slot-capacity) **analogous-to** [O-EARLY-EDIT](OBSTRUCTIONS.md#o-early-edit): Both bounds allow stationary reweighting. The edit theorem covers a larger family of moves at the stated lengths. [lcu-report](../../experiments/20261217-124821-local-cycle-cuts/report.md), [lcu-ledger](../../experiments/20261217-124821-local-cycle-cuts/claim-ledger.md), [lcu-proof](../../papers/transposition_identity_samplers/sections/local_cycle_cuts.tex)
+- [HB-IMPLICIT-CURSOR](RESULTS.md#hb-implicit-cursor) **analogous-to** [HB-ALL-LENGTH](RESULTS.md#hb-all-length): The code is implicit throughout. Section 36 offers explicit display access. [ic-report](../../experiments/20261217-131323-implicit-single-code/report.md), [ic-ledger](../../experiments/20261217-131323-implicit-single-code/claim-ledger.md), [ic-proof](../../papers/transposition_identity_samplers/sections/implicit_cursor.tex)
+- [HB-IMPLICIT-CURSOR](RESULTS.md#hb-implicit-cursor) **does-not-imply** [HB-LOCAL-CYCLE-CUTS](RESULTS.md#hb-local-cycle-cuts): Some single-code steps change every displayed gate. [ic-report](../../experiments/20261217-131323-implicit-single-code/report.md), [ic-ledger](../../experiments/20261217-131323-implicit-single-code/claim-ledger.md), [ic-proof](../../papers/transposition_identity_samplers/sections/implicit_cursor.tex)
+- [HB-IMPLICIT-CUTS](RESULTS.md#hb-implicit-cuts) **analogous-to** [HB-PAIR-CUT-SCAN](RESULTS.md#hb-pair-cut-scan): The new bound covers every union of the earlier isolated-pair levels in a different kernel. [ic-report](../../experiments/20261217-131323-implicit-single-code/report.md), [ic-ledger](../../experiments/20261217-131323-implicit-single-code/claim-ledger.md), [ic-proof](../../papers/transposition_identity_samplers/sections/implicit_cursor.tex)
+- [HB-FOREST-SPLICE](RESULTS.md#hb-forest-splice) **does-not-imply** [HB-LOCAL-CYCLE-CUTS](RESULTS.md#hb-local-cycle-cuts): Repartitioning both shuffles can change many displayed gates. [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md), [fs-proof](../../papers/transposition_identity_samplers/sections/forest_splice.tex)
+- [HB-FOREST-BOARD](RESULTS.md#hb-forest-board) **analogous-to** [HB-IMPLICIT-CURSOR](RESULTS.md#hb-implicit-cursor): Both have cheap implicit steps. The forest explicitly represents the subcircuits and uses more storage. [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md), [fs-proof](../../papers/transposition_identity_samplers/sections/forest_splice.tex)
+- [HB-FOREST-SPLICE](RESULTS.md#hb-forest-splice) **analogous-to** [HB-PAIR-CUT-SCAN](RESULTS.md#hb-pair-cut-scan): Refreshing the first decision directly crosses unions of isolated-pair levels in a different chain. [fs-report](../../experiments/20261217-140048-forest-splice/report.md), [fs-ledger](../../experiments/20261217-140048-forest-splice/claim-ledger.md), [fs-proof](../../papers/transposition_identity_samplers/sections/forest_splice.tex)
+- [ALT-TOFFOLI-IO](RESULTS.md#alt-toffoli-io) **analogous-to** [ALT-COMPACT-OVERLAP-BARRIER](OBSTRUCTIONS.md#alt-compact-overlap-barrier): Two valid histories would also certify Boolean equivalence for a common padded release. [sr-section](../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex)
+- [ALT-GUARDED-SWAPS](RESULTS.md#alt-guarded-swaps) **does-not-imply** [ALT-STATIONARY-B](RESULTS.md#alt-stationary-b): Implementing a prescribed path does not control efficient tests on random paths. [sr-section](../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex), [sr-report](../../experiments/20261219-092532-b-padding-lift/report.md)

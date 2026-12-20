@@ -1,0 +1,751 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Stationary updates and compact decompositions}
+\fancyhead[R]{\small\color{ink}Research note \quad 19 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\old}{\href{../20261218-110716-four-gate-hybrids/proof.pdf}{the four-gate note}}
+\newcommand{\prior}{\href{../20261218-135317-exposed-stationary/proof.pdf}{the stationary note}}
+\newcommand{\Tr}{\mathsf L}
+\newcommand{\swap}{\mathsf P}
+\newcommand{\CN}{\mathsf C}
+\newcommand{\gate}{\mathsf G}
+\newcommand{\bits}{\{0,1\}}
+{\color{ink}\huge\bfseries Can one stationary update suffice?\par}
+{\large A reduction for full circuit exposure and a lift of transposition moves\par}
+\medskip
+\status{Answer}
+There is a different compiler for which the strong quantitative version
+of B alone suffices, subject to the Boolean path theorem in \old.
+The reduction works with a uniformly random old word. Its cost is
+exponential in the length inserted into that word. Increasing the wire
+parameter polynomially absorbs the loss under the proposed bound.
+The existence of a computational bound of this strength remains open.
+
+\status{What decomposability contributes}
+For a specific encoding we give paths that move a point swap past
+another swap, or past a compact guarded Toffoli. A single gate with
+exponentially many point swaps has compact, locally updatable prefixes.
+This is a statement about paths. The distribution of a Toffoli walk
+requires a separate argument.
+
+\section{The precise assumption}
+A letter is an ordinary positive Toffoli $T(a,b\to c)$ on distinct
+wires with unordered controls. It adds $x_a x_b$ to $x_c$ over
+$\mathbb F_2$. There are $d=n\binom{n-1}{2}$ choices. Products act
+rightmost first, inverses reverse the list, and equality holds on
+every physical state. At length $M\ge4$ let $R_i$ uniformly redraw the
+nonwrapping four-slot block starting at $i$ among \emph{all} ordered
+quadruples with its product, including itself. Set
+\[
+ K=\tfrac12\mathrm{Id}+\tfrac1{2(M-3)}\sum_{i=1}^{M-3} R_i .
+\]
+Each redraw averages within classes, so the iid uniform word law
+is stationary and reversible. There is no conditioning on identity,
+noise, or hidden oracle. Use even $n\ge26$, $M=2n^4+5$, $T=M^3$.
+
+\status{B, conjectured}
+Draw an iid word $X$ of length $M$ and an independent uniform index $I$.
+For every polynomial-size nonuniform classical test, for all sufficiently
+large even $n$, bound the absolute acceptance gap between
+\[
+       (X,I,K^T(X))\quad\text{and}\quad (X,I,K^T(R_I X))
+       \qquad\text{by }\beta(n)=2^{-n^\gamma}
+\]
+for some fixed $0<\gamma<1$. Both lists are fully exposed. Only the
+replacement and random coins are private. This is B from \prior.
+There is no new security assumption about a chosen circuit or a mask.
+
+\newpage
+\section{One insertion into an iid word}
+For a word $W$ of public length $4\le m\le M$, choose $J$ uniformly
+from $1,\ldots,L$, where $L=M-m+1$. Draw independent iid pads $P,Q$
+of lengths $J-1,L-J$. Compute
+\[
+       Y\gets K^T(PWQ),\qquad
+       \boxed{\quad P^{-1}\;Y\;Q^{-1}\quad}.
+\]
+Publish the entire $2M-m$ gate circuit and the cuts. Equivalently
+publish $(J,P,Y,Q)$. Its product is exactly $W$ for every choice of
+coins. This compiler runs on just one input. All uses of the same
+random padding are visible. There is one walk on the entire interior.
+
+\begin{theorem}[Exact reduction]\label{th:insert}
+Fix a pair $W_0\ne W_1$ differing only by an equal-product rewrite
+at positions $j,\ldots,j+3$. For every test on the public release
+there is a test in B with signed gap exactly the original signed gap
+divided by
+\[
+                    \mathcal L=d^m\,\frac{M-3}{M-m+1}.
+\]
+The transformation has polynomial size overhead and uses one B sample.
+It holds for every $n\ge3$, $M\ge m\ge4$ and integer $T\ge0$.
+Public advice may include the pair and any surrounding application.
+\end{theorem}
+\begin{proof}
+Given $(X,I,Y)$ put $J=I-j+1$. Reject unless $1\le J\le L$.
+Read $X=P U Q$ with $U$ of length $m$ starting at $J$.
+For $U=W_0$ run the test $D(J,P,Y,Q)$. For $U=W_1$ run its
+complement. Otherwise reject. Each match has probability
+$L/((M-3)d^m)$, and conditional on either match the pads and position
+have exactly the compiler law. The index selects one occurrence,
+even in a word with multiple matches.
+
+For each fixed $J,P,Q$ the extra redraw gives the same distribution
+from the two matches. If the two original acceptance probabilities at
+these pads are $a_0,a_1$ and the common redrawn probability is $b$,
+the signed sum is
+\[
+                (a_0-b)+((1-a_1)-(1-b))=a_0-a_1.
+\]
+Averaging proves the formula. There is no repeated sampling until a
+match occurs. All dilution is in the advantage.
+\end{proof}
+For $m=4$ the loss is exactly $d^4$. At $m=M$ it is
+$(M-3)d^M$. Self rewrites have zero gap. Words shorter than four
+have no such edges and can be padded before applying the construction.
+
+\newpage
+\section{What kind of worst-case reduction follows?}
+\status{Proved}
+For arbitrary specified words joined by $\ell$ length-$m$ edits the
+gap of the padded releases is at most
+\[
+            \min\{1,\ \ell\,d^m (M-3)\beta(n)/(M-m+1)\}.       \tag{1}
+\]
+Take one fixed test at the ends and sum along the path. Since the
+test is nonuniform, an edge maximizing the absolute gap can be fixed
+as advice without computing the path. The statement also works for
+a test on further public postprocessing. Advice precedes all coins.
+
+\status{Conditional Boolean iO}
+Use Theorem 1 of \old, an author argument pending independent review.
+For Boolean circuits of common size bound $S$ counting inputs, outputs
+and gates, with $k$ inputs, it gives a polynomial-time compiler on
+$O(S+1)$ wires, fixed initialization and readout and common length
+$m=\Theta((S+1)^3)$ with a sufficiently large constant.
+Equivalent circuits have a path with
+$\ell\le 2^k h(S,m)$ for a fixed polynomial $h\ge1$ preserving
+the entire permutation. Add idle wires before the walk. Choose even
+$n$ large enough for the width, $m\le M$, and
+\[
+ n^\gamma\ \ge\
+ m\log_2 d+k+\log_2 h(S,m)+\log_2(M-3)+\lambda+2 .               \tag{2}
+\]
+For example, round a sufficiently large constant times
+$(S+\lambda+2)^p$ up to an even integer with fixed $p\gamma>4$.
+Here $m$ is fixed \emph{before} increasing $n$. Formula (1) gives
+gap at most $2^{-\lambda-2}$ for the ideal choices. A joint
+distinguisher for any equivalent pair can include both original
+circuits and the public layout. The independent initialization and
+readout of the release give a Boolean circuit of polynomial size.
+
+Every redraw can enumerate $d^4$ alternatives and check on the at
+most 24 wires in their union with the old block. Cap rejection from
+the next power of two at $n^2$ attempts per draw. Use a fixed valid
+value on failure, keeping the old block for a failed redraw.
+The extra statistical error in both worlds is $O(\poly(n)2^{-n^2})$
+and correctness is exact. This gives strict polynomial time.
+
+\status{Limit}
+A successful worst-case test of the padded release gives an
+average-case test of B. This is a polynomial-loss result at constant
+$m$. For growing $m$ the loss can be exponential. Ordinary negligible
+security does not pay for (2). The proof gives neither a reduction
+for the raw walk at every starting word nor a derivation of B from
+a standard worst-case hardness assumption.
+
+\newpage
+\section{How to assess B}
+\status{A concrete equivalent prediction problem}
+Draw $X_0$ iid, $I$ uniform and $X_1\gets R_I X_0$. Publish $I$
+and \emph{both} words. Draw a fair hidden bit $b$ and release
+$Y\gets K^T(X_b)$. Write $\eta$ for prediction success above $1/2$
+and $\beta_*$ for the best B gap, allowing polynomial overhead.
+Then
+\[
+                        \beta_*/2\ \le\ \eta\ \le\ \beta_* .
+\]
+Indeed a B test can ignore $X_1$ and predict with the appropriate
+orientation. In the converse direction replace the source of $Y$
+by a third independent redraw in the same class. Conditional on $I$,
+the exterior and the product, the two words are independent uniform
+representatives. The third source is independent of the bit, giving
+success exactly $1/2$. For the gap, use B's public $X$ as candidate $b$
+and independently sample the other candidate by redrawing $X$. Score
+the prediction against $b$. This simulates the two games exactly.
+Ties are kept. At $T=0$ the prediction advantage is exactly
+$\Pr[X_0\ne X_1]/2$.
+
+\status{An unconditional baseline}
+The information calculation in \prior, Section 7, gives
+$\beta_{\rm TV}\le\sqrt{2M\ln d/(T+1)}$.
+At cubic time this is only $O(\sqrt{\ln d}/M)$.
+It controls all computation but falls far short of the error in (2).
+
+\begin{proposition}[Why statistical improvement is a high bar]
+Assume the Boolean path theorem above. If the bound in B holds in
+total variation, then $\mathrm{NP}=\mathrm{coNP}$.
+\end{proposition}
+\begin{proof}
+For circuits of size $S$ take $\lambda=S+1$ and (2). For equivalent
+circuits the two distributions are at TV distance strictly below one,
+so a common released string exists. A certificate lists the two
+padding choices, positions and polynomial-length walk histories.
+Verify each four-slot product on its constant-size wire union,
+check the identical full releases, and use the fixed readout.
+Unequal circuits cannot have a common release by pointwise correctness.
+This places circuit equivalence in NP, in particular unsatisfiability
+by comparison with constant zero. Finitely many small sizes can be
+handled separately.
+\end{proof}
+\status{Unresolved}
+A useful proof would bound the efficient prediction advantage at the
+scale of (2). Fast convergence in TV at that precision would already
+carry the complexity consequence above. No computational bound at
+that precision is established here.
+
+\newpage
+\section{Encoding a logical swap}
+\status{Path claims and dependencies}
+The path results are author arguments, conditional on the rewrite calculus
+in \old, Sections 4--7 (ordered products, label operations, the
+transport proof and removal of length changes). They use no computational
+assumption. We spell out where the previous results enter. A logical
+transposition acts on $\bits^k$, $k\ge1$. Use $k$ data wires,
+selectors $s,t$ and $O(k+1)$ spare registers in arbitrary states.
+The encoding acts as the indicated permutation when $s=t=1$ and as
+identity otherwise. It restores all registers. This realizes multiple
+copies of each logical swap when spare bits are present. A literal
+single physical swap would be odd, while a positive Toffoli on $n\ge4$
+is even.
+
+For the proof use temporary rules in any context. Insert or delete
+$gg$, commute commuting letters, make equal-product four-letter
+substitutions, and contract or expand $ABAB=T(x,i\to h)$ for
+$A=T(x,i\to j), B=T(x,j\to h)$ on four distinct wires.
+The padding lemma of \old\ simulates each temporary edit by $O(m)$
+four-site edits at a fixed common length $m$ at least 12 above peak,
+using a common convention for padding and at least five wires.
+Extra idle wires can bring the physical width to 26 or higher.
+
+\subsection{The calculus used below}
+Write $E_{ij}(F)$ for adding $x_i\prod_{a\in F}a$ to $x_j$.
+The nonempty list $F$ has variables or XORs of two variables as
+labels. Label wires are disjoint from the register path, including
+its endpoints. A single label uses one or two gates. Split a longer
+list into $F_1,F_2$ at a register $h$ and write
+\[
+ E_{ij}(F)=[E_{ih}(F_1),E_{hj}(F_2)],\qquad [U,V]=UVU^{-1}V^{-1}.
+\]
+Use balanced splits by default. The cited lemmas allow changing the
+root split with balanced children, changing internal registers,
+inverting, permuting labels, contracting duplicate variables, and
+splitting XOR labels additively. These take polynomial work and
+quadratic peak in the list size. When $s\in F$,
+\[
+ E(F)=E(F,s+r)E(F,r),\qquad E(F,s+r,r)=1.                    \tag{3}
+\]
+A duplicate $s+r$ contracts as well. Split the second copy into
+$s$ and $r$, apply (3), and contract $s$. A positive label $q$ can
+exchange places with the source by moving it to the first leaf.
+That leaf has symmetric controls and the source occurs nowhere else
+except copies of this leaf. We use this exchange only when the new
+source has no other occurrence among the labels.
+
+\newpage
+\subsection{The actual word}
+For a data bit $r$ write $L_r=T(s,t\to r)$, and for distinct $r,u$ write
+$C_{ru}=T(s,r\to u)$. On the active slice these are translations
+and elementary linear maps. Put
+\[
+ \Tr_a=\prod_{r:a_r=1}L_r,\qquad
+ F_{p,D}=\prod_{r\in D\setminus\{p\}} C_{pr},\qquad
+ Z_p=E_{tp}\big(s,(s+r)_{r\ne p}\big).
+\]
+Here and below a data wire in a label denotes its bit. For $a\ne b$
+take $D=\operatorname{supp}(a+b)$ and any pivot $p\in D$. Define
+\[
+ \swap(a,b)=\Tr_a F_{p,D}\, Z_p\, F_{p,D}^{-1}\Tr_a^{-1}.       \tag{4}
+\]
+Use lexicographic orientation and the least pivot for a fixed code.
+The central test exchanges $0,e_p$ on the active slice. Thus (4)
+implements exactly the claimed logical swap on every state, with
+length $O((k+1)^2)$. Inverses and squares reduce by the calculus.
+
+\begin{lemma}[Tests in coordinate directions]\label{lem:coordinate}
+For a pair differing only at $p$, (4) rewrites to
+$E_{tp}(s,(\ell_r)_{r\ne p})$, where $\ell_r=r$ at a one and
+$\ell_r=s+r$ at a zero. A $C_{ij}$ on the tested bits transports
+a fully specified test to the transformed pattern.
+\end{lemma}
+\begin{proof}
+To conjugate a test by $L_r$ for $r\ne p$, put its $r$ label first.
+At this leaf $L_r T(t,r\to h)L_r$ becomes
+$T(t,r\to h)T(s,t\to h)$ by the relay. The other summand for
+a negative label cancels or is introduced. All other leaves commute
+with $L_r$. A translation targeting $p$ commutes everywhere.
+For $C_{ij}$ on tested bits use the transport argument of \old.
+Only $s$ is needed here, since $t$ is a register. In detail put the
+target label last and let $Y=T(j,h\to p)$ be its variable term.
+For $g=C_{ij}$ replace $gYgY$ by
+$[T(s,h\to v),T(i,v\to p)]$ via a four-letter edit.
+In the root bracket this adds a test with that last label replaced
+by $s,i$. Expanding $[U,VW]=[U,V]V[U,W]V^{-1}$ and choosing fresh
+internal registers for the second bracket removes the conjugator.
+The added test vanishes for bit $i=0$ and toggles the last label
+by (3) for bit $i=1$. The argument applies on any selected subset
+of bits containing both $i,j$.
+\end{proof}
+
+\newpage
+\section{Transport by affine changes of coordinates}
+\begin{lemma}\label{lem:aff}
+Changing pivot or orientation in (4) costs polynomially many temporary
+edits with polynomial peak. For an affine circuit $H$ built of $L,C$
+there is such a derivation
+\[
+               H\swap(a,b)H^{-1}\ \longrightarrow\
+                            \swap(H_*a,H_*b),
+\]
+where $H_*$ acts with both selectors one. Costs are polynomial in
+$k+1$ and $|H|$.
+\end{lemma}
+\begin{proof}
+Among the $C$ letters write $A=C_{pq}, B=C_{qp}$ and $S=ABA=BAB$.
+This last equality is an equal-length edit. We first show
+$S Z_p S^{-1}\longrightarrow Z_q$. A conditional swap of the data
+wires exchanges their names on every letter also controlled by $s$.
+In that case $Sg=g'S$ is a four-letter edit.
+
+To meet this requirement at every affected leaf, split $s+q$ in
+$Z_p$. The $s$ term has no $q$. Put a copy of $s$ last in both
+terms so that $p$ is targeted only with control $s$. In the positive
+$q$ term also put $q,s$ first as a two-leaf child. This is possible
+by duplicating $s$ until the list length is a power of two at least
+four. For a fresh register $v$, change that child by the four-letter
+identity
+\[
+ [T(q,t\to v),T(s,v\to h)]
+       =[T(s,q\to v),T(t,v\to h)].
+\]
+Now every occurrence of $q$ or $p$ has the required control $s$.
+Push $S$ across, cancel and undo these changes with names exchanged.
+
+Write $C=\prod_{r\in D-\{p,q\}} C_{pr}$ and
+$D'=\prod_{r\in D-\{p,q\}} C_{qr}$. The relay gives
+$C_{qr}A=A C_{pr}C_{qr}$. Thus
+\[
+       F_{q,D} S = D' B S = D' A B
+                          = F_{p,D} D' B .
+\]
+Here $B$ commutes with $Z_p$ letter by letter and $D'$ fixes the
+all-zero pattern by Lemma~\ref{lem:coordinate}. This changes pivot.
+For orientation, $\Tr_{a+b}F_{p,D}=F_{p,D}L_p$ by one relay per
+fanout target, and $L_p$ commutes with $Z_p$.
+
+It remains to transport by one affine letter. Translations combine
+directly. Push $C_{ij}$ through $\Tr_a$ by the relay, replacing $a$
+by its image. If $D=\{j\}$ the gate commutes with $Z_j$. Otherwise
+choose $p\ne j$. If $i=p$, toggle the fanout to $j$. For $i\ne p$,
+moving the gate across the fanout introduces exactly $C_{pj}$ when
+$i\in D$, by the same relay. The remaining $C_{ij}$ fixes $Z_p$
+by Lemma~\ref{lem:coordinate}. This gives exactly the new difference
+vector. Apply the argument to one letter at a time.
+\end{proof}
+
+\newpage
+\section{Two swaps and a logical walk}
+\begin{lemma}[Incompatible controls]\label{lem:orth}
+Consider $X=E_{qp}(s,H)$ and $Y=E_{pq}(s,H')$ on distinct data
+bits $p,q$. Lists $H,H'$ avoid those bits, with a literal $r$ in
+one and $s+r$ in the other, $r\ne s$. Then $XY$ rewrites to $YX$
+at polynomial cost. The same holds if one factor, say $X$, has
+source $t$ in place of $q$ and no $q$ label, provided $t$ is
+distinct from $s,r,p,q$ and occurs in $Y$ only as a label.
+\end{lemma}
+\begin{proof}
+Duplicate $s$ and the conflicting literal in each test. Write
+$X=[U,V]$ with $U$ going from $q$ (or $t$) to a fresh $h$ and $V$
+from $h$ to $p$. Give $V$ just $s$ and one copy of the witness
+literal. Leave all other labels, including $s$ and a witness copy,
+in $U$. Similarly $Y=[U',V']$ uses the path $p,l,q$ with $l$
+fresh. All internal paths are disjoint.
+
+The $U,U'$ and $V,V'$ pairs commute letter by letter. For the cross
+pair $[V,U']$ the bracket itself is an allowed root split of the
+concatenated list along $h,p,l$. This list contains $s,r,s+r$, so
+(3) deletes it. Likewise $[V',U]$ vanishes along $l,q,h$ in the
+first case. With source $t$ instead, $V'$ and $U$ commute letter
+by letter, and $t$ is absent from $V$, so the other bracket still
+has a legal register path. Free insertions turn a deleted commutator
+into a commutation in any context, including inverses. This proves
+the lemma.
+\end{proof}
+
+\begin{theorem}[Lift of logical edits]\label{th:lift}
+A Hurwitz move of two logical transpositions on $2^k$ points lifts
+to a path of $\poly(k+1)$ temporary edits at polynomial peak.
+More generally this holds for any two bounded-length lists of
+transpositions with equal product. With common slack the physical
+path uses only four-slot rewrites and costs $\poly(k+1,m)$ at total
+padded length $m$. A surrounding word is allowed unchanged outside
+the temporary derivation, with the slack restored at the end.
+\end{theorem}
+
+\newpage
+\begin{proof}
+For transpositions $x,y$ it suffices to derive
+$\swap(x)\swap(y)\swap(x)^{-1}=\swap(x y x)$,
+where $\swap(x)$ abbreviates (4). A common affine change of coordinates
+is legitimate by Lemma~\ref{lem:aff} and free insertion and cancellation.
+Any required linear basis change uses $O(k^2)$ elementary additions
+by row elimination, since a coordinate swap uses three additions.
+Use inverses or squares freely via the calculus.
+
+Equal swaps cancel in pairs. Disjoint parallel swaps have the same
+nonzero difference vector. Make it $e_p$. Their coordinate tests
+commute letterwise using disjoint internal wires. For disjoint
+nonparallel swaps the two directions and the difference between
+their starting points are independent. Indeed a dependence would
+give a shared endpoint. Put the directions along $p,q$ and the
+offset along a third bit $r$. Translate to put $q=1$ on the first
+pair and $p=1$ on the second. The tests now have opposite $r$ literals.
+Exchange the source $t$ with the respective positive $q,p$ labels.
+Lemma~\ref{lem:orth} gives the required commutation.
+
+For distinct incident swaps take their common point to the all-ones
+vector and directions to $e_p,e_q$. Put $H$ equal to the list of
+all data bits other than $p,q$. The two tests after source exchange
+are
+\[
+           X=E_{qp}(s,t,H),\qquad Y=E_{pq}(s,t,H).
+\]
+Start with the affine letter $A=C_{qp}=E_{qp}(s)$. Split successively
+on $t$ and each member of $H$ by (3), continuing only on the positive
+branch. This gives $X$ and at most $k-1$ residual factors with a
+negative literal where $Y$ has a positive one. The residuals commute
+with $Y$ by Lemma~\ref{lem:orth} and with $X$ by common endpoints and
+disjoint registers. Hence
+\[
+              X Y X^{-1}\ \longleftrightarrow\ A Y A^{-1}.
+\]
+On the two endpoints of $Y$, $A$ has exactly the action of $X$.
+Apply Lemma~\ref{lem:aff} for the desired diagonal swap. This is the
+case where disjoint commutation alone would have been insufficient.
+
+For the general statement use the union of the two finite supports.
+Peel off the last point $v$ by scanning left to right, retaining at
+most one factor $(a\,v)$ on the right. Move it past the next factor
+avoiding $v$ by Hurwitz. For another factor $(b\,v)$, cancel if
+$a=b$ and otherwise use
+$(a\,v)(b\,v)=(a\,b)(a\,v)$.
+The retained $a$ is determined by the inverse image of $v$ in the
+product, with no factor if $v$ is fixed. Recurse on the remaining
+points. Both words reach the same form by boundedly many logical
+steps for bounded support and length. Padding implements every
+temporary step at fixed length as stated.
+\end{proof}
+
+\newpage
+\section{Moving a swap through a compact circuit}
+A logical Toffoli with controls $b,c$ and target $u$ has the guarded
+implementation $G=E_{tu}(s,b,c)$. It acts as that Toffoli on the
+selected slice, fixes everything outside it and restores all other
+wires. This is a constant-size physical word.
+\begin{theorem}\label{th:through}
+For a word $A$ of $a$ such implementations, and a swap $x$,
+\[
+              A\swap(x)A^{-1}\longrightarrow\swap(A_* x A_*^{-1})
+\]
+by $\poly(a,k+1)$ temporary edits with polynomial peak. The right
+side means relabeling the endpoints by the logical circuit $A_*$.
+No table of $2^k$ points is needed.
+\end{theorem}
+\begin{proof}
+Work one gate at a time. If the swap differs only at $u$, its
+coordinate test commutes with $G$ using fresh registers.
+Otherwise choose a varying coordinate $p\ne u$. Let $H$ be a
+translation followed by a fanout from $p$ taking the line with all
+other bits one to the two endpoints. The translation can equivalently
+be put after the fanout with suitably chosen value. Its elementary
+letters with target $u$ commute with $G$ and with the other fanout
+letters and translations, since none reads $u$. By affine transport
+we may study $H^{-1}GH$ acting on
+\[
+                   Y=E_{up}(s,t, (r)_{r\ne u,p}).
+\]
+Here the positive $u$ label exchanged places with the source $t$.
+
+Put $B=\{p,b,c\}$, with duplicates suppressed. Split the test of $G$
+on any missing bit of $B$ by (3). This yields fully specified tests
+on $B$ with source $t$, common control $s$ and target $u$.
+Under conjugation by $H^{-1}$ the only relevant operations are
+translations on $B$ and additions from $p$ into $B$. All others
+commute literally with these tests. Lemma~\ref{lem:coordinate}
+therefore gives a product of at most eight minterm tests. Their
+truth table is the transformed toggle function on $B$.
+
+Restrict this function to the line of $Y$, where every member of
+$B-\{p\}$ is one. The resulting bit is $f(p)=a_0+a_1 p$. Let
+$D=L_u^{a_0}C_{pu}^{a_1}$. We claim that $H^{-1}GH$ and $D$
+give the same conjugation of $Y$ \emph{by a path}.
+
+In the conjugation, replace $C_{pu}$ by $E_{tu}(s,p)$.
+Indeed splitting $C_{pu}$ on $t$ leaves the extra factor
+$E_{pu}(s,s+t)$, commuting with $Y$ by Lemma~\ref{lem:orth}
+and with the positive branch by common endpoints. Exchange the
+source on the positive branch. Now both the translation and this
+new factor are guarded tests, so split them on missing bits of $B$.
+
+Within either expansion the minterms commute by common endpoints
+and disjoint registers. Cancel equal pairs. The terms supported
+on the line coincide because their two truth tables there are
+$f$. Every remaining term has a negative literal $s+r$ on a member
+$r$ of $B-\{p\}$. To commute such a term through $Y$, split a
+negative $p$ label into $s$ and $p$ if necessary. In a term with
+positive $p$ exchange it with source $t$ and use the first case
+of Lemma~\ref{lem:orth}. In a term with no $p$ use the second
+case, with $p,u$ interchanged in that lemma. The witness $r$ is
+a data bit distinct from $p,u,t$. Thus all off-line factors cancel
+across the conjugation. This proves the claim without discarding
+any action on dirty registers.
+
+It remains to conjugate by $H D H^{-1}$, handled by
+Lemma~\ref{lem:aff}. Its action on the two original points agrees
+with the logical gate. The argument uses a constant number of
+minterms per gate, and the remaining substitutions have polynomial
+cost. Process the letters successively.
+\end{proof}
+
+
+\newpage
+\section{Compact prefixes with literal local transitions}
+For $k\ge3$ and $G=E_{tu}(s,b,c)$ there are $f=k-3$ free data bits other than
+$b,c,u$. Order them and use lexicographic ranks. Each rank $j$
+specifies a logical pair over $b=c=1$ that differs only at $u$.
+These are Hamming neighbors, and are consecutive integers when $u$ is the least significant bit. We allow all point transpositions and impose no common integer order on different targets.
+For a prefix $v$ of the free bits, let
+\[
+             B_v=E_{tu}(s,b,c,\ell_1,\ldots,\ell_{|v|}),
+\]
+with $\ell_i$ the literal for that bit of $v$. By (3)
+$B_v\longleftrightarrow B_{v0}B_{v1}$ for $|v|<f$.
+A leaf is exactly the coordinate test of its point swap, up to
+Lemma~\ref{lem:coordinate}. The root is $G$.
+
+\begin{proposition}[Prefix update]\label{pr:prefix}
+Let $D_j$ be the product of the maximal binary subtrees covering
+the rank interval $[0,j)$, left to right, $0\le j\le 2^f$.
+Then $D_0$ is empty, $D_{2^f}=G$ and $D_j$ has length $O((k+1)^3)$.
+For $j<2^f$ there is a polynomial-cost path
+\[
+                D_j\swap(x_j)\ \longrightarrow\ D_{j+1}
+\]
+under the temporary rules. The two sides can always be padded to
+the same polynomial length.
+\end{proposition}
+\begin{proof}
+There are at most $f+1$ subtrees by binary expansion. Append the
+next leaf and merge completed sibling pairs from the right, at most
+$f$ times. Each merge reverses (3). Use fixed choices for register
+paths and the earlier change-of-register rule to restore the
+specified words. The same proof works with no free bit, when the
+whole gate is one logical swap.
+\end{proof}
+
+For example with three free bits the prefix through rank four is
+$D_5=B_0 B_{100}$. Appending the swap of rank five gives
+$B_0 B_{100}B_{101}$, which merges to $D_6=B_0 B_{10}$.
+For the last update, $B_0 B_{10}B_{110}B_{111}$ merges three times
+to the one guarded gate.
+
+For a list of $a$ compact gates keep completed gates literally
+and at most one unfinished prefix. The length is $O(a+(k+1)^3)$
+before slack. The inverse is the reversed word. For fixed outside
+words $R,S$ the cut can move from
+\[
+       R\,D_j\,D_j^{-1} S\quad\text{to}\quad
+       R\,D_{j+1}\,D_{j+1}^{-1} S
+\]
+by inserting a point code and its inverse and applying the proposition
+twice. The same holds for a prefix conjugated by $A$, using
+Theorem~\ref{th:through} to turn the incoming swap into its coordinate
+version. Consecutive cuts use the identical prescribed intermediate
+representations. There is no exposure claim about the cut itself.
+
+
+\newpage
+\section{An exact compact simulation for short walks}
+\status{Target}
+Expand a specified $a$-gate logical Toffoli circuit on $k\ge3$ bits in
+the order above, with $a\ge1$. The logical word has length
+$L=a\,2^{k-3}$ in transpositions on $N=2^k$ points. Take $h$
+attempts of this logical walk. Hold with probability $1/2$. Otherwise
+choose $r$ uniformly from $\{3,4,5\}\cap[1,L]$, hold if empty,
+choose a uniform nonwrapping window and redraw uniformly among all
+ordered same-product $r$-tuples including self. The target is its
+finite-time law from the specified start. This is a different kernel
+from native $K$. At identity the uniform fixed-length logical law is
+stationary by symmetry.
+
+\begin{theorem}[Compressed simulation]\label{th:transient}
+One can simulate the logical walk exactly in expected time
+$\poly(k,a,h)$ using a polynomial-size description of the word. Each state has a guarded executable realization
+of length $O((a+h)(k+1)^3)$ before padding. Every realized logical transition
+admits a path of $\poly(k,a,h)$ native four-slot edits with fixed
+polynomial length chosen in advance. All logical positions can be
+queried from the description.
+\end{theorem}
+\begin{proof}
+Store the initial list of gates and a dictionary of exceptional
+positions, removing entries equal to their original values. At most
+$5h$ positions are exceptional. Each original letter is computed by
+division into gate number and rank, using $O(k+\log(a+1))$ bits.
+For a residual product $\pi$ let $c_j(\pi)$ count $j$-letter
+completions. Use $c_0(\pi)=\mathbf1_{\pi=\id}$ and
+\[
+              c_j(\pi)=\sum_{\tau}c_{j-1}(\tau\pi).
+\]
+The sum ranges over transpositions. Group them into individual
+pairs of moved points, one moved point with an arbitrary fixed point,
+and two fixed points. With $f$ fixed points the latter multiplicities
+are $f$ for each moved point and $\binom f2$ for the last category.
+Conjugation by permutations of the fixed points preserves $\pi$,
+so the summands coincide within a category. Each residual has
+$O(r)$ moved points. The recursion has bounded depth and branching
+for bounded $r$, and counts have $O(k+1)$ bits. Unrank a uniform
+integer below $c_r(\pi)$ by these category weights, selecting
+the specific fixed points by rank among unused labels. The recursion
+gives each completion exactly one rank. This samples the window in
+expected polynomial time without enumerating the domain.
+
+Represent each unchanged interval $[l,j)$ within a gate by
+$D_l^{-1}D_j$, using the literal gate for a whole untouched block.
+Each exception uses (4). There are $O(a+h)$ pieces.
+An interval splits at $b$ by inserting $D_bD_b^{-1}$.
+A single original position becomes its code by
+Proposition~\ref{pr:prefix} and cancellation. Thus expose the window,
+apply Theorem~\ref{th:lift}, and reverse the splitting operations
+for the new dictionary. This construction maintains the very same
+code at shared states. Take a polynomial bound on the peak of one
+transition plus slack, and use the padding lemma.
+\end{proof}
+
+\newpage
+\section{Why the simulation has a time parameter}
+\begin{proposition}[A uniform identity orbit has hard midpoints]
+Let $b=2^{k-3}$ and expand two copies of the same logical Toffoli
+to the identity word of length $2b$. Under the uniform law in its
+Hurwitz orbit, the probability that the permutation of the first $b$
+letters has a realization of length at most $m$ on $n$ physical wires
+is at most
+\[
+           \min\{1,\ (d+1)^m(2b+1)2^{-b}\},\qquad
+           d=n\binom{n-1}{2}.
+\]
+Fix a common encoding and readout, for example the guarded encoding.
+For polynomial $n,m$ in $k$ this probability tends to zero.
+\end{proposition}
+\begin{proof}
+All $b$ swaps are disjoint, each occurring twice. Hurwitz acts by
+ordinary adjacent interchanges. The orbit consists of every
+reordering of this multiset. The uniform law is stationary for the
+logical chain that holds with probability $1/2$ and otherwise swaps
+a uniform adjacent pair without wrapping. Label the two copies
+temporarily. A uniform first half is a uniform subset of size $b$
+of the $2b$ labeled occurrences. It has the law of independent
+fair selection conditioned on size $b$.
+
+Before conditioning, the $b$ parity bits of the selected counts are
+independent fair bits. They specify distinct permutations, since
+the swaps are disjoint. The conditioning probability is
+$\binom{2b}{b}4^{-b}\ge1/(2b+1)$. Thus each midpoint permutation
+has mass at most $(2b+1)2^{-b}$. There are at most $(d+1)^m$
+words of length at most $m$, by blank padding. Apply the union bound.
+\end{proof}
+
+\status{Consequence}
+For any model confined to these compact midpoint descriptions the
+midpoint TV distance from that orbit law is at least one minus the
+displayed bound. This holds even with randomization. It concerns a
+particular identity orbit and a fixed cut. The entire product is
+always identity and trivially compact. It leaves open computational
+indistinguishability and global fixed-length sampling.
+
+\status{Different transition probabilities}
+Even at the level of words the two chains differ. Reserve one unused
+wire in a canonical code and include four copies of a gate $g$ in
+a padding suffix. Native $K$ can change $gggg$ to $hhgg$ with $h$
+touching the reserved wire. This has positive probability and lies
+outside the canonical image. A prescribed path between codes
+therefore gives no equality of transition laws. Transferring a gap
+would also require control of stationary weights and path congestion.
+
+\newpage
+\section{What connects the two results}
+\status{Conditional consequence for the simulated walk}
+Fix an initial logical circuit and a horizon $h$. For any two
+possible histories up to that horizon, their guarded code words
+at the endpoints are joined through the starting code by at most
+$2h\,q(k,a,h)$ four-slot edits for a polynomial $q$, at one fixed
+padded length $m=\poly(k,a,h)$. Thus B bounds the gap of their
+\emph{additional} randomized releases from Section 2 by
+\[
+           2h\,q(k,a,h)\,d^m\frac{M-3}{M-m+1}\,\beta(n).
+\]
+The bound extends to mixtures by averaging. This uses the local
+path construction, independently of the probability of following
+that path under the native chain. It gives no hiding guarantee
+for the sparse dictionary, the bare encoding or separate factors
+of a cut. The general Boolean iO consequence in Section 3 instead
+uses the earlier Boolean path theorem. Logical decomposability is
+useful for constructing paths and is unnecessary for that implication.
+
+\status{Exact checks}
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Object checked & Cases\\
+\midrule
+Insertion identity, every public coefficient & 7 parameter choices\\
+Ordered pairs of swaps on the three-bit cube & 784\\
+Guarded gate and swap, all states at $k=3,4$ & 748,032 assignments\\
+Binary carries through 12 free bits & 8,191 updates\\
+All logical completion ranks, $N=2,3,4$, $0\le r\le5$ & 9,701 words\\
+Compiled final blocks with arbitrary dirty registers & 104,448 assignments\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the logical simulation with four gates in order $g,h,h,g$
+at $k=128$, the initial expansion contains $2^{127}$ swaps.
+After 128 attempts the three seeded examples stored 155, 224 and
+189 exceptional positions. The code checks every window product.
+At $k=4,6$ it also materializes the logical word, emits each guarded
+block and checks its action on every physical input.
+
+\status{Scope of evidence}
+These are finite algebra and implementation checks. The code does
+not generate the entire four-slot derivation, certify the earlier
+rewrite lemmas or answer B at its proposed parameters. The arguments
+await independent review. The first open computational step is the
+prediction bound on page 4 at the precision of (2).
+\end{document}

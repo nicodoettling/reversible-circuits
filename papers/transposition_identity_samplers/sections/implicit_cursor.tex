@@ -1,0 +1,443 @@
+\section{One implicit word with a fast cursor walk}
+\label{sec:implicit-cursor}
+
+A pointer switch between two completed words can cross a component
+cut in constant time. Can we get that effect by editing just one
+representation? We give a walk that always holds one valid integer
+code. Changing a short leading digit can change the support of the
+entire word. Other digits are visited by a moving cursor. The large
+integer operations are confined to setup and readout.
+
+Here $\Omega(N,m)$ consists of ordered lists of $m$ transpositions
+in $S_N$ with identity product, acting rightmost first. The target
+is uniform on the full fiber. Let $q$ count connected components of
+the support graph with two gates and two labels, and $v$ count the
+labels used anywhere in the word. Call $(q,v)$ its profile.
+
+\begin{theorem}[Single-code walk]
+\label{thm:implicit-cursor}
+Assume the connected bijection in Section 36, with the interface
+specified below. Let $N\ge3$, $m\ge2$ even, $w=\lceil\log_2 N\rceil$,
+and $0<\epsilon<1/2$. There are two half-lazy walks with one
+implicit word and uniform stationary word law. From every legal
+state their total variation mixing times, including the cursor,
+and their expected times to an exactly uniform word by an observable
+stopping rule, satisfy
+\[
+\begin{array}{lcc}
+ & t_{\rm mix}(\epsilon)&\mathbb E\,\tau\\ \hline
+ \text{persistent cursor}&O(m\log(1/\epsilon))&O(m)\\
+ \text{reversible cursor}&O(m^2\log(1/\epsilon))&O(m^2).
+\end{array}
+\]
+The walks use $O(mw)$ bits of state, including the comparison data,
+and $O(\log(N+m))$ bit work per step with random access, including
+addresses and randomness. This is $O(\log N)$ for $m=N^{O(1)}$.
+Setup, encoding an arbitrary starting identity and decoding the
+word cost polynomial bit time in $m,1+\log N$ separately.
+
+For either walk and any union $S$ of profiles of stationary mass
+at most $1/2$, the probability of leaving $S$ in the next step
+is at least $1/20$ from \emph{each} legal state over $S$.
+\end{theorem}
+
+A state represents a definite word at every step. The word alone
+need not be Markov. Only one code is stored. The step uses no
+counting tables, sampler, proposed word, or evaluations of the
+decoder. Decoding even one chosen gate is only guaranteed here
+in polynomial time. We make no logarithmic query-time claim.
+
+\subsection{Reusing the auxiliary register}
+
+Let $Q=\min(N,m)$ and $Z=|\Omega(N,m)|$. The following reduces
+the length of the code in Section 36.
+
+\begin{lemma}[One register suffices]
+\label{lem:cursor-pool}
+With
+\[
+ R=Q!\,2^{3m/2},\qquad V=ZR,
+\]
+there is a bijection computable both ways in polynomial bit time in
+$m,1+\log N$,
+\[
+ [0,V)\longleftrightarrow\Omega(N,m)\times[0,R).             \tag{IC.1}
+\]
+Each profile occupies a single interval on the left. If
+$B=\lceil\log_2 V\rceil$ then $B\le(2m+Q)w+3m/2$.
+\end{lemma}
+
+\begin{proof}
+We first spell out the input from Section 36. Let $C(n,t)$ count
+connected identities using all $n$ labels, with $C(1,0)=1$.
+For a feasible nonsingleton define
+\[
+ g=t/2-n+1,\qquad D=n!\,2^{t+g}.
+\]
+An identity on $n-1$ labels with holds has $t$ slots in total.
+Each hold is tagged by one of the labels and acts trivially.
+Require a positive even number of holds in each component and
+one color bit per component. Write $A(n-1,t)$ for the count.
+The marked-graph bijection of Section 36 gives
+$A(n-1,t)=nC(n,t)$ and a polynomial two-way conversion
+\[
+ \{\text{colored lower words}\}\times[0,D/n)
+    \longleftrightarrow
+ \{\text{connected upper words}\}\times[0,D).                 \tag{IC.2}
+\]
+This is the only connected reconstruction required here.
+
+In either ordinary or colored assemblies, order components by
+least label. Indexing the assembly first chooses label sets and
+positions, then the hold slots, tags and colors if applicable.
+It leaves one integer in $[0,C(n,t))$ for each connected ordinary
+word. Specifically the colored component count on $j$ labels and
+$u$ slots is $2\sum_{h\ge2,\ h\ {\rm even}}\binom uh j^h C(j,u-h)$.
+For component weights $W(j,u)$ the assembly table has entries
+\[
+ X(n,t)=\sum_{j=1}^n\sum_{u=0}^t
+ \binom{n-1}{j-1}\binom tu W(j,u) X(n-j,t-u),
+ \qquad X(0,t)={\bf1}_{t=0}.
+\]
+Thus counts and assembly indices use only polynomially many
+integer operations, by intervals for sums and mixed radices for
+products. The tables are filled by increasing label count.
+The sizes of the integers are polynomial since all objects are
+specified by polynomially many labels, positions and bits.
+
+The main point is the order of the divisions. Thread an integer
+register taking values in $[0,M)$ through the calls, initially $M=R$.
+Each call converts its connected index $i$ and the register into
+the required connected word and a register of the \emph{same}
+size as at entry. The conversion is deterministic. A singleton
+does nothing. At a nonsingleton on $n$ labels do the following.
+\begin{enumerate}
+\item Divide the register by $n$, keeping its quotient in a
+      register of size $M/n$. With the remainder $d$, unpack
+      $ni+d$ as a colored lower assembly.
+\item Process its ordinary connected children in order, passing
+      the returned register from one child to the next.
+      The register size after the children is still $M/n$.
+\item Divide the returned register by $D/n$, obtaining a quotient
+      $z$ and the extra digit on the left of (IC.2).
+      Promote the lower word. If the returned upper digit is $e$,
+      output the upper word and register $zD+e$ in $[0,M)$.
+\end{enumerate}
+Only the proper ancestors still occupy factors of the register.
+Their label counts are strictly decreasing integers larger than
+$n$ and at most $Q$. Their product times $n!$ divides $Q!$.
+Since $t+g\le3m/2$, we have $D\mid M$ at entry. In particular
+the second division is always legal.
+
+To invert, divide the output register by $D$ and apply (IC.2)
+backwards using its remainder. Restore the smaller register by
+combining the quotient with the recovered digit of radix $D/n$.
+The lower word specifies its own children. Undo them in
+\emph{reverse} order, repack the colored assembly, and recover
+$i,d$ by division by $n$. Adjoin $d$ to the register at radix
+$n$. This proves the bijection by induction. In particular no
+list of independent auxiliary digits per node has to survive.
+
+For the top assembly let $U(j,t)$ count ordinary words with
+all labels used and no isolated doubled edge. In the preceding
+assembly recurrence use $W=C$ with singletons and $(2,2)$
+omitted. For a profile $(q,v)$ its total weight is
+\[
+ \binom Nv\binom v{2q}U(v-2q,m-2q)
+       \prod_{i=0}^{q-1}(2q-2i-1)\binom{m-2i}{2}.             \tag{IC.3}
+\]
+Choose the used set and the labels of its isolated pairs. For
+the least remaining paired label choose a partner and two free
+slots, and repeat. Fill the residual slots by $U$. Its connected
+indices use the register procedure above. When $N$ is large,
+choose the $v$ labels by binary search on binomial prefix sums.
+Here $v\le Q$ since a label occurring just once cannot be fixed.
+The table limit $Q$ therefore suffices.
+
+Partition $[0,Z)$ in profile order with lengths (IC.3).
+Multiply this top index by $R$ and add the initial register to
+obtain the input rank. Thus every profile has a contiguous range
+and every word has exactly $R$ codes. Finally $Z\le N^{2m}$
+and $Q!\le N^Q$, proving the bit bound.
+\end{proof}
+
+\subsection{An always valid update on short digits}
+
+Write $K=2^h$, $T=2^{B-h}$, where
+\[
+ h=\min\{B,\lceil\log_2(4096(m+1)^2)\rceil\}.
+\]
+A code is $x=HT+y$, $0\le H<K$, $0\le y<T$, with $x<V$.
+Call $H$ the leading digit. Split the suffix $y$ into
+$L=\max(1,\lceil(B-h)/w\rceil)$ digits, big end first, of width
+$w$ except possibly the first which may be shorter. When $T=1$
+use a single zero-width suffix digit. We have $L\le5m$.
+Write $V-1=aT+b$. Then $a\ge K/2$. If the suffix is nonempty,
+$K\ge128L^2$.
+
+A proposal on one digit draws a uniform fresh bit string of its
+width. Install it if the code stays below $V$, otherwise retain
+the old digit. The digit proposal is symmetric on valid codes.
+At a cursor crossing from $i$ to $i\pm1$ in $\{0,\ldots,L\}$,
+apply three independent proposals in order,
+\[
+          H,\quad \text{the crossed suffix digit},\quad H.    \tag{IC.4}
+\]
+Advance the cursor even after rejected digit proposals.
+This palindrome gives a symmetric transition on ranks for each
+undirected cursor edge.
+
+The comparisons in (IC.4) need no big integer operation. Compare
+the suffix digits to those of $b$. With $i$ digits to the left
+of the cursor, store the comparison of each left prefix through
+its last digit, and of each right suffix from its first digit.
+Each flag is less, equal or greater. Empty strings compare equal.
+The two adjacent flags determine the comparison of the whole
+suffix by the first nonzero sign. To test a crossed digit, compare
+the unchanged leading digit to $a$, the prefix strictly before
+the digit, the proposed digit, and the suffix strictly after it,
+again taking the first nonzero sign. Overwrite just the flag
+at the crossed digit using the actual digit and the flag on
+the side it joins. All flags are deterministic functions of the
+rank and the cursor. There are no stale memory states.
+
+Both cursor schedules use a hold of probability $1/2$ per step.
+On the other half take one of the following actions, independently
+of the code.
+\begin{itemize}
+\item For the reversible walk choose a fair direction on
+      $\{0,\ldots,L\}$. An attempted outward step at an endpoint
+      holds, otherwise cross the indicated edge.
+\item For the persistent walk store a phase $p$ modulo $2L$,
+      with position $\min(p,2L-p)$ for its representative in
+      $[0,2L)$. With probability
+      $\rho=2^{-\lceil\log_2(4L)\rceil}$ replace $p$ by $-p$
+      without a crossing. Otherwise advance by one modulo $2L$
+      and cross the corresponding edge.
+\end{itemize}
+The uniform rank and independently uniform cursor or phase are
+stationary. Indeed each conditional crossing preserves the
+uniform rank. Reflection on the line is symmetric and the two
+phase maps are permutations. The line version satisfies detailed
+balance by (IC.4). Discarding the register at readout gives the
+uniform word law by (IC.1).
+
+There are $O(1)$ accesses to $O(w+\log(m+1))$-bit cells per
+step, including access to the relevant digits of the fixed bound.
+Only comparisons, random bits, and increments, decrements or
+reflections on short indices are required. The arrays can be
+kept as parallel arrays of fixed-width digits and flags.
+The movement state and the fixed bound use $O(mw)$ bits.
+No count table is needed after initialization until a readout.
+
+\subsection{Passing the component cuts}
+
+Fix an arbitrary suffix $y$. For any interval of $d$ codes in
+$[0,V)$, the number of its ranks congruent to $y$ modulo $T$
+is at least $\lfloor d/T\rfloor$. The last leading proposal in
+(IC.4) therefore lands in a union $E$ of $s$ profile intervals
+with probability at least
+\[
+             \frac{V}{KT}\nu(E)-\frac{s}{K},                 \tag{IC.5}
+\]
+where $\nu$ denotes the uniform word law. This bound holds even
+conditional on the history up to that proposal. Indeed whenever
+the proposed rank belongs to $E$ it is valid. For $T=1$ the
+subtraction can be omitted. For $T>1$ there are at most
+$(m+1)^2\le K/4096$ profiles in total. In either case
+$V/(KT)>1/2$. Consequently for $\nu(S)\le1/2$ take $E=S^c$
+to get conditional probability at least $1/4-1/4096$.
+The crossing probability at each state is at least $1/4$,
+including at the endpoints. This proves the $1/20$ assertion.
+It also gives expected exit time at most twenty. No cut needs
+to be identified while running the walk.
+
+At $N=100,m=20$ the set $q\in\{0,1,2,3,4,5,7\}$ of Section 37
+has mass about $0.44125$. Summing the integer floors for its
+complement gives a one-step escape probability at least $0.1380$
+from every state in that set, including the probability of a
+cursor crossing. For comparison the ordinary half-lazy physical
+pair walk has stationary conditional exit probability about
+$0.004172$ there. A single leading digit can take the word of
+twenty copies of one transposition to ten disjoint doubled
+edges, changing every gate. The change is large in the literal
+word metric used in the obstruction of Section 27.
+
+\subsection{A certificate of exact uniformity}
+
+\begin{lemma}[One successful passage]
+\label{lem:cursor-passage}
+Condition on any cursor schedule independent of the digit
+proposals. Consider a passage from position $0$ to $L$ having
+no internal visits to either endpoint, with $k$ crossings,
+ignoring holds and reversals in place. The following event
+is observable.
+\begin{enumerate}
+\item The first leading proposal is strictly below $a$.
+\item All $2k-2$ intermediate leading proposals differ from $a$.
+\item The final leading proposal gives a valid rank.
+\end{enumerate}
+For every starting code its probability is
+\[
+          \frac{a}{K}(1-1/K)^{2k-2}\frac{V}{KT}.              \tag{IC.6}
+\]
+On that event the final rank is uniform on $[0,V)$, independently
+of the rank before the passage. For $k\le32L^2$ the probability
+is at least $1/8$.
+\end{lemma}
+
+\begin{proof}
+The first proposal makes the leading digit strictly below its
+boundary, so every suffix is valid. Until the last proposal,
+an intermediate leading draw below $a$ keeps this property and
+one above $a$ is rejected. Therefore the suffix updates all
+succeed. Every suffix digit is crossed at least once. Its last
+draw is fair over its entire alphabet, independently of the other
+last draws, conditional on the schedule and the first two events.
+The last leading proposal and this suffix are a uniform integer
+in $[0,KT)$. Testing validity yields the last factor and the
+claimed conditional law. For $T>1$ use
+$(1-1/K)^{2k-2}\ge1-2k/K\ge1/2$. For $T=1$ the crossing
+count of a passage is one. The other two factors are at least
+one half in both cases.
+\end{proof}
+
+Keep a single external flag for the stopping rule. Start disarmed,
+arm on a qualifying departure from zero, and disarm on a failed
+intermediate test. A return to zero ends that attempt. At $L$
+stop on success, otherwise disarm. The monitor observes proposals,
+including rejected ones. Checking only the current value of the
+leading digit in place of the second test could bias the suffix.
+No monitor is needed for fixed-time mixing.
+
+\subsection{Mixing the full state}
+
+\begin{proof}[Conclusion of Theorem~\ref{thm:implicit-cursor}]
+For the persistent walk, in $6L$ steps there are at least $3L$
+nonholding actions with probability at least $1/2$, counting
+a reversal in place as an action. Conditional on that count,
+the first $3L$ actions are all forward with probability at least
+$1-3L\rho\ge1/4$. From any phase these actions contain a full
+left-to-right passage. Lemma~\ref{lem:cursor-passage} gives
+success with probability at least $1/64$ in the block.
+
+For the reversible cursor, the maximum expected time to hit
+either specified endpoint is $2L(L+1)$. For example, the mean
+time from $i$ to $L$ is $2(L(L+1)-i(i+1))$, by substitution
+in the first-step equations including the hold at zero.
+Visiting zero and then $L$ thus takes mean at most $8L^2$.
+In $16L^2$ steps the event has probability at least $1/2$.
+Use the last departure from zero before that first subsequent
+arrival at $L$. It gives a passage of at most $16L^2$ crossings,
+so the block success probability is at least $1/16$.
+
+These block estimates hold conditional on any past, by considering
+the next uninterrupted run of the chain even if the monitor
+could already have stopped. Consequently the expected stopping
+times are at most $384L$ and $256L^2$, respectively.
+The first successful passage yields a uniform rank by (IC.6),
+since the current passage uses fresh proposals and the conclusion
+holds for any entry state. In particular this stopping rule gives
+an exactly uniform decoded word.
+
+At deterministic time $t$, condition on the cursor schedule.
+After a successful passage the conditional rank law stays uniform
+for each prescribed subsequent edge. Split according to the first
+success, without conditioning on any further proposal outcomes.
+The distance from the joint law to uniform rank times the actual
+cursor law is bounded by the probability of no success. The
+remaining error is at most the cursor's own distance to stationarity.
+
+For the persistent phase consider $4L$ steps and condition on
+the number $j$ of actions. For each parity the probability of
+$j\ge L$ with that parity is at least $1/4$, by considering at
+least $L$ actions in the first $4L-1$ steps and the final fair coin.
+For $j\ge L$ require all of the first $j-L$ actions to advance,
+an event of probability at least $1-3L\rho\ge1/4$. Independently
+require exactly one reversal in the last $L$ actions, of probability
+$L\rho(1-\rho)^{L-1}\ge3/32$. Its position is uniform.
+The final phase has parity equal to the initial parity plus
+$j-1$ modulo two. It takes all $L$ values of this parity equally
+often, since shifting the reversal by one changes the answer by two.
+Thus every starting phase has a $4L$-step law dominating $3/256$
+times the uniform phase law. Iterating this minorization gives a geometric bound.
+
+For the reversible cursor use common attempted increments on
+the line, clipping at the two ends. This is monotone. All starts
+coalesce by the time the trajectory from zero first hits $L$,
+which takes at most $8L^2$ steps with probability at least $1/2$.
+Repeat by blocks. Combining the rank and cursor estimates gives,
+respectively, the following valid bounds for joint total variation:
+\[
+ \begin{split}
+ (63/64)^{\lfloor t/(6L)\rfloor}
+     +(253/256)^{\lfloor t/(4L)\rfloor},\\
+ (15/16)^{\lfloor t/(16L^2)\rfloor}
+     +2^{-\lfloor t/(8L^2)\rfloor}.
+ \end{split}                                                 \tag{IC.7}
+\]
+This completes the proof.
+\end{proof}
+
+\subsection{Reading the profile without decoding}
+
+\begin{proposition}[Optional profile access]
+\label{prop:cursor-read}
+After additional polynomial preprocessing and read-only storage
+in $m,1+\log N$, either walk can report $(q,v)$ exactly at any
+step with $O(\log(N+m))$ bit work per update and per query.
+The extra mutable state uses $O(L\log(m+1))$ bits.
+\end{proposition}
+
+\begin{proof}
+Use the inclusive right endpoints of all nonempty profile
+intervals. Each endpoint has a leading digit and a suffix.
+For a specified part of the rank store its order class relative
+to the corresponding parts of all endpoints. For $s$ endpoints
+there are at most $2s+1$ classes, allowing ties and the gaps
+between distinct values. The classes of two consecutive parts
+determine that of their concatenation. Indeed, relative to each
+endpoint, compare the first parts and break ties with the second
+parts. Precompute this finite map for every split used below.
+
+Maintain one class per left prefix and right suffix at the
+cursor as for the original comparison flags. To cross a digit,
+classify its actual value and combine with the preceding prefix
+or following suffix. To query, combine the two classes meeting
+at the cursor and then the leading digit's class. The first
+endpoint at least the rank identifies its profile. These classes
+are deterministic, so the walk and the proof of mixing do not
+change.
+
+For the cost bound, split each digit into chunks of
+$\max(1,\lfloor\log_2 B\rfloor)$ bits or shorter. A direct
+table classifies a chunk. Combine from the left to classify a
+whole digit, using the maps for that digit's successive partial
+prefixes. All tables have polynomial size in $B$ and $s$,
+where $s\le(m+1)^2$ and $B=\Omega(m)$ for $N\ge3$.
+With indexed arrays each lookup uses $O(\log(B+1))$ bit work
+including its address. Thus classifying a digit of $d$ bits
+costs $O(d+\log(B+1))$, even when the alphabet of the full
+digit is large. This proves the claimed costs. With polynomial
+$m$ in $N$ the additional mutable storage is $O(mw)$ as well.
+\end{proof}
+
+\paragraph{Optimal order in moves.}
+For polynomial $m$ in $N$, the persistent walk reaches constant
+error in order $m$ moves, optimal up to constants among walks
+using $O(\log N)$ fresh bits per step from a fixed state with
+deterministic readout. Indeed $\bigl(\binom N2\bigr)^{m/2}$ distinct words
+are obtained by choosing consecutive doubled edges. A law
+within $1/4$ of uniform must reach at least $3Z/4$ words.
+This requires $\Omega(m\log N)$ bits for $N\ge3$.
+The assertion concerns only the number of moves. The polynomial
+time of the decoder can dominate the cost of extracting a word.
+
+\paragraph{Boundaries.}
+For $m=0$ or $N=2$ at even length use the unique word with a
+trivial state. Odd lengths are empty by sign. At $m=2$ the
+word is an arbitrary doubled edge. The general construction
+applies, or one can update this edge directly. The large moves
+here are possible because the code is implicit. Any representation
+that is required to change just a few actual gates at every step
+still faces the earlier small-edit obstruction.

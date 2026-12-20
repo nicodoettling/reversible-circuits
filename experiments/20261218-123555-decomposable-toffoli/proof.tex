@@ -1,0 +1,401 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{06675E}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Decomposable permutations and local hiding}
+\fancyhead[R]{\small\color{ink}Research note \quad 18 December 2026}
+\fancyfoot[R]{\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\scr}{\mathsf{Scr}}
+\newcommand{\adv}{\operatorname{Adv}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+{\color{ink}\huge\bfseries One fixed Toffoli up to conjugation\par}
+{\large A restricted local hiding assumption sufficient for Boolean iO\par}
+\medskip
+\status{Conditional result}
+It suffices to hide a four-gate change for a particular family of
+involutions. Every member swaps exactly $2^{n-3}$ disjoint pairs of
+neighboring integers. Even the intermediate challenges can be restricted
+to this family. The reduction depends on the earlier compiled path
+argument. The computational assumption is open.
+
+\section{The permutation family}
+Write an $n$-bit integer as $(y,z)$, where $z$ is its least significant
+bit. Use ordinary Toffolis with two positive unordered controls on
+distinct wires. Products act rightmost first. Fix distinct data wires
+$i,h$, and the gate $\tau=T(i,h\to z)$. For any Toffoli word $A$ on
+the $n-1$ data wires, define
+\[
+  \pi_A=A^{-1}\tau A,\qquad
+  \pi_A(y,z)=\big(y,z\oplus (Ay)_i(Ay)_h\big).
+\]
+Here and below $A$ acts trivially on $z$. It can be an arbitrary
+permutation computed by such a word. Thus $\pi_A$ fixes $3/4$ of the
+states. Its nontrivial cycles are disjoint swaps $(2y,2y+1)$.
+
+\begin{proposition}\label{pr:decomp}
+Given $A$ there is a uniform decomposition of $\pi_A$ into exactly
+$2^{n-3}$ neighbor swaps. Every prefix and inverse prefix has an ordinary
+Boolean circuit of size $O(|A|+n)$. The number of swaps is minimal even
+if arbitrary transpositions are allowed.
+\end{proposition}
+\begin{proof}
+Let $\mathrm{fill}(r)$ insert two ones in positions $i,h$ in the
+$(n-3)$-bit expansion of $r$, and let $\mathrm{drop}$ delete these
+positions. Step $r$, indexed from zero, swaps the two points over
+$y_r=A^{-1}(\mathrm{fill}(r))$. Bijectivity gives distinct $y_r$.
+For the first $b$ steps the toggle condition is
+\[
+    (Ay)_i(Ay)_h\,{\bf1}\{\mathrm{drop}(Ay)<b\}.
+\]
+Computing it takes one evaluation of $A$ and a comparison. The prefix
+is its own inverse. A transposition changes the cycle count by one,
+giving optimality. No sorting or enumeration of all satisfying $y$ is
+required.
+\end{proof}
+
+\status{Scope of decomposability}
+This is the efficient forward and inverse sense of
+\href{https://opencryptology.org/2025/486/versions/20250716T143701Z.pdf\#page=54}
+{Shmueli and Zhandry, Definition 38, July 2025}.
+Their Section 5 also covers involutions and conjugation.
+One swap is odd, whereas every ordinary Toffoli at $n\ge4$ is even.
+Therefore a prefix with an odd number of swaps cannot be realized
+over the native gates. Our local proof will keep the whole permutation
+fixed, without implementing these odd prefixes.
+
+\newpage
+\section{The restricted challenge}
+
+Use even $n\ge26$, $\kappa=n^4$, and $M=2\kappa$.
+Let $L=(\kappa-4)/2$. To keep the total length even, use the fixed
+four-letter word
+\[
+    D=BCBC,\qquad B=T(i,h\to j),\quad C=T(i,j\to z)
+\]
+where $j$ is a third data wire. The two toggles of $z$ sum to
+$x_i x_h$, so $D$ realizes $\tau$. The gate sequence $D$ is public.
+
+\status{Proposed assumption}
+Fix any public words $P,Q$ on the data wires with $|P|+|Q|=L-4$.
+Let $\mathcal J$ be the set of all eight-letter Toffoli identities on
+these wires. Take $H$ uniformly from $\mathcal J$ and write $H=U^{-1}V$
+with four gates per half. Then $U,V$ have equal product. Set
+\[
+   A_U=P U Q,\qquad
+   W(U,V)= A_U^{-1} D A_V= Q^{-1} U^{-1} P^{-1}D P V Q.
+\]
+Privately choose one of $U,V$ by a fair coin. Redraw it uniformly in
+its four-gate product fiber, including its current value. Keep the
+other half fixed. Denote the new pair by $(U',V')$.
+Only one contiguous four-letter window in $W$ can change.
+Every start has the same product $\pi_{A_U}$ for this challenge.
+No global equivalence test or promise about arbitrary words is required.
+
+The two public views are
+\[
+ (P,Q,H,\scr(W(U,V)))\qquad\text{and}\qquad
+ (P,Q,H,\scr(W(U',V'))).
+\]
+Require advantage at most $\epsilon=2^{-\kappa^\alpha}$ for some fixed
+$0<\alpha<1$, for every polynomial-size nonuniform Boolean test and all
+sufficiently large even $n$, uniformly in $P,Q$. Polynomial advice is
+fixed before $H$ and the private coins. The output is the entire word.
+The short identity is public. Hiding it would make the two distributions
+identical by stationarity.
+
+The concrete $\scr$ appends $\kappa$ copies of the fixed $T(0,1\to2)$
+in zero-based numbering. At length $M$, take $M^3$ attempted updates.
+Hold with probability $1/2$, otherwise pick a uniform nonwrapping window
+among $M-3$ and redraw uniformly at the old product, self included.
+The walk uses all $n$ wires. The gate restriction applies only to the
+conjugator. Cap each integer draw at $\kappa^2$ rejection attempts and
+hold on exhaustion, giving TV error at most $2M^3 2^{-\kappa^2}$ against
+uncapped sampling. The short challenge distribution is specified
+exactly. Its sampling also allows negligible truncation error.
+
+\status{Change from the earlier game}
+The two halves of $H$ are placed apart. Only one of those two halves
+is refreshed. The proof below works even though the update never
+changes their common product. This is a new distribution. Section~5
+gives a separate option retaining the earlier contiguous identity game.
+
+\newpage
+\section{Why one random update controls a chosen replacement}
+
+Let $d=(n-1)\binom{n-2}{2}$ and $J=|\mathcal J|\le d^7$.
+The bound holds because seven letters determine the eighth.
+The challenge can be sampled by exhaustive enumeration, polynomial in
+$n$ because each equality uses at most 24 active wires. The following
+loss is polynomial even with the two hidden choices.
+
+\begin{lemma}\label{lem:diag}
+For a fixed $P,Q$, let $u,v$ be four-gate words of equal product. Under
+the proposed assumption, the advantage of any polynomial-size test
+between $\scr(W(u,u))$ and $\scr(W(v,v))$ is at most $2J\epsilon$.
+\end{lemma}
+
+\begin{proof}
+Take $u\ne v$ and let $\mathcal F$ be their product fiber of size $r\ge2$.
+The uniform public distribution gives mass $1/J$ to each pair of
+equal-product words. On $\mathcal F^2$ the update $K$ averages a row
+and a column with weights $1/2$. It is symmetric and never leaves this
+square. Let $f(x,y)$ be the acceptance probability of the fixed output
+test starting at $W(x,y)$, with all requested advice hardwired.
+
+For a signed table $a\in\{-1,0,1\}$ supported on this square, run the
+test for sign $+1$, complement it for $-1$, and reject for zero.
+The acceptance difference is $J^{-1}\langle a,(I-K)f\rangle$ for
+the unnormalized sum inner product. The table can be read from $H$.
+In particular its absolute inner product is at most $J\epsilon$.
+
+Define $g(x)={\bf1}_{x=u}-{\bf1}_{x=v}$, and on the chosen square put
+\[
+ e(x,y)={\bf1}_{x=y}g(x),\qquad
+ p(x,y)=g(x),\qquad q(x,y)=g(y).
+\]
+Extend the three tables by zero elsewhere. Direct averaging gives
+$Ke=(p+q)/(2r)$, $Kp=p/2$, $Kq=q/2$. Consequently
+\[
+ \left(I-K\right)\left(e+\frac{p+q}{r}\right)=e.
+\]
+Move $I-K$ across the inner product by symmetry and apply the three
+test bounds to get
+\[
+ |f(u,u)-f(v,v)|\le (1+2/r)J\epsilon\le 2J\epsilon .
+\]
+This handles every pair separately without requiring mixing across
+different product fibers.
+\end{proof}
+
+\status{Boundary check}
+At $r=1$ the two diagonal inputs coincide. If only the second half
+could ever be refreshed, a function depending only on the first half
+would be invariant and could vary across the diagonal. The displayed
+calculation would fail. Choosing the side at random avoids that problem.
+
+\newpage
+\section{Encoding a Boolean circuit in one such permutation}
+
+\status{Path input, pending independent review}
+We use Theorem 1 and equation (7) of the earlier
+\emph{From a single four-gate rewrite to iO} study. On the data wires
+alone it gives a compiler $A_C$ for a one-bit Boolean circuit $C$ of
+input length $k$ and description bound $S$. On every state the compiler
+fixes all data bits except $h$ and acts by
+\[
+       h\longmapsto h\oplus i\,s\,t\,{\bf1}_{w=0} C(x).
+\]
+Here $s,t$ are selector bits, $i$ is a source and $w$ is work space.
+Wire names are fixed in the layout. There are $O(S+1)$ wires, with
+additional unused wires allowed. For common length $L\ge c(S+1)^3$,
+equivalent circuits have implementations connected by at most
+$2^k\poly(S+1,L)$ four-letter equal-product edits. We invoke this
+path only on $n-1$ data wires. In particular no edit uses $z$.
+
+\begin{theorem}\label{th:io}
+Conditional on this path input and the assumption of Section 2,
+the resulting obfuscator gives general Boolean indistinguishability
+obfuscation with polynomial overhead.
+\end{theorem}
+
+\begin{proof}
+Use $W_C=A_C^{-1}D A_C$. Its toggle condition is
+\[
+        i\big(h\oplus i s t\,{\bf1}_{w=0} C(x)\big).
+\]
+With $i=s=t=1$, $w=0$ and $h=z=0$, the final bit $z$ equals $C(x)$.
+Other auxiliary registers may be initialized to zero. Release the
+scrambled word with this fixed initialization and readout. A constant
+zero circuit still gives a conjugate of the same gate. A Boolean
+difference on a single input is visible using the stated initialization.
+
+For each path step $P u Q\leftrightarrow P v Q$ apply
+Lemma~\ref{lem:diag} to the two conjugations. Every challenge continues
+to implement the same permutation on all states. A polynomial-size final
+test can hardwire the original Boolean pair and ignore the public
+challenge details except as used in the lemma. Thus the total advantage
+is bounded by
+\[
+           2^k\poly(S+1,L)\,2J\,2^{-\kappa^\alpha}.
+\]
+For external parameter $\lambda$, choose even $n$ polynomial in
+$S+\lambda+1$ to fit the width and length and ensure
+$n^{4\alpha}\ge2(k+\lambda)$. This makes the bound negligible for
+polynomial $S$. The obfuscator never traverses the proof path.
+For multiple outputs use one independent copy per bit, with a further
+polynomial hybrid loss. The case $k=0$ needs only the earlier leaf
+calculation.
+\end{proof}
+
+Ordinary negligible advantage alone need not survive the $2^k$ factor.
+There is no claim of efficient traversal, of obfuscation from
+decomposability alone, or of a proof that the cubic walk is secure.
+
+\newpage
+\section{What changes if only the endpoint is restricted?}
+
+\status{Same contiguous game}
+Keep the earlier public game. For a prefix $P$ and suffix $Q$,
+insert a uniform eight-letter identity on all $n$ wires. Privately
+resample one of its five four-gate windows at the same product.
+Require hiding only when the product $PQ$ belongs to the family
+of Section~1. This also suffices under the same compiler path input.
+This time take $L=(\kappa-12)/2$ and release the scrambling of
+$A_C^{-1} D A_C G$ with $G$ eight identical gates.
+
+For each path step $A\to B$, change the right copy first and then
+the inverse copy. Both operations preserve the full product because
+$A,B$ agree on every state. To see the cost, let $d_n$ be the full
+alphabet size and $J_n$ the full number of eight-letter identities.
+The uniform short update is symmetric. Each positive edge has mass
+at least $1/(5d_n^3)$ conditional on its start. For an output test
+with acceptance values $f(h)$ and an edge $f(u)>f(v)$, additionally
+require public $H$ to have $f(H)\ge f(u)$. This set fits in polynomial
+advice. Contributions with both ends in the set cancel by symmetry
+and all crossing contributions are nonnegative. Hence
+$f(u)-f(v)\le5d_n^3 J_n\epsilon$.
+
+Any eight-letter identity $XY$ with equal halves in length can go
+to $Y^{-1}Y$ by replacing its first half. Recolor and slide out the
+middle equal pairs successively. At most eleven steps reach $G$.
+A whole substitution of the identity thus takes at most 22 such
+steps. Slide $G$ across a letter $a$ by temporarily making it $a^8$
+and restoring $G$ one position over. To replace a four-letter block
+$U$ by an equivalent $V$, bring $G$ to its right and use
+\[
+           UG\longrightarrow UU^{-1}V\longrightarrow GV .
+\]
+Return $G$ to the end. Every change of identity is tested at the
+same endpoint. This adds only polynomial loss to Section~4.
+
+\status{A restriction to all decomposable endpoints would be weak}
+Every polynomial-size Toffoli word admits a succinct decomposition
+in Definition 38. Each gate is an involution with disjoint transpositions
+indexed by its free wires. Prefixes use one comparison. For a nonadjacent
+pair, bubble one point along the interval and back with its neighbor
+swaps, omitting the repeated final swap. Each partial pass acts by an
+interval rotation or the product of two such rotations. Each has a
+small circuit and inverse by comparison and increment or decrement.
+Concatenate these sequences gate by gate, with completed factors kept
+in their original compact descriptions. Length at most
+$O(|A|\,2^{2n})$ suffices for this general observation.
+
+\status{One fixed permutation}
+A guarantee just for $\tau$ omits other $\pi_A$. A fixed executable
+permutation with a common initializer and readout computes a fixed
+Boolean function. The family matters because $A$ can change which
+pairs are swapped while their number stays fixed.
+
+\newpage
+\section{Tests and limitations}
+
+\status{A short-time obstruction still applies to Section 5}
+The earlier \emph{Testing a single random rewrite}, Theorem 1,
+rules out $t\le M^2/32$ for the unrestricted contiguous public game.
+Its argument also works at the one fixed endpoint $\tau$. Replace
+the old palindrome start by $U U^{-1} D G$, where $U$ is uniform
+independent over the full alphabet and $|U|=(\kappa-12)/2$.
+The prefix statistic in that proof uses only the first $d_n$ positions.
+The agreement boundary is two positions closer to the start, so the
+binomial threshold for loss of agreement is still $(1/12+o(1))M$,
+above the mean $(3/64+o(1))M$. The stationary covariance estimate
+is unchanged. The two separating palindromes can again be shortened
+to fixed pairs and restored without touching $D$ or the reserved $G$.
+The Section~5 conversion keeps product $\tau$ at each step. This argument
+depends on the earlier parity census. It does not cover the split
+challenge of Section~2, whose conjugators exclude wire $z$.
+
+\status{Exact checks}
+On three data wires and one target there are 675 public identities.
+All 13,386 possible updates including holds were checked for their
+physical window and all-state action. The matrix identity in
+Lemma~\ref{lem:diag} was checked on 34,719 entries. The indexed swap
+formula was tested on all states and prefixes of one example per width
+from four through nine. Two guarded AND evaluations on fifteen wires
+agreed on all 32,768 assignments. Substituting a zero output changed 256
+assignments. These are finite checks of the present constructions.
+
+\status{Finite walk diagnostic}
+At $n=26$ but reduced $\kappa=26$, use $M=52$ and $t=52^3$.
+For the pair $u=ACAC$ and $v=EDED$ of the earlier relay test
+(the letters here name individual gates), count the presence of
+$A$ or $C$ in the final word. The three starts $W(u,u),W(u,v),W(v,v)$
+give 321, 46 and 17 hits in 1,024 trials per arm. The first two starts
+differ in one literal window and had a 0.26855 gap. All three are realizations of one
+permutation from Section~1. The observed diagonal gap was 0.296875.
+The factor $2J$ in Lemma~\ref{lem:diag} is about $3.50\cdot10^{17}$
+at this width, so this is a weak quantitative test of the public game.
+
+In 2,048 uniform public trials two simple tests had signed gaps of
+$-0.00061$ and $-0.00031$, both within 1.3 paired standard errors
+of zero. Neither experiment ran at $\kappa=26^4$. Decomposability
+by itself gives no lower bound on hiding. The required security at
+the proposed length and duration is open. The accompanying report
+specifies contexts, estimators, seeds and dependencies.
+\newpage
+\section{What decomposability gives for a general permutation}
+
+Let $\Gamma_0=\id,\ldots,\Gamma_m=\Gamma$ be a succinct decomposition
+with $\Gamma_{j+1}=\Gamma_j\sigma_j$, where $\sigma_j$ is a neighboring
+transposition. Identity steps may be omitted. For fixed outside factors
+$R,S$, consider the following sequence of factorizations of $RS$ given by
+\[
+    (X_j,Y_j)=(R\Gamma_j,\,\Gamma_j^{-1}S).
+\]
+Each pair is succinct, including in the inverse direction when $R,S$
+have small inverse circuits. At step $j$ the pair changes to
+\[
+          (X_j\sigma_j,\ \sigma_jY_j).
+\]
+The two appearances of the same swap cancel in the total product.
+By comparison, exposing the sequence of permutations $\Gamma_j$
+themselves would permit distinguishing adjacent members by evaluating
+one of the two named points.
+
+\begin{proposition}[Conditional transfer]
+For each $j$ fix a padded, executable implementation $B_j$ of the
+above factorization. Suppose each consecutive pair of implementations
+is joined by at most $q$ permitted local rewrites within the protected
+class, and the same output randomizer hides each of those rewrites
+with worst-case advantage at most $\delta$. Then the output laws from
+$B_0$ and $B_m$ have advantage at most $mq\delta$.
+\end{proposition}
+\begin{proof}
+Concatenate the specified rewrite paths and sum the differences of
+acceptance probabilities for one fixed test. Shortest paths or
+efficient path finding are unnecessary for nonuniform edge security.
+\end{proof}
+
+\status{The missing condition}
+The implementations at a shared index must agree literally, or a further
+hiding argument must connect them. A small description of
+$X_j\sigma_j$ and a small description of $X_{j+1}$ need not have
+a short local derivation. Also, a public cut at which both factors
+can be evaluated separately can disclose the moved transposition.
+Only the randomized whole word is the challenge output.
+
+For pure Toffolis the obstruction at odd prefixes is concrete. Under
+the binary labeling every point swap changes permutation sign, whereas
+every physical Toffoli on $n\ge4$ is a product of an even number of
+swaps. Even permutations may face further restrictions because all
+states of Hamming weight zero or one are fixed. Pairing transpositions
+addresses only the sign issue. The conjugated-gate construction avoids
+this gap. It uses decomposability to characterize the endpoints and
+the compiled path theorem to supply the physical rewrites.
+\end{document}
