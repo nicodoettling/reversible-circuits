@@ -4,11 +4,11 @@
 
 The 2026-12-20 delta maps selected results of the direct comparison B experiment. Other newly discovered research is pending. See [December receipt](integration-2026-12-20-xio-direct.md). Actual filesystem inventory, including dirty/untracked research, with runtime worktrees excluded. The 2026-11-06 consolidation imports both campaign histories and traces their exact statements/internal reconciliations without new asymptotic proof certification. I1, genus-scaling and the two noisy-word attacks have inherited scoped internal verdicts; exact sparse sampling and foreground projections remain provisional. Older October author records retain their previous statuses/source pins. Historical preparation documents are not current launch authority. One named clean genus check was reproduced; most raw archive microclaims were not freshly reviewed. No formalization branch was discovered. See integration-2026-11-06-campaigns.md and the earlier dated integration receipts for exact read depth and preserved disagreements.
 
-Discovery baseline: 5578 entries; 920 ledger/mission branches. Counts are navigation inventory, not numbers of reviewed theorems.
+Discovery baseline: 6286 entries; 920 ledger/mission branches. Counts are navigation inventory, not numbers of reviewed theorems.
 
 ## xio-direct: Arbitrary reversible endpoints: direct comparison B
 
-619 discovered entries. Restricted constructions provisional; general question open.. Depth: Selected statements Q32, Q121, Q124 and Q129-Q133, report and finite checks; no complete dependency audit..
+1327 discovered entries. Restricted constructions provisional; general question open. Depth: Selected statements Q32, Q121, Q124 and Q129-Q133, report and finite checks; no complete dependency audit. Resumed work through Q240 and five later drafts: inventory only.
 
 Unmapped microclaims and role notes remain at source scope. No uniform endpoint sampler inferred.
 
