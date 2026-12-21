@@ -4,7 +4,7 @@
 
 Documentary consolidation: 2026-12-20 (Europe/Berlin).
 
-**Arbitrary endpoints (2026-12-20):** Can we recompile any short reversible circuit into a word of length Theta(N^(1-epsilon)) on the same n wires, N=2^n, hiding which equivalent implementation was given? **Open.** [The direct checkpoint](experiments/20261219-xio-direct/report.md) gives identical words on restricted classes. Printing a supplied formula is not a procedure for finding one. [Review scope](notes/project-map/integration-2026-12-20-xio-direct.md).
+**Arbitrary endpoints (2026-12-21):** Can we recompile any short reversible circuit into a word of length Theta(N^(1-epsilon)) on the same n wires, N=2^n, hiding which equivalent implementation was given? **Open.** [The earlier checkpoint](experiments/20261219-xio-direct/report.md) gives identical words on restricted classes. Printing a supplied formula is not a procedure for finding one. The [paused investigation through Q240](experiments/20261219-xio-direct/resume.md) and five final worker drafts are [inventoried, not certified](notes/project-map/integration-2026-12-21-xio-pause.md).
 
 **Transposition question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
 
