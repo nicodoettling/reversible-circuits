@@ -1,0 +1,512 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A quadratic-length Boolean compiler}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\T}{\mathsf T}
+\newcommand{\Thr}{\mathcal L}
+\newcommand{\Rt}{\rightsquigarrow}
+\begin{document}
+{\LARGE\bfseries\color{ink} A quadratic-length Boolean compiler\par}
+{\large Increment one threshold and cancel one shared leaf at a time\par}
+
+\status{Author theorem for independent review}
+The proof of \href[page=198]{../../papers/transposition_identity_samplers/main.pdf}
+{Section 53} keeps an unfinished part of the input tree
+in the word. A binary threshold represents all assignments
+already processed in quadratic space. The increment of this
+threshold must be proved by local rewrites. We also evaluate
+all output bits with a single guard.
+
+\begin{theorem}\label{t}
+Let $S$ bound the number of inputs, outputs and bounded
+fan-in gates together, with $k$ inputs. There is a
+uniform Boolean compiler on $O(S+1)$ physical wires,
+with optional extra idle wires, giving a word of any common
+length
+\[
+                        m\ge C(S+1)^2
+\]
+for a fixed absolute $C$. Its letters are ordinary positive
+Toffolis on three distinct wires, with unordered controls.
+A fixed initialization and readout compute every output
+bit. Equivalent circuits of the same interface have words
+joined by at most $2^k\poly(S+1,m)$ nonwrapping
+four-letter equal-product edits at length $m$.
+Every edit preserves the permutation on \emph{all} physical
+states. Inequivalent circuits have different permutations.
+\end{theorem}
+
+Only the final compiler uses a specified initialization.
+The path works with dirty registers, including auxiliary
+registers used by any intermediate identity. The compiler
+never enumerates assignments. The path is for the security
+proof.
+
+\paragraph{Inputs.}
+We use the manuscript's ordered-product, label, transport
+and fixed-length simulation lemmas, as author arguments.
+Pages 2--3 record the precise rules and a check of the
+parts used here. The threshold and simultaneous-output
+arguments are on pages 4--7. A second application to the
+direct 3-CNF word appears on page~\pageref{direct}.
+The final page explains what changes in the loss of the
+iO proof. No mixing or security hypothesis enters the
+compiler theorem itself.
+
+\newpage
+\section{Permitted word operations}
+Products act rightmost first. Use letters $\T(x,i\to j)$
+adding $x\,x_i$ to $x_j$ over $\F$. We use temporary moves
+in either direction and inside any context.
+\begin{enumerate}
+\item Insert or delete a square of one letter. Swap adjacent
+commuting letters. Replace a quadruple by an equal quadruple.
+\item On distinct wires use
+$ABAB\leftrightarrow\T(x,i\to h)$ for
+$A=\T(x,i\to j)$, $B=\T(x,j\to h)$.
+\end{enumerate}
+The second rule uses $x^2=x$. Word inverses reverse the
+letters. A reversed relay can be converted by a four-slot
+move before contracting. The peak is the maximum length
+of any intermediate word.
+
+Reserve base wires separate from a pool of registers.
+Write $E_{ij}(F)$ for a balanced product on a nonempty
+list of labels $F$, each a base variable or the XOR of
+two distinct base variables. It adds
+$x_i\prod_{a\in F}a$ to register $j$. For one label
+concatenate its one or two gates. Otherwise split
+$F=LR$ on a path of distinct registers, using
+\[
+   [U,V]=UVU^{-1}V^{-1},\qquad
+   E_{ij}(LR)=[E_{ih}(L),E_{hj}(R)] .
+\]
+This action holds by computing the two toggles of $j$.
+A balanced tree splits after the floor of half its list.
+We also permit an arbitrary top cut with balanced children.
+For $r$ labels these forms have length $O(r^2)$ and use
+$O(r)$ wires.
+
+The ordered-product and label lemmas of the manuscript
+give polynomially many temporary moves with peak $O(r^2)$
+and width $O(r)$ for the following operations:
+\begin{itemize}
+\item Change between the allowed forms, reroute the internal
+registers, invert a word, or permute labels.
+\item Contract a duplicate variable. Split a sum by
+$E(F,x+y)=E(F,x)E(F,y)$. If $s\in F$, then
+$E(F)=E(F,s+x)E(F,x)$. A list containing $s,s+x,x$
+reduces to the empty word.
+\end{itemize}
+Here and below equalities used as edits denote derivable
+identities. Sharing a register between independent contexts
+is allowed only because the substitutions are valid on all
+register settings.
+
+\newpage
+\section{Check of the common calculus}
+The delicate point in changing parenthesizations is inversion.
+For three consecutive balanced pieces $A,B,C$ on a register
+path put $D=[A,B]$, $E=[B,C]$, and write $\;{}^U V=UVU^{-1}$.
+Since $A,C$ commute, expansion of $ABC$ gives
+\[
+              DE\,CBA=ABC={}^A E\,{}^C D\,CBA.
+\]
+At smaller sizes one can reroute $D,E$ away from each
+other since all four endpoints are distinct. Commute them
+and cancel the tail. Using $E^{-1}=E$ only at smaller size
+gives
+\[
+            [D,C]=D({}^C D)^{-1}
+                  =E^{-1}{}^A E=[A,E]^{-1}.
+\]
+Thus one rotates up to inversion. To justify inversion at
+the new size, move $Z=[U,V]$ up to inversion to a form
+sharing only the source with $U$. Commute and undo the
+changes, so $UZU^{-1}=Z$ by a path. Free reduction and
+$U=U^{-1}$ at smaller size also give $UZU^{-1}=Z^{-1}$.
+This check avoids any appeal to the new-size involution
+before it is established.
+
+For the transport used below define $F_z$ on base variables
+$q$ to consist of two selectors $s,t$ and the labels $q_i$
+for $z_i=1$ or $s+q_i$ for $z_i=0$. A gate $g$ on the
+base preserving both selectors satisfies
+\[
+          g E_{ij}(F_z)g\ \Rt\ E_{ij}(F_{g_*z}),
+\]
+where $g_*$ acts at $s=t=1$. Indeed isolate the label
+of the target $q_u$. For $g=\T(b,c\to q_u)$ the only
+noncommuting leaf $Y=\T(q_u,h\to j)$ uses the four-slot
+identity
+\[
+       gYgY =
+         [\T(b,h\to v),\T(c,v\to j)]
+\]
+on a fresh $v$. Both sides add $bc\,x_h$ to $x_j$.
+Distribute the extra term through the outer bracket.
+Its product test contains the two controls as additional
+labels. It cancels for a false control and reduces to the
+original test with its last label omitted otherwise.
+The split of that last label complements the target in the
+second case. This uses exactly the label identities on
+page 2. Iterating transports a test under a whole word.
+\newpage
+\section{An increment with quadratic peak}
+Read $x$ as an unsigned $k$-bit integer, high bits first.
+For $0\le r<2^k$ let $D_{k,r}^{ij}$ be the balanced
+word for $s$ followed by one label for each bit of $r$,
+using $x_a$ for one or $s+x_a$ for zero. Its
+coefficient is $s\ind_{x=r}$. Use $\Thr^{ij}_{k,r}$
+for a word with coefficient $s\ind_{x<r}$. Specify
+$\Thr_{k,0}=1$, $\Thr_{k,2^k}=E(s)$, where $1$ is the
+empty word. Also $\Thr_{1,1}=D_{1,0}$.
+
+For $k\ge2$ split $x$ into $u=\lfloor k/2\rfloor$
+high and $v=k-u$ low bits. For $r=a2^v+b<2^k$ use
+\[
+  \Thr^{ij}_{k,r}
+    =\Thr^{ij}_{u,a}
+         [D^{ih}_{u,a},\Thr^{hj}_{v,b}].
+\]
+The right bracket adds the low comparison conditioned
+on equality at the high bits. A trivial bracket with the
+empty word can be inserted or reduced freely, including
+at $r=0$. Fix layouts with disjoint interiors in the
+bracket. Allocate $O(k)$ wires for the high test and
+a fresh middle point, with the smaller recursive layouts
+reusing the same further pool in disjoint subwords.
+Thus width is linear. The recurrence for length is
+$T(k)\le 3T(\lceil k/2\rceil)+O(k^2)$
+on a nondecreasing envelope, yielding $O((k+1)^2)$.
+
+\begin{lemma}\label{inc}
+$\Thr_{k,r}D_{k,r}\Rt\Thr_{k,r+1}$ in polynomially
+many temporary edits with $O((k+1)^2)$ peak and
+$O(k+1)$ wires, including $k=0$.
+\end{lemma}
+\begin{proof}
+The zero-bit case is $D_{0,0}=E(s)$, and one bit
+uses the split on page 2. At larger sizes put $U=D^{ih}_{u,a}$,
+$V=\Thr^{hj}_{v,b}$, $d=D^{hj}_{v,b}$.
+The product $[U,d]$ can be rerouted and contracted
+to $D^{ij}_{k,r}$ by merging two copies of $s$.
+In this form arrange its interiors to avoid $V$ and
+commute past it letter by letter, sharing just the
+destination among registers. Undo the changes inside
+the conjugation. This gives
+\[
+ [U,V]D^{ij}_{k,r}\ \Rt\ [U,V]\,{}^V[U,d]=[U,Vd].
+\]
+Increment the low threshold in both occurrences. For
+a carry the bracket becomes $[U,E^{hj}(s)]$, which
+contracts to $D^{ij}_{u,a}$ by merging copies of $s$.
+Increment the high threshold and insert the next empty
+bracket if needed. Copies are treated successively.
+The time recurrence has at most three half-size calls
+plus polynomial work. The peak and wire overheads
+along an active branch sum geometrically.
+\end{proof}
+
+\newpage
+\section{A guard for all assignments below a threshold}
+Let $w$ be the work bits, and use the two selectors
+$s,t$ throughout. Define
+\[
+ B_0=(s,t,(s+w_a)_{a=1}^{|w|}),\qquad
+ X=E_{ij}(B_0),\qquad X_r=E_{ij}(F_{(r,0^{|w|})})
+\]
+with $q=(x,w)$ in the notation of page 3.
+Put $N=2^k$ and take
+\[
+            P_r=[E_{ih}(B_0),\Thr^{hj}_{k,r}]
+                 \qquad(0\le r\le N).
+\]
+Here $h$ is a dedicated register, with interior
+registers of the two operands disjoint.
+The coefficient of $P_r$ is
+$s\,t\,\ind_{w=0}\ind_{x<r}$.
+
+\begin{lemma}\label{guard}
+With $S$ at least $k+|w|$, up to a constant factor,
+the following transformations use $O((S+1)^2)$ peak,
+$O(S+1)$ wires and polynomial time.
+\[
+      P_0\Rt 1,\qquad P_N\Rt X,\qquad
+               P_{r+1}\Rt P_r X_r\quad(0\le r<N).
+\]
+\end{lemma}
+\begin{proof}
+Free cancellation gives the first identity. The
+full threshold is a one-label word for $s$, and the
+bracket with it gives the list $B_0,s$. Contract the
+duplicate. For the increment, use Lemma~\ref{inc} in
+reverse twice and expand the bracket on the right.
+With $U=E_{ih}(B_0)$ and $V=\Thr^{hj}_{k,r}$ the result
+is
+\[
+             P_r\,{}^V [U,D^{hj}_{k,r}].
+\]
+The inner bracket is a pure label list with a repeated
+$s$. Reroute, contract and permute to $X_r$, arranging
+the interior registers to avoid $V$. Both words use
+the base bits only as controls. Sharing the destination
+$j$ gives no target-control intersection. Remove the
+conjugation by commuting and return to the prescribed
+register layout.
+\end{proof}
+
+\paragraph{Space accounting.}
+The steps use a constant number of threshold words and
+pure lists. The matching of layouts is only for pure
+lists. The threshold itself always uses the same fixed
+recursive layout, so no additional rerouting theorem for
+thresholds is required. The construction permits $k=0$,
+when $X_0=X$.
+\newpage
+\section{One common word at a full assignment}
+Use an evaluator $A$ on $x,w,s,t$ preserving $x,s,t$
+and computing $C_\ell(x)$ in distinct $w_{o_\ell}$
+when $s=t=1,w=0$. Choose a common layout. Normalize to
+AND and NOT with fresh targets. Copy with $s$, toggle
+one with $s,t$, and replace repeated AND arguments by
+a copy. This costs $O(S+1)$ letters and wires. On dirty
+work wires $A$ need only be reversible. On disjoint
+output registers $h_\ell$ take
+\[
+  H=\prod_\ell \T(w_{o_\ell},j\to h_\ell),\qquad
+  V_A=A^{-1}HA,\qquad W(A)=[X,V_A].
+\]
+The compiled word is $W(A)$. The two occurrences of
+the toggle $V_A$ have controls $x_j$ differing by the
+guard coefficient times $x_i$. Thus on \emph{every}
+state the only changes are the toggles
+\[
+      x_{h_\ell}\ \longleftarrow\
+      x_{h_\ell}+x_i\,s\,t\,\ind_{w=0}\,C_\ell(x).
+\]
+Initialize $s,t,x_i$ to one, work and output to zero,
+and read $h_\ell$. Other registers may start arbitrarily.
+
+\begin{lemma}\label{leaf}
+For $v=C(r)$ define $H_v=\prod_{\ell:v_\ell=1}
+\T(s,j\to h_\ell)$. In polynomial time and quadratic
+peak, $[X_r,V_A]\Rt [X_r,H_v]$.
+\end{lemma}
+\begin{proof}
+Free insertion and transport on page 3 give
+$A^{-1}[U,H]A$ for $U=E_{ij}(F_{A_*(r,0)})$.
+Work through the commuting gates of $H$ one at a time,
+moving the current gate $Z=\T(w_{o_\ell},j\to h_\ell)$
+to the end. Use
+$[U,GZ]=[U,G]\,{}^G[U,Z]$.
+If $v_\ell=0$, the last bracket has the three labels
+$s,s+w_{o_\ell},w_{o_\ell}$ and cancels. If $v_\ell=1$,
+put $J=\T(s,j\to h_\ell)$ and replace $Z$ by
+$J(JZ)$. Now $[U,JZ]$ has labels
+$s,w_{o_\ell},s+w_{o_\ell}$ and cancels.
+All surviving gates of $H_v$ commute letterwise with
+$A$, since the selector is preserved gate by gate.
+Conjugate the two occurrences of $U$ back, use inverse
+transport, and obtain the specified word. Each substitution
+has quadratic peak and introduces no pending subproblem.
+The same reasoning covers the empty output list.
+\end{proof}
+
+\newpage
+\section{Telescoping the path}
+\begin{proof}[Proof of Theorem~\ref{t}]
+For equivalent evaluators $A,D$ define
+\[
+     Z_r=[P_r,V_A]^{-1}[P_r,V_D]
+                    \qquad(0\le r\le N).
+\]
+Start at $r=N$. For each of the two evaluators we have
+the transformation
+\[
+  [P_{r+1},V]\Rt [P_r X_r,V]
+      \Rt P_r[X_r,V]P_r^{-1}[P_r,V].
+\]
+The first step is Lemma~\ref{guard}. The second uses
+free insertions and cancellations. Hence
+\begin{align*}
+ Z_{r+1}\Rt\;&
+ [P_r,V_A]^{-1}P_r
+ [X_r,V_A]^{-1}[X_r,V_D]P_r^{-1}
+ [P_r,V_D]\\
+ \Rt\;&[P_r,V_A]^{-1}P_r
+ [X_r,H_v]^{-1}[X_r,H_v]P_r^{-1}
+ [P_r,V_D]\Rt Z_r
+\end{align*}
+by Lemma~\ref{leaf}, since $C_A(r)=C_D(r)=v$.
+This is where simultaneous output equality is used.
+There is no need to commute the words of distinct
+assignments.
+
+Each stage keeps only a constant number of quadratic
+words and uses polynomial work. By Lemma~\ref{guard},
+$Z_0\Rt1$ and $Z_N\Rt W(A)^{-1}W(D)$.
+Starting from $W(D)$, insert $W(A)W(A)^{-1}$ and
+reduce the latter factor together with $W(D)$.
+The temporary path uses $O((S+1)^2)$ peak, $O(S+1)$
+physical wires and $2^k\poly(S+1)$ edits. The input
+tree never appears as a word. At $k=0$ this is one
+application of the leaf lemma.
+
+Apply the fixed-length simulation lemma of \secB{}
+with at least five wires and at least twelve spare
+slots beyond this peak. It fills spare positions by
+equal pairs and a five-gate identity for odd slack.
+Each temporary edit is simulated by $O(m)$ nonwrapping
+four-slot moves. Its endpoints are the two fixed padded
+words, with padding chosen without reference to the path.
+The readout above proves the inequivalence claim.
+\end{proof}
+
+The path may take exponential time. Producing a single
+padded endpoint takes polynomial time in $S+1,m$,
+and in the bit length of the physical wire labels.
+The constant $C$ in the theorem absorbs the peak,
+the slack, and small sizes.
+\newpage
+\section{The direct 3-CNF word}\label{direct}
+There is also a version that keeps the initial word of
+\direct{} unchanged. Use $k$ variables, a selector $s$,
+and a list $F$ beginning with $s$, followed by $k$ copies
+of $s$, all clause labels
+\[
+  C_c=s+\prod_{\ell\in c} f(\ell),\qquad
+             f(x_a)=s+x_a,\quad f(\neg x_a)=x_a,
+\]
+and copies of $s$ to the next power of two of size at
+least eight. Allow repeated literals and pad short
+nonempty clauses by repetition. The bounded-atom version
+of the ordered-product lemma applies. For clarity,
+a fixed bounded sum of bounded nonempty monomials uses
+concatenation on common endpoints. Bracket expansion
+distributes two sums. Reroute monomial interiors to avoid
+each conjugator except at a common source or destination,
+then commute it away. Contract repeated variables and
+cancel equal monomials in pairs by inverting one.
+This gives a common square-free expansion for bounded
+equal expressions, including zero, and establishes the
+bounded base operations of the lemma. The larger
+rotations and permutations use the same path rules as
+on pages 2--3.
+
+\begin{proposition}
+For an unsatisfiable formula of length $S$,
+$E_{ij}(F)\Rt 1$ with $O((S+1)^2)$ peak, $O(S+1)$
+wires and $2^k\poly(S+1)$ edits. A satisfiable formula
+gives nonidentity action.
+\end{proposition}
+\begin{proof}
+Consider $J_r=[\Thr^{ih}_{k,r},E_{hj}(F)]$.
+$J_0$ cancels and $J_N$ reduces to $E_{ij}(F)$ by
+contracting the extra $s$. Expand $J_{r+1}$ using
+Lemma~\ref{inc} and the left product identity on page~7.
+The extra conjugated bracket is $[D^{ih}_{k,r},E_{hj}(F)]$.
+In this product list permute a falsified clause,
+$s$ and its at most three distinct assignment labels
+into a bounded subtree. A balanced leftmost subtree
+of size five through ten exists by halving until
+the size is at most ten. Fill unused slots arbitrarily.
+The coefficient there vanishes for $s=0$ and also for
+$s=1$. The bounded rules reduce it to empty and its
+ancestors cancel. Thus $J_{r+1}\Rt J_r$. The bounds
+follow by reuse of the working registers. A satisfying
+assignment at $s=x_i=1$ toggles $j$.
+\end{proof}
+Fixed-length simulation applies as on page 7.
+A separate convention for a formula containing an empty
+clause may return two identical padded identity words.
+
+\newpage
+\section{What changes in the security bound}
+\status{Conditional on Assumption B}
+In the notation of \secB{}, let $n$ be the even
+physical width, $d=n\binom{n-1}{2}$,
+$M=2n^4+5$ and $T=M^3$. The starting word has $M$
+iid uniform letters. A step holds with probability
+one half, otherwise it redraws a uniformly chosen
+nonwrapping four-slot block uniformly among words of
+the same product, allowing the same representative.
+The B comparison publishes the start, an independent
+uniform mark and the terminal word. Its two arms use
+$T$ steps directly or $T$ steps after one compulsory
+redraw at the mark.
+
+Suppose B gives gap at most $2^{-n^\gamma}$ at every
+polynomial size, for one $\gamma>0$. The padding
+hybrid in \secB{} and Theorem~\ref{t} give a Boolean
+obfuscation gap at most
+\[
+      2^k\poly(S+1,m)\,
+      d^m\,\frac{M-3}{M-m+1}\,2^{-n^\gamma}
+                     +\text{finite-tape error}
+\]
+at the corresponding polynomial test sizes. Take
+$m=\lceil C(S+1)^2\rceil$ and $n$ the next even
+integer at least $(S+\lambda+2)^p$ with a sufficiently
+large fixed multiplier for the register count. For
+$p\ge1$ and $p\gamma>2$ the logarithm of the loss is
+$O((S+1)^2\log n)$, which is $o(n^\gamma)$.
+This leaves stretched-exponential security with the usual
+accurate finite-tape implementation. The same calculation
+applies for quantum tests of classical releases when the
+B hypothesis is quantum.
+
+\paragraph{Scope.}
+The project argument has a cubic peak. Quadratic peak
+reduces the exponent needed to absorb its rare-context
+cost. The power $p$ is a parameter choice, not a
+hardness result. The improvement does not discharge
+Assumption B, and the paths here only connect specially
+compiled words. They do not prove any diameter bound for
+the native walk on all equivalent presentations.
+
+\paragraph{Finite checks.}
+The companion script checks the comparator and carry
+identities on dirty registers, simultaneous outputs for
+two implementations, and zero-clause subproducts.
+The all-size statement relies on the derivations above
+and the project word lemmas.
+\end{document}

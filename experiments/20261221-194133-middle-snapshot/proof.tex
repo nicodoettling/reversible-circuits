@@ -1,0 +1,481 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Which snapshot came in the middle?}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\newcommand{\secB}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\inversion}{\href{../20261221-193749-prefix-inversion/proof.pdf}{the prefix inversion note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\pii}{\pi}
+\newcommand{\Law}{\mathcal L}
+{\color{ink}\huge\bfseries Which snapshot came in the middle?\par}
+{\large A three-sample characterization of Assumption B\par}
+\medskip
+\section{A question about one ordinary trajectory}
+Start from a uniformly random Toffoli circuit.
+Save the full lists of gates at times $0,T,2T$
+on a single ordinary walk. Shuffle the three
+lists uniformly, hiding the order.
+\[
+ \boxed{\quad\text{Which of the three positions
+ corresponds to time $T$?}\quad}
+\]
+Score by the original position even when lists
+coincide. A random answer succeeds with probability
+$1/3$. No index, marked update or choice of time
+scale appears in the data.
+
+\begin{theorem}\label{th:main}
+Let $e(s)$ be the largest excess over $1/3$ at
+circuit size $s$ and $\beta_T(s)$ the original
+marked gap. With polynomial overhead
+$s'=\poly(n,s)$ in each direction,
+\begin{equation}\label{eq:main}
+ \boxed{\qquad
+       \beta_T(s)^2\ \le\ 96\, e(s'),
+       \qquad e(s)\ \le\ \tfrac23 T\,\beta_T(s').
+       \qquad}
+\end{equation}
+Thus the stretched-exponential prediction bound
+at polynomial size is equivalent to Assumption B
+at exactly its original horizon.
+\end{theorem}
+The lower comparison uses two independent fresh
+walks to turn a difference of conditional means
+into a square. A common part of two walk laws
+then suffices. The test never has to find or
+recognize that common part.
+
+We prove the equivalence. Establishing the required
+upper bound on success is still open. On page 8
+we extend the result to observations indexed by
+arbitrary polynomial-size trees.
+
+\newpage
+\section{Conventions and three laws}
+Use even $n\ge26$ and the $d=n\binom{n-1}{2}$
+ordinary Toffoli gates with two positive unordered
+controls distinct from the target. Rightmost acts
+first. On words of length $M=2n^4+5$ put
+\[
+  w=M-3,\qquad T=M^3,\qquad
+  K=\tfrac12\Id+\tfrac1{2w}\sum_{i=1}^w R_i,
+    \qquad P=K^T.
+\]
+At $i$, $R_i$ redraws four consecutive gates
+uniformly among all words with the same product on
+all inputs. This includes self. Windows do not wrap.
+The iid uniform law $\pi$ is reversible for $R_i$,
+$K$ and $P$. The gap $\beta_T$ compares
+$(X,I,Y)$ with $X\sim\pi$, $I$ independently
+uniform on $[w]$, and $Y$ from either $P(X)$
+or $P(R_I X)$. This is precisely \secB.
+
+Write $L_j$ for the triple law when slot $j$ is
+the middle. By reversibility the two neighbors
+are conditionally independent samples from $P$
+at the center. In particular draw $A\sim\pi$,
+$B\sim P(A)$. Then
+\[
+ \begin{array}{c|c|c}
+    \text{law}&\text{public triple}&
+                    \text{conditional third word}\\ \hline
+    L_1&(A,B,C)& C\sim P(A)\\
+    L_2&(A,B,C)& C\sim P(B) .
+ \end{array}
+\]
+Write $\Delta(s)$ for the maximum absolute gap
+between $L_1$ and $L_2$ at size $s$. Any two
+different middle positions give the same optimum
+up to a fixed permutation of input slots.
+
+All circuits are nonuniform classical. Randomized
+simulations can be fixed by averaging. A common
+uniform integer modulo $(d^4)!$ supplies a uniform
+choice in any window fiber, with polynomial bit
+length. Fresh independent such draws can be fixed
+in the circuit. Enumerating all $d^4$ words and
+checking products on at most 24 active wires is
+polynomial in $n$.
+
+\newpage
+\section{Classifying a middle position}
+A Boolean test of $L_1$ against $L_2$ with absolute
+gap $\Delta$ gives a three-class predictor that
+only ever answers 1 or 2. Orient the test to favor
+the more likely label on acceptance. Its success
+is $(1+\Delta)/3$. Conversely, for a predictor
+with outputs $1,2,3$, use $L_1$ as reference.
+Its excess is
+\[
+ \frac13\sum_{j=2}^3
+ \Big(\Pr_{L_j}[\text{answer }j]-
+      \Pr_{L_1}[\text{answer }j]\Big).
+\]
+Thus, with polynomial size overhead,
+\begin{equation}\label{eq:class}
+           \Delta(s)\le 3e(s'),\qquad
+           e(s)\le\tfrac23\Delta(s').
+\end{equation}
+Ties are included in these identities.
+
+\begin{lemma}\label{lem:easy}
+$\Delta(s)\le T\beta_T(s')$ for polynomial
+$s'=\poly(n,s)$.
+\end{lemma}
+\begin{proof}
+Draw a stationary path $X_0,\dots,X_T$ with
+$A=X_0$, $B=X_T$. Change the source of the
+independent release $C$ from $X_j$ to $X_{j+1}$
+for $j=0,\ldots,T-1$. Given these two consecutive
+words, simulate the path before them backwards
+and after them forwards.
+
+A hold has zero cost. On a redraw the pair of
+words is exchangeable conditional on the start.
+Compare both releases with the one from a third
+independent representative at that window. Each
+comparison costs at most $\beta_T(s')$, by using
+one of the two words as the marked root and
+drawing the other independently at its mark.
+The redraw occurs with probability $1/2$.
+Sum the $T$ differences.
+\end{proof}
+This argument uses a path that is actually sampled
+in stationarity. It gives no claim for arbitrary
+chosen pairs of roots.
+
+\newpage
+\section{A square that a circuit can measure}
+Let $f(x,i,y)$ be any marked Boolean test.
+For a reference $r=(x,i)$ and a word $a$ define
+\[
+               g_r(a)=\E_{Y\sim P(a)} f(x,i,Y).
+\]
+Given $A$ alone, generate a reference $r$ by any
+polynomial-size randomized rule, independently
+of $B,C$ conditionally on $A$.
+
+\begin{lemma}\label{lem:square}
+For $A\sim\pi$ and $B\sim P(A)$ we have
+\begin{equation}\label{eq:square}
+       \E (g_r(A)-g_r(B))^2 \le \Delta(s')
+\end{equation}
+with polynomial overhead for the test and the
+reference rule.
+\end{lemma}
+\begin{proof}
+On the observed triple draw $D\sim P(A)$ and
+$E\sim P(B)$ independently with fresh coins.
+Write $f_r(y)=f(x,i,y)$. Accept with probability
+\[
+    \frac12+\big(f_r(C)-\tfrac12\big)
+                       \big(f_r(D)-f_r(E)\big).
+\]
+It is always zero, one half or one.
+Given $A,B,r$, the difference of the mean of
+the first factor between $L_1$ and $L_2$ is
+$g_r(A)-g_r(B)$. The second factor has that same
+mean in both laws and is independent of the first.
+Their product therefore gives the stated square
+after subtracting. Average and fix the coins.
+\end{proof}
+No approximation of an exponentially small mean
+by repeated estimation occurs. Two extra walks are
+enough for one evaluation of the new test. The sign
+of the original difference can vary freely with
+the whole reference.
+
+\newpage
+\section{A common component from the first contact}
+For a fixed $i$ let $h_i$ count starts whose
+windows intersect the window at $i$, including
+$i$ itself. At the ends this can be smaller than
+seven. Draw the schedule of starts and lazy coins
+for $T$ attempts. The event that the first
+\emph{nonholding} update intersecting $i$ starts
+exactly at $i$ has probability
+\begin{equation}\label{eq:contact}
+   q_i=\frac{1-(1-h_i/(2w))^T}{h_i}.
+\end{equation}
+If there is no such contact, the event fails.
+We have $1\le h_i\le7$, and for the stated
+parameters
+\[
+  q_i\ge q:=\min_j q_j
+      \ge (1-\exp(-T/(2w)))/7\ge 1/8.
+\]
+
+Let $H_i(a)$ be the release law at root $a$
+conditional on that event. Then
+\begin{equation}\label{eq:overlap}
+ \begin{split}
+ P(a)&\ \ge\ q_i H_i(a) \quad
+                         \text{as measures},\\
+ H_i(a)&=H_i(v)\quad\text{whenever }v\in\supp R_i(a).
+ \end{split}
+\end{equation}
+Indeed, for each successful schedule the preceding
+updates are disjoint from the window and can be
+shared by the two roots. At contact they admit a
+common uniform redraw, including self. After it
+the words agree and all remaining coins can be
+shared. The event depends only on the schedule,
+so its probability is identical at all roots.
+
+The common component is used in the analysis
+of a nonnegative expectation. It does not have
+to be identified from the samples. In particular
+the observer receives no information about the
+first contact.
+
+
+\newpage
+\section{Proof of the main comparison}
+Draw $X\sim\pi$, $I$ uniform independently, and
+$V\sim R_I(X)$. Write $r=(X,I)$. Draw
+$Z\sim H_I(X)$ conditionally independently of $V$.
+The signed gap of $f$ in the marked problem is
+\[
+             b_f=\E\big[g_r(X)-g_r(V)\big].
+\]
+The following two inequalities have the same right
+side, with $s'$ enlarged as necessary,
+\begin{align}
+ \E(g_r(X)-g_r(Z))^2&\le\Delta(s')/q,
+                                           \label{eq:first}\\
+ \E(g_r(V)-g_r(Z))^2&\le\Delta(s')/q.
+                                           \label{eq:second}
+\end{align}
+For \eqref{eq:first}, take $A=X$ and choose the
+reference as $(A,I)$ in Lemma~\ref{lem:square}.
+For each fixed $A,I$ use the first inequality of
+\eqref{eq:overlap} to restrict the nonnegative
+integrand to the common part.
+
+For \eqref{eq:second}, take $A=V$. This word is
+stationary and independent of $I$. Generate
+$r$ by drawing $I$ and $X\sim R_I(A)$.
+This gives the correct joint law since
+$\pi(x) R_i(x,v)=\pi(v) R_i(v,x)$.
+Conditional on $V,I,X$ the common law is $H_I(V)$,
+by the second part of \eqref{eq:overlap}. The
+same nonnegative restriction is therefore valid.
+
+By Jensen's inequality and $(a+b)^2\le2a^2+2b^2$,
+\begin{equation}\label{eq:reverse}
+  b_f^2 \le \E(g_r(X)-g_r(V))^2
+             \le 4\Delta(s')/q.
+\end{equation}
+Take the largest marked gap and combine
+\eqref{eq:class}, $q\ge1/8$ and
+Lemma~\ref{lem:easy} to obtain Theorem~\ref{th:main}.
+Neither the number of fresh walks nor their length
+depends on the desired advantage.
+
+\newpage
+\section{A form with just two candidate positions}
+One may tell the observer which position is the
+later endpoint while hiding the order of the first
+two observations. Predict whether the first two
+were interchanged. With a fair swap the best excess
+over $1/2$ is $\Delta/2$. This gives the same
+characterization as Theorem~\ref{th:main}.
+
+It also suffices to hypothesize a bound on the
+following restricted measurements. From a public
+pair $A,B$ of consecutive snapshots one lag $T$
+apart, form either the reference $(A,I)$ or the
+reference $(X,I)$ with $X\sim R_I(A)$ for
+independently uniform $I$. Require against every
+polynomial-size Boolean $f$ that both expectations
+\[
+  \E_{A,B,r}\left(
+   \Pr_{Y\sim P(A)}[f_r(Y)=1]
+     -\Pr_{Y\sim P(B)}[f_r(Y)=1]\right)^2
+\]
+be at most $2^{-n^\gamma}$ for some fixed
+$\gamma>0$. The reference and all coins in the
+two probabilities have the independence given on
+page 4. These two bounds suffice by page 6.
+Conversely B supplies both by pages 3--4. Each
+measurement can be expressed using products of
+two independent Boolean observations, rather than
+a procedure computing either inner probability.
+
+\paragraph{Limit of the argument for two snapshots.}
+The lag-$T$ versus lag-$2T$ pair test sees only
+$(A,C)$. If one simulates $B\sim P(A)$ independently
+given $A$, the square on page 4 becomes the square
+of a \emph{mean} difference. It loses the conditional
+variance over the actual intermediate word. The
+restriction to a positive-probability event on
+page 6 requires the mean of squares. This proof
+does not settle the polynomial-budget two-word
+clock question of
+\href{../20261221-141808-unmarked-clock/proof.pdf}{the earlier clock comparison}.
+
+\newpage
+\section{Hiding the shape of an entire tree}
+Take any labeled tree $G$ on $k$ vertices. Place
+a stationary word at one vertex. Direct edges
+outward and independently run $T$ ordinary attempts
+on each edge from the word at its parent. Return
+all words in label order. Denote the law by $P_G$.
+Reversibility makes it independent of the chosen
+root.
+
+\begin{proposition}\label{prop:tree}
+For any two labeled trees $G,H$ on the same $k$
+vertices, every size-$s$ test has gap at most
+\[
+             2(k-1)\Delta(\poly(n,k,s)).
+\]
+In particular B implies that for polynomial $k$
+all such laws are computationally indistinguishable
+at stretched-exponential precision. The converse
+uses only the two trees on three vertices in
+the definition of $\Delta$.
+\end{proposition}
+\begin{proof}
+A slide replaces edge $bc$ of a path $a,b,c$
+by $ac$. These three labels have one of the
+two different middle laws. Removing the two path
+edges leaves the same three rooted components
+in both trees. Given the three words, sample
+the remaining vertices by independent forward
+walks away from them. The cost of this slide is
+at most $\Delta$ with polynomial overhead.
+
+Fix label 1. Whenever a vertex $c$ is at distance
+two from 1, slide its incident edge toward 1.
+This adds a neighbor of 1, keeping every existing
+neighbor, and preserves a tree. At most $k-1$
+slides reach the star. Do this for both trees
+and sum the costs.
+\end{proof}
+For instance the complete time-ordered sequence
+and its random shuffle are indistinguishable under
+B, since a permutation of labels just changes the
+labeled path. No inference to independent uniform
+circuits is made. Every sampled vertex has the
+same permutation product.
+
+\newpage
+\section{An ordinary inversion assumption using equal lags}
+Here is a version of \inversion\ that uses only
+$T$-step edges throughout. In the first collection,
+keep its triples of two starts differing only in
+random short prefixes and one release after $T$
+attempts. Keep all its dimensions,
+\[
+ N=n2^{\lfloor n^\delta\rfloor},\quad
+ J=R=\lfloor N^{1/4}\rfloor,\quad
+ l=\lfloor n^{\delta/2}\rfloor
+\]
+with a fixed rational $0<\delta<1$. For each bit
+of the first key, give $R$ independent three-word
+records. Use $L_1$ for zero and $L_2$ for one.
+Use the finite tapes, exceptional copying encoding
+and intermediate-length convention of pages 3--4
+of that note. These triples also fit in the stated
+input length since they use only $\poly(n)$ bits
+per record. Call the resulting function $F$.
+
+\begin{proposition}\label{prop:oneway}
+If for one such $\delta$ this $F$ is weakly
+one-way, then B holds. In fact for some
+$0<\alpha<1$ we have eventually
+$\beta_T(2^{n^\alpha})\le2^{-n^\alpha}$.
+\end{proposition}
+\begin{proof}
+If every polynomial-size inverter in $N$ fails
+with probability at least $N^{-c}$, the independent
+repetitions argument on page 5 of the linked note
+gives
+\[
+      \Delta(s)\le2\eta+\sqrt{2(c+2)\ln N/R}
+\]
+for every polynomial $s$ in $N$, with
+$\eta=\poly(n)2^{-n^2}$ the finite-tape error.
+Indeed, otherwise compare the average of an
+oriented test to the midpoint of its two rates
+separately for each input bit and use the recovered
+key with the copying encoding. The union of the
+bit errors and the exceptional branch has probability
+below $N^{-c}$. Apply \eqref{eq:reverse}. Any
+fixed $0<\alpha<\delta$ works eventually.
+\end{proof}
+
+\newpage
+\paragraph{Conditional converse for the same function.}
+Assume the larger-size bound of
+Proposition~\ref{prop:oneway} and the worst-case
+premise on page 6 of \inversion\ at a scale
+$0<\delta<\alpha$. The inversion proof for its
+first collection applies unchanged. For the new
+second collection, the hybrid cost per observation
+is at most $\Delta/2+\eta\le T\beta_T/2+\eta$
+with polynomial overhead, by Lemma~\ref{lem:easy}.
+This is negligible even after multiplication by
+the number of records. Thus the new function is
+strongly one-way. The larger budget is needed
+for this inversion comparison only. The main
+middle-snapshot equivalence uses the original
+budget.
+
+\section{What has and has not been reduced}
+\begin{itemize}
+\item The experiment of page 1 uses one stationary
+trajectory, ordinary local updates, and just three
+full circuits. Predicting a middle label is a
+precise sufficient and necessary problem at the
+original budget.
+\item The equivalent tree statement compares
+different dependency patterns for the same
+reversible kernel. A tree has no constraints
+between children other than the common parent.
+The proof gives no statement about a graph with
+extra constraints or a walk conditioned to close.
+\item Page 9 supplies a sufficient assumption of
+ordinary weak one-wayness for a concrete function.
+It still requires hardness with the additional
+observations of the key.
+\item A proof from an independently established
+hardness assumption is open. The later route from
+B to iO uses the separate chosen-edge and Boolean
+compilation arguments of \secB.
+\end{itemize}
+For $T=0$ the middle problem has identical words
+while a forced update may change the root. The
+common-component probability in \eqref{eq:contact}
+then vanishes. For a kernel already uniform on each
+component the two middle laws coincide, in agreement
+with the theorem when the redraws stay inside those
+components.
+\end{document}

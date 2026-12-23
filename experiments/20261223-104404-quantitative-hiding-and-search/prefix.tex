@@ -1,0 +1,293 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Moving independent redraws to the front}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Nm}{N_\rho}
+\begin{document}
+{\LARGE\bfseries\color{ink} Moving independent redraws to the front\par}
+{\large A positive factorization at the original fixed horizon\par}
+
+\status{Proved here for review}
+Let $M\ge4$, $w=M-3$ and $T=M^3$. Let $R_i$ be a
+stochastic idempotent on a word of $M$ letters, acting on
+$[i,i+3]$ alone. Updates on disjoint windows commute. Kernel
+products in this note are in chronological order, acting on
+a row distribution from the right. Gate products in a Toffoli
+word still act rightmost first. Use
+\[
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i .
+\]
+Fix a layer $\mathcal A$ of all nonwrapping starts with a
+specified residue modulo four. For an integer $H\ge 32$ put
+\[
+ t=1/16,\quad a=t/(4H),\quad \rho=(1+a)^{-1},
+ \qquad
+ \Nm=\prod_{i\in\mathcal A}(\rho\,\mathrm{Id}+(1-\rho)R_i).
+\]
+Thus each member of this disjoint layer is updated independently
+with probability $1-\rho$.
+
+\begin{theorem}\label{t}
+For all sufficiently large $M$ and $32\le H\le M$
+there are a scalar $\theta$ and a stochastic kernel $Q$,
+independent of the starting word, with
+\[
+  1-C M e^{-cH}\le\theta\le 1,\qquad
+  \boxed{\quad K^T(x,y)\ge\theta\,(\Nm Q)(x,y)
+                              \quad\text{for all }x,y.\quad}
+\]
+Here $c,C>0$ are absolute. The kernel $Q$ is a mixture,
+with input-independent weights, of the following kernels.
+\begin{enumerate}
+\item Partition the line into intervals of at most $H$ slots
+without splitting any member of $\mathcal A$. Make at most
+$H$ prescribed proposals per interval, all inside it.
+\item Make $j$ independent uniform nonholding proposals,
+for an integer $T/4\le j\le 3T/4$.
+\end{enumerate}
+The prescribed prefix can be empty. Neither the schedule nor
+the redraw coins are public here.
+\end{theorem}
+
+The entrywise lower bound implies a total variation bound
+for every starting word. We need the stronger entrywise
+statement to transfer the second moment of a test.
+The mixture is used only in the proof. We need no algorithm
+sampling its weights. The observer still sees the entire final
+word. Throughout, $c,C$ may change by absolute factors.
+
+\newpage
+\section{Extracting a short continuous-time prefix}
+Write $P=w^{-1}\sum_i R_i$. A lazy walk of exactly $T$
+attempts uses $P^B$ where $B$ has the binomial law
+$\operatorname{Bin}(T,1/2)$. We first give a count argument
+that lets us extract almost all of the law as a product of
+two independent choices.
+
+\begin{lemma}
+For $u=wt$ there are nonnegative weights $q_j$ on
+$T/3\le j\le 2T/3$ of sum $1\pm e^{-\Omega(T)}$.
+For any $\mathcal D$ of nonnegative integers at most $MH$
+and $D$ Poisson of mean $u$,
+\[
+  \sum_{j\in[T/3,2T/3]}\sum_{l\in\mathcal D:\ j+l=k}
+                q_j\Pr[D=l]\ \le\ \Pr[B=k]\qquad(k\ge0).
+\]
+\end{lemma}
+\begin{proof}
+Define signed coefficients by the absolutely convergent series
+\[
+       \sum_{j\ge0}q_j z^j=
+            \left(\frac{1+z}2\right)^T e^{u(1-z)} .
+\]
+They sum to one. Convolution with the Poisson law gives
+the desired binomial law exactly. With $q_{-1}=0$,
+differentiation gives
+\[
+      q_0=2^{-T}e^u,\qquad
+      (j+1)q_{j+1}=(T-u-j)q_j-u q_{j-1}.
+\]
+For $0\le j\le3T/4$ we have $q_{j+1}\ge q_j/5>0$
+by induction, since $T-u-j-5u\ge(j+1)/5$ for large $T$
+using $u=o(T)$.
+
+Taking absolute coefficients termwise in the product gives
+$|q_j|\le e^{2u}\Pr[B+D=j]$ for independent $B,D$.
+The sum outside $[T/3,2T/3]$ is $e^{-\Omega(T)}$.
+Indeed a lower deviation forces $B<T/3$, while an upper
+deviation forces $B>7T/12$ or $D>T/12$. The usual exponential
+moment bounds apply and $2u=o(T)$. Restrict the coefficients
+to the displayed interval without renormalizing.
+For $k\le2T/3+MH\le3T/4$ every term in the original
+convolution is nonnegative, so discarding terms only
+decreases the sum. Larger $k$ have no retained terms.
+\end{proof}
+
+Represent $P^D$ by independent rate-one Poisson clocks
+at the $w$ starts over duration $t$. We will retain a
+subset of its lists having at most $MH$ proposals.
+For a fixed count $l$ dropping lists can only decrease
+the entries of the kernel of that count. The lemma thus
+allows the retained prefix followed by an independent
+suffix of $j$ proposals with weights $q_j$.
+\newpage
+\section{Small independent components}
+Use the four-slot members of $\mathcal A$ as cells, with
+a residual cell at either end when there are leftover letters.
+For sufficiently large $M$ the interior cells all have
+length four. Every proposed window is either inside one cell
+or crosses exactly one boundary between consecutive cells.
+At most three starts cross any given boundary. The starts
+inside one cell consist of its layer start if it has size
+four, and none otherwise.
+
+Declare a boundary active if any proposal of the Poisson
+prefix crosses it. Activity indicators are independent,
+each of probability at most $3t<1$. Join cells across
+active boundaries to form components. By a union bound,
+the probability that any component has more than
+$\lfloor H/16\rfloor$ cells is at most
+\[
+                        M(3t)^{\lfloor H/16\rfloor}.
+\]
+Condition on a partition in which all components have
+at most this size. Restrictions of the proposal lists to
+different components are independent under this conditioning.
+The events specify only activity within each disjoint
+set of starts crossing a boundary. Conditional on the lists
+their interleaving is immaterial, because updates from
+different components act on disjoint slots.
+
+Fix a component of $\ell\le H/16$ cells and $m_0\le\ell$
+full cells. Its prescribed internal boundary crossings must
+each occur at least once. For a finite ordered list $v$ of
+starts within it put $r=|v|$. Its conditional weight is
+\begin{equation}\label{w}
+       p(v)=C_0 \frac{t^r}{r!}
+       \ind_{\{\text{every internal boundary has a crossing in }v\}}.
+\end{equation}
+The constant is common to all lists of this component.
+This follows directly by integrating the ordered times over
+a simplex. An empty list is possible when there is one cell.
+
+\paragraph{Tail of the conditional count.}
+For a boundary the count is Poisson of mean $\mu\le 3t$
+conditioned to be positive. Its exponential moment at one is
+\[
+        \frac{e^{e\mu}-1}{e^\mu-1}\le e\,e^{e\mu}.
+\]
+Internal full-cell clocks have moment $\exp(t(e-1))$.
+Multiplying independent factors shows
+$\E \exp(r)\le e^{2\ell}$. In particular
+$\Pr[r>H/2]\le e^{2\ell-H/2}$. The bound is uniform
+over all such partitions.
+
+\newpage
+\section{A positive inverse on short lists}
+Split $v$ just before its first crossing. Write $v=uv'$
+where $u$ is the longest prefix consisting of full-cell
+starts and $v'$ is empty or starts with a crossing.
+Write $A$ for the set of starts used in $u$. Its kernel
+is exactly $R_A=\prod_{i\in A}R_i$ by commutation and
+idempotence. Retain the list if and only if
+\[
+                         |v|-|A|\le H/2 .
+\]
+This choice of cutoff is preserved when a previously absent
+start is inserted in $u$. It implies $|v|\le H/2+m_0\le H$.
+Discarding the other lists costs at most $e^{2\ell-H/2}$.
+
+For fixed remainder $v'$ write $b(A)$ for the total retained
+weight in \eqref{w} at that set and remainder.
+For any $i\in A$ with $j=|A|\ge1$ we have
+\begin{equation}\label{ins}
+                 b(A)\ \ge\ (jt/H)b(A\setminus\{i\}).
+\end{equation}
+Indeed, for each contributing front word over $A\setminus\{i\}$
+insert $i$ into any of its $|u|+1\ge j$ positions. The
+resulting words are distinct even over all source words,
+since the unique $i$ specifies its deletion. Their activity
+requirements are unchanged. Each new weight is at least
+$t/H$ times its source weight by \eqref{w}.
+
+Let $N_C$ denote the layer kernel in the component.
+Its signed inverse is the product over its full cells of
+$(1+a)\mathrm{Id}-aR_i$. Left multiplication of
+$\sum_A b(A)R_A$ by that inverse gives coefficients
+\[
+      c(A)=(1+a)^{m_0-|A|}
+                   \sum_{S\subseteq A}(-a)^{|S|} b(A\setminus S).
+\]
+To see this, a start already present in the original
+front set is fixed under its own inverse factor.
+An absent start either stays absent with coefficient $1+a$
+or joins the set with coefficient $-a$. The remainder $v'$
+is left untouched.
+
+\newpage
+\begin{lemma}
+Every coefficient $c(A)$ is nonnegative, and
+$\sum_A c(A)=\sum_A b(A)$ for each fixed $v'$.
+\end{lemma}
+\begin{proof}
+Iterate \eqref{ins} for $|S|=k$ to bound
+$b(A\setminus S)$ by $(H/t)^k b(A)/(j)_k$ with
+$(j)_k=j!/(j-k)!$. The total absolute contribution
+inside the sum from nonempty $S$ is at most
+\[
+            b(A)\sum_{k=1}^j
+                  \binom jk (aH/t)^k/(j)_k
+             \ \le\ b(A)(e^{1/4}-1)< b(A)
+\]
+when $b(A)>0$. For zero weight all subweights are zero.
+The empty set has positive multiplier and no subtractions.
+The sum is unchanged since each signed factor has row
+sum one.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t}]
+For each component and each retained remainder the original
+subkernel is exactly $N_C$ followed by the positive sum of
+the lists with front $R_A$ and remainder $v'$ weighted by
+$c(A)$. The resulting lists have at most $H$ proposals.
+Conditional independence permits products over components.
+The full layer kernel $\Nm$ factors out of every partition.
+The intervals have at most $4\lfloor H/16\rfloor\le H$
+slots. Only partitions with short components and retained
+lists were used. Their combined Poisson probability is
+at least $1-CM e^{-cH}$ by the two union bounds.
+
+The retained \emph{original} lists have at most $MH$
+proposals. Apply the count lemma before rewriting them,
+append the independent suffix and sum over its weights.
+The resulting subkernel is dominated entrywise by $K^T$.
+It has common row sum $\theta$ in the stated range,
+and is exactly $\Nm$ followed by a positive mixture.
+Normalize that mixture to define $Q$. This proves the claim.
+\end{proof}
+
+The proof uses no schedule publication, and gives no mixing
+claim. A residual cell with no full window contributes no
+inverse factor. A one-cell component can have $v'$ empty.
+The test in \texttt{check\_prefix.py} checks the count and
+set identities, including these boundaries. The allowance
+for extra copies in the cutoff is important to \eqref{ins}.
+\end{document}

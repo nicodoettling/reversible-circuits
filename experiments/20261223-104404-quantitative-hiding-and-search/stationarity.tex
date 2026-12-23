@@ -1,0 +1,577 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Stationarity after erasing a layer}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathsf B}
+\newcommand{\Stat}{\mathsf{Stat}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\Ltwo}[1]{\|#1\|_{2,\nu}}
+\newcommand{\K}{K}
+\begin{document}
+{\LARGE\bfseries\color{ink} Stationarity after erasing\\
+a disjoint layer\par}
+{\large From one unmarked update of a resampled word to full exposure\par}
+
+\status{Main theorem for independent review}
+Consider two stationary endpoint words, with an iid
+start $X$ and the ordinary terminal word $Y$.
+Fix one offset of disjoint four-slot blocks. Replace
+\emph{all} these blocks in the displayed initial list by
+fresh independent representatives of their old products.
+Call the resulting list $Z$. There is no mark. Compare
+\[
+           \boxed{\quad (Z,Y)\qquad\text{and}\qquad
+                          (KZ,Y).\quad}
+\]
+Here $KZ$ means one fresh ordinary lazy attempt on $Z$.
+Neither $X$ nor the products used in making $Z$ are
+separately displayed. Both words in either record are
+uniform marginally and have the same permutation.
+
+\begin{theorem}\label{t}
+For the unmodified stationary Toffoli walk at $T=M^3$,
+a stretched-exponential acceptance bound for this
+comparison at all four offsets is equivalent to Assumption B.
+The equivalence preserves polynomial circuit size and
+holds separately for classical or quantum tests on the
+classical data.
+\end{theorem}
+
+\paragraph{Consequences.}
+The new hypothesis asks whether \emph{after} erasing
+the entire layer the joint law is computationally
+stationary under one further update of the first word.
+In particular the challenge can be sampled from the
+initial block products and $Y$, without any access to
+the initial orders. A
+\hyperref[sec:local]{local version on page~\pageref{sec:local}}
+exposes a single marked block with at most four additional
+nearby letters. All the other full blocks stay private.
+It uses no change in sampling probabilities.
+
+\paragraph{Limits.}
+The theorem does not prove the stationarity hypothesis.
+The comparison with $T$ versus $T+1$ without the prior
+erasure is different. The proof uses the
+\href{locality.pdf}{spatial moment theorem}. It does not
+use the signed prefix expansion, the sparse theorem or
+the Boolean compiler.
+
+\newpage
+\section{Parameters and operators}
+At even $n\ge26$ use $d=n\binom{n-1}{2}$ ordinary
+positive Toffolis with distinct wires and unordered
+controls. Products act rightmost first. Put
+$M=2n^4+5$, $w=M-3$, $T=M^3$. Under $\mu_t$ the
+initial word $X$ is iid uniform and $Y$ follows $t$
+ordinary attempts. On a two-word test $f(x,y)$ let
+$R_i$ average the first word at window $i$, holding
+the exterior and product fixed. Use all ordered
+representatives, including self. Let
+\[
+ K=\tfrac12\Id+\tfrac1{2w}\sum_{i=1}^{w}R_i,
+ \qquad A=\prod_{i\in\A}R_i,\qquad L=\Id-A
+\]
+where $\A$ is one residue of nonwrapping starts modulo
+four. Uncovered letters are untouched by $A$.
+All operators here act on the first variable unless
+specified. The factors of $A$ commute. We write
+$\mu f$ for an expectation, so $\mu A$ acts by first
+sampling $\mu$ and then resampling the layer. Reversibility
+under iid words gives
+\[
+            \mu_t K=\mu_{t+1},\qquad \nu_t=\mu_t A.
+\]
+Also $\mu_{t+1}$ can be obtained by applying $K$ on the
+second word. This latter operation commutes with all
+first-word operators.
+
+B bounds the acceptance gap $\beta$ on $(X,I,Y)$ with
+independent uniform mark $I$ when a compulsory redraw
+at $I$ precedes the $T$ attempts or is omitted. By
+reversibility the extra redraw can instead be applied
+to the displayed initial word of $\mu_T$. The new
+assumption bounds the gap
+\[
+            \delta = \max_\A \sup_f
+                              |\nu_T(K-\Id)f| .
+\]
+Use polynomial-size nonuniform Boolean tests, or
+polynomial-size quantum tests with classical descriptions,
+clean ancillas and a fixed finite gate set in the
+quantum version. A bound means at most $2^{-n^\gamma}$
+for some single fixed $\gamma>0$ eventually for each
+polynomial size. The exponent may change.
+
+Every operation above can be sampled with polynomial
+cost, enumerating $d^4$ quadruples and comparing actions
+on at most 24 affected wires. Independent choices can
+be fixed as classical advice in a signed expectation.
+\newpage
+\section{The easy implication and the proof idea}
+\begin{proof}[Proof that B implies Theorem~\ref{t}'s comparison]
+For fixed $i$, testing $\mu_T$ against $\mu_T R_i$
+costs $w\beta$, by ignoring all marks except $i$.
+The disjoint updates commute. Telescoping the product
+and simulating the other already applied factors gives
+\[
+           |(\mu_T-\nu_T)f|\le w^2\beta
+\]
+for each phase. Postprocess the first word by $K$
+in the same estimate. The difference between $\mu_T$
+and $\mu_T K$ costs at most $\beta/2$ by ignoring
+the mark and using the lazy coin. Thus
+$\delta\le (2w^2+1/2)\beta$ with polynomial overhead.
+\end{proof}
+
+\paragraph{The more difficult direction.}
+Our goal is to show that the full law and its layer
+resampling look the same, knowing only that the latter
+looks stationary. An invariant comparison law for
+a different component would not in general suffice.
+Here the two laws yield exactly the same expectation
+on functions constant along the layer, since $A^2=A$.
+
+We use the following features of this pair.
+\begin{enumerate}
+\item Under $\nu_t$ the first representatives are
+independent uniform given their products, exterior
+and the entire second word. This allows an exact
+Poincaré inequality on this layer, even though no
+such bound is known for the whole walk.
+\item The cost of returning from $\nu_t$ to $\mu_t$
+on rare events is controlled by a subpolynomial
+exponential-moment scale. This is the one substantial
+probabilistic dependency.
+\item Apply $K$ repeatedly to a test and subtract its
+layer average only at selected times. Each subtraction
+can double the absolute bound. Using a subtraction after
+every step would spend too much of the distinguishing
+budget. A block variance argument provides a suitable
+time within $O(w)$ steps for each subtraction.
+\item The final transfer still has to handle that
+doubling on exceptional records. Page~\pageref{tail}
+separates early and late subtractions so that a
+likelihood tail is paid only for the early ones.
+\end{enumerate}
+The proof first bounds times just beyond $T$, then
+moves back to exactly $T$.
+
+\newpage
+\section{The reference law and signed tests}
+Assume the new gap has exponent $\gamma>0$. Fix
+$0<\xi<\min(1,\gamma)$, set
+\[
+             r=\lceil n^\xi\rceil,\quad
+             b=64w,\quad R=rb,\qquad
+             \nu=\frac1{R+1}\sum_{a=0}^R\nu_{T+a}.
+\]
+All these laws use the same phase. For each of
+$\nu_{T+a}$ the assumed one-step bound holds with
+polynomial overhead, since the extra $a$ steps on
+the second word are postprocessing. It therefore
+holds for the common reference $\nu$ as well.
+Moreover $\nu A=\nu$ and $\nu R_i=\nu$ for $i\in\A$.
+Each individual $\nu_{T+a}$ is pointwise bounded
+by $(R+1)\nu$. No stationarity of the second word
+conditional on the first is being assumed.
+
+For clarity a test has \emph{cost} $B$ here if it is
+a real linear combination of acceptance probabilities
+of polynomial-size tests with sum of absolute coefficients
+at most $B$. We only use the following rules:
+\begin{itemize}
+\item Any polynomial number of consecutive stochastic
+postprocessings $K,R_i,A$ costs a factor one. Applying
+$L$ costs a factor two.
+\item Products of two expectations have cost at most
+the product of costs, by independent runs at the same
+classical input. This includes squares for quantum tests.
+\item The absolute value of a signed test is bounded
+pointwise by its cost. Its stationarity error is bounded
+by its cost times $2^{-n^\gamma}$, by linearity.
+\end{itemize}
+No large linear combination is evaluated. Each term
+uses at most a polynomial number of ordinary steps,
+layer redraws and one or two calls to the original
+test. All indices on an adaptive sequence chosen
+in the proof can be hardwired in a polynomial number
+of bits. For ideal finite draws one can fix ranks
+by averaging over independent random integers with
+range a common multiple of the class sizes, using
+for example $(d^4)!$ with polynomial bit length.
+All error bounds use one sufficiently enlarged
+polynomial budget for these terms.
+\newpage
+\section{Choose when to subtract a layer mean}
+Write $\Ltwo{h}^2=\nu h^2$. Set $\delta_0=2^{-n^\gamma}$.
+\begin{lemma}\label{var}
+If $h$ has cost at most $B$, then
+\[
+  \Ltwo{Kh}^2\le
+    \Ltwo{h}^2-\frac1{2w}\Ltwo{Lh}^2+B^2\delta_0 .
+\]
+In particular some $a\in\{1,\ldots,b\}$ satisfies
+\[
+      \Ltwo{L K^a h}^2\le
+        \frac1{32}\big(\Ltwo{h}^2+(b+1)B^2\delta_0\big).
+\]
+\end{lemma}
+\begin{proof}
+Variance in a mixture is at least the mean of the
+component variances. Keeping only proposals in $\A$,
+\begin{align*}
+ \nu\big(K(h^2)-(Kh)^2\big)
+   &\ge\frac1{2w}\sum_{i\in\A}\nu\big(R_i(h^2)-(R_i h)^2\big)\\
+   &=\frac1{2w}\sum_{i\in\A}\Ltwo{(\Id-R_i)h}^2
+      \ge \frac1{2w}\Ltwo{Lh}^2.
+\end{align*}
+Indeed under $\nu$, conditional on the products,
+uncovered letters and $Y$, these are the coordinate
+averages for a product law. In the orthogonal expansion
+by centered coordinates each nonconstant component
+appears in the sum as many times as it has coordinates.
+This proves the last inequality. Now
+$\nu K(h^2)\le\nu h^2+B^2\delta_0$ by the new
+assumption, giving the first claim.
+
+Apply this estimate successively to $h,Kh,\ldots,K^b h$.
+After telescoping the total of the squared projected
+norms for $a=1,\ldots,b$ is at most
+$2w(\Ltwo{h}^2+(b+1)B^2\delta_0)$. Average and use
+$b=64w$.
+\end{proof}
+This argument uses the norm of the \emph{mean}
+acceptance function. It never requires an estimator
+of that function at stretched-exponential resolution.
+Nor does it require $K$ to be self-adjoint with
+respect to $\nu$.
+
+\newpage
+\section{Iterate while controlling the signed mean}
+For an ordinary $[0,1]$ test $f$, put $h_0=Lf$,
+and use Lemma~\ref{var} to choose successively
+\[
+  a_j\in[1,b],\quad s_j=a_1+\cdots+a_j,\qquad
+  h_j=L K^{a_j}h_{j-1},\quad
+  c_j=A K^{a_j}h_{j-1},\qquad 1\le j\le r.
+\]
+Write $s_0=0$. Each $h_j$ is centered by $A$, has
+cost at most $2^{j+1}$ and absolute bound at most
+$2^{j+1}$. The recursive choice concerns $\nu$ only,
+not an individual record. For all sufficiently large $n$
+the estimates imply
+\begin{equation}\label{decay}
+       \Ltwo{h_j}^2\le16^{-j},\qquad
+       \Ltwo{c_j}^2\le 2\cdot16^{-(j-1)} .
+\end{equation}
+Indeed $\Ltwo{h_0}^2\le1$ and
+$(b+1)4^{r+1}\delta_0\le16^{-r}$ eventually.
+The first bound follows by induction in the second
+inequality of Lemma~\ref{var}. For the second use
+contraction under $A$ in this norm and apply the first
+inequality of that lemma without its negative term.
+
+Work backwards from $t_0=T+R$, writing $t_j=t_0-s_j$.
+Thus every $t_j$ lies in $[T,T+R]$. The mean obeys
+\[
+ \mu_{t_{j-1}} h_{j-1}
+      =\mu_{t_j}K^{a_j}h_{j-1}
+      =\mu_{t_j}h_j+\nu_{t_j}K^{a_j}h_{j-1}.
+\]
+The last summand has absolute value at most
+$b\,2^j\delta_0$: we have $\nu_{t_j}h_{j-1}=0$
+and may telescope the stationarity hypothesis on
+$K^\ell h_{j-1}$, $\ell<a_j$. Summing gives
+\begin{equation}\label{mean}
+              |\mu_{T+R}Lf|
+                  \le|\mu_{t_r}h_r|+b\,2^{r+1}\delta_0.
+\end{equation}
+No equality between two different $\nu_t$ was used.
+This is the reason for the common reference law.
+\newpage
+\section{Returning to the true law}\label{tail}
+The \href[page=3]{locality.pdf}{spatial moment theorem}
+in its product-record version gives, with
+$F=10^{12}\ln(ed)e^{32\sqrt{\ln M}}=n^{o(1)}$,
+\begin{equation}\label{change}
+        \mu_t g\le e^{F(\ln3+u)}\nu_t g + e^{-u},
+          \qquad 0\le g\le1,\quad u\ge0,\quad t\ge T .
+\end{equation}
+At $T$ this is its likelihood-ratio bound for the
+true word versus an independent redraw conditional
+on the layer products and uncovered letters, after
+dropping the schedule. Later times are postprocessing
+on $Y$. In particular the set
+$E=\{d\mu_{t_r}/d\nu_{t_r}>2e^{F(\ln3+u)}\}$
+has $\mu_{t_r}$-mass at most $2e^{-u}$, by using
+its indicator in \eqref{change}. Absolute continuity
+holds since $A$ can keep the original representatives.
+
+Choose $u=\sqrt r$, $l=\lfloor u/4\rfloor$. On the good
+set outside $E$, Cauchy--Schwarz and \eqref{decay}
+give
+\[
+  \mu_{t_r}(\ind_{E^c}|h_r|)
+        \le 2e^{F(\ln3+u)}\sqrt{R+1}\,4^{-r}.
+\]
+It would be too costly to use the pointwise bound
+$2^{r+1}$ on $E$. Instead unroll only the last
+subtractions:
+\[
+ h_r=K^{s_r-s_l}h_l
+                 -\sum_{j=l+1}^r K^{s_r-s_j}c_j .
+\]
+On $E$ the first term contributes at most
+$2^{l+2}e^{-u}$. For every remaining term use
+positivity, semigroup evolution and $A$-measurability:
+\[
+ \mu_{t_r}|K^{s_r-s_j}c_j|
+    \le\mu_{t_j}|c_j|=\nu_{t_j}|c_j|
+    \le\sqrt{2(R+1)}\,4^{-(j-1)} .
+\]
+The middle equality is exact because $c_j$ is
+constant on each layer fiber, as is its absolute
+value. The final bound uses \eqref{decay}. No
+computational approximation of an absolute value
+is required. Summing the geometric series and using
+$F=n^{o(1)}$, the right side of \eqref{mean} is
+$e^{-\Omega(\sqrt r)}$ at all large $n$.
+\newpage
+\section{Return to the original time}
+We include the interpolation since a statement at a
+longer horizon alone would leave a different assumption.
+For $b_0=\lfloor n^{\xi/4}\rfloor$ let $D_0=\Id-K$
+and define
+\[
+       B_R(K)=\sum_{j=0}^{b_0-1}\binom{R+j-1}j D_0^j .
+\]
+Use the maximum absolute row sum norm. In this norm
+\begin{equation}\label{back}
+ \big\|K^T-K^{T+R}B_R(K)\big\|_\infty
+ \le \binom{R+b_0-1}{b_0}
+           \left(2\sqrt{b_0/T}\right)^{b_0}.
+\end{equation}
+Indeed, for commuting symbols $K$ and $D_0=\Id-K$
+the remainder after $K^R B_R(K)$ is
+\[
+    \Id-K^R B_R(K)
+         = D_0^{b_0}\sum_{a=0}^{R-1}
+                           \binom{a+b_0-1}a K^a.
+\]
+Partition binary paths according to reaching $R$
+successes before $b_0$ failures or the opposite.
+Success has formal weight $K$ and failure $D_0$.
+This proves the finite polynomial identity without
+inverting $K$. Sum the coefficients on the right
+and use the lazy smoothing inequality
+$\|D_0^{b_0}K^T\|_\infty\le(2\sqrt{b_0/T})^{b_0}$.
+For completeness, write $K=(\Id+P)/2$ for stochastic
+$P$. In $D_0 K^a$ the sum of absolute coefficients
+in powers of $P$ is the maximum fair binomial mass
+at $a$ trials by unimodality. It is at most
+$\sqrt{2/(a+1)}$, using
+$\binom{2j}{j}/4^j\le1/\sqrt{j+1}$ by induction
+and averaging for odd $a$. Split $T$ as evenly
+as possible among $b_0$ factors. Submultiplicativity
+gives the claimed bound.
+
+Since $R=O(n^{4+\xi})$ and $T=\Theta(n^{12})$,
+the right side of \eqref{back} is
+$e^{-\Omega(b_0\log n)}$ by
+$\binom{R+b_0-1}{b_0}\le(e(R+b_0)/b_0)^{b_0}$.
+The assumption $\xi<1$ leaves room in this estimate.
+\newpage
+Apply $B_R(K)$ on the \emph{second} word. This step
+commutes with $L$ on the first. Each factor $D_0$
+is $(\Id-P)/2$ and has signed simulation cost one.
+The sum of absolute coefficients of the polynomial
+in $D_0$ is at most $\exp(O(b_0\log n))$.
+Using \eqref{back} first on the second variable
+and then the bound on page~\pageref{tail} at $T+R$
+gives
+\[
+ \begin{split}
+  |\mu_T Lf| &\le
+          e^{-\Omega(b_0\log n)}
+       + \exp(O(b_0\log n)) e^{-\Omega(\sqrt r)}
+         \ \le\ e^{-\Omega(b_0\log n)} .
+ \end{split}
+\]
+Every test in this last application is still of
+polynomial size. Each term costs at most $b_0$
+additional attempts and fixed choices. The shifted
+bound is uniform over these tests by nonuniformity.
+
+\begin{proof}[Conclusion of Theorem~\ref{t}]
+We have proved the comparison of $\mu_T$ to
+$\nu_T=\mu_T A$ with stretched-exponential precision
+for a given phase, from the stationarity condition
+for that same phase. For each $i\in\A$,
+$\nu_T R_i=\nu_T$. Compare $\mu_T$ and
+$\mu_T R_i$ via $\nu_T$, applying $R_i$ as
+postprocessing to one of the comparisons.
+This costs twice the layer bound. Cover all starts
+by the four phases, hardwiring the index in the
+test, then average the resulting bounds for the
+uniform public mark. This gives B at every exponent
+strictly below $\xi/4$.
+\end{proof}
+
+\paragraph{Precision check.}
+The cost of $r$ signed projections enters as $4^{r+1}$
+only in terms already multiplied by the stationarity
+gap. The use of $l=\lfloor\sqrt r/4\rfloor$ on the
+exceptional set is what leaves a final bound with
+a stretched exponent. Merely multiplying the failure
+probability by $2^{r+1}$ would not give the result
+with the available moment scale.
+\newpage
+\section{One genuine block with four nearby letters}\label{sec:local}
+There is a direct local consequence with no perturbation,
+extra reference or match bit. Fix a phase $\A$ and
+an arbitrary window start $j$, not necessarily in $\A$.
+Set
+\[
+  B_j=\{i\in\A:\ [i,i+3]\cap[j,j+3]\ne\varnothing\},
+       \quad A_0=\prod_{i\in\A\setminus B_j}R_i .
+\]
+There are at most two members of $B_j$ and if two,
+they are neighbors. Reveal the products of the
+phase blocks outside $B_j$, along with the actual
+letters on the other slots and the full terminal
+word $Y$. Designate a start $h$ in $\{j\}\cup B_j$.
+Compare the actual observation with one where
+only the displayed block at $h$ is independently
+redrawn at its product. The designated block is
+always among the uncovered slots. In addition to
+it at most four more letters from phase blocks
+are uncovered, together with the phase's initial
+and final fragments of at most three letters each.
+The public indices may be fixed. Equivalently
+sample them, paying a polynomial loss for their
+selection.
+
+\begin{corollary}\label{local}
+The local comparison just defined at all allowed
+indices is equivalent to B. It may also be posed
+as one pair of marked candidates with the same
+additional letters and private choices elsewhere.
+\end{corollary}
+\begin{proof}
+The gap is the test norm of
+$\mu_T A_0(\Id-R_h)$, since the resampled phase
+blocks can be filled independently at their products,
+or their representatives discarded. From B, simulate
+$A_0$ as postprocessing, commuting it with $R_h$.
+The cost is at most $w\beta$. The third-representative
+argument gives the candidate formulation.
+
+For the converse let the largest local gap be $\epsilon$.
+By two replacements at most,
+$\mu_T A$ and $\mu_T A_0$ are within $2\epsilon$
+on efficient tests, since the missing phase updates
+commute and the first can be postprocessed when
+bounding the second. Therefore
+\[
+   |\,\mu_T A(\Id-R_j)f\,|\le
+           2\epsilon+\epsilon+2\epsilon=5\epsilon
+\]
+using postprocessing also on the last comparison.
+Average with the lazy probabilities. Apply
+Theorem~\ref{t} at each phase.
+\end{proof}
+\newpage
+\section{What is now enough}
+An equivalent way to state the local condition is
+to give two adjacent phase blocks completely, or
+one block and the endpoint fragment near a boundary.
+In this stretch the challenge is one four-slot edit.
+Everything else in that layer stays at products.
+Uncovered end fragments are always allowed.
+All four offsets and the endpoint cases matter to
+this proof. The number of genuine letters exposed
+beyond the phase products is bounded by an absolute
+constant.
+
+The theorem also gives a condition with \emph{no}
+genuine representative exposed. The first record
+is a fresh representative of every product, before
+or after one extra ordinary update. An observer
+can generate that update from the first law. It
+does not know the pre-update list in the second
+law. In particular supplying both the pre-update
+products and the updated first word would be a
+different comparison.
+
+\paragraph{Still open.}
+One precise remaining restriction asks for the
+single chosen block in its original phase only,
+without any adjacent phase block exposed. The
+corollary requires more than this at a crossing.
+We do not know how to remove that extra context
+while keeping all other conditions unchanged.
+The \href{tilt.pdf}{one-block proof with a tiny
+tilt} works with no additional letters from a
+phase block because it changes how the private
+representatives are drawn.
+
+The fully unmarked condition in Theorem~\ref{t}
+has no such context. It asks for one-step
+stationarity of the resampled law. The need for an
+independent hardness hypothesis or direct proof of
+that condition is unresolved. The computational
+argument above relies on reversibility of the
+ordinary channel under the iid law, independence of
+layer representatives and the change-of-measure
+estimate on page~\pageref{tail}. It assumes no
+spectral gap for the full chain and makes no
+conclusion about its global mixing.
+
+\paragraph{Checks.}
+The companion checks cover the layer variance
+inequality, noncommuting updates at a crossing, the
+absolute-value estimate for late subtractions and
+the finite interpolation identity. Their conclusions
+concern finite identities. The security premise is
+not inferred from these checks.
+\end{document}

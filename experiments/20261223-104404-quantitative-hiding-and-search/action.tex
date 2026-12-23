@@ -1,0 +1,214 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One hidden gate and arbitrary positive actions}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink}A hidden first gate gives permutable keys\par}
+{\large From the earlier test A to arbitrary compact positive actions\par}
+
+\status{Experiment}
+Let $n\ge26$ be even, $L=n^4$, $r=L+1$, $t=r^3$,
+$d=n\binom{n-1}{2}$. An iid word has uniform independent positive
+Toffolis on distinct wires with unordered controls. The product
+acts rightmost first. In a step of $K_r$ hold with probability
+one half and otherwise redraw a uniform nonwrapping window of
+four letters uniformly among quadruples with its product,
+including the current one. The iid law is stationary by symmetry.
+For a random variable $W$ write $[W]$ for its computed permutation.
+
+In \href{../20261218-135317-exposed-stationary/proof.pdf}{test A}
+take independent iid words $Q$ of length $L$, $W$ of length $r$
+and a separate uniform gate $J$. Compare
+\[
+             (J,K_r^t(JQ))\qquad\text{and}\qquad(J,W).
+\]
+Use acceptance gap $\alpha$ against nonuniform classical tests,
+allowing polynomial overhead for each reduction. At ordinary
+security $\alpha$ is negligible for every polynomial size.
+The other test B releases the whole original word and marks
+a redraw. It will not be used here.
+
+\begin{theorem}\label{t:key}
+Assume A. One can transform an iid secret key $Q$ to a single
+public list realizing $\Gamma[Q]$ for any chosen positive word
+$\Gamma$ of polynomial length $m$. Its law is indistinguishable
+from iid of length $L+m$ with gap at most $md\alpha$.
+In particular one can issue an evaluable key hiding a bit $b$
+in $\Gamma^b[Q]$ with gap at most $8md\alpha$.
+The first statement for the specified transformation at $m=1$
+also implies A.
+\end{theorem}
+
+\status{Interpretation}
+The action can have exponentially many disjoint transpositions
+in its expansion. The description length governs the loss.
+The transformed key reveals the entire gate list, including its
+order. It does not reveal the original $Q$ or the coins.
+The security guarantee concerns a single transformation.
+
+\newpage
+\section{Iterating the hidden gate}
+\begin{proof}[Proof of Theorem~\ref{t:key}]
+For a fixed $g$ a test on $K_r^t(gQ)$ versus $W$ can be applied
+on the event $J=g$, losing a factor $d$. Conversely average the
+fixed-letter comparisons against the test with $J$ hardwired.
+
+Start with $Q$. Process $\Gamma$ from right to left. At each step
+split the current list as $AB$ with $|A|=L$ and output
+\[
+                           K_r^t(gA)\, B .
+\]
+This adds one letter and left multiplies the product by $g$ for
+every choice of the walk coins. When the incoming word is iid,
+$B$ is independent and can be sampled within the fixed-letter
+test. Thus an iid input yields output within computational gap
+$d\alpha$ of an iid word one letter longer. Turning the initial
+segment of operations into independent iid outputs one step at
+a time proves the claim, since every later operation is efficient
+postprocessing. When $m=1$ the asserted converse is the earlier
+averaging argument.
+
+There is a four-letter implementation of each gate $g=T(a,c\to u)$.
+Choose $j$ distinct from $a,c,u$, and put $p=T(a,c\to j)$,
+$q=T(a,j\to u)$. Then $pqpq=g$, since the old $j$ cancels and
+$a^2=a$ on bits. Encode $\Gamma$ by these words for $b=1$,
+and use $4m$ copies of any fixed gate for $b=0$. Each branch
+is compared with the same iid reference, proving the bound.
+\end{proof}
+
+\status{A useful direct comparison}
+More generally an independent random word $R$ of length at most
+$m$ may be substituted for $\Gamma$. For tests with oracle access
+to a permutation and its inverse, the laws of $[R][Q]$ and $[Q]$
+have gap at most $8md\alpha$. Condition on $R$ and implement both
+oracles from the corresponding issued list, reversing it to invert.
+Fixing the worst word as advice suffices. One can even reveal $R$
+to this oracle test in both cases. This assertion leaves $Q$ secret.
+
+\newpage
+\section{The domain on which strong pseudorandomness holds}
+Let $D=\{x\in\bin^n:\wt x\ge2\}$. This set is efficiently
+identified with $[2^n-n-1]$ in lexicographic order, skipping
+the $n+1$ excluded points. Every positive word fixes the
+excluded points. Thus unrestricted uniform permutations on
+all $n$-bit strings would be an incorrect target.
+
+\begin{theorem}\label{t:strong}
+Assume A and the spectral input
+\href{https://github.com/anthropics/crypto-notes/blob/main/notes/000115-reversible-circuits-spectral-gap/reversible-circuits-spectral-gap.pdf\#page=1}
+{Note 115, Theorem 1.1}. The iid positive word $Q$ of length $n^4$
+restricted to $D$ is a strong pseudorandom permutation for adaptive
+classical queries in both directions. For $q=\poly(n)$ queries
+and $s\ge1$ polynomial the gap is at most
+\[
+             8md\alpha+2^{-s},\qquad
+             m=O(n^2(nq+s)),
+\]
+apart from negligible rounding errors.
+\end{theorem}
+\begin{proof}
+Use an independent $m$-step iid positive product $R$ starting
+at the identity. By
+\href{optimal.pdf}{the sharp positive-gate comparison, Theorem 1},
+for every fixed $Q$ the product $[R][Q]$ maps any tuple of up to
+$q\le |D|-2$ distinct points to any such tuple with relative error
+at most $2^{-s}$ compared with a uniform permutation of $D$.
+The factor $[Q]$ just relabels the inputs.
+
+Fix the oracle test's coins. Each consistent leaf of its query
+tree imposes $a\le q$ distinct input-output pairs on the permutation.
+An inverse query is the same constraint with the roles of the known
+and returned points reversed. Repetitions give no extra constraints.
+The leaf probabilities therefore agree to the same relative
+precision, including for uniform odd permutations in the reference
+mixture. Sum over accepting leaves and average the fixed coins and
+$Q$. Apply the direct comparison on page 2.
+\end{proof}
+
+The longer word $R$ is solely a proof device. The actual secret
+permutation uses $L$ letters independent of the query bound. For quantum A, use \href[page=7]{optimal.pdf}{the quantum query bound}
+instead of the leaf argument. Both oracles have efficient coherent
+implementations from the issued list, giving quantum query security.
+
+\newpage
+\section{Precise relation to the permutable PRP definition}
+Compare \href{https://github.com/anthropics/crypto-notes/blob/main/notes/000127-permutable-prp-from-owf/permutable-prp-from-owf.pdf\#page=8}
+{Note 127, Definition 6.1}. For each fixed polynomial action-length
+bound $m(n)$ the following is a restricted output-permutable strong
+PRP on the prescribed sequence of domains $D$ under A and the
+external spectral input.
+\begin{itemize}[leftmargin=*]
+\item The secret bit string supplies the iid gate ranks for $Q$ and
+an independent tape for the $4m(n)$ transformation stages.
+Base evaluation ignores the tape. Use deterministic evaluation of
+the word or its reverse.
+\item The chosen action is any explicit positive word of length
+at most $m(n)$. Encode as on page 2, padding with fourth powers
+to a common $4m(n)$. The deterministic transformation uses its
+reserved tape. Issue the resulting word and no unused bits.
+It and its reversal work for every key and bit.
+\item A uniform choice from $a$ options uses
+$\lceil\log_2 a\rceil+n^2$ fresh bits reduced modulo $a$.
+The total variation error per draw is at most $2^{-n^2}$.
+Enumerate all $d^4$ replacements and test on the at most 24
+involved wires. The resulting bit lengths and circuit sizes
+are polynomial in $n$. The extra error is $\poly(n)2^{-n^2}$.
+Ordinary bit security parameters can be padded using the largest
+even width whose fixed polynomial bit budget fits.
+\item The action may be chosen by the test before it sees the
+issued key. Fix this phase by averaging. Using the inverse base
+permutation and the inverse of the action gives the input version.
+\end{itemize}
+
+\status{Larger descriptions}
+The \href[page=5]{positive.pdf}{translation} also admits arbitrary
+polynomial lists of unrestricted three-wire permutations fixing
+every low state in the final product. The width stays fixed.
+An odd permutation on $D$, in particular a single transposition,
+is not a native action. The theorem does not allow an arbitrary
+domain chosen by the test, correlated auxiliary information about
+the base key, or multiple releases on the same key.
+
+\status{Implication direction}
+The transformation security is a consequence of A. The converse
+for general permutable keys is open. Nothing here proves A or the
+full-exposure comparison B from ordinary PRP security.
+\end{document}

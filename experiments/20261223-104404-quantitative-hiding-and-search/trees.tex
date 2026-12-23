@@ -1,0 +1,650 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Linear-length global Toffoli identities}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Om}{\Omega^{\mathrm{Tof}}}
+\newcommand{\suppg}{S}
+\begin{document}
+{\LARGE\bfseries\color{ink} Global identities up to linear length\par}
+{\large Exact uniform sampling on a compact reversible alphabet\par}
+
+\status{Target}
+Let $\Om_{n,m}$ be the set of all ordered length-$m$
+words of product identity on $n$ physical wires, with
+alphabet $T(a,b\to z)$ for distinct wires, positive
+unordered controls $a,b$ and target $z$. The rightmost
+gate acts first on every input. Sample uniformly on this
+whole set, without prescribing a decomposition, component
+or intermediate permutation.
+
+\begin{theorem}\label{main}
+There is an absolute $c>0$ and an exact sampler for
+$\Om_{n,m}$ of expected polynomial bit complexity in
+$n,m$ whenever $0\le m\le cn$. It reports infeasibility
+on empty classes. The guarantee includes odd lengths.
+\end{theorem}
+
+\status{Proof idea}
+Split a word by connected supports. A connected
+identity of length $k$ uses at most $k+1$ wires.
+At equality every gate appears twice, the incidence
+graph is a tree and each pair of noncommuting gates
+obeys one restriction on its positions. We count these
+trees exactly through logarithmic length. This removes
+the only family with a factor $n$ too much in the count.
+
+For every other connected component we give proposal
+counts and a polynomial algorithm to draw a description.
+They pay for exponential verification of occasional
+large components. The final sampler chooses the whole
+assembly jointly, then checks it. An insertion argument
+bounds the expected work relative to the number of
+actual identities, without assuming most supports are
+disjoint pairs.
+
+\status{Scope}
+This is an author proof for review. It builds on the
+\href{global.pdf}{simpler square-root sampler}. The
+\href{sample_identity.py}{runnable sampler} implements
+that earlier argument only. We seek an existence
+constant and make no claim of practical efficiency at
+linear length. No mixing, iO or computational assumption
+is used.
+
+\newpage
+\section{Control groups in one component}
+Join gates through shared wires of any kind.
+Different connected components use disjoint sets of
+wires. The whole word is the identity if and only if
+each projected subword is the identity.
+
+Fix one connected identity of length $k>0$ with $v$
+used wires. Make one group $i$ for each distinct control
+pair $C_i$. Write $h$ for the number of groups,
+$r_i$ for their multiplicities, $T_i$ for their sets
+of targets, $S_i=C_i\cup T_i$. Thus
+$\sum r_i=k$. Call a group \emph{distinct} if all
+its targets are different.
+
+\begin{lemma}\label{local}
+Each $r_i\ge2$. For a distinct group $i$, at least
+two different other control pairs are contained in
+$S_i$. At least two of its targets are wires used in
+those other controls.
+\end{lemma}
+\begin{proof}
+Start with only $C_i$ set. The first and last firing
+both have controls $C_i$. The first assertion follows
+because one toggle cannot restore the input. For the
+last firing its controls must be set at the output.
+The argument applies also after any cyclic rotation
+of execution order, since it conjugates the product.
+
+If no other control pair is contained in $S_i$, only
+this group fires on that input and all its target
+multiplicities are even. If there is exactly one
+such other pair $D$, take any $z\in D\setminus C_i$.
+For a distinct group, rotate so the unique toggle
+of $z$ in the group occurs last. Up to that occurrence
+no other control fires. At the end of the group a
+nonempty set of targets has changed. There can be
+no later firing by a different group, since the last
+firing must use $C_i$. This is impossible.
+
+In fact if a single target $z$ is required by
+\emph{every} other pair contained in $S_i$, the
+same rotation gives the same contradiction.
+In particular at least two targets are used as controls
+in these pairs.
+\end{proof}
+
+A group with no other control pair contained in $S_i$
+will often be useful. As the proof shows, each target
+of that group occurs an even number of times.
+\newpage
+\section{The maximum possible support}
+\begin{lemma}\label{max}
+For a connected identity $v\le k+1$. If $v=k+1$
+every group consists of one gate repeated twice.
+The bipartite graph on its $k/2$ different gates and
+its $v$ wires, with edges for incidence, is a tree.
+\end{lemma}
+\begin{proof}
+Let $t$ be the number of distinct groups. Then
+\[
+   \sum_i |S_i|\le k+h+t,\qquad
+   L=\sum_i |S_i|-\Big|\bigcup_i S_i\Big|
+\]
+counts the loss due to overlap. Partition the groups
+by connectivity through intersections of size at least
+two. Within a part of $r$ groups and $a$ distinct
+groups, the loss $L_0$ is at least $2(r-1)$ by adding
+sets along a spanning tree. For every nonsingleton
+part we claim $L_0\ge r+a$.
+
+This already follows for $a\le r-2$. Otherwise
+count overlaps of control wires first, with loss
+$\Delta=2r-|\bigcup C_i|$ inside the part.
+Each distinct group has at least two targets among
+these controls by Lemma~\ref{local}, since a shared
+control pair forces an intersection of size at least
+two. Thus $L_0\ge\Delta+2a$. This suffices if $a=r$
+or if $a=r-1$ and $\Delta\ge1$. With $\Delta=0$
+the control pairs are disjoint, so every distinct
+group contains at least four control wires of other
+groups among its targets. This suffices also for
+$a=r-1$ and $r\ge2$.
+
+Singleton parts have $a=0$. Connecting all the
+parts costs at least one overlap per tree edge
+between parts. Hence $L\ge h-1+t$, strictly if any
+part is nonsingleton. At equality $v=k+1$ all
+parts are singletons and $|T_i|=r_i-1$ for every $i$.
+The even multiplicity observation gives
+$r_i-1\le r_i/2$, so $r_i=2$. The connected incidence
+graph has $3h$ edges and $3h+1$ vertices.
+\end{proof}
+\newpage
+\section{The order test on a tree}
+Consider such an incidence tree with each gate
+written twice. Represent its two positions by a chord.
+Two chords cross when their endpoints alternate.
+At any wire color each incident gate by its role there,
+reading or writing. Gates sharing a wire cannot share
+another, so the noncommuting pairs are precisely those
+with different colors at a common wire.
+
+\begin{lemma}\label{cross}
+A doubled tree gives the identity exactly when
+no two incident chords of different colors cross
+at any wire.
+\end{lemma}
+\begin{proof}
+Suppose $a=T(x,y\to z)$ and $b=T(z,u\to w)$
+alternate. No third gate can meet their support
+union in two wires. Otherwise its two incidences and
+the path inside the displayed pair would give a cycle.
+On input $\{x,y,u\}$ no other gate can fire, by
+induction. The two toggles of $z$ make exactly one
+of the two toggles of $w$ fire. Thus the product
+is not the identity.
+
+Conversely, take equal gates with least distance
+between their two positions. Every letter strictly
+between them occurs there only once, so its chord
+crosses the chosen one. All these letters commute
+with the chosen gate by hypothesis. Move its two
+copies together, cancel and repeat. This works even
+when deletion leaves a forest.
+\end{proof}
+
+\paragraph{Counting objective.}
+On a fixed set of $v=k+1$ wire labels, we need the
+exact number of connected identity words and an
+exact uniform draw for $k\le L=\lfloor\log_2 n\rfloor$.
+A bound $2^{O(k)}\poly(k)$ on the bit cost is enough.
+A naive enumeration of all orderings would cost
+$2^{\Theta(k\log k)}$. The following three pages give
+the smaller bound including conditional counts for
+sampling.
+
+\newpage
+\section{An exact count at one wire}
+Fix $k$ slots on a circle with a distinguished cut.
+Let $J$ be a set of child gates, each with a color
+and nonnegative integer weights $w_g(p,q)$ for
+$p<q$. The weights can be zero, for example to
+express an incompatibility with a fixed parent chord.
+For $S$ of size $2|J|$ count pairings of $S$ by the
+gates of $J$ with product weights, using every
+gate once. We need the count when different colors
+may not cross.
+
+First compute $A(S,J)$ without color restrictions.
+Pair the first slot to any later one by any gate,
+multiply by its weight, and recurse on the remaining
+slots and gates. Use $A(\varnothing,\varnothing)=1$.
+For nonempty $S$, let $C(S,J)$ count pairings whose
+graph of chord crossings is connected, still ignoring
+colors. A single chord is connected.
+
+Take the crossing component containing the first
+slot. Its endpoint set $S'\subseteq S$ contains
+the first slot. All other chords lie individually
+inside the gaps between consecutive endpoints of
+$S'$, including the last gap up to the cut. In fact
+an outside chord cannot have component endpoints
+on both sides. Since it crosses no member, the
+two sides would partition the component with no
+crossings between them. Conversely the fillings
+of the gaps are arbitrary.
+Thus for nonempty $S$,
+\begin{equation}\label{gaps}
+ A(S,J)=\sum_{S',J'} C(S',J')
+         \sum_{\dot\bigcup J_i=J\setminus J'}
+                    \prod_i A(S_i,J_i),
+\end{equation}
+where $S_i$ are the gaps inside $S\setminus S'$
+and $|S'|=2|J'|$. Incompatible sizes contribute
+zero. The term $S'=S$ is $C(S,J)$, so subtraction
+computes all connected counts in increasing order.
+
+\newpage
+For the mixed-color answer use the same recurrence
+with $C(S',J')$ retained only if $J'$ is monochromatic,
+and use mixed-color answers in all gaps. Indeed a
+crossing path forces a single color throughout the
+component. In each inner sum of \eqref{gaps}, process
+gaps successively and keep the subset of available
+gates, summing over the subsubset assigned to the
+next gap. This costs $2^{O(k)}$ operations including
+all choices of sets $S,J,S',J'$. No partition of
+an unbounded number of gates is enumerated directly.
+
+\section{Combining wires without a factorial}
+Fix a tree with distinguished wire root and orientations
+of all gates. For a subset $U\subseteq[k]$ allow only
+endpoints from $U$. For now require disjoint positions
+only between gates incident to the same wire.
+Require the noncrossing rule there as well. Count the
+resulting assignments by a tree computation from the
+leaves up.
+
+At a nonroot wire condition on its parent gate's
+two endpoints. At each child gate $g$, its weight
+at $p,q$ is the product of the counts at its two
+child wires given $p,q$. Forbid sharing a slot with
+the parent. If the colors of $g$ and the parent
+differ here, also forbid crossing its chord. One can
+impose any additional prescribed pair restrictions
+on $g$ at this step. Sum the preceding wire count
+over allowed endpoint sets $S\subseteq U$. At the
+root there is no parent restriction.
+
+Let $B(U)$ be the resulting root value. It counts
+all assignments with local restrictions using slots
+in $U$. Leaving other coincidences temporarily
+unrestricted is what makes the child weights multiply.
+The required count for this oriented tree is
+\[
+             Z=\sum_{U\subseteq[k]}(-1)^{k-|U|}B(U).
+\]
+Covering all $k$ slots with $k$ endpoints forces
+all slots distinct. This proves the formula including
+the case of a prescribed pair for any subset of gates.
+\newpage
+\section{Tree descriptions and exact sampling}
+Enumerate plane rooted incidence trees of the
+specified size and all choices of target at each
+gate. These have $2^{O(k)}$ encodings, for instance
+balanced traversal strings with two bits at each gate
+for its target. The two child wires of a gate are
+ordered. Write $b_w$ for the number of child gates
+at wire $w$.
+
+For each oriented shape, its contribution to the count
+on a fixed set of $v$ labels is
+\[
+       \frac{v!\,Z}{v\,2^h\prod_w b_w!},
+                          \qquad h=k/2 .
+\]
+Indeed label the wire vertices bijectively and attach
+a counted position assignment. For any one labeled word
+and any fixed root there are precisely
+$2^h\prod_w b_w!$ ways to order children. Their
+weights sum to $1/v$ for that root. The $v$ possible
+roots give total weight one. Distinct wire labels
+and disjoint endpoint pairs distinguish occurrences
+in ordered shapes, including shapes with isomorphic
+branches.
+
+Choose a shape by these rational weights. Give it
+a uniform bijection of labels and draw a uniform
+assignment by fixing gates one at a time, weighting
+each possible chord by the remaining count with
+all choices so far prescribed. The signed sums are
+used only for computing nonnegative counts, never
+as probabilities of branches. This gives one exact
+draw conditional on the length and support.
+
+The intermediate integers have polynomially many
+bits in $k$. For instance local assignments are
+bounded by choices of pairs for the gates in the
+respective subtrees. Subset sums add at most $O(k)$
+bits per level. For the rational weights one can use
+common denominator $v\,2^h h!$ since $\sum b_w=h$.
+All the claimed counts and choices therefore cost
+$2^{O(k)}\poly(k)$ bit operations in expectation
+for exact random-bit choices. This is polynomial in
+$n$ at the chosen cutoff.
+\newpage
+\section{Proposals for components with fewer wires}
+We now need all connected identities with $v\le k$.
+For any particular $v$-set of wire labels, use a
+uniform finitely indexed family of descriptions,
+rejecting invalid ones. Every valid word in this
+case will have one accepted index. Write $D_{k,v}$
+for the number of unfiltered indices including the
+rejections. We prove that for $n\ge k$ and an
+absolute $C$,
+\begin{equation}\label{bound}
+        \binom nv D_{k,v}\le k!\, C^k n^v k^{k-v}.
+\end{equation}
+All indices and their total can be handled in
+polynomial bit time in $n,k$ before verification.
+
+\paragraph{Positions and types.}
+Choose $1\le h\le\lfloor k/2\rfloor$ control groups
+and put $s=k-2h$. Choose a primary pair of positions
+for each group and put its groups in order of increasing
+first primary position. Assign every extra position
+to any group. This costs
+\[
+                        \frac{k!}{2^h h! s!}\,h^s
+\]
+choices. Each group is one of four types.
+\begin{enumerate}
+\item Its primary targets are the same, using one
+free target.
+\item Its first primary target is the other end of
+a control pair incident to the smaller wire of
+the group's controls. The second target is free.
+\item As above with the larger wire.
+\item The two targets form another group's control
+pair. Use a group index and put the targets in either
+order, giving $2h$ choices.
+\end{enumerate}
+For $d$ type-four groups there are $\binom hd3^{h-d}$
+type lists. All extra positions use free targets,
+so $p=h-d+s$ free positions need names.
+\newpage
+\paragraph{Why these types suffice.}
+If there is a repeat choose a repeated pair for
+type one. Otherwise, by Lemma~\ref{local}, another
+control pair is contained in $S_i$. It shares either
+a single control, giving type two or three, or none,
+giving type four. In the first case choose also
+another primary position. Here the forced target
+might come later, so allow one order bit per group
+and use it to exchange the two roles in types two and
+three. Fix all unused bits to zero on acceptance.
+Require the first possible local choice under a fixed
+ordering by type, slots, roles and witness, giving
+priority to a repeat whenever present. The ordering
+uses physical pairs and slot numbers, independent
+of the indexing of groups.
+
+\paragraph{Control names and incidence choices.}
+Choose the $q$ control wires in $\binom vq$ ways
+and their positive degrees $d_1,\ldots,d_q$ as an
+ordered composition of $2h$. List the $2h$ control
+slots by group with smaller control first. There are
+\[
+                      \frac{(2h)!}{\prod_i d_i!}
+\]
+assignments before checking sorting or distinctness.
+For each slot carrying label $i$, reserve one index
+into its $d_i$ incidences. Use this index in types
+two and three to identify the witnessing edge, in
+slot order. Require every unused index to be the
+first. Include all these choices by allocating
+\[
+                    (2h)!\,3^{2h}
+\]
+ranks for each composition. Indeed the multiset
+count times $\prod_i d_i^{d_i}$ fits since
+$d_i!\ge(d_i/e)^{d_i}$. Reject unused ranks.
+The multiset order can be decoded one slot at a
+time by multinomial counts. Reject repeated or
+incorrectly ordered control pairs, or an invalid
+witness.
+\newpage
+\paragraph{Free targets.}
+Write $u=v-q$. All $u$ remaining wires must first
+occur as free targets. Choose these first occurrences
+in free-slot order, permute the $u$ labels there,
+and allow any of $v$ names at the remaining slots.
+Use
+\[
+                        \binom pu u!\, v^{p-u}
+\]
+ranks, zero when $u\notin[0,p]$. Require the first
+occurrences to be correct. This covers all wires
+because forced primary targets always use control
+wires. Verify all gate conventions, the canonical
+choices, connectivity, and identity on all $2^v$
+inputs.
+
+Every identity in the class determines a unique
+description. In particular its first occurrences,
+control incidence ranks and the primary slots are
+recoverable. Rejected rank padding has no effect on
+accepted multiplicities. All factors above can be
+multiplied and summed over $h,d,q$. Positive
+compositions are counted by $\binom{2h-1}{q-1}$.
+The count independent of the particular composition
+is important for polynomial-time sampling here.
+
+\begin{proof}[Proof of \eqref{bound}]
+Multiply the counts, using $\binom nv\le n^v/v!$.
+The binomial factors and constant choices other
+than the factorials are bounded by $C_0^k$ for
+an absolute constant. Since $u!/v!\le 1/q!$ and
+$h^s/s!\le e^h$, after extracting $k! n^v C_1^k$
+we are left with at most
+\[
+       \frac1{h!}\frac{(2h)!}{q!}\,h^d k^{p-u}
+          \ \le\ \frac{k^{2h-q+d+p-u}}{h!}
+          \ =\ \frac{k^h}{h!}\, k^{k-v} .
+\]
+Use $k^h/h!\le e^k$. Summing over the polynomially
+many parameters changes only the exponential constant.
+\end{proof}
+\newpage
+\section{Large trees and assembling the parts}
+For $v=k+1$ and $k>L$, take a plain string of
+$O(k)$ bits for an ordered shape and orientations,
+with a fixed length and zero padding, a bijection of
+its wires to the $v$ given labels and an arbitrary
+permutation of the $k$ slots. Use consecutive pairs
+of the permutation for successive gates in traversal
+order. Require increasing slots within each pair,
+root at the smallest wire and order children by
+increasing wire name or first gate position. Reject
+incorrect shapes or failed identities. This gives
+one accepted description per tree word with
+\[
+          \binom n{k+1}D_{k,k+1}
+                   \le k!\, C^k n^{k+1}
+\]
+after increasing the absolute constant. For
+$k\le L$ instead use the exact tree count and sampler
+on page 7, with no rejection. Odd tree lengths
+have weight zero.
+
+Call short exact trees \emph{ordinary}, and the
+other two kinds of descriptions \emph{exceptional}.
+Each ordinary word has unit mass. Each exceptional
+index has unit mass even when it will be rejected.
+An assembly consists of disjoint position sets and
+disjoint support sets, one per component, with
+unused wires allowed. Use the root position of
+smallest remaining index to select the next
+component. If $P(a,b)$ is the total proposal count
+on $a$ available wires and $b$ slots, then $P(a,0)=1$
+and
+\[
+ P(a,b)=\sum_{k,v}
+         \binom{b-1}{k-1}\binom av D_{k,v}
+                                      P(a-v,b-k).
+\]
+Here $D$ includes the ordinary counts in their range.
+The recurrence is for $b>0$, summing over positive
+lengths and feasible support sizes. Sample with
+these weights, choosing the subsets uniformly.
+Apply all checks. Accepted assemblies correspond
+bijectively to identities by their unique component
+decomposition. Retry independently on any rejection.
+\newpage
+\section{An insertion bound for the denominator}
+Let $W(n,b)=|\Om_{n,b}|$. The empty word is valid.
+For $n<3$ there is no gate. For $n=3$ each gate
+is a single transposition, excluding odd identities.
+For $n\ge3$ gate pairs realize every even length.
+Length one is impossible, and at three the only
+possible control group would have even multiplicity
+on each target by page 2. Omit lengths one and three
+entirely from the proposal counts. At $n\ge4$ the
+words of odd length at least five exist. On four
+distinct wires take
+\[
+ a=T(x,y\to z),\quad b=T(x,z\to w),\quad
+ d=T(x,y\to w).
+\]
+Then $abab=d$ since the change of $w$ is
+$xz+x(z+xy)=xy$ and $z$ is restored.
+
+Assume $n\ge16$, $2\le m\le n/12$ and $W(n,m)>0$.
+Put $x_0=\sqrt{64m/n^3}$. For $t=2j\le m$ we have
+\begin{equation}\label{ins}
+ \frac{m!}{(m-t)!}\,\frac{W(n,m-t)}{W(n,m)}
+                                      \le x_0^t .
+\end{equation}
+Indeed, insert an arbitrary matching of $2j$ new
+slots, assigning $j$ gates on mutually disjoint
+supports avoiding the original word. At all choices
+at least $n/2$ wires are free since the total used
+is at most $3m$. This gives at least $n^3/64$
+choices each. The position and matching factor is
+$m!/((m-t)!2^j j!)$. Recovering the new isolated
+pair components in an output has at most
+$\binom{\lfloor m/2\rfloor}j$ possibilities.
+These facts give \eqref{ins}.
+
+For odd $5\le t\le m$ apply the even insertion
+argument at $m-5$ with $t-5$ and prepend $ababd$.
+Equivalently use $W(n,m-5)\le W(n,m)$.
+The right side of \eqref{ins} is then replaced by
+$m^5 x_0^{-5}x_0^t$. This includes $t=5$ directly.
+Only a single polynomial factor is paid, regardless
+of the number of odd components.
+\newpage
+\section{Expected work and conclusion}
+Weight each exceptional index of length $k$ by
+$2^{k+1}$ to cover checking all its inputs. Ordinary
+checks and choices already have polynomial cost.
+The product of exceptional weights bounds the
+trial cost up to a polynomial in $n,m$, including
+when a check fails early. Let
+\[
+       B_k=\sum_{\text{exceptional }v}
+                       \binom nv 2^{k+1}D_{k,v}.
+\]
+By \eqref{bound}, $k\le m\le n$ and the large tree
+bound, for an absolute $C_2$,
+\[
+            \frac{B_k x_0^k}{k!}\le
+            (C_2\sqrt{m/n})^k(1+n\ind_{k>L}).
+\]
+Choose $c\le1/12$ small enough that $C_2\sqrt c\le1/4$.
+Since $L=\lfloor\log_2 n\rfloor$, the sum of these
+upper bounds is absolutely bounded uniformly in $n$.
+
+To compare the total weighted assembly count with
+$W(n,m)$, fix $j$ exceptional parts of ordered lengths
+$k_1,\ldots,k_j$ with sum $t\le m$. Allocate their
+positions and ignore disjointness of their wires
+when upper bounding. The remaining ordinary
+components give at most $W(n,m-t)$ choices. Sum
+over ordered lengths and divide by $j!$ because
+position sets distinguish all parts. Relative to
+$W(n,m)$ the bound is at most
+\[
+  \sum_{j\ge0}\frac{1}{j!}
+   \sum_{\substack{k_1,\ldots,k_j\\t\le m}}
+       \frac{m!}{(m-t)!}
+       \frac{W(n,m-t)}{W(n,m)}
+                         \prod_{i=1}^j\frac{B_{k_i}}{k_i!}
+   \ \le\
+  (1+m^5 x_0^{-5})
+       \exp\left(\sum_{k\le m}\frac{B_k x_0^k}{k!}\right).
+\]
+An odd $t$ in this sum is at least five.
+The last expression is polynomial. The estimate
+allows the polynomial loss even when the requested
+length is even and the exceptional total is odd.
+\newpage
+\begin{proof}[Conclusion of Theorem~\ref{main}]
+All proposal counts have polynomial bit length
+because every description uses polynomially many
+bits. The same holds for the assembly table by
+listing its at most $m$ component descriptions and
+their subsets. Integer choices can use random bits
+by rejection from the next power of two. The
+ordinary tree routines are polynomial at the cutoff.
+Thus the expected cost of one trial is at most a
+polynomial times the weighted assembly count divided
+by $P(n,m)$. Its success probability is
+$W(n,m)/P(n,m)$. Independent restarts give exactly
+the uniform law and polynomial expected cost by
+the preceding bound. Small widths, length zero
+and infeasibility were addressed on page 12.
+\end{proof}
+
+\paragraph{Runtime caveat.}
+A cap of $1/\eps$ times the expected-time bound
+and a fixed valid fallback give variation at most
+$\eps$ by coupling with the untruncated sampler.
+The dependence on $1/\eps$ matters. Finishing
+a trial early can depend on the sampled word.
+Collecting the first completed answer among
+independently capped runs therefore needs a
+separate bias analysis. No strict polynomial
+bound at stretched-exponential precision is claimed.
+\paragraph{Relation to the computational question.}
+The linear range is in the physical wire width.
+Neither the $2n^4+5$ gate compiler inputs nor
+exponential lengths fall within it. This construction
+samples global identities by their support components.
+It does not sample the endpoint of a prescribed
+local walk and supplies no indistinguishability
+statement for Assumption B.
+\end{document}

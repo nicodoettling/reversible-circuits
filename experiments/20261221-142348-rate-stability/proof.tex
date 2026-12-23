@@ -1,0 +1,610 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Learning local rates from two endpoint circuits}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\old}{\href{../20261220-184103-layer-security-reductions/proof.pdf}{the layer note}}
+\newcommand{\clocknote}{\href{../20261221-141808-unmarked-clock/proof.pdf}{the clock note}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Gap}{\operatorname{gap}}
+{\color{ink}\huge\bfseries\raggedright Learning local rates from two endpoint circuits\par}
+{\large A sufficient prediction assumption for hiding a marked Toffoli rewrite\par}
+\medskip
+
+Give every possible window a secret independent sign.
+A positive sign makes redraws more frequent at that
+location and a negative sign makes them less frequent.
+Use those same rates at every step. Show the observer
+both complete ordered words and the public magnitude of
+the rate difference. Can the observer predict which sign
+is in the majority among the starts in a fixed residue
+class modulo four?
+
+\section{Results}
+\paragraph{Majority prediction suffices.}
+Suppose every polynomial-size test has at most
+stretched-exponential excess over chance for the majority
+bit in this random experiment at two adjacent times. Then
+Assumption B follows at the original time, with only a
+polynomial loss. The observer sees no particular location,
+no path and no actual rate signs. It suffices to study
+two fixed residue classes. The others follow by reversal
+of a word.
+
+\paragraph{A converse at a longer time.}
+If B holds, a random bias of order $1/T$ or smaller
+cannot be learned in the same sense at time $nT$ or later
+within a polynomial horizon. This reverse comparison even
+allows a proposed whole rate vector to be public.
+The difference in time is important.
+
+\paragraph{Why this may help.}
+The new question concerns learning one aggregate property
+of a random environment. The reduction differentiates the
+endpoint law with respect to the rate magnitude. A
+subtraction between nearby walk lengths leaves just one
+boundary term. All estimates retain polynomial circuit
+size, both full endpoint descriptions and the precision
+needed by the proposed compiler.
+
+\status{Open}
+The premise is a new prediction question for this walk.
+The reductions do not establish it from an existing
+cryptographic assumption.
+
+\newpage
+\section{Ordinary and modified walks}
+For even $n\ge26$ take all $d=n\binom{n-1}{2}$ ordinary
+Toffolis with two distinct unordered positive controls
+and a different target. Products act rightmost first. Set
+\[
+ M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+ K=\tfrac12\Id+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+Each $R_i$ samples uniformly among the ordered quadruples
+with the same product at slots $i$ to $i+3$, including self.
+No windows wrap. A word $X$ has the iid uniform law $\pi$.
+For any matrix $P$ on words let
+\[
+          [P,f]=\sum_{x,y}\pi(x)P(x,y)f(x,y).
+\]
+For a kernel $P$ this is the expectation given a uniform
+initial word and transition $P$. The bracket also applies
+to signed matrices. Multiplication on the right by a
+kernel means further steps on the second word.
+Multiplication on the left by a symmetric kernel means
+the same steps on the first word by stationarity.
+
+The marked gap $\beta_t$ compares $(X,I,Y)$ with
+independent uniform $I\in[w]$ and $Y$ from $K^t$ or
+$R_I K^t$. Assumption B asks for
+$\beta_T\le 2^{-n^\gamma}$ for some fixed $0<\gamma<1$
+against every polynomial-size nonuniform classical test
+eventually. All statements allow polynomial overhead and
+a reduction of the exponent by any fixed positive amount
+smaller than the exponent. Finite inequalities below are
+understood with the simulation overhead on the right.
+
+\paragraph{Rate changes.}
+For a vector $\sigma\in[-1,1]^w$ and $0\le p\le1$ let
+\[
+ Q_{\sigma,p}=K+pD_\sigma,\qquad
+        D_\sigma=\frac1{2w}\sum_i\sigma_i(R_i-\Id).
+\]
+Choose a uniform start $i$ and use a redraw with probability
+$(1+p\sigma_i)/2$, otherwise hold. Use the same vector
+throughout the trajectory. The new kernel is symmetric
+and preserves $\pi$. Its rule for a redraw is unchanged.
+Both endpoint marginals are uniform for every vector and
+time.
+
+\newpage
+\section{Reducing all marks to two groups}
+For $a\in\{0,1,2,3\}$ let
+\[
+ L_a=\{i\in[w]:i\equiv a\bmod4\},\quad
+ k_a=|L_a|,\qquad P_a=k_a^{-1}\sum_{i\in L_a}R_i .
+\]
+Let $\delta_{a,t}$ compare the law with kernel $K^t$
+to that with $P_a K^t$, giving just the two words.
+The letter $a$ is a fixed choice of experiment.
+
+\begin{lemma}\label{lem:phase}
+Write $\beta_{i,t}$ for the gap at a prescribed start $i$.
+For any $i\in L_a$,
+\[
+                 \beta_{i,t}\le2k_a\delta_{a,t}+2^{-n}.
+\]
+It suffices to bound the cases $a=0,1$.
+\end{lemma}
+\begin{proof}
+This is the phase argument of Theorem 1 of \old.
+Put $A=P_a$, $k=k_a$. All projections in this average
+commute because their windows are disjoint.
+For $k>1$ let $A_{-i}$ be the average excluding $i$.
+Then
+\[
+   (\Id-R_i)A^j=(1-1/k)^j(\Id-R_i)A_{-i}^j .
+\]
+Telescope $\Id=\sum_{j=0}^{kn-1} A^j(\Id-A)+A^{kn}$
+between $\Id-R_i$ and $K^t$. Each summand costs at most
+$2(1-1/k)^j\delta_{a,t}$, since both terms are common
+efficient postprocessings on the old word. The tail costs
+at most $(1-1/k)^{kn}\le2^{-n}$. Sum the geometric
+series. For $k=1$ the result holds directly.
+
+Reversing the word sends $i$ to $w+1-i$, since every
+letter is involutive and reversal inverts a product.
+The unbiased kernel is equivariant under this operation.
+As $w+1\equiv3\bmod4$, reversal exchanges classes
+$0,3$ and $1,2$. Finally any public-mark test is bounded
+by the maximum of its fixed-mark gaps.
+\end{proof}
+
+\newpage
+\section{A comparison with fixed rates}
+First choose $\sigma_i=\mathbf1_{\{i\in L_a\}}$ and write
+$Q=Q_{\sigma,p}$. Compare endpoints at time $m$ under
+the standard schedule and the changed schedule. Give the
+two whole words, with no schedule information. Denote the
+gap by $\epsilon_{a,m}(p)$.
+
+\begin{proposition}\label{prop:fixed}
+For every $p>0$ with efficient draws and $i\in L_a$,
+\[
+   \beta_{i,T}\ \le\
+     \frac{4w}{p}\big(\epsilon_{a,T}(p)+
+                         \epsilon_{a,T+1}(p)\big)+2^{-n}.        \tag{1}
+\]
+\end{proposition}
+\begin{proof}
+Write $\Delta_m=Q^m-K^m$. There is an exact matrix identity
+\[
+        \Delta_{T+1}-Q\Delta_T
+             =(Q-K)K^T=\frac{p k_a}{2w}(P_a-\Id)K^T .
+\]
+The term $Q\Delta_T$ is tested by a single redraw-or-hold
+step on the first public word. It costs at most
+$\epsilon_{a,T}(p)$. Test the identity, apply the triangle
+inequality and then Lemma~\ref{lem:phase}.
+\end{proof}
+
+For example, one can take $p=1/(10T)$. The expected change
+in the number of attempted redraws over the whole run is
+then only $k_a/(20w)$. The observer still sees no indication
+of when or where any individual change occurred. The
+polynomial factor in (1) accommodates this small rate shift.
+
+\paragraph{Why a second formulation is useful.}
+This first comparison uses two specific walks and a fully
+specified direction of change. We next remove the known
+direction. Every start now has an independent random bias,
+including those outside the group of interest. The question
+is whether the two endpoint descriptions predict just
+the sign of the aggregate bias in that group.
+
+\newpage
+\section{Predicting a majority of hidden rate signs}
+Take $D=T+1$ and choose a public rational $0<p_0\le1$,
+of polynomial bit length and with polynomial reciprocal.
+For instance use $p_0=1/(10T)$. Fix $a=0$ or $1$.
+At time $m=T$ or $T+1$ perform the following experiment.
+\begin{enumerate}
+\item Choose an independent sign $\sigma_i\in\{-1,1\}$
+uniformly for \emph{every} start. Generate $X\sim\pi$
+independently.
+\item Draw $j$ uniformly from $1,\ldots,D$ and put
+$p=jp_0/D$. Run $m$ attempts of $Q_{\sigma,p}$ to obtain
+$Y$.
+\item Give the predictor $(X,Y,j)$ and ask for the sign of
+$\sum_{i\in L_a}\sigma_i$. Resolve a tie by an independent
+fair sign. None of the signs or locations is revealed.
+\end{enumerate}
+Write $e_{a,m}$ for the largest excess of the success
+probability over $1/2$. The prediction is averaged over
+the signs, strength, trajectory and all other coins.
+
+\begin{theorem}\label{th:maj}
+Let $c_k=\E|\sum_{i=1}^k\sigma_i|/k$. For $k=k_a$,
+if $i$ is in class $a$ or its reflected class,
+\[
+  \boxed{\quad
+     \beta_{i,T}
+       \le \frac{8w D^2}{p_0 c_k}
+                    (e_{a,T}+e_{a,T+1})+2^{-n} .
+       \quad}                                                  \tag{2}
+\]
+In particular $c_k\ge1/k$ and the loss is polynomial.
+A stretched-exponential upper bound on the predictor's
+excess at polynomial size implies Assumption B. The two
+choices of class and two lengths can be sampled uniformly
+and announced in a single prediction experiment.
+\end{theorem}
+
+The target is a fixed property of the environment. The
+window signs are actual random parameters of the walk.
+The predictor sees no baseline endpoint for comparison.
+
+\newpage
+\subsection*{How to isolate a boundary term}
+Define $b_a(\sigma)$ to be the sign of the indicated sum,
+with value zero at a tie. This is the conditional mean of
+the target sign. Set
+\[
+             F_m(p)=\E_\sigma b_a(\sigma)Q_{\sigma,p}^{\,m}.
+\]
+It is a matrix of polynomials in $p$ of degree at most $m$.
+Changing all signs shows $F_m(-p)=-F_m(p)$. For any fixed
+Boolean test $f$, outputting a positive sign on acceptance
+at a given strength has excess exactly $[F_m(p),f]$.
+This signed gap can have either sign.
+
+Since the signs are independent and exchangeable,
+$\E b_a(\sigma)\sigma_i$ equals zero outside $L_a$
+and $c_k$ inside, by summing the products over $L_a$.
+Here $c_k\ge1/k$ because the expected absolute sum
+starts at one when $k=1$ and is nondecreasing by convexity.
+Consequently
+\[
+       B_a=\E b_a(\sigma)D_\sigma
+              =\frac{c_k k}{2w}(P_a-\Id).
+\]
+Differentiation at $p=0$ gives, without commutativity,
+\[
+   F'_m(0)=\sum_{l=0}^{m-1}K^l B_a K^{m-1-l},\qquad
+   F'_{T+1}(0)-K F'_T(0)=B_a K^T.                            \tag{3}
+\]
+All summands except the boundary term cancel. In particular
+the unknown random biases outside $L_a$ drop out after taking
+this first derivative. They are present in every real sample.
+
+\paragraph{The remaining difficulty.}
+No oracle supplies derivatives or signed probabilities.
+An exponentially ill-conditioned finite difference would
+lose the required precision. We recover the derivative exactly
+by a bounded signed combination of the \emph{ordinary positive}
+strengths in the prediction game. The sign of a coefficient
+can be implemented by complementing a test.
+
+\newpage
+\begin{lemma}[Centered interpolation]\label{lem:interp}
+For every odd polynomial $G$ of degree at most $2D$ and
+$p_j=jp_0/D$,
+\[
+ G'(0)=\sum_{j=1}^D a_j G(p_j),\qquad
+ a_j=\frac{2D(-1)^{j-1}}{p_0 j}
+              \frac{(D!)^2}{(D-j)!(D+j)!},\qquad
+ |a_j|\le\frac{2D}{p_0}.                                      \tag{4}
+\]
+\end{lemma}
+\begin{proof}
+Interpolate $G(p_0 x/D)$ at all integers from $-D$ to
+$D$. For $j>0$, the derivative at zero of the basis
+polynomial for $j$ is
+\[
+      \frac1j\prod_{\substack{-D\le l\le D\\l\ne0,j}}
+                   \frac{-l}{j-l}
+       =\frac{(-1)^{j-1}}j\frac{(D!)^2}{(D-j)!(D+j)!}.
+\]
+The coefficient for $-j$ has opposite sign. Use oddness
+and multiply by $D/p_0$. The factorial ratio is a product
+of numbers at most one.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:maj}]
+Apply (4) to $G(p)=[F_m(p),f]$ at either time. The
+predictor, on seeing $j$, uses $f$ or its complement to
+orient each of the $D$ signed biases to be nonnegative.
+There are only $D$ orientation bits of nonuniform advice.
+Thus
+\[
+   \frac1D\sum_{j=1}^D|[F_m(p_j),f]|\le e_{a,m},\qquad
+   |[F'_m(0),f]|\le (2D^2/p_0)e_{a,m}.
+\]
+The same argument permits one ordinary step on the first
+word. Fix its coins or average over them. Apply these
+bounds to (3), divide by $c_k k/(2w)$ and use Lemma
+\ref{lem:phase}. This proves (2). In the combined game a
+predictor for any one class and time can guess randomly on
+the other three cases, costing at most a factor four.
+\end{proof}
+
+\newpage
+\section{A reverse comparison after more attempts}
+The next argument does not guess any hidden bias. It shows
+that the conditions above hold at a later horizon under
+the original B assumption. In fact it permits public
+knowledge of the entire proposed vector when comparing
+the two schedules.
+
+\begin{lemma}[Absorbing changes on either side]\label{lem:gap}
+Let $G_1,\ldots,G_m$ be any specified sequence, each
+entry either $K$ or a convex combination of $\Id$ and the
+$R_i$. Assume the sequence has a run of $T$ ordinary
+$K$ entries and at most $q$ designated changes elsewhere.
+Then the gap between the full endpoint laws of this
+sequence and $K^m$ is at most
+\[
+                       2q w\,\beta_T .                         \tag{5}
+\]
+\end{lemma}
+\begin{proof}
+Any prescribed gap for comparing $R_i K^T$ to $K^T$
+is at most $w\beta_T$ by using only mark $i$ and accepting
+with probability zero on other marks. The same holds for
+$K^T R_i$ by swapping the two public words. Convexity
+therefore bounds the cost of replacing any one adjacent
+changed step by $\Id$ and then by $K$ by $2w\beta_T$.
+
+Take a run of at least $T$ ordinary steps. Starting from
+this run, extend it one step at a time to the left and
+right. At a changed step use the preceding comparison.
+Additional earlier kernels can be simulated in reverse
+on the first word and later kernels in forward order on
+the second. This is correct even for a noncommuting
+sequence, because each step is symmetric and preserves
+the common law. Fixing the additional draws as advice is
+permitted for each comparison. Only $q$ extensions have
+nonzero cost.
+\end{proof}
+
+The direction of extension is essential to this proof.
+There is no requirement that a changed kernel commute with
+the whole walk. The unchanged stretch may be in the middle
+of the schedule and may depend on the locations of all
+the changes.
+
+\newpage
+\begin{theorem}\label{th:reverse}
+For every fixed vector $\sigma\in[-1,1]^w$, magnitude
+$0\le p\le1$ and polynomial horizon $m\ge T$, the absolute
+gap between endpoint laws of $Q_{\sigma,p}^m$ and $K^m$ is
+at most
+\[
+  2mpw\,\beta_T+
+  \left(1-(1-p)^T\right)^{\lfloor m/T\rfloor}.                 \tag{6}
+\]
+The bound holds uniformly for each proposed vector and
+magnitude, with polynomial circuit overhead. If
+$p_0\le1/(10T)$, at $m=nT$ and $nT+1$ it yields
+\[
+       e_{a,m},\ \epsilon_{a,m}(p_0)
+                    \ \le\ 2mp_0w\,\beta_T+10^{-n}.           \tag{7}
+\]
+\end{theorem}
+\begin{proof}
+Realize the modified kernel as $(1-p)K+pQ_{\sigma,1}$.
+First choose independently at each attempt whether to
+use $Q_{\sigma,1}$. These are the designated changes.
+The expected number of them is $mp$. Divide the schedule
+into $\lfloor m/T\rfloor$ disjoint stretches of $T$ steps.
+Each is entirely ordinary with probability $(1-p)^T$,
+independently. Apply Lemma~\ref{lem:gap} when at least
+one succeeds, and charge one otherwise. Average to get (6).
+When $p\le1/(10T)$ the probability that a given stretch
+fails is at most $Tp\le1/10$.
+
+For prediction fix $\sigma,p$ and apply (6) to the
+predictor, then average with the target sign. Under $K^m$
+the sign is independent of the endpoint words and has
+mean zero. The same proof allows extra side information
+generated from $\sigma,p$ before the trajectory, provided
+it is independent of the uniform starting word and path
+coins. This side information is used to compare schedules,
+not to predict a bit already revealed.
+\end{proof}
+
+The overhead in (5)--(7) is polynomial even though the
+mixture can have exponentially many components. For each
+fixed comparison, only one sequence and its additional
+coins need to be fixed in a circuit.
+
+\newpage
+\section{An equivalence with a polynomial time allowance}
+For this paragraph let the time $T_0=T_0(n)$ vary over
+efficiently specified positive polynomially bounded
+sequences. All exponents for the accuracy are positive
+constants independent of $n$, and all circuits are
+nonuniform of polynomial size.
+
+\begin{proposition}\label{prop:poly}
+The following existence statements are equivalent.
+\begin{enumerate}
+\item For some $T_0$, the marked extra update at $T_0$
+is hidden to stretched-exponential precision.
+\item For some $T_0$, the fixed rate changes of page 4 at
+$p=1/(10T_0)$ are hidden at $T_0,T_0+1$ for both classes.
+\item For some $T_0$, the two majority signs of page 5
+are unpredictable at $T_0,T_0+1$ with
+$p_0=1/(10T_0)$ and $D=T_0+1$ at the same type of precision.
+\end{enumerate}
+Here statement 2 also uses stretched-exponential precision.
+\end{proposition}
+\begin{proof}
+Statements 2 and 3 each imply 1 at the very same time
+by (1) and (2). Given 1 at $T_0$, take the new time
+$T_1=nT_0$. Apply (6) at times $T_1,T_1+1$ with all
+magnitudes at most $1/(10T_1)$. This proves both 2 and 3
+at $T_1$, possibly reducing the exponent to absorb
+polynomial factors.
+\end{proof}
+
+\paragraph{Consequences for the obfuscation proposal.}
+The chosen-edge insertion theorem of \main\ holds at every
+time. Its subsequent compiler argument uses polynomial
+running time and the stretched-exponential advantage at
+the chosen width. Hence each existence statement suffices
+for that conditional implication, with the time parameter
+substituted and the separate compiler proof retained as a
+dependency. The new experiments still have no prescribed
+sequence of drawn locations.
+
+At the exact native time $T=M^3$ only the indicated
+directions of (1), (2) and (6) are claimed. A later
+guarantee does not imply a guarantee at an earlier time.
+
+\newpage
+\section{An unconditional case with both kinds of counts}
+Here is a setting in which the rate prediction hypothesis
+can be verified. The terminal observation is restricted,
+and the entire starting circuit remains public. The proof
+allows an arbitrary distribution on schedules with bounded
+second moment of its density.
+
+Use fixed binary columns $a_i\in\mathbb F_2^b$ on positions.
+For every gate except one give the positional count
+$\sum_{i:Y_i=g}a_i$ over $\mathbb F_2$. Write $B$ for
+the resulting vector. For starts $S=\{1,9,17,\ldots\}$
+inside $[w]$ suppose every nonzero $u$ has
+$\langle u,a_i-a_{i+1}\rangle\ne0$ on at least a constant
+fraction of $S$. Use $b=c n$ rounded down with sufficiently
+small fixed $c>0$ depending on this fraction.
+
+The observer may then use the starting word, these bits
+and other prior information to choose columns
+$C_g\in\mathbb F_3^\ell$. Give it also the sum over the
+\emph{whole} word
+\[
+                 F=\sum_g C_g N_g(Y)\pmod 3 .
+\]
+Require that for every nonzero $v$ at least a constant
+fraction of ordered gate pairs $g,h$ have
+$\langle v,C_g-C_h\rangle\ne0$. Take
+$\ell=c'n^{5/4}$ rounded down with sufficiently small
+fixed $c'>0$. These conditions and existence are detailed
+in the \href{../20261221-135348-native-counting-reduction/overview.pdf}{previous overview},
+pages 4--5.
+
+\begin{proposition}\label{prop:count}
+For $T\le m\le nT+1$, every fixed sign vector and
+$p^2m=o(n)$, the joint law of $(X,B,F)$ under $Q_{\sigma,p}$
+is within $e^{-\Omega(n)}$ of using fresh independent
+uniform values for the two observations, applying the
+choice rule to the first replacement. Consequently the
+fixed-rate comparison and majority prediction have error
+$e^{-\Omega(n)}$ in this restricted view uniformly for
+$p_0^2 m=o(n)$.
+\end{proposition}
+
+\newpage
+\begin{proof}
+Include the proposed start also on holds in the schedule
+$\Sigma$. For the ordinary walk the two replacements
+on pages 4--5 of the previous overview hold \emph{jointly}
+with the entire schedule. For the first replacement this
+follows from equation (11) in the
+\href{../20261220-201327-boolean-agreement/proof.pdf}{Boolean agreement note}:
+the conditioning includes the schedule and determines all
+ordinary counts. For the second, the data of Lemma 2 in
+\href{../20261221-134450-hidden-pairs/proof.pdf}{Hidden equal pairs}
+include the schedule. The character bound (13) there holds
+pointwise on the good event for every allowed column
+choice. Proposed starts on holds are independent extra
+coins under the ordinary law. They can be added in both
+arguments.
+
+In particular, conditional on $\Sigma$, let $d_\Sigma$
+be the total variation distance for the combined replacement,
+retaining $X$. Averaging over the ordinary schedule gives
+$\E d_\Sigma\le e^{-\Omega(n)}$. The conditional transition
+law given a full schedule is unchanged by the rate vector.
+In fact one may use any schedule law independent of the
+starting word and redraw ranks, with density $L$ relative
+to the original one. Its average replacement error is
+\[
+           \E[L d_\Sigma]
+                 \le\sqrt{\E L^2}\sqrt{\E d_\Sigma}.
+\]
+The conditional distance is at most one. For the rates
+here the per-attempt density at start $i$ is $1+p\sigma_i$
+on a redraw and $1-p\sigma_i$ on a hold. Thus
+\[
+        \E L^2=
+        \left(1+\frac{p^2}{w}\sum_i\sigma_i^2\right)^m
+                     \le e^{mp^2}.
+\]
+This proves the claim. In prediction, fix the vector and
+strength before applying the estimate. The ideal law
+shown to the observer is independent of the target sign.
+\end{proof}
+
+This result permits $\Theta(M)$ positional bits and adaptive
+additional sums. It does not expose the unreported terminal
+letters. The schedule itself is retained only for the
+change of probability law, not given to the predictor.
+
+\newpage
+\section{Checks and unresolved statement}
+The deterministic \href{check.py}{checker} records exact
+rational identities in \href{results.jsonl}{machine-readable
+form}. It uses the small native kernel routines in
+\clocknote. Three physical wires are enough for the
+algebraic controls, outside the asymptotic range.
+
+\begin{center}
+\begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}
+\toprule
+Control & Checks\\
+\midrule
+Differentiation &
+All odd powers through $2D-1$ at seven values of $D$ up
+to 31 and two strength scales, including $D=1$.\\[4pt]
+Majority &
+78 choices of total and active sign counts up to 12,
+including even ties and singleton sets.\\[4pt]
+Operator identities &
+Lengths 4, 5, 6 and 8. Checked fixed bias subtraction,
+signed interpolation and the first derivative on full
+product cells, with 111,936 entries across the probes.\\[4pt]
+Reversal &
+35,559 marked words, including both boundaries. Checked
+commuting projections within a class in the operator tests.\\[4pt]
+Longer time &
+108 parameter choices for the probability of an untouched
+run, including zero and unit bias.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{First missing statement.}
+At the native times in Theorem~\ref{th:maj}, take
+$p_0=1/(10T)$. For the two fixed groups, prove that the
+aggregate sign has at most $2^{-n^\gamma}$ prediction
+advantage for every polynomial-size test of both complete
+words and the strength, for some fixed positive $\gamma$.
+The theorem reduces B to this statement without a
+subexponential simulation overhead. The statement has
+not been proved for unrestricted tests.
+
+\paragraph{Dependencies.}
+The marked comparison, interpolation and longer-time
+implications have self-contained proofs. Only the restricted
+observation result uses the two earlier modular bounds.
+The obfuscator implication also depends on the compiler
+in \main. These are author proofs pending review.
+\end{document}

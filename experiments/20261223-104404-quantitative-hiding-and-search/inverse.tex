@@ -1,0 +1,418 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Permutable keys with two list representations}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\B}{\mathsf B}
+\newcommand{\sw}[2]{\href[page=#1]{squares.pdf}{#2}}
+\newcommand{\pnote}[2]{\href{https://github.com/anthropics/crypto-notes/blob/main/notes/000127-permutable-prp-from-owf/permutable-prp-from-owf.pdf\#page=#1}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink} A permutable key and its inverse circuit\par}
+{\large A chosen change moving exponentially many points and an exact link to B\par}
+
+\status{The change}
+Fix two guard wires, a target and a $k$-bit
+address register in $n$ wires, $1\le k\le n-3$.
+For any chosen address $z$, let $\Delta_z$ toggle
+the target exactly at $x=z$ with both guards one.
+This exchanges $2^{n-k-3}$ pairs of points. It is
+the change of the \href{point.pdf}{single-pattern
+equality experiment}, now with public chosen $z$.
+
+\begin{theorem}\label{main}
+There is a single secret permutation family $\Pi$ and
+two algorithms to give one public key for
+$\Delta_z^b\Pi$ and its inverse. Each is perfectly
+correct for both $b$. They use the same underlying
+secret permutation and the same forward evaluator.
+\begin{enumerate}
+\item Construct the inverse circuit when the key is
+transformed. Hiding $b$ follows from an ordinary
+length-expanding pseudorandom generator.
+\item Prepare that part of the inverse at key generation
+before either $z$ or $b$ is known. Under the same
+generator hypothesis, hiding $b$ is \emph{equivalent
+to B}. The necessity already holds at any one fixed
+address and uses no generator security.
+\end{enumerate}
+Both claims use the quantitative rates on page 2.
+An independent strong PRP suffices for strong
+oracle pseudorandomness of the secret family.
+\end{theorem}
+
+\status{Scope}
+This is a restricted output-permutable construction
+in the one-key sense of
+\pnote{8}{crypto-notes 127, Definition 6.1}.
+The secret family is independent of the chosen
+address. The two versions differ only in which of
+two commuting identity insertions supplies the
+initial syntax of the inverse compilation. The
+result isolates a specific additional requirement.
+It does not prove security of the second implementation
+from the first one.
+
+\newpage
+\section{Setup}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$
+positive Toffolis with distinct wires and unordered
+controls. Words act rightmost first on all states.
+Write $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Each attempt $K$ holds with probability $1/2$,
+otherwise redraws a uniform nonwrapping window of
+four gates uniformly at its product, including self.
+
+In B the observer gets an iid uniform word $X$,
+a uniform independent mark $I\in[w]$ and a terminal
+from $K^T$ applied to $X$ or to its compulsory
+redraw at $I$. Throughout use stretched-exponential
+acceptance gaps at polynomial size, with a possible
+decrease of the common positive exponent. Use
+nonuniform classical tests or quantum tests with
+classical descriptions and clean ancillas. Every
+released key and every sample is classical.
+The chosen change is specified before the one
+transformed key is given. There is no oracle for
+the original permutation in that comparison.
+
+\paragraph{The binary tree.}
+Take a public deterministic map
+\[
+            G:\bin^\lambda\longrightarrow\bin^{2\lambda+1},
+              \qquad G(s)=(s_L,s_R,t)
+\]
+where $s_L,s_R$ have $\lambda$ bits and $t$ one bit.
+Assume its output on a uniform seed has acceptance
+gap at most $\varepsilon_G$ from uniform at each
+of the enlarged test sizes needed. Use $\lambda=n$
+for simplicity. An ordinary quantitative doubling
+generator suffices, by expanding one child once
+more and keeping only one extra bit.
+The tree root stores a uniform secret seed $s$
+and an independent fair bit $p$. At every node
+send to the two children respectively
+\[
+                        (s_L,t),\qquad (s_R,p+t)
+\]
+over $\F$, using the seed and bit of that node.
+Let $F(x)$ denote the bit at leaf $x$ at depth $k$.
+Each evaluation takes $k$ expansions. The sum
+over every subtree is its root bit, hence
+\[
+                            \bigoplus_x F(x)=p.
+\]
+\newpage
+\section{One selected leaf and its siblings}
+To permit a switch at $z$ give the seed and bit at
+each of the $k$ sibling subtrees along the root-to-$z$
+path, together with $c=F(z)+b$. Denote these fields
+and $z$ by $L_b$. They allow evaluation of
+\[
+                         F_b(x)=F(x)+b[x=z]
+\]
+at every point. If $x\ne z$, enter the indicated
+sibling at the first differing bit. Moreover,
+XOR of the $k$ sibling bits and $c$ gives
+\[
+                      p'=p+b
+\]
+without enumerating the domain.
+
+\begin{lemma}\label{tree}
+For any specified $z$, $L_0$ and $L_1$ have acceptance
+gap at most $2k\varepsilon_G$ at the stated budgets.
+\end{lemma}
+\begin{proof}
+Replace expansions down the selected path by
+independent uniform triples, starting at the root.
+At the next replacement the input seed is uniform
+independent of the information generated earlier,
+and the parent bit does not use this seed. Only
+the sibling information and the final leaf bit are
+revealed. A generator challenge fills in the next
+triple and all lower expansions can be continued
+ordinarily. Each replacement costs $\varepsilon_G$.
+
+At the end, all sibling seeds are independent uniform
+and independent of the bit computation. The mapping
+from the root bit and the $k$ independent split bits
+to the sibling bits and final bit is bijective.
+Indeed the two child bits recover the parent by
+XOR and the split bit is the left child bit.
+Work upwards from the leaf. The $k+1$ transmitted
+bits are therefore uniform even after the flip by
+$b$. The two final ideal laws agree. Summing the
+hybrids for both bits proves the lemma.
+\end{proof}
+
+All slots use a fixed public layout. Neither a
+private choice of target at key generation nor a
+different public format at different choices is
+required.
+\newpage
+\section{The underlying permutation}
+For any bit function $f$ on the addresses let $A_f$
+add $u v f(x)$ to the target, with $u,v$ the two guard
+bits. All other wires are unchanged. Then $A_f$ is
+its own inverse, $A_{f+h}=A_f A_h$ and
+$A_{F_b}=\Delta_z^b A_F$.
+
+At key generation independently draw the tree root,
+a uniformly random list $E$ of $M-2$ positive
+Toffolis and a uniform gap $J$ among its $M-1$
+possible insertion positions. Also take an
+independent key for a strong pseudorandom permutation
+$R$ on $n$ bits, with efficient inverse. The
+underlying permutation is
+\[
+                          \Pi=A_F E R .
+\]
+This family is a strong PRP whenever $R$ is.
+Indeed, sample the other factors and use a
+forward and inverse oracle for $R$ to simulate
+the oracles for the composition. If the oracle is
+a uniform permutation, left multiplication by the
+fixed product gives a uniform permutation too.
+There is no loss except simulation cost in this
+separate hidden-key game. The switch comparisons
+work also for $R=\id$ if this oracle guarantee
+is not requested.
+
+\paragraph{Representing the inverse of $E$.}
+Fix $g=T(1,2\to3)$ and $h=T(4,5\to6)$. For a bit
+$i$ insert $gg$ at gap $J$ for zero, or $hh$ there
+for one. Run $K^T$ on this length-$M$ word with
+fresh coins and call the complete result $Y_i$.
+The action of $Y_i$ is \emph{always} $E$.
+Hence its reversed list implements $E^{-1}$.
+
+Use the same generator of ordinary walk coins
+in either version. All the coins can be chosen at
+key generation, so even the version computed later
+has a deterministic transformation algorithm given
+the extended private seed. The choice of $J$ is
+public as the cut separating the two parts of the
+forward list.
+\newpage
+\section{The two transformations}
+In both versions issue
+\[
+             \big(L_b,\ \text{key of }R,\ E,J,\ Y_i\big).
+\]
+The two public evaluation algorithms use
+\[
+     \text{forward } A_{F_b} E R,\qquad
+     \text{inverse } R^{-1}Y_i^{-1}A_{F_b}.
+\]
+Thus all directions are exactly correct, for
+every seed and every choice of walk coins.
+The private tree seed and the walk tape are withheld.
+The two conventions are as follows.
+\begin{description}[leftmargin=2em]
+\item[Compute on transformation.] Use $i=p'$,
+the parity of the \emph{transformed} function.
+This is computable from $L_b$ alone. The remainder
+of the public key is produced by common efficient
+postprocessing of $L_b$, since $E,J,R$ and the
+private walk tape are independent of it. The
+acceptance gap is at most $2k\varepsilon_G$ by
+Lemma~\ref{tree}.
+\item[Precompute.] Use $i=p$, the parity at the
+original tree root. The auxiliary list is fixed
+at key generation, once for all possible chosen
+changes. It is an inverse implementation for
+the $E$ factor of the untransformed key. It is
+issued unchanged when the selected leaf is switched.
+\end{description}
+
+Let $\varepsilon_{\rm sq}$ be the acceptance gap
+in the fixed-square comparison of
+\sw{1}{the square theorem}, with the budget for
+one enlarged test. This is precisely the gap for
+$(E,J,Y_0)$ versus $(E,J,Y_1)$. For $b=0$ the two
+conventions agree. For $b=1$ the parity bits are
+opposite, hence changing conventions costs at most
+$\varepsilon_{\rm sq}$. To see this, condition on
+all tree coins and the independent $R$ key.
+Hardwire these into the test of the square record
+and use the appropriate orientation. The square
+data are drawn independently of those coins for
+each prescribed insertion. This proves an upper
+bound $2k\varepsilon_G+\varepsilon_{\rm sq}$.
+\newpage
+\section{Why the converse costs no advantage}
+\begin{proof}[Conclusion of Theorem~\ref{main}]
+Let $D$ be any test on a square record with acceptance
+probabilities $a_i$ under prescribed insertion $i$.
+For any chosen $z$, on the precomputed key obtain
+$p'$ from its explicit sibling bits and $c$. Apply
+$D$ to $(E,J,Y_i)$ and complement the result if
+$p'=1$. Conditional on either original parity $p$,
+the signed acceptance difference between $b=0$
+and $b=1$ is
+\[
+              (-1)^p(2a_p-1).
+\]
+Averaging over the fair root bit gives exactly
+$a_0-a_1$. This computation does not need a
+pseudorandomness hypothesis for the tree or $R$.
+Thus with circuit budgets enlarged by polynomial
+overheads in the indicated directions,
+\[
+   \boxed{\quad \varepsilon_{\rm sq}
+        \ \le\ \varepsilon_{\rm pre}
+        \ \le\ \varepsilon_{\rm sq}+2k\varepsilon_G.\quad}
+\]
+The \sw{1}{square theorem} gives the claimed
+equivalence to B under the generator premise.
+All reductions are uniform over $z$ in the sense
+that a most favorable choice can be hardwired.
+For finite binary seeds instead of ideal uniform
+samplers, cap integer draws at $n^2$ retries,
+using legal defaults. This adds $e^{-\Omega(n^2)}$
+variation and preserves exact functional correctness.
+\end{proof}
+
+\paragraph{A variant independent of the generator loss.}
+In the precomputed version $p$ is the only bit
+through which the added data depend on the
+secret tree. If that bit is freshly resampled
+uniformly when constructing the inverse, the
+extra fields are independent of $L_b$. This
+preserves the marginal law of the inverse list
+and leaves only the ordinary key comparison.
+It does not preserve the joint law with the key.
+\newpage
+\section{An even number of changes removes the extra premise}
+Let $Z$ be any public nonempty set of $s=\poly(n)$
+distinct addresses, specified before seeing the key.
+Permit the switch $\prod_{z\in Z}\Delta_z$, using the
+same underlying $\Pi$ and the same precomputed inverse.
+Expose the bits on the chosen leaves, toggled by
+$b$, and the seeds and parity bits at every maximal
+subtree with no selected leaf.
+
+\begin{corollary}
+Let $a$ be the number of internal nodes having
+selected descendants, so $a\le sk$.
+For even $s$ the precomputed version has acceptance
+gap at most $2a\varepsilon_G$. For odd $s$ its
+gap lies between $\varepsilon_{\rm sq}$ and
+$\varepsilon_{\rm sq}+2a\varepsilon_G$, with
+the same budget conventions.
+\end{corollary}
+\begin{proof}
+Replace expansions at the $a$ internal nodes in
+parent-first order. In the ideal tree all exposed
+seeds are independent uniform, and the cut bits are
+a bijective transform of the original root bit
+and $a$ fresh split bits. The same proof as
+Lemma~\ref{tree} gives the $2a\varepsilon_G$
+bound before including the inverse.
+The XOR of the displayed bits is now
+$p'=p+(s\bmod 2)b$. When $s$ is even the original
+$p$ is already determined by the displayed tree,
+so the inverse is common postprocessing. For odd
+$s$ use the same upper and lower bounds as on
+pages 5--6.
+\end{proof}
+
+For example, if $k=\lceil\log_2 n\rceil$ and
+$Z=\bin^k$, this hides application of the positive
+Toffoli on the two guards and the target even with
+the inverse prepared at key generation. For two
+addresses differing in one bit it hides a change
+conditioned on the other $k-1$ bits. For larger
+$k$ one may not enumerate all $2^k$ addresses
+at polynomial cost. This conclusion covers the
+fixed register layout. It gives no one base
+permutation supporting all choices of guard and
+target triples.
+\newpage
+\section{What this does for decomposability}
+\paragraph{One key, two factors.}
+For prescribed public permutations $D,E_0$ and
+one public switch $\Delta=\prod_{z\in Z}\Delta_z$,
+use the two evaluators of the \emph{same} issued
+key to display
+\[
+           D\Delta^b\Pi,\qquad
+                   \Pi^{-1}\Delta^b E_0 .
+\]
+Both factors are evaluable and their product
+is always $D E_0$. The key security applies
+directly to these public programs when they are
+ordinary wrappers around that key. The unmodified
+programs can include its full syntax. At even
+$s$ or with the later inverse computation this
+is an independent generator-based conclusion.
+
+The missing comparison in the
+\href[page=3]{links.pdf}{two-program route to iO}
+requires a \emph{common} release law for each
+original list, with no proposed neighboring list
+supplied to the release. The wrapper above is
+constructed for a specified comparison. This
+difference is essential even at a single slot of
+a path through many different changes.
+
+\paragraph{Relation to the external construction.}
+The \pnote{13}{point-swap construction of Note 127,
+Construction 8.3 and Propositions 8.4--8.5} has
+a public support parameter on the full domain.
+Our maps can instead have exponentially many
+moved points but require a single fixed coordinate
+layout. Factoring off the address register and
+using a tree of parity bits is sufficient for
+this family. Our proof of switch security uses
+only the stated generator bound. The separate
+strong PRP property can be supplied by an
+independent strong PRP as on page 4.
+
+\status{Conclusion}
+The extra security condition is a correlation
+between two public parts of a particular key,
+even though either inverse circuit is functionally
+correct. The parity construction is designed
+to isolate that correlation. It is not a reduction
+of B to ordinary permutability, nor a claim about
+the security of other implementations of those
+algorithms.
+\end{document}

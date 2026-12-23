@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Worst-case SAT and hidden orders}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\VV}{\mathcal V}
+\newcommand{\Sat}{\mathsf{SAT}}
+\begin{document}
+{\LARGE\bfseries\color{ink} Worst-case SAT and hidden orders\par}
+{\large One distribution for every test, and the precise effect of opening the encoding\par}
+
+\status{Conditional result}
+Take the \href{masked.pdf}{encoded-order experiment} but
+replace the one-way image by a Boolean verifier with a
+unique satisfying assignment. The verifier is public.
+The assignment is the secret used to encode the initial
+order choices. Under a strong worst-case circuit lower bound
+for SAT there is a distribution of verifiers on which
+the single-redraw comparison is secure. This holds in both
+the classical and quantum settings, assuming the corresponding
+lower bound. It needs no computational assumption about the
+walk and no compiler hypothesis.
+
+\begin{theorem}[One law against all small tests]\label{th:main}
+Fix $0<\kappa<1$ and an integer $d_0\ge1$. Suppose that
+for every sufficiently large $k$, no nonuniform circuit of
+size $2^{k^\kappa}$ decides circuit SAT on all $k$-input
+verifiers of size at most $k^{d_0}$ with error at most $1/3$.
+Use either randomized classical circuits or quantum circuits
+with classical descriptions and clean ancillas, consistently
+in premise and conclusion.
+
+Fix a rational $\alpha>0$, set $k=\lceil n^\alpha\rceil$,
+and take $0<\eta<\min(1,\alpha\kappa)$.
+There are distributions $\mathcal D_k$ on unique verifiers
+of size at most $k^{d_0}+O(k^2)$ such that for every
+polynomial-size test $D$, the average over $V\sim\mathcal D_k$
+of its \emph{absolute conditional gap} in the encoded
+comparison is at most $2^{-n^\eta}$ for every sufficiently
+large even $n$. This holds with $r\le n^\eta$ independent
+fresh observations using the same secret.
+\end{theorem}
+
+\status{Qualification}
+The law need not be efficiently samplable. This is a true
+worst-case to distributional implication for the modified
+display. For a samplable family the
+\href[page=9]{masked.pdf}{Max-Cut dependency}
+in the earlier note is a separate option in the classical
+setting. Neither result supplies the original plaintext B.
+
+\newpage
+\section{Moving the worst-case quantifier}
+Choose $\theta$ with $\eta/\alpha<\theta<\kappa$.
+Let $B_k=\lceil2^{k^\theta}\rceil$.
+The action of a search circuit is to output a satisfying
+assignment on a promised unique verifier. Score success
+by direct evaluation. Use the same model as in the
+lower bound. A randomized classical circuit can be treated
+as a mixture of deterministic descriptions.
+
+\begin{lemma}[Hard search law]\label{lem:minimax}
+For all sufficiently large $k$ there is a distribution
+$\mathcal D_k$ as above for which every size-$B_k$
+search circuit has average success at most $1/B_k$.
+\end{lemma}
+\begin{proof}
+Use a finite game with rows the verifiers and columns
+the circuits, and entries the success probabilities.
+For quantum circuits take a fixed finite gate set and
+classically specified descriptions. If the conclusion
+fails, minimax supplies a mixture of circuits with
+success greater than $1/B_k$ on \emph{every} row.
+No sampling algorithm for that mixture is required.
+
+Take $t=\lceil 16B_k^2\ln(2N_k)\rceil$ independent columns
+from the mixture, where $N_k$ is the number of verifiers.
+Their log count is polynomial in $k$. By the bounded
+independent tail bound, with positive probability the
+empirical means on every row are within $1/(2B_k)$
+of the mixture. Hardwire such a list. A pass through
+it with fresh workspaces and verified answers has
+failure at most $\exp(-t/(2B_k))$ on any promised input.
+One may pad and repeat to make this below $1/16$.
+No quantum advice is needed. The total size is
+$2^{O(k^\theta)}$.
+
+Use affine isolation on any $k$-variable SAT instance,
+trying every hash length from one through $k+1$.
+If there are $s_0>0$ solutions, the length
+$\lceil\log_2 s_0\rceil+1$ yields one survivor with
+probability at least $1/8$ by pairwise independence,
+as proved \href[page=6]{layers.pdf}{in the layer note}.
+A hash uses $O(k^2)$ gates. Verify outputs even on
+unpromised trials. Repeat for bounded error with no
+acceptance on unsatisfiable inputs. This would give
+a decision circuit of size below $2^{k^\kappa}$ at
+all large lengths where the conclusion failed.
+\end{proof}
+The use of minimax here is related to
+\href{https://github.com/anthropics/crypto-notes/blob/main/notes/000074-pke-from-3sat-refutation/pke-from-3sat-refutation.pdf\#page=2}
+{crypto-notes 74, Section 2.1}. Our game uses verified
+witness search. No refutation theorem from that note
+is needed.
+
+\newpage
+\section{One extra redraw}
+Sample $V\sim\mathcal D_k$ and let $s$ be its unique
+assignment. Given $V,s$, run the following independently
+for each observation. At even $n\ge26$ use the
+$d=n\binom{n-1}{2}$ positive Toffolis with unordered
+controls and distinct wires. Products act rightmost
+first. Choose an iid word $X$ of length $M=2n^4+5$
+and a uniform nonwrapping four-slot start $I$. Keep
+the block products for all starts congruent to $I$
+modulo four and the uncovered letters. Encode the
+representative ranks by the binary strings $z$ of
+\href[page=2]{masked.pdf}{the earlier experiment}.
+Publish the products, exterior, mark, a uniform
+binary matrix $A$ and $u=z+As$.
+
+In the first case run $T=M^3$ attempts from $X$.
+In the second first redraw at $I$ at its old product
+including self. Ordinary attempts hold with probability
+one half and otherwise redraw a fresh uniform window
+uniformly at its product, including self. Release the
+ordinary hold and location schedule, all terminal
+gates and the common verifier $V$. Neither the secret
+nor any redraw coin is released. The gap conditional
+on $V$ is the difference of the two acceptance
+probabilities averaged over all remaining draws.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use the common intermediate display where $u$ is
+fresh uniform. The remaining fields with the exception
+of $V$ then have a common law independent of the verifier
+and its assignment. If the claimed mean absolute gap
+fails, one of the two branches has mean absolute gap
+from this intermediate display greater than $2^{-n^\eta}/2$.
+
+For each fixed $V$ use
+\href[page=5]{masked.pdf}{Lemma 3 of the encoded-order note}
+with this public $V$ in place of the function image.
+The proof of that lemma works with the secret fixed:
+orthogonality is over $A,u$, and the marginal sample
+$v$ in its notation is independent of the verifier.
+By equation (2) there take $t=3n^\eta$,
+$\tau=e^{-t}$ and $a\le n^{\eta+o(1)}$. If the
+absolute conditional gap is $\Delta_V$, the expected
+mass on frequencies revealing the true $s$ is at least
+$e^{-a}(\Delta_V-2\tau)_+^2$.
+
+\newpage
+Average over $V$ and use convexity. The mean mass
+is at least $\exp(-n^{\eta+o(1)})$.
+The quantum Fourier procedure gives a polynomial-size
+search circuit with at least this success. For a
+classical test first fix any random coins without
+decreasing the average absolute gap, by the triangle
+inequality. The random-row restriction and Fourier
+list algorithm on
+\href[page=6]{masked.pdf}{pages 6--7 of the encoded-order note}
+apply to the mean squared mass. Take the threshold
+from that mean lower bound divided by four times
+the number of rows. This works without knowing the
+individual conditional gaps. Check every opening
+by evaluating $V$. Both the reciprocal of the
+classical success and the total size are at most
+$\exp(n^{\eta+o(1)})$. Sampling coins for the independent
+marginals can be fixed by averaging. Since
+$\eta<\alpha\theta$, either conclusion contradicts
+Lemma~\ref{lem:minimax}.
+\end{proof}
+
+\section{What exactly changes if the assignment is opened?}
+For a single observation omit the schedule, which
+only restricts the tests above. Now append $s$.
+The resulting decision gap and B are equal up to
+polynomial overhead. Indeed given the opening,
+subtract $As$ and read each true rank by modular
+reduction. This gives B's exact observation $(X,I,Y)$.
+For the reverse comparison, start with B, fix any
+verifier and its assignment as advice, and generate
+the extra encoding directly from $X$. Averaging over
+the independent verifier and encoding randomness
+cannot increase the maximal nonuniform gap beyond
+the cost of this simulation.
+
+Consequently Theorem~\ref{th:main} protects an
+unopened display even if the verifier determines a
+unique opening. A proof that this protection survived
+publication of the actual opening would give B.
+The classical circuit lower bound alone has not
+been shown to do this. If the ordinary schedule is
+also revealed, the corresponding opening statement
+uses the stronger schedule-public variant of B.
+
+\paragraph{Independent inputs.}
+The minimax and isolation steps, the local information
+bound and the Fourier comparisons are the dependencies.
+The law $\mathcal D_k$ is an existence statement and
+is never sampled by the algorithm solving a given
+verifier. The Boolean compiler of the main manuscript
+would enter only after obtaining plaintext B.
+\end{document}

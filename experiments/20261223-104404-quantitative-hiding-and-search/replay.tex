@@ -1,0 +1,408 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Quantum search with refreshed encodings}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Bq}{\mathsf B_{\rm Q}}
+\newcommand{\jq}{\mathsf J_{\rm Q}}
+\newcommand{\EqQ}{\mathsf E_{\rm Q}}
+\newcommand{\enc}{\operatorname{enc}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Qn}[2]{\href[page=#1]{quantum.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink} What a second coherent query changes\par}
+{\large Fixed walk records, public decoding and a short random seed\par}
+
+\status{Result for review}
+Consider an ordinary search task with instance $y$, an
+$n$-bit valid answer $s$ and possibly many other valid answers.
+Give the algorithm two quantum queries to the same table of
+walk records. The record at address $r$ depends on one secret
+bit $a+r\cdot s$, where $a$ is a common fair bit.
+All addresses have independently sampled records.
+Encode each record in a publicly decodable form with
+$O(n^\alpha+\log n)$ extra bits for any fixed rational
+$0<\alpha\le1$.
+
+\begin{center}
+\begin{tabular}{@{}p{.29\linewidth}p{.62\linewidth}@{}}
+\toprule
+Query rule & Guarantee at polynomial circuit size\\
+\midrule
+New encoding on each call &
+Ordinary search hardness suffices, even if the
+encoding seeds are all that changes. The loss is at
+most a factor four plus a stretched-exponential error.\\[6pt]
+Repeat the encoding &
+For any quantitatively quantum one-way function,
+preserving its hardness under these two queries is
+equivalent to quantum B. For worst-case SAT the
+corresponding guarantee is equivalent to the paper's
+quantum equivalence assumption, given its word lemmas.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These statements concern search success, and hold even when
+the unencoded records are identical across calls.
+A classical reader can decode the same record from either
+encoding. With coherent access the distinction is essential
+to the proof. Neither query rule is an oracle provided to
+the observer in Assumption B. The table is a device for
+formulating an equivalent search question.
+
+\status{Unresolved}
+Ordinary search hardness for the original problem does not
+supply the second row by this argument. The precise open
+step is to preserve the search bound when the exact
+encoding can be queried twice for these particular records.
+
+\newpage
+\section{The records and the search problems}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls and
+rightmost-first multiplication on every physical input.
+Set $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Start with an iid uniform word $X_0$ of length $M$,
+mark an independent uniform nonwrapping window $I\in[w]$,
+and redraw its four letters uniformly at the same product,
+including self, to obtain $X_1$. Each ordinary attempt
+holds with probability one half and otherwise performs
+such a redraw at a fresh uniform window. Write $D_b$ for
+the law of $(X_0,X_1,I,Y)$ with $Y$ the result of $T$
+ordinary attempts on $X_b$.
+
+Quantum B concerns the same two laws with $X_1$ omitted.
+The largest one-record gap $\delta$ with both words given
+lies between its gap $\beta$ and $2\beta$ with polynomial
+overhead by the \Qn{2}{third-representative argument}.
+Alternatively use either arm of the \href{four.pdf}{four-block
+experiment} conditioned on parity $b$, for every permitted
+nonempty subset, phase and layout. The theorem there gives
+the same equivalence at stretched-exponential precision.
+In this version take the maximum gap over the fixed public
+layouts. All records have fixed polynomial bit length $L$
+after padding.
+
+Use polynomial-size nonuniform quantum circuits on classical
+inputs with classical descriptions, clean ancillas, and the
+finite inverse-closed gate set of the \Qn{2}{quantum note}.
+Each security statement asks for some $\gamma>0$ such that
+for every polynomial size bound, eventually at every even
+$n$, the success or gap under discussion is at most
+$2^{-n^\gamma}$. Exponents may decrease.
+
+\paragraph{Three choices of ordinary search.}
+\begin{enumerate}
+\item $s$ is uniform, there is no input, and only $s$ is valid.
+\item $y=f(s)$ for uniform $s$ and a deterministic
+polynomial-time function. Any preimage is valid.
+\item $y$ describes a satisfiable circuit with description
+bound $n$. Any satisfying assignment is valid, using $n$
+bits with padding. The ordinary hypothesis $\jq$ asks that
+each solver have a hard satisfiable instance at each large
+length. In the table version the same instance must be hard
+for \emph{every} choice of its planted satisfying assignment.
+\end{enumerate}
+Lengths in $\jq$ can be restricted to even bounds by rounding
+down the bound on hard instances and padding solver inputs.
+
+\newpage
+\section{A publicly decodable encoding}
+
+Set $D_*=(D_0+D_1)/2$. For a dyadic $0<\theta\le1$
+with polynomial bit length take
+\[
+ P_b=(1-\theta)D_*+\theta D_b,\qquad
+                   P_b(z)\le(1+\theta)D_*(z).
+\]
+Use $\theta=1$ throughout for two queries.
+Given the search instance $y$ and a valid $s$, draw $a$
+uniformly. Sample independent $z_r\sim P_{a+r\cdot s}$
+for $r\in\F^n$, given $s,a$. Fix all $z_r$ from now on.
+
+Let $h=\lceil n^\alpha\rceil+\lceil\log_2(L+1)\rceil$,
+use a fixed basis for $G=\mathbb F_{2^h}$ over $\F$,
+and write $\langle u,v\rangle$ for the ordinary binary
+dot product in this basis. For independent uniform $u,v\in G$
+use the encoding
+\[
+  \enc(z;u,v)=
+  \left(u,v,\ \big(z_i+\langle v,u^i\rangle\big)_{i=1}^{L}\right).
+\]
+Both the exponent starting at one and inclusion of the two seeds
+are intentional. This is a polynomial-size reversible calculation.
+We can fix an irreducible polynomial in the nonuniform description.
+The decoder takes the same dot products and adds them back.
+
+\begin{lemma}[Every nontrivial character is small]\label{char}
+For any fixed $z$ and nonzero binary label $k$ of the
+encoding length,
+\[
+  \left|\E_{u,v}(-1)^{k\cdot\enc(z;u,v)}\right|
+       \le L\,2^{-h}\le\eps,\qquad
+                       \eps=2^{-\lceil n^\alpha\rceil}.
+\]
+\end{lemma}
+\begin{proof}
+Write $k=(b,c,e)$. For $e=0$ the two seed fields give
+mean zero. Otherwise the average over $v$ vanishes unless
+$c+\sum_i e_i u^i=0$ in $G$. This nonzero polynomial
+has at most $L$ roots. All remaining signs have modulus one.
+\end{proof}
+
+A query adds the encoded answer at address $r$ by XOR to
+an arbitrary response register. The seeds are independent
+across addresses. In the \emph{fresh} game the entire seed
+array is drawn anew on each call. In the \emph{replay} game
+the same array is used on every call. A call in either
+game is coherent over all addresses, including repeated
+uses of one address within the superposition.
+
+\newpage
+\section{A simulation for fresh encodings}
+\begin{lemma}\label{dephase}
+For every fixed raw table, one query with fresh seeds
+can be simulated by at most one classical read of that
+table, with trace-norm error at most $4\eps$ for any
+input state including arbitrary entangled workspace.
+\end{lemma}
+\begin{proof}
+Apply Hadamards to the response register. In this basis
+the query is diagonal with entries
+$(-1)^{k\cdot\enc(z_r;u_r,v_r)}$.
+Let $\Pi$ project onto the zero label $k=0$ for all addresses,
+and $Q_r$ onto address $r$ with nonzero label. All
+projectors include the identity on the workspace.
+
+The simulator first measures whether the label is zero.
+If so it leaves the address coherent and takes no action.
+Otherwise it measures only the address, reads $z_r$
+classically, samples the two seeds and applies the indicated
+phase to the full label register. Undo the Hadamards.
+This implements the exact diagonal blocks of the average
+output for the orthogonal partition $(\Pi,(Q_r)_r)$.
+It keeps coherences between distinct nonzero labels at
+the same address.
+
+Let $B$ be the diagonal operator of mean phases on the
+nonzero labels, extended by zero on $\Pi$. By
+Lemma~\ref{char}, $\|B\|_\infty\le\eps$. For an input
+density operator $\rho$ the discarded cross terms between
+$\Pi$ and its complement are
+$\Pi\rho B^*+B\rho\Pi$. Their trace norm is at most
+$2\eps$ since $\|\rho\|_1=1$. The sum of the other
+discarded terms is exactly
+\[
+           B\rho B^*-\sum_r Q_r B\rho B^* Q_r .
+\]
+This follows from independence at distinct addresses.
+Both positive operators in the difference have trace at
+most $\eps^2$. The total error is at most
+$2\eps+2\eps^2\le4\eps$. No factor depends on the number
+of addresses or the dimension of the workspace.
+\end{proof}
+
+The proof requires only pairwise independence of the fresh
+seeds across addresses. They can come from independent affine
+maps over a field large enough for the addresses and both
+seeds. The map is kept private. The simulation makes no
+attempt to replace a second call with a \emph{previously
+used} seed array by an independent one.
+\newpage
+\section{Ordinary hardness suffices in the fresh game}
+
+\begin{theorem}\label{fresh}
+For every polynomial-size $q$-query fresh solver there is
+an ordinary polynomial-size solver $A_*$ such that at
+each $y,s$ its fresh success satisfies
+\[
+  p_{\rm fresh}(y,s)\le
+   (1+\theta)^q\big(p_{A_*}(y,s)+q\tau\big)+4q\eps .
+\]
+Here the success predicate can depend on $y,s$ and the
+answer, but cannot inspect the table or its seeds.
+The error $\tau\le\poly(n)2^{-n^2}$ is the cost in
+total variation of one finite-bit record draw.
+\end{theorem}
+\begin{proof}
+Fix the raw table. Replace calls one at a time by the
+simulator. Contractivity of trace distance and fresh seeds
+on each new call give error at most $4q\eps$ in any final
+event. This step allows arbitrary dependence of later
+inputs on earlier answers.
+
+The simulation uses at most $q$ measured reads of the
+fixed table. At a first read of address $r$, conditional
+on $s,a$ and on the previous classical history, draw the
+record from $P_{a+r\cdot s}$. Cache it for all subsequent
+reads at $r$. No other access to unobserved table entries
+is made. Compare with drawing from $D_*$ and using the
+same cache. Conditional on the entire history of
+measurements and read values, the intervening quantum
+operations are identical. Each new read contributes a
+likelihood ratio at most $1+\theta$, and a repeated
+read contributes one. Multiply along each history,
+sum over successful histories and average over $a$.
+The reference simulation has no need for $s,a$.
+
+The reference simulator keeps at most $q$ records. Each
+finite draw uses the \Qn{7}{bounded rejection procedure}
+on the polynomial number of local choices. In the
+four-block case use independent candidate draws at the
+specified products. The accumulated change in the reference
+success probability is at most $q\tau$. This gives $A_*$.
+\end{proof}
+
+For the uniform secret without an instance, $A_*$
+has success exactly $2^{-n}$ on average if it always
+outputs a string. For either ordinary computational assumption
+the same $A_*$ works simultaneously for every planted
+answer at the chosen instance. In particular with $q=2$,
+$\theta=1$ the multiplier is four.
+
+\newpage
+\section{Repeating just once}
+
+\begin{theorem}\label{same}
+Let a test on the classical records have acceptance gap
+$g$ between $D_0,D_1$. Two calls using identical encodings
+suffice for a polynomial-size quantum computation that
+outputs the planted $s$ with probability at least
+$\theta^2 g^2$, at every $y,s$, averaged over $a$ and
+the table. Conversely each polynomial-size replay solver
+using $q\ge1$ calls has an ordinary polynomial-size
+simulation $A_*$ satisfying, at every $y,s$,
+\[
+ p_{\rm replay}(y,s)\le p_{A_*}(y,s)+
+          32q^2\theta\,\delta(\poly(n))+O(q^2\tau).
+\]
+Here $\delta$ is the largest one-record gap for $D_0,D_1$.
+\end{theorem}
+\begin{proof}
+Start with the uniform superposition of addresses and
+a zero response. Load and decode. Use the clean phase
+computation of the \Qn{4}{one-trial theorem} for the test,
+reverse the decoding and use the exact same query to
+clear the response. Apply Hadamards to the address.
+The amplitude at $s$ with clean workspace is
+\[
+   C_s=2^{-n}\sum_r(-1)^{r\cdot s}(1-2p(z_r)),
+\]
+where $p$ is the test's acceptance probability.
+Averaging over the common fair $a$ gives
+$|\E[(-1)^a C_s]|=\theta |g|$ even for $s=0$.
+The expected squared modulus is at least the square of
+this mean. This gives the lower bound without any
+dependence of size on $1/|g|$.
+
+For the converse, at fixed $y,s,a$ compare the encoded
+records to encodings of $D_*$, separately at the two
+computable classes of addresses. In each class the
+one-record gap from the reference is at most
+$\theta\delta/2$, since the encoding is efficient and
+independent. Apply \Qn{6}{Theorem 5 of the quantum note}
+to each class, fixing $y,s,a$ in the comparison circuit.
+Include verification of success there. This uses a
+polynomial-size checker, as in the three stated tasks.
+The reference table is independent of the planted string
+and intercept. The solver $A_*$ simulates this reference
+using $2q$-wise independent tapes as in that proof and
+needs no hardwired answer. Finite-bit replacements in
+the true and reference tables cost $O(q^2\tau)$ by the
+same theorem with total variation.
+\end{proof}
+
+\newpage
+\section{The exact missing implication}
+
+Use either two calls with $\theta=1$, or polynomially
+many calls with
+$\theta=2^{-\lceil\log_2 n\rceil^2}$. In the second
+case $(1+\theta)^q=1+o(1)$ for every polynomial $q$,
+while $\theta^2$ is larger than every stretched-exponential
+error for all sufficiently large $n$. In both cases the
+following table gives necessary and sufficient conditions
+for stretched-exponentially small search success.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Search & Fresh & Replay\\
+\midrule
+Uniform secret, no input & Unconditional & $\Bq$\\
+Any preimage of $f(s)$ & $\mathsf{OW}_{\rm Q}(f)$ &
+       $\mathsf{OW}_{\rm Q}(f)\land\Bq$\\
+Worst-case SAT & $\jq$ & $\jq\land\Bq$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Indeed ignoring queries proves ordinary hardness is necessary.
+Theorem~\ref{fresh} proves the fresh column.
+Theorem~\ref{same} proves the replay column using the
+one-record equivalence on page 2. At worst-case SAT,
+choose the hard satisfiable instance for the \emph{ordinary}
+simulator. The upper bound then holds for all its witnesses.
+In the reverse direction, one test gives a solver that works
+at every instance and every planted witness. This also handles
+the quantifier order in a worst-case lower bound.
+The \href{margin.pdf}{small-margin theorem} identifies
+$\jq\land\Bq$ with $\EqQ$ under the direct word and
+comparison lemmas. The SAT premise is independent of the
+Boolean compiler theorem.
+
+\paragraph{Boundary check.}
+No general implication from fresh to replay can follow merely
+from the table interface. Take the toy record $D_b$ equal to
+the literal bit $b$ with probability one. In the uniform
+search game the fresh bound still applies. With two queries
+and $\theta=1$, replay yields the planted string with certainty.
+Reading a classical address twice would also reveal whether
+the \emph{seeds} are reused. The question concerns the
+probability of solving the stated search task.
+
+\status{Open step for the original law}
+Prove that replay preserves the fresh search guarantee for
+the particular Toffoli records. The seed can be as short
+as a small fixed power of the width, and the same raw table
+is present on both sides. A proof for two calls would suffice.
+The present simulation establishes no such assertion.
+\end{document}

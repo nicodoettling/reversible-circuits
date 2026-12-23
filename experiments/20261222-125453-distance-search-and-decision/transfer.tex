@@ -1,0 +1,1392 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Transfer to the ordinary walk}
+\fancyhead[R]{\small\color{ink}Research note \quad 22 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} Transferring proof search to the ordinary walk\par}
+{\large Random insertion times, an entropy estimate and positive kernels\par}
+
+\status{Main result}
+Suppose it is hard to find any path of at most $2T$ edits between
+two words made by a \emph{shorter} process starting at a uniform
+word. The shorter process can use an entirely different schedule.
+It suffices that its average squared change of every real function be at
+most $n^{8-\eta}$ times that of one ordinary attempt, for some
+fixed $\eta>0$. Then finding a path of at most $T$ edits for the
+ordinary endpoint pair is hard too. Both negligible and
+stretched-exponential rates transfer at polynomial circuit size.
+
+For example, independently redraw the disjoint windows at each
+of four offsets in cyclic order for $r=n^2$ layers total.
+The comparison is a theorem for this schedule. Its search
+hardness with budget $2T$ remains an assumption.
+
+A worst-case alternative appears on pages 19--22, and a weighted
+version on pages 25--26. Pages 23--24 treat one-sided recognition.
+Pages 27--29 give an efficient decision transfer under an additional
+condition on how to sample the overlapping mass.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{p{.37\linewidth}p{.51\linewidth}}
+\toprule
+Input to the reduction & Status\\
+\midrule
+Hard search on a shorter process & Computational hypothesis, no B\\
+Squared-change comparison & Proved for fixed parallel heat-bath schedules and other examples below\\
+Search on the ordinary walk & Conditional conclusion for exactly $T=M^3$ attempts\\
+Dual LPN applied to the planted sampler & Independent security premise. Its insertion kernel still needs a comparison\\
+Decision between specified laws & Requires another argument\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\status{Why the transfer works}
+In each of $k$ blocks take the common mass of the ordinary
+transition and the law with one hidden insertion at a random
+time. Charge the first common block to a reduction which sees
+only one challenge. The mass left over after $k$ blocks is
+exponentially small in $k$ in the stated regime. The new
+comparison uses a bound after taking \emph{entrywise absolute
+values}, avoiding a dimension factor. Neither the common mass
+nor the exceptional event must be computed by the reduction.
+\newpage
+\section{Setting and a quantitative theorem}
+Use positive Toffolis on distinct wires with two unordered controls.
+Words act rightmost first on all inputs. For even $n\ge26$ put
+$d=n\binom{n-1}{2}$, $M=2n^4+5$, $w=M-3$, $T=M^3$.
+Let $\Omega$ be the set of all $D=d^M$ words and $\pi$ uniform.
+A legal edit changes a nonwrapping window of four to any ordered
+quadruple of equal product. The kernel $R_i$ takes the uniform such
+choice, including self. The ordinary transition is
+\[
+        K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i .
+\]
+The two public words have joint law $\pi(x)K^T(x,y)$.
+Use natural logarithms. A kernel is a row-stochastic matrix.
+For any kernel $L$ define the unnormalized quadratic form
+\[
+             Q_L(f)=\sum_{x,z}L(x,z)(f(x)-f(z))^2.
+\]
+We ask for the comparison
+\begin{equation}\label{eq:cmp}
+          Q_L(f)\le C\,Q_K(f)
+                \qquad\text{for every real }f:\Omega\to\mathbb R.
+\end{equation}
+Symmetry and stationarity of $L$ are not required.
+All circuits are nonuniform classical, with polynomial size.
+The estimator receives one pair $(U,V)$ and has no access to the
+sampler for $L$. In particular the theorem does not require that
+sampler to be efficient.
+
+\begin{theorem}[Insertion transfer]\label{th:trans}
+Let $p_T(s)$ be the maximum success in finding a path of length
+at most $T$ on the ordinary pair at size $s$. Let $p_L(s',q)$
+be the corresponding success with budget $q$ on
+$(U,V)$ with $U\sim\pi,\ V\gets L(U,\cdot)$.
+For $1\le k\le T$, put $b=\lfloor T/k\rfloor$ and
+$\rho=(8C\ln D/(b+1))^{1/2}$. Then
+\begin{equation}\label{eq:main}
+              \boxed{\quad p_T(s)\ \le\ k\,p_L(s',2T)+\rho^k .\quad}
+\end{equation}
+Here $s'=\poly(n,s)$, including simulation of $T$ ordinary attempts.
+For any $0<\delta\le1/2$ one may replace the bound $2T$ by
+$\lfloor(3/2+\delta)T\rfloor$ at an additional cost
+$k\exp(-2\delta^2 T)$. All draws use finite uniform choices.
+Fair-bit implementations have the truncation error specified below.
+\end{theorem}
+\newpage
+\section{A uniform bound from entropy growth}
+
+We prove the matrix estimate in a general finite setting. Let $K$
+be any symmetric, positive semidefinite Markov kernel on $D$
+states. This includes the stated lazy chain, since a symmetric
+Markov operator has spectrum in $[-1,1]$ before averaging with
+the identity. Write $|\!|A|\!|_{\rm abs}=\|\,|A|\,\|_{2\to2}$,
+where $|A|$ takes the absolute value of every entry and the
+Euclidean norm uses counting measure.
+
+\begin{lemma}[One initial state at a time]\label{lem:entropy}
+For a probability column $q$ let $H(q)=-\sum_x q(x)\ln q(x)$.
+Then
+\[
+       Q_K(\sqrt q)\le 2\big(H(Kq)-H(q)\big).
+\]
+In particular for $q_t^y(z)=K^t(z,y)$, for every $y$,
+\begin{equation}\label{eq:time}
+            \sum_{t=0}^{b} Q_L(\sqrt{q_t^y})\le 2 C\ln D .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Put $r=Kq$. The entropy difference is the sum over $x,z$ of
+\[
+     K(x,z)\left(q(z)\ln\frac{q(z)}{r(x)}-q(z)+r(x)\right).
+\]
+A term at zero uses the continuous conventions where applicable.
+If $r(x)=0$, then $q(z)=0$ whenever $K(x,z)>0$.
+The expression in parentheses is at least
+$(\sqrt{q(z)}-\sqrt{r(x)})^2$ by convexity of $u\ln u-u+1$
+after substituting $u=\sqrt{q(z)/r(x)}$. For each $x$ the mean
+of $\sqrt{q(z)}$ under $K(x,\cdot)$ minimizes the mean squared
+deviation. Consequently
+\[
+ H(r)-H(q)\ge
+       \|\sqrt q\|_2^2-\|K\sqrt q\|_2^2
+       \ge\langle \sqrt q,(\mathrm{Id}-K)\sqrt q\rangle
+       =\tfrac12 Q_K(\sqrt q).
+\]
+The second inequality uses $0\le K\le\mathrm{Id}$ as operators.
+Apply \eqref{eq:cmp} and telescope from the point mass at $y$.
+The final entropy is at most $\ln D$.
+\end{proof}
+
+The uniformity in $y$ will allow arbitrary weights on the outputs
+of one block, even weights arising from the errors of other blocks.
+An entropy estimate averaged only over uniform $y$ would lose this
+property.
+\newpage
+\section{Inserting one occurrence inside a block}
+Define
+\begin{equation}\label{eq:AB}
+ A=K^b,\qquad
+ B=\frac1{b+1}\sum_{t=0}^{b}K^{b-t} L K^t,\qquad E=A-B .
+\end{equation}
+The letters $A$ and $B$ in this section denote stochastic matrices.
+The latter is unrelated to the name of the hiding assumption.
+
+\begin{lemma}[Absolute norm of the error]\label{lem:norm}
+With the above hypotheses,
+\[
+                 |\!|E|\!|_{\rm abs}
+                    \le \sqrt{\frac{8C\ln D}{b+1}} .
+\]
+\end{lemma}
+\begin{proof}
+Take arbitrary nonnegative vectors $u,v$ of Euclidean norm one.
+Write $\E_t$ for the uniform average over $0,\ldots,b$.
+Expanding $K^{b-t}(\mathrm{Id}-L)K^t$ and using symmetry of $K$
+gives
+\[
+ u^\top |E|v
+ \le \E_t\sum_{x,z} (K^{b-t}u)(x)L(x,z)
+       \sum_y v(y)|q_t^y(x)-q_t^y(z)|.
+\]
+For fixed $t,x,z$, factor the absolute difference into a sum
+and difference of square roots. The inner sum is at most
+\[
+  2\left(\sum_y v(y)^2
+    \big(\sqrt{q_t^y(x)}-\sqrt{q_t^y(z)}\big)^2\right)^{1/2}.
+\]
+Indeed the vector of sums of square roots has norm at most two,
+as both rows of $K^t$ have mass one. Another Cauchy--Schwarz
+inequality for $(t,x,z)$ with weights $L(x,z)/(b+1)$ gives
+\[
+ u^\top |E|v
+ \le 2\left(\E_t\|K^{b-t}u\|_2^2\right)^{1/2}
+       \left(\sum_y v(y)^2 \E_t Q_L(\sqrt{q_t^y})\right)^{1/2}.
+\]
+The first factor after the two is at most one. For the other
+one use \eqref{eq:time} separately for every $y$. This proves
+the estimate, since nonnegative vectors suffice for the norm of
+an entrywise nonnegative matrix.
+\end{proof}
+
+In particular this argument never takes a maximum entrywise ratio
+of two transition probabilities. It also never presumes that $K$
+and $L$ commute.
+\newpage
+\section{Positive comparison and proof search}
+\begin{proof}[Proof of Theorem~\ref{th:trans}]
+Take $A,B,E$ from \eqref{eq:AB}. Put $J(x,y)=\min(A(x,y),B(x,y))$
+and $R=A-J=(A-B)_+$ entrywise. Thus $0\le R\le A$,
+$0\le J\le B$ and $0\le R\le |E|$. Put $a=T-kb$. Telescoping
+with nonnegative matrices gives
+\begin{align}
+ K^T&=R^k K^a+\sum_{j=0}^{k-1}R^j J A^{k-1-j}K^a \notag\\
+    &\le R^k K^a+\sum_{j=0}^{k-1} A^j B A^{k-1-j}K^a
+                                          \label{eq:positive}
+\end{align}
+entry by entry. For any test $0\le f(x,y)\le1$ the first term
+contributes at most
+\[
+  \frac1D\mathbf1^\top R^k K^a\mathbf1
+  \le \frac1D\,\|\mathbf1\|_2^2\|\,|E|\,\|_{2\to2}^k
+  \le \rho^k.
+\]
+There is no dimension loss. A bound on the ordinary norm of $E$
+alone would not justify this step.
+
+Use as $f$ the probability of a verified path from an ordinary
+prover of size $s$. For each term in the sum draw the time as in
+\eqref{eq:AB} and let $m$ be the resulting number of ordinary
+attempts before $L$. Given just $(U,V)$, simulate $m$ attempts
+backwards from $U$, giving $X$. Simulate $T-m$ attempts forwards
+from $V$, giving $Y$. By uniformity and symmetry the joint mass
+of $x,u,v,y$ is exactly
+\[
+    \pi(x)K^m(x,u)L(u,v)K^{T-m}(v,y).
+\]
+Thus the circuit sees the correct law for that term. If the
+prover succeeds, concatenate the recorded $U$ to $X$ edits,
+the returned path and the reverse of the recorded $V$ to $Y$
+edits. This gives a path of at most $2T$ edits. The $T$ simulated
+attempts use independent fair hold coins, yielding the stated
+smaller budget by the binomial tail inequality.
+
+Each of the $k$ terms is bounded by the maximum success on the
+same auxiliary problem. Equivalently a random block averages
+their successes. The unequal prefixes of the telescoping sum
+were dominated by ordinary transitions before any simulation.
+No circuit ever has to compute $J$ or $R$.
+\end{proof}
+\newpage
+\subsection{Resources, rates and extensions}
+For ideal finite random choices one may fix the reduction's coins
+by averaging since success is linear in their distribution. Uniform
+selection among a variable number of quadruples can use a uniform
+integer modulo $(d^4)!$ and reduction modulo the class size.
+For polynomially bounded fair-bit tapes use bounded rejection,
+$n^2$ independent trials per draw with a legal default.
+If each simulation has total error $\epsilon_{\rm tape}$, add
+$O(k\epsilon_{\rm tape})$. In the stated examples
+$\epsilon_{\rm tape}\le\poly(n)2^{-n^2}$. These conventions
+preserve the path length limits.
+
+\begin{corollary}[Quantitative regimes]\label{cor:rates}
+Suppose for some fixed $\eta>0$ the comparison constant is
+$C\le n^{8-\eta}$ at all sufficiently
+large even widths. If $p_L(\poly(n),2T)$ is negligible, so is
+$p_T(\poly(n))$. If the former is at most $2^{-n^\gamma}$
+for some fixed $\gamma>0$ at every polynomial size, the latter
+is at most $2^{-n^{\gamma'}}$ for some $\gamma'>0$ under the
+same quantifiers.
+\end{corollary}
+\begin{proof}
+Here $\ln D=M\ln d$ and $T=M^3$, so
+$\rho^2\le 8 Ck\ln d/M^2=O(k n^{-\eta}\ln n)$.
+Take $k=\lfloor n^\theta\rfloor$ for any
+$0<\theta<\min(\eta,1)$. Now the loss $k$ is polynomial and
+the remainder is $\exp(-\Omega(n^\theta\ln n))$. This gives
+both conclusions, with any smaller positive exponent than
+$\min(\gamma,\theta)$ in the second case.
+\end{proof}
+
+\paragraph{One-sided recognition and unequal products.}
+If a Boolean test never accepts a pair of different products,
+the same reduction yields another such test whenever the
+simulated ordinary steps preserve the product on every input.
+The same proof therefore transfers one-sided recognition
+hardness as well. If the two $L$-outputs under alternative
+experiments are indistinguishable and one alternative has
+unequal products, every one-sided test has acceptance bounded
+by the alternative gap on the true $L$ branch. This composes
+directly with the theorem. Here one-sided means exact rejection
+on every false input.
+\newpage
+\section{Concrete parallel processes}
+A layer $P$ chooses a fixed family of disjoint windows and
+independently redraws every window at its own product including
+the current four letters. The family may be empty. Every window
+used must fit without wrapping. We allow any fixed sequence
+$P_1,\ldots,P_r$ of such layers. In particular consecutive
+layers may overlap and the product need not be reversible.
+
+\begin{proposition}[Linear dependence on the depth]\label{prop:layers}
+For $L=P_1\cdots P_r$ the comparison \eqref{eq:cmp} holds with
+$C=4rw$, and $h\le r\lfloor M/4\rfloor$. The same bounds hold
+for a mixture of such schedules selected independently of the
+starting word.
+\end{proposition}
+\begin{proof}
+Each $R_i$ is an orthogonal projection. The ones used in a
+single layer commute. Simultaneous diagonalization gives
+\[
+  \langle f,(\mathrm{Id}-P_j)f\rangle
+  \le \sum_{i\text{ in layer }j}\langle f,(\mathrm{Id}-R_i)f\rangle
+  \le 2w\langle f,(\mathrm{Id}-K)f\rangle.
+\]
+To handle the order, let $g_0=f$ and apply the projections in
+reverse order, $g_j=P_{r+1-j}g_{j-1}$. Write
+$J=\langle f,f-Lf\rangle$. By orthogonality the difference
+$g_{j-1}-g_j$ is in the kernel of the projection just applied.
+Consequently
+\begin{align*}
+ J&=\sum_j\langle(\mathrm{Id}-P_{r+1-j})f,g_{j-1}-g_j\rangle\\
+ &\le \left(\sum_j\langle f,(\mathrm{Id}-P_j)f\rangle\right)^{1/2}
+          (\|f\|_2^2-\|Lf\|_2^2)^{1/2}.
+\end{align*}
+The last difference is at most $2J$ by expanding
+$\|f-Lf\|_2^2$. If $J>0$ divide and square to get
+$J\le 2\sum_j\langle f,(\mathrm{Id}-P_j)f\rangle$.
+The bound also holds when $J=0$. Since each layer preserves
+the uniform law, $Q_L(f)=2J$ even for a nonsymmetric product.
+Combine the inequalities. The path bound counts the disjoint
+redraws. Average over independent schedules if needed.
+\end{proof}
+
+This uses only the commuting projections inside a layer.
+The earlier \href{../20261220-184103-layer-security-reductions/proof.pdf}{layer note}
+already gives statistical control at one layer by entropy.
+Here the product of noncommuting layers and the amplification
+for proof search are the additional steps.
+\newpage
+\subsection{A precise independent search hypothesis}
+
+\status{Suggested benchmark} For even $n$ choose $r=n^2$.
+Draw $U$ iid uniform on $M$ slots. At layer $j=0,\ldots,r-1$
+redraw all windows with $1\le i\le w$ and $i-1\equiv j\bmod4$,
+independently at their products. No extra holds are used.
+Publish just the initial $U$ and final $V$. Require that for every
+polynomial-size nonuniform classical algorithm, its probability of
+giving \emph{any} valid path of at most $2M^3$ edits between them
+is negligible. The honest sampler knows a path of length at most
+$n^2\lfloor M/4\rfloor$. No schedule, seed or distinguishing
+advantage is being recovered.
+
+Proposition~\ref{prop:layers} gives $C=O(n^6)$, $h=O(n^6)$.
+The benchmark therefore implies strong one-wayness of the
+ordinary tape map by Corollary~\ref{cor:rates}. The same implication
+holds for $r\le n^{4-\epsilon}$ at any fixed $0<\epsilon<4$.
+This is a sufficient condition for the original search problem
+with no B, no Boolean proof compiler and no long-distance premise.
+It is still a distributional search assumption about Toffoli
+words. No reduction from a standard cryptographic assumption to
+this particular benchmark is known here.
+
+\paragraph{A lower boundary on plausible depths.}
+For a known fixed schedule of $r$ layers, introduce a variable
+for the gate in each position at times $0,\ldots,r$.
+The two outer rows are prescribed. Within each layer every
+constraint is on a single column or at most four consecutive
+columns. The constraint is equality of the two window products,
+or preservation of an untouched letter. Scan the columns from
+left to right, retaining the assignments of the last three
+columns that extend to a valid past. Upon adding a new column
+check all constraints whose rightmost positions have just been
+reached. Store predecessors and read back a complete solution.
+There are at most $d^{4(r+1)}$ choices per extension stage before
+pruning. The work is $M\,\poly(n,r)d^{O(r+1)}$. This is polynomial
+in $n$ at constant depth. The reconstructed layers can be
+serialized in at most $r\lfloor M/4\rfloor$ edits, so a
+constant-depth version of the hypothesis fails. The dynamic
+program does not establish a lower bound at larger depths.
+
+\paragraph{Scope of the upper depth bound.}
+For $r$ comparable to $M$, $C=4rw$ may already be of order
+$n^8$. In this case the displayed error estimate by itself
+does not give a contraction. This is a restriction of the
+analysis, not a sharp threshold for a change in complexity.
+\newpage
+\section{What would connect this to an independent code assumption?}
+There are two ways to weaken the comparison needed in
+Theorem~\ref{th:trans}. One controls arbitrary hidden label changes
+inside the layers. The other restricts the functions tested.
+
+\begin{proposition}[Arbitrary paths through disjoint layers]\label{prop:warm}
+Suppose an $L$ draw from a uniform input admits a coupling
+$Z_0,\ldots,Z_r$ of its endpoints, where $Z_{j-1},Z_j$ have
+the same outside letters and window products for a prescribed
+disjoint family in round $j$. Assume every marginal has density
+at most $B_0$ relative to $\pi$. The coupling may be private,
+correlated and computationally unbounded. Then
+\[
+                         C=4 B_0 r^2 w
+\]
+suffices in \eqref{eq:cmp}.
+\end{proposition}
+\begin{proof}
+Subtract the common conditional mean $P_j f$ on each fiber.
+The square of the difference across this step is at most twice
+the sum of the two squared deviations. Thus its expectation is
+at most $4B_0\|(\mathrm{Id}-P_j)f\|_2^2/D$. Apply the one-layer
+bound in Proposition~\ref{prop:layers}, then Cauchy--Schwarz
+along the $r$ steps and multiply by $D$.
+\end{proof}
+
+\paragraph{Restricted estimate.}
+For the actual $L$ of interest, define
+\[
+      W_b(L)=\max_y \frac1{b+1}\sum_{t=0}^b
+                         Q_L\big(\sqrt{K^t(\cdot,y)}\big).
+\]
+The proof of Lemma~\ref{lem:norm} needs only
+$\rho=2\sqrt{W_b(L)}$ as an upper bound on the absolute norm.
+This tests explicit heat distributions, a much smaller family than
+all functions. It makes no reference to verification, adversaries,
+a marked redraw or computational indistinguishability.
+
+\paragraph{Applying the code reduction.}
+Let $L$ on successful extraction replace the selected pairs by
+the refutable prefix $V$ of \href[page=11]{proof.pdf}{Theorem 6
+of the companion note}, with $J$ true, and output $VQ$ directly
+with \emph{no} subsequent walk. On failure it returns the
+unchanged input. Its path length is bounded by
+$h=(l/2)(M+1)+M$. A nonidentity prefix can replace $V$ using the
+satisfiable branch. The identical reduction therefore gives
+$p_L(s',q)\le D_r+e^{-n/4}$ for every polynomial $q$.
+\newpage
+\subsection{An obstruction to the full comparison}
+\begin{proposition}[Concentrated outputs]\label{prop:set}
+Suppose $\pi L(S)\ge1-\xi$ for a set of uniform mass $a_0>0$.
+Then necessarily
+\[
+  C\ge\frac{1-\xi-a_0}{2a_0},
+  \qquad
+  W_b(L)\ge\frac{1-\xi-a_0}{(b+1)a_0}.
+\]
+\end{proposition}
+\begin{proof}
+At least $1-\xi-a_0$ of the mass comes from outside $S$.
+Apply \eqref{eq:cmp} to its indicator. The uniform $K$ flow
+crossing the cut in either direction is at most $a_0$ per
+direction. For the other bound some $y$ in $S$ receives
+incoming mass at least $(1-\xi-a_0)/a_0$ in counting measure
+from outside $S$. Use the $t=0$ term, with
+$\sqrt{q_0^y}=\mathbf1_{\{y\}}$.
+\end{proof}
+
+For the unheated planted code kernel, take $S$ to consist of
+the words beginning with any of its possible inserted prefixes.
+There are at most $2^{m(d_0+1)}$ of them in the code notation
+of the companion note. We may and do take the prescribed prefix
+length $l\ge m(d_0+1)$ by increasing its polynomial bound and
+decreasing the scale exponent if necessary. Thus
+\[
+       a_0\le 2^{m(d_0+1)} d^{-l},\qquad \xi\le e^{-n/4}.
+\]
+In this application both sufficient criteria above are too strong.
+In particular, deriving the comparison for this very kernel by
+changing the congestion analysis of its known short paths is
+impossible. The obstruction uses its output law alone.
+
+One can discard early times in Lemma~\ref{lem:norm}. With the
+average defining $B$ restricted to $b/3\le t\le 2b/3$ the same
+proof uses only the corresponding average in $W_b(L)$. This avoids
+the $t=0$ obstruction but leaves an open estimate. There is also
+a different sufficient bound that requires only a small overlap
+on typical rows. It is the most direct remaining target for the
+code example.
+
+\newpage
+\section{An inverse-polynomial overlap suffices}
+\label{sec:overlap}
+
+Keep $b=\lfloor T/k\rfloor$. For this section put
+$A=K^b$ and $B=L K^b$, with the insertion at the start of
+its chosen block. One may also take any fixed or efficiently
+sampled time inside that block. Define
+\[
+ o(x)=\sum_y\min\{A(x,y),B(x,y)\}
+                 =1-\TV(A(x,\cdot),B(x,\cdot)).
+\]
+For $0<\lambda\le1$ let $d_\lambda=\pi\{x:o(x)<\lambda\}$.
+
+\begin{theorem}[Repeated overlap]\label{th:overlap}
+Without any quadratic form hypothesis, for every $L$ one has
+\begin{equation}\label{eq:overlap}
+ \boxed{\quad p_T(s)\le k\,p_L(s',2T)
+               +(1-\lambda)^k+
+                 \big(1-(1-\lambda)^k\big)d_\lambda .\quad}
+\end{equation}
+The same statement holds for one-sided recognition of equal
+products. No subroutine for sampling a common endpoint is needed.
+\end{theorem}
+\begin{proof}
+Use \eqref{eq:positive} with the current choice of $B$ and again
+$R=(A-B)_+$. The mass left over after $j$ blocks is
+$m_j=\pi R^j\mathbf1$, with $m_0=1$.
+Entrywise $\pi R^j\le\pi A^j=\pi$. Also
+$R\mathbf1(x)=1-o(x)$. Therefore
+\[
+       m_{j+1}\le(1-\lambda)m_j+\lambda d_\lambda .
+\]
+Iterating gives the last two terms of \eqref{eq:overlap}.
+Every other term has just one occurrence of $L$, so the original
+two-sided simulation applies.
+\end{proof}
+
+A sharper form orders the rows by increasing $o(x)$. Put
+$\psi(u)=\int_0^u o^\uparrow(v)\,dv$ for the lower quantile
+function under uniform input. Then $m_{j+1}\le m_j-\psi(m_j)$,
+since a submeasure of $\pi$ of total mass $m_j$ loses least by
+concentrating on the smallest rows. Thus one may work with the
+entire lower tail. One high average alone may hide a set of
+rows whose mass survives every block.
+\newpage
+\subsection{A new sufficient condition for the planted code}
+
+Here is the concrete remaining lemma with all its quantifiers.
+Use the refutable kernel $L$ on page 9, with its fixed small
+positive code exponent and the unmodified root on extraction
+failure. The kernel is specified by the code sampler, pair
+selection and fixed compiler. There are no computational tests
+in the following statement.
+
+\status{Open overlap estimate}
+For some constants $0\le a<c<12$, let
+$k=\lfloor n^c\rfloor$, $b=\lfloor T/k\rfloor$. For all sufficiently
+large even $n$, except on a negligible fraction of words $x$ under
+the iid uniform law, show
+\begin{equation}\label{eq:target}
+       \sum_y \min\left\{K^b(x,y),\
+                    \sum_z L(x,z) K^b(z,y)\right\}\ \ge\ n^{-a}.
+\end{equation}
+One may average the location of the insertion inside the block
+as in \eqref{eq:AB}. One may also establish the stronger
+sufficient bound averaging the minimum separately over $z$,
+by concavity of the minimum. The target allows statistical
+distance close to one. Its time is shorter than $T$.
+
+\begin{corollary}[Code route to the ordinary function]\label{cor:code}
+Under the dual LPN assumption and the guarded word construction of
+the companion note, \eqref{eq:target} implies negligible success
+in ordinary path search, and indeed in producing any proof for a
+fixed sound polynomial-time verifier of equal products.
+With stretched-exponential code security and exceptional mass,
+the same conclusions hold with a positive stretched exponent.
+\end{corollary}
+\begin{proof}
+The same code test gives a bound for one-sided recognition,
+by composing with the sampler on its public input and charging
+extraction failure. In \eqref{eq:overlap} take $\lambda=n^{-a}$.
+The residual exponential term is at most
+$\exp(-\Omega(n^{c-a}))$, and the loss $k$ is polynomial.
+A prover followed by its verifier gives a one-sided recognizer.
+\end{proof}
+
+For \eqref{eq:target} one needs some common probability on typical
+rows, repeatedly available inside the time budget. This is
+different from requiring that almost the entire ordinary law be
+dominated by one copy of the planted law. It does not assert that
+one of the two conditions implies the other at the same horizon.
+\newpage
+\section{Decision with the ordinary positive law}
+\label{sec:dense}
+
+There is also a decision consequence if the auxiliary search input
+has a computationally indistinguishable negative counterpart.
+Here the positive examples are \emph{exactly} the ordinary walk.
+We distinguish an explicit negative sampler with a one-sided bound
+from a reweighted negative law with a two-sided bound.
+
+Take $A=K^b$ and either of the choices of $B$ above. Let $\nu$
+be the two-word law from choosing a uniform one of the $k$ terms
+with a single insertion on the right of \eqref{eq:positive}.
+Let $\mu$ be the ordinary pair. In both analyses we proved the
+stronger statement that for a nonnegative measure $\omega$ of
+mass at most $e$,
+\begin{equation}\label{eq:dom}
+                 \mu\le k\nu+\omega\qquad\text{pointwise}.
+\end{equation}
+Use $e=\rho^k$ or the last two terms of \eqref{eq:overlap}.
+
+Suppose the auxiliary pair $(U,V)$ has a comparison distribution
+$(U^-,V^-)$ with gap $\delta(s)$ at circuit size $s$. Take either
+of the following guarantees for every negative draw.
+\begin{enumerate}
+\item The words compute different permutations.
+\item The words are connected and have distance greater than $3T$.
+\end{enumerate}
+Let $\xi$ be the explicit law from the same random insertion
+algorithm, using $(U^-,V^-)$ and running the ordinary attempts
+backwards and forwards. It has different products in case 1
+and connected, equivalent products at distance greater than $2T$
+in case 2. At most $T$ legal edits were used on both sides
+combined. The negative input need not have a uniform first word.
+The two distributions $\nu,\xi$ have gap at most $\delta(s')$
+by the same postprocessing.
+
+\begin{proposition}[Explicit comparison]\label{prop:explicit}
+Every size-$s$ test accepting the positive label satisfies
+\[
+           \Pr_\mu[A]\le k\Pr_\xi[A]+k\delta(s')+e .
+\]
+Under equal priors its error is at least
+$(1-e-k\delta(s'))/(2k)$. For $k=1$ the ordinary two-sided
+acceptance gap is at most $\delta(s')+e$.
+\end{proposition}
+\begin{proof}
+Apply \eqref{eq:dom} to the acceptance event. Divide by $k$ and
+add the rejection probability on $\mu$, then divide by two.
+For $k=1$ apply the result also to the complement.
+\end{proof}
+\newpage
+\subsection{Reweighting the negative examples}
+
+The following finite argument supplies a single negative law
+for a whole size class. It is included to specify exactly which
+sampling efficiency is lost.
+
+\begin{theorem}[Hard negative distribution]\label{th:dense}
+For any $0<\epsilon<1$ there is a probability law $\xi^*$
+supported on the original negative examples, with density at most
+$k$ relative to $\xi$, such that the gap from the original $\mu$
+against \emph{every} size-$s$ Boolean test is at most
+\begin{equation}\label{eq:dense}
+          e+k\delta(s^*)+2\epsilon,\qquad
+                    s^*=\poly(n,s,1/\epsilon).
+\end{equation}
+No efficient sampler for $\xi^*$ is asserted.
+\end{theorem}
+\begin{proof}
+Let $\mathcal D$ be the convex polytope of probability measures
+$\sigma\le k\xi$. For a score $f\in[0,1]$ one has
+\[
+ \max_{\sigma\in\mathcal D}\E_\sigma f
+   = \min_{0\le t\le1}\{t+k\E_\xi(f-t)_+\}.
+\]
+The right side upper bounds the left for each $t$. Fill the
+largest values of $f$ with the available mass $k\xi$ until mass
+one is reached, splitting the last level if needed. The value
+of $f$ at that level attains equality.
+
+Include complements in the finite family of tests. Let $g$ be
+any probability mixture of the tests. Choose a list of
+$O((1+\log D)/\epsilon^2)$ tests from the mixture whose average
+$f$ approximates $g$ within $\epsilon$ on all pairs. Such a list
+exists by bounded-sum concentration and a union bound on $D^2$
+inputs. For every $t$, $(f-t)_+$ is a mixture of threshold
+tests on that list and the zero test, by integrating indicators
+of $f\ge u$ from $t$ to one. Each threshold has the stated cost.
+By \eqref{eq:dom} and indistinguishability of $\nu$ and $\xi$,
+\[
+   \E_\mu f\le t+k\E_\xi(f-t)_++k\delta(s^*)+e .
+\]
+Minimize over $t$ and change $f$ back to $g$ on both sides.
+Every mixture $g$ therefore has
+$\min_{\sigma\in\mathcal D}(\E_\mu g-\E_\sigma g)$ bounded by
+\eqref{eq:dense}. Apply finite minimax to the tests and the
+vertices of $\mathcal D$. Closure under complement supplies
+the absolute value. This proves the claim.
+\end{proof}
+\newpage
+\subsection{Implications, precision and the remaining separation}
+
+When $\delta(\poly(n))$ and $e$ are negligible and $k$ polynomial,
+one sequence of negative laws works at negligible gap for every
+polynomial size. Indeed for each fixed $a$ take $s=n^a$ and
+$\epsilon=n^{-a-1}$ in Theorem~\ref{th:dense}. Beyond some
+threshold the bound is at most $n^{-a}$. Use increasing thresholds
+and increase $a$ only after reaching each threshold. This
+diagonal choice says nothing about computing the weights.
+For a stretched-exponential version the displayed proof may
+require security against stretched-exponential circuit size,
+because the accuracy enters $s^*$.
+
+For an application to the code, use the unheated pair of page 9
+with the satisfiable law as the negative input. Condition the
+negative sampler on successful pair extraction, which costs at
+most $e^{-n/4}$ in variation. This gives case 1 of Section 8.
+To get case 2 instead, use the hard independent formula $J$
+of \href[page=12]{proof.pdf}{the companion Theorem 7} on
+\emph{both} auxiliary branches. For a satisfiable code instance
+one has $\dist(U_{\rm pairs}Q,VQ)>4T$ and the root reaches
+$U_{\rm pairs}Q$ within $T$ edits. This gives the required $3T$
+lower bound before adding ordinary steps. In this application
+one needs \eqref{eq:target} for the refutable kernel \emph{with}
+$J$, and that formula may be advice. All true negative draws
+have the same product within their pair and are connected.
+The ordinary positive input remains unchanged throughout.
+
+\paragraph{Three distinctions.}
+\begin{enumerate}
+\item The argument needs auxiliary decision hardness as well
+as the overlap estimate. An arbitrary path search hypothesis
+alone is insufficient for this deduction.
+\item Even large correlation with a true label can be consistent
+with the explicit bound when $k$ is large. The stronger conclusion
+uses a reweighted law, with no known efficient sampling procedure.
+\item The weighting in Theorem~\ref{th:dense} can depend on both
+public words. It need not preserve uniform conditional resampling
+at a marked window. Thus the existence of this law does not give
+the specific erasure used to derive B or iO.
+\end{enumerate}
+
+The central reduction in Theorem~\ref{th:trans} and its parallel
+benchmark need none of the code, proof-system or geometric
+hypotheses. The alternative route from an independent code
+assumption still needs a mathematical estimate on how often the
+two heat distributions overlap.
+
+\newpage
+\section{A robust worst-case condition for weak one-wayness}
+\label{sec:delete}
+
+There is an alternative to assuming hardness for a particular
+random process. In this version the adversary only has to exhibit
+\emph{one} hard pair. It must remain possible to do so even if a
+small exceptional set is excluded at every layer. This extra
+quantifier is crucial.
+
+Fix $r$ disjoint-window layers as on page 7. A legal history
+$z_0,\ldots,z_r$ follows the allowed equal-product changes on
+each layer, including self. Use a separate copy of the word set
+$\Omega$ at each time. A solver receives only $(z_0,z_r)$ and may
+return \emph{any} four-slot path of at most $2T$ edits. It need
+not follow the layers, avoid exceptional words or recover the
+given history.
+
+\begin{definition}[Robust worst-case search]\label{def:delete}
+At parameters $r,q$ the hypothesis says that for every polynomial
+circuit bound, at every sufficiently large even width, for every
+deterministic solver within the bound and \emph{every} choice
+of sets $B_0,\ldots,B_r$ with $|B_j|\le qD$, there exists a
+legal history avoiding all the $B_j$ for which the solver fails.
+The sets need not be efficiently recognizable.
+\end{definition}
+
+\begin{theorem}[Uniform guarantees off small exceptional sets]
+\label{th:delete}
+If an ordinary path finder has success $1-\delta$, there exists
+a deterministic solver with polynomial overhead and exceptional
+sets such that every history avoiding the sets has solved endpoints,
+with
+\begin{equation}\label{eq:size}
+           \frac{|B_j|}{D}
+             \le 4\delta+\frac{32 r^2 w\ln D}{T+1}
+                    \quad (0\le j\le r).
+\end{equation}
+In particular take $r=n$ cycling through the four offsets, and
+$q=1/n$. Definition~\ref{def:delete} implies ordinary failure
+greater than $1/(8n)$ against every polynomial-size path finder
+eventually.
+\end{theorem}
+
+The hypothesis is a worst-case hardness condition with an explicit
+robustness requirement. It concerns a deterministic algorithm, fixed
+layers and a short worst-case witness. There is no average-case
+distribution in its statement. It is still an assumption about the
+same alphabet. Hardness on one isolated instance would not suffice.
+
+\newpage
+\begin{proof}
+Given any two words $u,v$, choose uniform $t\in\{0,\ldots,T\}$.
+Run $T-t$ ordinary attempts from $u$ and $t$ from $v$ independently.
+Pass the two resulting words to the ordinary solver and concatenate
+as in the proof of Theorem~\ref{th:trans}. Call a history bad if
+this randomized procedure has success less than $1/2$ on its
+endpoints. Choose an inclusion-maximal family of bad histories
+disjoint at every time slice, with $m$ members. This is a finite
+existence argument. Write $\alpha=m/D$ and let $B_j$ be the words
+in the family at time $j$. Every bad history meets one of these
+sets by maximality.
+
+Write $(u_i,v_i)$ for the endpoints of the chosen histories.
+For a vector $f$, the disjointness of the selected words at
+every time implies
+\begin{equation}\label{eq:disjoint}
+          \sum_{i=1}^{m}(f(u_i)-f(v_i))^2
+                         \le 4r^2 w\,Q_K(f).
+\end{equation}
+Indeed, telescope along each history and pay $r$ by
+Cauchy--Schwarz. Within layer $j$ subtract the common fiber mean
+$P_j f$ on each edge. Each endpoint occurs at most once on its
+respective side. The sum of squared differences at that layer is
+therefore at most $4\|(\mathrm{Id}-P_j)f\|_2^2\le4wQ_K(f)$.
+Sum over the $r$ layers.
+
+Put $a_i(t)=\TV(K^t(u_i,\cdot),K^t(v_i,\cdot))$.
+For any two probability rows $p,q$, factoring their difference
+and applying Cauchy--Schwarz gives
+$\TV(p,q)^2\le\sum_y(\sqrt{p(y)}-\sqrt{q(y)})^2$.
+Apply \eqref{eq:disjoint} to each square-root column and use
+Lemma~\ref{lem:entropy} to obtain
+\[
+  \frac1D\sum_i \E_t a_i(t)^2
+           \le \frac{8 r^2 w\ln D}{T+1}=:\zeta^2.
+\]
+Compare the ordinary solver's verification events using simulation
+from $(u_i,v_i)$ and $(u_i,u_i)$ at the same split. The difference
+in success is at most $\E_t a_i(t)$. For the diagonal simulations,
+the sum of failure probabilities divided by $D$ is at most
+$\delta$, since the $u_i$ are distinct and a uniform diagonal
+word gives the original pair law exactly at each split.
+\newpage
+All chosen bad pairs have failure greater than $1/2$. Consequently
+\[
+    \alpha/2\le\delta+\sqrt{\alpha}\,\zeta
+              \le\delta+\alpha/4+\zeta^2 .
+\]
+This proves \eqref{eq:size}. The estimates apply to the empty
+family as well. On every endpoint pair admitting an avoiding
+history the randomized solver succeeds with probability at least
+$1/2$. Run it independently $\lceil 2\log_2 D\rceil+2$ times,
+checking each answer. A union bound over $D^2$ pairs gives one
+choice of coins succeeding simultaneously on all such pairs.
+Fix these coins in the circuit. This is polynomial overhead because
+$\log D=M\log d$. The circuit never computes the exceptional sets.
+
+With $r=n$ the second term of \eqref{eq:size} is
+$O((\ln n)/n^2)<1/(2n)$ eventually. If $\delta\le1/(8n)$,
+the deterministic solver and sets just obtained contradict the
+hypothesis with $q=1/n$.
+\end{proof}
+
+\paragraph{Exact consequence for $F$.}
+All prescribed paths have legal finite-tape encodings with
+unused positions filled by holds, and an inverse gives a path.
+The tape error is negligible. Thus the last conclusion gives
+weak one-wayness with an inverse-polynomial failure lower bound
+for the original map. The experiment is unchanged. Strong
+one-wayness of $F$ would require negligible \emph{success}.
+The robust hypothesis at $q=1/n$ is only used for the weak claim.
+
+\paragraph{Why deletion matters.}
+The hypothesis is equivalent to saying that no choice of the
+listed small exceptional sets can hit every history on which
+the deterministic solver fails. If there are $m$ mutually
+time-disjoint failing histories then at most $(r+1)qD$ of them
+can be hit by allowed sets. Conversely a maximal family of at
+most $qD$ such histories gives a hitting set of the permitted
+size at each slice. These statements quantify how widely the
+worst-case hardness must occur. They are graph packing conditions,
+with no claim that an ordinary worst-case class separation implies
+them.
+
+\paragraph{Boundary check.}
+At constant $r$ the dynamic program of page 8 solves every legal
+history even if no words are excluded. At $q=0$ one atypical hard
+history would suffice for the hypothesis and \eqref{eq:size}
+would give no useful probability bound. At $q\ge1$ no history
+need remain. All three cases are consistent with the theorem.
+
+\newpage
+\section{A robust worst-case condition for strong one-wayness}
+\label{sec:strong}
+
+For the strong conclusion allow an adversary to restrict the
+starting words to any set of inverse-polynomial density. Scale
+the total number of allowed exclusions by the size of that set.
+Use exactly $r=n$ layers cycling through the four offsets as
+on page 8. The computational task remains to produce any
+four-slot path of at most $2T$ steps. The solver sees the two
+endpoints, with no advice about which restrictions were chosen
+after fixing the solver.
+
+\begin{definition}[A hard history from every large set]\label{def:large}
+For every fixed integer $a\ge1$ and every polynomial circuit bound,
+at every sufficiently large even width, require the following.
+For every deterministic solver $S$ within the bound, every
+$A_0\subseteq\Omega$ with $|A_0|\ge D/n^a$, and every choice
+$B_1,\ldots,B_r\subseteq\Omega$ with
+\[
+                        \sum_{j=1}^r |B_j|
+                         \le |A_0|/\sqrt n ,
+\]
+there exists a legal history $z_0,\ldots,z_r$ with
+$z_0\in A_0$ and $z_j\notin B_j$ for $j\ge1$ on whose endpoints
+$S$ fails.
+\end{definition}
+
+The restriction is consistent with the existence of allowed
+histories. For example, at least $|A_0|(1-1/\sqrt n)$ starts
+can keep every letter unchanged and avoid
+the sets. Such histories are easy for a solver. The assumption
+requires a hard one as well.
+
+\begin{theorem}[Worst-case robustness implies strong ordinary search
+hardness]\label{th:strong}
+Under Definition~\ref{def:large}, $p_T(s)$ is negligible for
+every polynomial size $s$. Thus the specific ordinary tape
+function $F$ is strongly one-way. No B, Boolean compiler,
+proof-complexity conjecture or samplability condition on the
+hard histories is used.
+\end{theorem}
+
+We give an elementary integral packing argument. It serves the
+same purpose as a distribution on paths with bounded congestion.
+Most importantly, the unknown hard distribution can depend on
+the algorithm, since the transfer uses only the supplied endpoints.
+
+\newpage
+\subsection{Packing the hard instances}
+
+\begin{lemma}[Nearly all starting words]\label{lem:pack}
+Fix $a$, a width and a deterministic solver satisfying the
+failure quantifiers of Definition~\ref{def:large}. One can choose
+one history from each of all but at most $D/n^a$ starting words
+so that the solver fails on all the chosen histories, while at
+every time $j\ge1$ each word occurs at most
+\[
+                 H=\left\lceil(a\ln n+1)n^{3/2}\right\rceil
+\]
+times. Complete the list to all starts by adding the unchanged
+history at each remaining start. The resulting deterministic
+kernel $L$, sending a start to the terminal word of its history,
+satisfies
+\begin{equation}\label{eq:packdir}
+                  Q_L(f)\le 4 H r^2 w\,Q_K(f).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Begin with all starts unused. In each pass let $A_0$ be the
+unused set. If its size is below the threshold, stop.
+Take a maximal collection of failing histories with starts
+in $A_0$ that are disjoint at equal times, including time zero.
+For clarity we first bound the size of this collection taking
+account of possible re-use of a starting word.
+
+Suppose the pass selects $m$ histories. Exclude their $m$ vertices
+in each slice $1,\ldots,r$, and restrict the starts to the
+$|A_0|-m$ unused ones. If that remainder is still at least $D/n^a$,
+maximality and Definition~\ref{def:large} imply
+\[
+                r m>(|A_0|-m)/\sqrt n .
+\]
+Thus $m>|A_0|/(1+r\sqrt n)$. After any nonterminal pass the remaining fraction
+is less than $r\sqrt n/(1+r\sqrt n)$. For $r=n$ the stated
+$H$ suffices for all sufficiently large $n$, since
+\[
+ H\ln(1+n^{-3/2})\ge(a\ln n+1)(1-n^{-3/2}/2)>a\ln n .
+\]
+Hence after at most $H$ passes the uncovered set is below the
+threshold. Every slice has multiplicity at most $H$ among
+chosen histories.
+\newpage
+To verify \eqref{eq:packdir}, apply the bound
+\eqref{eq:disjoint} separately to the histories of each pass
+and sum over the passes. The unchanged histories contribute zero.
+No algorithm for implementing $L$ is required.
+\end{proof}
+
+\subsection{A single solver for all the possible packings}
+
+\begin{proof}[Proof of Theorem~\ref{th:strong}]
+Suppose on infinitely many even widths a polynomial-size ordinary
+path finder has success at least $n^{-d_1}$, with a fixed positive
+integer $d_1$. Let $k=\lfloor n^{1/4}\rfloor$ and take
+$a=d_1+3$. For the kernels in Lemma~\ref{lem:pack},
+\[
+ C=4 H r^2 w=O_a(n^{15/2}\ln n),\qquad
+ \rho^2=O_a(n^{-1/4}(\ln n)^2).
+\]
+In particular $\rho^k$ is negligible. Run the fixed reduction
+on page 5 choosing the insertion block and its internal time
+uniformly. Call this randomized algorithm $G(u,v)$.
+The proof of \eqref{eq:positive}, before taking maximum over
+algorithms, gives for \emph{every} such kernel
+\[
+    \Pr_{u\sim\pi,v\gets L(u)}[G(u,v)\text{ succeeds}]
+                \ge (n^{-d_1}-\rho^k)/k .
+\]
+It is essential that $G$ is independent of the kernel.
+
+Fix $\tau_0=n^{-d_1}/(4k)$. Repeat $G$ independently
+$\lceil(2\ln D+2)/\tau_0\rceil$ times, verifying all answers
+and returning a valid one when found. A union bound over
+$D^2$ pairs gives one choice of coins succeeding on every
+pair on which $G$ has success at least $\tau_0$. Fix those
+coins to obtain a deterministic polynomial-size solver $S$.
+Only now use Definition~\ref{def:large} and Lemma~\ref{lem:pack}
+for this $S$. On the resulting kernel $G$ has average success
+at most $\tau_0+n^{-a}$, since each chosen failing history
+has success below $\tau_0$ for $G$. This contradicts the preceding
+lower bound for large enough widths. No solver or packing is
+required to work uniformly across widths.
+\end{proof}
+
+The proof is a worst-case to average-case implication with a
+robustness premise. Removing that premise, or proving it from a
+standard worst-case class separation, remains open.
+\newpage
+\subsection{Which depth to use after the boundary checks?}
+
+There is a range of choices in the preceding proof. Take
+$r=\lfloor n^\lambda\rfloor$ with $0<\lambda<4/3$ and replace
+$1/\sqrt n$ in the total allowed exclusions by $n^{-\theta}$
+for $0<\theta<4-3\lambda$. In a pass, if the unused set is still
+large enough after selecting $m$ histories, then
+$rm>(|A_0|-m)n^{-\theta}$. Thus $O_a(n^{\lambda+\theta}\ln n)$
+passes suffice. The resulting comparison constant is
+$O_a(n^{4+3\lambda+\theta}\ln n)=O(n^{8-\eta})$ for some
+$\eta>0$. Use any smaller positive exponent for $k$ and take
+$a$ sufficiently larger than the hypothesized success exponent.
+The rest of the proof is unchanged.
+
+\status{Suggested robust version}
+Take
+\[
+        r=\lfloor n^{6/5}\rfloor,\qquad
+        \sum_{j=1}^r |B_j|\le |A_0|/n^{1/5}.
+\]
+Here $C=O_a(n^{39/5}\ln n)$ and $k=\lfloor n^{1/10}\rfloor$
+suffices. This choice is above the regime where
+\href[page=5]{boundary.pdf}{the boundary calculation} excludes
+negligible success for independently resampled layers. That
+calculation treats a different law. It does not show the robust
+version at $r=n$ to be false. The revised depth keeps open the
+following way to support the robust premise.
+
+\begin{proposition}[A hierarchy of hypotheses]\label{prop:hier}
+At any of the stated depths and exclusion exponents, negligible
+success at the $2T$ path problem for the independent parallel
+redraws implies the corresponding robust condition. The latter
+implies negligible success at the original $T$ problem.
+\end{proposition}
+\begin{proof}
+If an efficient solver succeeds on all histories under one choice
+of restrictions, consider the stationary process of independently
+resampled layers. Every layer marginal is uniform. The probability
+of starting in $A_0$ and avoiding the excluded sets is at least
+\[
+           (|A_0|-\textstyle\sum_j|B_j|)/D
+                \ge (1-n^{-\theta})n^{-a}.
+\]
+This violates negligible success if the robust condition fails
+infinitely often at a fixed polynomial size and $a$. The second
+implication was just proved.
+\end{proof}
+\newpage
+\section{A precise strengthening for an existential decision result}
+\label{sec:robustrecognition}
+
+The search premise can be strengthened by changing only the task
+of the solver. Choose either the parameters of Definition~\ref{def:large}
+or the superlinear choice on the preceding page. Keep all the
+quantifiers on starting sets, exclusions and widths.
+In place of a path finder allow a Boolean circuit $S$ that rejects
+\emph{every} connected pair at distance greater than $3T$.
+Require a legal avoiding history on whose endpoints $S$ rejects.
+Call this the robust recognition premise. It includes a
+path finder followed by the $2T$ verifier, so it implies the
+robust search premise. It need not provide a path for a pair
+it accepts.
+
+\begin{theorem}[Hard decisions with the ordinary positive law]
+\label{th:recognition}
+The robust recognition premise implies the following conclusions.
+\begin{enumerate}
+\item Every polynomial-size circuit that rejects every connected
+pair at distance greater than $2T$ accepts only a negligible
+fraction of the ordinary pair law.
+\item There exists a sequence of distributions on connected
+equal-product pairs at distance greater than $2T$ which is
+computationally indistinguishable from the ordinary pair law
+at negligible advantage for polynomial-size circuits.
+\end{enumerate}
+There is no assertion of an efficient negative sampler. One may
+replace the negative sets in both the premise and the conclusion
+by all pairs of different products.
+\end{theorem}
+\begin{proof}
+For part 1 use the proof of Theorem~\ref{th:strong}, with the
+one-sided circuit in place of the path finder. On a connected
+pair at distance greater than $3T$ the simulated endpoint pair
+is still connected and has distance greater than $2T$, since
+the two simulated segments use at most $T$ edits in total.
+Hence the randomized solver always rejects. Repeating and taking
+the OR preserves rejection on every negative pair, including
+after fixing coins. The hard-history packing and the nonnegative
+test in \eqref{eq:positive} give the same contradiction as before.
+For different products, use preservation of products under
+every legal edit.
+\newpage
+For part 2 let $N$ be the set of connected pairs of distance
+greater than $2T$. This set is nonempty at every sufficiently
+large width under part 1, since otherwise the constant one
+circuit contradicts it. Denote by $c_s$ the maximum acceptance
+on $\mu$ of a size-$s$ test rejecting all of $N$. For any size
+bound $s$ and $0<\epsilon<1$ we claim
+\begin{equation}\label{eq:onedual}
+ \min_{\nu\text{ on }N}\max_{|A|\le s}
+               |\E_\mu A-\E_\nu A|\le c_{s'}+2\epsilon,
+                     \qquad s'=\poly(n,s,1/\epsilon).
+\end{equation}
+Include free output negation. By finite minimax the left side
+equals the maximum of
+$\E_\mu g-\max_{z\in N}g(z)$ over probability mixtures $g$ of
+tests. Approximate a mixture uniformly by an empirical average
+$f$ of $O((1+\ln D)/\epsilon^2)$ tests as on page 14.
+Hardwire $t=\max_{z\in N} f(z)$, which has a polynomial-length
+rational description in the indicated resources. The circuit
+$\mathbf1_{\{f>t\}}$ rejects all of $N$, and on every input
+$f-t\le\mathbf1_{\{f>t\}}$. This proves \eqref{eq:onedual}.
+Now diagonalize over $s=n^a$ and $\epsilon=n^{-a-1}$ as on
+page 15. The proof with unequal products uses the same minimax
+argument.
+\end{proof}
+
+\paragraph{Exact meaning of this decision result.}
+There is a converse to the last minimax step alone. If a
+negative law supported on $N$ is indistinguishable from $\mu$,
+then a one-sided recognizer has acceptance bounded by that
+gap. Thus, at negligible accuracy and polynomial sizes,
+one-sided recognition hardness on $\mu$ is precisely what is
+needed for the existence of \emph{some} computationally close
+law on $N$. Ordinary path search offers only a subclass of the
+one-sided tests. This is a specific missing implication in
+the question about search versus decision.
+
+\paragraph{Why this still falls short of B.}
+No conditional resampling property has been imposed on the
+minimax distribution. Also, the use of $1/\epsilon$ can incur
+a superpolynomial overhead at stretched-exponential precision.
+See the paired scores in \href[page=3]{decisions.pdf}{the
+decision note} for a condition that does suffice for B at the
+original polynomial circuit sizes.
+
+\newpage
+\section{Fractional exclusions allow nearly quadratic depth}
+\label{sec:prices}
+
+There is a useful variant in which a history can be expensive
+because of many small costs at different times. This version
+removes a factor of $r$ in the packing loss. Fix
+\[
+             r=\left\lfloor n^2/(\ln n)^3\right\rfloor
+\]
+for sufficiently large $n$, with the same four cyclic offsets.
+Equivalently one may round the denominator using a cubed
+integer binary logarithm, with only constant changes to bounds.
+
+\begin{definition}[Weighted worst-case condition]\label{def:prices}
+For every fixed integer $a\ge1$ and polynomial size bound, for
+all sufficiently large even widths, let $S$ be any deterministic
+solver within the bound. Give any set $A_0$ with
+$|A_0|\ge D/n^a$ and any nonnegative costs $c_j(x)$ at times
+$1,\ldots,r$ such that
+\[
+                    \sum_{j,x}c_j(x)\le |A_0|/2 .
+\]
+There must be one legal history from $A_0$ on whose endpoints
+$S$ fails to produce a path of at most $2T$ steps, and whose
+total cost $\sum_{j=1}^r c_j(z_j)$ is strictly less than one.
+\end{definition}
+
+The costs are an analytical way to express how spread out the
+hard histories must be. They are never supplied to the solver.
+The definition allows arbitrary real costs. All data defining
+the finite feasibility tests have rational coefficients, so a
+failure also has a rational witness by linear programming.
+This is a robustness premise about worst-case witnesses.
+
+\begin{theorem}[Weighted version]\label{th:prices}
+At the specified depth, negligible success on independent
+uniform parallel layers with path budget $2T$ implies
+Definition~\ref{def:prices}. The latter suffices for strong
+one-wayness of $F$. With the corresponding one-sided recognition
+task instead, the two conclusions of Theorem~\ref{th:recognition}
+hold.
+\end{theorem}
+\begin{proof}
+For independent stationary layers the expected total cost is at most
+$|A_0|/(2D)$ by the uniform marginal at each time. The probability
+of starting in $A_0$ is $|A_0|/D$. By Markov's inequality at
+least $|A_0|/(2D)$ of all histories start in $A_0$ and have
+cost less than one. If all of them were solved, the success
+would be inverse polynomial.
+\newpage
+Fix a solver $S$ and put $p=n^{-a}$,
+$H=2(1+\ln(1/p))$. Consider the finite linear program assigning
+nonnegative weights to failing histories, maximizing their sum
+under capacities one at each initial word and $H$ at each later
+time-word pair. The dual minimizes
+\[
+         \sum_u b(u)+H W,\qquad
+                  W=\sum_{j=1}^r\sum_x c_j(x)
+\]
+over nonnegative variables subject to
+$b(z_0)+\sum_j c_j(z_j)\ge1$ on every failing history.
+Truncate $b$ at one, and sort the $D$ deficits $1-b(u)$ in
+decreasing order $d_1,\ldots,d_D$. For each $i\ge\lceil pD\rceil$
+one has $d_i\le 2W/i$. Otherwise apply
+Definition~\ref{def:prices} to the largest $i$ deficits and costs
+$c_j/d_i$. A failing history of rescaled cost less than one
+violates its dual inequality. Consequently
+\[
+        \sum_i d_i\le pD+2W(1+\ln(1/p))=pD+HW ,
+\]
+using the harmonic sum from $\lceil pD\rceil$ to $D$.
+Finite linear programming duality gives a feasible packing of
+mass at least $(1-p)D$. Complete each row's missing mass with
+its unchanged history, obtaining a stochastic kernel $L$.
+
+The proof of \eqref{eq:disjoint} with these weights gives
+$Q_L\le 4 H r^2 w Q_K$. Indeed the masses at all intermediate
+words of the failing histories are at most $H$, as are the
+initial masses, and unchanged histories contribute zero.
+Take $k=\lceil(\ln n)^2\rceil$. Here
+\[
+             \rho^2=O_a\big((\ln n)^{-2}\big),
+\]
+so the residual is negligible. The deterministic amplification
+on page 21 applies with this $k$. For ordinary success
+$n^{-d_1}$ use $a=d_1+3$. After fixing coins, apply the packing
+to the resulting solver and use that at most $p$ of the challenge
+mass can be on the added unchanged histories. The same
+contradiction proves the claim. For recognition, one uses the
+exact rejection property and minimax as on pages 23--24.
+\end{proof}
+
+The proof uses the weighted premise at the same depth as its
+independent parallel comparator. There is no monotonicity claim
+between two different choices of depth. In particular this
+condition has no verification from the low-depth calculation.
+\newpage
+\section{An efficient use of the overlapping mass}
+\label{sec:flags}
+There is a way to turn the overlap argument into an efficient
+sampler of hard negatives against the \emph{exact} ordinary law.
+It requires more than the numerical overlap on page 12. It
+requires selecting some shared probability mass on a single
+block by two efficient tests. Their success probabilities need
+only match after averaging over private observations. The tests
+may never need to evaluate the transition probabilities.
+
+Let $A=K^b$ and $B=\E[K^pLK^q]$ with a fresh public-law draw
+$(p,q)$, $p,q\ge0$, $p+q\le b$. As before $b=\lfloor T/k\rfloor$,
+$c=T-kb$. Use two flags, each in $\{0,1\}$.
+\begin{itemize}
+\item On a block sampled from $A$, flag $a$ may see the entire
+ordinary trajectory and the hold and location records. It
+may use its own independent coins.
+\item On a block sampled from $B$, flag $b_1$ may see both
+endpoints $(U,V)$ of the inserted $L$, and all the records
+of the simulation before and after that occurrence. It has
+\emph{no access} to the private coins or proof of the inserted
+challenge. It may also use its own independent coins.
+\end{itemize}
+All flags are polynomial-size circuits. Let $J_A(x,y)$,
+$J_B(x,y)$ be the two substochastic transition matrices obtained
+by retaining the flagged mass, without normalization. Put
+\[
+  \zeta=D^{-1}\sum_{x,y}|J_A(x,y)-J_B(x,y)|,\qquad
+  e=\pi(A-J_A)^k\mathbf1 .
+\]
+Each $J_A$ row is dominated by the corresponding $A$ row.
+If its sum is at least $\lambda$ except on a fraction $d_\lambda$
+of the uniform roots, then $e\le(1-\lambda)^k+d_\lambda$ by
+the proof on page 11.
+
+Assume the usual auxiliary decision guarantee $\delta(s)$
+between $\pi(u)L(u,v)$ and an efficiently samplable law $\xi^-$
+supported either on unequal products or on connected pairs at
+distance greater than $3T$. The flag $b_1$ must be defined
+on these negative observations too.
+\newpage
+\begin{theorem}[Sampling the first selected block]\label{th:flag}
+Let $g=e+k\zeta+k\delta(s')\le1/2$, with polynomial overhead
+$s'=\poly(n,s)$. An efficient negative sampler, independent
+of the observer, has gap from $\mu$ against every size-$s$
+Boolean circuit at most
+\[
+                       \boxed{\quad 2g+\exp(-n) .\quad}
+\]
+Its outputs have unequal products, or are connected at distance
+greater than $2T$, respectively.
+\end{theorem}
+
+\paragraph{One trial.}
+Choose $j$ uniformly from $0,\ldots,k-1$ and draw $(p,q)$ for
+the distinguished block. Draw $(U,V)$ from $\xi^-$.
+\begin{enumerate}
+\item Simulate $p$ attempts backwards from $U$ to the start of
+its block. Continue backwards through $j$ full ordinary blocks.
+Apply $a$ to each earlier block in forward chronological order.
+\item Simulate $q$ attempts forwards from $V$, followed by
+$(k-1-j)b+c$ ordinary attempts. Evaluate $b_1$ on the
+distinguished block with the records specified on page 27.
+\item Accept exactly when every earlier flag is zero and
+$b_1=1$. On acceptance return only the two outermost words.
+\end{enumerate}
+Use independent trials, up to $\lceil 2kn\rceil$. If no trial
+accepts, return an independent unmodified pair from $\xi^-$.
+Even on rejection or exceptional data the output label can be
+kept valid. Only ordinary updates act on the two sides of the
+negative pair and their combined number never exceeds $T$.
+
+\begin{proof}
+For analysis change the challenge to the positive one. The
+backward trials have the correct joint law for the prefixes
+under the uniform root, since the hold and each labeled redraw
+are individually reversible. If a replacement rank is required
+in forward order, it is the rank of the forward output in the
+known class. No unobserved positive challenge record is needed.
+The accepted endpoint mass in one positive trial, multiplied by
+$k$, therefore has matrix
+\[
+       D^{-1}\sum_{j=0}^{k-1}
+           (A-J_A)^j J_B A^{k-1-j}K^c .
+\]
+\newpage
+Replace $J_B$ by $J_A$. The change in the mass of any event
+is at most $k\zeta$, since $\pi(A-J_A)^j\le\pi$ entrywise
+and the matrices to the right are stochastic. Telescoping
+leaves exactly $D^{-1}(A^k-(A-J_A)^k)K^c$.
+Compared to the ordinary law the missing probability is $e$.
+
+For a Boolean test $f$, let $m(f)$ be $k$ times its joint
+acceptance with the trial in the actual negative simulation.
+The auxiliary comparison applies to the joint test on just
+one input pair $(U,V)$, at cost $k\delta(s')$. Thus
+\[
+                 |m(f)-\E_\mu f|\le g .
+\]
+In particular $|m(1)-1|\le g$ and the acceptance chance of
+a trial is at least $1/(2k)$. Conditional on acceptance,
+$\E f=m(f)/m(1)$ differs from $m(f)$ by at most $g$,
+since $0\le m(f)\le m(1)$. This proves the claimed gap by
+independence of trials and the bound on total failure.
+\end{proof}
+
+\paragraph{Where computational efficiency enters.}
+For unrestricted flags one can take $J=\min(A,B)$,
+using probabilities $J/A$ and $J/B$ on the two observed block
+endpoints, with zero used when the denominator vanishes. This
+gives $\zeta=0$ and exactly the numerical overlap requirement.
+For general kernels those ratios need not be efficiently
+computable. A sufficient efficient alternative is an identifiable
+event in an ordinary block with flagged matrix $\lambda B$.
+Use an independent coin of bias $\lambda$ for $b_1$. Then
+$\zeta=0$ and $e=(1-\lambda)^k$. The theorem also permits
+arbitrary trajectory flags matching only up to the averaged
+error $\zeta$. Use the same finite-coin convention as on page 6.
+
+\status{Open step}
+For the planted code and encryption kernels we do not have these
+flags. Numerical overlap suffices for proof search and for an
+existential decision conclusion. Efficiently selecting this mass
+would yield an explicit hard negative sampler and preserve the
+security exponent. It does not impose erasure at a marked window.
+The separate \href[page=4]{local.pdf}{interval construction} gives
+an efficient transfer with a different, fully specified local law.
+\end{document}

@@ -1,0 +1,558 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Computational thresholds for edge observations}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\parentnote}{\href{../20261221-182901-planted-recovery/proof.pdf}{the planted recovery note}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\rhoS}{\mathcal I}
+{\color{ink}\huge\bfseries Computational thresholds for edge observations\par}
+{\large What information must a small circuit extract from a single pair of words?\par}
+\medskip
+
+The graph in \parentnote\ replaces an exponentially
+weak single-sample prediction assumption by a search
+problem with constant success probability. Here we
+locate the computational thresholds for that search
+problem and the corresponding detection problem,
+up to absolute factors and polynomial changes of
+circuit budget.
+
+\section{Main result}
+Write $L$ for the number of vertices. For a single
+edge let $B$ be the product of its two latent signs
+and $W$ the observed string. The relevant parameter
+is the largest squared correlation
+\[
+        \mathcal I_s=\sup_g
+                 \operatorname{Corr}(B,g(W))^2
+\]
+over circuit features of size $s$. Under the bounded
+posterior condition on page 2 the thresholds are
+\[
+ \begin{array}{lc}
+ \toprule
+ \text{Graph task}&\text{Squared correlation scale}\\
+ \midrule
+ \text{Detection at constant advantage}&1/L\\
+ \text{Exact recovery up to global flip}&(\log L)/L\\
+ \bottomrule
+ \end{array}
+\]
+The condition holds for the full endpoint observation
+of the Toffoli walk. The upper bounds on what can
+be achieved use a single replacement channel that
+preserves the output of every graph test of bounded
+size. The converse bounds use scalar features, with
+clipping to handle rare values.
+
+\status{Scope}
+These are reductions to a one-edge quantity. They give
+no computational upper bound on that quantity for
+the native walk. In particular, difficulty of processing
+a whole graph does not supply independent evidence
+if one has simply assumed that every single-edge
+feature has small correlation.
+
+\newpage
+\section{Definitions and quantitative theorem}
+Use any laws $P_+,P_-$ on $b$-bit strings. Put
+$P=(P_++P_-)/2$ and let $h$ be defined by
+\[
+        P_\pm(w)=P(w)(1\pm h(w)),\qquad \E_P h=0.
+\]
+Thus $h(w)=\E[B\mid W=w]$ in the fair one-edge
+experiment. Set $h=0$ off the support. All one-edge
+expectations below use $P$. Assume for the necessity
+directions that
+\begin{equation}\label{eq:tail}
+                     P(|h|>1/4)\le L^{-8}.
+\end{equation}
+Use $\mathcal I_s=\sup_g(\E gh)^2/\Var(g)$ with
+constant features assigned zero. Features output
+rationals with binary numerator and positive denominator
+of length at most $s$, and size includes all output
+bits. Circuits are classical nonuniform. The graph
+has iid fair signs on $L$ vertices, and independent
+edges given the signs, with law indexed by the product
+of their labels. The null graph has iid law $P$.
+
+\begin{theorem}\label{th:main}
+For absolute $0<c<C$ and a fixed polynomial $p$,
+put $s'=p(s,L,b)$. For all sufficiently large $L$,
+\begin{enumerate}
+\item Detection gap at least $1/3$ at size $s$ implies
+$\mathcal I_{s'}\ge c/L$. Exact recovery probability
+at least $2/3$ at size $s$ implies
+$\mathcal I_{s'}\ge c\log L/L$.
+\item If $\mathcal I_s\ge C/L$, detection gap at least
+$1/3$ is achievable at size $s'$. If
+$\mathcal I_s\ge C\log L/L$, exact recovery probability
+at least $2/3$ is achievable at size $s'$.
+\end{enumerate}
+Part two requires no assumption \eqref{eq:tail}.
+\end{theorem}
+Exact recovery allows a global flip. The theorem is
+insensitive to replacing a randomized graph circuit
+by its best fixed coins for the designated task.
+
+\newpage
+\section{One bounded comparison channel for every test}
+The following finite argument allows a different
+small edge law to be used in an information bound.
+The existence of a short circuit for the true posterior
+is not required.
+
+\begin{lemma}\label{lem:proxy}
+Under \eqref{eq:tail}, for any test size $s$ there is
+a real function $u$ with
+$\E u=0$, $|u|\le1/2$, such that
+\begin{align}
+  |\E[(h-u)f]|&\le 4L^{-6}
+     &&\text{for all size-$s$ Boolean edge tests},\label{eq:fool}\\
+             \E u^2&\le \mathcal I_{p(s,L,b)}+8L^{-6}.
+                                                    \label{eq:energy}
+\end{align}
+\end{lemma}
+\begin{proof}
+Put $\epsilon=L^{-6}$ and let $h_0$ be $h$ clipped
+to $[-1/4,1/4]$. Then $\E|h-h_0|\le L^{-8}$.
+Start at $g=0$. Consider all Boolean tests of size
+$s$, the constant one, and the current function $g$
+itself. While any such $f$ satisfies
+$|\E[(h_0-g)f]|>\epsilon$, choose one and update
+\[
+ g\ \gets\ \operatorname{clip}_{[-1/4,1/4]}
+    \left(g+\epsilon\,\sgn(\E[(h_0-g)f]) f\right).
+\]
+Since $|f|\le1$, before clipping the squared distance
+to $h_0$ drops by at least $\epsilon^2$. Clipping
+cannot increase that distance. Thus fewer than
+$1+\epsilon^{-2}$ updates suffice. This is an existence
+argument. The selected tests and signs can be fixed as
+advice. When $f=g$ the update simply rescales the
+current value before clipping. It never needs a second
+copy of its full circuit.
+
+Each value of the iterates can be computed exactly
+using a common denominator dividing
+$4(L^6)^j$ after $j$ updates, of polynomial bit length.
+The final $g$ therefore fits size $p(s,L,b)$.
+
+\newpage
+At termination $|\E[(h-g)f]|\le2\epsilon$ for all
+the indicated functions. In particular $|\E g|\le
+2\epsilon$. Set $u=g-\E g$. This gives \eqref{eq:fool}
+and the bound on $|u|$. The self-test gives, writing
+$R=\mathcal I_{p(s,L,b)}$,
+\[
+   \E u^2\le\E g^2\le\E gh+2\epsilon
+       \le\sqrt{R\,\E u^2}+2\epsilon
+       \le\tfrac12 R+\tfrac12\E u^2+2\epsilon .
+\]
+This proves \eqref{eq:energy}. Only $g$ needs a
+rational circuit representation. Centering it by its
+true mean is allowed in the definition of the
+comparison law.
+\end{proof}
+
+\paragraph{Transfer to a graph.}
+Define $\widetilde P_\pm=P(1\pm u)$. These are
+probability laws with the same mixture $P$.
+For any fixed sign assignment and any size-$s$ graph
+test, replacing the edge laws one at a time changes
+acceptance by at most
+\[
+                        4\binom L2 L^{-6}=O(L^{-4}).
+\]
+Indeed fix all the other edge strings as constants and
+apply \eqref{eq:fool}. The polynomial for the feature
+budget may absorb graph wiring and output comparison
+with hardwired labels. This argument also applies to
+the probability of exact recovery after averaging over
+the latent signs. The null law has not changed.
+
+\paragraph{Why the simulation suffices.}
+We do not generate observations from the comparison
+channel in the actual experiment. Its input alphabet
+is the same, and fixing neighboring strings is possible
+regardless of their sampling complexity. Thus a bound
+valid for unrestricted observers under the comparison
+law transfers to size-$s$ observers of the true law.
+The polynomial change of budget goes in the other
+direction, from a graph procedure to a possibly larger
+circuit on a single edge.
+
+
+\newpage
+\section{Necessity for detection}
+Write $v=\E u^2$. Under the null, the density of the
+planted comparison graph is
+\[
+             Z=\E_\sigma\prod_{i<j}
+                       (1+\sigma_i\sigma_j u(W_{ij})).
+\]
+Squaring, using independent signs $\tau$ in the second
+factor and integrating the independent null edges
+gives
+\[
+ \E_{\rm null} Z^2
+       =\E_z\prod_{i<j}(1+v z_i z_j),\qquad z_i=\sigma_i\tau_i .
+\]
+The $z_i$ are iid fair signs. For $Lv<1$, using
+$1+x\le e^x$ gives
+\[
+ \E_{\rm null}Z^2\le
+      e^{-Lv/2}\E_z \exp\big(\tfrac v2(\textstyle\sum_i z_i)^2\big)
+           \le e^{-Lv/2}(1-Lv)^{-1/2}.
+\]
+Indeed introduce an independent standard normal $G$,
+using $\E e^{tG}=e^{t^2/2}$. The middle expectation
+becomes $\E_G\cosh(\sqrt v G)^L\le\E_G e^{LvG^2/2}$,
+which evaluates by rescaling the Gaussian integral.
+The bound $\cosh x\le e^{x^2/2}$ follows by comparing
+Taylor coefficients.
+
+By Cauchy--Schwarz, total variation is at most
+$\tfrac12\sqrt{\E Z^2-1}$. For $Lv\le1/4$ this is
+below $1/6$. The transfer on page 4 excludes an actual
+detection gap $1/3$ for all large $L$. Hence such a
+gap implies $Lv>1/4$, and \eqref{eq:energy} proves
+the detection necessity of Theorem~\ref{th:main}.
+
+\paragraph{No likelihood table.}
+The calculation uses the second moment in an auxiliary
+experiment. The observer never receives either $h$ or
+$u$. The next calculation uses the same $u$ to bound
+the number of distinguishable one-vertex changes.
+
+\newpage
+\section{Necessity for exact recovery}
+Draw a base sign vector $\sigma$ uniformly. Independently
+choose an index $J$ uniformly among its $L$ positions.
+Flip just that bit to obtain $\tau$. The vector $\tau$
+is uniform, so a recovery procedure for the comparison
+graph with labels $\tau$ can be used to guess $J$ if
+the base vector is given as well. For $L\ge3$, the
+single-flip neighbors are distinct even modulo global
+flip. The success probability for the index is at
+least the recovery probability.
+
+With $\sigma$ fixed, let $Q_j$ denote the comparison
+graph law after flipping $j$, let $Q_0$ be the base
+law, and let $\overline Q$ be the average of $Q_j$
+for $1\le j\le L$. All laws have common support since
+$|u|\le1/2$. For either orientation the per-edge
+relative entropy satisfies
+\[
+ \KL(\widetilde P_+\Vert\widetilde P_-)
+   \le \E_P\frac{4u^2}{1-u}\le8v
+\]
+by $\log x\le x-1$, and similarly in reverse.
+Only $L-1$ observations change law, giving
+\[
+  \frac1L\sum_{j=1}^L\KL(Q_j\Vert\overline Q)
+       \le\frac1L\sum_{j=1}^L\KL(Q_j\Vert Q_0)
+       \le8(L-1)v.
+\]
+The difference is $\KL(\overline Q\Vert Q_0)$.
+Averaging over the base gives this upper bound on
+the mutual information between the index and the
+graph with its base.
+
+If the probability of correct index inference is $p$,
+the remaining conditional entropy is at most
+$\log 2+(1-p)\log L$, by also revealing whether the
+guess is correct. Therefore $p\log L-\log2\le8(L-1)v$.
+Actual recovery with probability $2/3$ would imply
+$p\ge2/3-O(L^{-4})$ by the transfer. Applying
+\eqref{eq:energy} proves the second necessity claim.
+This logarithm comes from the need to identify the
+one flipped vertex among all $L$ possibilities.
+
+\newpage
+\section{Sufficiency of a single feature}
+For a feature $g$ of squared correlation $\rho>0$,
+center, orient and scale to obtain $g_0$ with
+$\E g_0^2=1$, $\E g_0=0$ and $\E g_0h=\sqrt\rho$.
+Clip at magnitude $4/\sqrt\rho$, then subtract the
+mean of the clipped feature to get $z$. Since
+$\E |g_0|\mathbf1_{\{|g_0|>4/\sqrt\rho\}}\le
+\sqrt\rho/4$, we have
+\[
+ \E z=0,\quad |z|\le8/\sqrt\rho,\quad
+ a:=\E zh\ge3\sqrt\rho/4,\qquad
+                  \E_{P_\pm}z^2\le2 .
+\]
+In particular a centered edge value $Z_{ij}=z(W_{ij})$
+has mean $a\sigma_i\sigma_j$ given the signs.
+
+\paragraph{Numerical precision.}
+No lower bound on edge probabilities is needed.
+Distinct $s$-bit rational outputs differ by at least
+$2^{-2s}$. For an independent copy $g'$ this gives
+\[
+ \sqrt{\rho\Var(g)}=|\E gh|\le\E|g-\E g|
+ \le\E|g-g'|\le2^{2s+1}\Var(g).
+\]
+Thus $\sqrt{\Var(g)}\ge2^{-2s-1}\sqrt\rho$.
+Nonuniform advice can approximate the centering,
+scaling and clipping parameters to yield dyadic
+outputs uniformly within $L^{-10}$ of $z$ with
+polynomial bit length. In the applications below
+$\rho\ge c/L$. Thus these perturbations change the
+centered means by $O(L^{-10})$, and the second
+moments by $o(1)$. We give the formulas for exact
+values and specify the slack used in the decisions.
+
+
+\newpage
+\subsection*{Detection by triangles}
+Use the statistic
+\[
+           S=\sum_{i<j<k} Z_{ij}Z_{jk}Z_{ik}.
+\]
+It has mean zero under the null and $\binom L3a^3$
+under planting, even conditional on the signs in
+the latter case. Each triangle has second moment
+at most eight. Two different triangles sharing no
+edge are independent conditional on the signs, with
+means independent of the particular signs. Two
+triangles sharing an edge have conditional covariance
+of magnitude at most $2a^4$, by pulling out the
+means of the four other edges and using the variance
+of the common edge. Under the null these covariances
+vanish. Thus in either case
+\[
+                    \Var(S)\le C(L^3+L^4 a^4).
+\]
+The ratio of this variance to the squared mean
+separation is at most
+\[
+                  C'\left((La^2)^{-3}+(L^2a^2)^{-1}\right).
+\]
+For $\rho\ge C_1/L$ with a large enough constant
+$C_1$, thresholding at half the planted mean gives
+gap at least $1/3$ by the second-moment inequality.
+The same is true with a threshold anywhere in the
+middle third of the mean separation, increasing
+$C_1$ if necessary. Since $|z|\le O(\sqrt L)$,
+the dyadic feature approximations on page 7 change
+$S$ by $O(L^{-6})$, whereas the mean separation is
+at least of order $L^{3/2}$. The threshold can also
+be hardwired to this precision.
+
+\paragraph{Rarer features.}
+A large value of $\rho$ need not be realized by a
+balanced Boolean test with advantage of order
+$\sqrt\rho$. The normalization and clipping permit
+a useful feature to concentrate on a small part of
+the edge alphabet. This is the reason to work with
+a squared correlation criterion.
+
+\newpage
+\subsection*{A matrix estimate with bounded second moments}
+Let $D$ be a symmetric $m$-by-$m$ random matrix with
+zero diagonal and independent centered upper entries,
+of second moments at most two and magnitude at most
+$H\ge2$. For integers $k\ge1$ with $kH^2\le m$,
+\begin{equation}\label{eq:trace}
+          \E\operatorname{tr}D^{2k}\le
+                          m(k+1)(16mk)^k .
+\end{equation}
+To verify the bound, expand along closed walks.
+Each nonzero contribution must traverse every
+distinct edge at least twice, so it visits $v\le k+1$
+distinct vertices. Put $j=v-1$. There are at most
+\[
+                     m^{j+1}4^k(2k)^{2k-j}
+\]
+such sequences. Choose the initial vertex, designate
+the $j$ steps introducing new vertices, choose their
+names, and allow at most $2k$ old names on each other
+step. Ignoring closure increases this count. If the
+walk has $e$ distinct edges, its absolute expected
+product is at most
+$2^e H^{2k-2e}\le 2^j H^{2k-2j}$ since $e\ge j$.
+Multiplication gives
+\[
+ m\,4^k(4mk)^j(4k^2H^2)^{k-j}
+                         \le m(16mk)^k .
+\]
+Sum over $0\le j\le k$. This proves \eqref{eq:trace}.
+
+With $m=\lfloor L/2\rfloor$ and $k=\lceil4\log L\rceil$
+we obtain
+\[
+                 \Pr[\|D\|\ge 16\sqrt{mk}]\le L^{-4}
+\]
+for large $L$, by Markov's inequality and
+$\|D\|^{2k}\le\operatorname{tr}D^{2k}$. We will also
+use the elementary scalar bound for independent
+centered variables of magnitude at most $H$ and
+total variance at most $V$,
+\[
+   \Pr[\textstyle\sum_i X_i\ge t]\le
+                             \exp(-c\min(t^2/V,t/H)).
+\]
+Indeed for $0\le\lambda H\le1$ use
+$e^{\lambda X_i}\le1+\lambda X_i+\lambda^2X_i^2$,
+multiply expectations, and take
+$\lambda=\min(t/(2V),1/H)$ for positive $V$.
+
+\newpage
+\subsection*{Recovery of all signs}
+Use the first $m=\lfloor L/2\rfloor$ vertices for
+training and form the symmetric matrix of $Z_{ij}$
+with zero diagonal on them. Its conditional mean
+is $a(ss^\top-I)$ for their sign vector $s$. For
+$\rho\ge C_2\log L/L$ the centered entries are
+bounded by $H=10/\sqrt\rho$ with second moments
+at most two. The hypothesis on $kH^2$ in
+\eqref{eq:trace} holds for sufficiently large $C_2$,
+and the norm error $16\sqrt{mk}+a$ from $ass^\top$
+is below $am/100$ with probability at least $1-L^{-4}$.
+Increase $C_2$ to leave room for the dyadic errors,
+whose matrix norm is bounded by $mL^{-10}$.
+
+As on page 6 of \parentnote, take
+$\lceil2\log_2 L\rceil$ matrix powers and choose
+a nonzero column with maximum Rayleigh quotient,
+using a fixed default if necessary. The spectral
+estimate gives a rounded sign vector agreeing in
+some orientation on at least $96\%$ of the training
+vertices. All computations use polynomial bit
+length. For each of the other vertices use the
+sign of the sum of its edge features weighted by
+the estimated training signs. In the correct
+orientation its mean before rounding the features
+is at least $0.9am$. The remaining summands after
+centering are independent conditional on the
+training data and signs, with variance sum at most
+$2m$. The scalar bound of page 9 with threshold
+$0.8am$ gives failure at most $e^{-c' m\rho}$.
+Feature rounding costs at most $mL^{-10}$ and fits
+the slack.
+
+Re-estimate the training signs using the other
+vertices and analyze the ideal sums against their
+true labels. Their error probabilities are likewise
+at most $e^{-c'(L-m)\rho}$. If the first completion
+was correct these ideal sums agree up to orientation
+with those actually used. A union bound gives the
+required conclusion. This finishes the proof of
+Theorem~\ref{th:main}.
+
+\newpage
+\section{Specialization to the stationary Toffoli walk}
+Use the exact model and conventions of page 2 in
+\parentnote. In particular $T=(2n^4+5)^3$, the root
+$X$ is iid uniform over ordinary positive Toffolis,
+and the endpoint $Y$ follows $T$ ordinary attempts
+of the half-lazy nonwrapping width-four fixed-product
+walk, including self. Every attempt draws a uniform
+start $I_j$. The color $\chi$ is positive on residues
+$2,3,4,5$ modulo eight and negative elsewhere.
+For the entire pair $W=(X,Y)$ the posterior satisfies
+\[
+   h(W)=\E[S_T\mid W],\qquad
+                S_T=T^{-1}\sum_{j=1}^T\chi(I_j).
+\]
+The colors are iid fair signs in the unconditioned
+experiment. By Jensen and the exponential moment
+bound for such signs,
+\[
+        \E e^{t h(W)}\le \E e^{t S_T}\le e^{t^2/(2T)},
+        \qquad P(|h|>1/4)\le 2e^{-T/32}.
+\]
+For $L=2^{\lfloor n^\delta\rfloor}$ with $0<\delta<1$
+this is below $L^{-8}$ eventually. All four bounds
+of Theorem~\ref{th:main} therefore apply.
+
+\paragraph{One further simplification.}
+Write $a(s)$ for the best absolute correlation
+$\E_P h f$ of a size-$s$ Boolean test. Then
+\[
+       4a(s)^2\le\mathcal I_{s+O(1)},\qquad
+              \mathcal I_s\le C\,a(\poly(s,L,b)).
+\]
+For the second inequality use the clipped feature of
+page 7 of squared input correlation $\rho$. Its
+correlation after division by $16/\sqrt\rho$ and
+translation by $1/2$ is at least $3\rho/64$.
+A threshold of $g$ itself realizes at least this
+advantage, since the rescaled clipping is monotone
+up to orientation and is a mixture of thresholds.
+Every nontrivial cut of the finite output range
+can use an attained rational as advice. This last
+argument does not require any numerical lower bound
+on $\rho$.
+
+\newpage
+\section{What this changes about the assumption}
+For this graph family, computational hardness at
+constant advantage amounts, up to size overhead and
+constant factors, to bounding the one-edge feature
+quantity at the scale $1/L$ for detection or
+$\log L/L$ for exact recovery. These implications
+work at the same $L$. They give more quantitative
+information than a hybrid over all edges.
+
+The comparison channel supplies an equivalent
+approximation problem. Given an observer budget, seek
+a mean-zero real function $u$ on pairs of words with
+$|u|\le1/2$ and
+\[
+      \E_P u^2\ll 1/L,\qquad
+      |\E_P[(h-u)f]|\le O(L^{-6})
+                   \quad\text{for all tests in that budget}.
+\]
+For this direction $u$ need not be represented by a
+circuit. Existence rules out detection at constant
+advantage by the argument on pages 4--5. In the other
+direction, low computational correlation for a larger
+budget gives such a $u$ by Lemma~\ref{lem:proxy}.
+
+\paragraph{Which part is conjectural?}
+The probability bound on the posterior is proved.
+Its scale by itself gives only $\E_P h^2\le1/T$.
+The necessary computational estimate would be far
+smaller at the growing graph sizes considered here.
+The argument supplies no construction of the
+comparison channel at that smaller scale from the
+probability bound alone.
+
+\paragraph{Relation to obfuscation.}
+The marked comparison follows from either graph
+hardness premise by Theorem 2 of \parentnote\ and
+the single-bit temporal reduction. The path compiler
+is an additional dependency for iO. Thus this result
+describes what would be required of an independent
+hardness reduction to the graph problem. Invoking
+a lower bound at a different edge law would require
+proving the transformation of that law.
+\end{document}

@@ -1,0 +1,375 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}From encryption correctness to local rewrite proofs}
+\fancyhead[R]{\small\color{ink}Research note \quad 22 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} A public-key starting point for the planted experiment\par}
+{\large From a proof of disjoint openings to a short legal rewrite path\par}
+
+\status{Main result}
+Passive one-bit encryption security, with a specific efficiently
+provable correctness property, supplies the planted comparison
+in the \href[page=11]{proof.pdf}{first note}. For a concrete
+example we verify the correctness property for the subset-sum
+encryption of \href{https://courant.nyu.edu/~regev/papers/qcrypto.pdf\#page=32}{Regev, Section 5},
+with parameters chosen so that a single generated key works
+for \emph{every} choice of encryption coins except on a negligible
+key event. We use published encryption security as a black box.
+
+This gives a connection to a public-key assumption with an
+existing worst-case security foundation. It still leaves the
+distributional issue of moving from an inserted word to the
+ordinary walk. It also leaves the decision issue involved in B.
+The rates and choice of adversaries matter.
+
+\section{The interface}
+For security parameter $t$, draw a fresh public key $p_k$ and
+private generation data $s_k$. Encryption is a public Boolean
+circuit $\operatorname{Enc}(p_k,b;u)$ on one bit $b$ and coins
+$u$. Form the public system
+\begin{equation}\label{eq:open}
+                   C_{p_k,c}(u):\quad
+                    \operatorname{Enc}(p_k,1;u)=c .
+\end{equation}
+Use one bounded constraint per gate and per required output.
+Let $c$ be a fresh encryption of either zero or one. In the
+latter case the sampler knows a satisfying assignment. The
+condition on the former case is the following.
+
+\begin{definition}[Provable disjoint openings]\label{def:disjoint}
+For each generated zero ciphertext, the sampler can use its
+private data to write a refutation of \eqref{eq:open} in
+polynomial time in the local proof rules of
+\href[page=2]{proof.pdf}{Definition 1 of the first note}.
+A common polynomial bound on all these proofs is known before
+sampling. We allow conditioning the key law on an efficiently
+checked private event of probability $1-\eta_t$, for which we
+charge the change in security.
+\end{definition}
+
+Small average decryption error alone would not ensure this
+condition. Even one exceptional opening as a one could make the
+public formula satisfiable. The private key and the refutation
+are not in the challenge.
+
+\newpage
+\section{Security composition}
+
+Use positive ordinary Toffolis with distinct wires and two unordered
+controls. Words act rightmost first on all states. For even
+$n\ge26$ let $M=2n^4+5$, $w=M-3$, $T=M^3$. The full uniform
+initial word has independent letters. The ordinary kernel $K$
+holds with probability one half. Otherwise it selects a uniform
+nonwrapping four-slot window and redraws uniformly at fixed
+product including self. A legal step can use any such redraw.
+
+Let $\epsilon_t(s)$ be the acceptance gap for passive encryption
+of zero versus one, including the public key in the observation,
+before any conditioning. Put $t=\lfloor n^\rho\rfloor$ with
+$\rho$ a sufficiently small fixed positive rational. Use the
+guarded word of \href[page=3]{proof.pdf}{Theorem 2 of the first
+note} for $C_{p_k,c}$ with the public proof bound. Pad the word
+to a common even $l\le n^\alpha$ for fixed $0<\alpha<1$. Choose
+$\rho$ after the polynomial costs so that the short prefix path
+takes at most $M$ edits. Denote the word by $V$ and its equal-pair
+counterpart by $U$.
+
+\begin{theorem}[A short path from provable correctness]\label{th:enc}
+Draw $X$ uniformly. Delete the first $l/2$ equal disjoint
+adjacent pairs from the scan $(1,2),(3,4),\ldots$ to get $Q$.
+On failure set $X=UQ$ with a fresh uniform tail. Return
+$(X,Y)$ with $Y$ obtained by $T$ ordinary attempts from $VQ$,
+replacing the walk by holds on more than $3T/4$ nonhold attempts.
+Under Definition~\ref{def:disjoint} and the guarded path construction,
+\begin{enumerate}
+\item the zero branch has a sampler-known path of at most $T$
+steps, and the one branch has a sampler-known input of disagreement,
+\item each size-$s$ test has gap at most
+$\epsilon_t(s')+2\eta_t$ with polynomial overhead,
+\item on the zero branch success in producing any proof for a
+fixed sound polynomial-time equality verifier with polynomial
+witness bound is at most that same quantity, with the appropriate
+overhead.
+\end{enumerate}
+With a robust independent contradiction on both sides as in
+\href[page=12]{proof.pdf}{Theorem 7 of the first note},
+the labels become equal-product distances $\le T$ and $>2T$,
+and the proof bound applies to short paths.
+\end{theorem}
+
+\newpage
+\begin{proof}
+For zero, move the selected pairs to the front, recolor them,
+follow the prefix proof and concatenate the remaining sampled
+steps. This costs at most $(l/2)(M+1)+M+3T/4<T$ eventually.
+For one, the encryption coins and public gate computation
+give a satisfying assignment. On an input with the source and
+selectors one and the guarded work bits zero, the compiled word
+changes its destination. Apply $Q^{-1}$ to this input to obtain
+a physical disagreement between the released words.
+
+The words can be generated from the public key and ciphertext
+alone and independent postprocessing coins. The reduction needs
+no key-conditioning test, since its output law changes by at
+most $\eta_t$ per branch upon conditioning. A prover followed
+by its verifier accepts with probability zero on unequal products.
+For the distance version conjoin the fixed contradiction before
+compilation. Use the argument of the first note with the class
+of all satisfiable public systems of the present size, guessing
+the system and its satisfying assignment in the worst-case
+verifier. The same choice of contradiction then defeats all
+satisfiable systems and every common suffix to length $M$.
+This last choice can require nonuniform advice.
+\end{proof}
+
+\paragraph{Exact uniform root in the transfer theorem.}
+To use \href[page=11]{transfer.pdf}{the repeated overlap theorem},
+define $L$ to output $VQ$ on the zero branch with no subsequent
+walk. Leave the actual $X$ unchanged on extraction failure and
+also return $X$ as the second word there. For the negative
+comparison use the one branch conditioned on successful extraction.
+The extra cost in the gap is at most $e^{-n/4}$, by the binomial
+calculation on page 10 of the first note. Thus one may substitute
+$\epsilon_t(s')+2\eta_t+e^{-n/4}$ for the code gap on pages 9--15
+of the transfer note, using this new $L$. The required heat overlap
+must be checked for precisely this distribution. Merely having a
+private short proof gives no estimate of it.
+
+\paragraph{Uniform reductions.}
+For a uniform comparison, widths corresponding to one inner $t$
+form a polynomial-size interval. A uniform reduction for verification
+success may choose a uniform outer width among the matching even
+ones. Success probabilities are nonnegative, so any inverse-polynomial
+success along a subsequence remains inverse polynomial up to this
+factor. For a signed decision gap, estimate the sign and a maximizing
+width by sampling both public encryption experiments at each
+candidate width to an inverse-polynomial precision below the proposed
+gap. Polynomially many samples suffice by bounded-sum concentration,
+since both experiments can be sampled without a challenge. Use
+the selected width and sign on one fresh challenge. At nonuniform
+sizes one may instead fix the width and sign in advice.
+
+\newpage
+\section{Verifying the proof condition on a concrete system}
+
+Use the group $(\mathbb Z_p)^{t+1}$ with coordinatewise addition
+and an odd prime $p=\poly(t)$. Use public vectors
+$g_i=(a_i,b_i)$ for $1\le i\le m$, and the offset
+$h=(0,\ldots,0,\lfloor p/2\rfloor)$. A ciphertext under bit
+$b$ is
+\begin{equation}\label{eq:encryption}
+                   c=b h+\sum_{i=1}^m u_i g_i,
+                   \qquad u_i\in\{0,1\}
+\end{equation}
+with independent fair $u_i$. This is the one-bit construction
+of \href{https://courant.nyu.edu/~regev/papers/qcrypto.pdf\#page=32}
+{Regev, Section 5, page 32}. The sampler has a private linear
+functional
+\[
+          \ell(a,b')=b'-\langle s,a\rangle\bmod p,
+          \qquad e_i=\ell(g_i)
+\]
+where the $e_i$ use centered representatives.
+Suppose
+\[
+                    |e_i|\le B_0,\qquad
+                    2mB_0<\lfloor p/2\rfloor .
+\]
+Then every zero encryption has $\ell(c)$ in the interval
+$[-mB_0,mB_0]$ modulo $p$, and every one encryption is in that
+interval translated by $\lfloor p/2\rfloor$. The sets are disjoint.
+This reasoning is used only with private generation data.
+
+\begin{proposition}[A polynomial local refutation]\label{prop:local}
+For $m,p$ polynomial in $t$, the preceding private data supply
+Definition~\ref{def:disjoint}. The public formula can be generated
+without $\ell$ and without knowledge of the actual $u_i$.
+\end{proposition}
+
+\paragraph{Local arithmetic convention.}
+A residue uses $d_p=\lceil\log_2 p\rceil$ bits. Extend the
+arithmetic gates to all bit strings by interpreting inputs
+modulo $p$, returning the canonical binary representative.
+Use fixed fan-in-two Boolean circuits for addition and
+multiplication by a known constant. Even a truth table
+realization on a fixed number of residues costs only polynomial
+size. Compile \eqref{eq:open} using a fixed order of the sums,
+one coordinate at a time, retaining all intermediate variables.
+The word sizes can be padded to remove any dependence on the
+particular public constants.
+\newpage
+\begin{proof}[Proof of Proposition~\ref{prop:local}]
+We first justify every use of a local arithmetic identity. On a
+fixed number of residue inputs there are $O(\log t)$ input bits.
+To prove an identity between two circuits on those bits, introduce
+extension gates for the test of each binary prefix of an assignment.
+Conditioned on a full assignment, derive the values of each
+input and then each internal gate by bounded implications.
+For an output-bit equality or the truth of a Boolean output,
+combine the two extensions of each prefix by one bounded
+inference and proceed to the root. This is polynomial since
+there are polynomially many assignments. A conditional assertion
+about membership in an interval can use a separate Boolean
+membership gate and prove the implication between those gates.
+This argument uses bounded arity even when a residue has more
+bits than the fixed local inference bound. We never infer
+from an entire unbounded list of arithmetic equations in one step.
+
+Under a purported opening of $c$ as a one, apply the private
+linear functional to the public coordinate equalities. Form
+its circuit with the coefficients hardwired, using fresh
+extension gates. Propagate equality of corresponding output
+bits gate by gate. The value on $c$ is the known constant
+$\ell(c)$. On the other side distribute the constant coefficients
+through the sums by a sequence of residue identities on at most
+three inputs. Reassociate the resulting list, permute summands
+by adjacent exchanges, and regroup by $i$. Each exchange is a
+bounded-input arithmetic identity with its effect propagated
+to the final circuit output. The list has $O(m(t+1))$ terms.
+Using a fresh copy at each operation still costs polynomial size.
+For each occurrence of $u_i$ use the same common bit. By its
+two possible values the corresponding term is $u_i e_i$,
+and the offset contributes $\lfloor p/2\rfloor$. We have derived
+equality of the binary outputs of
+\[
+           \ell(c)=\lfloor p/2\rfloor+\sum_i u_i e_i\bmod p .
+\]
+For each partial sum of the right-hand error terms introduce
+a membership test for the interval $[-iB_0,iB_0]$ modulo $p$.
+The transition from the preceding test to the next one is an
+identity on one residue and a bit. The final membership test and
+the offset imply disagreement with the known value of $\ell(c)$.
+Use the same bounded-input calculation to derive this contradiction
+with the output equality. This writes a local proof from private
+data, and all costs have public polynomial bounds.
+\end{proof}
+
+\newpage
+\section{Parameters and scope of the external security input}
+
+Here is one asymptotic parameter check. It uses the encryption
+family and the general hypotheses of the security result, with
+additional space for \emph{simultaneous} correctness. Write $t$
+for the dimension, take the first prime $p$ above $t^4$,
+$m=2(t+1)\lceil\log_2 p\rceil$, and $\alpha_{\rm enc}=t^{-3}$.
+For large $t$, $t^4<p<2t^4$ by Bertrand's postulate. Polynomial
+size here is in $t$, so even enumeration and trial division
+would suffice to fix the public prime. Use Regev's
+$\overline\Psi_{\alpha_{\rm enc}}$ for the ideal key noise.
+In the source convention one rounds a centered Gaussian of
+standard deviation $\alpha_{\rm enc}p/\sqrt{2\pi}$ and reduces
+modulo $p$. Take $B_0=t^2$. The standard deviation is $O(t)$.
+The union bound over $m$ samples and the Gaussian tail give
+\[
+ \eta_t=\Pr[\exists i:\ |e_i|>B_0]\le e^{-\Omega(t^2)} ,
+       \qquad 2mB_0=O(t^3\log t)<\lfloor p/2\rfloor .
+\]
+Sample keys with this private bound, or use a correct default
+on failure. The default may use zero errors. This changes
+the joint public distribution by at most $\eta_t$ per branch.
+One can also truncate on the pre-reduction rounded value instead
+of the residue, with the same bound.
+
+For completeness the bounded version permits polynomial-bit
+sampling with negligible error. On the interval of integers
+$[-B_0,B_0]$ use the rounded Gaussian cell probabilities
+normalized on that interval. The density before rounding is
+$(\alpha_{\rm enc}p)^{-1}
+\exp[-\pi x^2/(\alpha_{\rm enc}p)^2]$.
+Its exponential argument has magnitude $O(t^2)$ there.
+Integrate its Taylor polynomial on each unit cell, to absolute
+error $\exp(-\Omega(t^2))$ per entry by using a sufficiently
+large constant times $t^2$ terms and polynomial bit precision.
+For the remainder use $|z|^{h+1}/(h+1)!$ at $z\le0$.
+Rational approximations to $\pi$ of polynomial bit accuracy
+suffice, for example by the arctangent series at $1/5$ and
+$1/239$ in Machin's identity. Clip roundoff below zero,
+renormalize and round on a binary grid. Total error remains
+$e^{-\Omega(t^2)}$ and the support stays inside the bound.
+
+\newpage
+\paragraph{What the cited result supplies.}
+We take the passive encryption security assertion as an external
+input. \href{https://courant.nyu.edu/~regev/papers/qcrypto.pdf\#page=34}
+{Regev, Section 5, Lemma 5.4 and the paragraph immediately
+preceding it} states the security connection for the subset
+encryption. The displayed hypotheses include a fixed positive
+slack in $m\ge(1+\varepsilon)(t+1)\log_2 p$, a polynomial
+prime for the specified application and the rounded noise family.
+The corresponding threshold in
+\href{https://courant.nyu.edu/~regev/papers/qcrypto.pdf\#page=18}
+{Theorem 3.1} is $\alpha_{\rm enc}p>2\sqrt t$.
+The choices here have slack one in the first inequality and
+$\alpha_{\rm enc}p>t$ in the second for large $t$. The source
+gives a worst-case quantum security foundation, with the
+approximation parameters and algorithms stated there. This is
+provenance for the passive security premise. It is not a new
+lower bound or an analysis of the underlying computational problem.
+
+\paragraph{Adversary and precision warnings.}
+The paper states an efficient-algorithm guarantee. The use of
+the result for uniform polynomial-time observers takes the
+corresponding worst-case premise with matching length quantifiers.
+In particular, ruling out nonnegligible success on an infinite
+subsequence requires hardness with the corresponding scope.
+For our nonuniform polynomial-size conclusions we assume the
+passive security premise at nonuniform size explicitly. We
+do not promote the uniform theorem to that assertion. Nor do we
+infer $2^{-t^\gamma}$ advantage from a negligible-only hypothesis.
+A one-sided path bound transfers at the same precision as the
+public-key gap plus the stated errors. The rate for B and the
+conditional iO implication requires its own quantitative premises.
+
+\paragraph{Conclusions for the project.}
+This is an alternative to the fixed-weight code pair. It provides
+an efficient public assertion, a sampler-known short refutation
+or satisfying assignment, and hence hard planted path search
+assuming passive security and the guarded compiler. With an
+independent robust contradiction it gives a planted near-versus-far
+decision in which both sides are equivalent. For the original
+two endpoints one still needs the mathematical transfer estimate
+for the actual inserted law. For B there is still a local
+prediction problem, isolated in
+\href[page=10]{orientation.pdf}{the orientation note}.
+No unconditional security assertion about the ordinary walk
+follows from the public-key theorem.
+
+\end{document}

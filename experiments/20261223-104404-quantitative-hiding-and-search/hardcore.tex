@@ -1,0 +1,655 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A hard-core bit for the stationary walk}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\B}{\mathsf B}
+\newcommand{\hc}{\mathsf{HC}}
+\newcommand{\OW}{\mathsf{OW}}
+\newcommand{\GL}{\mathsf{GL}}
+\newcommand{\app}[2]{\href[page=#1]{limited.pdf}{#2}}
+\newcommand{\mq}[2]{\href[page=#1]{masked.pdf}{#2}}
+\newcommand{\Chi}{\chi}
+\begin{document}
+{\LARGE\bfseries\color{ink} Where the hard-core bit becomes B\par}
+{\large An ordinary one-way image, a stationary walk and a random direction\par}
+
+\status{Main theorem for independent review}
+Take $s\in\F^k$ uniform, with $k=\lceil n^\alpha\rceil$
+for any fixed rational $0<\alpha<1$. Give its one-way
+image $f(s)$. The usual Goldreich--Levin question is to
+predict $r\cdot s$ for an independent uniform public $r$.
+We give additional classical data and keep $r$ marginally
+uniform in every experiment.
+
+The ordinary walk supplies $n$ fair bits $Z$ from
+repeated gates in the initial word, and a public
+observation $V$ containing the terminal word. Generate
+a uniform $n$-by-$k$ matrix $A$, independently, and
+publish
+\[
+                f(s),\quad V,\quad A,\quad u=Z+As,
+                          \quad r=A^\top h .
+\]
+Choose $h$ independently by taking each bit one with
+probability $p$, conditioned on a nonzero vector.
+The solver need not receive $h$.
+\begin{center}
+\begin{tabular}{@{}p{.37\linewidth}p{.55\linewidth}@{}}
+\toprule
+Guarantee & Sufficient assumption\\
+\midrule
+Hard to find any preimage of $f(s)$ for every $p$ &
+Ordinary quantitative one-wayness at polynomial size\\[4pt]
+Hard to predict $r\cdot s$ for $np\ge n^\eta$,
+any fixed $\eta>0$ &
+Ordinary quantitative hard-core bit at polynomial size\\[4pt]
+Hard to predict $r\cdot s$ at $p=1/n$ &
+\textbf{Equivalent to B} given that same ordinary
+hard-core bit guarantee\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Security means stretched-exponential precision against
+each polynomial circuit size. The prediction claims
+hold for classical and quantum circuits separately.
+The quantum hard-core premise follows from quantum
+one-wayness at this same size and precision. A
+classical sufficient source is the one-way function
+from the worst-case Max-Cut bound specified on page 9.
+
+\status{Limit}
+The dense prediction theorem and the search theorem
+are independent evidence. The sparse prediction
+implication from either ordinary premise is open.
+
+\newpage
+\section{An iid source of candidate bits}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls,
+rightmost-first products on all physical states,
+$M=2n^4+5$, $w=M-3$ and $T=M^3$.
+An ordinary attempt holds with probability $1/2$,
+otherwise redrawing the ordered four letters at
+a fresh uniform nonwrapping window at fixed product,
+uniformly including self. In B one gives the entire
+iid initial word, a uniform mark and the whole terminal
+list at $T$, with or without a compulsory initial
+redraw at that mark.
+
+Use the following classical source $(Z,V)$.
+\begin{enumerate}
+\item Draw the iid initial word. Partition its first
+$M-1$ letters into pairs starting at odd positions.
+Call a pair active if its letters are equal. The
+number $N$ of active pairs is binomial with mean
+$(M-1)/(2d)=(2+o(1))n$. If $N<n$, use a failure
+symbol for $V$ and independent uniform $Z\in\F^n$.
+This has probability $e^{-\Omega(n)}$ by the
+binomial lower tail.
+\item Otherwise select a uniform $n$-subset of the
+active pairs. Order them by position. Give their
+locations, all original letters outside this subset,
+and two candidate gate names at each selected pair.
+One is its actual name, the other independent uniform.
+The bit $Z_i$ specifies the location of the actual name
+in a fair ordering. On a tie still use a fair bit.
+\item Run the ordinary walk from the actual original
+word and include the whole terminal list in $V$.
+\end{enumerate}
+All choices in the source are independent of $s,A,h$.
+Given the selected positions and the other original
+letters, the actual names are iid uniform. The selection
+rule sees only whether pairs agree. Hence one can
+equivalently generate the two names independently and
+use a uniform $Z$ to select them before walking.
+
+Let $\mathsf U$ denote $(Z,V)\approx_c(Z',V)$ for
+independent uniform $Z'$. All computational statements
+are for nonuniform classical Boolean tests or quantum
+tests with classical descriptions and clean ancillas
+on classical inputs. A bound means some fixed
+$\gamma>0$ against each polynomial size eventually at
+every even $n$, with gap, prediction excess or inversion
+success at most $2^{-n^\gamma}$. At length $k$ use
+$2^{-k^\gamma}$ and all sufficiently large $k$.
+
+\newpage
+\section{The complete vector is equivalent to B}
+\begin{lemma}\label{u}
+The preceding $\mathsf U$ and B are equivalent.
+\end{lemma}
+\begin{proof}
+Suppose B holds. By the
+\href[page=2]{squares.pdf}{fixed-square comparison},
+changing the displayed name in any active pair of
+the original word to a fresh independent uniform name
+is hidden, at polynomial loss. Indeed restrict to
+each possible old name, average over the new one and
+put back the displayed letters as specified by that
+comparison. Locations can be fixed. For clarity,
+the terminal is still correlated with the original
+word, by the symmetry of the independent name redraw
+at stationarity. To restrict to selected pairs, fix
+the random ordering that selects the first $n$ active
+pairs in that ordering. Whether a location is selected
+is invariant under any such name refresh.
+
+Telescope the selected refreshes on the displayed
+word by removing one at a time from the left, with
+subsequent operations as common postprocessing.
+The completed comparison has independent uniform
+names on all selected slots given the exterior,
+positions and terminal. Insert the displayed names at
+fresh fair positions with fresh partners. In the
+original arm this gives $(Z,V)$. In the refreshed
+arm the position bits are independent of everything
+else. The marginal of $V$ may have changed.
+Compare those marginals too, by dropping the bits,
+then add fresh bits. This costs a factor two.
+
+Conversely, fix an aligned pair location $i$. Use
+only records in which it was selected. Given $V$
+and the position bits, a test may swap the two
+candidates privately at that location and ask
+whether its decision changed. More precisely compare
+the observation to flipping the single input bit
+$Z_i$ there, with the index in the selected order
+computed from the record. Under the independent arm
+of $\mathsf U$ this has identically zero gap. Thus
+the real gap is at most twice the $\mathsf U$ gap.
+Reconstruct all selected names using the bits supplied.
+Flipping this bit implements a fresh uniform redraw
+on the displayed active pair while retaining every
+other actual letter.
+
+Given the whole original word with that pair active
+and $N\ge n$, the selection probability is $n/N$.
+Accept additionally with probability $N/((M-1)/2)$,
+computable from the record. The resulting weight
+is the constant $2n/(M-1)$. This loses only a
+polynomial factor. The excluded case $N<n$ costs
+$e^{-\Omega(n)}$ before polynomial conditioning.
+\newpage
+Thus resampling the name of any aligned square in
+the displayed word is hidden. To compare fixed
+$gg$ with $hh$, restrict to either displayed square
+at cost $d^2$ and compare with the common refreshed
+conditional law. This is the original insertion game
+at every odd start. Reversing the full order of both
+words exchanges odd and even starts because $M$ is odd.
+It preserves the iid law and all transition probabilities
+since reversing an involutive word inverts its product.
+The \href{squares.pdf}{square theorem} gives B.
+\end{proof}
+
+\paragraph{An unmarked alternative.}
+Given two complete lists compare the ordinary pair
+to the one obtained by resampling the name of one
+uniform active aligned pair in the displayed first
+list. If no pair is active, do nothing. No position
+is supplied. This is again equivalent to B. The forward
+direction uses the same fixed-location bound, with
+the selection probability computable from unchanged
+activity flags. Conversely repeat this public operation
+$M^2$ times. Conditional on the set of active sites,
+the probability of missing any such site is at most
+$M e^{-M}$ when the set is nonempty. The resulting
+independent refill absorbs every individual active
+refresh. Telescoping and comparing through that refill
+give the single-location guarantee used above.
+
+\section{A low-degree approximation}
+Let $P$ denote the probability masses of $(Z,V)$.
+For fixed $0<\xi<1$ put $t=\lfloor n^\xi\rfloor$.
+There are signed masses $\widetilde P$ with
+\[
+  \sum_{z,v}|P(z,v)-\widetilde P(z,v)|\le\eps,\qquad
+          \eps\le2^{-n^{\xi/6}},
+\]
+such that $z\mapsto\widetilde P(z,v)$ has binary
+Fourier degree at most $2t$ for each $v$.
+To see this apply \app{2}{Lemma 1 of the limited
+independence note} to the original pair at the
+four-slot alignment starting at one. Use the actual
+selection and candidate channel as stochastic
+postprocessing. Its error in absolute mass cannot
+increase. On failure it adds no degree.
+\newpage
+On success fix a public record $v$. Each $z$ reconstructs
+one starting word. The probability weight of selecting
+those positions, ordering the candidates and drawing
+their partners is constant in $z$, including on ties.
+Most importantly each aligned quartet has \emph{the
+same product} for every $z$: a repeated pair lies
+wholly within it and has product identity.
+The conditional iid mass of a representative is constant.
+Each summand in the cited degree approximation therefore
+depends on at most $t$ quartets at this fixed record,
+hence on at most $2t$ candidate bits. This also explains
+the use of odd starts and $M=1\bmod4$.
+
+Set
+\[
+  c_v(l)=\sum_z\widetilde P(z,v)(-1)^{l\cdot z},
+       \quad q(v)=\sum_z|\widetilde P(z,v)|,\quad
+  D_t=\sum_{i=0}^{2t}\binom ni=2^{O(t\log n)} .
+\]
+Then $|c_v(l)|\le q(v)$, $\sum_v q(v)\le1+\eps$
+and $c_v(l)=0$ for $\wt(l)>2t$. In particular:
+\begin{enumerate}
+\item Every specified parity of more than $2t$ bits
+has prediction excess at most $\eps/2$ even with
+unlimited computation given $V$.
+\item $\widetilde P(z,v)\le 2^{-n}D_t q(v)$ by
+Fourier inversion.
+\item If every nonempty parity of weight at most $4t$
+has efficient prediction excess at most $\eta$,
+then the $\mathsf U$ gap is at most
+\[
+  2D_t\eta+ 2\eps+
+                 \sqrt{\eps(1+2D_t^2\eta)} .
+\]
+\end{enumerate}
+The last assertion uses the positive submeasure behind
+the approximation and a second moment of the projected
+test. See Appendix~\ref{app:transfer}. Applying the
+absolute mass error separately to every Fourier
+coefficient would cost $D_t\eps$, which need not
+be small. The appendix also shows that a single
+\emph{uniformly marked} candidate bit is enough for the
+computational hypothesis.
+
+\newpage
+\section{An ordinary search guarantee and a statistical sketch}
+Choose the independent $s,A$ on page 1. Denote by
+$\OW(f)$ the ordinary quantitative one-wayness of $f$
+on uniform inputs, allowing any preimage. Use a
+deterministic polynomial-time family $f_k$. For an
+independent public choice $h$ the solver has
+$f(s),V,A,u=Z+As,h,r=A^\top h$. Random choices of $h$
+can also be fixed in the reduction.
+
+\begin{theorem}\label{search}
+Under $\OW(f)$, finding any preimage from this view
+has stretched-exponentially small success, even for
+sparse $h$. Without $f(s)$ the tuple $(V,A,u)$ is
+statistically close at this precision to $(V,A,U_n)$
+with $U_n$ independent uniform. On matrices of full
+column rank this publishes $n-k$ independent linear
+forms of $Z$ through the coset $u+\mathrm{im}(A)$.
+\end{theorem}
+\begin{proof}
+Use page 5 with $\xi<\alpha\theta$ if the one-way
+exponent is $0<\theta<1$. Replacing $P$ by the signed
+law loses at most $\eps$ in success. Bound its mass
+by $2^{-n}D_t q(v)$. With uniform $Z$, the vector
+$u$ is independent uniform even at fixed $s,A$.
+The resulting success is at most
+\[
+          \eps+D_t(1+\eps)2^{-k^\theta}.
+\]
+Indeed each $v$ is independent advice in a simulation
+that samples $A,u$ and uses the ordinary one-way image.
+The bound is stretched exponential since
+$\log D_t=o(k^\theta)$. For a uniform simulator across
+instances, let $Q$ be the true marginal of $V$.
+Discard $v$ with $q(v)>2Q(v)$ at real cost at most
+$\eps$, since $\sum_v|q(v)-Q(v)|\le\eps$. On the rest
+use $2Q(v)$ instead of $q(v)$. The resulting simulator
+samples $V$ from its ordinary law, and at each fixed
+instance its bound is $2\eps+2D_t p_*$ for ordinary
+simulation success $p_*$.
+
+For the statistical claim take $\xi<\alpha$.
+In the signed law, averaging over $s$ removes every
+nonzero character $l$ of $Z$ unless $A^\top l=0$.
+This has probability $2^{-k}$ for each such $l$.
+Summing gives an absolute mass bound
+$2\eps+(1+\eps)D_t2^{-k}$ from the independent law.
+The probability $A$ lacks full column rank is at most
+$2^{k-n}$ by a union bound over nonzero inputs.
+When full rank, a basis for its left nullspace gives
+$n-k$ linearly independent measurements of $Z$ from
+$u$ alone given $A$.
+\end{proof}
+\newpage
+\section{Exactly one Fourier term remains}
+Define $\hc(f)$ to be the ordinary hard-core guarantee
+for $r\cdot s$ given $f(s),r$ with $r$ independent
+uniform in $\F^k$. Use $\lambda$ for the largest
+absolute sign correlation at the enlarged polynomial
+size. This is twice the best prediction excess.
+Fix any $h\in\F^n$, including zero for the auxiliary
+statement below. Let $G$ be the mean sign of a test
+on $f(s),V,A,u,h$. It can compute $A^\top h$.
+Define
+\[
+ \Phi_h=\E\,G(f(s),V,A,Z+As,h)\,(-1)^{h^\top As},
+ \quad
+ B_h(v)=\E_{s,A,u\ {\rm uniform}}
+           G(f(s),v,A,u,h)(-1)^{h\cdot u}.
+\]
+\begin{lemma}\label{fourier}
+For the approximation on page 5,
+\[
+ \left|\Phi_h-\E_{Z,V} B_h(V)(-1)^{h\cdot Z}\right|
+        \le 2\eps+D_t(1+\eps)\lambda .
+\]
+\end{lemma}
+\begin{proof}
+Replace $P$ by $\widetilde P$ at cost $\eps$.
+Put $u=z+As$ in the sum and expand the signed
+masses in the $z$ variable. The result is
+\[
+ \sum_{v,l} c_v(l)
+  \E_{s,A,u\ {\rm uniform}}
+   G(f(s),v,A,u,h)
+       (-1)^{l\cdot u+ (l+h)^\top As}.
+\]
+For $l\ne h$ the inner expectation is an ordinary
+hard-core correlation. Given the public uniform
+direction $r'$ of that experiment, sample $A$
+uniformly subject to $A^\top(l+h)=r'$ by solving
+for one row. Sample $u$ independently and multiply
+the test sign by $(-1)^{l\cdot u}$. The circuit can
+use $v,l,h$ as advice. Its input direction $r'$ need
+not equal the test's internally computed $A^\top h$.
+The total cost of these terms is bounded by the
+displayed $D_t(1+\eps)\lambda$.
+
+For $l=h$ the inner expectation equals $B_h(v)$.
+Return this term to the true law at a further cost
+$\eps$. The proof uses no reciprocal-bias factor
+in circuit size.
+\end{proof}
+
+\newpage
+\section{Two regimes of the same prediction question}
+Assume $\hc(f)$ at exponent $\theta$ in $k$.
+By Lemma~\ref{fourier} and the choice
+$0<\xi<\alpha\theta$, for each fixed nonzero $h$
+the best excess in predicting $(A^\top h)\cdot s$
+agrees, up to stretched-exponential error and
+polynomial overhead, with the best excess in
+predicting $h\cdot Z$ from $V$. Indeed $B_h$ is
+the mean of an efficient randomized sign. Conversely
+multiply any prediction of $h\cdot Z$ by
+$(-1)^{h\cdot u}$ to predict the requested bit.
+For $h=0$ the lemma instead says that $u$ can be
+replaced by independent uniform bits even in the
+presence of $f(s)$ in a computational comparison.
+
+\begin{theorem}\label{p}
+Suppose $\hc(f)$ holds. Take independent bits of
+bias $p$ for $h$, conditioned on $h\ne0$.
+\begin{enumerate}
+\item For $np\ge n^\eta$ with fixed $\eta>0$ the
+hard-core prediction bound holds, even given $h$.
+\item At $p=1/n$ it holds if and only if B holds,
+even when $h$ is withheld. The same holds for
+$np=n^{o(1)}$ and $p\ge n^{-O(1)}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Choose $\xi<\min(\eta,\alpha\theta)$ in the first
+case. The event $\wt(h)\le2t$ has probability at most
+$e^{-\Omega(np)}$ by the binomial lower tail, including
+the conditioning cost. All other parities have the
+statistical bound on page 5. For the forward direction
+from B use Lemma~\ref{u} for every nonzero $h$, then
+Lemma~\ref{fourier}. The comparison to independent bits
+bounds all fixed parities, uniformly by nonuniformity.
+
+For the converse suppose sparse prediction excess is
+at most $2^{-n^\gamma}$. Fix any $l\ne0$ of weight at
+most $4t$, now with $\xi<\min(\gamma,\alpha)$.
+Use a predictor of $l\cdot Z$ from $V$ only on the
+event $A^\top l=r$, multiplying its output sign by
+$(-1)^{l\cdot u}$. Else return a fair bit. This test
+does not receive $h$.
+
+\newpage
+If $h=l$ this keeps exactly the original prediction
+excess. If $h\ne l$, the equality of directions has
+probability $2^{-k}$ over $A$. Thus even allowing an
+unfavorable sign on all collisions, the desired
+parity excess $\eta_l$ satisfies
+\[
+  \eta_l\le
+    \frac{2^{-n^\gamma}+2^{-k}}
+         {\Pr[h=l]} .
+\]
+For $p=1/n$, $\Pr[h=l]\ge n^{-4t}(1-1/n)^n$.
+More generally its reciprocal has logarithm at most
+$O(t\log n+np)$ under the stated sparse conditions.
+Choose a smaller fixed positive $\xi$ if needed.
+The bound on page 5 then gives $\mathsf U$, hence B.
+This direction does not use any property of $f$.
+\end{proof}
+
+\section{Independent assumptions and rates}
+The direct premise on prediction is the ordinary
+Goldreich--Levin bit with its quantitative margin.
+Here are two sufficient security assumptions for
+a polynomial-time classical function $f_k$ on
+uniform $k$-bit inputs.
+\begin{enumerate}
+\item If every polynomial-size quantum inverter has
+success at most $2^{-k^\rho}$ for some fixed $\rho>0$
+eventually at each polynomial size, a predictor of
+excess $e$ gives success at least $4e^2$ by the
+\mq{5}{clean phase argument}. Explicitly take
+Hadamards over $r$, apply the predicted sign and
+reverse the test. The expected clean amplitude at $s$
+after final Hadamards is $2e$. Squaring and averaging
+gives the bound. There is no auxiliary quantum advice.
+\item Classically assume inversion success at most
+$2^{-k^\rho}$ at size $2^{k^\rho}$. The
+\mq{6}{Fourier list argument} at the input image
+applies because the expected squared coefficient
+at $s$ is at least $4e^2$. A fraction $\Omega(e^2)$
+of inputs have squared coefficient at least $e^2$.
+The list circuit then succeeds with probability
+$\Omega(e^2)$ and size polynomial in $1/e$ and the
+original size. Thus any sufficiently small positive
+exponent below $\rho$ gives the hard-core bound.
+\end{enumerate}
+The \href{https://github.com/anthropics/crypto-notes/blob/main/notes/000079-owf-from-worst-case-max-cut/owf-from-worst-case-max-cut.pdf\#page=9}
+{linked Note 79, Definition 7.1 and Theorem 7.2(a)}
+supplies the second type of function under its
+\mq{9}{stated weighted Max-Cut bound and assumptions}.
+
+\newpage
+\section{How far from an ordinary assumption?}
+There is also a worst-case SAT reading of the search
+statement. Given a satisfiable circuit with description
+bound $k$ and any $k$-bit padded witness $s$, give the
+solver $V,A,Z+As$ with the circuit in place of $f(s)$.
+Ask for any satisfying assignment. If every ordinary
+solver has a satisfiable instance of success at most
+$2^{-k^\theta}$, the simulator on page 6 gives such
+an instance with a stretched-exponential bound against
+the assisted solver, for \emph{every} choice of planted
+witness on that one instance. This uses the instance
+of the one ordinary simulator, which draws the
+reference $V$ and never needs the witness. Bounded
+rejection with $n^2$ trials per local draw and legal
+defaults changes sampling probabilities by at most
+$\poly(n)2^{-n^2}$. This is absorbed by the same
+estimate. Rounding $n$ to even widths and the fixed
+power relation between $k$ and $n$ cost only polynomial
+overhead.
+
+\paragraph{What is special about the direction.}
+Every nonzero $h$ gives the same uniform marginal $r$,
+independent of $s,V$. What changes is its relation
+to the public matrix. When $h$ is sparse, the correction
+in Lemma~\ref{fourier} can involve a small subset of
+the actual name choices. Keeping a full-rank random
+sketch of $n-k$ bits statistically protected does not
+by itself bound that correction. Nor does ordinary
+one-wayness guarantee security of an arbitrary joint
+release with a hard-core bit.
+
+\paragraph{Proved dependence.}
+The signed approximation is an input from the
+\href{limited.pdf}{limited independence note}, using
+the positive initial factorization and spatial moment
+arguments. The reduction from unmarked refresh and the
+vector equivalence use the independent
+\href{squares.pdf}{square theorem}. All are mathematical
+arguments for review. The quantum and classical statements
+are separate, even though all samples are classical.
+
+\status{First open step}
+Prove the sparse direction bound for this concrete
+stationary source, under the same independent premise
+as for dense directions or another independently supported
+assumption. Theorems~\ref{search} and~\ref{p} locate
+the gap at a particular correlation, not at finding
+the secret. The ordinary assumption is sufficient for
+the dense case and for preserving inversion hardness.
+It has not supplied the sparse step.
+\newpage
+\appendix
+\section{Recover the full vector at controlled error}\label{app:transfer}
+This is the positive-measure argument of the
+\href[page=5]{sparse.pdf}{short disclosure theorem}
+applied to the selected square sites. We give details
+because a signed error alone does not justify this step.
+
+With $P$ the true law of $(Z,V)$, the construction
+on pages 4--5 has the following stronger form. There
+are a measure $P_*\le P$, signed $\widetilde P$ of
+degree at most $2t$ in $z$ at each $v$, and a probability
+$B_0$ with uniform bits independent of its own $V$ such
+that
+\[
+    \|P-P_*\|_1\le\eps,\qquad
+    \left\|\frac{d(P_*-\widetilde P)}{dB_0}\right\|_2
+                \le\eps .
+\]
+Here and on page 5 we may take $\eps=2^{-n^{\xi/6}}$
+eventually, with the sum of these errors also at most
+$\eps$. To see this use the
+\href[page=2]{limited.pdf}{positive construction
+before truncating degrees}, with its $H=u=\lceil
+n^{\xi'}\rceil$ for $\xi/6<\xi'<\xi/5$.
+Push all three measures through the same candidate
+and selection channel. Domination is preserved and
+the squared density norm contracts by conditional
+Jensen. The reference before pushforward draws the
+word iid and draws the endpoint using only the aligned
+four-letter products. At fixed candidates, exterior
+and selection, these products do not depend on the
+chosen bits. Hence in the pushed reference the bits
+are independent uniform even given the full observation.
+This holds also on the failure symbol. The signed
+degree claim follows exactly as on page 5.
+
+Fix a test with acceptance $f(z,v)\in[0,1]$. At
+fixed $v$, under uniform $z$, let
+\[
+ h(z,v)=\sum_{|S|\le2t} c_S(v)\chi_S(z),\qquad
+ c_S(v)=\E_{z\ {\rm uniform}} f(z,v)\chi_S(z),
+ \qquad \chi_S(z)=(-1)^{\sum_{i\in S} z_i}.
+\]
+An efficient random sign has mean $c_S(v)$ by
+sampling $z$, running the test, and returning
+$\chi_S(z)$ on acceptance or a fair sign otherwise.
+Two independent runs implement a product of coefficients,
+also for quantum tests of classical inputs.
+\newpage
+If every nonempty parity through $4t$ has prediction
+excess at most $\eta$ at the corresponding size,
+\[
+   |\E_P h-\E_{U,V} f|\le2D_t\eta,\qquad
+               \E_P h^2\le1+2D_t^2\eta .
+\]
+The cross terms in the second expression use
+$\chi_{S\triangle S'}$ and the diagonal terms sum
+to at most one by orthogonality at each $v$. The
+notation $(U,V)$ uses the actual marginal of $V$.
+As $\|f-h\|_{L^2(B_0)}\le1$ and
+$\int(f-h)\,d\widetilde P=0$, the integral of $f-h$
+against $P_*$ has magnitude at most $\eps$. On the
+remaining positive mass use
+\[
+ \left|\int(f-h)\,d(P-P_*)\right|
+       \le\eps+\sqrt{\eps\,\E_P h^2}.
+\]
+This proves the displayed bound on page 5. If
+$\eta\le2^{-n^\gamma}$, choose $\xi<\min(1,\gamma)$.
+The error is stretched exponentially small.
+
+\begin{corollary}[Only one of the $n$ choices]\label{single}
+Given $V$ and an independent uniform index $i\in[n]$,
+predict $Z_i$. At the stated precision this prediction
+bound is equivalent to B. The remaining $n-1$ bits
+are not supplied. In the matrix game one may thus
+use $h$ uniform among the unit vectors, given or hidden.
+\end{corollary}
+\begin{proof}
+The vector comparison implies the prediction bound.
+Conversely a predictor for any fixed nonempty $S$
+gives a predictor for one designated $i\in S$.
+Use it only if the mark equals $i$ and all pairs of
+candidates indexed by $S\setminus\{i\}$ are ties.
+The probability is $n^{-1}d^{1-|S|}$, ignoring the
+independent failure symbol. Conditional on the original
+word this event has constant probability on success.
+It reveals the true names at these other positions.
+Give each a fresh partner and an independent fair
+ordering, so that the original law is restored and
+their new bits are known. Multiply the parity sign
+by these known signs. Else return a fair bit. The
+failure symbol contributes zero. Through $4t$ the
+loss is $2^{O(t\log n)}$, affordable at small $\xi$.
+Apply the bound just proved and Lemma~\ref{u}.
+For a hidden unit vector use the equality check on
+page 9 with mass $1/n$ per unit vector, and for the
+other direction use the ordinary hard-core premise
+as in Theorem~\ref{p}. Thus the matrix equivalence
+is conditional on that ordinary premise.
+\end{proof}
+\end{document}

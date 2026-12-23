@@ -1,0 +1,323 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Calibrating the two-factor condition}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Link}{\mathsf{Link}}
+\newcommand{\Move}{\mathsf{Move}}
+\newcommand{\io}{\mathsf{iO}}
+\begin{document}
+{\LARGE\bfseries\color{ink} How strong is the two-program condition?\par}
+{\large A converse with an augmented transformed key\par}
+
+\status{Conditional equivalence}
+For the specific swaps in \href[page=3]{links.pdf}{the two-factor
+condition}, one can make the statistical simulation error exactly
+zero by giving the transformed key an extra program. Proving
+security of this augmented key here uses iO itself. Thus this
+construction helps measure the strength of the proposed assumption.
+It gives no independent proof of iO or of B.
+
+Fix $\lambda\ge n\ge3$, domain $\bin^n$, composition rightmost
+first, polynomial key lengths and algorithms uniform in their
+parameters. By quantitative security we mean an eventual bound
+$2^{-\lambda^c}$ for one $c>0$ against each polynomial-size
+nonuniform test, uniformly for the declared widths. The primitives
+have exact correctness on every input and all coins.
+A quantitative Boolean obfuscator may use polynomial-size
+sources. We can demand target advantage $2^{-\lambda}$ by
+raising its internal parameter by a fixed power.
+
+\begin{theorem}\label{t}
+Subject to the dependencies below, the following existence
+claims imply each other.
+\begin{enumerate}
+\item Quantitative output-permutable keys for chosen point swaps,
+together with the two algorithms $\Link,\Move$ of
+\href[page=3]{links.pdf}{Lemma 1}, with quantitative statistical
+precision on the specified interpolation steps.
+\item A quantitative length-doubling generator and quantitative,
+perfectly correct Boolean indistinguishability obfuscation.
+\end{enumerate}
+The forward direction uses the manuscript's Boolean path theorem.
+The reverse uses a quantitatively secure base point-swap family,
+as supplied under the generator hypothesis by
+\href{https://github.com/anthropics/crypto-notes/blob/main/notes/000127-permutable-prp-from-owf/permutable-prp-from-owf.pdf\#page=13}
+{crypto-notes 127, Construction 8.3 and Propositions 8.4--8.5},
+taken as an external dependency. The reverse achieves $\xi=0$.
+\end{theorem}
+
+The first claim permits randomization of the transformation.
+For a deterministic transformation append all fresh augmentation
+coins to the ordinary key, with the permutation and $\Link$
+ignoring them. The program can accept outer keys with these
+extra fields deleted. We use only the original key lengths
+in its query format.
+
+\newpage
+\section{Forward implication and definitions}
+By \href[page=4]{links.pdf}{the four-slot comparison}, at most
+$2^n$ steps suffice for any one equal-product change to four
+positive Toffoli gates. A step costs $\delta+2\xi$ when
+$\delta$ bounds the chosen-swap gap. The manuscript's path
+theorem then gives gap at most $2^{n+k}h(S,m)(\delta+2\xi)$
+for equivalent sources of size $S$, input count $k$, and
+compiled length $m$, with $n,m,h$ polynomial in $S$. Raising
+the key parameter by a sufficiently large fixed power gives
+the stated iO. For polynomial-size sources with no a priori
+fixed polynomial, use a power of $S+\lambda+2$.
+
+For a generator on $j$ seed bits take $\lambda=n$ of order
+$j^{1/c_0}$ for a fixed sufficiently large integer $c_0$
+so the ordinary key fits in $j$ bits. Select $2j$ disjoint
+pairs of points in lexicographic order, possible for all
+sufficiently large $j$. For each pair output the relative
+order of its two preimages. Left multiplication by the
+transposition of that pair flips exactly the corresponding
+bit. Adding a uniform vector to this string makes it uniform.
+Fix the vector and introduce its flips one after another.
+One transformed key, evaluated in the inverse direction,
+supplies the entire string with or without the next flip,
+given the public preceding flips. The gap is at most
+$2j\delta$, still quantitative. Unused seed bits are ignored.
+
+\paragraph{Set-up for the reverse implication.}
+Let $K$ be a base key, $\pi_K$ its permutation, and $P_b$
+the base transformed key for $\tau^b\pi_K$, with gap
+$\delta_0$. Ordinary boundary keys may also indicate the
+identity. Let $\Link(L,F,R)$ output an inner obfuscation
+of the circuit for $\pi_L^{-1}F\pi_R$. Use fixed public
+padding for the alternate circuits on page 3. Random tape
+length $B$ and output lengths are fixed, including any
+necessary padding. Multi-output iO follows by obfuscating
+a circuit taking an extra output index and wrapping it for
+all valid indices. Extra indices return zero.
+
+The only issue is making a single transformed key sufficient
+to sample two ordinary links jointly while preserving its
+security. The number of possible outer keys can be
+exponential in a polynomial in $\lambda$. The release
+algorithm still runs in polynomial time.
+\newpage
+\section{A program for issuing ordinary links}
+Fix $\tau$ and use a fixed-length address $u$ consisting of
+a direction $i\in\{0,1\}$, four descriptions
+$(F_0,G_0,F_1,G_1)$, and one outer base key or boundary
+symbol. Write $a$ for the address length. The public
+validation rule accepts only actual steps of the interpolation
+in \href[page=4]{links.pdf}{the earlier proof}. In particular
+$F_1=F_0\tau$ and $G_1=\tau G_0$.
+
+\begin{lemma}
+This validation can be performed in deterministic polynomial
+time. It is valid on every binary input to the program.
+\end{lemma}
+\begin{proof}
+Enumerate pairs of four-gate words, their three cuts and
+the position within the cut word of at most four gates.
+Test equality on the union of affected wires, at most
+24. For a proposed active gate the two points of $\tau$
+must differ in the target bit only and have controls one.
+Their spectator bits then specify the exact rank of the
+active point swap. Reconstruct the two short pairs from
+this rank and compare their descriptions literally, with
+the complete-word convention of the earlier proof.
+Use a fixed order of spectator bits, pair order and tie
+choice for the cut of length four. This enumerates at
+most $O(d^8)$ possibilities, $d=n\binom{n-1}{2}$,
+with polynomial work each. Require valid lengths and
+padding. No semantic test of arbitrary circuits occurs.
+\end{proof}
+
+For a valid query the ordinary source for the inner iO
+and the alternate source compute the following functions.
+\[
+\begin{array}{c|c|c}
+i & \text{ordinary} & \text{alternate}\\\hline
+0 &\pi_L^{-1} F_b \pi_K
+  &\pi_L^{-1} F_0 \operatorname{Eval}_{P_b}\\
+1 &\pi_K^{-1} G_b \pi_R
+  &\operatorname{Eval}_{P_b}^{-1}G_0\pi_R
+\end{array}
+\]
+Here $L$ or $R$ is the outer key in the query. The two
+columns agree as functions on every valid query. The
+ordinary column does not use $P_b$ and the alternate column
+can be constructed from $P_b$ without $K,b$.
+Invalid queries always have a fixed zero response.
+
+\newpage
+Take an independent uniform root of length $J$ and use a
+binary tree of length-doubling expansions, selecting a child
+by each successive query bit. Continue the resulting leaf
+seed by a stream of $\lceil B/J\rceil$ expansions with one half
+as the continuing seed and one half as the next output block,
+truncating to $B$ bits. Write $T(u)$ for this tape. Also
+choose two independent uniform $B$-bit strings $U_0,U_1$.
+
+The augmented transformed key consists of $P_b$ and an
+outer obfuscation of the deterministic program which on
+valid address $u$ returns the inner obfuscation of the
+\emph{ordinary} column on tape
+\[
+                            T(u)\oplus U_i .
+\]
+The root and offsets are internal constants. Ordinary
+evaluation and inverse evaluation of the new key use only
+$P_b$.
+
+\begin{proposition}[Exact matching]
+For every fixed allowed comparison, $\Move$ evaluates the
+second part of the key on its two corresponding addresses
+with their respective outer keys and returns the two replies.
+This gives the exact joint law of the two ordinary links.
+\end{proposition}
+\begin{proof}
+Fix even $K$, the base transformation coins and the tree root.
+The two tapes are independent uniform strings by the two
+offsets. The inner sources have exactly the ordinary syntax.
+Outer correctness holds on every input, for all coins.
+Averaging proves the claim.
+\end{proof}
+
+This argument needs one call per direction for the simulator.
+It imposes no query restriction on a test of the full
+transformed key. Such a test receives the entire program
+and may use it arbitrarily. Security of that publication
+requires the next step.
+
+\paragraph{Sizes.}
+First choose the base parameters and address length $a$,
+which depend on no obfuscation sizes. Choose the inner
+parameters and padding including alternate sources, then
+the tree parameter $J$. Finally choose the outer parameters
+and a common source bound containing threshold comparisons,
+punctured trees and one literal output. Each step has polynomial
+growth in the preceding sizes. Neither a fixed point of a
+circuit-size bound nor a recursive obfuscation is needed.
+\newpage
+\section{Security of the augmented key}
+Let $\omega_{\rm in}$ and $\omega_{\rm out}$ bound the two
+iO gaps and let $\alpha$ bound the doubling gap at $J$,
+each allowing the polynomial overhead of the reductions.
+The augmented gap is at most
+\[
+ \delta_0+
+ 2^{a+1}\left(2\omega_{\rm out}
+       +2(a+\lceil B/J\rceil)\alpha+\omega_{\rm in}\right).
+\]
+To prove this, fix $b$ and change the issuing program to
+use the alternate column, one address at a time in increasing
+binary order. An intermediate program needs only a threshold.
+For one step at $u_*$ use the following comparisons.
+\begin{enumerate}
+\item Inside the outer obfuscation, store the response at $u_*$
+literally. Replace the root by all sibling seeds along its path
+and use these for every other query. This agrees on all
+inputs and costs $\omega_{\rm out}$. The offsets stay in
+the program. The literal contains only the reply.
+\item With the siblings present, replace $T(u_*)$ in the
+literal generation by independent uniform bits. Replace the
+expansions from the root down the path in order and then
+those of the stream. At each change the current seed is
+uniform independent of all earlier siblings, output blocks
+and offsets. No ancestor is shown. Given one doubling
+challenge the rest can be sampled and compiled in polynomial
+time. This costs $(a+\lceil B/J\rceil)\alpha$.
+\item Even given both offsets, the literal now uses fresh
+uniform inner coins. Replace the stored response by the
+alternate inner obfuscation at cost $\omega_{\rm in}$.
+The two padded circuits are equivalent by page 3. All other
+data, including $P_b$, can be fixed independently of these
+fresh coins. Invalid addresses need no replacement.
+\item Reverse the doubling steps and use outer iO to return
+to the next threshold circuit. At the final address remove
+$K,b$ from the entire source, as it now uses only the
+alternate column. This is included in the return step.
+\end{enumerate}
+
+\newpage
+It takes polynomial work to generate the final key from
+the one base challenge $P_b$ alone, with fresh independent
+tree and offset coins. Compare the two resulting laws at
+cost $\delta_0$ and reverse the entire sequence for the
+other bit. This proves the claimed bound. Only the costs
+inside the parentheses incur an address-count loss. The
+base swap gap is paid once. All addresses can be chosen
+nonuniformly in the reductions.
+
+Choose inner, tree and outer parameters in the order
+specified on page 4 so that each of the three internal
+gaps is at most $2^{-3(a+\lambda)}$ eventually. Quantitative
+security makes this possible by polynomial parameter increases.
+The polynomial factors fit in this slack. This completes
+the reverse implication of Theorem~\ref{t}.
+
+\paragraph{Interpretation.}
+For a fixed base family, this construction adds an entire
+program to its transformed key. A proof that the original
+keys of Note 127 already suffice for statistical joint
+simulation would remove that extra program and its iO
+assumption. Theorem~\ref{t} leaves that question open.
+The deterministic-key convention on page 1 also matters.
+Publishing the ignored coin fields separately would be a
+different security experiment.
+
+\paragraph{Classical and quantum tests.}
+All challenged objects are classical strings. The reductions
+use a final test as a subroutine once per comparison and
+never rewind it. Thus the same implications hold against
+polynomial-size quantum circuits with classical descriptions,
+when each computational premise is made for those tests and
+the corresponding versions of the external dependencies
+hold. No quantum PRF queries are needed for the puncturing
+argument.
+
+\paragraph{Boundary checks.}
+A direction that always uses the same address still has
+uniform marginal tape under its offset. One common offset
+for both directions would not generally suffice. A constant
+tree would make those two tapes identical. The tree in
+this proof supplies computational hiding after publication.
+Its quality is irrelevant to the exact two-reply calculation.
+The deterministic checks in \texttt{check\_calibration.py}
+test that calculation and the functional identities for
+small permutations, including this degenerate tree.
+\end{document}

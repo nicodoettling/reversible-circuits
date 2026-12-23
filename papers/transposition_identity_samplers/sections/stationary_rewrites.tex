@@ -10,26 +10,52 @@ observer the list and a location, and privately decide whether to redraw
 four gates there.  After further random rewrites, show the observer the
 entire resulting list.  Can the observer detect that first update?
 
-There are two reasons to ask this question.  First, an elementary
-conditioning argument converts a test on a \emph{chosen} circuit into
-a test on this \emph{random} input.  The price is the reciprocal of
-a small probability, which determines the quantitative security we
-need.  Second, a transposition can stand for a long sequence of
-physical gates.  To use the walks of Part~II, we need to know how to
-perform a logical edit on those gates while keeping intermediate
-descriptions short.
+\paragraph{Why one edit matters for iO.}
+Indistinguishability obfuscation (iO) asks for a randomized compiler.
+Its output must compute the input function. Given any two same-size
+Boolean circuits computing that function, even an observer who knows
+both circuits should have negligible advantage in telling which one
+the compiler received. We require correct evaluation on every input
+for every choice of compiler coins. Three steps connect this goal to
+the experiment above.
+\begin{enumerate}
+\item \textbf{Hide one random edit (open).}
+Assumption~\ref{ass:sr-b}, called B below, asks for a
+stretched-exponentially small detection advantage with both gate
+lists and the location public. Section~\ref{subsec:sr-middle} gives
+an equivalent question about three snapshots of an ordinary walk.
+\item \textbf{Hide one chosen edit (proved reduction).}
+Insert the chosen word between two random pads. A random challenge
+occasionally contains exactly this word at the marked offset.
+Theorem~\ref{thm:sr-insert} accounts for the small probability of
+that event. The inverse pads restore the intended computation.
+\item \textbf{Hide the choice of circuit (conditional).}
+The Boolean compiler of Theorem~\ref{thm:sr-boolean} joins equivalent
+implementations by a sequence of legal edits. Sum the advantage over
+these edits. The compiler runs one walk and never constructs that
+sequence. Theorem~\ref{thm:sr-io} shows how increasing the physical
+width absorbs both losses.
+\end{enumerate}
 
-\paragraph{Scope and status.}
-The reduction in Theorem~\ref{thm:sr-insert} is an exact identity of
-advantages.  Assumption~\ref{ass:sr-b} is open.  Combined with the
-Boolean path argument in Theorem~\ref{thm:sr-boolean}, it would give
-indistinguishability obfuscation (iO) with exact correctness in the
-sense of Section~\ref{sec:io}.  The path arguments below are author
-proofs awaiting independent review.  We give them in detail because
-equality of two permutations alone supplies no bound on a path of
-local rewrites.  The logical walk at the end of the section has its
-own finite-time law.  The iO implication uses no mixing estimate for
-that walk and no premise about fault recovery.
+\paragraph{Where the argument stops.}
+At the quantitative precision specified below, the implications are
+\[
+ \underbrace{\text{hardness of deciding equivalence}}_{
+   \text{on the pairs of Section~\ref{subsec:sr-equivalence}}}
+ \ \Longrightarrow\
+ \underbrace{\text{B}}_{\text{open}}
+ \ \overset{\text{Boolean paths}}{\Longrightarrow}\ \text{iO}.
+\]
+The first arrow is a reduction. We do not know how to prove its
+premise from worst-case hardness. Long rewrite paths alone do not
+rule out a test that uses a simple statistic of the two lists.
+Section~\ref{subsec:sr-converse} pinpoints where the converse uses B.
+The path arguments are author proofs awaiting independent review.
+
+The separate simulation of logical transposition moves in
+Sections~\ref{subsec:sr-decomp}--\ref{subsec:sr-limits} illustrates
+which edits can be implemented compactly. The iO reduction uses
+neither a mixing bound for that simulation nor fault-recovery hardness.
 
 \subsection{Which information must a walk forget?}
 \label{subsec:sr-background}
@@ -144,21 +170,65 @@ $j'$ is a legal edit.  An observer who sees the original list knows
 which intermediate wire it used.  A test may look for evidence of
 that choice anywhere in the final list.
 
-\begin{assumption}[B, detection of an extra update]\label{ass:sr-b}
-For even $n\ge26$ set $M=2n^4+5$ and $T=M^3$.
-Draw $X$ uniformly in $\mathcal T_n^M$ and independently draw $I$
-uniformly in $\{1,\ldots,M-3\}$.  There is a fixed $0<\gamma<1$ such
-that every polynomial-size nonuniform classical test has advantage
-at most $\beta(n)=2^{-n^\gamma}$, for all sufficiently large even
-$n$, between
+\paragraph{The experiment.}
+Fix even $n\ge26$, $M=2n^4+5$ and $T=M^3$. All parameters and
+sampling rules are public. The observer receives one challenge.
+\begin{enumerate}
+\item Draw each of the $M$ gates of $X$ independently and uniformly
+from $\mathcal T_n$. Independently choose a uniform start
+$I\in\{1,\ldots,M-3\}$ and a private fair bit $b$.
+\item Write $X=LUR$ with $U$ the four gates starting at $I$.
+Draw $U'$ uniformly from
+\[
+  \mathcal F(U)=\{V\in\mathcal T_n^4:
+                  V(a)=U(a)\text{ for every }a\in\bits^n\}.
+\]
+Set $W_0=LUR$ and $W_1=LU'R$. Keep the draw even if $U'=U$.
+The bit records whether the redraw was used.
+\item Starting at $W_b$, run exactly $T$ ordinary attempts. Each
+attempt independently holds with probability $1/2$ and otherwise
+redraws a uniformly chosen nonwrapping four-gate window at its
+current product. Write $Y$ for the final list.
+\item Give the observer $(X,I,Y)$, including every wire index in
+both ordered lists. It outputs a guess for $b$. The challenger
+withholds $U'$, the walk history and all sampling coins.
+\end{enumerate}
+In particular, the extra redraw in branch one has no lazy coin
+and does not count towards $T$. The two public views have laws
 \begin{equation}\label{eq:sr-b}
- (X,I,K_M^T(X)) \qquad\text{and}\qquad
- (X,I,K_M^T(R_I X)).
+ \mathcal V_0=(X,I,K_M^T(X)),\qquad
+ \mathcal V_1=(X,I,K_M^T(R_I X)).
 \end{equation}
-The extra update has no lazy coin.  The test gets both full lists
-and the index.  Its polynomial advice is fixed before sampling.
-All private draws use fresh independent coins.
+
+\begin{assumption}[B, detection of an extra update]\label{ass:sr-b}
+There is a constant $0<\gamma<1$ such that for every integer $c\ge1$
+there is an $n_0(c)$ such that at every even $n\ge n_0(c)$,
+\[
+ \boxed{\quad
+ \max_{|D|\le n^c}
+ \left|\Pr[D(\mathcal V_1)=1]-\Pr[D(\mathcal V_0)=1]\right|
+ \ \le\ \beta(n)=2^{-n^\gamma}.\quad}
+\]
+Here $D$ ranges over nonuniform classical Boolean circuits, with
+either labeling of its output bit allowed at no cost. All advice
+is fixed before the challenge. Probabilities average over the
+initial word, the location, the redraw and the walk.
 \end{assumption}
+
+Equivalently, the best guess succeeds with probability at most
+$1/2+2^{-n^\gamma}/2$ at the stated sizes. A single exponent must
+work for all polynomial sizes. The observer can count gates, inspect
+any subcircuit or simulate fresh walks. It cannot choose $X$ or $I$.
+There is no conditioning on an identity product.
+
+\paragraph{What must be hidden.}
+Fix the exterior $L,R$, the location and the product of $U$.
+Conditional on these data, $U$ and $U'$ are independent uniform
+representatives of that product. In branch zero the walk starts
+from the representative the observer sees. In branch one the walk
+starts from an independent representative. B asks how well the
+observer can detect this correlation, averaged over the public data.
+It imposes no separate bound for each fixed word.
 
 If $X$ were withheld, both final words would have the same uniform
 law even conditional on $I$. With $X$ public and $T=0$, testing
@@ -389,8 +459,20 @@ with correctness one.
 \end{proof}
 
 \paragraph{Why the precision matters.}
-An arbitrary negligible single-update advantage need not compensate
-for either $d^m$ or $2^k$.  Conversely, the same precision in total
+For a circuit on $k$ input bits, the two costs in the proof are
+\[
+ \Adv_{\rm iO}\ \le\
+ \underbrace{2^k h(S,m)}_{\text{number of edits}}\,
+ \underbrace{d^m\frac{M-3}{M-m+1}}_{\text{cost of specifying the word}}\,
+ \underbrace{\beta(n)}_{\text{required from B}}
+ \qquad\text{(ideal draws).}
+\]
+The number of edits enters the security proof, while the actual
+algorithm makes $T$ attempts. The unconditional estimate
+\eqref{eq:sr-entropy} is only $O(\sqrt{\ln d}/M)$.
+Even an unspecified negligible advantage need not pay for either
+exponential factor. This is why \eqref{eq:sr-security} increases
+$n$ after fixing $m$. Asking for the same precision in total
 variation would have a striking consequence.
 
 \begin{proposition}[Statistical version]\label{prop:sr-collapse}
@@ -1369,10 +1451,4 @@ assignments including dirty registers.  These checks verify specific
 finite identities and implementations.  They do not enumerate the
 full derivations or measure computational security.
 
-\begin{question}[The remaining computational problem]
-For the parameters of Assumption~\ref{ass:sr-b}, can the prediction
-advantage in Proposition~\ref{prop:sr-predict} be bounded by
-$2^{-n^\gamma}$ for some fixed $\gamma>0$ against polynomial-size
-tests given both candidates and the full output?  A proof at this
-scale would absorb the factor of two by decreasing $\gamma$.
-\end{question}
+\input{sections/stationary_evidence}

@@ -1,0 +1,764 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Erasure for exact gate counts}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\N}{\mathcal N}
+\newcommand{\old}{\href{../20261220-201327-boolean-agreement/proof.pdf}{the Boolean agreement note}}
+{\color{ink}\huge\bfseries Erasure for exact Toffoli gate counts\par}
+{\large From a local identity to a variance bound for an entire layer\par}
+\medskip
+
+\status{Proved here, pending review}
+Arbitrary functions of the exact multiplicities of \emph{all}
+positive Toffoli gates satisfy a stronger version of the
+proposed variance inequality, when their choice is independent
+of the public root. The result extends to separate counts
+on many intervals. A version with additive error allows the
+function to be chosen using a large public observation of
+the original word. Pages 13--17 allow the entire public
+root to choose affine and certain quadratic functions of the
+counts. The general computational question remains open.
+
+\section{Target}
+Use the $d=n\binom{n-1}{2}$ ordinary Toffolis with distinct
+target and two distinct unordered positive controls. Products
+act rightmost first on all states. Take $n\ge26$ even,
+$M=2n^4+5$, $w=M-3$ and $T=M^3$. Let $\pi$ denote iid uniform
+letters. At position $i\in[w]$ redraw the four consecutive
+letters uniformly at the old product, including self. Use no
+wraparound. Write $R_i$ for this redraw and
+\[
+             K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_i R_i .
+\]
+From public $Z\sim\pi$ sample $U$ after $t\ge w$ attempts.
+A last center is a start $i$ where the final nonhold touching
+slots $i,\ldots,i+3$ occurs at $i$ itself. Keep $Z$, the
+location and hold schedule, the products at all last centers
+and all uncovered letters of $U$. Write $\mathcal P$ for these
+data. For a score $f=f(Z,U)$ put
+\[
+ W_t(f)=\E\Var(f\mid Z),\qquad J_t(f)=\E\Var(f\mid\mathcal P).
+\]
+Equation (17) on page 21 of \old\ asks, at $t=\lfloor T/n\rfloor$,
+for $J_t\ge n^{-6}W_t-2^{-n^\gamma}$ for every polynomial-size
+randomized score mean and some fixed $0<\gamma<1$. By Theorem 12
+there this would imply Assumption B. The present work targets
+this particular sufficient condition.
+
+\newpage
+\section{Main theorem}
+Fix a partition into consecutive intervals of lengths $r_j\ge4d$.
+Write $\HH(u)$ for the vector of all ordinary integer gate counts
+in each interval. One interval gives the whole histogram.
+At the shortest allowed length, $M/(4d)=\Theta(n)$ intervals
+are possible.
+
+\begin{theorem}\label{th:main}
+For every sufficiently large even $n$, every $t\ge w$ and any
+real function $F$ of these counts,
+\[
+ J_t(F(\HH(U)))\ \ge\
+ \underbrace{\frac{n-3}{250000\,d^2}}_{\lambda_n}
+   \Var_\pi F(\HH(U))
+ \ \ge\ \lambda_n W_t(F(\HH(U))) .                            \tag{1}
+\]
+In particular $\lambda_n=\Theta(n^{-5})$ exceeds $n^{-6}$
+eventually. There is no lower bound on the variance and no
+exceptional mass in (1).
+\end{theorem}
+
+\paragraph{Public information.}
+With error $e^{-\Omega(n)}$, the same result in terms of
+$W_t$ holds for arbitrary $[0,1]$ scores depending jointly
+on these counts and a specified $\Theta(M)$-bit observation
+of $Z$. That version, proved below, uses the modular theorem
+of \old. The exact count theorem (1) is independent of it.
+
+\paragraph{How the comparison works.}
+Changing one target or one control of a single gate usually
+changes the permutation. We compare \emph{histogram differences}
+to genuine four-slot redraws by first providing an equal pair
+from the other letters. Two three-letter representations of
+the same product change the desired letter and alter the
+identity of the pair. Two square recolorings account for that
+alteration. Permutations of positions cost zero in this
+comparison because the score ignores the order within each
+interval. We never perform an unrestricted shuffle in the walk.
+
+A single window by itself would lose a factor proportional
+to the length. We recover it by using many disjoint windows.
+Once some have been averaged, the score is still symmetric in
+the remaining slots. A variance decomposition forces these
+successive projections to keep making progress until they have
+removed a fixed fraction of the variance.
+
+\newpage
+\section{A comparison on the alphabet}
+For a length $r$ iid word take a symmetric real function $F$,
+meaning invariance under all permutations of its positions.
+Use the corresponding product law for all squared norms.
+A directed neighboring pair of letters $(B,C)$ has either
+one changed control or one changed target. Write $D_1,D_2$
+for the expectations
+\[
+           \E\big(F(B,D)-F(C,D)\big)^2
+\]
+for a uniformly drawn directed pair of the respective type,
+where $D$ has $r-1$ independent uniform letters. A fixed gate
+has $2(n-3)$ choices of the first type and $n-3$ of the second.
+
+\begin{lemma}\label{lem:alphabet}
+For $n\ge9$,
+\[
+                 \Var F\le 18 r\max(D_1,D_2).
+\]
+\end{lemma}
+\begin{proof}
+Use an ordered pair of controls to generate each of two
+independent uniform gates. Pick a fresh uniform ordered triple
+of distinct wires outside their union. Change the first triple
+one coordinate at a time into the fresh one, then into the
+second triple in the same order. All six changes are feasible.
+Each directed edge has the uniform law of its type, since the
+construction is invariant under relabeling wires and the wire
+permutation group acts transitively on each type.
+
+Keep the same $D$ throughout. By Cauchy--Schwarz the squared
+difference under replacing one letter independently is at most
+$36\max(D_1,D_2)$ in expectation. For independent inputs the
+variance is bounded above by half the sum of those expected
+squared changes. To see this, expand in an orthonormal product
+basis starting with the constant in each coordinate. Every
+nonconstant coefficient square is counted once for each
+active coordinate. Symmetry gives the stated factor of $r$.
+\end{proof}
+
+\paragraph{Roles of the symmetries.}
+The relabeling argument concerns only the distribution of the
+neighboring letters. $F$ may treat two gate names entirely
+differently. Symmetry of $F$ in word positions will allow us
+to compare these differences to the fixed window consisting of
+its first four slots.
+
+\newpage
+\section{Providing an equal pair without a tail error}
+\begin{lemma}\label{lem:pair}
+Let $D$ have $s$ iid letters over $d$ symbols and $s\ge2d-1$.
+For any nonnegative symmetric function $H$,
+\[
+                     \E H(D)\le2\,\E H(g,g,D')
+\]
+with $g$ uniform and $D'$ an independent iid word of length $s-2$.
+\end{lemma}
+\begin{proof}
+Condition two uniformly chosen distinct slots to agree. If the
+multiplicities of the original word are $N_a$, the density of
+this conditioned mixture relative to the original law is
+\[
+           \frac{d\sum_a N_a(N_a-1)}{s(s-1)}
+              \ge\frac{s-d}{s-1}\ge\frac12
+\]
+by Cauchy--Schwarz. For $H$ one can place the pair first.
+\end{proof}
+This estimate applies even to events supported on single
+extreme count vectors. It is the reason no concentration
+error enters (1).
+
+\subsection*{Two local identities}
+Write $T(x,i;j)$ for the gate with controls $x,i$ and target $j$.
+For distinct $x,i,j,h$ use the following two rows.
+\[
+\begin{array}{c|cccc}
+ & B & C & A & A'\\ \hline
+1 &T(x,j;h)&T(x,i;h)&T(x,i;j)&T(x,j;i)\\
+2 &T(x,i;j)&T(x,i;h)&T(x,j;h)&T(x,h;j)
+\end{array}
+\]
+In each case
+\[
+                        ABA=BC=A'CA'.                         \tag{2}
+\]
+In the first row conjugation adds $x^2 i=xi$ to the toggle of
+$h$. In the second the intermediate toggle of $j$ adds $xi$ to
+the toggle of $h$, leaving the prescribed change of $j$. Reversing
+the roles gives the other equality because $B,C$ commute.
+
+Draw the ordered quadruple of wires uniformly without replacement.
+This gives a uniform directed neighbor pair in each row. For row
+two it also selects which common control plays the role of $x$.
+
+\newpage
+\section{Paying for a neighbor by one-window variance}
+Let $R$ be the uniform fixed-product redraw of slots 1 through
+4 of the $r$-letter word, retaining every other letter. Put
+$\EE(F)=\|F-RF\|_2^2$. It equals the expected conditional
+variance given the product of those slots and the other letters.
+
+\begin{lemma}\label{lem:local}
+If $r\ge2d$ and $n\ge9$, then for either row
+\[
+        D_i\le24\,\frac{d^2}{n-3}\EE(F),\qquad
+        \Var F\le432\,r\,\frac{d^2}{n-3}\EE(F).                \tag{3}
+\]
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:pair} in the $r-1$ exterior slots, paying
+a factor of two. The new comparison is between $F(g,g,B,D')$
+and $F(g,g,C,D')$ with $g$ uniform. Interpolate through
+$F(A,A,B,D')$ and $F(A',A',C,D')$. Use symmetry to evaluate
+the middle difference with orders $ABA$ and $A'CA'$.
+This reordering changes only the evaluation of the histogram.
+Cauchy--Schwarz costs a further factor three.
+
+\paragraph{Recoloring the pair.}
+With independent uniform $g,g',B$ one has
+\[
+  \E\big(F(g,g,B,D')-F(g',g',B,D')\big)^2\le2d\,\EE(F).
+\]
+Indeed, condition on equal first two letters and retain every
+other letter. This information refines the product data on
+the event of equality. Formally reveal the event as well and
+reveal the entire word on its complement. The probability of
+equality is $1/d$, and the variance over its common letter
+is half the displayed squared difference. Use total variance.
+
+Conditional on $B$, the letter $A$ is uniform over $2(n-3)$
+possibilities in each row. This costs a density factor
+$d/(2(n-3))$ relative to $g'$. The first recoloring costs
+at most $d^2\EE(F)/(n-3)$, and the same holds for the last
+one by reversing the directed edge.
+
+\newpage
+\paragraph{Changing the neighbor.}
+In either row the tuple $(A,B,A)$ identifies the four ordered
+wires. The shared control is $x$, and the targets and remaining
+controls specify the other wires. Consequently the tuple is
+uniform over $2d(n-3)$ choices. The reversed tuple $(A',C,A')$
+has the same law, interchanging $i,j$ in row one and $j,h$
+in row two. Each marginal has density at most
+$d^2/(2(n-3))$ relative to three iid letters.
+
+The two ordered words have identical first-four product
+because of (2) with the fourth letter unchanged. Subtract their
+common value of $RF$ from both scores and apply
+$(u-v)^2\le2u^2+2v^2$. The middle cost is therefore at most
+$2d^2\EE(F)/(n-3)$. Combining all three costs with the two
+earlier factors gives $2\cdot3\cdot(1+2+1)=24$ in (3).
+Apply Lemma~\ref{lem:alphabet}.
+\end{proof}
+
+\subsection*{Why the one-window estimate is insufficient}
+The factor $r$ in (3) matters at the native length.
+For $r=M$ this only bounds the one-window variance from below
+by order $n^{-9}$ times the total variance. The target needs
+$n^{-6}$. There are order $M$ disjoint redraws available in
+a typical last layer. The sum of their individual variances
+can overcount the variance of a complete layer by the number
+of coordinates in an interaction. We deal with this by
+projecting the windows in sequence.
+
+\begin{lemma}[Unused positions]\label{lem:unused}
+For any $s$ fixed exposed positions of a symmetric $F$,
+\[
+            \E\Var(F\mid\text{exposed letters})
+                     \ge(1-s/r)\Var F.
+\]
+\end{lemma}
+\begin{proof}
+Use the same orthonormal basis at each iid coordinate.
+The total mass of squared coefficients of a specified support
+depends only on its size, by position symmetry. Of the supports
+of size $j\ge1$, only a fraction $\binom sj/\binom rj\le s/r$
+survives conditional expectation onto the exposed letters.
+\end{proof}
+
+\newpage
+\section{A fixed layer and the actual schedule}
+Take $r\ge4d$ and fix $k=\lfloor r/24\rfloor$ disjoint
+four-slot windows inside the interval. Use their orthogonal
+projections $R_1',\ldots,R_k'$ in any order. They commute.
+Put $F_0=F$ and $F_i=R_i'F_{i-1}$.
+
+\begin{lemma}[Fixed layer]\label{lem:layer}
+For a symmetric $F$,
+\[
+       \|F-F_k\|_2^2\ge
+             \frac{n-3}{110592\,d^2}\Var F .                  \tag{4}
+\]
+\end{lemma}
+\begin{proof}
+Write $V=\Var F$ and expose the first $i$ windows for
+$0\le i<k$. The loss up to this point is
+$\|F-F_i\|_2^2=\sum_{l=1}^i\|F_l-F_{l-1}\|_2^2$ by nested
+orthogonal projection. If the total loss is already at least
+$V/8$, (4) follows. Otherwise the squared norm remaining after
+subtracting the conditional mean of $F_i$ given the exposed
+letters is at least
+\[
+             \big(\sqrt{V/2}-\sqrt{V/8}\big)^2=V/8 .
+\]
+Indeed use Lemma~\ref{lem:unused}, the triangle inequality and
+contraction of the complementary projection.
+
+With the exposed letters fixed, $F_i$ is still symmetric in
+the untouched $r-4i\ge r/2\ge2d$ positions. These letters are
+iid. Apply (3) there with the next designated window and average
+the exposure. This gives
+\[
+             \|F_i-F_{i+1}\|_2^2
+                 \ge\frac{(n-3)V}{8\cdot432\,r d^2}.
+\]
+As $k\ge r/32$ in the range considered, summation yields (4).
+\end{proof}
+The iid law enters this proof in the squared norm. There is no
+claim that the honest state conditional on a prescribed initial
+circuit is iid.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Let $L$ be the set of all last centers of the schedule.
+A redraw counts even when it leaves the four letters in place.
+No two windows in $L$ intersect. These redraws commute past all
+their later updates and can be taken last. Conditional on the
+public root, schedule, outside letters and indicated products,
+the remaining representatives are therefore independent uniform
+on their respective fibers. Also $U$ is iid uniform conditional
+on the schedule alone since every fixed update preserves $\pi$.
+For any root-independent $F$ this proves the identity
+\[
+           J_t(F)=\E_L\big\|F-\prod_{i\in L} R_i F\big\|_2^2 . \tag{5}
+\]
+It is enough to use any subset of $L$, since including extra
+commuting projections can only increase the loss.
+
+Look at the final $w$ attempts in reverse. Each start is a
+last center in this part with probability
+\[
+         \frac{1-(1-h/(2w))^w}{h}\ge\frac{1-e^{-2}}7>1/9 ,
+\]
+where $4\le h\le7$ counts starts overlapping its window.
+All these last centers are genuine for the full schedule.
+For an interval of length $r$ the expected number internal to
+it is at least $(r-3)/9$. A single schedule entry change can
+affect that count by at most four. The possible centers affected
+are in two intervals of at most seven starts, each containing
+at most two disjoint centers in either schedule. The probability
+of fewer than $\lfloor r/24\rfloor$ centers is thus at most
+\[
+                 \exp\big(-2(r/20)^2/(16w)\big) .
+\]
+This follows by revealing schedule entries and applying the
+bounded differences inequality to the resulting martingale,
+as in Lemma 3 of
+\href{../20261220-194943-relative-variance/proof.pdf}{the relative variance note}.
+The mean exceeds the threshold by at least $r/20$.
+Since $r\ge4d$, failure in any interval costs
+$O(n)e^{-\Omega(n^2)}$. In particular success has probability
+at least $1/2$ eventually.
+
+\newpage
+On success select $\lfloor r_j/24\rfloor$ of these windows
+inside each interval $j$ by a fixed rule. To allow arbitrary
+interactions among intervals, write $P_j$ for their joint
+projection and $S_j$ for averaging over permutations of
+positions inside interval $j$. On the symmetric subspace,
+$S_jP_jS_j$ is a positive semidefinite contraction fixing
+constants. By (4) its eigenvalues on the mean-zero part are
+at most $1-(n-3)/(110592d^2)$.
+
+The compression of the product projection to functions of
+$\HH$ is the tensor product of these operators, since the base
+law is iid across intervals. Tensoring orthonormal eigenbases
+proves the same eigenvalue upper bound on the whole mean-zero
+part. Thus the loss in (5) on success is at least the fraction
+in (4) of the variance. Multiply by $1/2$ and round the
+denominator up to $250000$. The last inequality of (1)
+is total variance.
+\end{proof}
+
+\subsection*{A Markov chain interpretation}
+Theorem~\ref{th:main} also gives an unconditional spectral
+gap for a chain on histograms. At each step draw a uniform
+ordering at the current interval counts. Draw a fresh independent
+schedule to select $L$, apply the disjoint redraws in $L$, and
+report just the new interval counts. On functions of the
+histogram this is the compression of the average in (5) by the
+within-interval permutation projection. Hence it is reversible
+and positive semidefinite in the iid histogram law. Its gap is
+at least $\lambda_n$.
+
+This interpretation uses an auxiliary experiment. Ordering
+the letters arbitrarily can change the total circuit product.
+The original process is never assumed to be Markov on counts.
+Theorem~\ref{th:main} concerns the actual endpoint erasure of
+the original walk and depends on no such projection property.
+
+\newpage
+\section{Allowing the public root to select a function}
+Let $B=B(Z)$ be a public observation and $\Sigma$ the full
+location schedule. Suppose that for a reference law $\tau$
+independent of $(U,\Sigma)$,
+\[
+      \TV\big((B,U,\Sigma),\ \tau\otimes\mathcal L(U,\Sigma)\big)
+                                      \le \epsilon .             \tag{6}
+\]
+The following transfer preserves the opportunity to use
+the whole root inside the conditioning of $J_t,W_t$.
+
+\begin{proposition}\label{prop:transfer}
+Every score $f(Z,U)=F(B,\HH(U))$ with $0\le F\le1$ satisfies
+\[
+             J_t(f)\ge \lambda_n W_t(f)
+                           -(1/2+\lambda_n)\epsilon .
+\]
+\end{proposition}
+\begin{proof}
+Draw $U'$ by refreshing all last centers of $U$, using the
+given schedule. It is an independent copy given $\mathcal P$.
+In particular $J_t(f)=\tfrac12\E(f(Z,U)-f(Z,U'))^2$.
+The conditional refresh needs only $U,\Sigma$, so changing
+to the independent law in (6) costs at most $\epsilon/2$.
+Apply (1) at each independent public observation $b$.
+
+Set $c(b)=\E_{u\sim\pi}F(b,\HH(u))$. Evaluating
+$\E(f(Z,U)-c(B))^2$ gives an upper bound on $W_t(f)$,
+and changing its law by (6) costs at most $\epsilon$.
+Under independence the expression is exactly the average of
+the iid variances on the right of (1). Combine the estimates.
+\end{proof}
+
+\paragraph{Schedule information.}
+A bound on the pair $(B,U)$ alone would leave the conditional
+distribution of the actual last centers uncontrolled. One can
+also use (6) just for the selected centers internal to the
+intervals, since they give a lower bound on $J_t$. Below we
+give the stronger guarantee for the entire schedule.
+
+\newpage
+\subsection*{An explicit public observation}
+Fix binary columns $c_i\in\{0,1\}^\ell$ for $i\in[M]$.
+For every gate $g$, except for a reference gate, give the
+score the vector
+\[
+                        B_g(Z)=\bigoplus_{i:Z_i=g} c_i .
+\]
+The remaining bin follows from the total XOR. Fix $p=\Theta(M)$
+starts in $[w]$ with separation at least seven. Suppose for each
+nonzero binary $v$ at least a $\Delta$ fraction of these starts
+satisfy $\langle c_i+c_{i+1},v\rangle=1$ over the binary field,
+for a fixed $\Delta>0$.
+
+\begin{theorem}[Using the modular-count theorem]\label{th:public}
+For these observations (6) holds with the uniform reference
+and error
+\[
+              \epsilon\le e^{-t/6}
+                 +\tfrac12\big((1+2^\ell e^{-L})^d-1\big),
+              \qquad L=\Delta p/(112d).
+\]
+There are fixed columns with $\ell=\Theta(n)$ and
+$\epsilon=e^{-\Omega(n)}$. Thus the general erasure inequality
+of page 1 holds for arbitrary functions of these $\Theta(M)$
+public bits and the whole terminal vector of interval counts.
+\end{theorem}
+\begin{proof}
+Each fixed redraw is symmetric. Reverse the stationary path
+conditional on its schedule. The reversed path starts at
+$U\sim\pi$, independent of the reversed schedule, and ends
+at $Z$. In Theorem 6, equation (11), of \old, the conditional
+information includes the initial word and the complete schedule,
+including on the discarded event. Forget the other information
+and use that estimate at modulus two. Reversing the public
+schedule back gives (6).
+
+To see existence, take independent uniform columns at the
+chosen starts and zero elsewhere. For each fixed nonzero $v$,
+the number of nonzero products is binomial of mean $p/2$.
+The probability it is below $p/4$ is at most $e^{-p/16}$.
+A union bound over $2^\ell-1$ directions gives $\Delta=1/4$
+for some fixed columns. Choose the coefficient in $\ell=\Theta(n)$
+small enough that $L>2(\ell\log2+\log d)$. Apply
+Proposition~\ref{prop:transfer}.
+\end{proof}
+
+\newpage
+\section{Checks and scope of the symmetric argument}
+The \href{check.py}{deterministic checker} uses only integers
+and rationals. The \href{results.jsonl}{records} contain the
+following controls.
+\begin{center}
+\begin{tabular}{@{}p{.28\linewidth}p{.65\linewidth}@{}}
+\toprule
+Control & Checks\\
+\midrule
+Native identities &
+Both rows at widths 4 through 9. All 12,096 ordered wire
+choices across the two rows, 4,226,304 evaluations, equality of
+the source and image triple laws and the counts of neighbors.\\[4pt]
+Pair supply &
+32,396 full multiplicity profiles in seven finite cases,
+including $s=2d-1$ and constant words.\\[4pt]
+Schedule &
+126,125 schedules on six short lines, with exact hold masses,
+boundaries, disjointness and last-center probabilities.\\[4pt]
+Rank averaging &
+All 6,561 length-eight three-wire words, 47 score vectors.
+Product preservation, commuting projections, exact orthogonal
+loss decomposition, remaining variance and symmetry on the
+unused positions. This checks only the projection algebra,
+since three wires cannot supply the four-wire identities.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Limitations.}
+These checks certify no asymptotic gap. The large-width
+conclusions follow from the mathematical arguments, pending
+independent review. Theorem~\ref{th:public} additionally depends
+on Theorem 6 of \old. No assumption on global mixing or on a
+classification of equivalence classes is used.
+
+\paragraph{The first open extension.}
+The public-root dependence in (6) is sufficient for our
+transfer and restrictive. In general the conditional
+expectation of a histogram score after further walk steps
+need not be a histogram score. Consequently (1) does not by
+itself yield security even for a terminal test that reads just
+the total counts and the initial word. The full conjecture
+requires a replacement for the position-symmetry comparison
+when both descriptions remain relevant throughout the
+conditional-mean argument.
+\newpage
+\section{Using the entire public root}
+We now allow the score to depend arbitrarily on the full
+starting circuit $Z$. In this section $N=N(U)$ is the vector
+of exact counts over the whole word, $\mu=M/d$,
+$X=N-\mu\mathbf1$, and $P=I-\mathbf1\mathbf1^\top/d$
+is the centering projection in $\mathbb R^d$.
+
+\begin{theorem}[Root-dependent scores]\label{th:quadratic}
+Fix $0<\delta<1$. At every $t\ge w$, take
+\[
+             f(Z,U)=c_Z+a_Z^\top X+X^\top A_Z X\in[0,1] .
+\]
+Use centered coefficients $Pa_Z=a_Z$ and symmetric matrices
+$PA_ZP=A_Z$. For each root assume either
+$\operatorname{rank}(A_Z)\le n^{1-\delta}$ or all its diagonal
+entries are equal. The coefficients can depend arbitrarily on
+the entire public word. Then
+\[
+     J_t(f)\ \ge\ n^{-6}W_t(f)-e^{-\Omega(n^{\delta/2})}        \tag{7}
+\]
+for all sufficiently large even $n$. In particular this covers
+any root-dependent affine score of the whole histogram, and
+any bounded squared linear score.
+\end{theorem}
+Centering the coefficients costs nothing since $PX=X$. The
+matrix hypotheses apply after centering. A general diagonal
+matrix need not satisfy them. The equal-diagonal case includes
+the squared distance from a root-dependent reference vector
+after scaling to the required range, since $P$ has constant
+diagonal.
+
+\paragraph{Additional symmetry is unnecessary here.}
+The proof will use the actual conditional noise inside a last
+layer. At each last center take the two disjoint adjacent pairs
+of its four slots. For each such pair disclose whether its
+gates coincide. If they differ, disclose both gates. If they
+agree, keep their common letter hidden. Add this information
+to $\mathcal P$ and call the result $\mathcal D$. Let $S$
+count the hidden pairs. Given $\mathcal D$, their $S$ labels
+are independent uniform over all $d$ gates. Every choice
+contributes the identity at those two slots, so all choices
+occur with equal conditional probability. This holds for
+every fixed root with positive conditioning probability.
+
+\newpage
+\begin{lemma}[Typical conditional centers]\label{lem:concentration}
+Put $r=\E[X\mid\mathcal D]$ and $H=n^{1/2+\delta/4}$.
+With probability $1-e^{-\Omega(n^{\delta/2})}$ one has
+\[
+           M/(5d)\le S\le M/d,\qquad
+           \|r\|_2^2\le6M/5,\qquad\|r\|_\infty\le 2H .        \tag{8}
+\]
+\end{lemma}
+\begin{proof}
+The last $w$ attempts supply at least $0.11M$ last centers
+except with probability $e^{-\Omega(M)}$. Use the bounded
+differences argument of page 8 with the unrounded lower
+bound $(1-e^{-2})/7>0.12$. The full number is at most $M/4$.
+Given the schedule alone $U$ is iid uniform. Thus $S$ is
+binomial with one trial per designated pair and success
+probability $1/d$. Its mean on good schedules lies between
+$0.22M/d$ and $M/(2d)$. The binomial tails give the first
+bounds with error $e^{-\Omega(n)}$ since $M/d=\Theta(n)$.
+
+For the other bounds first consider the iid marginal of $U$.
+Each $N_g$ is binomial of mean $\mu=\Theta(n)$, so
+$\Pr[\|X\|_\infty>H]\le 2d\exp(-H^2/(3\mu))$ eventually.
+The function $\sum_g\min(|X_g|,H)^2$ has mean at most
+$\sum_g\E X_g^2\le M$. Changing one word letter changes it by
+at most $4H$. Thus it exceeds $1.1M$ with probability at most
+$\exp(-2(0.1M)^2/(16MH^2))$.
+
+The exceptional event for these two estimates has probability
+$\rho=e^{-\Omega(n^{\delta/2})}$ or smaller. Outside a further
+event of mass at most $\sqrt\rho$, the conditional probability
+of that exception given $\mathcal D$ is at most $\sqrt\rho$.
+On its complement use the two bounds for $X$, and on the
+exceptional event use $\|X\|_2\le2M$. Conditional Jensen gives
+the stated bounds for $r$. No coordinate concentration is
+assumed for a fixed public root.
+\end{proof}
+
+\newpage
+\subsection*{Exact variance inside the hidden pairs}
+Suppress the root subscript. For iid uniform gate labels $G_i$
+write $e_g$ for the coordinate vector of gate $g$. Given
+$\mathcal D$ we have exactly
+\[
+           X=r+2\sum_{i=1}^S v_i,\qquad v_i=P e_{G_i}.
+\]
+Thus $\E v_i=0$ and $\E v_iv_i^\top=P/d$. Define
+\[
+    D_A=P\operatorname{diag}(A),\quad
+    g(r)=a+2Ar+2D_A,\qquad b_A=\operatorname{tr}(A)/d .
+\]
+Here $\operatorname{diag}(A)$ is the vector of diagonal entries.
+The mean and variance of $f$ given $\mathcal D$ are
+\[
+ \begin{split}
+ m_{\mathcal D}&=c+a^\top r+r^\top A r+4S b_A ,\\
+ V_{\mathcal D}&=\frac{4S}{d}\|g(r)\|_2^2
+             +\frac{64\binom S2}{d^2}\|A\|_{\mathrm F}^2 .
+ \end{split}\tag{9}
+\]
+Indeed $v_i^\top A v_i=A_{G_i,G_i}$. Subtracting the
+conditional mean leaves
+\[
+              2\sum_i v_i^\top g(r)
+                    +8\sum_{i<j}v_i^\top A v_j.
+\]
+Distinct terms are orthogonal since a sign or letter appearing
+only once has centered contribution when averaged first.
+For $i\ne j$ the mean square of $v_i^\top A v_j$ is
+$\|A\|_{\mathrm F}^2/d^2$, proving (9). Empty and singleton
+collections of pairs are included.
+
+\paragraph{Comparing two conditional means.}
+Sample $\mathcal D'$ independently given the same $Z$, with
+parameters $r',S'$. All coefficients are identical in the two
+copies. Algebra gives
+\[
+ m_{\mathcal D}-m_{\mathcal D'}=
+  \underbrace{\tfrac12(g(r)+g(r'))^\top(r-r')}_{u}
+  \ \underbrace{-2D_A^\top(r-r')+4(S-S')b_A}_{v}.             \tag{10}
+\]
+This identity accounts for the shift in the linear coefficient
+coming from the discrete noise.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{th:quadratic}]
+Let $V=\E V_{\mathcal D}$ and use the good event $G$ of (8)
+and its copy $G'$. Total variance gives
+\[
+           J_t\ge V,\qquad
+           W_t=V+\tfrac12\E(m_{\mathcal D}-m_{\mathcal D'})^2 .
+\]
+The cost of dropping $G^c\cup(G')^c$ in the second term is
+at most $\Pr(G^c)$, since both conditional means are in $[0,1]$.
+For the first part of (10), (8) and (9) give
+\[
+ \begin{split}
+ \tfrac12\E\mathbf1_{G\cap G'}u^2
+       &\le \frac{12M}{5}\E\mathbf1_G\|g(r)\|_2^2
+        \le 3d^2 V .
+ \end{split}
+\]
+Indeed $\|r-r'\|_2^2\le 24M/5$ and $4S/d\ge4M/(5d^2)$
+on $G$.
+
+For the other part,
+$|b_A|\le\|A\|_{\mathrm F}/\sqrt d$ and
+$|S-S'|\le M/d$ on the joint good event. The diagonal term
+vanishes for constant diagonal. In the rank case,
+\[
+  \|\operatorname{diag}(A)\|_1\le\sum_i|\lambda_i(A)|
+       \le n^{(1-\delta)/2}\|A\|_{\mathrm F}
+\]
+by orthogonal diagonalization. Use $\|r-r'\|_\infty\le4H$
+and $\mathbf1^\top(r-r')=0$. Hence in either case
+\[
+  v^2\le C\big(n^{1-\delta}H^2+M^2/d^3\big)\|A\|_{\mathrm F}^2
+         \le C' n^{2-\delta/2}\|A\|_{\mathrm F}^2 .
+\]
+By (9) on $G$, $V_{\mathcal D}\ge c_0 n^{-4}\|A\|_{\mathrm F}^2$
+for an absolute $c_0>0$ eventually. Thus
+$\E\mathbf1_{G\cap G'}v^2=O(n^{6-\delta/2})V$.
+
+\newpage
+Use $(u+v)^2\le(7/6)u^2+7v^2$. The full comparison is
+\[
+ W_t\le \big(1+\tfrac72d^2+O(n^{6-\delta/2})\big)V
+                          +e^{-\Omega(n^{\delta/2})}.
+\]
+As $d<n^3/2$, the coefficient is at most $n^6$ eventually.
+Use $J_t\ge V$ and divide by $n^6$.
+\end{proof}
+
+\paragraph{Consequences.}
+The public circuit may choose the names or weights of the
+gates of interest, even using its entire ordering. Examples
+include a normalized count of the first gate of the public
+input, a square of a weighted difference of counts, and
+a normalized squared distance between the two whole count
+vectors. This proof includes the case where a score's
+variance is smaller than the additive error. It establishes
+the one-time inequality, and does not assume closure of these
+scores under further honest walk steps.
+
+\paragraph{Where the two methods differ.}
+The symmetric argument on pages 2--9 gives complete freedom
+in the terminal count function. The present argument gives
+complete freedom in how the root chooses the coefficients,
+and limits the dependence on the terminal counts. In (10)
+the diagonal term is the only use of the rank bound. Without
+control of that term, (9) alone does not give the required
+estimate by this proof.
+
+\paragraph{Verification.}
+The exact checker also enumerates independent common letters
+of hidden pairs and computes the two sides of (9) and (10)
+with rational arithmetic. It includes a nonconstant diagonal,
+mixed signs, zero or one pair, and different numbers of
+pairs in the two copies. This checks the algebra of the
+coefficient shift and the second-order term. The asymptotic
+concentration and bounds on the good event use the preceding
+proofs.
+\end{document}

@@ -1,0 +1,354 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Statistical privacy of high-order choices}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\A}{\mathcal A}
+\newcommand{\Nm}{N_\rho}
+\begin{document}
+{\LARGE\bfseries\color{ink} How much independence does the walk need?\par}
+{\large An unconditional bound and an exact question about seed reuse\par}
+
+\status{Proved reduction for independent review}
+A single preliminary layer contains $\Theta(n^4)$ decisions
+to redraw or leave alone. To match the observable effect of
+independent fair decisions it suffices to get the joint laws
+right on every $t=\lfloor n^\alpha\rfloor$ positions, for
+\emph{any} fixed $0<\alpha<1$. This gives a statistical
+guarantee, including all initial and terminal gates.
+In particular $O(t\log n)$ independent bits suffice in place
+of all the preliminary decisions. The choices of new
+representatives and the ordinary walk still use fresh coins.
+
+\begin{center}
+\begin{tabular}{@{}p{.46\linewidth}p{.46\linewidth}@{}}
+\toprule
+Comparison & Status at stretched-exponential precision\\
+\midrule
+Independent decisions versus a fresh short seed for each
+record & Statistically close, unconditionally\\[5pt]
+A fresh short seed per record versus the same short seed
+in two independent records &
+Equivalent to B against efficient tests\\[5pt]
+Over different records, correlation that is invisible on
+every $t$ positions of their combined patterns &
+Statistically hidden for any fixed number of records\\[5pt]
+Parity of more than $t$ private representative choices,
+given all candidate pairs and a terminal list &
+Statistically hidden, with no computational assumption\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These implications are for the actual stationary Toffoli walk
+at its fixed horizon. They do not prove B. Instead they isolate
+a change to a statistically justified source of private coins
+that is exactly as demanding as B. The last row substantially
+improves the weight threshold of the
+\href[page=3]{layers.pdf}{adaptive reading argument}.
+It provides no efficient adaptive reader with just $t$ queries.
+The proof uses a signed approximation to a law.
+
+\newpage
+\section{An approximation in absolute mass}
+Take even $n\ge26$ and $d=n\binom{n-1}{2}$ ordinary Toffolis
+with distinct wires and unordered controls. The input $X$
+has $M=2n^4+5$ independent uniform letters. Products act
+rightmost first on all states. Each of $T=M^3$ attempts
+holds with probability one half. Otherwise it redraws a
+uniform nonwrapping window of length four uniformly at its
+product, including self. Use $Y$ for the final word and
+$P$ for the joint law of $(X,Y)$. The schedule is private.
+Fix one offset of disjoint quadruples $\A$ with $m$ blocks.
+Write $C$ for their products and all uncovered letters.
+
+A signed law is of degree at most $t$ in the starting
+representatives if, for every $C,y$, its mass as a function
+of $x$ in that class, divided by the conditional iid mass
+$\Pr[X=x\mid C]$, is a sum of functions depending on at
+most $t$ blocks each. Coefficients may depend on $C,y$.
+No restriction is imposed on the behavior in $y$.
+
+\begin{lemma}\label{l}
+There is such a signed law $P_{\le t}$ satisfying
+\[
+  \|P-P_{\le t}\|_1\le C_1 M e^{-cH}+3e^{-u}
+               +(1+1/(64H))^{-t-1}e^{F u/2}=:\eps ,
+\]
+where $32\le H\le M$, $u\ge0$,
+$F=10^{18}H^3\ln^2(ed)e^{32\sqrt{\ln M}}$,
+and $c,C_1$ are absolute. For $t=\lfloor n^\alpha\rfloor$
+one can take $\eps\le2^{-n^\gamma}$ at any fixed
+$0<\gamma<\alpha/5$ eventually.
+\end{lemma}
+\begin{proof}
+Use the two inputs and the notation on
+\href[page=4]{sparse.pdf}{pages 4--5 of the sparse proof}.
+We have the positive part
+$dP_*=\theta(\Nm D_*)dB_0$ with discarded mass at most
+$C_1 M e^{-cH}+3e^{-u}$. Conditional on $C,y$, the
+reference $B_0$ uses the product law of $X$ given $C$.
+The squared $L_2(B_0)$ norm of $D_*$ is at most $e^{Fu}$.
+Project $\theta\Nm D_*$ onto degrees at most $t$
+and use the result as density of $P_{\le t}$ relative to
+$B_0$. This gives the required form of the signed law.
+\newpage
+The remaining terms have $L_2$ norm at most
+$(1+1/(64H))^{-t-1}e^{Fu/2}$ by orthogonality and the
+redraw eigenvalues. Their $L_1$ norm is no larger.
+For the exponent take $H=u=\lceil n^\xi\rceil$ with
+$\gamma<\xi<\alpha/5$. Then $Fu=n^{4\xi+o(1)}$ and the
+negative term in the exponent is of order $n^{\alpha-\xi}$.
+The other errors are $e^{-\Omega(n^\xi)}$.
+\end{proof}
+
+\section{Private redraw patterns}
+For a bit vector $b$ indexed by $\A$, sample an iid word
+and redraw just the blocks with $b_i=1$ before the ordinary
+walk. The observation $P_b$ contains the original and
+terminal words. For a law $D$ of the private pattern let
+$P_D=\E_{b\sim D}P_b$. The pattern is independent of the
+initial word and all the update coins.
+
+\begin{theorem}\label{t}
+If $D,D'$ agree on the joint distributions of every set
+of at most $t$ positions, then
+$\mathrm{TV}(P_D,P_{D'})\le\eps$ for Lemma~\ref{l}'s bound.
+\end{theorem}
+\begin{proof}
+By reversibility $P_b$ is obtained from $P$ by applying
+the corresponding redraws to the displayed initial word.
+This stochastic postprocessing contracts the $\ell_1$
+error. On a component $\Pi_S$ of the signed approximation
+it acts by the scalar $\prod_{i\in S}(1-b_i)$, as the
+component averages to zero in each variable in $S$ and
+is constant in the others. Since $|S|\le t$, these scalars
+have the same expectation under the two patterns. Thus the
+two signed approximations agree exactly. Two $\ell_1$
+errors of at most $\eps$ give the claimed total variation.
+\end{proof}
+
+The proof includes biased patterns and comparisons in
+which neither arm is independent across positions. All
+marginals must match jointly within a $t$-set. Matching
+the distribution of the number of redraws alone would
+not give this calculation.
+\newpage
+\section{Several observations and exact seed lengths}
+For $r$ records with independent initial words and fresh
+walks, allow arbitrary joint laws on the $rm$ pattern bits.
+If their restrictions to any $t$ positions \emph{per record}
+match jointly, the total variation bound becomes at most
+\[
+                        (1+\eps)^r-1 .
+\]
+Indeed replace the $r$ individual laws at fixed patterns
+by their signed approximations and telescope the product,
+using norm at most $1+\eps$ for a signed factor. The
+averaged products of the signed approximations agree
+term by term. In particular with $r$ fixed one may require
+joint agreement only up to $t$ positions total by using
+Lemma~\ref{l} with $\lfloor t/r\rfloor$ per record. The
+exponent remains available for any fixed $\gamma<\alpha/5$.
+For independent fresh patterns in each record the one-record
+bound adds directly even for polynomially many records.
+
+\paragraph{One explicit expansion.}
+Let $h=\lceil\log_2 m\rceil$ and use a field of $2^h$
+elements. Embed the $m$ positions as distinct field
+elements $u_i$. Draw $t$ independent uniform field elements
+$A_0,\ldots,A_{t-1}$. For a fixed nonzero binary linear
+functional $\ell$ on the field set
+\[
+                   b_i=\ell\left(\sum_{j=0}^{t-1} A_j u_i^j\right).
+\]
+Evaluation at any $r\le t$ distinct points has rank $r$
+by the Vandermonde determinant on the first $r$ columns.
+Thus these $r$ bits are independent and uniform. The seed
+has exactly $th$ bits. A field representation can be fixed
+nonuniformly or found by enumerating monic binary polynomials
+of degree $h$ and checking divisibility by lower-degree
+polynomials up to degree $h/2$. This costs polynomial time
+in $m$. See also the finite-field construction of
+\href[page=6]{quantum.pdf}{the coherent query note}.
+
+Under fresh and independent use of this seed, every
+observation of two entire words is statistically close
+to using independent fair coins for the pattern. No
+seed or pattern is disclosed.
+
+\newpage
+\section{Two uses of exactly the same seed}
+Draw a common uniform phase and keep it private in both
+arms. Make two independent iid starting words, each
+with its own private preliminary redraws and ordinary
+walk. The only possible common randomness beyond the
+phase is the seed of the preceding expansion. Compare
+fresh seeds with the same seed. The test receives just
+the two original and two terminal lists.
+
+\begin{theorem}\label{reuse}
+For any fixed $0<\alpha<1$, this comparison at
+stretched-exponential precision against polynomial-size
+tests is equivalent to Assumption B. The result holds
+for nonuniform classical or quantum tests of classical
+data in their respective models. Any fixed generator
+whose output pattern is $t$-wise uniform suffices here.
+\end{theorem}
+\begin{proof}
+The forward implication from B follows from
+\href[page=2]{reuse.pdf}{the fixed-set hybrid} at cost
+$4(M-3)^2\beta$, where $\beta$ is B's gap. Condition
+on the two patterns and the phase.
+
+For the converse, suppose the reuse gap is at most
+$2^{-n^\gamma}$. At a designated phase take a sparse
+test of gap $e$ involving $k=\lfloor n^{\alpha'}\rfloor$
+blocks, $0<\alpha'<\min(\alpha,\gamma)$. Run this test
+independently on the two pairs and require both to
+accept. Given any phase, the gap is the variance over
+the seed of the one-record acceptance probability.
+At the designated phase that probability depends only
+on the $k$ selected bits. They are exactly independent
+and fair, and the values for all zeros and all ones
+differ by $e$. Thus its variance is at least
+$2^{-k-1}e^2$, just as in
+\href[page=3]{reuse.pdf}{the fair pattern proof}.
+All phase contributions are nonnegative. It follows
+that $e^2\le2^{k+3}2^{-n^\gamma}$. Apply
+\href[page=1]{sparse.pdf}{the sparse equivalence}.
+\end{proof}
+
+Independence of the pattern bits in each individual
+record survives reuse. Joint independence between the
+two patterns fails on pairs of corresponding positions.
+Theorem~\ref{t} alone cannot bound this comparison.
+A sampler given an additional hidden common key can
+have identical single-record marginals while its two
+records are strongly dependent.
+
+\newpage
+\section{Hidden representative choices}
+There is a second use of the approximation in Lemma~\ref{l}.
+Give the observer the original products and leftovers
+and two candidate representatives at each disjoint block.
+The candidates are independent and uniform given their
+product. Use a choice vector $b$ to select the initial
+representatives, then give the observer the resulting
+terminal word. Unlike a redraw pattern, the vector
+determines which candidate is used, even on ties.
+
+\begin{theorem}\label{choices}
+For any two choice distributions independent of the
+fresh candidates that agree on all marginals of size
+at most $t$, the resulting public laws have total
+variation at most $\eps$. For uniform $b$, every
+specified parity of weight greater than $t$ is
+statistically hidden with prediction excess at most
+$\eps/2$. A full-rank binary matrix whose every nonzero
+row combination has weight greater than $t$ gives a
+uniform message from $b$ with joint distance at most
+$\eps$ from independent uniform given the observation.
+\end{theorem}
+\begin{proof}
+For each fixed $b$, start with $(X,Y)\sim P$ and put
+the true representative at index $b_i$ at each block,
+adding a fresh alternative. This exactly realizes the
+specified experiment. Apply the same stochastic map to
+$P_{\le t}$, paying at most $\eps$ in $\ell_1$ for each
+fixed $b$. With respect to the reference of conditionally
+independent pairs given $C,y$, each term on $S$ in the
+signed approximation now evaluates its representative
+function on the candidates indexed by $b_S$. It is
+independent of every other bit. The two averages therefore
+give identical signed laws, proving the first assertion.
+
+Conditioning the uniform input on either value of a parity
+of weight above $t$ leaves all such marginals uniform.
+For the matrix, the projection of the uniform law on any
+coset of the kernel to any $t$ coordinates is also uniform.
+Otherwise a nontrivial linear functional supported on these
+coordinates would annihilate the kernel and belong to the
+row span, a contradiction. Compare the law in each coset
+with the unconditional observation and average.
+\end{proof}
+\newpage
+\paragraph{A narrow threshold for parity assumptions.}
+The \href[page=7]{sparse.pdf}{one-bit criterion in the sparse proof}
+uses sets of size at most $n^\alpha$ for arbitrarily small
+fixed $\alpha>0$. Theorem~\ref{choices} handles every
+subset larger than that, even with unlimited computation
+and the other pairs public. Thus it is specifically
+the sparse parity comparisons that need an independent
+computational argument.
+
+\paragraph{A message with very little loss of length.}
+For a concrete matrix, use the $th$-by-$m$ binary
+generator matrix of the field evaluation on page 4 as
+a parity-check matrix. Its every set of at most $t$
+columns is independent by the same uniformity argument.
+Compute a row basis of its binary nullspace by elimination.
+That basis gives the matrix of Theorem~\ref{choices} with
+at least $m-th$ rows. Thus a deterministic public linear
+function extracts at least $m-O(n^\alpha\log n)$ bits at
+the stated statistical precision. An arbitrary positive
+power loss $n^\delta$ is possible by taking $\alpha<\delta$.
+The \href[page=11]{locality.pdf}{locality note} also gives an extraction
+result for a random matrix. Here the guarantee holds for
+every specified matrix satisfying the weight condition.
+
+\paragraph{Boundary check.}
+A hidden variable outputting the XOR of $t$ specified
+choice bits is independent of every smaller set. It
+explains why single-coordinate secrecy alone is weaker
+than a sparse parity guarantee in a general channel.
+The theorem for the actual walk uses its dynamics and
+the large value of $T$. At $T=0$, a displayed true word
+and its candidate pairs may reveal choices at nearly
+every block. None of the high-order estimates here
+apply at that horizon.
+
+The elementary finite tests in \texttt{check\_limited.py}
+enumerate the small-field expansion, all required
+marginals, and the corresponding binary code weights.
+They also verify the two averaging identities on small
+signed product functions. No small-width extrapolation
+is used.
+\end{document}

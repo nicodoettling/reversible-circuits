@@ -1,0 +1,711 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Pair-dependent couplings and the Toffoli walk}
+\fancyhead[R]{\small\color{ink}Research note \quad 20 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\G}{\mathcal G}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/main.pdf\#page=197}{Section 53 of the main note}}
+\newcommand{\prior}{\href{../20261220-113917-stationary-proof-couplings/proof.pdf}{the earlier coupling note}}
+\newcommand{\osc}{\mathrm{osc}}
+\newcommand{\Lcal}{\mathcal L}
+{\color{ink}\huge\bfseries Pair-dependent couplings for local rewrites\par}
+{\large A reduction for the stationary game and a three-sampler construction\par}
+\medskip
+\status{Answer}
+An ordinary pseudorandom generator suffices to realize genuinely
+pair-dependent couplings in a separate family of executable identity
+words. For the native walk we can separate a worst-case circuit
+hypothesis from a concrete inequality about transportation on a
+graph of rewrites. The hypothesis supplies the proof randomness.
+\textbf{The transportation inequality for the native walk remains open.}
+We also improve the loss in the reduction from a prescribed padded
+edit to the stationary game, independently of both premises.
+
+\section{A stronger reduction by wire relabeling}
+On $n\ge3$ wires use the $d=n\binom{n-1}{2}$ positive Toffolis
+with distinct wires and unordered controls. Products act rightmost first.
+At length $M\ge4$ put $w=M-3$. A redraw $R_i$ samples an ordered
+quadruple uniformly at the old product in positions $i,\dots,i+3$,
+including the old quadruple. The nonwrapping walk is
+\[
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^{w} R_i .
+\]
+In B, draw $X$ iid uniform and $I$ uniform in $[w]$ independently.
+Publish $(X,I,Y)$ with $Y$ drawn from $K^T(X)$ or $K^T(R_I X)$.
+There is no noise. Write $\beta$ for an upper bound on the absolute
+acceptance gap of classical nonuniform tests, allowing the stated
+polynomial overhead. The extra initial redraw is compulsory.
+
+For an $m$-letter word $W$ with $4\le m\le M$, set $L=M-m+1$.
+Choose $J$ uniform in $[L]$ and iid uniform pads $P,Q$ of lengths
+$J-1,L-J$. The entire public release is
+\[
+ \big(J,P^{-1}YQ^{-1}\big),\qquad Y\gets K^T(PWQ).
+\]
+Reversal inverts a word. The cuts are recoverable and this release
+computes $W$ for every choice of coins.
+
+\status{The source of the gain}
+Theorem 53.4 of \main\ uses exact matches to two prescribed words.
+The meaning of the wire names is arbitrary. A match up to any
+permutation of the physical wires lets us restore the original
+instance, including its pads. We can count all such matches
+without enumerating $n!$ permutations.
+
+\newpage
+\begin{theorem}[A prescribed padded edge]\label{th:orbit}
+Suppose $W_0,W_1$ are distinct length-$m$ words differing by one
+legal four-slot edit at $j$. Let $O_b$ be the orbit of $W_b$ under
+wire permutations, $s_b=|O_b|$, and put
+\[
+ A=\begin{cases}
+     \min(s_0,s_1) & O_0\cap O_1=\varnothing,\\
+     s_0/2 & O_0=O_1 .
+    \end{cases}
+\]
+For every $T\ge0$, the gap between their releases is at most
+\[
+             \boxed{\quad \frac{w\,d^m}{L\,A}\,\beta .\quad}        \tag{1}
+\]
+The two cases are exhaustive. The reduction has polynomial size
+overhead in $n,M$, uses one sample, and is exact for ideal finite draws.
+\end{theorem}
+\begin{proof}
+Each wire has a signature in $\{0,C,T\}^m$ recording absence, control
+or target in each slot. Two words are relabelings precisely when
+their signature multisets agree. If the signature multiplicities
+are $a_v$, a word has stabilizer size $\prod_v a_v!$ and orbit
+size $n!/\prod_v a_v!$. This includes the unused wires. Independent
+uniform bijections within matching signature classes give a uniform
+permutation carrying one word to the other.
+
+Given $(X,I,Y)$ put $J=I-j+1$ and reject unless $J\in[L]$.
+Read the length-$m$ substring $V$ at $J$. Select branch $b$ with
+probability $\mathbf1_{\{V\in O_b\}}A/s_b$, rejecting on remaining
+mass. The total is at most one. Choose a uniform $\sigma$ with
+$\sigma W_b=V$. Apply $\sigma^{-1}$ to the exterior and $Y$.
+Construct the release and use the proposed test on branch zero and
+its complement on branch one.
+
+Each branch has probability $p=LA/(wd^m)$. Given either branch,
+$J$ and $\sigma$ are independent uniform, and the restored pads
+are iid uniform independently of them. Indeed the orbit element
+is uniform, and its fiber of permutations has constant size.
+Every indexed redraw commutes in law with relabeling. In the
+extra-redraw world, at fixed restored pads and cut, both branches
+give the same law, since the two original windows have identical
+products. The signed difference therefore equals $p$ times the
+prescribed signed gap. The ideal randomized reduction is a mixture
+of polynomial-size tests with fixed choices. For exact finite draws,
+one may fix random orderings for the bijections and a random integer
+for the branch choice, so every mixture component has polynomial
+description.
+\end{proof}
+
+\newpage
+\subsection*{How close is this to a random self-reduction?}
+\status{Lossless inside a fixed orbit}
+If the public experiment first chooses a uniform wire permutation
+of a prescribed ordered pair and reveals the permuted pair, a
+uniform inverse relabeling conditional on that pair restores the
+prescribed experiment. Use the paired signatures of the two words.
+In the opposite direction, random relabeling generates the orbit
+experiment. The optimal gaps agree up to polynomial overhead.
+B also randomizes the pattern of repeated wires, so the frequency
+of that pattern enters (1).
+
+\paragraph{Example with no repeated wires.}
+If the $3m$ wire occurrences are all distinct, write
+$(n)_k=n(n-1)\cdots(n-k+1)$. The orbit size is $(n)_{3m}/2^m$.
+A nontrivial reordering within a four-gate window gives an equivalent
+word in the same orbit. The loss is then
+\[
+        2\,\frac{M-3}{M-m+1}\,
+        \frac{((n)_3)^m}{(n)_{3m}} .
+\]
+For $m=o(\sqrt n)$ the last ratio is $1+O(m^2/n)$ by expanding
+the logarithms. For $m=4$ the loss tends to two. The improvement
+is a statement about the general reduction. These disjoint gates
+commute, and this example alone establishes no obfuscation result.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$n$ & Earlier loss $d^4$ & Loss in (1), $m=4$\\
+\midrule
+12 & $1.8975\cdot10^{11}$ & $12{,}676.19$\\
+26 & $3.7015\cdot10^{15}$ & $25.60$\\
+100 & $5.5376\cdot10^{22}$ & $3.52$\\
+1000 & $6.1754\cdot10^{34}$ & $2.11$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Repeated wires and the iO application.}
+With $v$ active wires, the stabilizer on the active set injects into
+the choices of whether to swap the two controls in each gate. Thus
+$s_b\ge(n)_{v}/2^m$ for each word with that many active wires.
+Repeated wires can still make the loss exponential. Along a path,
+sum (1) with its own $A$ for each edge. Nonuniform advice can select
+an edge of maximum gap relative to its loss.
+The main note's Boolean construction also pays for up to
+$2^k\poly(S,m)$ edges, with $k$ Boolean inputs and size bound $S$.
+This reduction makes no assumption that all those words have
+large orbits. It does not derive B from a worst-case decision problem.
+
+\status{Exact checks}
+The \href{check.py}{checker} counts the signed coefficients at
+each cut and each individual permutation for four examples at
+$n=3,4,5,6$. It includes both orbit cases and repeated controls.
+At larger sizes it evaluates the formula directly.
+
+\newpage
+\section{An explicit construction where pair dependence helps}
+\status{Separate comparison model}
+Let $G:\{0,1\}^k\to\{0,1\}^b$ with $b>3k$ have acceptance gap at
+most $\eps$ from uniform for the required nonuniform circuits.
+For efficient sampling here take an efficient generator. This is
+the familiar shifted-range idea of
+\href{https://link.springer.com/content/pdf/10.1007/BF00196774.pdf\#page=4}
+{Naor, \emph{Bit Commitment Using Pseudorandomness}, pp.~154--155},
+applied to three coordinates. We prove all properties we need.
+
+Write $S=\mathrm{im}(G)$. Fix a public $\Delta$ outside
+$S\oplus S\oplus S$, the set of all triple xors. There are at most
+$2^{3k}$ forbidden masks. A uniform public mask is good with
+probability at least $1-2^{3k-b}$. A good fixed mask can be advice.
+The construction does not require an efficient membership check.
+
+A sample is a triple satisfying
+\[
+                  x_1\oplus x_2\oplus x_3=\Delta.
+\]
+Sampler $P_i$ fixes $x_i=G(R)$ for a uniform seed $R$. It fills one
+other coordinate with independent uniform bits and solves for the
+last coordinate. The choice of the free coordinate has no effect
+on the law. For $i\ne j$ let $Q_{ij}$ put independent generator
+outputs at both $i$ and $j$, solving for the remaining coordinate.
+
+\begin{theorem}[Pairwise agreement with a sharp consistency bound]
+For each pair one can couple two auxiliary laws to agree exactly
+with each other and be within computational gap $\eps$ of their
+respective honest laws. Yet
+\[
+ \boxed{\quad\inf_{\mathrm{supp}(L_i)\subseteq\mathrm{supp}(P_i)}
+             \ \max_{i<j}\TV(L_i,L_j)=\tfrac12 .\quad}             \tag{2}
+\]
+The support restriction in (2) is essential.
+\end{theorem}
+\begin{proof}
+Use one common draw from $Q_{ij}$ on both sides. From $P_i$ this
+replaces only the uniform free coordinate $j$ by a generator output.
+Fixing the other seed's output as advice proves the bound, and the
+same proof applies to $P_j$. In a fixed implementation that uses
+the third coordinate as free, the replacement there is
+$G(R')\oplus\Delta\oplus x_i$. This is a shifted generator with
+the shift fixed before drawing $R'$.
+
+No triple lies in all three supports. Thus at each triple $x$
+at most two masses $L_i(x)$ are positive. The sum of the three
+pairwise TV distances equals $\sum_x\max_i L_i(x)$, at least $3/2$
+since the total mass is three. Conversely let $L_i$ mix the two
+incident $Q_{ij}$ equally. Each pair shares half its law, proving
+the matching upper bound.
+\end{proof}
+
+\newpage
+\subsection*{Implementing the example with fully exposed identity words}
+Encode a bit by $g_0g_0$ or $g_1g_1$ using distinct positive Toffolis
+$g_0,g_1$ on the same three wires. Concatenation gives an injective
+code of $6b$ gates for the triple. Every codeword is the identity
+on all inputs. One bit replacement is a legal four-slot edit by
+keeping two neighboring gates unchanged. The entire code is public
+and efficiently decodable. Hence (2) still holds on the encoded words,
+and the computational comparison costs only the encoding overhead.
+
+To make the three inputs themselves neighboring identity words,
+choose three distinct Toffolis $a_i$ on three wires and use
+$a_i^4$ followed by a common string of doubled gates up to the
+output length. A sampler reads the index $i$ and publishes the
+encoding just described. It can reach its output by changing doubled
+letters one at a time. This is a specified randomized compiler on
+three inputs. Its schedule is different from $K$.
+
+\paragraph{Exact random self-reduction in the example.}
+Coordinate permutations act transitively on ordered pairs of distinct
+indices, carry $P_i$ to the corresponding $P_j$, and preserve the
+xor constraint. With the two candidate indices public, choosing
+a uniform coordinate permutation converts any fixed pair to a
+uniform ordered pair. Conversely a uniform permutation taking a
+public random pair back to a prescribed pair restores the fixed
+experiment exactly. The acceptance gaps transfer with no loss.
+There are just three indices, so this gives an illustration of the
+mechanism. The index set itself requires no hardness premise.
+
+\paragraph{What the construction does and does not show.}
+The support property is natural when an auxiliary law must be
+realizable using some coins of the honest sampler. Removing it
+permits a single common computational substitute, for example
+taking the law $P_1$ everywhere with gap at most $2\eps$.
+For efficiency the samplers above need an efficiently evaluable
+generator. The native proof below uses a generator only inside a
+mathematical witness, which allows a different tradeoff.
+
+\status{Exact check}
+For the small table $(0,3,5,9)$ as five-bit values and mask $16$,
+each support has 128 triples, every pair intersects in 16, and the
+triple intersection is empty. The checker verifies the shifted
+representations, permutation symmetries and optimal radius $1/2$.
+All 336 distinct identity words are evaluated on every three-bit
+input. These are checks of exact distributions and functionality.
+The small table is not proposed as a pseudorandom generator.
+
+\newpage
+\section{An exact split for the native walk}
+Return to B with even $n\ge26$, $M=2n^4+5$, $T=M^3$.
+Use $M$ blocks of $\tau=M^2$ steps, a longer block than in
+\prior. This leaves enough blocks for exponential decay under a
+constant contraction. The equations for the split hold for $M\ge8$.
+
+\paragraph{The distribution of a marked edit.}
+Take $x$ iid uniform, $i$ a uniform window and $y\gets R_i x$.
+Let $E$ contain every directed marked edge $e=(i,x,y)$ with $x\ne y$
+possible in this experiment, with weight
+\[
+  \mu_e=\frac{1}{w d^M c_g},\qquad
+  c_g=\#\{\text{ordered four-letter words of product }g\},
+\]
+where $g$ is the product at $i$. Keep the mark even if several
+windows could realize the same change. The masses sum to at most
+one because we drop loops without conditioning. Giving the whole
+edge to a test only strengthens B. Paths below use these edges.
+
+\paragraph{First contact.}
+A contact is a nonholding update whose window intersects the marked
+one, including a redraw returning its old value. Put
+\[
+ h_i=\#\{j\in[w]:|j-i|\le3\},\qquad
+ a_i=(1-h_i/(2w))^\tau,\qquad
+ b_i=(1-a_i)(h_i-1)/h_i .
+\]
+There are three disjoint events in the block.
+\begin{enumerate}
+\item With probability $a_i$ there is no contact. Use the same
+exterior updates on both sides. Averaged over the starting measure,
+the terminal marked edge has measure $a_i\mu_e$ at each $e$.
+Indeed each disjoint redraw preserves the iid exterior law and
+leaves both marked representatives untouched.
+\item With probability $(1-a_i)/h_i$ the first contact is exactly
+at $i$. Give both walks the same new representative at that time
+and identical updates afterwards. They coincide exactly.
+\item With probability $b_i$ the first contact is at one of at
+most six other starts. Denote the honest block kernel conditional
+on this event by $H_i$. Only this case requires a new argument.
+\end{enumerate}
+
+For $M\ge8$ we have $4\le h_i\le7$, $a_i\le e^{-2M}$ and
+\[
+       a_i+\frac{13}{12}b_i
+       \le \frac{13}{14}+\frac{e^{-2M}}{14}<\frac{15}{16}.         \tag{3}
+\]
+In particular a small expansion in the third case is affordable.
+A bound only on the expected length of a new path would not
+control how often it uses any particular edge.
+
+\newpage
+\section{A counting condition with no computational tests}
+Fix the tape generator $G:\{0,1\}^k\to\{0,1\}^B$ before making
+any choices below. Sections 4 and 5 separate what must be shown
+about its image from its computational guarantee.
+
+\paragraph{Exact tape convention.}
+Write $H_i(x)$ as $F_i(x,r,u)$ with independent auxiliary randomness
+$r$ and uniform $B$-bit tape $u$. Here is one explicit convention.
+Take $\ell=\lceil\log_2(d^4+1)\rceil+n$ and $B=\tau\ell$. The
+random variable $r$ contains the schedule conditional on the
+third event, an independent uniform wire permutation and a fair
+choice of whether to reverse the word. Apply these symmetries
+internally, transforming the scheduled starts and undoing the
+symmetries at the end. Include in $r$ an independent uniform
+integer $r_t$ in $[0,(d^4)!-1]$ for each step. For a scheduled
+redraw with $c$ legal outputs, use zero-based lexicographic rank
+\[
+           (r_t+\mathrm{int}(u_t))\bmod c
+\]
+where $u_t$ is tape chunk $t$. Holding consumes a chunk as well.
+Divisibility by $c$ gives the exact law after averaging over $r$,
+even for each fixed $u$. Independent offsets need only polynomial
+bit length. For fixed $r$, the map of $u$ has polynomial-size
+circuits. Enumerate $d^4$ quadruples, comparing products on at most
+24 active wires. The symmetries are valid because reversal inverts
+products and every gate is involutive.
+
+\paragraph{Allowed marginal laws.}
+For a given $i,x$, let $\A_i(x)$ consist of all laws of
+\[
+               F_i(x,r,G(Z)\oplus s),                            \tag{4}
+\]
+where $Z$ is a uniform seed. Choose the shift $s$ by any distribution
+conditional on $r$, independently of $Z$. Use a fresh choice of the
+law for each incident pair. The sets are compact convex polytopes.
+They contain the honest $H_i(x)$ by taking an independent uniform
+shift. Neither the distribution of shifts nor the generator need be
+computed by the published algorithm.
+
+\begin{lemma}[Marginals]
+If $G$ has gap at most $\eps$ against circuits including the
+polynomial overhead of $F_i$ and an honest continuation, every law
+in $\A_i(x)$ has gap at most $\eps$ from $H_i(x)$ for the final
+tests with that continuation.
+\end{lemma}
+\begin{proof}
+Fix $i,x,r,s$, the public data and all continuation coins as advice.
+Xor with a fixed shift preserves the uniform law. Apply the generator
+bound and average. Honest future redraws can be implemented exactly
+in this argument by fixing independent random ranks modulo $(d^4)!$.
+The shift need not be computable from $r$.
+\end{proof}
+
+\newpage
+\subsection*{The outstanding inequality}
+Give each directed marked edge $f$ any nonnegative cost $l_f$.
+Write $d_l(u,v)$ for shortest directed path cost, allowing the empty
+path. For $e=(i,x,y)$ let
+\[
+ C_e(l)=\min_{\substack{P\in\A_i(x),\ Q\in\A_i(y)\\
+                        (U,V)\ \text{with marginals }P,Q}}
+                          \E\,d_l(U,V).
+\]
+The cost is finite. Each output is reachable by legal edits from
+its start, and the original starts are neighbors. All reverse edges
+are present. One can restrict to simple paths. Put $\nu_e=b_i\mu_e$.
+
+\status{Open transport inequality for the given generator}
+For every collection of costs ask whether
+\[
+ \boxed{\quad \sum_e \nu_e C_e(l)
+                    \ \le\ \frac{13}{12}\sum_f\nu_f l_f .\quad}     \tag{5}
+\]
+The left side optimizes each pair separately. The coefficients are
+the stationary marked-edge weights on the neighboring-contact
+branch. Equation (5) does not mention algorithms or final tests.
+It can depend on the particular generator, including its encoding.
+
+\begin{lemma}[Equivalence to simultaneous routing]\label{lem:route}
+Condition (5) holds if and only if there are auxiliary paired
+outputs and paths, chosen once for every $e$, for which
+\[
+             \sum_e\nu_e\,\E N_f(e)\le (13/12)\nu_f
+                              \qquad\text{for all }f .            \tag{6}
+\]
+Here $N_f(e)$ counts occurrences of $f$ on the resulting path.
+\end{lemma}
+\begin{proof}
+Take the set $L$ of achievable aggregate load vectors over all
+choices of the joint laws and conditional distributions of simple
+paths. It is compact and convex by finiteness and the linear
+marginal constraints. Minimizing $l\cdot z$ over $z\in L$ gives
+exactly the left side of (5). Let $v=(13/12)\nu$.
+If $v$ is outside the closed convex set $L+\mathbb R_{\ge0}^E$,
+let $z$ be its nearest point in the set. Then $l=z-v$ satisfies
+$l\cdot(z'-z)\ge0$ for every $z'$ in the set by differentiating
+squared distance along a segment. Thus $l\ge0$ by upward closure
+and $l\cdot v<l\cdot z$, contradicting (5). The other implication
+follows by multiplying (6) by $l_f$ and summing.
+\end{proof}
+
+\status{Symmetry reduction}
+It suffices to check costs invariant under simultaneous wire
+relabeling, word reversal with reflected marks, and edge reversal.
+These symmetries preserve $\nu$ and the feasible choices in (4).
+The minimum cost is concave in $l$ as an infimum of linear forms.
+Averaging a violating cost over the symmetries thus preserves a
+violation. The remaining set of orbit types can still be large.
+
+\newpage
+\begin{theorem}[Native conditional reduction]\label{th:main}
+For the stated $M,T$, assume (5) and generator error $\eps$ against
+the final test size plus polynomial overhead in $n$. Then the fully
+exposed B gap satisfies
+\[
+            \boxed{\qquad \Adv_{\rm B}\le
+               (15/16)^M + 32\eps .\qquad}                       \tag{7}
+\]
+The walk uses its original independent coins in both worlds.
+\end{theorem}
+\begin{proof}
+At edge $e$ let $u_j(e)$ be the largest absolute acceptance gap
+on $j$ honest blocks started at its two ends, with the original
+final test size and arbitrary fixed public data. Define
+$D_j=\sum_e\mu_e u_j(e)$. Then $D_0\le1$ and the published
+experiment has gap at most $D_M$ by conditioning on the initial
+edge, including the zero contribution of loops.
+
+Couple the first block using the three events on page 6.
+On no contact its weighted contribution is bounded by
+$\sum_f a_{i(f)}\mu_f u_j(f)$, since the mark law is preserved
+and the public data can be fixed in the definition of $u_j$.
+Central contact has zero cost. For neighboring contact substitute
+the two marginals of Lemma~\ref{lem:route} at cost at most
+$2\eps$ conditional on the edge and event. This uses the
+marginal lemma with the remaining $j$ honest blocks in the test.
+Telescope the continuation acceptance probabilities along each
+output path. The continuation at a fixed path edge is bounded
+by $u_j(f)$, even when its original public data vary. Hence
+\[
+ \begin{split}
+ D_{j+1}
+ &\le \sum_f\left(a_{i(f)}\mu_f+
+               \sum_e\nu_e\,\E N_f(e)\right)u_j(f)
+                         +2\eps\sum_e\nu_e \\
+ &\le (15/16)D_j+2\eps .
+ \end{split}
+\]
+The last step uses (3) and (6). Summing the geometric series gives
+(7). Only one generator substitution per side is required at any
+recursion step. The continuation is always the honest walk.
+\end{proof}
+
+\paragraph{Precision and functionality.}
+If $\eps\le2^{-\Omega(n^\alpha)}$ for fixed $0<\alpha<1$,
+(7) gives B at every exponent $0<\gamma<\alpha$ eventually.
+Ideal finite choices in an actual implementation may use $n^2$
+rejection attempts and a valid fallback, adding at most
+$\poly(n)2^{-n^2}$ in TV. Every fallback preserves the product.
+The conditional Boolean iO consequence also requires the separate
+compiled path theorem in \main. Neither the path theorem nor the
+existence of any generator establishes (5).
+
+\newpage
+\section{A worst-case hypothesis for the proof randomness}
+\status{Independent computational input}
+Fix $0<\alpha<1$. Suppose a fixed language in
+$\mathsf E=\mathrm{DTIME}(2^{O(t)})$ has Boolean circuit size at
+least $2^{ct}$ on every sufficiently large input length $t$, for
+some $c>0$. This is an unproved worst-case, nonuniform hypothesis.
+The lower bound concerns exact computation on all inputs at a length.
+
+\begin{proposition}[Using a hardness versus randomness theorem]
+Under this hypothesis one can specify a generator for (4) with
+seed length $O(n^\alpha)$ and gap $2^{-\Omega(n^\alpha)}$ against
+every fixed polynomial size bound, eventually. If (5) holds for
+this generator, B follows for every fixed $\gamma<\alpha$ with
+$\gamma>0$.
+\end{proposition}
+\begin{proof}
+Use \href{https://users.cms.caltech.edu/~umans/papers/SU01-final.pdf}
+{Shaltiel and Umans, \emph{Simple Extractors for All Min-Entropies
+and a New Pseudorandom Generator}, Corollary 5.8 and equation (9)}
+in the December 2004 version. Put $t=\lceil n^\alpha\rceil$,
+use their truth-table length $N_0=2^t$ and hardness $s=2^{ct}$
+(rounding down as needed). The language gives functions on
+$\log_2 N_0$ bits computable in time $N_0^{O(1)}$. Their binary
+generator has seed length $O(\log^2 N_0/\log s)=O(t)$ and output
+length $m_0=s^{\Omega(1)}$. It fools circuits of size $m_0$
+with absolute gap at most $1/m_0$.
+
+Take the first $B$ output bits in their prescribed order. Both $B$
+and the size of the composed test in the marginal lemma are
+polynomial in $n$, hence eventually below $m_0$. A test can ignore
+the other bits. Theorem~\ref{th:main} now applies.
+\end{proof}
+
+\paragraph{Why the cost of the generator is allowed.}
+The generation time bound here is $2^{O(n^\alpha)}$. An honest
+walk never runs this generator. Only the test that receives a
+candidate tape and performs the fixed polynomial-time postprocessing
+must be small. An efficient implementation of the three samplers
+on page 4 needs a different efficiency guarantee. For qualitative
+background see
+\href{https://www.cs.bu.edu/fac/lnd/pdf/hill.pdf}{H\aa stad,
+Impagliazzo, Levin and Luby, Theorem 6.3} on the equivalence of
+one-way functions and pseudorandom generators. We do not infer
+the exponential precision in (7) from qualitative one-wayness.
+
+\status{Quantifiers}
+First fix a hard language and the resulting generator, its truncation
+and the tape convention. Then (5) must hold for that same family at
+all sufficiently large even widths. Proving (5) for an unrelated
+generator would not complete this implication.
+
+\newpage
+\section{An unconditional control for the transport inequality}
+\status{Proved on a different alphabet}
+Use the full coset $aH$ of a normal subgroup $H$ of a finite group,
+$d=|H|$. Use the same length-$M$ iid marked-edge law and four-slot
+walk. For $M\ge8$ the following condition suffices for (5) on this
+alphabet and \emph{every} generator when the menu includes
+the honest branch kernel. The condition is
+\[
+          3d^2\exp[-M^2/(2w)]\le(13/12)\min_i b_i .              \tag{8}
+\]
+For this control simply take the identity internal symmetry in (4).
+In particular (8) holds eventually whenever $d$ is polynomial in $M$.
+
+\begin{proof}
+Prefixes $p_j=x_1\cdots x_j$ of an iid word are independent uniform
+on $a^jH$, since $x_j=p_{j-1}^{-1}p_j$ is in the alphabet and this
+is a bijection. A redraw at $i$ independently refreshes $p_i,p_{i+1}$
+and $p_{i+2}$. The edge law at mark $i$, if we restore its loops,
+has independent uniform pairs on these three sites and shared
+uniform values elsewhere.
+
+On the neighboring-contact branch use the honest marginal on
+each side and synchronize the schedule and all new prefix values.
+The terminal pair still differs only within these three sites.
+Route by one edge at the original mark if it differs at all.
+For a fixed schedule, let $D$ be the subset of the three sites
+refreshed at least once. At a fixed terminal nonloop edge the
+density relative to the marked law is zero if any refreshed
+pair differs there, and otherwise $d^{|D|}$. This follows by
+replacing two independent uniform values by one shared value.
+Initial loops never contribute a nonloop. On a nonloop we have
+$|D|\le2$, so the density is at most $d^2$.
+
+The unconditional probability of any missed site among the three
+is at most $3(1-1/(2w))^{M^2}$ by coverage. Restriction to
+neighboring contact can only lower this joint probability.
+The unnormalized load on $f$ is therefore at most
+$3d^2 e^{-M^2/(2w)}\mu_f$, proving (6) by (8).
+\end{proof}
+
+\status{Checked examples}
+The \href{check.py}{checker} sums schedules exactly by subsets
+of refreshed sites. It includes the three transpositions on $S_3$
+and the four masks of a two-target controlled layer, including the
+zero mask. At $M=8$ their largest neighboring-branch load ratios
+are below $0.015$ and $0.026$, respectively.
+The singleton case has no nonloop edges. These examples use
+independent prefixes, a property unavailable in general for
+individual Toffolis.
+
+\newpage
+\subsection*{Longer blocks and a control with dependent prefixes}
+There is considerable freedom in the block length. Choose any
+integer $1\le r\le M$, set $\tau=\lfloor M^3/r\rfloor$ and let
+the remaining fewer than $r$ honest steps belong to the final test.
+Recompute (4)--(6) for this block length, including the tape
+length. Inequality (3) still holds since $\tau\ge M^2$. The same
+proof gives
+\[
+                 \Adv_{\rm B}\le(15/16)^r+32\eps .                \tag{9}
+\]
+For the native setting one can take $r=n$. This allows blocks
+of nearly $M^3/n$ steps and still suffices for every fixed
+$\gamma<\alpha<1$ in the worst-case reduction. The transport
+claim must be proved at the chosen length.
+
+\paragraph{A general sufficient test for the honest branch.}
+Suppose for each initial edge we have an honest coupling using the
+same schedule on both sides. Let $p_e$ be the joint probability
+of neighboring first contact and different terminal words.
+Then (5) follows from
+\[
+                    \sum_e\mu_e p_e\le(13/12)\min_f\nu_f .      \tag{10}
+\]
+Indeed condition the coupling on neighboring contact to obtain
+the two honest branch laws in (4). For unequal final words take
+any simple connecting path, which exists by retracing the legal
+walks and using the initial edge. Each fixed marked edge is used
+at most once, so its aggregate load is at most the left side.
+If there are no edges, the condition is vacuous. This very strong
+test serves as a sufficient check on a restricted alphabet.
+
+\paragraph{Application to two noncommuting individual Toffolis.}
+Take only $T(s,y\to x)$ and $T(s,x\to y)$, with the three wires
+distinct. Use the identity internal symmetry in (4).
+Theorem 4 of \prior\ identifies word prefixes with a proper
+three-coloring of a path. Its explicit common-schedule coupling
+contracts weighted Hamming distance by a factor at most
+$1-1/(5w)$ per step. A marked edit has initial distance at most
+six. The conditional four-letter fibers have size five or six.
+Hence $\mu_f\ge1/(6w2^M)$, $b_i\ge1/2$ and
+\[
+       p_e\le6e^{-\tau/(5w)}\le6e^{-6M/5}
+                          \le\frac{13}{144w2^M}
+                 \qquad(M\ge16,\ \tau\ge6M^2).
+\]
+For the last inequality, $e^{6/5}>16/5$ by the cubic Taylor sum.
+Then $w(5/8)^M$ decreases from $M=16$ onward and at 16 is
+below $13/864$. This proves
+(10) and therefore (5) at these lengths. The choice
+$r=\lfloor M/6\rfloor$ works. No cryptographic premise enters
+this control. Its group still has only six elements.
+
+\newpage
+\section{What remains to establish for the full alphabet}
+The earlier sufficient condition asked for one family of joint laws
+and paths that simultaneously respect all edge capacities.
+Equation (5) permits different choices for different costs, reduces
+the schedules in question to first contact at a neighbor, and allows
+a factor of $13/12$ on those schedules. The native walk itself
+has not changed. The new statement concerns a particular family
+of admissible marginal laws.
+
+\subsection*{A finite formulation of the next lemma}
+For each symmetry-invariant nonnegative cost $l$, normalize
+$\sum_f\nu_f l_f=1$ when $E$ is nonempty. For every $e=(i,x,y)$
+form two lists of distributions as follows. On the left, for each
+possible $r$ and shift $s$, record the histogram of
+$F_i(x,r,G(z)\oplus s)$ over all seeds $z$. On the right do the
+same with $y$. Give each $r$ its specified probability on each
+side, splitting that probability arbitrarily among shifts.
+
+For this fixed cost, minimize transportation cost between the
+resulting left and right histograms using the shortest path costs
+$d_l$. This is a linear program in the fractions allocated to shifts
+and the joint output masses. The desired weighted average of
+the optima is at most $13/12$. The problem is finite and can be
+exponentially large. A proof must work uniformly in the parameters.
+The main unresolved issue is how the allowed shifts redistribute
+the outputs of overlapping Toffoli windows after a long continuation.
+
+\paragraph{A useful boundary on the interpretation.}
+Suppose every marginal in the proof were the honest one. Then the
+same recursion would apply to arbitrary tests with $\eps=0$.
+Together with the Boolean path dependency in Theorem 53.6,
+the resulting statistical precision would imply
+$\mathsf{NP}=\mathsf{coNP}$ by Proposition 53.8. The three-sampler
+construction demonstrates what support-preserving, pair-dependent
+marginals can achieve. It does not show that the native walk realizes
+that construction.
+
+\paragraph{Three logically different reductions.}
+Equation (1) transfers protection of a random exposed edit to
+arbitrary chosen edits of a padded compiler, with a quantified loss.
+The hardness versus randomness theorem transfers a worst-case
+circuit hypothesis to pseudorandom proof tapes. Equation (7)
+transfers the latter guarantee to B only together with (5).
+There is no derivation here of B from $\mathsf{NP}\ne\mathsf{coNP}$
+or from a general circuit lower bound alone.
+
+\medskip
+\status{Reproduction}
+The \href{report.md}{report}, \href{plan.md}{plan} and
+\href{results.jsonl}{machine-readable records} give the parameters,
+checks and review scope. All proofs in this note are author
+arguments pending independent review.
+\end{document}

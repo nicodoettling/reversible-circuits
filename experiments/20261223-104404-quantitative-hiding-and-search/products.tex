@@ -1,0 +1,610 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Only block products at both endpoints}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\B}{\mathsf B}
+\newcommand{\sta}[2]{\href[page=#1]{stationarity.pdf}{#2}}
+\newcommand{\pkt}[2]{\href[page=#1]{packets.pdf}{#2}}
+\newcommand{\Loc}[2]{\href[page=#1]{locality.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink} Only block products at both endpoints\par}
+{\large One local comparison for the original full-exposure assumption\par}
+
+\status{Theorem for independent review}
+Split a word of length $M=2n^4+5$ on even $n$ wires into
+consecutive four-letter blocks starting at slot one,
+followed by the last letter. Keep the permutation of each
+block and the last letter. Call the resulting ordered
+record $C$. Form a stationary pair $X,Y$ of the ordinary
+walk at exactly $T=M^3$ attempts.
+
+\begin{quote}
+Select a uniform neighboring pair of fields in $C(X)$.
+Disclose its index and $C(Y)$. Give either $C(X)$
+or the same record with just those two fields redrawn
+together at their joint local rewrite component.
+\end{quote}
+
+\begin{theorem}\label{main}
+Bounding this acceptance gap at stretched-exponential
+precision for polynomial-size tests is equivalent to
+Assumption B at exactly $T$. The equivalence holds
+separately for classical and quantum tests on classical
+observations.
+\end{theorem}
+
+Each joint component has at most eight letters. The
+conditional redraw is uniform on the \emph{raw words}
+in that component and is then compressed. Unequal numbers
+of representatives matter. No transitivity theorem or
+mixing estimate for the global walk is needed.
+
+\paragraph{Simpler implementation.}
+Instead choose a public uniform ordinary window start.
+Fill the touched fields from their products independently,
+make just one compulsory redraw at that window and
+record the resulting products. Comparing this to keeping
+all fields also suffices. No representatives, either
+true or hypothetical, are released in these tests.
+
+\paragraph{Remaining gap.}
+The smaller comparison has no independent security proof
+here. The proof uses a single partition, both endpoints
+compressed and one fixed public time. A short extrapolation
+on page 7 keeps that time unchanged.
+
+\newpage
+\section{Exact law and local moves}
+Use even $n\ge26$ and all $d=n\binom{n-1}{2}$
+positive Toffoli gates with unordered controls on distinct
+wires. Products act rightmost first on all physical states.
+Write $w=M-3$ and $R_j$ for uniform resampling of the
+ordered quadruple at nonwrapping start $j\in[w]$ at
+its current product, including self. Use
+\[
+ K=\tfrac12\Id+\tfrac1{2w}\sum_{j=1}^w R_j,\qquad
+ \mu_t=\operatorname{Law}(X,Y),\quad X\ \text{iid uniform},
+                     \quad Y\gets K^t(X).
+\]
+Assumption B bounds the gap between a sample of $\mu_T$
+with a uniform public mark $j$ and the same experiment
+with an extra compulsory redraw at $j$ before the walk.
+Equivalently apply $R_j$ to the displayed first word,
+by symmetry under the uniform initial law. A bound means
+some $\gamma>0$ works against every polynomial-size
+nonuniform test eventually at every even width, with
+acceptance gap at most $2^{-n^\gamma}$. The exponent may
+decrease. Quantum tests have classical descriptions,
+clean ancillas and the same classical observation.
+
+Each field of $C$ uses the product of four letters or
+the last single letter. Encode products canonically, for
+example by their lexicographically first quadruple.
+Compare products on at most 24 affected wires and
+enumerate at most $d^4$ words. Let $A$ resample each
+field independently uniformly at its product, on
+\emph{both} words. Put
+\[
+   L=\Id-A,\qquad \nu_t=\mu_t A,\qquad P=(K_x+K_y)/2.
+\]
+Subscripts denote the word to which an operator applies.
+By reversibility and the semigroup law,
+\[
+               \mu_t P=\mu_t K_x=\mu_t K_y=\mu_{t+1}.
+\]
+Given both records under $\nu_t$, all representatives
+are independent, including between words. Since $A$ is a
+projection, the expectation of any test on $\nu_t$ can
+be evaluated from the two records by drawing fresh
+representatives. The true conditional law under $\mu_t$
+need not factor this way.
+
+The pair of fields ending in the single leftover letter
+has length five. All other neighboring pairs have length
+eight. The graph on these local words joins a word to
+all its one-window redraws wholly inside the pair.
+Use $H_i$ to resample uniformly in the resulting connected
+component for pair $i$ on the first word.
+
+\newpage
+\section{Why two products suffice locally}
+The graph for $H_i$ has at most $d^8$ vertices. It is
+polynomial in $n$ and can be enumerated in advance.
+Every aligned field redraw inside the pair stays in its
+component. Thus $H_i$ is well defined from the local
+products and $A H_i=H_i A$. In particular the law from
+the modified compressed record, filled in independently
+at both ends, is $\nu_t H_i$.
+
+\begin{lemma}\label{local}
+With polynomial overhead in size and gap, the comparison
+on page 1 is equivalent to the following requirement for
+$t=T$, every $j\in[w]$ and both $e=x,y$:
+\[
+                       \nu_t\ \approx_c\ \nu_t R_{j,e}.
+\]
+\end{lemma}
+\begin{proof}
+The public index allows fixing $i$ at polynomial loss
+by accepting only on that choice. Full tests can be run
+on the filled-in records. Any $j$ is inside some pair $i$.
+Since $H_i R_{j,x}=H_i$, comparison via $\nu_t H_i$
+costs at most twice the pair gap. Interchange the two
+words for the other endpoint, using symmetry of $\mu_t$
+and the identical partitions.
+
+Conversely every permutation of the raw words in each
+component can be implemented by polynomially many exchanges
+along its edges. For a transposition use a simple path
+forward and then reverse all edges except the last.
+At most $2d^8$ exchanges suffice per transposition and
+at most $d^8$ transpositions suffice overall. For one
+exchange $U$ across an edge at $j$ we have $R_{j,x} U=R_{j,x}$,
+since it exchanges two equal-weight representatives
+in a class, leaving other words alone. Compare $\nu_t$
+and $\nu_t U$ via $\nu_t R_{j,x}$.
+Telescope the product of exchanges by dropping them from
+the left, using the remaining ones as common
+postprocessing. Average over independently uniform
+permutations in each component to obtain the desired
+$H_i$. Each permutation has polynomial description
+and may be fixed in a nonuniform test.
+\end{proof}
+
+From B the requirement follows directly. Each individual
+mark costs at most $w$ times the original gap at $t=T$.
+Telescope the aligned updates in $A$
+on both sides, then compare $\nu_t$ and $\nu_t R_{j,e}$
+via $\mu_t$ and $\mu_t R_{j,e}$. This proves necessity.
+
+\newpage
+\section{One compulsory redraw on newly filled fields}
+The alternative on page 1 compares $\nu_t$ with
+$\nu_t R_{j,x} A$ after filling both records. It always
+follows from Lemma~\ref{local} by postprocessing. We give
+the converse in a form useful also for longer fields.
+
+\begin{lemma}[Finite conditional averages]\label{inv}
+Restrict to the fields hit by the window. Write $A_0$
+for their joint resampling, $J=R_{j,x}$, and $D$
+for the number of raw words on this local region.
+Suppose both kernels are uniform averages on classes.
+At each fixed $j,t$ the full gap for $\nu_t$ versus
+$\nu_t J$ is at most $4D^7$ times the full gap for
+$\nu_t$ versus $\nu_t J A$, with polynomial test overhead
+in the lengths of individual raw words and the original
+test size.
+\end{lemma}
+\begin{proof}
+On the local words put $B=A_0 J A_0$.
+This symmetric stochastic matrix has each nonzero entry
+at least $D^{-3}$. Its fixed space is fixed pointwise
+by $J$: equality in the two successive orthogonal
+contractions on a fixed vector forces $A_0 v=v$ and
+$Jv=v$. Equivalently, that space consists of constants
+on the graph components of $B$.
+
+For a vector $v$ of mean zero in a component, its
+squared Euclidean norm there is at most $D$ times the
+squared range. Along a simple path between extrema
+that square is at most $D$ times the sum of squared edge
+differences. The component Dirichlet form
+$v^\top(\Id-B)v$ is at least $D^{-3}$ times that sum.
+Thus the inverse on the orthogonal complement of
+the fixed space has norm at most $D^5$. Extend it by
+zero, denoting it by $G$. Then
+\[
+              \Id-J=(\Id-B)G(\Id-J).
+\]
+Indeed $\Id-J$ is symmetric and annihilates the fixed
+space. As $\nu_t B=\nu_t J A$ by commutation of other
+field averages, the desired difference on a test $f$
+is $(\nu_t-\nu_t J A)G(\Id-J)f$.
+
+Each matrix entry of $G(\Id-J)$ is bounded in absolute
+value by $2D^5$. Expand using at most $D^2$ tests. A test
+for entry $(u,v)$ first checks that the local word is $u$,
+then evaluates $f$ with it replaced by $v$. It needs only
+these two words as advice. No matrix has to be computed
+inside a test. This proves even the bound $2D^7$.
+\end{proof}
+\newpage
+\section{A likelihood bound for the joint compression}
+Use the product-record part of the \Loc{3}{spatial moment
+theorem}. Define
+\[
+                 F=10^{12}\ln(ed)e^{32\sqrt{\ln M}}
+                    =n^{o(1)} .
+\]
+Under $\mu_t$ at $t\ge T$ write $C=C(X)$ and $D=C(Y)$
+in the following calculation. The letter $D$ here denotes
+a record. The moment theorem yields
+\[
+  \E_{\mu_t}
+   \exp\left[\frac1F
+          \left(\ln\frac{\Pr[X\mid C,Y]}{\Pr[X\mid C]}\right)_+\right]
+   \le 3 .
+\]
+In fact dropping the schedule and advancing the terminal
+word are postprocessings. The bound is preserved since
+$\phi(z)=z\max(1,z^{1/F})$ is convex. The expectation is
+the reference-law expectation of $\phi$ on the density
+ratio, and the postprocessed ratio is its conditional
+mean under the reference. The same bound with $X,Y$
+interchanged follows by reversibility. Further replacing
+the observation $X$ by $C$ in that swapped bound is
+again postprocessing.
+
+\begin{lemma}\label{both}
+At every $t\ge T$ we have
+\[
+      \E_{\mu_t}\exp\left[\frac{1}{2F}
+                \left(\ln\frac{d\mu_t}{d\nu_t}\right)_+\right]
+                      \le3 .
+\]
+\end{lemma}
+\begin{proof}
+Both raw words are uniform marginally. Given the two
+records, the reference draws independent representatives
+with their respective one-record priors. On the true
+support the likelihood ratio therefore factors as
+\[
+  \frac{d\mu_t}{d\nu_t}=
+  \frac{\Pr[X\mid C,Y]}{\Pr[X\mid C]}
+      \cdot\frac{\Pr[Y\mid C,D]}{\Pr[Y\mid D]} .
+\]
+The two preceding bounds control the positive logarithms
+of these factors separately, both under $\mu_t$. Use
+subadditivity of positive part and Cauchy--Schwarz.
+No conditional independence of the true orders is needed.
+\end{proof}
+In particular under $\mu_t$, except on mass at most
+$e^{-u}$, the ratio is at most $e^{2F(\ln3+u)}$.
+Using the one-sided estimate twice as a bound on event
+probabilities instead would incur a larger loss.
+
+\newpage
+\section{From projected stationarity to the true pair}
+Suppose Lemma~\ref{local}'s requirement holds at exactly
+$T$ with error $\delta=2^{-n^\gamma}$, after polynomial
+losses. Fix $0<\xi<\min(4/9,\gamma)$ and take
+\[
+  \mu=\mu_T,\quad \nu=\nu_T,\quad
+          r=\lceil n^\xi\rceil,\quad b=128w .
+\]
+Then $|\nu(P-\Id)f|\le\delta$ by averaging the window
+and endpoint comparisons. We will not assume a comparison
+at any other time.
+
+A signed cost $B$ denotes a linear combination of acceptance
+functions with sum of absolute coefficients at most $B$.
+Stochastic postprocessings cost a factor one, application
+of $L$ costs two and squaring costs at most $B^2$ via two
+independent test runs. Each term in use needs polynomially
+many elementary updates and at most two test calls as in
+the \sta{4}{signed-test convention}. Individual averaging
+coins can be fixed. In particular ideal uniform draws from
+polynomial-size classes can use random ranks modulo the
+class size from a common factorial range.
+
+\begin{lemma}\label{energy}
+Write $\|g\|^2=\nu(g^2)$. For a test $g$ of cost $B$,
+\[
+   \|P g\|^2\le
+       \|g\|^2-\frac1{4w}\|L g\|^2+B^2\delta.
+\]
+\end{lemma}
+\begin{proof}
+On the two records all representatives are independent
+under $\nu$. For each aligned four-letter block at either
+end, its uniform conditional redraw occurs in $P$ with
+probability $1/(4w)$. The variance of the proposal mixture
+is at least the average of these conditional variances.
+Under a product law their sum bounds the variance around
+the joint conditional average $A$ from below. To see it,
+expand in centered and constant parts at each coordinate.
+Every nonconstant orthogonal term is counted at least once.
+Consequently
+$\nu(P(g^2)-(Pg)^2)\ge\|Lg\|^2/(4w)$.
+Stationarity on the test $g^2$ gives the claim.
+\end{proof}
+Apply Lemma~\ref{energy} to $h,Ph,\ldots,P^b h$ and sum.
+Some $1\le a\le b$ satisfies
+\[
+  \|L P^a h\|^2\le
+        \tfrac1{32}\big(\|h\|^2+(b+1)B^2\delta\big).
+\]
+Also $\|P^j h\|^2\le\|h\|^2+jB^2\delta$ at every
+polynomial delay in use. The problem is that replacing
+$h$ by $P^a h$ in the true law changes the time.
+That change need not itself have a stretched-exponential
+bound. We correct it at low cost before each subtraction.
+
+\newpage
+\section{An extrapolation with small total weight}
+For any $1\le a\le b$ let
+\[
+ \ell=1024 br,\quad d_i=a+\ell i^2\ (0\le i<r),\qquad
+ D_0=b+\ell r^2,\quad
+ S_a=\sum_{i=0}^{r-1} q_i P^{d_i},\quad
+ q_i=\prod_{j\ne i}\frac{d_j}{d_j-d_i}.
+\]
+Thus $\sum_i q_i g(d_i)=g(0)$ for polynomials of degree
+below $r$. Only the smallest delay $a$ will have large
+weight. The following two estimates allow many applications.
+
+\begin{lemma}\label{weights}
+Writing $W=\sum_i |q_i|$, we have
+\[
+  1\le q_0\le 1+\tfrac1{128r},\qquad
+  \sum_{i>0}|q_i|\le\tfrac1{128r},\qquad
+  W\le 1+\tfrac1{64r}.
+\]
+For every function $h$ with absolute bound $B$,
+\[
+   |\mu(S_a-\Id)h|\le B W\,\epsilon,\qquad
+   \epsilon=\binom{D_0}{r}\left(2\sqrt{r/T}\right)^r
+                               =e^{-\Omega(r\log n)}.
+\]
+\end{lemma}
+\begin{proof}
+Put $z=a/\ell\le1/(1024r)$ and $k=r-1$.
+Then $q_0=\prod_{i=1}^{k}(1+z/i^2)\le e^{2z}$.
+Factoring $j^2-i^2$ into $(j-i)(j+i)$ gives for $i>0$
+\[
+  \frac{|q_i|}{q_0}
+     =\frac{z}{z+i^2}\,
+        \frac{2(k!)^2}{(k-i)!(k+i)!}\le 2z/i^2 .
+\]
+Summing yields the weight bounds.
+
+For $f(j)=\mu P^j h=\mu_{T+j}h$, the $r$th forward
+differences are bounded by $B(2\sqrt{r/T})^r$ using
+the \sta{8}{lazy binomial estimate} on $K^T(\Id-K)^r$.
+Use the Newton polynomial
+$\sum_{m=0}^{r-1}\binom jm\Delta^m f(0)$.
+The error at $j\ge r$ is
+$\sum_{v=0}^{j-r}\binom{j-v-1}{r-1}\Delta^r f(v)$
+by repeated telescoping. Its coefficient sum is
+$\binom jr$. Extrapolate this polynomial to zero.
+Finally $D_0=O(wr^3)$, so $D_0/\sqrt{rT}$
+is polynomially small.
+\end{proof}
+
+\newpage
+\section{Iterate at a single lag}
+For a test $h$ of signed cost $B$ let $a$ be a
+delay given by the variance estimate on page 6.
+Use the main term of $S_a$ for that estimate and
+the crude $\|P^j h\|$ estimate for every other term.
+The triangle inequality and Lemma~\ref{weights} give
+\begin{align*}
+ \|L S_a h\|&\le \tfrac14
+     \left(\|h\|+\sqrt{D_0+1}\,B\sqrt\delta\right),\\
+ \|A S_a h\|&\le 2
+     \left(\|h\|+\sqrt{D_0+1}\,B\sqrt\delta\right).
+\end{align*}
+In the first line the coefficient is at most
+$q_0/\sqrt{32}+\sum_{i>0}|q_i|<1/4$.
+When $Ah=0$ we have $\nu h=0$ and telescoping
+stationarity at the \emph{single} reference $\nu$
+gives $|\nu S_a h|\le W D_0 B\delta$.
+Therefore
+\[
+   |\mu h-\mu L S_a h|
+       \le W B(\epsilon+D_0\delta).
+\]
+This uses $\mu A=\nu$. At no point have we commuted
+a delayed walk through the joint compression.
+
+Start at $h_0=Lf$ for $0\le f\le1$. For $1\le j\le r$
+choose the above delay for $h_{j-1}$, abbreviate the
+resulting operator to $S_j$ and set
+\[
+            h_j=L S_j h_{j-1},\qquad
+            c_j=A S_j h_{j-1}.
+\]
+Each $h_j$ is centered by $A$, with cost at most
+$2^{j+1}(1+1/(64r))^j\le 2^{j+2}$.
+The overhead in any term is polynomial. Since
+$\sqrt{D_0+1}\,2^{r+2}\sqrt\delta\le 2^{-r}$
+eventually, induction from $\|h_0\|\le1$ gives
+\[
+  \|h_j\|\le2^{-j},\qquad
+  \|c_j\|\le4\cdot2^{-(j-1)},\qquad
+  |\mu L f|\le\mu|h_r|+2^{r+4}(\epsilon+D_0\delta).
+\]
+It remains to transfer the small norm at the reference
+to an absolute mean under the true law. A pointwise
+bound $2^{r+2}$ on the exceptional set is too expensive.
+
+\newpage
+\section{The cost of late subtractions}
+\begin{lemma}\label{delay}
+For every $0\le s\le rD_0$ and $0\le g\le B$,
+\[
+               \mu P^s g\le2\mu g+ B e^{-8r}
+\]
+at all sufficiently large widths.
+\end{lemma}
+\begin{proof}
+The ordinary walk with $T+s$ attempts is a mixture
+over a fair binomial count of nonlazy proposals.
+Set $U=3\sqrt{Tr}$. At any count $j\le T/2+U$
+the ratio of its probabilities at $T+s$ and $T$ is
+\[
+       \prod_{v=1}^s\frac{T+v}{2(T+v-j)}
+       \le (1-2U/T)^{-s}\le e^{4sU/T}\le2 .
+\]
+Here $rD_0\sqrt{r/T}=O(n^{-2}r^{9/2})=o(1)$.
+Larger counts have probability at most $e^{-8r}$
+under the longer clock, since the excess over its
+mean is $U-s/2$ and the fair binomial upper tail
+at excess $v$ is at most $e^{-2v^2/(T+s)}$.
+This last bound follows by optimizing the exponential
+moment with $\cosh x\le e^{x^2/2}$. The comparison
+also covers counts outside the support of the shorter
+clock. Now $\mu P^s=\mu_{T+s}$ gives the result.
+\end{proof}
+
+Take $u=\sqrt r$, $l=\lfloor u/4\rfloor$. On the good
+set of Lemma~\ref{both} the contribution to $\mu|h_r|$
+is at most $e^{2F(\ln3+u)}2^{-r}$. On its complement
+unroll
+\[
+  h_r=S_r\cdots S_{l+1}h_l
+              -\sum_{j=l+1}^r S_r\cdots S_{j+1}c_j.
+\]
+Every product here has total signed weight at most
+$(1+1/(64r))^r<2$, and each delay is at most $rD_0$.
+The first term contributes at most $2^{l+3}e^{-u}$
+on the exception. For the other terms apply
+Lemma~\ref{delay} to $|c_j|$ on the whole space.
+Since $\mu|c_j|=\nu|c_j|\le\|c_j\|$ and
+$|c_j|\le 2^{r+2}$, their sum is
+$O(2^{-l}+r2^r e^{-8r})$.
+
+Consequently $|(\mu-\nu)f|\le e^{-\Omega(\sqrt r)}$.
+Compare via $\nu$ for every $R_{j,x}$, using
+Lemma~\ref{local}, then average over the public mark.
+This proves Theorem~\ref{main}. Lemma~\ref{inv} gives
+the equivalent single-redraw test.
+\newpage
+\section{Extension to growing packets}
+Instead use the \pkt{2}{packet record} on both words.
+Group successive four-letter fields from the left into
+packets of $m$ letters for a multiple of four $m\ge4$,
+allowing a shorter final group and keeping the last
+single letter separately. When all supports in a packet
+are pairwise disjoint record only the unordered gates.
+Otherwise keep the original sequence of four-letter
+products in that packet. Use $T$ attempts and
+only the one-compulsory-redraw version. To redraw, fill
+the touched packets anew conditional on their records,
+apply the chosen $R_j$ once and recompute those records.
+
+\begin{corollary}
+For polynomial-time computable $m=n^{o(1)}$, the packet
+comparison is equivalent to B. If $m\le n^{c+o(1)}$
+for $0<c<2/31$, a packet bound with exponent above $6c$
+suffices for B.
+\end{corollary}
+\begin{proof}
+Use the \pkt{2}{conditional sampling rule} and the
+\pkt{6}{adjacent-swap calculation} on both words to
+obtain necessity up to polynomial factors.
+In the converse each window hits at most two packets,
+so $D\le d^{2m}$ in Lemma~\ref{inv}. The gap loss is
+at most $\exp(O(m\log n))$, absorbed by choosing
+$6c<\xi<\min((4-8c)/9,\gamma)$ where $\gamma$ is the
+given exponent. Use $c=0$ in the subpolynomial case.
+The individual matrix-entry tests still have polynomial
+size. Even if a packet changes type, all its constituent
+letters are inside the same local region.
+
+By the \pkt{3}{packet variance lemma}, replace
+$1/(4w)$ by $1/(8wm^4)$ in Lemma~\ref{energy}, and
+take $b=256wm^4$. Thus $rD_0\sqrt{r/T}=o(1)$ and
+$D_0/\sqrt{rT}$ remains polynomially small. Use
+the \pkt{4}{packet moment bound} in Lemma~\ref{both}
+with $F_m=n^{6c+o(1)}$ in place of $F$.
+Choose $0<\zeta<\xi-6c$ and set $u=n^\zeta$.
+Then $2F_m(\ln3+u)=o(r)$, so the same exceptional-set
+argument works with the modified $u$.
+\end{proof}
+For growing $m$ in these regimes the private order at
+each end separately has at least $(1-o(1))M\log_2 m$
+bits on typical records before using the opposite
+endpoint, by the \pkt{8}{disjoint-packet count}.
+No claim of conditional independence given the other
+endpoint is intended.
+
+\newpage
+\section{What has changed in the question?}
+\begin{itemize}
+\item All gates represented by each product remain
+publicly evaluable. The total permutation at either
+endpoint is still exactly determined. A product can
+identify a unique ordered quadruple in some classes.
+The statement never promises a minimum class size.
+\item No candidate representatives are supplied. A
+binary prediction formulation of the first comparison
+uses one neighboring pair of fields. Draw a second pair
+from the same local component, independently of the first
+conditional on that component. Put them in a fair random
+order. Given the other fields and the opposite record,
+predict which pair came from the true first word.
+Ties are allowed.
+\item The prediction and redraw comparisons are
+equivalent up to a constant. Keeping only the first
+candidate gives the redraw comparison. For the other
+direction compare each arm with both candidates fresh,
+independent of the true one given its component.
+The component is known from either candidate. This is
+the usual third-representative argument.
+\item Alternatively one may choose the parity of the
+neighboring-pair index and redraw \emph{all} disjoint
+pairs of that parity. Disclose only the chosen parity,
+and both compressed records. A concatenation
+of these disjoint averages absorbs each of its individual
+factors. Compare via the concatenation to deduce an
+individual comparison at twice the cost, or telescope
+the individual comparisons to get the joint one.
+\end{itemize}
+
+\paragraph{Dependencies and checks.}
+The original proof needs the product-record spatial
+moment estimate and the lazy interpolation inequality.
+The larger-packet version additionally needs the
+packet estimates. These are author results pending
+independent review. The companion finite checks test
+conditional weights, the local inverse identity, the
+two-endpoint likelihood factorization, variance, extrapolation,
+shifted counts and failure of commutation. They establish no asymptotic
+security claim.
+
+\status{Open step}
+Establish computational hiding for the coarsened pair
+from an independent premise. Even with exactly the same
+compressed laws at each endpoint marginally, dependence
+between the two records is part of the challenge.
+\end{document}

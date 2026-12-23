@@ -1,0 +1,833 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Ordinary walks on shorter words}
+\fancyhead[R]{\small\color{ink}Research note \quad 22 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} Weak failure on ordinary shorter words\par}
+{\large No schedule information, and only average overlap in the planted route\par}
+
+\status{Main implication}
+Draw $U$ iid uniform on $n^3$ slots. Run the ordinary Toffoli walk
+for $n^6$ attempts to get $V$. Give the solver only $(U,V)$.
+Ask for a Boolean proof that the two output functions agree.
+A sufficient hypothesis for one-wayness of the original
+map $F$ is the following.
+
+\begin{quote}
+For all polynomial-size nonuniform solvers, at all sufficiently
+large even widths, the probability of failing to refute the
+standard disagreement constraints for $(U,V)$ in the local
+proof system is at least $n^{-1/2}$. Any polynomial proof
+budget is allowed.
+\end{quote}
+
+The words have the original $n$ wires. Both the alphabet and
+the walk rule are unchanged. The local refutation uses bounded
+inferences and fresh gate definitions. An alternative sufficient
+hypothesis asks for the same failure at finding a padded path.
+There is no public mark, schedule, count, private formula or
+planted prefix in the shorter experiment.
+
+\paragraph{Why weak failure can be enough.}
+Insert independent shorter walks on disjoint intervals of the
+full word. A single ordinary solution would give a solution for a
+requested interval, using the known histories of all other
+intervals. If a substantial fraction of local instances were
+almost never solved, an ordinary successful input would have to
+avoid that set in every interval. Independence makes this rare.
+The insertion lemma handles the change to the original time and
+schedule. The proof does not need a simultaneous recovery method
+for all private histories.
+
+\paragraph{The independent cryptographic route.}
+A second consequence is that it suffices to prove a single
+\emph{average} overlap with a heated planted distribution.
+On $n^3$ slots, overlap $n^{-1/2}$ already suffices with the
+stated auxiliary security. On $n^{2+\sigma}$ slots an overlap
+$n^{-a}$ suffices whenever $a<2-\sigma$, $0<\sigma\le1$.
+This remains open. Pages 5--7 specify the laws and pages 8--10
+give the guarantees. Pages 14--16 reduce the overlap question
+to one surviving path after small deletions.
+\newpage
+\section{The local and full experiments}
+
+At even $n\ge26$ use $d=n\binom{n-1}{2}$ ordinary positive
+Toffolis on distinct wires with unordered controls. Products
+act rightmost first on all states. At length $l\ge4$ let
+\[
+  K_l=\tfrac12\mathrm{Id}+\tfrac1{2(l-3)}\sum_{i=1}^{l-3}R_i .
+\]
+Each $R_i$ redraws four nonwrapping slots uniformly at fixed
+product including the current tuple. One edit may use any
+same-product replacement. The uniform iid law is $\pi_l$.
+Set
+\[
+ M=2n^4+5,\quad T=M^3,\quad W=\lfloor n^{2+\sigma}\rfloor,
+ \quad t=n^6,\quad m=\lfloor M/W\rfloor
+\]
+for a fixed rational $0<\sigma\le1$.
+Write $\mu=\pi_M(x)K_M^T(x,y)$ for the full pair law and
+$\lambda=\pi_W(u)K_W^t(u,v)$ for the short pair law.
+Use polynomial-size nonuniform classical circuits with advice
+fixed before sampling.
+
+\paragraph{Three tasks on the short pair.}
+\begin{enumerate}
+\item Choose any lists $A,B$ of combined length $M-W$ and give
+any legal path of length at most $2T$ between $AUB$ and $AVB$.
+\item Refute the Boolean constraints $C_{U,V}$ for a disagreeing
+input, using the bounded local deductions with extensions of
+\href[page=2]{proof.pdf}{Definition 1 of the first note}.
+Use fresh bits for the evaluation gates of $U,V$ on common input
+bits. Require the OR of the output differences to be one.
+The refutation length may be any polynomial in $n$.
+\item Accept the short pair by a Boolean test required to reject
+\emph{every} pair of different products on $W$ slots.
+\end{enumerate}
+The first two search tasks require actual certificates.
+The third is one-sided recognition. Failure means rejection
+for this task. The private walk provides a path, hence a
+refutation and a certificate that a one-sided test can check. The
+first task allows arbitrary context and access to all $M$ slots.
+The second describes a proof problem just on $W$ slots.
+
+\status{Target}
+The ordinary search task asks for any path of at most $T$
+on $\mu$, equivalently inversion of $F$ under the
+\href[page=2]{consequences.pdf}{direct tape encoding}.
+\newpage
+\section{Inserting all shorter walks at once}
+
+Partition the first $mW$ slots into $m$ consecutive blocks.
+Let $L$ be the tensor product of $K_W^t$ on the blocks, with
+identity on the remaining slots. This is independence on
+\emph{slots}. Every block uses the same $n$ wires. Each
+realization gives a path of at most $mt$ edits.
+
+\begin{lemma}[Tensor comparison]\label{lem:tensor}
+For $Q_P(f)=\sum_{x,z}P(x,z)(f(x)-f(z))^2$ one has
+\[
+             Q_L(f)\le C Q_{K_M}(f),\qquad
+                   C=t\,\frac{M-3}{W-3}.
+\]
+\end{lemma}
+\begin{proof}
+Let $P_j$ be $K_W$ acting in block $j$ only. These commuting
+symmetric operators have spectra in $[0,1]$. On their joint
+eigenvectors use
+$1-\prod_j x_j^t\le\sum_j(1-x_j^t)\le t\sum_j(1-x_j)$.
+Consequently
+\[
+   \mathrm{Id}-L\preceq t\sum_j(\mathrm{Id}-P_j)
+        \preceq t\,\frac{M-3}{W-3}(\mathrm{Id}-K_M).
+\]
+The second inequality adds all omitted nonnegative projection
+forms for windows crossing joins or outside the blocks. Multiply
+the quadratic forms by two to obtain the claim.
+\end{proof}
+
+Let $p$ be ordinary path success. Put $k=\lceil(\ln n)^2\rceil$,
+$b=\lfloor T/k\rfloor$ and
+$\rho^2=8CM\ln d/(b+1)=O(n^{-\sigma}(\ln n)^3)$.
+By \href[page=2]{transfer.pdf}{Theorem 1 of the transfer note},
+there is a solver on $\pi_M L$ with success $p_L$ satisfying
+\begin{equation}\label{eq:one}
+    p\le k p_L+\rho^k+k e^{-T/8}.
+\end{equation}
+It gives a path of at most $\lfloor7T/4\rfloor$ steps.
+Use the nonhold truncation there with $\delta=1/4$.
+Its failure is charged in the last term. The same calculation
+for one-sided recognition needs no truncation. Since
+$mt=O(n^{8-\sigma})=o(T)$, the other private block paths
+fit in the reserved $T/4$ steps.
+\newpage
+\section{Amplification without exposing a schedule}
+
+\begin{theorem}[Weak local failure]\label{th:weak}
+Suppose for one of the three tasks, at all sufficiently large
+even $n$ for every fixed polynomial solver size, failure on
+$\lambda$ is at least $\eta_n$ where
+$m\eta_n/\ln n\longrightarrow\infty$.
+Then ordinary search success on $\mu$ is negligible. For task 3,
+ordinary one-sided recognition of equal products also has negligible
+coverage. In particular any fixed $\eta_n=n^{-a}$ with
+$0<a<2-\sigma$, or any fixed positive failure below one,
+suffices.
+\end{theorem}
+
+\begin{proof}
+Use the solver of \eqref{eq:one}. Put one supplied pair $z=(U,V)$
+at a uniform index among the $m$ blocks. Simulate independent
+ordinary shorter walks in the others, keeping their paths, and
+add an iid uniform unchanged tail. This has exactly law $\pi_M L$
+on a random challenge. On successful full recovery undo every
+other local path. This gives the first task within $2T$ edits.
+For the second, apply the symbolic refutation on
+\href[page=14]{local.pdf}{page 14 of the interval note} to
+the resulting path. For task 3 use the one-sided solver directly.
+An unequal challenge forces different products by cancellation
+of its surrounding contexts, since all other block products agree.
+
+Here is the probability argument for all three cases. Let $s(z)$
+be the conditional chance of success in the full simulation.
+For $\tau=\ln(2/\eta_n)/R$ and $R$ polynomial trials on the
+same input, verify returned paths or take the OR in task 3.
+By fixing coins the failure bound applies to this solver.
+Thus $\Pr_{\lambda}[s(z)<\tau]\ge\eta_n/2$, since on the
+complement the chance all trials fail is at most $\eta_n/2$.
+A random block in a successful full trial is in the low-success
+set with joint probability at most $\tau$. The probability of
+successful recovery and \emph{any} such block is at most $m\tau$,
+while no such block occurs with probability at most $e^{-m\eta_n/2}$.
+Therefore
+\[
+ p\le k\left(e^{-m\eta_n/2}+m\ln(2/\eta_n)/R\right)
+                      +\rho^k+k e^{-T/8}.
+\]
+Choose $R$ a sufficiently large polynomial for each desired
+inverse polynomial. The usual finite-draw errors are negligible.
+\end{proof}
+\newpage
+\section{A single averaged overlap with a planted pair}
+
+We now specify a second law $\nu$ on the same pair of shorter
+words. To preserve the power of the argument at $W\le n^3$,
+we extract a linear number in $n^\sigma$ of equal pairs by
+allowing a short run of commuting letters between their copies.
+
+\begin{lemma}[Freeing a sublinear prefix]\label{lem:free}
+In a uniform word of length $W$, except with probability
+$e^{-\Omega(n^\sigma)}$, one can move at least $c n^\sigma$
+equal pairs to the front for some constant $c>0$.
+Selection and the path are polynomial time. For $r$ selected
+pairs the number of edits is $O(r(W+n))$.
+\end{lemma}
+\begin{proof}
+Partition into $\lfloor W/n\rfloor$ chunks of $n$ slots.
+In one chunk, a pair of positions is usable if the two gates
+are equal and every intervening gate has wire set disjoint
+from that gate. For a fixed pair the probability is at least
+\[
+      d^{-1}\left(\frac{\binom{n-3}3}{\binom n3}\right)^{n}
+         \ge c_0/d
+\]
+for a fixed $c_0>0$ at large $n$. The support of a uniform gate
+is a uniform three-subset. Two distinct pairs are both usable
+with probability at most $1/d^2$, even with a common position,
+by just the two equalities. Inclusion-exclusion through the
+pair intersections therefore gives success probability at least
+$\binom n2 c_0/d-O(n^4/d^2)=\Omega(1/n)$ in each chunk.
+
+Select the first usable pair in lexicographic position order
+from each successful chunk. The chunks are independent. The
+binomial lower tail bound gives the claim. In each chosen chunk
+commute the two copies together, then slide the adjacent squares
+to the front by $agg\leftrightarrow gga$ and recolor if needed.
+All short edits extend to four slots. The remaining letters keep
+their original order. This proves the claimed cost.
+\end{proof}
+
+In particular we can prescribe any even prefix length
+$l\le n^\alpha$ with fixed $0<\alpha<\sigma$. Finitely many small
+widths are irrelevant to the asymptotic statements.
+\newpage
+\subsection{Which two distributions need overlap?}
+
+Use either the \href[page=7]{proof.pdf}{specified fixed-weight
+code comparison} or the
+\href[page=2]{encryption.pdf}{one-bit encryption comparison}.
+Select the internal parameter as a sufficiently small fixed
+power of $n$. Use the guarded word $V_*$ of the public
+constraint, without an extra hard contradiction. On the first
+branch, denoted $+$, the sampler has a local refutation. On
+the second branch, denoted $-$, it has a satisfying input.
+Thus $V_*$ implements the identity on the first branch and a
+different permutation on the second. Its fixed public length
+$l$ fits on page 5 by the choice of power. The computational
+assumption is that the public systems are indistinguishable
+at negligible gap, with the specified circuit convention.
+Only the semantics of these words are required here.
+
+\begin{enumerate}
+\item Choose a uniform word $U$ of length $W$ and independently
+the public constraint on the indicated branch.
+\item Delete the first $l/2$ selected pairs of Lemma~\ref{lem:free}
+in chunk order, retaining the remaining letters $Z$ in order.
+Return $U$ and the endpoint of $K_W^t$ from $V_* Z$.
+\item On extraction failure use $U$ as the walk start on both
+branches. This exceptional law has exponentially small mass.
+\end{enumerate}
+Let $\nu$ denote the $+$ branch. Every one-sided recognizer of
+equal products on the short words has negligible acceptance on
+$\nu$. Indeed the same recognizer on the $-$ branch accepts at
+most the extraction error. The two distributions are comparable
+by the same efficient postprocessing, without knowledge of the
+private assignments or refutations.
+
+\begin{corollary}[Open mathematical target]\label{cor:avg}
+Under either computational premise above, the following bound
+suffices for strong one-wayness of $F$ and negligible ordinary
+one-sided coverage against unequal products:
+\[
+ \boxed{\quad
+     o_n=\sum_{u,v}\min\{\lambda(u,v),\nu(u,v)\}
+              \ \ge n^{-a}\qquad (0<a<2-\sigma).
+ \quad}
+\]
+It suffices for all sufficiently large even widths with the same
+parameters. More generally $m o_n/\ln n\to\infty$ suffices.
+\end{corollary}
+\newpage
+\begin{proof}
+For a one-sided test $A$, on the short ordinary input,
+\[
+  \Pr_\lambda[A]\le\Pr_\nu[A]+\TV(\lambda,\nu)
+                    \le1-o_n+\operatorname{negl}(n).
+\]
+Apply Theorem~\ref{th:weak} with $\eta_n=o_n/2$ and task 3.
+No estimate on the worst individual row is needed. There is
+no division by a tiny computational advantage in the reduction.
+\end{proof}
+
+\paragraph{The quantifier on starting words.}
+Both laws have exactly the same uniform first word. The displayed
+$o_n$ is the expectation, over that word, of one minus total
+variation of the two conditional terminal laws. It is enough
+that a fraction $2 n^{-a}$ of roots have conditional overlap at
+least $1/2$, even if the remaining rows are uncontrolled.
+The estimate can also be proved by any coupling that produces
+equal word pairs with the required probability. Such a coupling
+may be inefficient, may depend on the pair, and need not coalesce
+before the last step. Its existence at the stated rate remains
+open. For $W=n^3$ we need only $o_n\ge n^{-1/2}$ as one example.
+
+\paragraph{A formulation without local proof systems.}
+If one does not need private short proofs, the $+$ branch in
+the overlap target needs only an unsatisfiable constraint.
+For example choose a generator with at least $u$ extra bits on
+a polynomial-size seed at parameter $u=\lfloor n^\theta\rfloor$,
+with negligible distinguishing gap. Use the predicate that a
+target string has a generator preimage, with a uniform target
+on $+$ and a generated target on $-$. The formula is satisfiable
+on $-$ and on at most a $2^{-u}$ fraction of $+$ draws.
+Use the direct controlled formula word and the same chunk rule.
+Every one-sided recognizer still accepts the $+$ branch only
+negligibly by the same comparison. This implication uses no
+proof that the $+$ word is connected to equal pairs. The
+unconditional support restriction of the ordinary walk is
+already included in the overlap target.
+
+In particular the computational premise for this version can
+be existence of a strong one-way function via the
+\href[page=2]{consequences.pdf}{generator theorem cited there}.
+The open overlap must hold for the resulting generator, with
+its layout and time fixed. Apart from extraction failures every
+shared outcome admits a short path certifying that its target is
+outside the range. Page 11 quantifies this restriction. The code
+and encryption constructions already supply short proofs.
+\newpage
+\section{What follows for decisions?}
+
+Use the $-$ law of page 6 for the local negative pair $\lambda^-$.
+On extraction failure replace $U$ by an equal-pair prefix followed
+by a fresh iid tail $Z$, then walk from $V_*Z$. This ensures
+different products and costs at most the extraction error. Write
+$\delta$ for a bound on the gap between $\nu$ and $\lambda^-$
+at the required polynomial size, including this change.
+
+Take $m$ independent short pairs of law $\lambda$ and an iid
+unchanged remainder. Replace one uniformly selected pair by
+$\lambda^-$. Use the resulting two words in the single-insertion
+simulation on \href[page=5]{transfer.pdf}{page 5 of the transfer note},
+with uniform time block and uniform time in that block. Call this
+explicit negative law $\xi$. Then every full test $A$ satisfies
+\begin{equation}\label{eq:dom2}
+ \boxed{\quad \Pr_\mu[A]\le km\,\Pr_\xi[A]+km\delta
+                    + k(1-o_n)^m +\rho^k .\quad}
+\end{equation}
+All simulations here may use ideal finite coins or the indicated
+finite-tape allowance.
+
+\begin{proof}
+Put $H=\min(\lambda,\nu)$ and $D=\lambda-H$ pointwise. Expand
+by the first coordinate using $H$, keeping $D$ if none exists.
+Since $H\le\nu$ and $D\le\lambda$, this gives
+\[
+  \lambda^{\otimes m}\le D^{\otimes m}
+    +\sum_{j=1}^m\lambda^{\otimes(j-1)}\otimes\nu
+                                \otimes\lambda^{\otimes(m-j)} .
+\]
+The first term has mass $(1-o_n)^m$. Apply the same randomized
+simulation to each term. In each summand replace $\nu$ by
+$\lambda^-$ at cost $\delta$, since nothing private is required
+from the chosen pair. The resulting sum contributes
+$m\Pr_\xi[A]$. The positive comparison on page 5 of the transfer
+note bounds $\Pr_\mu[A]$ by $k$ times the acceptance without
+replacement plus $\rho^k$. This proves \eqref{eq:dom2}.
+\end{proof}
+
+When the error is negligible,
+\href[page=18]{local.pdf}{the threshold and minimax proof there}
+gives one law $\xi^*\le km\xi$ with negligible gap from $\mu$.
+It can require inefficient reweighting. In particular no marked
+erasure property follows. Page 10 specifies the rates.
+\newpage
+\section{Decision with equal products on both sides}
+\label{sec:far}
+
+There is an analogous conclusion when the label is short versus
+long \emph{connected} distance. It needs one additional worst-case
+hypothesis and the overlap must hold with a modified prefix.
+Use the code or encryption option of page 6.
+
+\begin{corollary}[Distant comparison with the ordinary positive law]
+Assume the guarded word and the almost-everywhere UNSAT lower
+bound of \href[page=12]{proof.pdf}{Theorem 7 of the first note}.
+Use the same hard contradiction $J$ as an extra conjunct on
+the two planted branches, with the strengthened property below.
+Assume their public systems have negligible gap and
+$m o_n/\ln n\to\infty$ for this new positive plant.
+Then there is a distribution on connected pairs of distance
+greater than $2T$ that is computationally indistinguishable from
+the \emph{exact} ordinary pair $\mu$ at negligible advantage.
+It has at most polynomial density relative to the explicit
+law on page 8 constructed with this new plant.
+\end{corollary}
+\begin{proof}
+For all satisfiable companions, let $P_*$ be the equal-pair
+prefix and $V_*$ the compiled word. Strengthen the separation
+on page 12 of the first note to
+\[
+    \dist_M(A P_* B,A V_* B)>5T
+           \qquad(|A|+|B|=M-l).
+\]
+The same nondeterministic verifier guesses both lists and a
+path of at most $5T$ steps. It remains sound by cancellation
+on both sides. A missed contradiction defeats every choice at
+once, and the same enumeration of assignments gives connectivity.
+The contradiction may be selected nonuniformly.
+
+On extraction failure the new negative default starts with the
+prescribed pairs. Otherwise, in any context, freeing the pairs and the $t$ short
+attempts together cost $O(l(W+n))+t=o(T)$. Thus this local pair
+has distance greater than $4T$ under every two-sided padding.
+In the full negative law of page 8 the other intervals' private
+paths cost at most $mt=o(T)$. The extra simulated attempts
+cost at most $T$. The final distance exceeds $2T$, and all
+words remain connected within each pair. The comparison and
+density argument of page 8 now apply verbatim, using the
+computational gap of the two planted laws.
+\end{proof}
+This conclusion is existential. The density adjustment may
+depend on both endpoints and may destroy conditional erasure.
+\newpage
+\section{Security rates and the choice of local time}
+
+The explicit $\xi$ is efficiently sampled with the same advice and
+coin convention as the auxiliary samplers. A useful feature of
+\eqref{eq:dom2} is that $A$ need only have small false acceptance
+on \emph{this} distribution. In particular put $A$ equal to a
+path algorithm followed by verification of a path of length at
+most $T$. Then $\Pr_\xi[A]=0$ on pages 8 and 9.
+
+\begin{corollary}[Quantitative path security]\label{cor:rate}
+Let $W$ be as on page 2. Allow any integer time
+$1\le t\le W n^{4-\epsilon}$ at fixed $0<\epsilon<1$.
+Assume $o_n\ge n^{-a}$ with $0<a<2-\sigma$ at that time
+and $\delta\le 2^{-n^\gamma}$ at every required polynomial
+size for some $\gamma>0$. Then ordinary path success is at
+most $2^{-n^{\gamma'}}$ at every polynomial size eventually,
+for any
+\[
+          0<\gamma'<\min(\epsilon,2-\sigma-a,\gamma).
+\]
+Here $\delta$ includes all public-system, default and tape
+errors. In particular the free-pair tail can require decreasing
+the available $\gamma$. This applies to either negative promise.
+\end{corollary}
+\begin{proof}
+Choose $\gamma'<\theta<\epsilon$ and $k=\lfloor n^\theta\rfloor$.
+Page 3 gives $\rho^2=O(kt\ln n/(Wn^4))=o(1)$ and
+$mt=O(n^{8-\epsilon})=o(T)$. Also
+$(1-o_n)^m\le\exp(-\Omega(n^{2-\sigma-a}))$.
+Apply \eqref{eq:dom2}. Polynomial factors are absorbed by the
+strict exponent slack. For negligible full search success alone
+we can take $k=\lceil(\ln n)^2\rceil$ and even
+$t\le W n^4/(\ln n)^4$ with $m o_n/\ln n\to\infty$ and negligible
+$\delta$. Then $\rho^2=O(1/\ln n)$.
+\end{proof}
+
+\status{Precision of the decision conclusion}
+The inequality holds for each test at the displayed precision.
+The argument producing a \emph{single} reweighted law approximates
+mixtures of tests by empirical averages at inverse-polynomial
+precision. Its circuit cost depends on the inverse precision.
+We obtain negligible indistinguishability from that proof.
+We do not infer the stretched-exponential decision guarantee
+of the original equivalence hypothesis or Assumption B.
+
+\newpage
+\section{What would a proof of overlap have to show?}
+
+\paragraph{A necessary condition for generator targets.}
+For a fixed target $z$, let $P_*$ be the equal-pair list and
+$V_z$ the word testing generator membership as on page 7.
+Consider the predicate
+\[
+  D(z)=1\quad\Longleftrightarrow\quad
+  \exists Z,\quad |P_*Z|=W,\qquad
+  \dist_W(P_*Z,V_zZ)\le 2t+c l(W+n).
+\]
+Choose $c$ to cover the extraction in Lemma~\ref{lem:free}.
+This is an NP predicate, allowing the same public advice as the
+word description if necessary. It rejects every generator output.
+On an overlapping outcome sampled from the positive plant with
+successful extraction, the ordinary support supplies a path
+from $U$ to the visible endpoint of length at most $t$. Use the
+extraction path backwards and the planted walk backwards at the
+two ends. This gives exactly the certificate in $D$. Formally,
+keep an outcome from $\nu$ with weight $\min(1,\lambda/\nu)$,
+defined on its support. The resulting subprobability has mass $o_n$.
+Thus for a uniform target
+\[
+              \Pr_z[D(z)=1]\ge o_n-e^{-\Omega(n^\sigma)}.
+\]
+A nondeterministic lower bound excluding such certificates with
+inverse-polynomial probability would \emph{rule out} this version
+of overlap. Ordinary generator security does not supply that lower
+bound. For the other plants the short proofs come separately.
+
+\paragraph{An exact monotonicity check.}
+For fixed start distributions let $\lambda_h,\nu_h$ denote the laws
+of the original public first word together with its respective
+current word after $h$ attempts. Both apply the same stochastic
+map to the second word from then on. Therefore the overlap cannot
+decrease with time, by the triangle inequality for signed measures.
+This explains the longer horizons permitted on page 10. Another
+check is that the overlap cannot exceed the overlap of the two
+terminal marginals. The ordinary terminal marginal is uniform.
+A set covering all but $\zeta$ of the other marginal must therefore
+have uniform mass at least $o_n-\zeta$. At time zero this is
+a real obstruction for a rigid prefix as in
+\href[page=10]{transfer.pdf}{the transfer note, Proposition 7}.
+
+\newpage
+\section{A sufficient condition after part of the walk}
+
+The following criterion permits partial matches and places the
+load constraint only \emph{after} an initial number of attempts.
+Write $s=t-h>0$, $D_0=d^W$ and $K=K_W$.
+
+\begin{proposition}[Partial coupling with a density bound]\label{prop:flow}
+Take a subprobability of mass $p>0$ on
+$(U,Z_0,\ldots,Z_r)$. Require the $(U,Z_0)$ and $(U,Z_r)$
+marginals to be bounded pointwise by $\lambda_h$ and $\nu_h$,
+respectively. At each step $j$ the change is within product
+classes of a prescribed family of disjoint windows, retaining
+all other positions. Assume every $Z_j$ marginal, including the
+ends, is bounded by $B_0\pi_W$ before normalization. Then
+\[
+  o_n\ \ge\ p-
+    \sqrt{\frac{8p B_0 r^2(W-3)\ln D_0}{s+1}} .
+\]
+\end{proposition}
+\begin{proof}
+For each paired outcome continue the two walks using a maximal
+coupling of the terminal words. The resulting equal mass is a
+lower bound on overlap. The loss is at most the integral of
+$\TV(K^s(Z_0,\cdot),K^s(Z_r,\cdot))$ over the subprobability.
+This distance decreases with time, so we may upper bound it
+by the average over $0\le i\le s$. For probability vectors $a,b$,
+$\TV(a,b)\le\|\sqrt a-\sqrt b\|_2$ by Cauchy--Schwarz.
+
+Let $F_i^y(x)=\sqrt{K^i(x,y)}$ and $\int$ denote our unnormalized
+integration. For any $f$, subtract the common conditional mean
+of $f$ in each layer as in
+\href[page=9]{transfer.pdf}{Proposition 6 of the transfer note}.
+Cauchy--Schwarz along the $r$ changes gives
+\[
+  \int(f(Z_0)-f(Z_r))^2
+  \le \frac{4B_0 r^2(W-3)}{D_0} Q_K(f).
+\]
+This needs only the indicated upper bounds on the marginals.
+By \href[page=3]{transfer.pdf}{the entropy lemma},
+$\sum_{i=0}^s Q_K(F_i^y)\le 2\ln D_0$ for every $y$.
+Sum over $y$ and average over $i$. Cauchy--Schwarz in the mass
+and time variables adds the factor $p$ under the square root.
+\end{proof}
+\newpage
+\section{A benchmark and a more concrete open question}
+
+\paragraph{A benchmark where the bound is unconditional.}
+Start from the same uniform $U$. Before running the second walk
+apply any $r$ prescribed permutations of the full word space,
+each acting within the fibers of a fixed disjoint layer. Such
+permutations can use arbitrary bijections of each fiber and
+depend on the outside letters. Every intermediate word is
+uniform, so Proposition~\ref{prop:flow} applies with
+$h=0,\ p=B_0=1$. At $W=n^3$ and $t=\lfloor n^{55/8}\rfloor$,
+even $r=\lfloor n^{1/4}\rfloor$ gives
+\[
+          o_n\ge 1-O(n^{-3/16}\sqrt{\ln n}).
+\]
+The same conclusion holds for mixtures chosen independently of
+the original word. These transformations need no secret proof.
+They give a check of the bound, with no hardness implication.
+
+\paragraph{A concrete open condition for the planted examples.}
+Use these same $W,t$ and take $h=\lfloor t/2\rfloor$. Can one
+couple just $p=2n^{-1/2}$ mass of the ordinary and positive
+planted laws at time $h$, preserving $U$, so that
+\[
+                  B_0=O(1),\qquad r\le n^{1/8}
+\]
+in Proposition~\ref{prop:flow}? The squared loss there is
+$O(n^{-9/8}\ln n)=o(p^2)$. This would give $o_n\ge n^{-1/2}$.
+The time is allowed on page 10 with $\epsilon=1/8$.
+No efficient way of finding the coupling is required.
+
+The load bound means that \emph{before} normalizing the retained
+mass, the total reaching any one word at a specified step is
+$O(1/d^W)$. The coupling may choose which roots to use. It may
+also choose the two half-walks dependently. Even an existence
+argument via weighted paths would suffice. At $h=0$ the planted
+prefix concentration generally forbids this bound. A proof
+after a positive time would have to address the planted law
+itself. There is no such estimate here.
+
+\status{Scope}
+This is one sufficient geometric target for search and the
+decision conclusions of pages 8--10. It does not settle local
+hiding or yield an efficient sampler for the adjusted law.
+\newpage
+\section{One surviving path instead of a coupling}
+\label{sec:robust}
+
+We give a second geometric criterion. It has a converse up to
+a small increase of time. Only one path must be found in response
+to each set of exclusions. There is no need to specify a joint
+sampling procedure for many paths.
+
+For $a=0,1,2,3$ a layer at offset $a$ means all nonwrapping
+windows $i$ with $i-1\equiv a\bmod4$. A legal step may change
+any of the windows in one such layer at fixed individual products.
+The other letters stay fixed. Different steps can use arbitrary
+offsets. Single edits are allowed. Write $o(h)$ for the overlap
+of the joint laws $\lambda_h,\nu_h$ defined on page 11.
+
+\begin{definition}[Surviving connection]\label{def:survive}
+For integer $r\ge1$ and $q\ge0$, let $b_h(r,q)$ be the infimum
+of $\lambda_h(E)+\nu_h(G)$ over the following deletions.
+\begin{itemize}
+\item Choose a set $S$ of words with $\pi_W(S)\le q$.
+\item Delete sets $E,G$ of observations in the respective laws.
+\item Require that no supported $(u,x)\notin E$ and
+$(u,z)\notin G$ with the \emph{same} $u$ admit a path of at most
+$r$ layers from $x$ to $z$ avoiding $S$ at every vertex, including
+its endpoints. A zero-step path is allowed.
+\end{itemize}
+\end{definition}
+
+The endpoint sets are subsets of the space of pairs. In contrast
+$S$ is one set of words shared by all roots. No set has to be
+efficiently recognizable. The minimum exists since the spaces
+are finite.
+
+\begin{theorem}[Two-sided comparison with a time shift]\label{th:survive}
+For $0<\epsilon<1$ and an integer $s>0$ assume
+\[
+           q\ \ge\ \frac{8 r^2(W-3)\ln(d^W)}
+                              {\epsilon^2(s+1)} .
+\]
+Then
+\[
+ \boxed{\quad o(h)-q\ \le\ b_h(r,q)\
+                      \le\ \frac{o(h+s)}{1-\epsilon}.\quad}
+\]
+The lower bound holds for every $q$ and $s$.
+\end{theorem}
+
+\newpage
+\begin{proof}
+A common outcome survives by the zero-step path unless its word
+is in $S$ or one of its two copies was deleted. The common mass
+on $S$ is at most $\pi_W(S)$ by the uniform second marginal of
+$\lambda_h$. This gives the lower bound.
+
+To get the upper bound write $P_a$ for uniform redraw of layer $a$.
+Let $F_i^y(x)=\sqrt{K^i(x,y)}$ and set
+\[
+ g(x)=\frac{1}{s+1}\sum_{i=0}^s\sum_y\sum_{a=0}^3
+                \big((\mathrm{Id}-P_a)F_i^y(x)\big)^2 .
+\]
+Simultaneous diagonalization of the commuting projections inside
+each offset gives
+\[
+ \sum_a\|(\mathrm{Id}-P_a)f\|_2^2
+       \le\sum_j\langle f,(\mathrm{Id}-R_j)f\rangle
+       =(W-3)Q_K(f).
+\]
+The entropy lemma as on page 12 thus gives
+$\E_{\pi_W} g\le 2(W-3)\ln(d^W)/(s+1)$.
+Take $S=\{x:g(x)>\epsilon^2/(4r^2)\}$. Its mass is at most $q$.
+
+On a layer step $x,z$ at offset $a$ the rows of $P_a$ agree.
+Bound terminal TV by its average at times $0,\ldots,s$, then
+use the square-root inequality on page 12. Subtract the common
+layer mean in each column and apply the Euclidean triangle
+inequality across times and columns. This gives
+\[
+       \TV(K^s(x,\cdot),K^s(z,\cdot))
+           \le\sqrt{g(x)}+\sqrt{g(z)} .
+\]
+Consequently any path as in Definition~\ref{def:survive} has
+terminal distance at most $\epsilon$.
+
+Choose an acceptance set $A$ for the ordinary law with
+$\lambda_{h+s}(A^c)+\nu_{h+s}(A)=o(h+s)$, by comparing the
+point masses. Put $f(u,x)=K^s(x,\{y:(u,y)\in A\})$.
+For $\tau$ uniform in $[0,1-\epsilon]$, take
+\[
+     E=\{f<\tau+\epsilon\},\qquad G=\{f\ge\tau\}.
+\]
+Surviving observations at a common root have values differing by
+more than $\epsilon$, ruling out every such path. The deletion
+probabilities are bounded by $(1-f)/(1-\epsilon)$ and
+$f/(1-\epsilon)$ respectively. Integrating gives expected cost at
+most $o(h+s)/(1-\epsilon)$. Some threshold achieves that bound.
+\end{proof}
+\newpage
+\section{A specific mathematical problem for the walk}
+
+Use the original $n$ wires. Fix one of the positive plants
+on pages 6--7, or the modified one on page 9. Take
+\[
+\begin{gathered}
+   W=n^3,\quad h=\lfloor n^{55/8}\rfloor,\quad
+   s=\lceil h n^{-1/16}\rceil,\quad r=\lfloor n^{1/8}\rfloor,\\
+   \epsilon=1/\ln n,\qquad q=n^{-17/32}.
+\end{gathered}
+\]
+Then the required lower bound on $q$ is
+$O(n^{-9/16}(\ln n)^3)=o(q)$ and $q=o(n^{-1/2})$.
+The time $h+s$ is admissible on page 10, for instance with
+its time exponent slack $1/16$.
+
+\begin{quote}
+\textbf{Open surviving-path problem.}
+Delete any $q$ fraction of the $d^W$ words, and remove any
+observations of combined probability less than $n^{-1/2}$
+in the two time-$h$ experiments. Can one still find one root
+$u$ with a surviving observation from each experiment, and
+join their second words in at most $r$ layers, staying outside
+the deleted words?
+\end{quote}
+
+An affirmative answer says $b_h(r,q)\ge n^{-1/2}$. Theorem
+\ref{th:survive} then gives
+\[
+           o(h+s)\ge(1-1/\ln n)n^{-1/2}.
+\]
+This suffices for the search reduction. For the modified plant
+and its additional hypotheses it also suffices for the existential
+decision conclusion. Conversely if $o(h)\ge n^{-1/2}$ then
+$b_h(r,q)\ge n^{-1/2}-q$. The two statements therefore agree
+up to a vanishing relative loss in the threshold and a vanishing
+relative increase in time. This is a comparison of the conditions,
+not a proof of either one for a cryptographic plant.
+
+\paragraph{Boundary checks.}
+For equal laws, deleting words and observations cannot kill
+all zero-step paths at total cost below $1-q$. For laws with
+incompatible products at every common root, the empty deletions
+suffice, and every overlap is zero. At time zero concentrated
+prefixes can all be deleted as on page 11. The question concerns
+the law after the stated number of attempts.
+\newpage
+\section{A necessary test using only commutations and pairs}
+
+The time and deletion scales matter. Write $c(x)$ for the
+canonical trace of a word under adjacent commuting swaps and
+equal-pair cancellation, as defined on
+\href[page=2]{boundary.pdf}{page 2 of the boundary note}. It is
+polynomial-time computable. Call a four-slot window exceptional
+if it uses at most seven wires. We use the finite classification
+on \href[page=3]{boundary.pdf}{pages 3--4 of that note}. If both
+sides of a legal four-letter change are nonexceptional they have
+the same trace. This input relies on the stated computer-assisted
+proof.
+
+\paragraph{The path problem already requires trace overlap.}
+At $W=n^3$ the uniform fraction of words containing even one
+exceptional window is at most
+\[
+             (W-3)\binom n7(105/d)^4=O(n^{-2}).
+\]
+Thus all such words fit in the budget $q$ of page 16. Outside
+them every allowed layer preserves trace, since its windows
+are disjoint and each of the two ends of the layer is retained.
+Let $o_c(h)$ be the overlap after projecting both observations
+to $(u,c(x))$. Then
+\[
+                     o(h)-q\le b_h(r,q)\le o_c(h).
+\]
+For the upper bound delete those exceptional words. For each
+projected observation remove all its copies from the law with
+smaller mass there, breaking ties arbitrarily. This costs $o_c(h)$
+and precludes every surviving path. A bound on trace overlap
+alone gives no short connection avoiding other forbidden words.
+
+\paragraph{Why small local times cannot work.}
+Consider the unequal-product version on page 6 or 7. A one-sided
+test for equality accepts when $c(U)=c(V)$. On $\nu_t$ it has
+negligible acceptance by the independent security premise,
+including defaults. On $\lambda_t$ each attempted window has
+uniform letters both before and after the redraw, by stationarity
+for that window. Thus the probability of a trace change is at
+most $2\binom n7(105/d)^4$ per attempt. It follows that
+\[
+               o(t)\le O(t/n^5)+\operatorname{negl}(n).
+\]
+In particular $t=o(n^{9/2})$ cannot give $n^{-1/2}$ overlap.
+This restriction is consistent with the proposed longer times.
+The argument for the last bound does not use a rejection
+guarantee on equivalent distant pairs.
+\end{document}

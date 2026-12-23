@@ -1,0 +1,351 @@
+\subsection{Which snapshot came in the middle?}
+\label{subsec:sr-middle}
+
+There is an equivalent experiment with no marked location. Start at
+an iid uniform word, run the ordinary walk for $2T$ attempts, and
+shuffle the three full words observed at times $0,T,2T$ uniformly.
+Which position held the word at time $T$? Score the hidden position
+even on ties. In particular, when all three words coincide the
+observer still has to guess.
+
+Write $P=K_M^T$, $w=M-3$ and $\beta_n(s)$ for the optimal absolute
+gap in \eqref{eq:sr-b} at circuit size $s$. In the comparisons below
+$s'=\poly(n,s)$ may differ between inequalities. As in B, all tests
+are nonuniform and classical. We give bounds for exact finite draws.
+Simulation coins can be fixed by averaging. For example, an integer
+uniform modulo $(d^4)!$ supplies an unbiased index for every possible
+window size and has polynomial bit length.
+
+\begin{proposition}[Three snapshots]\label{prop:sr-middle}
+If $e_{\rm mid}(s)$ is the best success above $1/3$, then
+\[
+ \boxed{\quad \beta_n(s)^2\le 96 e_{\rm mid}(s'),\qquad
+ e_{\rm mid}(s)\le \tfrac23 T\,\beta_n(s').\quad}
+\]
+Thus B is equivalent to stretched-exponentially small excess in this
+experiment, allowing a decrease in the exponent.
+\end{proposition}
+\begin{proof}
+Draw $A$ uniform and $B'\gets P(A)$. Compare the triples $(A,B',C)$
+with $C$ drawn independently from $P(A)$ or $P(B')$ given the first
+two words. By reversibility these are the two laws with middle slot
+one or two. Write $\Delta$ for their optimal gap, suppressing size
+overheads. Guessing just these two slots gives success
+$(1+\Delta)/3$. Conversely, subtract the law with middle slot one
+from each of the other two laws in the success formula. Relabeling
+slots gives $\Delta/3\le e_{\rm mid}\le 2\Delta/3$.
+The public stationary path comparison in Section~\ref{subsec:sr-game}
+with $h=T$ gives $\Delta\le T\beta_n$.
+
+For the other direction, take a marked test $f$ and, given $A$ alone,
+sample a reference $r=(x,i)$. Write $f_r(y)=f(x,i,y)$ and
+$g_r(a)=\mathbb E_{Y\sim P(a)} f_r(Y)$. Independently simulate
+$D\gets P(A)$ and $E\gets P(B')$. Accept with probability
+\[
+       \tfrac12+(f_r(C)-\tfrac12)(f_r(D)-f_r(E)).
+\]
+Conditional on $A,B',r$, the difference in acceptance is a square.
+Thus $\mathbb E(g_r(A)-g_r(B'))^2\le\Delta$. Two fresh walks suffice
+even when the difference of the means is extremely small.
+
+For a window $i$, consider the event that the first nonholding
+update intersecting it starts at $i$. If $h_i\le7$ windows intersect
+it, the probability of this event is
+$[1-(1-h_i/(2w))^T]/h_i\ge1/8$ at our parameters.
+Write $H_i(a)$ for the conditional release law. For $v$ obtainable
+by $R_i$ from $a$, we have $H_i(a)=H_i(v)$. The preceding updates
+are disjoint from the window and the first contact redraws from
+the same class. Thus $P(a)$ contains this common law with weight
+at least $1/8$.
+
+Draw $X,I$ as in B, $V\gets R_I X$, $r=(X,I)$ and independently
+$Z\gets H_I(X)$ given $X,I$. Restrict the nonnegative square above
+to the common law. With $A=X$ and reference $(A,I)$ this gives
+$\mathbb E(g_r(X)-g_r(Z))^2\le8\Delta$. With $A=V$, draw $I$
+uniformly and $X\gets R_I A$ for the reference. Exchangeability
+gives $\mathbb E(g_r(V)-g_r(Z))^2\le8\Delta$.
+The marked gap is $|\mathbb E(g_r(X)-g_r(V))|$. Squaring and
+inserting $g_r(Z)$ bounds its square by $32\Delta$, as required.
+Only the analysis conditions on the first contact.
+\end{proof}
+
+\subsection{An average-case circuit equivalence problem}
+\label{subsec:sr-equivalence}
+
+Can we express the missing security claim as a familiar decision
+problem? Give the observer just two full length-$M$ words and ask
+whether
+\[
+                  X(a)=Y(a)\qquad\text{for all }a\in\bits^n .
+\]
+Inequality has a short witness, namely any input with different
+outputs. The issue is the distribution of instances. In B both
+experiments always preserve the product. Here exactly half the
+instances have unequal products.
+
+\paragraph{The distribution.}
+Draw $X$ iid uniform. With probability $1/2$ return $(X,P(X))$.
+Otherwise use the following steps with fresh private randomness.
+\begin{enumerate}
+\item Let $v=X(1^n)$. Redraw at all starts $i$ with
+$i-1\equiv 2v_1+v_2\pmod4$, independently at their respective
+products. These windows are disjoint. Call the result $D$.
+\item Independently construct a short nonidentity word $V$ of
+even length $l$ by the rule below. In $D$ inspect the pairs
+$(1,2),(3,4),\ldots$ in order. Delete the first $l/2$ pairs
+whose gates coincide, keeping the other letters in order as $Q$.
+Return $(X,P(VQ))$.
+\item If there are too few pairs or the construction does not fit,
+change the first gate of $D$ to the next distinct gate in a fixed
+cyclic order and run $P$ from this word instead.
+\end{enumerate}
+Deleting equal pairs preserves the product. Thus $Q$ computes $X$,
+and $VQ$ differs from it by cancellation. The fallback also changes
+the product. The output labels are exact even with the legal
+finite-time defaults of Theorem~\ref{thm:sr-io}.
+
+\paragraph{A sparse disagreement from a smaller walk.}
+Fix a small rational $\rho>0$ and take $t=2\lfloor n^\rho/2\rfloor$,
+using the fallback for $t<26$. At width $t$ draw an ordinary
+stationary pair $(x,y)$ at lag $T_t=(2t^4+5)^3$. Form a 3-CNF
+asserting that at most $T_t$ legal edits take $x$ to $y$. Use
+gate variables and truth-table clauses for a fixed fan-in-two path
+verifier, allowing holds and fixing $x,y$ by unit clauses. Require
+acceptance and repeat literals in short clauses. The sampled path
+witnesses satisfiability. Add unit clauses requiring $t$ fresh
+variables to equal a private uniform $z\in\bits^t$. Denote the
+result by $\Psi$. Its description bound $S=S(t)$ is polynomial
+and fixed independently of the draws.
+
+Use a selector wire $u$. For each clause $c$ of $\Psi$ take the
+coefficient $u+\prod_{\ell\in c}f(\ell)$ over $\Ftwo$, where
+$f(a)=u+a$ and $f(\neg a)=a$ for a variable $a$. Multiply the
+coefficients with one leading $u$ and one copy of $u$ per variable.
+Pad with copies of $u$ to a power of two of at least eight.
+Realize the product by the balanced commutators of
+\eqref{eq:sr-product}, expanding each bounded coefficient as an XOR
+of monomials implemented by concatenation. The result toggles a
+destination by the source bit times $u\Psi$ and restores all other
+wires. Doubling the number of leaves quadruples the length bound,
+so the even length is $O((S+1)^2)$. Append equal pairs to reach
+$l=2(S+1)^4$.
+Use a fixed register layout independent of $z$. Satisfiability
+makes $V$ nonidentity. By choosing $\rho$ small, $l\le n^\tau$
+eventually for any prescribed $\tau>0$.
+
+\paragraph{The separate average-case assumption (open).}
+Fix the public verifier, encoding and layout above. Let
+$\mathcal D_{n,\rho}$ denote the resulting balanced distribution
+and put $\mathrm{Eq}(X,Y)=1$ exactly when the two permutations
+agree on every input. An observer gets one pair of full lists
+$(X,Y)$. It receives no location, pattern, smaller pair or walk
+history as additional data. Define
+\[
+ e_{\rm eq}(s)=
+ \max_{|D|\le s}
+ \Pr_{(X,Y)\sim\mathcal D_{n,\rho}}
+     [D(X,Y)=\mathrm{Eq}(X,Y)]-\tfrac12 .
+\]
+The conjecture is that there exist fixed $\rho>0$ small enough for
+the construction to fit and $\delta>0$ such that, for every integer
+$c\ge1$ and all sufficiently large even $n$,
+$e_{\rm eq}(n^c)\le 2^{-n^\delta}$. The circuit model is the same
+as in B. In B, $\mathrm{Eq}(X,Y)$ is always one and the hidden bit
+concerns the history of the walk. Here the label is a property of
+the two permutations themselves.
+
+\begin{proposition}[A sufficient decision assumption]\label{prop:sr-eq}
+For the distribution above and $s'=\poly(n,s)$,
+\begin{equation}\label{eq:sr-eq}
+       \boxed{\quad\beta_n(s)\le512e_{\rm eq}(s')+\exp(-\Omega(n)).\quad}
+\end{equation}
+Thus the average-case assumption implies B for any fixed
+$0<\gamma<\min\{\delta,1\}$.
+\end{proposition}
+\begin{proof}
+The key property of the unequal branch is that a legal edit in
+any selected window of $X$ leaves the conditional law of $Y$
+unchanged. The product determines the selection,
+and then the redraw erases the representative. The proof uses
+only this property and the exact labels.
+
+First, the weight $a=\wt(X(1^n))$ lies in $[n/8,7n/8]$ except
+with probability $\exp(-\Omega(n))$. Indeed, at weight $b$ a
+uniform gate moves down or up with probabilities
+$\binom b2(b-2)/d$ and $\binom b2(n-b)/d$. Above
+$h=\lfloor3n/4\rfloor$ the mean decrease exceeds $1/8$. Stop at
+the first hit of $h$. Failure to hit by $M$ requires centered
+increments bounded by two to sum to at least $M/8-n$, with
+probability $\exp(-\Omega(M))$ by the martingale tail bound.
+From $h$ at any remaining time reversibility with weights
+$\binom nb$ bounds the tail probability by
+$2\sum_{b\le n/8}\binom nb/\binom nh=\exp(-\Omega(n))$.
+
+On input $(A,Y)$ choose a uniform wire permutation $\sigma$ and
+an independent uniform window $i$. At good weight $a$, the chance
+$q_i(a)$ that a random wire renaming selects $i$ is at least
+$c=1/128$ by sampling two bits without replacement. Give score zero
+at bad weights or if $A$ does not select $i$. Otherwise draw
+$A'\gets R_i A$ and, for a marked test $f$, give score
+\[
+ \frac{c}{q_i(a)}
+ \bigl(f(\sigma^{-1}A,i,\sigma^{-1}Y)
+      -f(\sigma^{-1}A',i,\sigma^{-1}Y)\bigr).
+\]
+On the unequal branch the mean is zero by exchangeability and
+the invariance above. On the equal branch change coordinates to
+$X=\sigma^{-1}A$. This word is uniform independently of $\sigma$,
+and the walk commutes with renaming. Averaging the selection
+indicator cancels $q_i(a)$. Exchanging the representatives in the
+second term gives $c$ times the signed B gap restricted to good
+weights. Rescaling the score from $[-1,1]$ to $[0,1]$ costs a
+factor two. The branch gap is $2e_{\rm eq}$, proving \eqref{eq:sr-eq}.
+\end{proof}
+
+\subsection{What the converse needs and where the gap remains}
+\label{subsec:sr-converse}
+
+The reduction above would establish B if we could prove hardness
+on the stated pairs. We can prove a bound when the observer can
+only evaluate the second circuit. For two visible gate lists the
+reverse argument below already uses B twice, once at each width.
+
+\paragraph{What evaluation alone reveals.}
+Suppose the observer knows $X$ but can only query $Y$ and $Y^{-1}$.
+On successful extraction the products are $Q$ and $VQ$. Fix all
+choices determining $Q$ before drawing $z$. In the equality world
+follow the adaptive queries of the observer with its coins fixed.
+Until the first different answer, each forward query $a$ can reveal
+a difference for at most one pattern, read from $Q(a)$. An inverse
+query can do so for at most one pattern read from $a$, since $V$
+preserves the pattern wires. Thus $q$ calls give gap at most
+$q2^{-t}$ plus the fallback probability. Indeed $D$ is iid uniform
+because the selection rule is invariant under each enabled symmetric
+redraw. The number of equal disjoint pairs is binomial of mean
+$\lfloor M/2\rfloor/d\ge2n$. For $l/2\le n$ the fallback costs
+at most $e^{-n/4}$ at large widths. This proof allows unbounded
+computation with $X$. It gives no such guarantee once the observer
+can read the gates of $Y$.
+
+\paragraph{Two additional inputs for the reverse implication.}
+We state them explicitly because neither is used in
+Proposition~\ref{prop:sr-eq}.
+\begin{enumerate}
+\item \emph{The direct 3-CNF path property.} Given a formula of
+description bound $S$, construct its product word and a list of
+equal pairs in polynomial time at a common even padded length
+$O((S+1)^3)$ on $O((S+1)^2)$ wires. If the formula is unsatisfiable,
+legal edits connect the two words. Further pairs can be left
+unchanged. This is the author argument in Proposition~7 of the
+\href{../../experiments/20261220-172938-additive-transport-bounds/proof.pdf}
+{direct 3-CNF construction}, pending independent review. The toggle
+identity alone establishes only the action of the word.
+\item \emph{Almost-everywhere worst-case hardness (conjectured).}
+In a fixed padded encoding with formulas at every large length, no
+nondeterministic polynomial-time machine decides 3-CNF unsatisfiability
+correctly on all inputs at infinitely many lengths.
+\end{enumerate}
+
+\begin{proposition}[Conditional converse]\label{prop:sr-eq-converse}
+Under these two inputs, B implies the stated bound on $e_{\rm eq}$
+for a sufficiently small fixed $\rho$, possibly with a smaller
+positive exponent.
+\end{proposition}
+\begin{proof}
+First consider the second branch with a fixed word $V$ connected
+at length $l$ to equal pairs $U$. Its acceptance gap from the
+ordinary pair, for any test, is at most
+\begin{equation}\label{eq:sr-prefix-cost}
+       2^{O(l\log n)}\beta_n(s')+e^{-n/4}.
+\end{equation}
+For the preliminary redraw, change the release source through the
+enabled windows, one start at a time. At each start require the B
+mark to equal that start and check that it is enabled. Simulate the
+preceding symmetric operations backwards from the challenge root
+to reconstruct the original word. This costs at most $w^2\beta_n(s')$
+in total. We can now treat $D$ as uniform and generate $X$ from it
+by the reverse operations.
+
+Record the positions and letters of the $l/2$ deleted pairs.
+Slide them left by $baa\leftrightarrow aab$, recolor to $U$, then
+follow a simple path to $V$. For each of at most
+$\binom{\lfloor M/2\rfloor}{l/2}d^{l/2}$ records this takes at
+most $(l/2)(M+1)+d^l$ edits. At each stage $l$ letters and positions
+are fixed by the record and stage. The remaining letters give $Q$
+in order. For either end of one edit, require the marked root to
+match these fixed letters and the mark to match the edit. Recover
+$Q$, reconstruct the initial $D$ and check the record really was
+selected. Subtraction cancels the forced terms as in
+Theorem~\ref{thm:sr-insert}. The matching probability $d^{-l}/w$
+and the record's insertion weight $d^{-l}$ give cost at most
+$2w\beta_n(s')$ per edge. Charge extraction failure separately.
+This proves \eqref{eq:sr-prefix-cost} with only one record and edge
+in advice.
+
+Next take the exponent $\gamma_B$ of B and fix $0<\alpha<\gamma_B$.
+At every large even width $t$ there is a connected pair $U_*,V_*$
+as above of length at most $t^\alpha$ for which \emph{every} common
+suffix to length $M_t$ leaves edit distance greater than $4T_t$.
+Indeed, on a formula of length $a$ guess an even
+$t\in[a^p,a^{p+1}]$ with fixed integer $p>3/\alpha$. Build the
+direct words, check fit, and guess a common suffix and a path of
+at most $4T_t$ edits. This polynomial-time nondeterministic verifier
+is sound for unsatisfiability by cancellation. By the second input
+it misses some unsatisfiable formula at every sufficiently large
+length $a$. The first input gives connectivity for that formula
+throughout this interval of widths. The intervals cover all large
+widths.
+
+In the proof only, replace the smaller stationary pair $(x,y)$ by
+the pair using $V_*$ in the second branch at width $t$.
+Equation~\eqref{eq:sr-prefix-cost} bounds the cost of this change
+even after forming the outer instance. On successful extraction,
+$x$ is within $w_t+(t^\alpha/2)(M_t+1)<T_t$ edits of $U_*Q$,
+where $w_t=M_t-3$, and $y$ is within $T_t$ of $V_*Q$.
+A path of length $T_t$ from $x$ to $y$ would contradict the
+distance bound. Hence the comparison formula is unsatisfiable
+except with probability at most $e^{-t/4}$. Its outer word is
+therefore connected to equal pairs by the first input.
+Apply \eqref{eq:sr-prefix-cost} again at width $n$.
+Both test sizes are polynomial in $t$ since $t=\Theta(n^\rho)$.
+Choose $\rho$ so $l\le n^\alpha$. Each exponential loss is
+absorbed by B at its respective width. We compared the acceptance
+of a fixed test throughout, scoring the true labels only on the
+original distribution.
+\end{proof}
+
+Replacing the second input by $\mathsf{NP}\ne\mathsf{coNP}$ only
+forces the verifier to miss formulas at infinitely many lengths.
+Taking any larger fixed upper
+power in the guessed interval gives the converse on arbitrarily
+large polynomial intervals of widths. This argument leaves open
+the other widths. The same comparison has a search consequence.
+Under B and the two inputs, finding \emph{any} path of at most
+$T$ edits between ordinary stationary endpoints has success at most
+$2^{-n^{\Omega(1)}}$ for polynomial-size circuits. Otherwise checking
+the returned path would separate the ordinary pair from the distant
+comparison pair above. In particular any inverse of the map from
+walk coins to both endpoints would supply such a path.
+
+\paragraph{What a pseudorandom generator supplies.}
+In a second version take the formula $\exists v:\ G(v)=z'$, with
+$G$ a polynomial-time map from $t$ to $2t$ bits and $z'=G(u)$
+for uniform $u$. Put only the target in the formula and retain
+the separate private pattern. Replacing $z'$ by a uniform string
+costs the generator's distinguishing advantage. The new formula
+is unsatisfiable except with probability at most $2^{-t}$.
+With a stretched-exponential generator guarantee this replaces
+the inner comparison and the worst-case hardness input. The outer
+comparison \eqref{eq:sr-prefix-cost} still uses B.
+
+\begin{question}[The missing security argument]\label{q:sr-missing}
+Can an independent hardness assumption bound the advantage of
+reading both full gate lists in Section~\ref{subsec:sr-equivalence},
+or of identifying the middle snapshot in
+Proposition~\ref{prop:sr-middle}, at stretched-exponential precision?
+\end{question}
+A positive answer to either question gives B and hence, with
+Theorem~\ref{thm:sr-boolean}, the iO construction of
+Theorem~\ref{thm:sr-io}. The worst-case argument supplies long paths.
+The open step is to control efficient decisions about the exposed
+descriptions even when finding a path is hard.

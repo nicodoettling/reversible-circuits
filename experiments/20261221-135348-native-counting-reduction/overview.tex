@@ -1,0 +1,409 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Foundations for hiding a public Toffoli rewrite}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\old}{\href{../20261220-201327-boolean-agreement/proof.pdf}{the Boolean agreement note}}
+\newcommand{\pairs}{\href{../20261221-134450-hidden-pairs/proof.pdf}{Hidden equal pairs}}
+\newcommand{\counts}{\href{../20261221-131819-exact-gate-counts/proof.pdf}{Exact gate counts}}
+\newcommand{\ratio}{\href{../20261221-133904-native-variance-hardness/proof.pdf}{The native variance ratio}}
+\newcommand{\posterior}{\href{../20261221-133146-posterior-hardness/proof.pdf}{Exact branch inference}}
+\newcommand{\hard}{\href{proof.pdf}{Counting from approximate erasure fractions}}
+{\color{ink}\huge\bfseries\raggedright Can a random Toffoli walk\\ hide one public rewrite?\par}
+{\large What can be proved, what is hard to compute, and what remains open\par}
+\medskip
+
+\status{Assessment}
+The strongest evidence for security is a proof for a
+restricted observation of the terminal word. A separate
+worst-case to average-case reduction shows that evaluating
+a variance ratio in the security argument can encode exact
+counting. The two results have different implications.
+
+\section{Results worth putting first}
+\paragraph{A provable restricted game.}
+An observer sees the whole public input, the marked
+location and $\Theta(M)$ bits from positional counts
+of an output word of length $M$. The observer can then
+choose many sums of counts over the entire output word.
+For the explicit
+conditions on pages 4--5, the two releases have exponentially
+small statistical distance. This allows unbounded processing.
+Pages 4--6 prove the joint statement by combining two kinds
+of erasure.
+
+\paragraph{An inequality for exact counts.}
+Even when the root chooses every coefficient, all bounded
+quadratic functions of all exact terminal gate counts meet
+a sufficient erasure rate. Without dependence on the root,
+arbitrary functions of those counts meet a stronger rate.
+
+\paragraph{A worst-case counting reduction.}
+For each rational $0<\gamma<1$, estimating the erasure
+fraction within $2^{-n^\gamma}$ on $99\%$ of a specified
+random family of simple scores would allow exact counting
+for worst-case 3SAT by a randomized polynomial-time
+reduction. The relevant variance is bounded away from zero.
+
+\status{Open}
+The original game exposes both ordered words. No argument
+here proves full Assumption B or produces unconditional iO.
+The linked notes contain author proofs pending review.
+
+\medskip
+\begin{center}
+\begin{tabular}{@{}p{.46\linewidth}p{.46\linewidth}@{}}
+\toprule
+Research question & Where to start\\
+\midrule
+What must the walk forget? & Pages 2--3, the variance criterion\\[3pt]
+Which observations are safe? & Pages 4--6, the joint theorem\\[3pt]
+Which quantity is hard to compute? & Page 7, the counting reduction\\[3pt]
+What is missing for iO? & Page 8, the remaining lemma\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\section{The experiment and the sufficient condition}
+Use all $d=n\binom{n-1}{2}$ ordinary Toffolis with two
+distinct unordered positive controls and a different target.
+Products act rightmost first. For even $n\ge26$ write
+\[
+  M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+  K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i .
+\]
+Each $R_i$ samples uniformly among the ordered quadruples
+with the same product on slots $i$ to $i+3$, including self.
+No windows wrap. A public word $X$ has iid uniform letters.
+An independent public mark $I$ is uniform on $[w]$.
+
+Assumption B in
+\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}
+asks for a gap bounded by $2^{-n^\gamma}$, for some fixed
+$0<\gamma<1$, for every polynomial-size nonuniform classical
+test between
+\[
+       (X,I,K^T(X)) \qquad\text{and}\qquad
+       (X,I,K^T(R_I X)).
+\]
+An extra initial redraw is compulsory in the second game.
+
+\paragraph{A mathematical route.}
+From a public iid root $Z$, run $t$ ordinary attempts to
+$U$. Retain the root and the schedule of holds and starts.
+Keep the product of every window whose last overlapping
+redraw was centered there, and every letter outside those
+disjoint windows. Call these data $\PP$. Conditional on
+them, the remaining representatives are independently
+uniform. Commute their redraws to the end of the schedule.
+
+For a score $f=f(Z,U)\in[0,1]$ set
+\[
+          W(f)=\E\Var(f\mid Z),\qquad J(f)=\E\Var(f\mid\PP).
+\]
+At $t=\lfloor T/n^{1/8}\rfloor$, the estimate
+\[
+        J(f)\ge c n^{-p}W(f)-2^{-n^\beta},\qquad p<63/8,       \tag{A}
+\]
+for fixed $c,\beta>0$ and all polynomial-size randomized
+score means would imply B. See Proposition 4 of \pairs.
+The proof applies the inequality to continuations of a
+test, then amplifies over overlapping time intervals.
+
+\newpage
+\section{How far the erasure proof goes}
+Write $N_a(U)$ for the integer multiplicity of gate $a$.
+Let $N(U)$ be the whole vector. The following are proved
+for all sufficiently large widths at the time of (A).
+
+\begin{center}
+\begin{tabular}{@{}p{.54\linewidth}p{.38\linewidth}@{}}
+\toprule
+Score in $[0,1]$ & Lower bound for $J$\\
+\midrule
+Any function of all counts, independent of $Z$ &
+$\frac{n-3}{250000d^2}W$\\[5pt]
+Any affine function or a bounded quadratic with constant
+centered diagonal, chosen by $Z$ &
+$n^{-6}W-e^{-n^{\Omega(1)}}$\\[5pt]
+Any quadratic in all counts chosen by the full $Z$ &
+$c n^{-31/4} W-e^{-\Omega(n)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Which proof to use.}
+Theorems 1 and 9 of \counts\ give the first two rows and
+further variants. Theorem 1 of \pairs\ gives the third.
+The exponent $31/4$ is less than $63/8$. The first row
+also allows separate counts on consecutive intervals of
+length at least $4d$. The second covers the count of a
+particular gate selected from the public input and the
+normalized squared distance between the two histograms.
+
+\paragraph{The mechanism.}
+There are order $n$ equal adjacent pairs hidden in the
+last representatives. Each pair can be recolored freely.
+To treat unrestricted quadratic forms we also use earlier
+redraws. On reversing a stationary trajectory, disjoint
+gates shuffle. Two copies of the same gate which have
+drifted apart can meet at a common window. Their product
+then cancels, leaving the earlier word insensitive to the
+common name. Lemma 2 of \pairs\ gives a simultaneous
+covariance bound using order $n^{5/4}$ such choices.
+
+\paragraph{A limitation of the class.}
+The argument establishing (A) as a sufficient condition
+uses scores of the form $K^s f$ with arbitrary efficient
+$f$. A histogram alone does not determine the distribution
+of the next window product. We do not have closure under
+these continuations, even for an original count test.
+
+\newpage
+\section{Combining two terminal observations}
+Here is a joint consequence of the positional result in
+\old\ and the whole-word result in \pairs. The two
+observations are allowed to be adaptive in the order below.
+
+\paragraph{First observation.}
+Use fixed binary columns $a_i\in\mathbb F_2^m$ on the $M$
+positions. Choose starts $S=\{1,9,17,\ldots\}\cap[w]$,
+put $s=|S|$, and assume for some constant $\delta>0$
+\[
+     \#\{j\in S:\langle b,a_j-a_{j+1}\rangle\ne0\}
+                             \ge\delta s\quad(b\ne0).
+\]
+Observe the positional counts $B_g(U)=\sum_{i:U_i=g}a_i$
+for each gate except one reference gate. Its value follows
+from the fixed sum. Write $B$ for the resulting vector.
+Set
+\[
+        L=\frac{\delta s}{112d},\quad
+        \eta_t=e^{-t/6}
+             +\tfrac12\big[(1+2^m e^{-L})^d-1\big].
+\]
+Take $m$ such that $2(\log d+m\log 2)\le L$.
+
+\paragraph{Second observation.}
+Given the initial public data and the entire first
+observation, choose columns $C_g\in(\mathbb Z/q)^l$ for
+each gate, where $q\ge3$ is odd. For every choice require
+\[
+ \#\{(g,h):\langle b,C_g-C_h\rangle\ne0\bmod q\}
+                                    \ge\Delta d^2\quad(b\ne0).
+\]
+The second observation is $F=\sum_g C_g N_g(U)\bmod q$.
+Set
+\[
+             \epsilon=e^{-c_0 n^{5/4}}+
+                 \tfrac12 q^{l/2} e^{-c_1\Delta n^{5/4}/q^2}
+\]
+for the constants from Theorem 5 and page 16 of \pairs.
+No dependence on the unobserved terminal letters is allowed
+when choosing columns. The observer may use independent
+coins or any public information preceding the walk.
+
+\newpage
+\begin{theorem}[Adaptive observations]\label{th:joint}
+From an iid root with any public preceding information, run
+at least $\lfloor\sqrt n/10^6\rfloor w$ and at most $T$
+ordinary attempts with fresh randomness. Replacing $B,F$
+in succession by independent uniform values changes the
+joint law including the public information by at most
+$\eta_t+\epsilon$ in total variation. The column rule is
+run on the replaced first observation.
+
+In particular the gap in the B experiment with the terminal
+word observed through $B,F$ is at most
+$2(\eta_T+\epsilon)$ for every test.
+\end{theorem}
+\begin{proof}
+Equation (11) in \old\ estimates the average conditional
+distance of $B$ from uniform given its swap data. Those
+data determine the root, prior information, schedule,
+and all terminal letters up to independent order choices
+of disjoint commuting pairs in last centers. In particular
+they determine the \emph{entire} count vector $N(U)$
+and the retained data $\PP$. Therefore one may replace $B$
+by independent uniform bits at cost $\eta_t$ jointly with
+all these variables. This stronger conditioning is needed.
+Two marginal conclusions about uniformity would be
+insufficient.
+
+After the replacement the adaptive choice can be made from
+public information and independent coins before the walk.
+Theorem 5 of \pairs\ then replaces $F$ at cost $\epsilon$,
+now retaining only the preceding data and the first
+observation. The ideal law is the same in both branches
+since the post-redraw root is iid marginally. In that branch
+retain the original word and mark as prior information.
+Sum the two distances.
+\end{proof}
+
+\paragraph{Sizes.}
+One may take $m=\Theta(n)$ and $\delta=1/4$. Independent
+uniform columns at $S$ and zero elsewhere satisfy the
+distance requirement with positive probability by a
+binomial tail and union bound over $2^m-1$ directions.
+Take a small enough coefficient in $m$ for the bound on $L$.
+This gives $\Theta(M)$ bits. For $q=3$ also take
+$l=\Theta(n^{5/4})$ with small enough coefficient and
+$\Delta=1/3$, as on page 16 of \pairs. The joint gap is
+then $e^{-\Omega(n)}$.
+
+\newpage
+\section{What if the observer also sees exact counts?}
+The first observation on page 4 can be added to the
+quadratic result with considerably more freedom than just
+choosing the coefficients with the observed bits.
+
+\begin{proposition}\label{prop:transfer}
+Let $f=f(Z,N(U),B(U))$ be any $[0,1]$ score. Average only
+its last argument over an independent uniform vector $b$,
+writing $g(Z,N)=\E_b f(Z,N,b)$. If $J(g)\ge\theta W(g)-\zeta$
+with $0\le\theta\le1$, then
+\[
+             J(f)\ge\theta W(f)-\zeta-2\eta_t .                \tag{B}
+\]
+\end{proposition}
+\begin{proof}
+Replace $B$ by $b$ jointly with $Z,N,\PP$ using the first
+step of Theorem~\ref{th:joint}. Under either conditioning
+$Z$ or $\PP$, expected conditional variance is the minimum
+mean squared error over predictors with values in $[0,1]$
+based on the conditioning information. Each such loss
+lies in $[0,1]$, so the minimum changes by at most $\eta_t$.
+With fresh $b$ the two variances are exactly
+\[
+              W(g)+R\quad\text{and}\quad J(g)+R,\qquad
+              R=\E_{Z,N}\Var_b f(Z,N,b)
+\]
+by total variance, as $Z$ is known from $\PP$. Use
+$R\ge\theta R$ and charge the two replacements.
+\end{proof}
+
+Thus (A) holds with exponent $31/4$ whenever the
+\emph{average over the positional bits} is quadratic in
+$N$. This includes arbitrary quadratic coefficients chosen
+jointly by $Z$ and the bits. Individual sections at fixed
+bits can even be arbitrary if their average has the required
+form. For instance, for any Boolean $h(Z,N)$, returning its
+exclusive-or with a nonzero parity of $B$ has constant mean
+over $b$. The bound for an arbitrary count function in the
+first row on page 3 transfers in the same manner if the
+average is independent of the public root.
+
+\newpage
+\section{Where worst-case hardness enters}
+\paragraph{The strongest reduction.}
+Theorem 1 of \hard\ gives a randomized worst-case to
+average-case reduction for the actual quotient $J/W$ at
+native time. At each fixed rational $0<\gamma<1$, use a
+fixed incidence pattern on $O(n^{3\gamma/4})$ slots.
+The oracle input consists of independent dense random
+weights and three small random coefficients. An algorithm
+accurate within $2^{-n^\gamma}$ on $99\%$ of these inputs
+for all large widths yields a bounded-error procedure for
+counting 3SAT assignments exactly.
+
+The proof first recovers a conditional covariance from
+ratios using two reference scores with separated ratios.
+The relevant covariance depends only on the last-hit
+order of a small number of locations up to negligible
+error. The finite set of four-gate wiring patterns bounds
+its denominator. An alternating marker forces every
+clause window to be redrawn exactly where intended.
+Interpolating twice, once with all clauses disabled,
+then gives the number of satisfying assignments. This
+uses an average-case oracle for approximate values, with
+no guarantee at the encoded formula itself.
+
+\paragraph{Separate worst-case statements.}
+Theorem 1 of \ratio\ shows that distinguishing $J/W\le1/3$
+from $J/W\ge3/4$ is NP-hard under a promise of positive
+variance. This reduction can use very small variances.
+Theorem 1 of \posterior\ proves NP-completeness of positive
+transition probability with an input list of one or two
+allowed triples per block and a prescribed endpoint.
+The support proof uses actual short paths of four-slot
+edits and does not assume global connectivity.
+
+\paragraph{Which posterior?}
+Theorem 4 of \posterior\ concerns the actual B bit with
+a randomized observation that copies both words except
+with exponentially small probability. Its inference
+guarantee requires exact or very high precision.
+Proposition 6 of \hard\ reaches $2^{-n^\gamma}$ precision
+for a different bit drawn from the erasure experiment.
+The two posterior results cannot be combined merely by
+matching their notation.
+
+\newpage
+\section{What would establish full security?}
+\paragraph{The distinction that matters most.}
+For every random score in the counting reduction one has
+$W\ge J\ge1/1024$. In particular the conjectured lower
+bound holds on that distribution. Estimation to ordinary
+inverse-polynomial accuracy is efficient there. Fine
+numerical evaluation can still encode a hard count.
+The hardness result therefore gives a reason to take the
+inference problem seriously, without supplying evidence
+that the inequality is true on its hardest inputs.
+
+\paragraph{A sufficient remaining lemma.}
+At the time in (A), for a general polynomial-size score
+one needs a bound on variation that survives after revealing
+the last products and the exterior. In particular it would
+suffice to establish (A) for all scores obtained by
+continuing a terminal test for the remaining ordinary
+steps, with the original input generated by reversing a
+public prefix from $Z$ using fixed coins. These are precisely
+the scores to which Proposition 4 of \pairs\ applies its
+hypothesis. Neither the histogram argument nor covariance
+interpolation controls these scores in general.
+
+\paragraph{Why the margin matters for obfuscation.}
+The chosen-edge insertion theorem of Section 53 loses a
+factor $d^m(M-3)/(M-m+1)$ for an inserted word of length
+$m$. This is why a stretched-exponential decision bound
+is important. Even a proof for every individual gate-count
+statistic would still leave arbitrary algorithms that read
+the complete ordered output. With full B one would then
+invoke the separate path and compiler theorems of Section 53
+for the conditional iO conclusion.
+
+\paragraph{Reading order.}
+For the affirmative security statements, start with
+\pairs, pages 2, 8--9 and 12--18, then \counts, pages
+2--9. For the complexity statement, start with \hard,
+pages 1, 5--8 and 11--14. The proofs use the actual stationary
+walk throughout except for explicitly identified auxiliary
+calculations and observations. Each experiment directory
+contains a claim ledger and reproducible finite controls.
+\end{document}

@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A gap for positive Toffolis}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink}A gap for the positive Toffoli walk\par}
+{\large From unrestricted gates to the pointwise stabilizer of the low states\par}
+
+\status{Target}
+Put $V=\bin^n$, $U=\{0,e_1,\ldots,e_n\}$, $D=V\setminus U$.
+For $n\ge14$ put $G=\mathrm{Alt}(V)$ and embed
+$H=\mathrm{Alt}(D)$ in $G$ by fixing $U$. Products act rightmost first.
+Each of the $d=n\binom{n-1}{2}$ positive Toffolis adds the product of two
+distinct control bits to a third distinct bit modulo two. It fixes $U$
+and is even (a product of $2^{n-3}$ disjoint transpositions). Let $P$ act
+by left multiplication by one uniform such gate. The target is uniform
+on $H$. Write $\lambda$ for the Poincar\'e gap of $P$. The half-lazy
+version is $(I+P)/2$.
+
+\begin{theorem}\label{t:main}
+The positive gates generate $H$ and for an absolute $c>0$,
+\[
+                  c n^{-5}\le\lambda\le
+   \frac{2}{n(n-1)(1-1/|D|)}.
+\]
+At most $O(n^5(nq+s))$ half-lazy steps suffice for pointwise
+relative error $2^{-s}$ on every ordered $q$-tuple of distinct
+active states, $1\le q\le |D|-2$, $s\ge1$.
+\end{theorem}
+
+\status{External input}
+Use \href{https://github.com/anthropics/crypto-notes/blob/main/notes/000115-reversible-circuits-spectral-gap/reversible-circuits-spectral-gap.pdf\#page=1}
+{crypto-notes 115, Theorem 1.1} for a uniform permutation on a uniform
+three-element set of wires, acting on all strings. Its gap on $G$ is
+at least $1/(4n+128)$. Indeed the ordered $(2^n-2)$-tuples form a
+regular $G$-set since the parity fixes the last two images. Inversion
+of permutations identifies the left and right conventions.
+We use this theorem as a dependency.
+
+\status{Scope}
+No hiding assumption is used. This is the walk that \emph{changes}
+the permutation. The project heat bath preserves the permutation and
+walks on its descriptions. The theorem supplies no gap for the latter.
+The proof also gives a uniform translation to positive gates of every
+polynomial-length unrestricted three-wire circuit fixing $U$.
+
+\newpage
+\section{Realizing sparse corrections in linear cost per point}
+We count physical gates. Descriptions can be found in polynomial
+time. For construction details it is convenient to specify the order
+of execution and reverse the list for our product convention.
+
+\begin{lemma}\label{l:mc}
+A flip controlled by $m$ specified literals with at least two
+positive ones costs $O(m)$ gates when $2\le m\le n-2$.
+All other wires are restored even on arbitrary initial values.
+\end{lemma}
+\begin{proof}
+Invert each negative wire temporarily using the two positive
+controls. If either is zero the central positive test cannot fire.
+
+For an all-positive test with $m-2$ free dirty wires, propagate
+the product of the first two bits into the first dirty wire by
+XOR, multiply its new value by the next bit into the next dirty
+wire, and so on through the target. Undo all steps except the last.
+Perform the same operation omitting the first injection and its
+undo. All initial dirty contributions cancel by linearity in those
+bits. Use the single positive gate directly for $m=2$.
+
+With one spare $j$ and $m\ge3$, partition the controls into $A,B$
+of sizes $\lceil m/2\rceil,\lfloor m/2\rfloor$. Use $U_1$ to add
+the $A$ product to $j$ and $U_2$ to add the $B$ product times $j$
+to the target. Execute $U_1,U_2,U_1,U_2$. The old $j$ cancels.
+The first ladder can borrow $B$ and the second can borrow $A$.
+\end{proof}
+
+\begin{lemma}\label{l:sparse}
+Any even permutation supported on $a$ explicitly listed points of
+$D$ costs $O(an)$ positive gates.
+\end{lemma}
+\begin{proof}
+Decompose into $O(a)$ transpositions on the list and group them
+in pairs. A pair with a common vertex gives a three-cycle or the
+identity. A disjoint pair gives two three-cycles by inserting a
+doubled transposition joining the two pairs. It suffices to realize
+an arbitrary three-cycle on $x,y,z\in D$.
+
+Choose at most nine coordinates containing two ones of each point
+and one distinguishing coordinate per pair. For each of the three
+points a pattern of at most four of these coordinates singles it out
+among the points, including its two ones. For each external bit add one
+when that point has a zero there, using its pattern as control.
+The resulting three images all have ones outside the chosen set.
+\newpage
+On the chosen coordinates the three strings are distinct. Their
+two differences from the first are independent over $\F$. An affine
+bijection sends them to all ones and its two neighbors in distinct
+directions. Elementary additions and flips implement this on the
+chosen coordinates using respectively one and two external ones as
+controls. The map used need only send the three specified points to
+the stated images. All its gates are globally reversible.
+
+At the all-ones vertex take two coordinate faces, one for each
+desired edge, with the two sets of varying coordinates disjoint.
+For each face the flip in the edge direction controlled on all $n-2$
+other fixed bits is a pair of transpositions. The faces meet in just
+the all-ones vertex. The commutator of the flips cancels the two
+isolated transpositions and cycles the three desired vertices.
+Choose the order for the desired orientation and undo the normalization.
+Lemma~\ref{l:mc} gives total cost $O(n)$.
+\end{proof}
+
+\section{Approximating one unrestricted gate}
+\begin{lemma}\label{l:approx}
+For any permutation $g$ of three wires applied in parallel on all
+assignments of the other bits, one can compute a positive word
+$\tilde g$ of length $O(n^2)$ agreeing with $g$ outside an explicit
+set of $16(n-3)$ strings.
+\end{lemma}
+\begin{proof}
+Choose one further wire as a spare. Call the remaining $n-4$ wires
+spectators. Perform $g$ precisely when at least two spectators
+are one. The exception set has the stated size. On a three-cube
+any permutation is a bounded product of swaps along edges.
+For example, swap two vertices along a shortest path and retrace
+all edges except the last. Each edge flip requires two internal
+literals in addition to the spectator condition.
+
+It suffices to spend $O(n)$ per possible first one $i$ among the
+ordered spectators. Write $a=x_i$. For a fixed $i$ we need the
+product of $a$, the OR of later spectator bits, the negatives of
+all earlier ones and the two internal literals. The cases for $i$
+are disjoint. The next construction implements the product
+even though there is no clean bit available.
+\newpage
+Process the $n-3$ variables other than $a$, spare and target in
+the order just specified. Starting with $w=0$, let each stage
+update the formal bit by $w\gets m_j w+b_j$ according to
+\[
+\begin{array}{lll}
+\toprule
+\text{variable }x & m_j & b_j\\
+\midrule
+\text{later spectator} & a+x & ax\\
+\text{earlier spectator or negative literal} & a+x &0\\
+\text{positive internal literal} & x &0\\
+\bottomrule
+\end{array}
+\]
+For $a=0$ the accumulator stays zero. For $a=1$ the first
+kind of update computes OR, followed by multiplication by the
+required literals. This explains the choice of a linear multiplier
+even for negation.
+
+Split the stages into two nearly equal consecutive blocks.
+Each length $\ell$ satisfies $2\ell\le n-2$. Write its affine
+map formally as $w\mapsto P w+S$. We can XOR $S$ into an
+output wire or XOR $P$ times an input wire into it. The input
+and output occupy the spare and target positions in either
+order, with the input ignored for $S$. Use $\ell-1$ dirty wires
+outside the block, $a$, spare and target. The inequality on
+$\ell$ gives room. Add each stage to a fresh dirty wire with the
+last addition going to the output, taking the previous wire as
+the stage input. Each term costs at most two positive gates
+for multiplication and one for injection. Reverse every step
+except the last addition.
+
+For $S$ start at formal zero by omitting the first multiplication.
+Repeat the procedure with all injections absent and the same zero
+start. The initial dirty contributions cancel. For $P$ times the
+input, omit all injections in both passes and use the actual input
+in the first pass only. This argument also covers $\ell=1$.
+
+The full update from zero has value $P_2 S_1+S_2$.
+Add $S_2$ directly. To realize the other term, add $S_1$ into the
+spare, use the spare as input to $P_2$ into the target, restore the
+spare and repeat that multiplication. The spare's old value cancels.
+All borrowing is temporary, so the two blocks can borrow each
+other's variables. This costs $O(n)$ per $i$.
+\end{proof}
+
+\status{Cost check}
+For a full NOT on an internal wire, the prescribed approximation
+moves every word with exactly two ones, both spectators.
+Each such word requires a first change by a gate with its particular
+control pair. Thus this uniform implementation task already needs
+$\binom{n-4}2$ letters. This does not imply optimality of the gap bound.
+
+\newpage
+\section{Comparison by correcting the images of the fixed points}
+
+For an ordered list $z$ of $n+1$ distinct points let $C_z\in G$
+send $z$ to the ordered $U$ coordinatewise. Extend the prescribed
+partial bijection by closing its chains and fixing all unused points.
+If necessary correct its parity by swapping two unused points.
+Fix these choices deterministically and take $C_U=1$.
+Write
+\[
+             \Phi(\pi)=C_{\pi U}\pi\in H,\qquad
+             h(g,z)=C_{gz}gC_z^{-1}\in H .
+\]
+Under uniform $\pi\in G$, $z=\pi U$ is uniform over injections and
+$\Phi(\pi)$ is uniform on $H$ independently of $z$. This follows
+by using $C_z^{-1}h$ as the unique inverse for every $(z,h)$.
+Moreover $\Phi(g\pi)=h(g,z)\Phi(\pi)$.
+
+\begin{proposition}\label{p:translate}
+Every $h(g,z)$ has a positive implementation of length
+$B_n=O(n^2)$, where this is an upper bound uniform in $g,z$.
+An unrestricted word of length $b$ fixing $U$ pointwise can be
+translated exactly to a positive word of length $O(bn^2)$ in
+polynomial time without increasing the width.
+\end{proposition}
+\begin{proof}
+Use Lemma~\ref{l:approx}. The permutation
+$h(g,z)\tilde g^{-1}$ is even and fixes $U$. Its support is
+contained in the union of
+\[
+  \supp(C_{gz}),\qquad g(\supp C_z),\qquad
+  g(\text{exception set of Lemma~\ref{l:approx}}).
+\]
+Indeed factor it as $C_{gz}\cdot (gC_z^{-1}g^{-1})\cdot
+(g\tilde g^{-1})$. Evaluate on this $O(n)$-point list and
+use Lemma~\ref{l:sparse} on the moved points. All evaluations
+are on explicit words or sparse tables. For a sequence of
+unrestricted gates in execution order maintain the current list
+of images $z$ of $U$. Applying these translated factors telescopes
+the corrections. At both ends $z=U$ in the asserted case.
+\end{proof}
+
+\status{Why the moving correction matters}
+Always correcting a single gate relative to the original $U$ would
+lose the actual positions of the $n+1$ states after the first step.
+The list $z$ keeps exactly the information needed to restore the
+product at the end and is independent of the uniform $H$ variable
+in the energy comparison.
+
+\newpage
+\section{The energy comparison}
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+Lift a real function $f$ on $H$ to $f\circ\Phi$ on $G$. Its variance
+is unchanged. For independent uniform $u\in H$, $z$ as above and
+a uniform unrestricted gate $g$, Note 115 gives
+\[
+ \operatorname{Var}_{H} f\le (4n+128)
+    \tfrac12\E_{g,z,u} (f(h(g,z)u)-f(u))^2.
+\]
+Write $h(g,z)$ as the gate sequence from
+Proposition~\ref{p:translate}. Telescope and use Cauchy--Schwarz.
+At each step the intermediate point is uniform on $H$ because the
+word was chosen independently of $u$. Put
+$e_f(a)=\tfrac12\E_u(f(au)-f(u))^2$. The upper bound becomes
+\[
+        (4n+128) B_n\,\E_{g,z}\sum_{a\text{ in the sequence}} e_f(a).
+\]
+To remove any preference for particular wires, apply the entire
+inequality to the conjugates $u\mapsto f(\sigma u\sigma^{-1})$
+for all permutations $\sigma$ of wires and average. They preserve
+$H$, act transitively on the native letters, and leave the
+variance unchanged. Each occurrence now contributes the average
+of $e_f$ over positive letters. Thus the bound is at most
+$(4n+128)B_n^2\langle f,(I-P)f\rangle$. This proves the claimed
+lower bound and generation. No lower bound on transition
+probabilities for individual corrected words was needed.
+
+For the upper bound use the indicator that a fixed active point maps
+to a specified point of weight two. Conditional on it doing so, a
+uniform positive gate changes that image with probability
+$(n-2)/d=2/(n(n-1))$. Divide the indicator energy by its variance.
+
+For $q\le |D|-2$ the action on distinct tuples is transitive, by
+parity adjustment on two unused points. Pull functions back to $H$ by
+evaluation at a fixed tuple. This preserves energy and variance.
+The half-lazy walk has nonnegative spectrum with gap $\lambda/2$.
+Every entry differs from its stationary probability by at most
+$\exp(-k\lambda/2)$ after $k$ steps by the Euclidean operator norm.
+The stationary entry is at least $2^{-nq}$, giving the result.
+\end{proof}
+
+\status{Boundary}
+The full active permutation is always even. Two missing points are
+needed at the top tuple order. The laziness is used for the norm
+bound. Widths below 14 are outside the claim.
+\end{document}

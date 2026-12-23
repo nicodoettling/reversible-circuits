@@ -1,0 +1,520 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Hardness of the native variance ratio}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\data}{\mathcal P}
+\newcommand{\prior}{\href{../20261221-133146-posterior-hardness/proof.pdf}{the posterior note}}
+\newcommand{\old}{\href{../20261220-201327-boolean-agreement/proof.pdf}{the Boolean agreement note}}
+{\color{ink}\huge\bfseries How hard is it to compute the fraction of variance erased?\par}
+{\large Worst-case and average-case results for the original stationary walk\par}
+\medskip
+
+The sufficient condition on page 21 of \old\ asks for
+$J_t(f)\ge n^{-6}W_t(f)-2^{-n^\gamma}$, where $J_t$ is the
+variance remaining after the last window representatives are
+hidden, and $W_t$ is the variance given the public root. We
+study the exact quotient
+\[
+                    \R(f)=J_t(f)/W_t(f),\qquad W_t(f)>0 .
+\]
+The word distribution, timing and erasure are unchanged.
+Only the score is part of the computational input.
+
+\section{Results and scope}
+\begin{theorem}\label{th:main}
+For the walk and score format on page 2 the following hold.
+\begin{enumerate}
+\item It is $\NP$-hard to decide whether $\R(f)\le1/3$
+or $\R(f)\ge3/4$, promised one of these alternatives.
+The constructed score has positive, possibly very small,
+variance.
+\item On a fixed distribution of independent random score
+weights, both $J_t$ and $W_t$ exceed an absolute positive
+constant for \emph{every} input. Computing $\R(f)$ exactly on
+at least $99\%$ of these inputs for every sufficiently large
+even $n$ implies $\NP=\RP$ for uniform randomized polynomial
+time, or $\NP\subseteq\mathsf{P/poly}$ for polynomial-size
+nonuniform circuits.
+\end{enumerate}
+\end{theorem}
+
+\status{Interpretation}
+An exact numerical quantity in the conjecture admits a
+worst-case to average-case reduction. The inequality itself
+is easy on this random family. Indeed the proof establishes
+it there unconditionally. These two facts are consistent.
+Neither implies the required guarantee for arbitrary scores.
+
+\newpage
+\section{The native experiment and the score format}
+Use all $d=n\binom{n-1}{2}$ ordinary Toffolis with distinct
+target and two distinct unordered positive controls. Products
+act rightmost first. For even $n\ge26$ set
+\[
+ M=2n^4+5,\quad w=M-3,\quad t=\lfloor M^3/n\rfloor,\quad
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{j=1}^w R_j .
+\]
+Each $R_j$ replaces slots $j$ through $j+3$ uniformly at fixed
+product, including the old tuple. There is no wraparound.
+The root $Z$ is iid uniform. Take $t$ steps to $U$. A
+schedule records all holds and all selected locations,
+including redraws that leave their input unchanged.
+
+A location $j$ is a last center if some redraw there was
+followed by no redraw touching its four slots. Last centers
+are disjoint. Retain the root, schedule, products at last
+centers and the letters outside them as $\data$. The hidden
+tuples are conditionally independent uniform at their
+products. Indeed their updates commute past all subsequent
+updates and can be made last. With $f=f(Z,U)$ write
+\[
+              W_t(f)=\E\Var(f\mid Z),\qquad
+              J_t(f)=\E\Var(f\mid\data).
+\]
+Thus $0\le J_t\le W_t$. Each is a positive semidefinite
+quadratic form in the score and its square root is a seminorm.
+
+\paragraph{Score description.}
+Partition each word into successive triples, with a shorter
+last block as necessary. Denote the $D=2\lceil M/3\rceil$
+block symbols of $(Z,U)$ by $a_l$. Choose a fixed balanced
+subset of gates containing the dummy gate $D_0$ of page 4.
+Let $g(U)$ indicate that $U_1$ belongs to this subset.
+For dyadic weights in $[0,1]$ use
+\[
+ f_{b,V}=\tfrac12\left(g\prod_{l=1}^D b_l+
+               \tfrac18\prod_{l=1}^D V_{l,a_l}\right).        \tag{1}
+\]
+There are only $m_0=D+\sum_l d^{|l|}$ weights where $|l|$
+is block length. Inputs give unary $n$ and the weights
+explicitly. With polynomially many bits per weight, (1) is
+an exact polynomial-size acceptance mean by independent
+Bernoulli trials and a fair branch coin.
+
+\newpage
+\section{Two scores with separated ratios}
+\begin{lemma}\label{lem:g}
+For sufficiently large even $n$ we have
+$\R(g)\le1/3$ and $J_t(g)\ge1/128$.
+\end{lemma}
+\begin{proof}
+Write $v$ for the mean variance of $g$ on a redraw of window
+one, starting at an iid word. Every fixed schedule preserves
+the iid law when the root is averaged out. The only possible
+last center involving slot one is center one. The last
+nonhold among centers $1,\ldots,4$, if any, is uniform among
+them. Thus
+\[
+        J_t(g)=p v,\qquad
+        p=\tfrac14\big(1-(1-2/w)^t\big).
+\]
+The conditional variance here is that of an independent
+uniform representative of the product at window one, or zero
+if it is not erased.
+
+For $W_t$, reveal also the schedule and, when there is a
+redraw at one, all history up to just before its last such
+redraw. Later attempts leave slot one unchanged. Averaging
+the resulting conditional variance gives
+\[
+             W_t(g)\ge h v,\qquad
+             h=1-\big(1-1/(2w)\big)^t.
+\]
+Eventually $p\ge1/8$ and $h\ge3/4$, giving $p/h\le1/3$.
+
+To bound $v$, disclose within the window the last two
+letters and the unordered pair of its first two letters
+when disjoint, and the whole tuple otherwise. Two disjoint
+gates commute and their two orders are equally likely in
+this refinement. The probability of different subset bits
+is $1/2$, and the probability that the gates share at least
+one wire is at most $9/n$ by a union bound. Hence
+$v\ge(1/2-9/n)/4\ge1/16$ eventually. This also proves
+the asserted bound on $J_t(g)$.
+\end{proof}
+
+The proof only compares the last opportunity to redraw slot
+one with the last opportunity whose entire window survives.
+It applies without any statement about mixing.
+
+\newpage
+\subsection*{The score defined by a list instance}
+Use the indicator tables $e_{l,a}\in\{0,1\}$ from Theorem 1
+of \prior. Set
+\[
+           q=\prod_l e_{l,a_l},\qquad \alpha=\E q,\qquad
+           L_0=d^M(2w d^4)^t .
+\]
+That theorem reduces nonempty 3SAT instances to lists on the
+root, of size at most two per triple, and one prescribed
+terminal word $D_0^M$. Relabel wires to use the same fixed
+dummy at each width. In brief, use private wire pairs with
+a common control, and two Toffolis $A,B$ interchanging the
+roles of the private wires. The action $BA$ has order three
+on the active slice. Selected incidences contribute $BA$
+and a fixed suffix contributes its inverse, imposing exactly
+one selected bit in each binary or ternary constraint.
+A private nondummy suffix ensures the allowed roots do not
+include $D_0^M$.
+
+The proof there gives paths of length at most $M^2+2M$, less
+than $t$ in the present range. Thus $\alpha=0$ on no inputs,
+and $\alpha\ge1/L_0$ on yes inputs. The latter follows from
+one feasible root and path, extending by holds. The lower
+bound uses only the maximum redraw fiber size $d^4$.
+
+\begin{lemma}\label{lem:q}
+On a yes instance,
+\[
+                 (1-1/d)\alpha\le J_t(q)\le W_t(q)\le\alpha.
+\]
+\end{lemma}
+\begin{proof}
+Whenever $q=1$, the endpoint differs from the root, so some
+nonhold occurred. The last nonhold is a last center. On that
+window the product is the identity since $U=D_0^M$. At
+least $d$ possible representatives exist, including four
+copies of each gate. Thus $u=\E[q\mid\data]$ satisfies
+$u\le1/d$ wherever positive, using the fixed endpoint and
+conditional uniformity. Now $J_t(q)=\E[u(1-u)]$ and
+$W_t(q)\le\E q^2=\alpha$.
+\end{proof}
+
+\newpage
+\section{Worst-case constant accuracy}
+\begin{proof}[Proof of Theorem~\ref{th:main}, part 1]
+Choose a positive dyadic $\eta\le1/(100L_0)$ of polynomial
+bit length by taking the next power of two in the denominator.
+In (1) use $V=e$, $b_1=\eta/8$ and $b_l=1$ elsewhere.
+The score is $(\eta g+q)/16$. Scaling cancels in $\R$.
+
+On no inputs this gives exactly $\R(g)$, at most $1/3$ by
+Lemma~\ref{lem:g}. In particular the denominator is positive.
+On yes inputs, use the two seminorm triangle inequalities,
+Lemma~\ref{lem:q}, and $\eta\le0.01\sqrt\alpha$ to obtain
+\[
+  \sqrt{\R(\eta g+q)}
+       \ \ge\ \frac{\sqrt{1-1/d}-0.01}{1+0.01}
+       \ >\ \sqrt{3/4}.
+\]
+The lower bound for the numerator also ensures positive
+variance. This proves the promised gap and the reduction
+from 3SAT. As usual finitely many small sizes can be padded.
+\end{proof}
+
+\paragraph{Why the variance matters.}
+This result applies to additive approximation of the
+\emph{ratio} within, for instance, $1/8$. The witness event
+can have extremely small mass. Even $\alpha\le d^{-M}$
+because the endpoint is prescribed and has uniform marginal.
+Thus the variance in these instances is typically far below
+the allowed additive error of the original inequality.
+The worst-case theorem supplies no obstruction to proving
+that inequality.
+
+\paragraph{What will change for the average case.}
+The next argument uses positive random tables without any
+3SAT instance in their distribution. On every such input the
+variance is bounded below. We use exact answers here. The
+coefficient carrying the support decision can be very small
+relative to the full value. The next proof gives only a
+high-precision conclusion and does not retain constant-error
+hardness after randomization.
+
+\newpage
+\section{The distribution of typical inputs}
+Let $H$ be the smallest power of two at least $10^6 m_0 D$
+and $L$ the smallest power of two at least $4DH$.
+Independently for every coordinate of $b,V$ choose a uniform
+integer $u\in\{1,\ldots,H\}$ and use the weight $1-u/L$.
+Each entry uses $O(\log n)$ bits. The choices use only $n$
+and no satisfiability instance. Denote the resulting product
+law on the input tables by $\mu$.
+
+\begin{proposition}\label{prop:typical}
+For all sufficiently large widths, every score drawn from
+$\mu$ satisfies
+\[
+             W_t(f)\ge J_t(f)\ge c_*=\frac{25}{32768}.
+\]
+In particular the proposed bound $J_t\ge n^{-6}W_t$ holds
+without any additive loss on the entire support of $\mu$.
+\end{proposition}
+\begin{proof}
+Every product of the $D$ factors in (1) is at least
+$(1-1/(4D))^D\ge3/4$ and at most one. For any two word pairs
+giving different values of $g$, their scores differ by at
+least $(3/4-1/8)/2=5/16$ in absolute value. Thus for any
+conditioning, the independent-copy expression for variance
+gives
+\[
+        \Var(f\mid\data)\ge(5/16)^2\Var(g\mid\data).
+\]
+Average and use Lemma~\ref{lem:g}. The final conclusion
+follows since $W_t(f)\le1/4$.
+\end{proof}
+
+\paragraph{A useful distinction.}
+Here even ordinary Monte Carlo can estimate the quotient to
+inverse-polynomial additive error with polynomially many
+walks. Two independent continuations given the root estimate
+$W_t$ by half the squared difference. An independent redraw
+of every last center at its recorded product estimates $J_t$
+by the same formula. The summands are bounded, so the positive
+denominator bound and a variance estimate suffice. Exact
+arithmetic will allow a different conclusion about the low
+bits.
+
+\newpage
+\section{Recovering a decision from three lines}
+Draw one pair of tables $(b,V)$ from $\mu$. For an instance
+$e$ from page 4 and $k=0,1,2$, define directions
+\[
+           E^{(k)}_{l,a}=
+           \begin{cases}
+           k e_{l,a}& l=1,\\
+           e_{l,a}& l>1 .
+           \end{cases}
+\]
+Consider the score on the line
+\[
+            f_k(x)=f_{b+(x/L)\mathbf1,\ V+(x/L)E^{(k)}} .
+\]
+This polynomial in $x$ has degree at most $D$, with
+degree-$D$ coefficient $(g+(k/8)q)/(2L^D)$.
+Since the two variances are quadratic forms with the
+conditioning experiment fixed, the restrictions
+\[
+       r_k(x)=\frac{J_t(f_k(x))}{W_t(f_k(x))}
+\]
+are rational functions with both degrees at most $2D$.
+We use the polynomials formally outside the input grid.
+
+\begin{lemma}\label{lem:limits}
+For each of the three lines the limit at infinity is finite,
+\[
+             \ell_k=\R\big(g+(k/8)q\big).
+\]
+All three limits agree exactly on no instances.
+\end{lemma}
+\begin{proof}
+The denominator's coefficient at degree $2D$ is
+$W_t(g+(k/8)q)/(4L^{2D})$. It is positive because $q=1$
+requires $g=1$, and adding a nonnegative multiple of $q$
+cannot decrease the magnitude of the difference when the
+two $g$ bits differ. Use two copies given $Z$ and
+Lemma~\ref{lem:g}. The numerator has the corresponding
+coefficient with $J_t$. This proves the limit, including
+if common factors cancel in the ratio.
+
+When $q$ is zero almost surely the limits agree. Otherwise
+$J_t(g+yq)-\ell_0W_t(g+yq)$ is a quadratic in $y$, with
+positive quadratic coefficient by Lemmas~\ref{lem:g}
+and~\ref{lem:q}. It cannot vanish at all of $0,1/8,2/8$.
+\end{proof}
+
+\newpage
+\subsection*{Tolerating a constant fraction of errors}
+\begin{proof}[Proof of Theorem~\ref{th:main}, part 2]
+Put $a=2D$. For each of the three lines request answers at
+$x=1,\ldots,16a$. Count a point outside the input grid as
+an error and substitute zero there. At each point, even
+outside the grid, $b$ and $V$ are positive. As the ratio
+between the largest and smallest factors remains close to
+one, the separation of the two $g$ bits persists. Explicitly
+the first product is at least $3/4$ and the second at most
+$(1+32a/L)^D<2$. Thus the denominator does not vanish at
+any of the sample points.
+
+The shifted table distribution has total variation distance
+at most $32a m_0/H$ from $\mu$, by shifting each uniform
+integer by at most $32a$. Out-of-grid answers count in this
+distance. Hence for each line the expected fraction of
+errors is at most
+\[
+             0.01+32a m_0/H<0.011.
+\]
+By Markov's inequality and a union bound the probability
+that any line has more than $6a$ errors is at most
+$3(16/6)0.011<0.09$. No independence across answers is
+used. The $48a=96D$ queries are nonadaptive.
+
+For each line solve $P'(x)=y_x Q'(x)$ on the supplied
+values with degrees at most $7a$, seeking a nonzero pair.
+The true pair times an error locator provides a solution.
+The cross-product with the true pair has degree at most
+$8a$ and at least $10a$ zeros on the success event. It
+therefore vanishes identically, and $Q'$ cannot be the zero
+polynomial. This is the decoding argument in Lemma 6 of
+\prior. Take the limit directly from the degrees and leading
+coefficients of any such solution. In particular there is
+no need to establish coprimality here. Malformed outcomes
+can be counted as failures. Lemma~\ref{lem:limits} recovers
+the 3SAT answer with probability above $0.91$.
+
+\newpage
+\paragraph{Bit bounds and complexity consequences.}
+At a valid input put
+\[
+             C=2w(d^4)!,\qquad S=16L^D,\qquad
+             B=2d^M C^{2t} S^2 .
+\]
+Then $S$ clears the score denominators. A single labeled
+schedule step with its redraw has denominator dividing $C$.
+The two-copy experiment for $W_t$ requires $2t$ steps after
+the common root. For $J_t$, after one path independently
+redraw all last centers, of which there are at most $t$.
+The two score values so obtained are independent copies
+given $\data$. Each variance is half an expected squared
+difference. Thus $B$ clears both variance denominators.
+Since each variance is in $[0,1]$, the reduced fraction
+for the quotient has numerator and denominator at most $B$.
+
+All these integers have polynomial bit length in $n$.
+One can cap answers accordingly and solve the displayed
+polynomial-size linear systems by exact elimination.
+For example after clearing denominators the bit lengths of
+the relevant minors are polynomial by the determinant
+expansion. This proves polynomial time for the oracle
+reduction. Its only randomness is in drawing the grid and
+any oracle coins. Estimated running times for the native
+walk play no role.
+
+An algorithm correct for every sufficiently large even
+width yields a bounded-error procedure for 3SAT. In the
+uniform case amplify and use the procedure to fix satisfying
+bits one at a time, keeping the total probability of any
+wrong decision below $1/3$. Verify the resulting witness,
+giving one-sided error and $\NP=\RP$. In the circuit case
+pad to common width at each input length, amplify to error
+below $2^{-l-1}$ at length $l$ and fix coins by the union
+bound. This proves the nonuniform consequence.
+\end{proof}
+
+\paragraph{Finite precision.}
+The same implication holds given sufficiently accurate
+rounded values, for example to additive error $1/(4B^2)$
+on the promised fraction of inputs. Page 10 gives a
+reconstruction argument and states the dependency on
+precision explicitly.
+
+\newpage
+\section{How accurate must the reported values be?}
+\begin{lemma}\label{lem:round}
+If a rational $y$ differs by at most $1/(4B^2)$ from a
+reduced fraction $a/b\in[0,1]$ with $1\le b\le B$, the
+fraction can be found in time polynomial in the bit lengths
+of $B$ and $y$.
+\end{lemma}
+\begin{proof}
+Two distinct feasible fractions are separated by at least
+$1/B^2$. Check $0,1$ first. Otherwise $0<a/b<1$ and
+$0<y<1$. Use the finite simple continued fraction of $a/b$
+with final digit at least two. There are two expansions,
+by replacing that digit $h$ with $h-1,1$. Their penultimate
+convergents $p/q$ lie on opposite sides of $a/b$ and satisfy
+$|aq-bp|=1$ and $1\le q<b$. Indeed successive numerator
+and denominator columns are obtained by multiplying by
+$\left(\begin{smallmatrix}h&1\\1&0\end{smallmatrix}\right)$
+for each digit. This alternates the sign of the determinant
+and replacing the final digit as above changes the preceding
+column to $(a-p,b-q)$.
+
+On each side the mediant $(a+p)/(b+q)$ is at distance
+$1/(b(b+q))>1/(2B^2)$ from $a/b$. Points strictly between
+the fraction and the mediant have the form
+$(ra+p)/(rb+q)$ for $r>1$. Expanding this tail $r$ by the
+Euclidean algorithm gives a continued fraction beginning
+with the selected expansion of $a/b$. Thus $a/b$ occurs
+among the convergents of $y$, also when $y=a/b$. Enumerate
+them and test the required distance and denominator.
+The Euclidean algorithm takes polynomial bit time since
+each two remainder steps decrease the larger entry by
+at least a factor two.
+\end{proof}
+
+The lemma also applies to the bound $B_0$ on page 14 of
+\prior, yielding the same precision extension for the
+posterior theorem. These are polynomially many bits of
+precision. The proof gives no conversion from an
+inverse-polynomial additive guarantee, let alone from the
+output of a single randomized test.
+
+\newpage
+\section{Finite controls and remaining question}
+The accompanying \href{check.py}{checker} uses exact rational
+arithmetic. It deliberately works below the asymptotic width.
+For three wires, the first-letter bit tests for one of three
+gates. The short systems have at most four window locations,
+so every pair of windows intersects and there is at most one
+last center. The \href{results.jsonl}{records} contain the full
+fractions.
+
+\begin{center}
+\begin{tabular}{@{}p{.28\linewidth}p{.65\linewidth}@{}}
+\toprule
+Control & Result\\
+\midrule
+Seven slots, 12 steps &
+For a fixed endpoint and a feasible root the ratio with
+anchor weight $2^{-100}$ is $0.93860$ to five decimals.
+An incompatible root gives $0.23936$. Checked the exact
+last-center formula and the lower bound for $W_t(g)$.\\[5pt]
+Five slots, two steps &
+Explicit enumeration of paths grouped by the retained data
+agrees with contraction of the corresponding moments on both
+test cases. The three limits agree exactly for the impossible
+case and separate for the positive case. All six lines were
+recovered using 21 points with two errors each.\\[5pt]
+Cancellation &
+Degrees two and four with a common factor and $6a$ errors
+among $16a$ values. Correct limits in both cases.\\[5pt]
+Rounding &
+3,975 checks at the two error endpoints or at zero error
+for denominator bounds through 64.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Dependencies and open question.}
+The support construction in Theorem 1 of \prior\ is the
+only project-specific external proof needed. The starting
+complexity input is the standard $\NP$-completeness of 3SAT.
+The calculation of last-center variance and the decoding
+argument are given here. These are author proofs pending
+review.
+
+The step needed for Assumption B is a \emph{lower bound}
+uniform over efficient scores that may depend on the public
+input. The exact evaluation theorem leaves that step open.
+In particular, an efficient score with small erased variance
+would not by itself give an algorithm for evaluating the
+quotient on the random tables used here.
+\end{document}

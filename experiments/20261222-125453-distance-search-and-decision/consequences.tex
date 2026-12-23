@@ -1,0 +1,670 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Proof search in the four-gate graph}
+\fancyhead[R]{\small\color{ink}Research note \quad 22 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} What ordinary path hardness would give\par}
+{\large Removing an arbitrary suffix and amplifying two alternative outcomes\par}
+
+\status{Author argument} The result is a dichotomy for two explicit
+samplers at polynomially related widths. It keeps the distinction
+between a short path existing, the sampler knowing it and an
+observer finding it. See \href{proof.pdf}{the companion note} for
+an independent sufficient hypothesis for the planted version and
+the remaining question on the ordinary walk.
+
+\section{Main result in words}
+Let $G$ be an efficiently computable expanding function with the
+security of a pseudorandom generator. Compile the assertion
+$G(u)=z$ into the direct Toffoli product word $V_z$. If $z$ is
+uniform, with high probability the assertion is false, $V_z$ is
+an identity and there is a path to pairs. For $z$ in the image,
+$V_z$ is a nonidentity. Hiding image membership gives a hard
+equivalence decision immediately. What kind of proof accompanies
+the equivalence? This is the issue in moving from equivalence
+to bounded distance.
+
+We consider the fraction of strings for which \emph{some} suffix
+permits a short proof, without having to sample the suffix or
+learn the fraction. Two different operations on short words
+let us amplify whichever case occurs.
+
+\begin{description}[leftmargin=9mm]
+\item[Many short proofs.] Multiply the coefficients using a
+balanced commutator tree. One short proof makes the entire word
+short to reduce, with more room. This gives hard decision for
+near versus inequivalent circuits. With an additional robust
+identity one can instead obtain near versus distant equivalent
+circuits.
+\item[Few short proofs.] Place the words on independent registers.
+A short reduction of the whole word would give one for each
+component, even if a common suffix and all wires were available
+during the reduction. At a smaller width this yields a uniform
+source of distant equivalent prefixes with exponentially small
+exceptional probability. In this case even deciding whether
+two circuits \emph{at large distance} agree can be hard.
+\end{description}
+
+The split applies separately at each size. Both samplers are explicit.
+There is no algorithm asserted to tell which guarantee holds at a
+given size. Neither alternative changes how the ordinary tape
+function in the question is defined. The new decisions have different
+input laws from that function's output distribution.
+
+\newpage
+\section{Conventions and the source of a generator}
+Use the positive-Toffoli graph and stationary law of
+\href[page=2]{proof.pdf}{the companion note}. At even width $n\ge26$
+let $M_n=2n^4+5$, $T_n=M_n^3$. A word acts rightmost first on all
+physical states. One legal step substitutes any equal-product
+four-letter word for a nonwrapping window. $K$ holds with probability
+one half, otherwise it takes a uniform such window and a uniform
+legal replacement including itself. The ordinary pair consists of
+an iid uniform initial word and its full endpoint after $T_n$
+independent attempts. Tests have polynomial nonuniform classical
+circuit size unless stated otherwise.
+
+\paragraph{One-wayness at the ordinary input.}
+Let $F$ use uniform finite random bits for both the initial word
+and the trajectory, and return the two full endpoint words.
+Each required finite uniform integer is sampled by bounded
+rejection with $n^2$ trials and a valid default. All legal
+choices have an encoding with success on the first attempt.
+The ideal distribution differs by $\poly(n)2^{-n^2}$ in TV.
+A preimage gives a valid path. From any path of at most $T_n$
+edits one can produce a preimage by writing those choices and
+appending holds. The enumeration of equal-product quadruples
+uses polynomial time in $n$. Thus negligible success in the
+original search problem implies strong one-wayness, with no
+assumption about recovering the original coins.
+
+If a length-preserving map on all positive lengths is desired,
+use $N$ input bits and take the largest even $n$ with $n^c\le N$,
+for a sufficiently large fixed $c$ covering the tape and output.
+Discard surplus bits and pad the output with zeros. Set finitely
+many small lengths separately. The lengths are polynomially
+related. A nonuniform reduction at a given $n$ can fix the best
+$N$ in its interval in advice. This padding avoids any assumption
+about hardness only along a sparse subsequence.
+
+\paragraph{External input and quantitative scope.}
+We invoke \href{https://iftachh.github.io/MyHomepage/papers/HillRevisted/HillRevisted_Full.pdf\#page=25}{Haitner, Reingold and Vadhan, Theorem 6.1},
+with Definitions 2.2--2.3. The length-preserving map is efficient
+and its one-wayness accepts any preimage of a uniform input's
+image. Use the theorem's polynomial inverse error parameter with
+exponent above its constant and $\kappa=\lfloor N/4\rfloor$.
+The construction is independent of the desired test accuracy.
+The reduction is fully black-box, so a polynomial-size circuit of
+inverse polynomial advantage can be hardwired into a polynomial-size
+inverter. The polynomial loss can be covered by the strong
+one-wayness hypothesis. Thus one obtains a generator with at
+least one additional bit and negligible gap. This invocation does
+not infer stretched-exponential precision at polynomial size.
+
+\newpage
+\paragraph{Indexing the generators.}
+For clarity take a generator $G_j$ with seed length $d_j=\poly(j)$
+and output length $d_j+j$. Given the preceding theorem, set $N=j$,
+truncate to one extra bit and iterate $j$ times, feeding back
+the first $d_j$ bits and retaining the last bit. Comparing one
+iteration at a time gives at most $j$ times the original gap,
+since the continuing state in the replaced rounds is uniform.
+All sizes are polynomial in $j$, the security parameter, irrespective
+of whether $d_j$ is eventually monotone. One can add $j$ independent
+seed bits repeated verbatim in the output if needed to ensure
+$d_j\ge j$. If one starts directly with a generator having
+stretched-exponential advantage at polynomial size, all polynomial
+losses below preserve a positive exponent. We use only the ordinary
+negligible version starting from ordinary one-wayness.
+
+\paragraph{Parameters of the direct words.}
+Write $z\in\bin^{d_j+j}$ and let $\Phi_z$ be a gate-consistency
+3-CNF expressing that $G_j(u)=z$. Encode each fan-in-two gate by its
+truth table and fix the output bits. The variables in different
+copies are disjoint. The number of clauses is polynomial in $j$,
+fixed independently of $z$. Repeat literals for short clauses.
+Then
+\[
+  \Pr_{z\text{ uniform}}[\Phi_z\text{ satisfiable}]\le 2^{-j},
+  \qquad
+  \Phi_{G_j(u)}\text{ is always satisfiable}.
+\]
+The word $V_z$ uses \direct{}, Proposition 7. It is a balanced
+commutator product on a path of registers with a selector $s$,
+placeholder copies of $s$ and clause factors whose product on
+$s=1$ is the formula value. On $s=0$ the product is zero.
+An assignment makes the word nonidentity exactly when the formula
+is satisfiable. Equal-pair padding fixes a common even length.
+For every unsatisfiable formula there is a four-slot path to equal
+pairs with polynomial peak length and enough extra registers.
+This is a connectivity statement, with no polynomial time claim.
+We choose the padding and register reserves large enough at the
+start. The constructions use the ordered-product derivations of
+Lemmas 53.9--53.10 and the padding lemma 53.13 of \secB{}, extended
+to bounded atoms as in \href[page=4]{proof.pdf}{the companion proof}.
+Those particular word lemmas remain author proofs under review.
+
+\paragraph{Important distinction.}
+Nothing in the generator theorem tells us whether an out-of-range
+string has an efficiently found refutation, or even a short
+rewrite proof. We handle both possibilities with the graph
+operations that follow. The direct word needs no proof guard
+depending on an assumed refutation length.
+
+\newpage
+\section{Getting rid of a helping suffix}\label{sec:suffix}
+Call $U$ a list of equal pairs. Use temporary edits consisting of
+free pair insertion and deletion, commuting letters that commute,
+four-slot equal-product substitutions and the Toffoli relay and its
+reverse. Fixed padding with at least twelve spare slots above peak
+converts these edits to legal ones at cost linear in the padded
+length per edit.
+
+\begin{lemma}[Removing the suffix]\label{lem:cancel}
+Suppose $\dist_m(UQ,VQ)\le h$ with $U,V$ of common even length
+$l$ and $Q$ arbitrary. There is a temporary reduction of $V$ to
+the empty word of peak at most $2m$ and at most $h+2m$ edits.
+It uses only the existing wires. In particular with length
+$2m+12$ its padded version costs $O(m(h+m))$ legal edits, and
+any further common tail can be left fixed.
+\end{lemma}
+\begin{proof}
+After $V$ insert $QQ^{-1}$ by $|Q|$ nested pair insertions. Follow
+the given path backwards on $VQ$, retaining $Q^{-1}$. Cancel
+$QQ^{-1}$ and delete the pairs of $U$. The peak is $l+2|Q|$.
+The bound counts both the insertion and the cancellations. Apply
+Lemma 53.13 with even endpoint padding. The construction uses
+the unknown suffix only to prove existence of a new path.
+\end{proof}
+
+Define $\mathcal A_b(z)$ for an even width $b$ where the direct
+word fits by
+\[
+ \mathcal A_b(z)=1
+ \quad\Longleftrightarrow\quad
+ \exists Q,\ |V_z Q|=M_b,\quad
+          \dist_{M_b}(UQ,V_zQ)\le 4T_b .
+\]
+This is a nondeterministic polynomial-time test for $b$ polynomial
+in $j$. It accepts no generator output. The suffix may be
+adversarial. Any small prefix with a short reduction at a smaller
+width can be lifted by Lemma~\ref{lem:cancel} once it fits with
+the required padding and additional time. No monotonicity at fixed
+length is presumed.
+
+\paragraph{A general consequence.}
+To establish distance $>h$ for every common suffix of total
+length $m$ it suffices to rule out reductions in the single padded
+instance at length $2m+12$ within $C m(h+m)$ steps on the same
+wires. This removes a universal quantifier over suffixes at the
+cost of one length increase. Failure at the original unpadded
+length alone has no such consequence.
+\newpage
+\section{Two ways to combine direct words}\label{sec:amplify}
+
+Fix $k$ targets $z_1,\ldots,z_k$ of equal length. Remove padding
+temporarily. Use disjoint sets of data and selector variables for
+different targets. All word lengths, and all costs of regrouping
+listed below, are polynomial in $j,k$ independently of the values
+of the targets.
+
+\paragraph{One good component suffices.}
+Define $W_\land$ to be the balanced commutator tree on the $k$
+direct words. Give each component the register endpoints of its
+leaf and use disjoint interiors. The total coefficient is the
+product of the component coefficients on disjoint variables.
+It is nonzero if all targets are in the range. If any target
+has $\mathcal A_b(z_i)=1$, use Lemma~\ref{lem:cancel} on that leaf,
+relabelling its registers as needed. This can be done inside
+a word in the presence of arbitrary context. Temporary edits are
+valid equalities on all wires. In particular any spare registers
+for the short path can be supplied from a disjoint pool.
+The leaf appears at most $2k$ times, and reversed occurrences
+use the inverted derivation. Its disappearance permits cancelling
+the ancestor brackets. The resulting reduction has polynomial
+peak, width and cost in $j,k,b$. Fixed padding at an appropriately
+larger width gives a short path between $W_\land$ and equal pairs.
+The padding does not depend on $i$ or on a helping suffix.
+
+\paragraph{All components are necessary.}
+Define $W_\parallel$ by concatenating the $k$ direct words with
+all their wires disjoint, including their destinations.
+If the targets are all out of the range, each direct word is
+connected to equal pairs. Thus the concatenation is connected
+to equal pairs at a common polynomial padded length. Any target
+in the range makes this product nonidentity by disjointness.
+
+Suppose that at a width $a$ some suffix gives
+$\dist_{M_a}(UQ,W_\parallel Q)\le4T_a$. One cannot just erase
+wires outside the $i$th component. The alleged path may use them
+arbitrarily. Instead remove the suffix by Lemma~\ref{lem:cancel}
+and apply the following operation to the resulting derivation.
+
+\begin{lemma}[Isolating a direct word]\label{lem:isolate}
+If $W_\parallel$ has a temporary reduction of polynomial size
+and peak, then every component has one with polynomial resources
+on a polynomially enlarged register set. The polynomials are
+uniform in the choice of component and in the inputs.
+\end{lemma}
+
+\newpage
+\begin{proof}
+Let $j_i$ be the destination of the chosen component, $s_i$ its
+selector and $v$ a fresh register. Put $B=T(s_i,j_i\to v)$.
+Insert the given reduction and its inverse-word version into
+$[W_\parallel,B]$ to reduce that bracket to the empty word.
+Conversely all other components commute letterwise with $B$ and
+with the selected component. Commuting and cancelling them turns
+this same bracket into $[V_{z_i},B]$ at polynomial cost. Omit
+all equal-pair padding before this operation.
+
+This last bracket is precisely a product word with the original
+list as left child and a new last factor $s_i$ as right child.
+It has an allowed root cut. Rebalance, bring the new factor next
+to the existing selector and contract one duplicate by the
+relay. The ordered-product lemma gives a polynomial derivation
+to the original word with destination $v$ and fresh interiors.
+For clarity, contraction first isolates the duplicate as a two-leaf
+subtree. Replace this subtree by the single selector gate, then
+restore balanced forms from the affected child upwards. At each
+ancestor the two children are balanced when the root-cut lemma
+is applied. The tree height before contraction is logarithmic
+and the number of copies altered is polynomial. The two leaves
+are literal variables, even though other factors can be bounded
+atoms. A final injection of wire names into a larger set matches
+the prescribed register convention. In particular a global
+renaming is applied to the entire derivation, never implemented
+as an extra gate. This proves the claimed reduction.
+\end{proof}
+
+After restoring fixed padding and allowing a larger width $b$,
+we obtain $\mathcal A_b(z_i)=1$ for every $i$. To see the time
+bound explicitly, first carry out the temporary derivation, then
+choose a padded length equal to its polynomial peak bound plus
+twelve, rounded up to even. This yields a polynomial upper bound
+on the legal length of the path independent of $b$. Choose $b$
+so that all wires and positions fit and $4T_b$ exceeds this bound.
+Fill the unused part of $M_b$ with a common tail. All pair padding
+between the direct word and that tail is part of the witnessing
+suffix. Recolor any equal pairs to the fixed letter convention.
+
+\paragraph{Why the two scales are different.}
+The parallel construction takes a path at width $a$ to paths
+at width $b$. The product construction uses any of those individual
+paths to build a new one at a larger width. The order of these
+choices prevents feeding the resource cost of a derivation back
+into the definition of its own allowed length.
+
+\newpage
+\section{A quantitative alternative at every index}\label{sec:dichotomy}
+Set $k=j$ and take $k$ independent uniform targets. Write
+\[
+           p_j=\Pr_z[\mathcal A_b(z)=1].
+\]
+The following scales can be chosen explicitly as even roundings
+of sufficiently large fixed powers of $j$, using the resource
+bounds just proved. First choose $a$ to fit the parallel word
+and its connectivity padding within $a^\alpha$ letters, for any
+prescribed $0<\alpha<1$. Next choose $b$ as on the preceding page.
+Finally choose $c$ to fit the product word and the polynomial
+simulation from a short proof at $b$, within $c^\alpha$ letters
+and at most $T_c/8$ legal edits. The word at $c$ includes all
+the spare positions used in its path. Every time a letter count
+is shorter than $M_a$ or $M_c$, arbitrary common suffixes are
+allowed as specified below. All size comparisons concern the
+same underlying index $j$.
+
+\begin{theorem}[Distance or hard decision]\label{th:or}
+For every sufficiently large $j$ the following two conditional
+guarantees hold, with no advice needed to run either sampler.
+\begin{enumerate}
+\item If $p_j<1/2$, the parallel word at $a$ from uniform targets
+is a connected identity prefix and has distance greater than $4T_a$
+from equal pairs after \emph{every} common suffix to length $M_a$,
+except with probability at most $j2^{-j}+2^{-j}$.
+\item If $p_j\ge1/2$, the product word at $c$ from uniform targets
+has a path of length at most $T_c/8$ to equal pairs, except with
+probability at most $2^{-j}$. With independent generator targets
+instead, it always has different product. In the equal mixture
+any polynomial-size test deciding actual equivalence, or distance
+at most $T_c$, has success at most
+\[
+             \tfrac12+\tfrac j2\,\delta_j(s')+2^{-j}.
+\]
+Here $\delta_j$ is the generator gap and $s'$ is polynomial in the
+original size and $j$. For any polynomial-size search algorithm,
+the chance of producing \emph{any} sound equality proof in the
+uniform-target branch is at most $j\delta_j(s')$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The first exception is a union bound over a target in the range
+plus $p_j^j$ by Lemma~\ref{lem:isolate}. The second is bounded by
+$(1-p_j)^j$. The cost of comparing the two joint target laws is
+$j\delta_j(s')$ by changing one target at a time. This gives
+half that cost for predicting their hidden fair label. Scoring
+the true answer instead costs at most the exceptional probability.
+A verified proof can succeed only outside the all-generator branch.
+\end{proof}
+
+\newpage
+\subsection{Consequences and a variant with equal products}
+
+The comparisons apply also after inserting the product word by
+the pair-extraction rule on page 10 of \href[page=10]{proof.pdf}
+{the companion note} and performing a fresh capped walk at $c$.
+Use the same fallback with an equal-pair starting prefix. On the
+good event, the path to the released word is still shorter than
+$T_c$. Without defaults add the binomial tail errors from that page.
+When the sampler supplies uniform targets in case 2, the existence
+of a path does not give the sampler an efficient way to supply it.
+This is different from the dual LPN construction, which samples
+a specific short path.
+
+\paragraph{Variant for distant equivalent pairs.}
+Under the almost-everywhere UNSAT lower bound of Theorem 7 of the
+companion note, one may multiply the product word by a further
+coefficient for a hard unsatisfiable formula $J$ on fresh variables,
+using a root commutator. This is a product of coefficients, as
+opposed to concatenating the two words. Choose a fixed formula
+length $j$, public uniform budgets and a fixed larger width $c$
+as above, increasing the power if needed. If one product component
+has a short proof, it still kills the entire root with polynomial
+cost in $j,b$. For any unsatisfiable $J$ the root is connected
+to pairs by the polynomial-peak reduction of its $J$ child.
+For the generator-target branch, every other component is satisfiable.
+
+To choose $J$ once for \emph{all} generator outputs at each length,
+on input $J$ guess the seeds, the suffix and a path to pairs of
+length at most $4T_c$. This uniform nondeterministic verifier is
+sound for UNSAT by using disjoint satisfying assignments when $J$
+is satisfiable. As $c$ is a fixed polynomial in $j$, a missed
+input supplies the desired $J$. This string is advice independent
+of the targets in the security comparison. Thus case 2 has a
+near-versus-distant version where both products agree, with the
+same decision guarantee and a search guarantee for bounded paths.
+This variant uses the extra geometric premise.
+
+\paragraph{What can be concluded from ordinary search?}
+Under strong ordinary path hardness, the generator comparison
+above supplies negligible advantage at polynomial size. At every
+large index we obtain either a highly reliable distribution of
+robustly distant equivalent prefixes, or a hard decision for
+near versus inequivalent pairs in a new distribution. If one
+explicit sampler is required to meet the same guarantee at every
+index, the frequency of short proofs remains an issue. In
+particular, the absence of robust distance at all sufficiently
+large widths would force the decision alternative eventually.
+No reverse implication for the \emph{specified} two unmodified
+laws of Section 53.12 follows. The sampler may use an entirely
+different generator from the walk itself.
+
+\newpage
+\section{One reusable proof suffices}\label{sec:mask}
+
+The preceding alternatives use no advice to run either sampler.
+With advice we can make the near sampler know its path. The
+idea is to prove disjointness of two possible sets of targets
+just once. The proof may depend on the generator and its size.
+It need not depend on the private input of any new sample.
+
+Stretch the output of $G_j$ further to $m=2d_j+j$ bits by the
+iteration above. Write $\delta_j$ for the gap of this longer
+generator against the required polynomial size. For an $m$-bit
+mask $a$ let
+\[
+  D_a(u,v):\qquad G_j(u)\oplus G_j(v)=a .
+\]
+Use gate constraints on two independent copies with output
+XOR checks. Put $D_a$ into the direct product word $\widehat V_a$
+with fixed even length and connectivity padding as before.
+Choose an even polynomial width $b$ with prefix length at most
+$b^\alpha$. Say that $a$ is \emph{certified} at $b$ if some
+common suffix to length $M_b$ permits a path of at most $4T_b$
+steps from pairs to $\widehat V_a$. We count $a$ as certified
+only for the stated fixed encoding and budget.
+
+\begin{theorem}[A sampler-known alternative]\label{th:mask}
+For each sufficiently large $j$ the following statements hold.
+\begin{enumerate}
+\item If no mask is certified, the direct prefix from a uniform
+mask is a connected identity with distance greater than $4T_b$
+from pairs after every common suffix to length $M_b$, except
+with probability at most $2^{-j}$.
+\item If even one mask is certified, there is a polynomial-advice
+sampler at an even width $c=\poly(j)$, with just two full words
+as public output. One branch has a sampler-known path of length
+at most $T_c$. The other has unequal product and a sampler-known
+input of disagreement. The branch gap is at most $2\delta_j(s')$
+for polynomial overhead. Every polynomial-time sound proof search
+for equality on the first branch succeeds with probability
+at most $2\delta_j(s')$.
+\end{enumerate}
+The second assertion also holds if one assumes directly that
+some $D_a$ has a local refutation with a given polynomial bound.
+The first assertion works for any efficient map of the stated
+input and output lengths.
+\end{theorem}
+
+\newpage
+\begin{proof}
+At most $2^{2d_j}$ masks admit a solution. If a mask has no
+solution, the prefix is connected by the direct construction.
+With no certified mask, all these inputs have the required
+distance. This proves part 1.
+
+Fix any certified $a$ and its path. It has no solution, by
+cancelling the suffix at the level of functions. The path gives
+a short local refutation $P$ of $D_a$ by the extraction lemma
+on page 6 of \href[page=6]{proof.pdf}{the companion proof}.
+Here the direct word uses no work-wire guard. Set its selector
+and source to one and its destination to zero. The same proof
+evaluates its clause factors under the purported assignment.
+The rest consists of equalities across four-slot replacements
+and cancellation of the suffix. All bounds are polynomial in $j$
+since $b$ is fixed polynomially in $j$. Store $a$ and $P$ in advice.
+
+For an $m$-bit string $z$, let $C_z$ be the gate constraints
+for $G_j(v)=z$. Draw a fresh uniform seed $u$ on either branch.
+Use the targets
+\[
+         z=a\oplus G_j(u)\quad\text{or}\quad z=G_j(u).
+\]
+In the first case, a short refutation of $C_z$ can be written
+given the private $u$. Introduce constants for $u$ and gate
+definitions for the first copy of $G_j$. Derive the value of
+every bit in that copy by evaluating it. The second copy is
+already present in $C_z$. For each output position the two
+values imply its required XOR relation. If output XORs use
+separate gate variables, introduce them by definition.
+This supplies every input line of $P$. Append its derived
+lines, renaming extension variables. In the second case the
+seed itself gives a witness for $C_z$.
+
+Now use the guarded construction of Theorem 2 of
+\href[page=3]{proof.pdf}{the companion proof} on $C_z$, with
+one public polynomial line budget large enough for every $u$.
+Choose $c$ after fixing these costs, with prefix length at
+most $c^\alpha$ and prefix path length at most $M_c$. Use
+the extraction and capped walk of its Theorem 6. This gives
+both exact labels and both private certificates. The advice
+and width can be chosen before drawing $u$. In particular the
+public words are generated from $z$ and independent coins alone.
+
+Comparing each target to uniform costs $\delta_j(s')$, since
+XOR by a fixed mask preserves the uniform law and $a$ may be
+hardwired. The remaining operations are common to both branches.
+The verifier of a proof is a test that accepts with probability
+zero in the second branch.
+\end{proof}
+\newpage
+\subsection{Which additional condition gives two equivalent products?}
+
+If an independent hard contradiction $J$ as in Theorem 7 of the
+companion proof is available at the final scale, use
+$C_z\land J$ with the same guard. Refutations of $C_z$ still
+work, and on the second branch a solution of $C_z$ isolates $J$
+from any proposed short path. In the nondeterministic argument
+for selecting $J$, allow a guessed target and opening as well as a
+common suffix. Set the budgets uniformly in $j$, not from the
+advice, so the verifier remains uniform. The same closeness bound
+now holds for nearby versus distant pairs with equal product, with
+a search bound for short paths.
+
+There is also a way to supply $J$ using the same generator, given
+a gap between two proof budgets. Fix the smaller instance above
+with one provable mask. Choose a polynomial $R(j)$ that bounds
+the extraction cost for a hypothetical short path in the final
+guarded construction with a second instance $D_{a'}$ of length
+parameter $j$ on disjoint variables. This construction ignores
+$a'$ in the short proof. Thus its size and $R$ can be chosen
+without using a refutation of $D_{a'}$. If there is a second
+mask with no solution and no local refutation of size $R(j)$,
+use it as $J$. No separate UNSAT complexity class hypothesis is
+then needed. In a distributional version use a fresh independent
+uniform second mask. The probability of a wrong far label is bounded
+by
+\[
+  2^{-j}+\Pr_{a'}[D_{a'}\text{ has a local refutation of size at most }R(j)].
+\]
+There is no assertion here that both kinds of mask exist at the
+same level of resources. In particular failure of one attempt to
+certify a mask does not establish a lower bound.
+
+\paragraph{Quantifiers.}
+A certified mask and its path can be hardwired independently of
+the observer. If these can actually be produced in polynomial
+time, the samplers in Theorem~\ref{th:mask} are uniform.
+If certification occurs only infinitely often, the hard decision
+alternative is a guarantee on those indices, and the distance
+alternative holds on the other indices. If only a small fraction
+$p$ of masks are certified, part 1 holds with error $2^{-j}+p$.
+Part 2 still holds whenever $p>0$, even if it is exponentially
+small. Thus the outcomes need not be mutually exclusive.
+\newpage
+\section{An exact consequence under B}\label{sec:ordinary}
+
+A separate consequence clarifies which hardness assumption is
+at issue for the actual unmodified $F$. It uses the connected
+prefix comparison of \stationary{}, Lemma 5. We record the
+quantitative version since the stretched rate of B matters.
+
+\begin{theorem}[Ordinary proof search under B and a generator]
+\label{th:ordinary}
+Assume the direct path construction and B at even widths with
+exponent $\gamma_B>0$. Let a generator at parameter $j$, with
+polynomial seed length and at least $j$ extra bits, have
+polynomial circuit size and gap $\delta_j$ against nonuniform
+circuits. Then every polynomial-size prover for any fixed sound
+polynomial-time verifier of equal products, on the ordinary
+two-word law $\mu$, succeeds with probability at most
+\[
+ \delta_j(s')+2^{-j}
+       +2^{O(l\log n)}\beta_n(s')+e^{-n/4}.
+\]
+Here $j=\lfloor n^\rho\rfloor$ with sufficiently small fixed
+$\rho>0$, $l$ is the fixed even prefix length $\poly(j)$,
+and $s'$ is polynomial in $n$ and the original size. The
+verifier accepts only proofs of polynomial length.
+\end{theorem}
+
+\begin{proof}
+Test acceptance of the prover followed by the verifier. Insert a
+direct word for $G_j(u)=z$ after product-selected refresh and
+extraction, with the original uncapped lag. On extraction failure
+change the first gate of the refreshed word as in Section 53.12.
+For a generator target the two products differ with certainty,
+so this test has probability zero. For a uniform target its
+probability is at most $\delta_j(s')$ by efficient simulation.
+Outside a $2^{-j}$ exception the fixed prefix is connected to
+pairs. The connected-prefix comparison to $\mu$ applies separately
+to every such prefix by hardwiring it. Averaging proves the bound.
+Use the finite-draw convention of the companion paper, with
+the negligible discretization error absorbed by increasing the
+extraction error bound if necessary. Equivalently compare ideal
+finite random choices by averaging over the simulation coins.
+\end{proof}
+\newpage
+\begin{corollary}[Equivalence conditional on B]\label{cor:owf}
+Subject to the two project path inputs in
+Theorem~\ref{th:ordinary} and B, the following existence and
+specific hardness claims are equivalent for polynomial-size
+nonuniform circuits at negligible success.
+\begin{enumerate}
+\item Some strong one-way function exists.
+\item On the ordinary pair, no such prover succeeds with
+nonnegligible probability for any fixed sound polynomial-time
+equality verifier with polynomial witness length.
+\item The particular map $F$ of the question is strongly one-way.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Use the external generator theorem of Section 2 for $1\Rightarrow2$.
+Fix $\rho$ small enough that $l\log n=o(n^{\gamma_B})$.
+The terms involving B and the generator are negligible since $j$
+and $n$ are polynomially related. A legal path is itself a sound
+proof of equality, giving $2\Rightarrow3$. Padding $F$ gives
+$3\Rightarrow1$ without using B or any word lemma.
+\end{proof}
+
+\paragraph{Rates and provenance.}
+With an independently given generator of gap $2^{-j^\eta}$, the
+conclusion of Theorem~\ref{th:ordinary} is stretched-exponential
+at polynomial size. The ordinary one-way function theorem in
+Section 2 yields negligible security here. This short argument
+combines the general range comparison of
+\href[page=9]{../20261221-200020-circuit-equivalence/proof.pdf}{the earlier equivalence note}
+with a verifier test. In particular it replaces the separate
+almost-everywhere UNSAT lower bound in one route to search hardness
+by ordinary cryptographic existence, with the indicated change of
+rate. It retains B. From the independent code assumption of the
+companion note, one can instead use its actual short-path first
+branch and the same prefix comparison, without a generator theorem.
+
+\paragraph{What remains.}
+The case split creates different distributions from the ordinary
+pair. The corollary gives a relation between one-wayness statements
+conditional on B. Neither argument derives B from the ordinary
+path search assumption. The issue is the law of the two released
+words, even when both branches have legal proof or distance
+guarantees and the computational loss is small.
+
+\end{document}

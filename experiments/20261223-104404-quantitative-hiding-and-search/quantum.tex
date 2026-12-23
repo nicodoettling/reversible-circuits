@@ -1,0 +1,512 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Hidden linear functions from Toffoli walks}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle #1|}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\Bq}{\mathsf B_{\rm Q}}
+\newcommand{\Bc}{\mathsf B_{\rm C}}
+\newcommand{\bb}{\mathbb B}
+\begin{document}
+{\LARGE\bfseries\color{ink} Recovering a whole string from hidden rewrites\par}
+{\large A quantum search equivalence at the original polynomial size\par}
+
+\status{Author result for review}
+Let $s$ be a secret $n$-bit string. For each binary address $r$,
+prepare a record with two candidate starting words, a mark and
+one full terminal word. A single ordinary walk connects the terminal
+word to the candidate selected by $r\cdot s$ plus a common hidden bit.
+Records at distinct addresses use independent coins. Give an
+algorithm coherent access to this fixed classical table. Its only
+task is to output $s$.
+
+\begin{center}
+\begin{tabular}{@{}p{.46\linewidth}p{.46\linewidth}@{}}
+\toprule
+One-record hypothesis & Equivalent search guarantee\\
+\midrule
+Classical B of the manuscript &
+Hardness for a specified two-query Fourier experiment with
+arbitrary reversible classical processing of the record\\[5pt]
+Quantum B on the same classical observation &
+Hardness for all polynomial-size quantum algorithms making
+polynomially many coherent queries\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both rows use a stretched-exponential bound at polynomial circuit
+size, with a possible change in the exponent. The search problem can
+use a worst-case secret or a uniform one. The reduction from
+prediction uses just two queries and succeeds with probability
+at least the \emph{square} of the original gap. There is no
+factor polynomial in the reciprocal gap in the circuit size.
+
+\paragraph{What this does and does not settle.}
+The table has a polynomial implementation with private randomness
+for any fixed polynomial query budget. An equivalent task in the
+quantum setting needs one state and no oracle, with verification
+using a private key. The search hypotheses themselves remain open.
+The extra coherent records are essential to these formulations.
+This is not yet a reduction from the one-wayness of the ordinary
+walk's random-tape function or from a general one-way function.
+
+\newpage
+\section{From one public mark to a symmetric pair}
+
+For even $n\ge26$ use the manuscript's $d=n\binom{n-1}{2}$
+positive Toffolis with unordered controls on distinct wires.
+Words act rightmost first on all physical states. Set
+\[
+  M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+  K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+Here $R_i$ redraws an ordered quadruple uniformly at fixed
+product on the nonwrapping window starting at $i$, including self.
+Take $X_0$ iid uniform and $I$ uniform in $[w]$, independently.
+Put $X_1\gets R_I X_0$. Write $\beta$ for the largest absolute
+acceptance gap of a test on
+\[
+         (X_0,I,Y),\qquad Y\gets K^T(X_b),\quad b=0,1 .
+\]
+We use nonuniform circuits with classical descriptions fixed before
+sampling. They are either classical Boolean circuits or quantum
+circuits on classical observations, with clean ancillas, ordinary
+final measurement and a fixed finite gate set including Hadamard,
+Pauli and Toffoli gates and closed under inverses. We allow a
+universal extension of this set. A hypothesis $\Bc$ or $\Bq$
+asserts $\beta(n^c)\le 2^{-n^\gamma}$ for some fixed $\gamma>0$
+and each fixed $c$, eventually at all even widths.
+Only $\Bc$ is Assumption 53.2.
+
+For $b=0,1$ let $D_b$ release $(X_0,X_1,I,Y)$ with these same
+draws. These laws are exchanges of the first two fields. Given
+$I$, the exterior and the product, the two representatives are
+independent uniform draws. This includes ties.
+Write $\delta$ for the best gap between $D_0,D_1$. Then
+\begin{equation}\label{eq:compare}
+                    \beta\ \le\ \delta\ \le\ 2\beta
+\end{equation}
+with polynomial overhead in the same model. Ignore $X_1$ for the
+first inequality. For the other compare both laws with using
+a third independent representative for $Y$. Each gap is bounded
+by $\beta$, by simulating the other candidate and swapping fields
+if necessary. Sampling coins can be fixed by averaging. This is
+the symmetric prediction comparison of
+\href[page=201]{../../papers/transposition_identity_samplers/main.pdf}
+{Proposition 53.3}, written in acceptance gaps.
+\newpage
+\section{A uniform secret and a worst-case secret cost the same}
+The following arguments apply to any two classical record laws
+$D_0,D_1$ related by an efficient involution $J$ that permutes the
+bits of the record. Here it exchanges the two words.
+Take $m$ polynomial in $n$ and $L=2^m$. For a hidden
+$s\in\F^m$ and a hidden bit $a$ the table and query are
+\[
+  H(r)\ \gets\ D_{a+r\cdot s}\quad(r\in\F^m),
+  \qquad O_H\ket{r,z}=\ket{r,z+H(r)} .
+\]
+Addition is binary. Coins are independent at distinct addresses,
+and repeated queries see a fixed answer. The payoff is the
+probability of outputting $s$ exactly. The query algorithm knows
+the samplers and sees no coins. In the average game $s,a$ are
+independent uniform. The worst-case game minimizes over $s,a$
+before the coins of the table are drawn.
+
+\begin{lemma}[Exact change of secret]\label{lem:mask}
+Any average algorithm has a randomized version that attains the
+same success at \emph{each} fixed $s,a$, with the same query count.
+\end{lemma}
+\begin{proof}
+Choose fresh uniform $v\in\F^m,b\in\F$. Apply the algorithm to
+$J^{b+r\cdot v}H(r)$, then add $v$ to its answer. Conditional on the
+masks this is precisely a table for $s+v,a+b$. A controlled wire
+permutation of the response register before and after each query
+implements the masked query on arbitrary targets. The address and
+workspace are restored. Taking the masks uniformly proves the claim.
+\end{proof}
+
+This randomizes the \emph{hidden index}. It gives no worst-case
+reduction from the equivalence of two arbitrary reversible circuits.
+For $m=0$ the index is empty and recovery is automatic. We use
+$m=n$ unless specified otherwise.
+
+\paragraph{Classical access.}
+With only $q$ classical queries, even unlimited computation
+gives success at most $\min(1,2^q/L)$ in the average game.
+Replace each new address by a simulator guessing its label
+independently and sampling from that arm. Keep a cache. Conditional
+on a genuine transcript with $k$ new addresses the probability
+weight of the matching guesses is $2^{-k}$ times its genuine weight.
+Thus the simulated success is at least $2^{-q}$ times real success,
+but the simulation is independent of $s$. This argument also allows
+quantum computation between classical queries. It explains the role
+of coherence when $q=2$.
+
+\newpage
+\section{The lower bound uses two queries}
+For a Boolean test $A$ write $p(z)=\Pr[A(z)=1]$,
+$g=\E_{D_0}p-\E_{D_1}p$, and $f(z)=1-2p(z)$. Start in
+$L^{-1/2}\sum_r\ket{r,0}$, load the record, run a clean unitary
+implementation of $A$, apply the phase $(-1)^{\text{answer}}$,
+reverse the computation and unload the record. Apply Hadamards
+to the address and measure it.
+
+\begin{theorem}[One trial]\label{thm:fourier}
+For a quantum test the success averaged over $s,a,H$ is at least
+$g^2$. For a deterministic classical test it is exactly
+\[
+                     L^{-1}+(1-L^{-1})g^2 .
+\]
+The lower bound only needs the individual record laws. The identity
+needs pairwise independence of record coins conditional on $s,a$.
+Both have polynomial cost with no dependence on $1/|g|$.
+\end{theorem}
+\begin{proof}
+The amplitude with answer $s$ and all other registers clean is
+\[
+   C_s(H)=L^{-1}\sum_{r}(-1)^{r\cdot s}f(H(r)).
+\]
+Indeed the clean matrix entry of the conjugated phase is $1-2p$,
+and the record is kept intact by using a separate input copy.
+Since $a$ is fair, $\E[(-1)^a C_s(H)]=-g$ even at fixed $s$.
+Squaring the mean bounds success from below.
+For a deterministic classical test there is no workspace error
+and $f^2=1$. Distinct affine labels $a+r\cdot s$ and
+$a+r'\cdot s$ are independent fair bits under the average law.
+Each off-diagonal term in $\E[C_s^2]$ therefore contributes $g^2/L^2$,
+and each diagonal term contributes $1/L^2$.
+\end{proof}
+
+\paragraph{Technique.}
+The clean amplitude calculation is the pre-amplification argument of
+\href{https://arxiv.org/pdf/quant-ph/0108095\#page=6}
+{Adcock and Cleve, Theorem 2, pp.\ 6--7}.
+Here we keep the small success probability. Amplifying it to a
+constant would change the circuit size. The common intercept
+avoids an exceptional secret at zero. Independent hidden
+intercepts at all addresses would destroy the signal.
+
+\newpage
+\section{A converse for arbitrary coherent queries}
+We give a self-contained replacement lemma. The issue is that
+listing the $L$ entries as a hybrid would cost $L$ in advantage
+and circuit size. We instead change many positions to the
+\emph{same} challenge at random and isolate the linear term.
+
+\begin{lemma}[A grid bound]\label{lem:grid}
+Let $p$ have degree at most $d\ge1$ on $[0,1]$ and let $G$ be
+the equally spaced grid including the endpoints with step at most
+$1/(8d^2)$. Then
+\[
+  |p'(0)|\le 2d^2\|p\|_\infty,\qquad
+  \|p'\|_\infty\le 4d^2\|p\|_\infty,\qquad
+  \|p\|_\infty\le2\max_{u\in G}|p(u)|.
+\]
+\end{lemma}
+\begin{proof}
+On $[-1,1]$ use the Lagrange basis $\ell_j$ at
+$x_j=\cos(j\pi/d)$, $0\le j\le d$. For $j>0$, differentiating
+the factor $x-1$ gives sign $(-1)^j$ for $\ell_j'(1)$,
+and $\ell_0'(1)>0$. Thus the sum of absolute derivatives equals
+the derivative at 1 of the polynomial interpolating $(-1)^j$.
+That polynomial is $\cos(d\arccos x)$ by the cosine recurrence
+and its derivative there is $d^2$ by taking a limit.
+Reflect and scale for the first bound. At each point use the
+longer interval from that point to an endpoint for the second
+bound. Moving a maximizer of $|p|$ to the nearest grid point now
+loses at most half the maximum.
+\end{proof}
+
+\begin{lemma}[Limited independence]\label{lem:degree}
+A fixed $q$-query quantum circuit's expected acceptance on a
+random classical table is determined by the joint laws at every
+set of at most $2q$ addresses. If the records at eligible
+addresses are independently drawn from $(1-t)D_0+tD_1$,
+independent of the other addresses, acceptance is a real
+polynomial of degree at most $2q$ in $t$.
+\end{lemma}
+\begin{proof}
+Use indicators $[H(r)=z]$ as variables. Each oracle matrix entry
+is linear in these. Amplitudes after $q$ queries have degree at
+most $q$, and the acceptance probability has degree at most $2q$.
+Within a monomial at one address, inconsistent indicators give
+zero and repeated ones reduce to one. Taking expectations gives
+both conclusions. This is the ordinary quantum query polynomial
+argument, as in
+\href{https://opencryptology.org/2012/182/text}{Zhandry, Fact 2}.
+\end{proof}
+\newpage
+\begin{theorem}[Replace every eligible record]\label{thm:replace}
+Fix a polynomial-time computable subset of addresses, allowing
+polynomial advice. At all those addresses replace independent
+$D_0$ records by independent $D_1$ records. Elsewhere use fresh
+independent $D_0$ records. For polynomial-size finite-bit samplers
+and any size-$S$ quantum circuit with $q\ge1$ queries, the
+absolute acceptance change is at most
+\[
+           32q^2\,\delta\big(\poly(S,q,m,n)\big).
+\]
+Here $\delta$ is for a \emph{single classical record} against
+quantum testing. The polynomial includes sampler and eligibility
+cost. With unlimited computation one can always use
+$\TV(D_0,D_1)$ in place of $\delta$, even for exact arbitrary
+finite laws.
+\end{theorem}
+\begin{proof}
+Put $d_*=2q$. Let $F(t)$ be the acceptance under the independent
+mixtures of Lemma~\ref{lem:degree}. Fix $t$. At each eligible
+address, with probability $u$ independently, override the mixture
+by a single shared challenge $z$. Let $h_t(u)$ be acceptance
+averaged over $z\sim D_1$ minus acceptance averaged over
+$z\sim D_0$. Conditional on $z$, the degree bound applies to $u$.
+Moreover
+\[
+                         h_t'(0)=F'(t).
+\]
+Indeed the derivative on the left sums the effect of overriding
+one address at a time, subtracting the baseline in each arm.
+That baseline cancels. Differentiating the product law on the
+right gives exactly the same sum. Terms using one challenge at
+several different locations affect only higher coefficients.
+
+Use a dyadic grid $G$ as in Lemma~\ref{lem:grid} with mesh
+$2^{-\lceil\log_2(8d_*^2)\rceil}$. At $t,u\in G$, conditional on
+the challenge, sample all per-address tapes with $2q$-wise
+independence. Include independent bits for both coins and the
+record generator. This preserves expected acceptance exactly.
+A polynomial-size circuit suffices. Evaluate a uniform polynomial
+of degree below $2q$ in $\mathbb F_{2^\ell}$ at each address,
+with $\ell$ at least $m$ and the tape length. Distinct addresses
+give independent uniform field elements up to this order by
+Vandermonde interpolation. Use a fixed irreducible polynomial in
+the circuit description. Compute the answer reversibly, add it
+to the target and erase temporary registers. All seed bits are
+private and can also be fixed by averaging.
+
+Thus $|h_t(u)|\le\delta$ at grid points. For arbitrary laws,
+contracting total variation gives the same statement with $\TV$.
+The grid bound in $u$ gives $|F'(t)|\le 4d_*^2\delta$ at grid
+points $t$. Applied to $F'$ in $t$, it gives
+$\sup |F'|\le8d_*^2\delta$. Integrate from 0 to 1.
+\end{proof}
+
+\newpage
+\section{Consequences at the original rate}
+
+\paragraph{Exact sampling convention.}
+To implement the table from private fair coins, let $\tau$ bound the distance of each ideal law from a finite-bit
+version. Enumerate at most $d^4$ ordered words, compare on the
+at most 24 touched wires per pair, and sample an integer by
+binary rejection with $n^2$ trials per choice. On overflow use
+the first valid choice. Thus $\tau\le\poly(n)2^{-n^2}$.
+To preserve symmetry define the second approximate arm by swapping
+the first. Comparing ideal and approximate tables costs at most
+$64 q^2\tau$ by the unlimited version of
+Theorem~\ref{thm:replace}, applied to each class separately.
+Here and below the same proof allows unchanged independent
+backgrounds at untouched addresses. Approximation changes the
+one-record gap by at most $2\tau$. These errors are absorbed by
+reducing the stretched exponent.
+
+\begin{corollary}[Search equivalences]\label{cor:search}
+Take $m$ polynomial with $m\ge n^\eta$ for a fixed $\eta>0$.
+In the quantum game, for $q\ge 1$ the success of any algorithm
+of polynomial size is bounded by
+\[
+                L^{-1}+64q^2\beta_{\rm Q}(\poly(n))
+                         + O(q^2\tau).
+\]
+Thus $\Bq$ is equivalent to stretched-exponentially small
+success of all such algorithms. The same holds for worst-case
+secret recovery. For $\Bc$, the corresponding equivalence uses
+only the Fourier experiment of Theorem~\ref{thm:fourier}
+with a polynomial-size deterministic classical predicate.
+\end{corollary}
+\begin{proof}
+For each fixed $a,s$, hardwire them into the circuit checking
+the guessed string and into the eligibility rule $a+r\cdot s=1$.
+Apply Theorem~\ref{thm:replace}, then average. In the all-$D_0$
+experiment the algorithm has no information about $s$, so
+its average success is at most $L^{-1}$. Use
+\eqref{eq:compare}. For the reverse inequality use
+Theorem~\ref{thm:fourier} and ignore the second candidate of the
+record. Lemma~\ref{lem:mask} gives the worst-case guarantee.
+In the classical row the exact identity suffices for both
+directions. Masking the experiment is allowed in that row.
+\end{proof}
+For $q=0$ the average bound is $1/L$. These statements hold for
+nonuniform circuits with classical descriptions and do not assume
+that exponentially many random table entries can be listed.
+\newpage
+\section{One quantum state, no oracle}
+
+Draw $a,s$ as before and use a private four-wise independent
+seed for the finite-bit record tapes. Prepare one copy of
+\[
+  \ket{\Psi_H}=L^{-1/2}\sum_r\ket{r,H(r)} .
+\]
+An algorithm receives this state alone and returns a state
+$\rho$ on the same registers. It wins the private projection onto
+\[
+  \ket{\Phi_{H,s}}=L^{-1/2}\sum_r(-1)^{r\cdot s}\ket{r,H(r)} .
+\]
+The verifier applies the phase, uncomputes the table by its
+private seed, applies Hadamards to the address and accepts
+exactly the all-zero outcome. Private randomness, generation and
+verification are polynomial size. The output is quantum.
+
+\begin{theorem}[One-copy version]
+For $m$ as in Corollary~\ref{cor:search}, $\Bq$ holds if and
+only if every polynomial-size quantum channel has
+stretched-exponentially small average success in this task.
+\end{theorem}
+\begin{proof}
+A one-record test applies the phase of
+Theorem~\ref{thm:fourier} and discards its workspace.
+The contribution with workspace clean is the squared overlap
+from that proof. With the finite sampler this gives at least
+$(|g|-2\tau)_+^2$.
+In the reverse direction, preparation and testing together
+make exactly two table queries. By Lemma~\ref{lem:degree}
+four-wise independent tapes have the same averaged success
+as fully independent tapes, conditional on $a,s$. Replace
+all eligible records by $D_0$ as above. Now $H$ and the
+returned state are independent of $s$. For fixed $H$ the
+$L$ targets are orthonormal by character orthogonality.
+The average projection probability is at most $1/L$.
+\end{proof}
+The same mask works by permuting record wires coherently on the
+input and undoing the permutation and the known phase of $v$
+on the output. For limited independence, equality of expectations
+with the ideal independent experiment suffices. For $k$ input
+copies, independence of order $2(k+1)$ gives the same proof at
+cost $O((k+1)^2\delta)$.
+A solver need never learn $s$ in this formulation. Success
+means producing a verifiable state. A separate construction is
+needed to ask for a classical witness from a classical instance.
+
+\newpage
+\section{Two variants that remove distractions}
+
+\paragraph{Public verification by equality queries.}
+Optionally give the recovery algorithm $p$ additional coherent
+queries to $[x=s]$ with a one-bit XOR answer, interleaved freely.
+The same upper bound holds with $1/L$ replaced by
+$(2p+1)^2/L$. In applying Theorem~\ref{thm:replace}, hardwire
+the equality oracle since the proof fixes $s$. In the null world,
+fix the entire table and compare the final pure states with real
+and always-zero equality oracles. If the null pre-query states
+are $\xi_j$ and $P_s$ projects on query address $s$, the norm
+difference is at most $2\sum_{j=1}^p\|P_s\xi_j\|$ by telescoping
+from the null prefix. Its root mean square over $s$ is at most
+$2p/\sqrt L$. The root mean square of the norm of the null
+output component guessing $s$ is at most $1/\sqrt L$.
+The triangle inequality gives the claim. Intermediate operations
+can be purified. This permits black-box witness verification.
+Publishing a circuit description for verification is a different
+interface.
+
+\paragraph{Three ordinary snapshots.}
+The table can use a record with no rewrite mark. Set $P=K^T$.
+Draw $A$ uniform, $B'\gets P(A)$, and $C$ independently from
+$P(A)$ or $P(B')$ conditional on the displayed pair. Release
+$(A,B',C)$. The arms exchange the first two fields by reversibility.
+For the best gap $\Delta$ in either circuit model,
+\[
+                     \beta^2\le32\Delta,\qquad
+                     \Delta\le T\beta
+\]
+with polynomial changes of size. This is the comparison in
+\href{../../papers/transposition_identity_samplers/sections/stationary_evidence.tex}
+{the manuscript's three-snapshot proof}. Here are the details for
+quantum testing of classical observations.
+
+For the upper bound expose the stationary length-$T$ path from
+$A$ to $B'$ and move the starting point for $C$ one step at a time.
+At each step, the word before the step is uniform. Given it, the
+prefix is simulated in reverse by reversibility. Simulate the
+next step independently of $C$ in the first law. To compare the
+second law, where $C$ depends on the next step, use the symmetric
+record $(X_0,X_1,I,Y)$ on nonholding attempts. Thus the cost per
+step is at most $\delta/2\le\beta$. The continuation is fresh.
+
+\newpage
+For the lower bound use a marked test with acceptance $f_r(y)$
+for reference $r=(x,i)$ and put $g_r(z)=\E_{Y\gets P(z)} f_r(Y)$.
+Generate the reference from $A$ independently of the rest.
+Draw fresh $D\gets P(A), E\gets P(B')$, and apply independent
+tests to $C,D,E$ obtaining bits $c,d,e$. Accept with probability
+\[
+                    \tfrac12+(c-\tfrac12)(d-e).
+\]
+The difference after averaging is
+$\E (g_r(A)-g_r(B'))^2\le\Delta$. No precision-dependent
+estimation of a quantum probability is needed.
+
+For $V\gets R_i X$, the walks from $X$ and $V$ share a component
+of weight at least $1/8$. Indeed if $h\le7$ windows intersect
+the marked one, the first nonholding attempt touching it
+starts exactly there before the horizon ends with probability
+$[1-(1-h/(2w))^T]/h\ge1/8$. Preceding redraws are disjoint,
+and this contact resamples from a common class. Write $Z$ for
+a sample from that common component. Take $I$ uniform.
+First use $A=X,r=(X,I)$ in the square bound, then
+$A=V,r=(X,I)$, sampling $X\gets R_I V$ in the latter by
+exchangeability. Restrict each nonnegative square to the common
+component of $B'$. Each resulting expectation with $Z$ costs
+at most $8\Delta$. Inserting $g_r(Z)$ between $g_r(X)$
+and $g_r(V)$ and squaring gives the desired $32\Delta$.
+This holds also for ties.
+
+\paragraph{Dependency ledger.}
+All implications in this note are reductions with explicit
+access models. The finite degree, interpolation, common component
+and query bounds are proved above. The security of every
+equivalent search experiment is unresolved. The quantum version
+is sufficient for the classical assumption because a quantum
+circuit can implement any classical Boolean circuit reversibly.
+No classical-to-quantum lifting of B is assumed. The subsequent
+Boolean iO implication invokes the manuscript's compiler proofs
+and does not follow from a plain assertion about the existence
+of hard-to-invert functions.
+\end{document}

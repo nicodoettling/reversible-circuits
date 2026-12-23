@@ -1,0 +1,531 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}An average-case satisfiability formulation}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\bitnote}{\href{../20261221-145212-hidden-attempt/proof.pdf}{the hidden-attempt note}}
+\newcommand{\graphnote}{\href{../20261221-182901-planted-recovery/proof.pdf}{the planted-recovery note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\sat}{\mathsf{SAT}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Law}{\mathcal L}
+{\color{ink}\huge\bfseries Can a SAT heuristic predict the walk?\par}
+{\large Average-case decision hardness with a uniform generator and an ordinary NP label\par}
+\medskip
+
+\section{The sufficient assumption}
+Generate many independent endpoint observations with
+one shared hidden orientation. Make a formula asking
+whether the observed values have explanations with
+the public orientation. Add a uniform number of random
+binary linear constraints on the explanation bits.
+
+\textbf{The label is the actual satisfiability of the
+formula.} An observer gets the whole formula, including
+the hash and all the observed bits. The generator need
+never test whether the formula is satisfiable.
+
+\paragraph{Candidate.}
+At some fixed rational $0<\delta<1$, put
+$L=2^{\lfloor n^\delta\rfloor}$. At every sufficiently
+large even width, for each fixed polynomial size budget
+in $L$, no such circuit has error at most $L^{-1/4}$
+on the formulas on pages 2--4. More precisely, the
+starting width may depend on the polynomial.
+
+\begin{theorem}\label{th:main}
+This candidate implies the binary hidden-attempt
+hypothesis with advantage at most $2^{-n^\gamma}$
+at polynomial size in $n$ for every $\gamma<\delta$
+with $\gamma>0$. It even implies this at polynomial
+size in $L$.
+\end{theorem}
+
+The problem is about a particular efficiently samplable
+distribution on ordinary 3-CNF, at inverse polynomial
+error in its physical size. We also prove a quantitative
+converse under a lower bound on statistical information.
+The size increase is substantial. Worst-case hardness of
+$\sat$ alone does not establish this premise.
+
+\newpage
+\section{The channel on ordinary circuits}
+Fix even $n\ge26$. Rightmost gates act first. On $n$
+wires take the $d=n\binom{n-1}{2}$ positive Toffolis
+with unordered controls and distinct targets. Use
+\[
+           M=2n^4+5,\qquad w=M-3,\qquad T=M^3.
+\]
+Start with an iid uniform word of length $M$. On each
+attempt choose one uniform start among the $w$
+nonwrapping windows of four letters, including on
+holds. Hold with probability $1/2$, otherwise redraw
+the four letters uniformly among quadruples with
+their old product, including self. The public value
+$W$ consists of both full ordered endpoint words.
+
+Give starts congruent to $2,3,4,5$ modulo eight the
+sign $+1$ and the others $-1$. Since $w\equiv2\bmod8$,
+the signs are fair. Let $B$ be the sign of a uniform,
+independently selected attempt. Let $\nu_b$ be the
+conditional law of $W$ given $B=b$. It can be sampled
+by choosing that time and prescribing only its window
+class. The native quantities are
+\[
+ a_n(s)=\max_{|f|\le s}
+      \left|\Pr[f(W)=B]-\tfrac12\right|,
+ \qquad a_*=\tfrac12\TV(\nu_+,\nu_-).
+\]
+Here $f$ outputs a sign. Circuits are classical and
+nonuniform. The second quantity drops the size bound.
+
+\paragraph{Finite sampler.}
+Use $n^2$ independent trials of rejection sampling for
+each draw from a finite range $D'$ with
+$\lceil\log_2 D'\rceil$ bits per trial. Handle singleton
+ranges directly, ignore unused bits and take a fixed
+legal fallback on exhaustion. Enumerate at most $d^4$
+quadruples, comparing products on at most 24 wires.
+The resulting fixed-tape sampler $C(b,R)$ has size and
+tape length polynomial in $n$. Each conditional law
+$\widehat\nu_b$ has total variation error at most
+$\eta=\poly(n)2^{-n^2}$. The circuit is uniformly
+constructible in polynomial time in $n$.
+
+\newpage
+\subsection*{Two laws, one sampler circuit}
+Use two extra fair bits. With probability $1/2$ use
+the requested sign $r$ in $C$. Otherwise use a fresh
+fair sign. This defines a deterministic sampler
+$A(r,S)$ on a uniform $D$-bit tape $S$. In particular
+$D$ is polynomial in $n$. Write
+\[
+  p_r=\Law(A(r,S))=(3\widehat\nu_r+\widehat\nu_{-r})/4 .
+\]
+The following two laws are on records $x=(r,y)$
+including a public fair sign,
+\[
+           P(r,y)=\tfrac12 p_r(y),\qquad
+           Q(r,y)=\tfrac12 p_{-r}(y).
+\]
+They have common support, probability ratios between
+$1/3$ and $3$, and are interchanged by negating $r$.
+Define the number of explanations with the public sign
+and its base-two logarithm by
+\[
+  c(x)=\#\{s:A(r,s)=y\}=2^{D+1}P(x),\qquad
+  g(x)=\log_2 c(x)\in[0,D]
+\]
+on this support. The sign substitution is useful precisely
+because $c(x)$ stays positive under both laws.
+
+\paragraph{Exact single-record comparison.}
+Let $\widehat a$ denote the native quantities for
+$\widehat\nu_\pm$. For any predictor $f$ for the
+finite sampler with signed excess $u$, the test
+$[f(y)=r]$ has acceptance probabilities
+$1/2+u/2$ and $1/2-u/2$ under $P$ and $Q$.
+Conversely any Boolean record test $F$ has gap
+\[
+ \E_P F-\E_Q F=
+ \tfrac14(\widehat\nu_+-\widehat\nu_-)
+                     (F(+,\,\cdot\,)-F(-,\,\cdot\,)).
+\]
+Its magnitude is at most $\widehat a$ at the test's
+size plus constant overhead by fixing either sign.
+Also $|\widehat a-a|\le\eta$ at each budget. In
+particular $\TV(P,Q)=\widehat a_*$.
+
+\newpage
+\section{A uniform distribution on formulas}
+For each width use
+\[
+   L=2^{\lfloor n^\delta\rfloor},\qquad
+   N=LD,\qquad J=2^{\lceil\log_2(N+1)\rceil}.
+\]
+Sample a fair orientation $\theta\in\{+,-\}$.
+Generate $L$ mutually independent records given
+$\theta$, with law $P$ for plus and $Q$ for minus.
+Call the resulting vector $X$. Do not release $\theta$.
+
+Independently choose $K$ uniformly from
+$\{0,\ldots,J-1\}$, a uniform $(J-1)\times N$ binary
+matrix $H$ and a uniform binary column $b$ of length
+$J-1$. Present the decision instance
+\begin{equation}\label{eq:formula}
+ \exists\,s_1,\ldots,s_L:\quad
+ \begin{cases}
+  A(r_i,s_i)=y_i & (1\le i\le L),\\
+  (H s)_{1:K}=b_{1:K} &\text{over }\mathbb F_2,
+ \end{cases}
+\end{equation}
+where $s$ concatenates the $D$-bit blocks $s_i$.
+No assertion is made that the tapes used in generation
+satisfy these equations. At $K=0$ they have a solution
+because the support is common.
+
+\paragraph{Literal 3-CNF.}
+Use a public Boolean circuit with fan-in at most two,
+one variable per input and gate, clauses excluding
+each invalid local gate assignment, and unit clauses
+fixing the public input bits and asserting acceptance.
+Retain input variables for all of $X,H,b,K$ and use a
+fixed circuit computing all rows with prefix enables.
+Thus only the signs of some unit clauses vary. Each
+satisfying tape has one extension. Clauses have width
+at most three and literals may be repeated for padding.
+The instance and the formula convert in both directions
+in polynomial time by reading or writing fixed slots.
+
+The generator uses polynomial time in $L$, including
+writing the dense hash. Formula length is between $L$
+and a fixed polynomial in $L$. The input size convention
+can use $1^L$ with a width tag $1^n$. The tag costs
+$\poly(\log L)$ and can be hardwired at each width.
+
+\newpage
+\section{The probability transition for satisfiability}
+Given $X$, before adding the hash there are exactly
+$2^\ell$ distinct valid tapes with
+\[
+                        \ell=\sum_{i=1}^L g(x_i).
+\]
+Write $V$ for the actual SAT indicator of
+\eqref{eq:formula}.
+
+\begin{lemma}\label{lem:transition}
+For fixed $X$ and $K=k$,
+\[
+  \Pr_{H,b}\big[V\ne {\bf1}_{k\le\ell}\big]
+                         \le 2^{-|k-\ell|}.
+\]
+Consequently the error after averaging over $K$ is
+at most $3/J$.
+\end{lemma}
+\begin{proof}
+For each feasible tape its indicator of satisfying the
+hash has mean $2^{-k}$. Two distinct tapes give pairwise
+independent indicators since each random row is
+evaluated on two distinct vectors augmented with a
+final one for the independent target bit. Those two
+augmented vectors are linearly independent. The count
+of feasible hash solutions therefore has mean
+$2^{\ell-k}$ and variance at most that mean. For
+$k>\ell$ use the first moment to bound the probability
+of any solution. For $k\le\ell$ use the variance bound
+to bound the probability of none. This includes rank
+deficiency of the sampled matrix and $k>N$.
+
+For $u=\ell-\lfloor\ell\rfloor$ the sum of the
+bounds over all integer $k$ equals
+$2^{1-u}+2^u\le3$, giving the average.
+\end{proof}
+
+Define $\mu_\theta$ to be the expectation of $g$
+under the corresponding single-record law. For
+each orientation,
+\begin{equation}\label{eq:avg}
+ \left|\Pr[V=1\mid\theta]-\frac{L\mu_\theta}{J}\right|
+                                                   \le 4/J.
+\end{equation}
+Indeed the fraction of $k$ with $k\le\ell$ is
+$(\lfloor\ell\rfloor+1)/J$ exactly since $J>N$.
+The bound uses only first and second moments of hash
+counts. No independence of all hash outputs is needed.
+
+\newpage
+\section{The quantitative transfer}
+Let $e_n(s)$ be the minimum error in deciding
+\eqref{eq:formula} by circuits of size $s$. Define
+$\Delta=\mu_+-\mu_-$. With all logarithms in bits,
+\begin{equation}\label{eq:info}
+ \Delta=D_{\rm KL}(Q\Vert P)
+ \ \ge\ \frac{2}{\ln 2}\TV(P,Q)^2
+ \ \ge\ \frac{2}{\ln 2}(a_*-\eta)_+^2 .
+\end{equation}
+Indeed $P,Q$ are interchanged by a bijection so their
+entropies agree. Subtract the expectations of
+$D+1+\log_2 P(x)$ to get the identity. For the
+inequality, group the alphabet into the set where
+$Q>P$ and its complement. Convexity of $z\ln z$
+shows that divergence cannot increase by grouping.
+For Bernoulli parameters $q,p$, divergence in nats
+as a function of $q$ is minimized at $p$ and its
+second derivative is $1/(q(1-q))\ge4$. This proves
+the stated bound, including equality of the laws by
+continuity. The notation $(z)_+$ means $\max(0,z)$.
+
+\begin{theorem}\label{th:comparison}
+There is a fixed polynomial $p$ such that with
+$s'=p(L,s)$, for every size $s$,
+\begin{align}
+ e_n(s') &\le
+ \exp\big(-L(a_n(s)-\eta)_+^2/2\big)
+           +\frac{D\sqrt L/2+4}{J},\label{eq:easy}\\
+ 2e_n(s) &\ge \frac{L\Delta-8}{J}
+                   - L\big(a_n(s')+\eta\big).\label{eq:hard}
+\end{align}
+\end{theorem}
+
+The upper bound uses a nonuniform heuristic with
+two integer thresholds as advice. The instance
+generator is uniform and uses neither threshold.
+The lower bound applies to every circuit including
+circuits with such advice. At sufficiently large
+statistical separation the bounds compare the
+difficulty of deciding an NP language on sampled
+instances with an advantage bound for a single record.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{th:comparison}]
+Choose a predictor of the native sign attaining $a_n(s)$,
+complementing if necessary. If $a_n(s)\le\eta$ the
+upper bound is trivial. Otherwise the agreements
+$[f(y_i)=r_i]$ are independent given $\theta$ with
+expectation above or below $1/2$ by at least
+$(a_n(s)-\eta)/2$, by page 3. Majority has error at
+most the exponential term in \eqref{eq:easy} by the
+bounded independent sum inequality.
+
+Given the guessed orientation $\widehat\theta$,
+answer YES precisely when
+$K\le\lfloor L\mu_{\widehat\theta}\rfloor$.
+Conditioned on the true orientation, $\ell$ has
+mean $L\mu_\theta$ and variance at most $LD^2/4$.
+Two real thresholds $u,v$ differ on at most
+$|u-v|+1$ integer positions. Even charging every
+wrong guess, the remaining error against the ideal
+threshold $K\le\ell$ is at most
+\[
+          \frac{\E|\ell-L\mu_\theta|+1}{J}
+                    \le\frac{D\sqrt L/2+1}{J}.
+\]
+Add Lemma~\ref{lem:transition}. The two advised
+integers cost $O(\log J)$ bits. No efficient computation
+of $\mu_\theta$ is asserted.
+
+For the other direction, a heuristic with average
+error $e_n(s)$ has its acceptance gap across the
+two orientations within $2e_n(s)$ of the actual
+SAT probability gap. By \eqref{eq:avg} the latter
+is at least $(L\Delta-8)/J$. Replace the $L$
+independent records one at a time from $P$ to $Q$.
+For any one replacement, fix the remaining records
+and all auxiliary random choices, including the
+hash. The resulting single-record test has gap at
+most $a_n(s')+\eta$ by page 3. Encoding the whole
+instance and calling the heuristic cost polynomial
+size in $L,s$. Average and sum. This proves
+\eqref{eq:hard}.
+\end{proof}
+
+The proof uses the public sign only as an input of
+a fixed circuit. The question given to the heuristic
+is the existence of an assignment. A possible hidden
+orientation is never a certificate of satisfiability.
+
+\newpage
+\section{Parameters and quantifiers}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+If $a_n(s)>2^{-n^\gamma}$ infinitely often for a
+polynomial $s$ in $L$, along that subsequence
+\[
+    L(a_n(s)-\eta)^2
+                  \ge 2^{\lfloor n^\delta\rfloor-2n^\gamma-2}.
+\]
+This diverges faster than $\ln L$. Since $J>LD$,
+the second term in \eqref{eq:easy} is
+$O(L^{-1/2})$. The resulting heuristic has error
+below $L^{-1/4}$ for a fixed polynomial size in $L$,
+contradicting the candidate.
+
+The argument uses
+$\gamma<\delta$,
+so that $2n^\gamma=o(n^\delta)$. At the boundary the direct
+estimate gives $a_n(s)\le\eta+O(\sqrt{\ln L/L})$.
+\end{proof}
+
+\paragraph{Conditional converse at the same $L$.}
+Suppose every polynomial size in $L$ has
+$a_n(s)\le L^{-2}$ eventually. Suppose also that on
+a subsequence of widths
+$a_*\ge 2^{-n^\xi}$ for some fixed $0<\xi<\delta$.
+Since $J\le 2LD$ and $D=\poly(n)$, on these widths
+\[
+      \frac{L\Delta}{J}\ \ge\
+             \frac{(a_*-\eta)^2}{D\ln 2}
+                             \ \ge\ L^{-o(1)} .
+\]
+Here the notation means a lower bound of the form
+$L^{-b(n)}$ with $b(n)\to0$. All the subtracted
+terms in \eqref{eq:hard} are $O(1/L)$. Hence for
+every polynomial size budget in $L$ the minimum error
+exceeds $L^{-1/4}$ eventually on that subsequence.
+A bound for polynomial size in $n$ alone does not
+supply the hypothesis for this converse.
+
+\newpage
+\subsection*{Why the statistical gap is a reasonable separate issue}
+Assume the project's Boolean compilation theorem as
+in \main. Then Theorem 5 of \graphnote\ gives the
+statistical condition on page 8 infinitely often from
+$\NP\ne\coNP$. If circuit unsatisfiability has no
+sound polynomial-time nondeterministic verifier
+complete on all instances of infinitely many lengths,
+the condition holds eventually. These statements
+concern unrestricted $a_*$.
+
+For context, if $a_*$ were tiny at a width, the
+unrestricted hidden-attempt reduction would give
+tiny marked total variation at a longer polynomial
+time. Embedding the two ends of each rewrite in a
+random host and telescoping along the compiler path
+would still cost less than the reciprocal of that
+distance at a suitably small power of the width.
+An unsatisfiable circuit and the corresponding zero
+circuit would then have a common padded release.
+The pair of legal rewrite trajectories is an NP
+certificate, since common pads cancel and a satisfying
+circuit has a different readout. The exact length
+quantifiers are in the cited proof. This argument
+does not transfer worst-case computational hardness
+of SAT to the generated formulas.
+
+\paragraph{An equivalence with changes of exponent.}
+Under the stronger eventual statistical condition for
+every positive rational $\xi<1$, consider the following
+two existence statements.
+\begin{enumerate}
+\item For some $\delta$ the candidate on page 1 holds.
+\item For some $\rho>0$, circuits of size $2^{n^\rho}$
+have $a_n\le2^{-n^\rho}$ at all large even widths.
+\end{enumerate}
+They are equivalent. From the first use Theorem
+\ref{th:main} and any sufficiently small $\rho<\delta$.
+From the second take rational $0<\delta<\min(1,\rho)$.
+Every polynomial in $L$ eventually fits the size bound
+and $2^{-n^\rho}\le L^{-2}$. Apply the converse on
+page 8 with $0<\xi<\delta$. If the statistical
+condition is known only infinitely often, this
+last conclusion holds only on the indicated widths.
+
+\newpage
+\section{A constant-error variant with a cutoff}
+One can instead give the generator a single advised
+integer. When $L\Delta\ge8$, set
+\[
+             k_0=\left\lfloor L(\mu_++\mu_-)/2\right\rfloor.
+\]
+Use that many hash constraints, keeping the remaining
+generation unchanged. Denote the minimum error on
+this distribution by $e_n^0(s)$. Put
+\[
+    \zeta=\exp\left(-\frac{L\Delta^2}{8D^2}\right)
+                                      +2^{-L\Delta/8}.
+\]
+
+\begin{proposition}\label{pr:constant}
+Under each orientation separately, the SAT indicator
+equals $\mathbf{1}_{\theta=+}$ except with probability
+at most $\zeta$. With polynomial overhead as before,
+\begin{align*}
+ e_n^0(s') &\le \zeta+\exp(-L(a_n(s)-\eta)_+^2/2),\\
+ 2e_n^0(s) &\ge 1-2\zeta-L(a_n(s')+\eta).
+\end{align*}
+\end{proposition}
+\begin{proof}
+Except with probability at most the exponential term
+in $\zeta$, the sum $\ell$ is on the correct side
+of its mean up to a one-sided tolerance $L\Delta/4$.
+This follows from independence and $0\le g\le D$.
+It is then at least $L\Delta/8$ from $k_0$ on
+the correct side even after rounding. Apply
+Lemma~\ref{lem:transition}. The rest follows by
+majority and by changing one record at a time,
+respectively, just as on page 7.
+\end{proof}
+
+On the information-rich widths of page 8 the error
+$\zeta$ tends to zero faster than any inverse power
+of $L$. An error floor of $1/3$ at these cutoffs
+would suffice on those widths. The $O(\log L)$-bit
+cutoff depends on the channel entropies. No
+polynomial-time algorithm for computing it is assumed
+in the main result. Randomizing $K$ removes this
+advice at the cost of the different error criterion.
+
+\newpage
+\section{Scope and first open step}
+\paragraph{What this changes.}
+The new hypothesis asks for an average-case circuit
+lower bound on a particular distribution of 3-CNF.
+The circuit knows the exact public construction and
+must answer the usual yes/no question. The generator
+fixes one public wiring pattern at each width. It
+varies the public input bits, including the independent
+hash coefficients and right-hand side. It is an
+ordinary distributional decision task even when
+the statistical condition on page 8 fails.
+
+\paragraph{What this costs.}
+Polynomial size in $L$ allows stretched-exponential
+size in the physical width. The candidate is a
+sufficient strengthening of the binary walk premise.
+Replacing $L$ by a polynomial in $n$ in
+\eqref{eq:easy} gives a conclusion on the scale
+$\sqrt{\ln L/L}$, insufficient for the current
+chosen-word embedding loss. Also the SAT heuristic
+deduced from a predictor is nonuniform. Hardness only
+against uniform algorithms does not establish the
+candidate as stated.
+
+\paragraph{Connection to compilation.}
+Theorem~\ref{th:main} supplies the binary assumption
+of Theorem 10 in \bitnote. That result gives the
+marked guarantee at the polynomial horizon
+\[
+             t_*=2T^2n^4+T-1+4wn d^{18}.
+\]
+It does not replace $t_*$ by the original $T$ in
+the conclusion. For an implication to iO one then
+needs the separate chosen-edge and Boolean path
+arguments of \main, with the longer walk. None
+of those compiler dependencies are needed in
+Theorems~\ref{th:main} and \ref{th:comparison}.
+
+\paragraph{Standalone missing lemma.}
+For some rational $0<\delta<1$ and every fixed
+positive integer $c$, show that at every large
+even $n$, every circuit of size at most $L^c$
+has error greater than $L^{-1/4}$ on
+\eqref{eq:formula}, under a separately motivated
+complexity hypothesis. A reduction from ordinary
+worst-case SAT or from an independent average-case
+distribution would have to preserve the actual law
+of the records and the nonuniform quantifiers.
+No such reduction is established here.
+\end{document}

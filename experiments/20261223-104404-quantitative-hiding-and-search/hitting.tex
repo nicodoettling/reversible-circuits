@@ -1,0 +1,362 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Reaching a terminal pattern from a typical word}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\B}{\mathsf B}
+\newcommand{\clk}[2]{\href[page=#1]{time.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink} Reaching a specified terminal pattern\par}
+{\large A one-sided conditional variance bound with arbitrary use of the root\par}
+
+\status{Unconditional hitting theorem}
+Fix an integer $r\ge1$ independent of $n$. Start the
+ordinary Toffoli walk from iid letters. Within a polynomial
+number of attempts it visits \emph{every} specification of
+up to $r$ letters at prescribed slots, except with
+probability $e^{-\Omega(n)}$. The times of the visits can
+differ. The word always keeps its original permutation.
+There is no implication of mixing over full words.
+
+\paragraph{Application to the conditional variance question.}
+Let $X$ be the public root, $U$ its endpoint after
+$T$ attempts, and $V$ the list after one more attempt.
+Given $X$, draw $\widetilde U$ by an independent
+length-$T$ walk. Consider an efficient score $h_x(u)$
+in $[-1,1]$. For each $x$ suppose that there is some
+choice of at most $r$ positions and values in $u$ that
+forces the score to one fixed value $c_x$. The choice
+can depend arbitrarily on $x$ and need not be found
+efficiently.
+
+\begin{theorem}\label{main}
+Assume the \clk{1}{unmarked time comparison} at
+polynomial size and stretched-exponential precision.
+For the above class of scores there is a polynomial
+$C_r(n)$ and a positive $\gamma$ such that
+\[
+  \E(h_X(U)-h_X(\widetilde U))^2
+       \le C_r(n)\E(h_X(U)-h_X(V))^2+2^{-n^\gamma}.
+\]
+\end{theorem}
+This proves the \clk{16}{one-sided condition} on this
+class. The earlier \href{geometry.pdf}{sliding argument}
+handles symmetric scores without this premise. A score
+of the form $h_x(u)=\Pr[D(x,K^T(u))=1]$ need not
+have a forcing pattern even if $D$ does. The theorem
+does not establish B for arbitrary such $D$.
+
+\newpage
+\section{Setup and an explicit path}
+Use even $n\ge26$ and $d=n\binom{n-1}{2}$ positive
+Toffolis with distinct wires and unordered controls.
+The rightmost gate acts first on all inputs. Let
+$M=2n^4+5$, $w=M-3$ and $T=M^3$.
+The kernel $K$ holds with probability $1/2$ and
+otherwise chooses a uniform nonwrapping window of
+four letters and redraws an ordered equal-product
+word uniformly, including self. The iid uniform word
+law $\pi$ is reversible. Every legal four-slot
+transition has probability at least $1/(2wd^4)$.
+
+Put $m=\lfloor M/2\rfloor$. Use $1\le r\le n$
+in the combinatorial construction, with $2r\le M$.
+Call a word bad if it contains fewer than $r$ equal
+pairs in slots $(1,2),(3,4),\ldots,(2m-1,2m)$.
+Under $\pi$ the count has law $\operatorname{Bin}(m,1/d)$,
+of mean at least $2n$, so
+\[
+                     \pi(\mathcal B)\le e^{-n/4}.
+\]
+Fix a pattern of $r$ prescribed letters. Let $A$ be
+the set of words exhibiting this pattern. A shorter
+specification may be extended arbitrarily to $r$ slots.
+
+\begin{lemma}\label{path}
+From every nonbad word there is a path to $A$ of length
+at most $L=2r(M+1)$. Counting uses with multiplicity,
+each directed nonloop edge occurs at most
+\[
+                      L\binom mr d^r
+\]
+times over this family of paths.
+\end{lemma}
+\begin{proof}
+First plan the prescribed slots without reference to
+any starting gates. In the row of prescribed and free
+slots choose two adjacent slots of opposite types,
+record their current position and the prescribed name,
+then delete both. While a prescription remains this
+is possible, since at least as many free slots as
+prescribed slots remain. Reverse the deletion list.
+Inserting the indicated adjacent square at each
+recorded position realizes every prescription.
+This works for contiguous runs, the two ends of the
+word, and arbitrary repetitions among the names.
+
+\newpage
+In the actual word identify its first $r$ equal aligned
+pairs, then bring them in order to the left end. Each
+slide $a\,bb\leftrightarrow bb\,a$ is legal. Each
+name change $aa\leftrightarrow bb$ is legal as well.
+Use enough unchanged neighbors to extend a move to
+four consecutive slots, taking them from either side
+as available. Such neighbors always exist for $M\ge4$.
+Reserve the $r$ squares as a prefix and leave the other
+letters in their original order.
+
+Take the rightmost reserved square, rename it as
+planned, and slide it to its insertion gap in the
+current suffix. Continue with the remaining prefix
+in the reverse deletion order. Gathering and insertion
+take at most $2rM$ slides and $r$ renamings.
+Each intermediate configuration has a layout determined
+by the original $r$ positions, their original names,
+the fixed pattern and the stage. Every other original
+letter is present in order in specified positions.
+This remains true when two visible names coincide.
+Retain self steps in the layout accounting and then
+ignore their zero contribution. Thus from the source
+of any used directed edge and the $(\text{positions},
+\text{names},\text{stage})$ data one recovers the
+whole starting word. Counting the data proves the claim.
+\end{proof}
+
+\section{A bound until entering a set}
+Use the norm under $\pi$ and let
+$\mathcal E(f)=\langle f,(\Id-K)f\rangle_\pi$.
+For any real $f$ that vanishes on $A\cup\mathcal B$,
+telescope along the paths of Lemma~\ref{path}.
+Cauchy--Schwarz contributes a factor $L$, and each
+edge is counted at most $L\binom mr d^r$ times.
+Uniformity and the transition lower bound give
+\[
+  \|f\|_2^2\le C\,\mathcal E(f),\qquad
+       C=4 w d^4 L^2 \binom mr d^r.
+\]
+There is no assertion about functions that do not
+vanish on those two sets.
+\newpage
+\begin{theorem}\label{hit}
+Start from $\pi$ and let $N_r=\binom Mr d^r$.
+By time
+\[
+                s=\left\lceil C(n+\ln N_r)\right\rceil
+\]
+every $r$-position prescription has been visited except
+with probability at most
+\[
+                     e^{-n}+(s+1)e^{-n/4}.
+\]
+\end{theorem}
+\begin{proof}
+Put $Q=\ind_{(A\cup\mathcal B)^c}$ acting by multiplication.
+The operator $QKQ$ is positive semidefinite because
+$K$ is. Its norm is at most $1-1/C$ by the preceding
+inequality, using $Qf$ for the restricted function.
+The survival probability from $\pi$ off the target
+and the bad set through $s$ steps is
+\[
+       \langle Q{\bf1},(QKQ)^s Q{\bf1}\rangle_\pi
+                               \le e^{-s/C}.
+\]
+Take the union bound over the $N_r$ targets for these
+restricted events. A visit to the bad set need be
+counted only once for all patterns. By stationarity
+its probability is at most $(s+1)e^{-n/4}$.
+\end{proof}
+The conclusion is simultaneous, so the chosen target
+may be arbitrarily correlated with the initial state.
+For fixed $r$, $s=n^{O(r+1)}$.
+Even for $r=o(n/\ln n)$ the failure probability is
+$e^{-\Omega(n)}$, but the time bound can then be
+superpolynomial. Requiring all patterns at $r$ specified
+slots needs at least $d^r$ visited words by counting.
+No claim of a polynomial simultaneous bound can be
+made for unbounded $r$ at this alphabet size.
+
+\paragraph{Another version for a single target.}
+From any start outside $A\cup\mathcal B$, a pointwise
+bound on survival off both sets is $d^{M/2}e^{-s/C}$ by
+Cauchy--Schwarz. This extra factor is affordable by
+increasing $s$ by $C M\ln d$. It does not bound the
+probability of entering $\mathcal B$ from every start.
+The argument with a stationary start avoids that issue.
+
+\newpage
+\section{Apply the hitting estimate to a root-dependent score}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $U_0=U$ and continue with the ordinary kernel up
+to $U_s$ as in Theorem~\ref{hit}. Marginally $U_0$ is
+iid. Thus, except on the failure event of probability
+$\xi_s=e^{-n}+(s+1)e^{-n/4}$, some $0\le j\le s$
+has $h_X(U_j)=c_X$.
+No test needs to compute $j$ or $c_X$.
+By telescoping up to that time and bounding the
+squared difference by four on failure,
+\[
+   \E\Var(h_X(U)\mid X)
+   \le \E(h_X(U)-c_X)^2
+   \le s\sum_{j=0}^{s-1}
+         \E(h_X(U_j)-h_X(U_{j+1}))^2+4\xi_s .
+\]
+This much is unconditional. The score need not even
+be computable for this inequality.
+
+Now fix $r$ constant, and take an efficient score in
+$[-1,1]$, the mean of a classical or quantum randomized
+sign on classical inputs. For quantum circuits use
+classical descriptions and clean ancillas. The expected
+squared change is the mean of a product of two independent
+differences of signs at the same two arguments. This can
+be scored in $[-4,4]$ with a constant number of calls.
+The argument does not estimate an acceptance probability.
+
+By the \clk{5}{time-shift theorem} write $\delta$ for
+the unmarked $T$ versus $T+1$ gap at polynomially
+enlarged size. Each expectation in the sum differs
+from its $j=0$ value by at most $8j\delta$, by generating
+the last step from the supplied terminal and telescoping
+the times. Thus the left side in Theorem~\ref{main}
+is bounded by
+\[
+   2s^2\E(h_X(U)-h_X(V))^2+8s^3\delta+8\xi_s.
+\]
+Under the hypothesis the last two terms are stretched
+exponentially small. Here it matters that $s$ is
+polynomial in $n$.
+\end{proof}
+\newpage
+\section{Examples and limits}
+For each root one may choose the forcing slots and
+their names anew. The fixed value can also depend on
+the root. The following cases illustrate the scope.
+\begin{itemize}
+\item Arbitrary functions of $X$ and at most $r$ adaptively
+inspected letters of $U$. For fixed $X$ any consistent
+path through a deterministic decision tree supplies a
+pattern. A randomized score is allowed when a pattern
+fixes its acceptance mean.
+\item An efficient Boolean rule whose acceptance, for
+each fixed $X$, is a union of cylinders each specified
+by at most $r$ terminal letters. If the union is empty
+take the constant zero outcome. Otherwise any nonempty
+cylinder suffices. This includes an arbitrary number
+of terms involving root-selected positions and
+predicates. The same holds for a conjunction by taking
+complements.
+\item Any rule on $(X,U)$ that has even one such
+certificate for either outcome at each $X$. It may
+use the entire ordered terminal word on all other
+inputs. The number of letters in an arbitrary
+evaluation of the rule is unrestricted.
+\end{itemize}
+
+It suffices for the certificate to work only for
+terminals of the same permutation as the given root,
+since every step preserves that permutation. One can
+also allow a squared error $\theta^2$ on the certificate
+set, replacing the path cost by twice that cost and adding
+$O(\theta^2)$ to the estimate.
+
+\paragraph{Dependency check.}
+The visitation statement is statistical and requires no
+hardness assumption. Uniform iid gates at every subsequent
+time follow from the unconditional stationary start.
+The unmarked time hypothesis enters only on page 5.
+The \clk{16}{criterion} for all scores has an additional
+quantifier over every efficient acceptance mean. The
+existence of a forcing pattern is a restriction on that
+quantifier. In particular closure under averaging the
+test over a fresh walk is open for any larger class
+that would cover the scores needed for B.
+
+\status{Open step}
+Control the conditional variance when no bounded
+number of terminal letters forces a common value and
+the two one-step energies can be very different.
+\newpage
+\section{Many prescriptions when the positions can be chosen}
+Here is another useful sufficient condition. Measure
+distance by the minimum number of legal four-slot
+edits, at the same fixed length. Assume the
+\clk{5}{one-step time bound} with exponent $\gamma_0>0$.
+Let $h_x$ be any efficient signed mean with
+\[
+       D=\E(h_X(U)-h_X(V))^2\le2^{-n^{\gamma_1}}
+\]
+for a fixed $\gamma_1>0$. For any $0<\alpha<
+\min(\gamma_0,\gamma_1,1)$ let $a=\lfloor n^\alpha\rfloor$.
+Then for some $\lambda>0$,
+\[
+   \E\max_{\dist(U,v)\le a}
+              (h_X(U)-h_X(v))^2\le2^{-n^\lambda}.
+\]
+Indeed, every one of these $v$ is reached by $K^a(U)$
+with probability at least $(2wd^4)^{-a}$ by padding
+a shortest path with holds. Apply the same telescoping
+calculation as on page 5 to that ordinary continuation.
+The left side is at most
+\[
+         (2wd^4)^a(a^2D+4a^3\delta).
+\]
+The cost is absorbed since $a\ln(2wd^4)=O(n^\alpha\ln n)$.
+Only the comparison of ordinary times uses efficient
+tests. The maximization can be arbitrary.
+
+For instance keep the positions of all equal aligned
+pairs of $U$. A rule can specify $a$ of these pairs
+and prescribe a new name at each, using the root and
+even the entire terminal word. Except with probability
+$e^{-n/4}$ there are enough pairs. Each change uses
+one legal edit with unchanged neighbors. If these
+changes always suffice to force a value depending only
+on the root, the conditional variance is stretched
+exponentially small. One may combine this argument with
+page 5 by first visiting a prescribed constant-size
+pattern, then allowing up to $a$ edits from that visit.
+Apply the maximum bound at each of the polynomially
+many possible times using the same telescoping argument
+for the ordinary increments at the shifted times.
+The bound concerns existing repeated positions or
+other short legal paths. Arbitrary prescribed raw
+slots need not have this property.
+\end{document}

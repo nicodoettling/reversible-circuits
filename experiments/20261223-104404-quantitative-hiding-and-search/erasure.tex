@@ -1,0 +1,693 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}What survives a layer of independent order choices}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\HH}{\mathcal H}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\prev}{\href[page=7]{../20261221-143057-diffusive-hidden-pairs/proof.pdf}{the earlier two-hole argument}}
+\begin{document}
+{\LARGE\bfseries\color{ink} How much of the initial order does\\
+the terminal Toffoli word need?\par}
+{\large Simultaneous coupling, adaptive reading and a statistical guarantee\par}
+
+\status{Author theorem for independent review}
+Partition an iid word into nonoverlapping blocks of four. Give
+a simulator their products and the uncovered letters. The
+simulator must output a word with the distribution of the actual
+walk from the \emph{specific} starting word. It may read individual
+four-letter representatives as needed. Its output includes every
+terminal gate in order.
+
+\begin{theorem}[Sparse reading of the initial word]\label{th:main}
+In the model on the next page there is an exact randomized simulator
+of the terminal word, correct for every starting word, making
+adaptive queries to its representatives. With absolute constants
+$C,c>0$, for all sufficiently large $n$, on the stationary input
+and its independent simulation coins,
+\[
+  \Pr\!\left[\#\{\text{blocks read}\}>
+                   C\,\frac{M\log n}{n}\right]\le e^{-cn}.
+\]
+It works for each of the four possible offsets separately.
+It uses only polynomially many operations and finite uniform draws.
+Capping its queries at the displayed bound changes the joint law of
+the \emph{entire starting and terminal words} by at most $e^{-cn}$.
+\end{theorem}
+
+Even the full terminal list thus admits simulation with a vanishing
+fraction of the initial representatives in addition to their
+products. In particular a code of rate $1-O(\log n/n)$ can
+hide messages in the initial choices against the full terminal
+word, even with both candidate representatives at each window public.
+No hardness assumption is needed for this statement.
+
+\status{Limitation}
+A small fraction of read positions may contain a specified
+position. The theorem does not prove that the simulator can
+avoid a single marked position with stretched-exponentially
+high probability. This is a result about joint dependence
+and privacy of coded choices. The manuscript's Assumption B
+remains open.
+
+\newpage
+\section{Model and strategy}
+For even $n\ge26$ let $\GG$ be the $d=n\binom{n-1}{2}$
+positive Toffoli gates with unordered controls and distinct
+wires. An input word $X$ of length $M=2n^4+5$ acts rightmost
+first on all physical states. Each of $T=M^3$ independent
+attempts holds with probability $1/2$. Otherwise it picks
+a uniform start among $w=M-3$ nonwrapping starts, redrawing
+its quadruple uniformly at the old product, including self.
+Such an attempted redraw is called a proposal even when
+the result is unchanged. The stationary input has iid
+uniform gates.
+
+Use all starts in one residue class modulo four as the initial
+blocks. The two uncovered end fragments each have length at
+most three. A product can be specified by its action on the
+at most twelve wires that occurred in the block or by a
+representative that is canonical for the product. To avoid
+encoding unused original wires, use the lexicographically
+first representative. Equality can be checked on the union
+of at most 24 wires and a class enumerated with $d^4$
+candidates. Given the products, the initial representatives
+are independent uniform draws on the respective classes.
+A query returns one entire original representative.
+
+\paragraph{Strategy.}
+At most locations a proposal is a uniform shuffle. If two
+labels are transposed in the input, the first proposal
+containing them both can erase that transposition. A triangular
+change of randomness works for all $24$ orders at once and
+can be used on disjoint label sets simultaneously. We keep
+all possibilities for a block until they coincide or a local
+interaction requires the real order.
+
+At a time of $wh$ proposals only $O(M/\sqrt h)$ slots still
+need attention, with high probability. A surviving label
+has probability $O(\sqrt h/n)$ of a first problematic
+interaction in the next $wh$ proposals, for $1\le h\le n^2$.
+The product of these bounds is $O(M/n)$ per doubling of $h$.
+The subtlety is that a surviving set can be correlated with
+the word. We upper bound it by a larger set independent
+of the current word. All probability bounds concerning the
+number of reads are for the iid input, without conditioning
+on a chosen list of products.
+
+\newpage
+\section{The local updates as random bijections}
+\begin{lemma}[One repeated wire]\label{lem:prod}
+If a quadruple uses at least eleven wires, all its same-product
+quadruples have the same four distinct gates. In the case
+of a wire that is a target of one and a control of another,
+the order of those two is also fixed. Every ordering respecting
+that constraint is valid. In all other cases every order is
+valid.
+\end{lemma}
+\begin{proof}
+This is the local rigidity argument of
+\href[page=3]{../20261221-143057-diffusive-hidden-pairs/proof.pdf}
+{the diffusive-pairs note}. Subtracting the input coordinate
+from each output polynomial over $\F$ gives the quadratic
+control monomial of each gate at its target, with no
+cancellation. At most one substitution occurs. It adds a
+cubic on three distinct variables precisely when the shared
+target is changed before its use. Every used wire is therefore
+necessary. Any other four-letter representation uses at least
+as many wires and the same quadratic data, which determine
+the letters. The cubic determines the one relative order
+when needed. All other pairs commute.
+\end{proof}
+
+Independently at each proposal draw a uniform permutation $U$
+of the four positions. On classes of the lemma apply $U$,
+then correct the relative order of the constrained pair,
+if present, by exchanging them if necessary. This gives
+the required uniform law. For \emph{fixed} $U$ it is also
+a bijection on each class. Indeed the final positions of
+the other two letters determine their initial positions,
+and the order of the remaining two is prescribed at both
+ends. On every other class apply a cyclic translation of
+its lexicographic ranks by an independent uniform offset.
+One common independent uniform integer modulo $(d^4)!$,
+reduced modulo the class size, provides every such offset.
+
+Consequently, conditional on any fixed list of starts and
+all of these random permutation tapes, the word at any
+fixed time from an iid input is still iid uniform. This
+conclusion requires the tapes of the \emph{actual} process.
+We will distinguish them from auxiliary permutations used
+by the simulator.
+
+\newpage
+\section{Coupling all the orders of one block}
+Temporarily consider the ideal shuffle that always applies
+$U$, ignoring gate values and constraints. Give the initial
+slots distinct permanent labels. A tape specifies all starts
+and all local permutations. For a transposition $\tau$ of two
+initial labels define $L_\tau$ on tapes by following those
+labels to the first proposal containing both. At that proposal
+precompose the local shuffle with the transposition of their
+two current positions. All other permutations are unchanged.
+If there is no such proposal, leave the tape alone.
+
+\begin{lemma}[Changing a tape]\label{lem:lift}
+The map $L_\tau$ is an involution, preserves uniform permutations
+conditional on the starts, and is causal on all prefixes.
+If the two labels meet, changing the initial contents by
+$\tau$ and using $L_\tau$ gives exactly the old final word.
+For two transpositions on disjoint sets the transformations
+commute, preserving one another's label trajectories.
+\end{lemma}
+\begin{proof}
+The first meeting is determined before its shuffle. Until
+then the changed values follow the same positions. At the
+meeting the extra transposition cancels the initial change.
+No other trajectory is modified. Two disjoint pairs meeting
+in one proposal use disjoint precompositions, and otherwise
+their changes do not affect one another.
+\end{proof}
+
+Fix a decomposition of each permutation of four labels into
+at most three transpositions. For $\pi$ let $L_\pi$ apply
+the corresponding tape transformations in the order of the
+changes to the initial contents. Each transposition tracks
+its two \emph{initial slots} on the tape already transformed
+by its predecessors. At every prefix these changes form a
+bijection of the shuffle tape, invertible by the reverse list.
+When all required meetings have occurred, the initial order
+$\pi$ on the resulting tape agrees at the end with the
+reference order on the original tape. This follows by
+telescoping the at most three exact cancellations.
+
+For a block, track all the lists, declaring it resolved
+when all these meetings have occurred for all orders.
+The declaration is sufficient, possibly conservative.
+Transformations of any other disjoint block do not affect it.
+All the tracking uses only shuffle permutations and positions.
+It can be done online since each change at the next proposal
+is a precomposition determined before drawing the fresh shuffle.
+
+\newpage
+\section{An exact simulator}
+Initially read every block that does not use twelve distinct
+wires, a property determined by its product. For each other
+block take an independent uniform reference ordering of its
+four known gates. Call these four labels a group. Keep the
+group active, tracking positions and all possible assignments.
+Let $\pi$ denote the permutation of the reference order into
+the true order at time zero. We need not read it yet.
+
+At each proposal inspect the groups having a current position
+inside the window. Their identities as sets of slots will be
+known. The other slots contain known letters.
+\begin{enumerate}
+\item If any possible active letter in a touched slot can
+share a wire with a known letter or a letter of a distinct
+touched group, declare a conflict. Also declare a conflict
+if there is a touched group and the $q$ known letters use
+fewer than $3q-1$ wires. Within one group all wires are
+disjoint. At a conflict, read \emph{all} touched active
+groups, materialize their true assignments using the tracked
+possibilities, and retire them. Apply an ordinary fresh
+proposal to the now known window.
+\item With no touched active group just run the ordinary
+update. Otherwise, in the absence of conflict, use a fresh
+uniform reference shuffle and implement the tracking on
+page 4 for each touched group. The actual shuffle for the
+true orders would be the reference shuffle precomposed
+with the prescribed changes for those orders. The changes
+are disjoint between groups. The only possible constrained
+pair consists of two known letters. Its correction does
+not affect the active positions. Update the known letters
+and each group's possible assignments.
+\item Once a group is resolved, its current assignment
+is the reference assignment for every initial order.
+Retire it as known, with no query.
+\end{enumerate}
+
+Disjoint transformations only exchange the slots of their
+own group. Thus positions of an active group as a set are
+the reference positions at every stage, independent of all
+hidden orders. Corrections on known letters cannot interfere
+with that group's ideal trajectories. A conflict retires
+the group before the fresh update, so the tracking formula
+is valid right up to materialization.
+
+\newpage
+\subsection*{Exactness and deferred exposure}
+Fix the true input. At a safe update the true permutation
+is uniform conditional on everything so far, since the
+precompositions depend only on the past and the chosen
+start. The final correction is exactly that on page 3.
+All other proposals are made directly. This proves the
+true transition law for every input. Draw the lazy schedule
+independently. After a predetermined prefix of proposals,
+query all remaining active groups and finish the ordinary
+walk. If the lazy schedule has too few proposals, one
+may read the full input at once.
+
+Two distinct ways of conditioning will be important.
+\begin{itemize}
+\item Under iid input and conditional on the public products,
+the reference ordering and the relative permutation $\pi$
+of a twelve-wire group are independent uniform, since the
+true order is independently uniform. For each active group
+we may hide the reference ordering from the history and
+retain $\pi$ and all reference shuffles for the analysis.
+No safety test or resolution test uses that ordering.
+Only upon retirement do we need its values. Thus, conditional
+on this history the four actual gates in any active group
+occupy its slots in a uniform ordering, independently across
+groups. In particular, if potential wire sharing causes
+a conflict, there is probability at least $1/16$ of actual
+sharing by a touched active letter. Specify the two colliding
+letters and one touched slot from each involved group. The
+probability for each prescription is $1/4$. A conflict caused
+by the known subtuple always has at most ten total wires.
+\item Alternatively one may condition on the true permutation
+tapes. Sample unused shuffle components even at updates using
+the cyclic translations. Given the entire input and all
+initial relative permutations, the actual tapes have the
+independent uniform law conditional on the starts, by the
+fresh permutation argument. For every initial block without
+a group one may supply a dummy independent uniform $\pi$.
+The vector of relative permutations, including these dummies,
+is independent of the starting word. Consequently the word
+at every fixed proposal time is iid conditional on these
+relative permutations and the actual tapes by the bijections
+on page 3.
+\end{itemize}
+These assertions concern different histories. We will not
+assume that unresolved status itself is independent of the
+word, or that hiding the reference order is still valid
+after conditioning on the complete true tape.
+\newpage
+\section{An independent upper bound on the active positions}
+
+At the end of $wh$ proposals, $1\le h\le n^2$ an integer,
+compute a set $F_h$ from the following data only:
+the starts, the actual shuffle components, and the initial
+relative permutations with dummies. Treat these shuffles
+as ideal, regardless of the actual gate classes. Undo all
+$L_\pi$ for the disjoint four-slot blocks. This gives
+a reconstructed reference tape. Mark every group whose
+lists on that tape are unresolved, including dummy groups,
+and let $F_h$ contain the positions occupied by those
+groups in the ideal shuffle.
+
+\begin{lemma}[Enlargement]\label{lem:envelope}
+Every currently active position belongs to $F_h$.
+The set is independent of the current iid word and of all
+future proposal tapes. The reconstructed reference shuffles
+are independent uniform conditional on starts and relative
+permutations.
+\end{lemma}
+\begin{proof}
+Until an active group retires, each of its contacts in the
+true shuffle components has precisely the transformations
+prescribed for its $\pi$. Its slots as a set follow the
+ideal shuffle components. An actual correction of the order
+of two known letters never moves its labels. While the group
+is active, any proposal not following the ideal rule on
+its labels would retire it before that proposal. Undoing
+the changes for this group therefore recovers its reference
+trajectories for the entire prefix. Ideal transformations
+made or undone on any other groups do not affect those
+trajectories by Lemma~\ref{lem:lift}, even for dummy or
+retired groups. This proves inclusion. Independence of the
+word follows from the second conditioning on page 6.
+The inverse ideal transformations are permutations of the
+tape for fixed starts and relative permutations. This proves
+the remaining assertions.
+\end{proof}
+
+\paragraph{Reason for using an enlargement.}
+A block can stop being active because of the gate values.
+Those flags could select an atypical part of the word.
+The enlargement uses only permutation data and can include
+positions of many already retired groups. Its size, rather
+than the exact active set, is the useful quantity.
+
+\newpage
+\section{How many pairs have not yet met?}
+\begin{lemma}[Two labels]\label{lem:meet}
+In an ideal shuffle, two labels initially at distance at
+most three fail to meet by $wh$ proposals with probability
+at most $C/\sqrt h$ for $h\ge1$. Meeting means occupying
+one proposed window together before its shuffle.
+\end{lemma}
+\begin{proof}
+Let $D$ be the distance and use $V=D+30$ until meeting,
+then set $V=0$. For $D\le3$ there is at least one meeting
+start. At most eight starts touch a label, and any
+nonmeeting move increases distance by at most three.
+Thus the conditional drift of $V$ is nonpositive.
+For $D\ge4$ no proposal touches both. In the interior
+a label has zero drift. At the left end a label in
+positions $1,2,3$ has nonnegative drift, and the opposite
+holds at the right. When $D\ge4$ these effects can only
+decrease the expected distance. At every live step the
+conditional second moment of the change in $V$ is at
+least $1/(2w)$, by the meeting event or one start that
+moves a single label with probability $3/4$.
+
+Stop when $V=0$ or $V\ge L=40+\lceil\sqrt h\rceil$.
+The chance of an upper exit by any fixed horizon is at
+most $33/L$ by the nonnegative supermartingale bound.
+Before stopping, $V(2L-V)$ has drift at most $-1/(2w)$,
+by expanding the quadratic. It is nonnegative through
+stopping since the upward overshoot is at most three.
+Hence the expected number of steps up to stopping, truncated
+at any horizon, is at most $132wL$. Markov's inequality at
+$wh$ proves the claim. The proof also gives $C/\sqrt h$
+at $\lfloor wh/2\rfloor$ proposals by adjusting the constant.
+\end{proof}
+
+For each of the $24$ lists and each of its at most three
+transpositions, the preceding transformations preserve the
+uniform shuffle law. Thus failure of a fixed block to resolve
+has probability at most $C/\sqrt h$. A concentration argument
+is needed for exponentially small failure of the overall
+read budget.
+
+\newpage
+\section{Spatial concentration at one time scale}
+We give details that also apply to the next epoch.
+Give every nonwrapping start an independent rate-one Poisson
+clock for duration $h$. Use independent proposal tapes at
+the rings. Conditioning on exactly $wh$ rings gives the
+finite proposal law. The conditioning probability is at
+least $c/\sqrt{wh}$ by Stirling's bound. The chance of
+fewer than $\lfloor wh/2\rfloor$ rings before conditioning
+is exponentially small in $wh$.
+
+Take $R=\lceil C_0(h+n)\rceil$ for a sufficiently large
+absolute constant $C_0$. With probability $1-e^{-\Omega(n)}$
+there is no chronological chain of overlapping proposal
+windows long enough to carry information distance $R$.
+Indeed a chain of length $l$ has at most $w7^{l-1}$
+possible start lists. For any one list, the expected
+number of increasing choices of rings is $h^l/l!$, also
+for repeated starts, by integrating over ordered times.
+Take $l=\lfloor R/8\rfloor$. The bound
+$w(7eh/l)^l$ suffices. A chain of this length can
+travel at most $3l+3$ slots. The argument works in
+either time direction.
+
+Thus an event following a fixed initial label up to its
+first designated contact, using the true local dynamics,
+can be computed in a local interval of radius $R$ except
+on the displayed common error event. A forward chain
+follows the label, and a backward chain determines the
+input letters of any proposal it visits. For the ideal
+shuffle one needs only trajectories. For a block, all
+its transformed trajectories stay in the four reference
+trajectories as sets at every time. We may run each
+truncated test ignoring external proposals. The probability
+of error for each is exponentially small, and the truncated
+tests at centers separated by $3R+10$ or more are independent
+under the Poisson law with independent input letters.
+
+\paragraph{Tail bound used twice.}
+For a deterministic subset of $b$ centers, partition by
+residue modulo $3R+10$. If all the truncated success
+probabilities are at most $p_0$, the total number of
+successes is at most $C(bp_0+nR)$ except with probability
+$e^{-\Omega(n)}$. In a class of size $j$, the exponential
+moment at one is at most $\exp((e-1)jp_0)$. Apply Markov's
+inequality at $3jp_0+2n$ and sum over classes. The polynomial
+cost of conditioning on the total number of rings is harmless.
+This argument applies conditional on a subset independent of
+the new input word and clocks.
+
+\newpage
+\begin{corollary}[Size of the enlargement]\label{cor:size}
+For any $1\le h\le n^2$, except with probability $e^{-\Omega(n)}$,
+\[
+                          |F_h|\le C M/\sqrt h .
+\]
+\end{corollary}
+\begin{proof}
+Use independent ideal reference shuffles, as justified by
+Lemma~\ref{lem:envelope}. The fixed-block failure bound on
+page 8 with the lower Poisson tail gives $p_0=C/\sqrt h$
+after enlarging the constant for truncation. Apply page 9
+to all initial blocks. There are four slots per failed
+block and $nR=O(n^3)=O(M/\sqrt h)$.
+\end{proof}
+
+\section{The cost of following a single label}
+Call a proposal touching a tracked label dangerous if the
+label's gate shares a wire with another letter in the
+window, or if the window uses at most ten distinct wires.
+Until the first such proposal, the label follows the
+shuffle components of the true walk exactly. A correction
+of the constrained pair can only affect the other letters.
+
+\begin{lemma}[A moving vacant position]\label{lem:vacancy}
+Start with iid gates. At any fixed initial position
+at distance at least $2R$ from the ends, the probability of
+a dangerous contact in the next Poisson epoch of duration
+$1\le h\le n^2$ is at most $C\sqrt h/n$.
+\end{lemma}
+\begin{proof}
+For analysis close the line into a circle with independent
+rate-one clocks on all $M$ cyclic starts. The actual
+line and the circle can be coupled until a chain of
+proposals from the boundary enters the local computation.
+The cost is exponentially small by page 9, with the
+same counting bound on the circle. Translation invariance
+on the circle allows us to start the tracked position
+uniformly. Its gate is independent uniform.
+
+Remove that gate and use a vacancy. A proposal missing
+the vacancy is ordinary. A proposal containing it places
+the vacancy at a uniform one of the four positions and
+redraws the ordered triple of other letters uniformly
+at its old product. This circular chain is reversible
+for a uniform vacancy and iid remaining letters, since
+each local rule is uniform on the indicated classes.
+When the other three gates use at least eight wires and
+the tracked gate is disjoint from them, the rule agrees
+with the tracked process by Lemma~\ref{lem:prod} and
+its identical three-letter proof. The first possible
+failure is a proposal touching the vacancy with a
+degenerate triple or a visit of one of the three tracked
+wires to within distance three of the vacancy.
+\newpage
+Truncate at $2Mh$ rings, losing $e^{-\Omega(Mh)}$.
+At each step a degenerate triple at a touched vacancy
+has probability $O(1/(Mn^2))$ by stationarity. Expose
+at most nine wire incidences and require two repeats.
+Their total cost is $O(h/n^2)$.
+
+Fix one tracked wire $v$ and put $r=\lceil\sqrt h\rceil$.
+Write $H$ for the current vacancy position. For circular
+distance $d$ let $\psi(d)=1$ up to three, taper linearly
+to zero at $3+r$, and stay zero. Use
+\[
+  F=\sum_{i\ne H}\psi(\dist(i,H))
+                    \ind_{\{\text{letter at }i\text{ uses }v\}}.
+\]
+At stationarity $\E F^2\le C(r/n+r^2/n^2)\le Cr/n$.
+For one step the following bound includes the motion
+of the center:
+\begin{equation}\label{eq:energy}
+       \E(F'-F)^2\ \le\
+             \frac C M\left(\frac1{rn}+\frac r{n^3}\right).
+\end{equation}
+First keep the old center fixed while moving the letters,
+then change the center. For the first change, only $O(r)$
+starts can matter. If the occupied multiset stays the same,
+the difference is at most $12/r$ and vanishes unless a
+letter there uses $v$, of probability at most $12/n$.
+If the multiset changes then the three or four old letters
+use at most $3q-2$ wires for $q$ letters. This costs
+$O(1/n^2)$. Conditional on a change the union of old
+and new wires contains $v$ with probability at most
+$24/n$ by wire symmetry. The difference is bounded by
+four. These give the right-hand side of \eqref{eq:energy}
+for the first change.
+
+Moving the center requires one of four starts. Each weight
+changes by at most $3/r$ on a band of $O(r)$ slots.
+Conditional on the old vacancy, the touched start and
+the new vacancy, the new occupied letters are still iid
+under stationarity. The expected squared count using $v$
+in that band is $O(r/n+r^2/n^2)$. This gives
+$O(1/(Mrn))$ for the second contribution. The squared
+triangle inequality proves \eqref{eq:energy}.
+
+\newpage
+For completeness the maximal inequality used in
+\prev{} is, for a stationary reversible kernel $P$
+and nonnegative $F$,
+\[
+   \E\max_{j\le l}F_j^2
+       \le60\big(\E F_0^2+l\,\E(F_1-F_0)^2\big).
+\]
+Here is a short proof. Use the martingale with increments
+$F_j-PF(V_{j-1})$ along the stationary chain $(V_j)$
+and the analogous one in reverse. Write them as $D,\widehat D$.
+Subtracting the partial sums gives
+\[
+ D_j-(\widehat D_l-\widehat D_{l-j})
+        =(I+P)F(V_j)-(I+P)F(V_0).
+\]
+The right endpoint $(I+P)F(V_j)$ dominates $F_j$.
+Each terminal martingale has second moment at most
+$l\E(F_1-F_0)^2$ by least squares and orthogonality.
+The squared maximum costs a factor four by the $L^2$
+martingale maximal inequality. Use the squared triangle
+inequality for $(I+P)F(V_0)$ and the two maxima with
+coefficients one and two. This yields the stated bound.
+
+A visit forces $F\ge1$. With $l=2Mh$, \eqref{eq:energy}
+gives probability at most
+\[
+        C\left(\frac r n+\frac{h}{rn}
+                      +\frac{hr}{n^3}\right)
+                 \le C'\frac{\sqrt h}{n}.
+\]
+Union over the three wires and add the degenerate
+triple and truncation costs. This proves the lemma.
+\end{proof}
+
+\paragraph{Why an epoch starts afresh.}
+The vacancy argument needs an iid word at the start of
+its own epoch and a specified slot independent of that
+word. We use the enlargement $F_h$ solely to provide
+these conditions. In particular we never condition
+the vacancy calculation on a label having survived the
+previous epoch.
+
+\newpage
+\section{Charging conflicts and completing the proof}
+Consider the epoch from $wh$ to $2wh$ proposals
+for $h=1,2,4,\dots$ up to a final doubling of order $n^2$.
+Condition on $F_h$ satisfying Corollary~\ref{cor:size}.
+Track a hypothetical label in the true process from
+each slot in $F_h$ until its first dangerous contact.
+By Lemma~\ref{lem:envelope} this starts from an iid
+word independent of the set. Ignore the $O(R)$ boundary
+slots by counting each once. For the others use
+Lemma~\ref{lem:vacancy} and the spatial tail bound on
+page 9. Except with probability $e^{-\Omega(n)}$ the
+number of positions in $F_h$ with such a contact is at most
+\begin{equation}\label{eq:danger}
+    C\left(\frac{M}{\sqrt h}\cdot\frac{\sqrt h}n
+                     +nR+R\right)=O(M/n).
+\end{equation}
+The same statement holds from time zero to $w$ proposals
+with $F$ all slots and $h=1$.
+
+At a conflict call it witnessed if at least one currently
+touched active label actually has a dangerous contact.
+That label has remained active throughout the epoch so far.
+It has had no previous dangerous contact during the epoch,
+since any such contact would already have forced a conflict.
+Its position at epoch start was counted in \eqref{eq:danger}.
+Different witnessed conflicts use different labels since
+all touched active groups retire. Consequently the number
+of witnessed conflicts is at most the quantity bounded in
+\eqref{eq:danger}.
+
+To bound \emph{all} conflicts, return to the first conditioning
+on page 6, without conditioning on $F_h$ or on
+\eqref{eq:danger}. At a proposal write $I$ for the conflict
+indicator and $J$ for a witnessed conflict. After revealing
+the location and deciding $I$, but before materializing
+hidden orders, $\Pr[J=1\mid\text{history}]\ge I/16$.
+Take $a=(1-e^{-1})/16$. Then
+$\E[\exp(aI-J)\mid\text{history}]\le1$.
+Iteration over an epoch gives, except with probability
+$e^{-n}$,
+\[
+                    a\sum I\le \sum J+n .
+\]
+Intersect this high-probability conclusion with the
+unconditional bound on witnessed conflicts. Each conflict
+reads at most four blocks. Thus each epoch costs $O(M/n)$
+reads with the required failure bound.
+
+\newpage
+\begin{proof}[Conclusion of Theorem~\ref{th:main}]
+An initial block using fewer than twelve wires has probability
+$O(1/n)$ by a union bound. These events are independent, so
+at most $O(M/n)$ such blocks are read except with exponentially
+small probability by an exponential moment bound. Use the
+initial $w$ proposals and the dyadic epochs until
+$wH$ proposals with
+$H=2^{\lfloor\log_2 n^2\rfloor}$. This costs
+$O((M/n)\log n)$ reads. At the end Corollary~\ref{cor:size}
+costs another $O(M/\sqrt H)=O(M/n)$ reads to materialize
+every remaining active group. The failure probability over
+all these events is $e^{-\Omega(n)}$.
+
+The original lazy walk has $\mathrm{Bin}(T,1/2)$ proposals.
+Since $wH=o(T)$, it has fewer than $wH$ with probability
+$e^{-\Omega(T)}$. The lazy schedule is independent of
+the proposal stream. Finish as on page 6, including the
+fallback for short schedules. With the optional cap, couple
+to the exact algorithm up to its first excess query.
+The mismatch probability bounds total variation of the
+joint observations, including the whole input. This
+proves the theorem.
+\end{proof}
+
+\paragraph{Cost and boundary cases.}
+All the simulation steps involve polynomially many slots,
+times, and gates. There are only 24 order hypotheses per
+active group. All uniform integers can be drawn by binary
+rejection with a fixed valid fallback after $n^2$ trials
+per choice at additional joint error $\poly(n)2^{-n^2}$.
+The exact version uses ideal finite draws or expected
+polynomial time. The proof never closes the physical
+chain into a circle. Only an internal probability estimate
+uses a circular comparison. The first and last starts
+are valid, ties in a class and redraws to self remain
+allowed, and the uncovered fragments are known from
+the start. For small widths or short schedules the
+fallback is exact. The read bound is asymptotic. No
+irreducibility or mixing assumption was used.
+\end{document}

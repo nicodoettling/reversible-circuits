@@ -1,0 +1,376 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A compact sampler beyond linear length}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\SSS}{\mathcal S}
+\newcommand{\CP}{\mathcal C}
+\newcommand{\wires}{\operatorname{supp}}
+\newcommand{\light}[2]{\href[page=#1]{light.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink} A compact sampler beyond linear length\par}
+{\large Local tests on at most four gates and a product certificate on sparse inputs\par}
+
+\status{Target}
+Use the $d=n\binom{n-1}{2}$ positive Toffolis on
+$n\ge3$ wires, with distinct wires and unordered
+controls. For a product $P$ of $k$ gates on the
+physical inputs, sample uniformly from its entire
+length-$k$ class. The product acts rightmost
+first. We describe orders in execution order and
+reverse them to form words.
+
+\begin{theorem}\label{main}
+Let $W$ be any length-$k$ word with the property
+\[
+  \boxed{\quad
+   \left|\bigcup_{i\in I}\wires(W_i)\right|\ge 2|I|
+      \qquad(2\le |I|\le4).
+        \quad} \tag{S}
+\]
+Every other length-$k$ word with the same images
+on inputs of weights two and three is obtained
+by commuting adjacent gates of $W$. In particular
+it has exactly the same product on every input.
+No condition on that other word is needed.
+
+From just these images one can detect whether a
+word satisfying (S) realizes the images, and if
+so recover the gates and all their necessary
+precedences. Exact uniform sampling then takes
+expected polynomial time. With any specified
+$2^{-b}$ variation allowance the running time
+is worst-case polynomial also in $b$.
+
+For iid uniform $W$, (S) holds with probability
+tending to one whenever $k=o(n^{5/4})$.
+\end{theorem}
+
+\status{Meaning}
+The theorem permits short cycles and two gates
+with the same controls. It applies at every fixed
+multiple of $n$, unlike the \light{1}{first
+certificate}. It does not cover nonempty identity
+products. All results are author arguments for review.
+
+\newpage
+\section{Consequences of the support condition}
+Identify an input with its set of one bits.
+Write a gate as $(C,z)$, toggling $z$ whenever
+the two wires of $C$ are set. Its support is
+$C\cup\{z\}$. An execution of the toggle is called
+a firing. Throughout the proof fix an original
+word $W$ with (S) and use only its local structure
+to analyze competing words.
+
+\begin{lemma}\label{local}
+If two original gates meet in two wires, their
+union $B$ has size four. Every third gate meets
+$B$ in at most one wire. Different pairs meeting
+in two wires have disjoint support unions.
+Moreover, if a third gate $a$ meets $B$, it has
+two new wires, and no fourth gate can have both
+controls contained in $B\cup\wires(a)$.
+\end{lemma}
+\begin{proof}
+Two identical supports would violate (S) at two.
+Adding a third gate to a four-wire union must
+give at least six wires. Thus it meets that union
+in at most one. Two pairs of the stated kind
+cannot share a gate, and for four gates the two
+unions must use at least eight wires altogether.
+A third gate meeting $B$ gives exactly six wires.
+A fourth with both controls inside would yield
+at most seven.
+\end{proof}
+
+Call $\CP$ the original set of distinct control
+pairs. Any control occurs at most twice. For
+$C\in\CP$ there are three possibilities.
+\begin{enumerate}
+\item A single gate $(C,z)$ with no other control
+in its support. Call it a simple gate.
+\item A single gate $(C,z)$ with a different
+control $D$ in its support. Write $C=\{x,y\}$,
+$D=\{x,z\}$ after relabeling. The companion is
+$(D,w)$ for $w\notin C\cup\{z\}$.
+\item Two gates $(C,z),(C,w)$ with $z\ne w$.
+\end{enumerate}
+The last two possibilities use the four-wire
+union $B=C\cup\{z,w\}$ of Lemma~\ref{local}.
+No other gate can have its controls inside $B$.
+In case 2 the companion is simple.
+
+\newpage
+\section{What weight two reveals}
+A two-set outside $\CP$ never changes. At a control
+in $\CP$, starting with just that pair, only the
+following outputs occur:
+\[
+\begin{array}{c|l|l}
+ \text{case}&P(C)&\text{controls inside }P(C)\\ \hline
+ 1 & C\cup\{z\} & C\\
+ 2 & C\cup\{z\}\text{ or } C\cup\{z,w\} & C,D\\
+ 3 & C\cup\{z,w\} & C
+\end{array}
+\]
+In case 2 the companion fires exactly when it
+follows $(C,z)$ in execution order. In case 3
+both gates fire. No external controls are activated
+by Lemma~\ref{local}. For a simple gate there is
+just one firing by definition.
+
+This already determines the original gates.
+Read $\CP$ as the set of changed two-sets. An
+output of size three identifies its extra wire.
+For an output of size four with only $C$ inside
+as a control, the two extra wires are the two
+targets at $C$. When another control $D$ is
+inside, the single target at $C$ is the unique
+element of $D\setminus C$. The next steps prove
+that a word without (S) cannot realize these same
+outputs in a different way.
+
+\begin{lemma}\label{budget}
+Any length-$k$ word $W'$ agreeing on weight two
+has the same multiset of control pairs as $W$.
+\end{lemma}
+\begin{proof}
+Write $m=|\CP|$, $r=k-m$. There are $r$
+double controls in $W$. In $W'$ each changed
+two-set must use its control pair at least once
+for the first firing. Any control not in $\CP$
+that occurs at all must occur at least twice.
+Indeed on that two-set the final image is the
+input. Both first and last firings must have those
+controls, and a single firing cannot return to
+the initial state.
+\newpage
+Suppose $b$ of the $r$ original double controls
+occur only once in $W'$. For each such $C$, the
+output has two extra wires, so a last firing
+distinct from the first is necessary. Its controls
+are contained in the four-set $P(C)$. The only
+member of $\CP$ inside is $C$ itself, already
+used. Thus a control outside $\CP$ occurs there.
+The four-sets for distinct double controls are
+disjoint by Lemma~\ref{local}. These $b$ new controls
+therefore require at least $2b$ positions.
+The total is at least
+\[
+                    m+(r-b)+2b=k+b .
+\]
+This forces $b=0$ and exhausts all positions,
+proving the claim.
+\end{proof}
+
+For a simple gate the first and last firings on
+its control input must be the same unique gate
+since only that control lies in the output.
+Its target is forced even in $W'$.
+
+\section{Ruling out an unrelated first target}
+Use case 2 or case 3, with $B=C\cup\{z,w\}$.
+Suppose the first gate on input $C$ in $W'$
+targets a wire $v$ outside $B$. Until that firing
+the state is $C$. Immediately afterwards it is
+$C\cup\{v\}$. Besides $C$, any usable control
+has to be $\{v,x\}$ with $x\in C$.
+
+\begin{lemma}\label{neighbor}
+There is at most one original gate with such
+a control. If present, it is simple, its target
+is outside $B\cup\{v\}$, and firing it at this
+point cannot enable any further gate other than
+one of the original pair.
+\end{lemma}
+\begin{proof}
+Such a gate $a$ meets $B$, so it adds two new
+wires including $v$ and its target. A second
+candidate or any other control in its support
+would be a fourth gate with controls in
+$B\cup\wires(a)$, forbidden by Lemma~\ref{local}.
+Thus $a$ is simple, its target in $W'$ is fixed,
+and after it fires all one bits are still within
+the same six-wire union. No fourth gate is enabled.
+\end{proof}
+\newpage
+In case 2 the companion needs $z$, which is
+still absent whether or not the extra simple gate
+fires. The unique gate at $C$ was already used.
+Thus the output cannot contain $z$, a contradiction.
+In case 3 the last firing must again have controls
+$C$ by Lemma~\ref{budget} and the table. Before it,
+neither $z$ nor $w$ has been set. One final toggle
+cannot produce both. This also contradicts the table.
+
+Consequently the first target is in $B\setminus C$.
+In case 2 choosing $w$ instead of $z$ enables
+no companion and no external gate, and the output
+would lack $z$. In case 3 no other controls are
+available between the two gates at $C$, so both
+extra wires must be their targets in some order.
+This proves equality of the gate multisets from
+weight-two agreement alone.
+
+\section{Small inputs determine the remaining order}
+Take any two gates $i,j$ with $t_i\in C_j$.
+Let $S=\wires(i)\cup\wires(j)$. It has size
+four or five. If four, no third gate has controls
+inside by Lemma~\ref{local}. If five, a gate with
+controls inside must add a fresh target by (S)
+at size three. After this addition, no fourth
+gate can have its controls inside the enlarged
+six-set by (S) at size four. In particular there
+is at most one such third gate.
+
+Thus on any input supported in $S$, the projection
+of the computation onto $S$ is exactly the
+two-gate computation. A possible third gate can
+only change a fresh bit that neither of the pair
+reads. No further gate can fire, by induction on
+the ordered list. The argument applies to both
+words since the gate sets agree.
+
+Test on
+\[
+                         C_i\cup(C_j\setminus\{t_i\}).
+\]
+Its size is two or three. In order $j,i$ the first
+gate is inactive, then $i$ sets $t_i$. In order
+$i,j$ the same bit is set and then $t_j$ is
+toggled. This proves that the two orders give
+distinct projections even if $t_j\in C_i$.
+\newpage
+\section{Recognition and the sampler}
+The reconstruction can be used without knowing
+the original word.
+\begin{enumerate}
+\item From the weight-two table recover the proposed
+gate set by page 3. Reject malformed cases. Check
+that it has exactly $k$ distinct gates and satisfies
+(S), by enumerating the sets of at most four indices.
+\item Determine each required precedence by the
+projected comparison on page 5. Reject incompatible
+images or cyclic orders. Take a topological ordering
+and verify all supplied images of weights two and
+three by evaluation of this word.
+\item On success the reconstructed word itself meets
+(S) and realizes those images, so the proof applies
+to it. Conversely every realizable table with such
+a word passes the checks.
+\end{enumerate}
+
+Any incomparable pair in the resulting partial order
+has neither target in the other controls, so its
+gates commute. All linear extensions are linked by
+swapping adjacent incomparable elements, as shown
+in the \light{4}{first certificate}. The extensions
+therefore realize exactly the desired product class.
+Distinct gate labels ensure a bijection. The
+\light{5}{exact corrected sampler} gives the claimed
+expected running time. Alternatively use the lazy
+adjacent-swap sampler there with the indicated
+worst-case time and variation. Arithmetic, table
+queries and verification all take polynomial time
+in $n,k$ and the cost of evaluating $P$.
+
+\paragraph{The necessary promise.}
+To infer the full action of a black box from these
+small inputs, it is essential that some length-$k$
+positive Toffoli representative exists. If one is
+given such a word, one may directly check (S)
+and read the order from the word. The force of
+the theorem is that the target includes every
+other length-$k$ representative, even though its
+form is not known in advance.
+
+\paragraph{Same-product local moves.}
+These adjacent swaps are valid local moves. At
+$k\ge4$ every adjacent pair can be included in an
+ordinary four-gate window, so the entire product
+fiber is connected by the corresponding four-slot
+edits. The sampler here uses the stated adjacent
+chain, with no global conclusion about other products.
+
+\newpage
+\section{Random words}
+For any $2\le u\le4$ a violation at size $u$
+is contained in some $2u-1$ wires, for $n\ge7$.
+By independence the probability of at least one
+violation is bounded by
+\[
+  \sum_{u=2}^4\binom{k}{u}\binom n{2u-1}
+            \left(\frac{\binom{2u-1}3}{\binom n3}\right)^u
+  = O\left(\frac{k^2}{n^3}+
+            \frac{k^3}{n^4}+\frac{k^4}{n^5}\right).
+\]
+In particular $k=o(n^{5/4})$ suffices for probability
+of success tending to one. This completes
+Theorem~\ref{main}. No converse on the largest
+possible regime is asserted here. For $k=\Theta(n)$
+the exceptional probability is $O(1/n)$.
+This would still be too large to absorb directly
+into the precision of Assumption B.
+
+\paragraph{Examples and limits.}
+The empty word and every single gate satisfy (S).
+Any two gates with different supports satisfy (S),
+including two with the same controls. For instance
+$(\{1,2\},3),(\{1,2\},4)$ admit exactly two
+orders, and both are now certified.
+Three gates whose supports form a loose triangle
+also satisfy (S). Odd lengths do not pose a parity
+restriction. At $n=3$ only lengths zero and one
+can satisfy (S), and at $n=2$ there are no gates.
+A nonempty identity product has no changed
+weight-two inputs and cannot pass. Distinct gates
+on one triple fail (S) even though a given word
+on that triple may be easy to classify.
+
+\paragraph{Conditional identity law.}
+For a certified $P$, draw two independent exact
+representatives and reverse the second list.
+Concatenation is uniform over length-$2k$ identity
+words conditioned on the first half having product
+$P$. This law does not give the global uniform
+identity distribution, which requires product
+weights proportional to $|\Omega_k(P)|^2$.
+\end{document}

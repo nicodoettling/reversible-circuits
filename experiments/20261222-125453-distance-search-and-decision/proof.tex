@@ -1,0 +1,1035 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Proof search in the four-gate graph}
+\fancyhead[R]{\small\color{ink}Research note \quad 22 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} Short proofs, distant circuits and the law of the starting word\par}
+{\large From a binary code assumption to a planted Toffoli walk\par}
+
+\status{Scope} Author arguments for review. The security premise on
+binary codes is independent of the rewrite walk. The ordered-product
+and padding constructions in \secB{} are project dependencies.
+We identify explicitly where the ordinary walk still differs.
+
+\section{What changes when the problem is planted?}
+
+Suppose a prover gets two entire Toffoli circuits $X,Y$. We want
+a path of at most $T$ legal edits between them. The prover can
+succeed with \emph{any} such path. The most useful distribution is
+the ordinary one, denoted by $\mu$. Draw $X$ uniformly and run
+the walk for $T$ attempts to get $Y$.
+
+In this note a second experiment keeps $X$ uniform. Before walking,
+free some slots in $X$ by removing equal pairs. Insert a circuit
+built from a public verification problem, leaving the total number
+of slots unchanged. The pair of output lists is all the observer
+sees. We prove the following results in this order.
+
+\begin{enumerate}
+\item A short Boolean refutation using local inferences and fresh
+gate variables gives a short, constructible path for a word that
+tests whether the formula holds and its reserved work bits are zero.
+The word is fixed before the refutation is known. Every edit is
+correct on dirty inputs too.
+\item A fixed-weight decision version of learning parity with noise
+(dual LPN) gives two indistinguishable sources of Boolean systems.
+One comes with short local refutations. The other comes with
+solutions. This gives a hard distribution of nearby versus
+inequivalent full circuits. Any sound proof search on the nearby
+branch has small success.
+\item With an additional long-proof premise, both branches can have
+the same permutation, yet one has a short path and the other is
+far even with arbitrary common padding. In this version the search
+conclusion concerns bounded paths.
+\item The remaining comparison to $\mu$ can be quantified separately.
+For search, a one-sided transfer of rare events suffices. For B,
+a comparison that ignores only one label can lose the entire signal.
+\end{enumerate}
+
+\status{Reading guide} The true and false labels below always refer
+to the specified decision. A short proof that two circuits agree is
+also a certificate of a YES answer. A certificate of disagreement
+is one input. The first pair is thus a distribution on a disjoint
+NP pair even though unrestricted equivalence belongs to coNP.
+
+\newpage
+\section{Model and a local Boolean proof system}
+\label{sec:local}
+Use ordinary positive Toffolis on distinct wires with unordered
+controls. Products act rightmost first. All-state equality includes
+all settings of auxiliary wires. A legal edit replaces a contiguous
+nonwrapping four-gate block by any other four gates with the same
+product. Distance at a specified width and length is the minimum
+number of edits, with infinity allowed. Shorter length-preserving
+edits extend to four slots by retaining neighbours when the total
+length is at least four.
+
+For the walk let $n\ge26$ be even, $d=n\binom{n-1}{2}$,
+$M=2n^4+5$, $w=M-3$, $T=M^3$ and
+\[
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+Each $R_i$ samples uniformly from all ordered quadruples of the same
+product at $i$, including the current one. Write $\pi$ for the
+independent uniform law on all $M$ letters. We make no identity
+conditioning. In $\mu$, $X\sim\pi$ and $Y\sim K^T(X,\cdot)$.
+B compares this pair, with an independent uniform mark $I$ given,
+to the pair with $Y$ instead drawn after forcing $R_I$ just before
+the $T$ attempts. All tests are nonuniform classical Boolean
+circuits with advice fixed before sampling. The B gap is an
+absolute difference of acceptance probabilities.
+
+\begin{definition}[Local deductions with extensions]\label{def:lc}
+Fix a sufficiently large absolute constant $b$, for example $128$.
+The input $C$ is a conjunction of truth-table constraints, each on at
+most four variables. Derived constraints may use $b$ variables. A proof may introduce a fresh variable defined by
+a Boolean function of at most two available variables. It may add a
+constraint implied by earlier ones if the premises and conclusion
+use at most $b$ distinct variables in total and there are at most
+$b$ premises. A refutation ends with the constant false constraint.
+Size counts variables, constraints and their explicit descriptions.
+\end{definition}
+
+Every rule is sound. Local implications cost bounded work since
+$b$ is fixed. Extension definitions are acyclic. A deterministic
+calculation can be followed by introducing a definition per gate,
+then deriving gate values whenever the arguments are known.
+Equality of two copies of an acyclic calculation follows in the
+same way from pairwise equality of the inputs.
+
+This convention also records fixed-rule Frege calculations with
+extension variables at polynomial cost. Share identical subterms
+and introduce a gate for each connective. A fixed axiom scheme
+or inference is checked on its bounded skeleton, treating the
+substitution inputs as already named bits. A fixed larger skeleton
+can instead use a larger constant $b$. We use only the explicit
+rules in Definition~\ref{def:lc} in the constructions below.
+
+\newpage
+\section{From refutations to paths}\label{sec:to}
+Let $C$ have variables $x$ and let $L$ be a public upper bound
+on the size of the input and the number of proof lines, including
+extensions. Reserve $L$ base wires $z$ besides selectors $s,t$.
+The compiled word $W(C,L)$ is one controlled addition on register
+wires $i,j$,
+\begin{equation}\label{eq:target}
+    x_j\ \longleftarrow\
+    x_j+x_i\,s t\, C(x)\prod_{a=1}^L(1+z_a).
+\end{equation}
+All other wires are restored. Here and below a circuit being
+described as a toggle includes its specific implementation.
+
+\begin{theorem}[Short local proofs give short paths]\label{th:forward}
+There are polynomial bounds on the width, even padded length and
+number of edits in the following construction, all in $L+1$.
+One can generate $W(C,L)$ and a word $U$ consisting of equal pairs
+in polynomial time given $C,L$ in unary budget convention.
+If $C$ is satisfiable their products differ. Given a refutation as
+in Definition~\ref{def:lc} of the stated size, one can produce a
+legal path between them in polynomial time.
+The output lists do not depend on which proof is supplied.
+\end{theorem}
+
+\paragraph{Available word operations.}
+We give details because a semantic equality of products alone
+does not supply a short path. In the temporary calculus of \secB{}
+we may insert or remove adjacent equal gates, commute letters
+that commute, substitute four equal-product gates, and use the
+relay $ABAB=g$ with $A=T(x,i\to j)$, $B=T(x,j\to h)$,
+$g=T(x,i\to h)$. Lemmas 53.12--53.13 there convert each temporary
+edit at peak $H$ to $O(m)$ legal edits at any fixed $m\ge H+12$
+using pairs and an optional five-letter identity. We use even
+$m$ and even endpoint words so the endpoint padding consists of
+pairs alone.
+
+For a bounded constraint $c$ use the atom $s c$, a polynomial
+over $\F$ with no constant monomial. Use a word $E_{ij}(a)$
+adding $a x_i$ to $x_j$. Implement a variable by one gate, sums
+by concatenation and products by
+\[
+       [E_{ih}(a),E_{hj}(b')]=E_{ij}(ab'),\qquad
+       [A,B]=ABA^{-1}B^{-1}.
+\]
+Base wires and registers are separate. A balanced binary tree
+of commutators realizes a list of $r$ atoms with $O(r^2)$
+letters and $O(r)$ ancillary registers. Use disjoint internal
+registers. All registers may be dirty.
+
+\newpage
+\subsection{Local changes inside the product}
+\label{subsec:changes}
+
+We use the polynomial-cost rebracketing and rerouting proof of
+Lemma 53.9 of \secB{}, with the following details for bounded atoms.
+The rotation and its recursion there use only the base cases of one
+and two atoms, and the fact that words on disjoint register paths
+commute letterwise away from shared sources or shared destinations.
+For the base cases expand bounded expressions as XORs of nonempty
+square-free monomials. The expansion is a derivation. Use
+\[
+ [AB,C]={}^A[B,C][A,C],\qquad
+ [A,BC]=[A,B]\,{}^B[A,C],\qquad {}^A B=ABA^{-1}.
+\]
+Reroute the expanded monomial bracket off its conjugator by the
+variable case of Lemma 53.9. Only a source or only a destination
+is shared, so the conjugator cancels. Commute the resulting
+monomials after rerouting, contract repeated variables by the relay
+and cancel duplicates by inversion. Two equal bounded expressions
+then have the same normal form by uniqueness of the multilinear
+expansion on Boolean inputs. These are bounded operations even for
+two arbitrary atoms since their joint arity is bounded. This is the
+bounded-atom extension in \direct{}, with the polynomial recursion
+of Lemma 53.9 used for long lists.
+
+For completeness, to permute the long list it suffices to exchange
+adjacent factors. If a pair straddles the middle cut, move that cut
+by one to include both in one child. Recurse on that child in each
+of its two occurrences and rebalance. Above a constant size the
+child size is at most $\lceil r/2\rceil+1$. The two recursive calls
+and polynomial rebalancing work have polynomial total cost.
+All uses of a chosen subtree below are applied to each written
+occurrence in the commutator word. In a balanced tree there are at
+most $2^{\lceil\log_2 r\rceil}$ occurrences of any subtree.
+The inverse occurrences use reversed paths with inverted words.
+An inverted relay uses the equal four-letter replacement before
+contracting. Consequently a bounded product at a bounded-size
+dyadic subtree can be replaced by any semantically equal bounded
+product in polynomial work. Internal paths may be reset to the
+canonical choices after each operation.
+
+\paragraph{Construction.}
+Use factors $s c$ for all original constraints, the $L$ factors
+$s(1+z_a)$ and at least $L+256$ spare copies of $s$. Include the
+additional factors $s$ and $t$. Pad with more copies of $s$ to a power of two
+large enough for a fixed dyadic subtree containing $b+1$ factors
+and fillers. The resulting word implements \eqref{eq:target}.
+All costs, including the space for temporary changes, have a
+fixed polynomial upper bound, so the compiler can choose public
+upper bounds before it sees any proof.
+
+\newpage
+\subsection{Changing zero tests to extension equations}
+
+\begin{proof}[Proof of Theorem~\ref{th:forward}]
+Use one reserved $z_a$ for each extension $z_a=g_a(x,z_{<a})$.
+Implement the reversible evaluator $A$ by XORing $g_a$ into $z_a$
+in forward order on the slice $s=t=1$. In the multilinear expansion
+use $st$ for a constant one, $sx$ for a linear term $x$ and $xy$ for
+a quadratic term with distinct inputs. Denote the actual coefficient
+by $g_a^*$. Each term uses one Toffoli. We will transform
+the original word $W$ into
+\[
+                      A^{-1}W' A
+\]
+where $W'$ has each used zero factor replaced by the corresponding
+gate equation $s(1+z_a+g_a)$. This preserves the intended test on
+the guarded slice. There is also a local derivation of the change.
+Insert the cancelling words $A^{-1}A$ and $A^{-1}A$ on the two
+sides of $W$. Conjugate from the inside in forward gate order.
+For $G=T(p,q\to z_a)$ distribute the conjugation letter by letter
+using $GG$. A letter involving $z_a$ has the form
+$B=T(z_a,u\to v)$ with $u,v$ registers. Use the four-letter edit
+\[
+  GBGB\ \longleftrightarrow\
+  [T(p,u\to h),T(q,h\to v)]
+\]
+with fresh register $h$. Inserting $BB$ proves the substitution
+$GBG\mapsto E_{uv}(pq)B$. All other letters commute with $G$.
+No earlier equation uses $z_a$ and no later equation has yet
+replaced its zero test. This converts the one affected factor into
+$s(1+z_a+g_a^*)$. Group it with $t$ in a bounded subtree and replace
+$g_a^*$ by $g_a$ there, since $stg_a^*=stg_a$ on all inputs.
+Undo the grouping. The argument is valid for arbitrary values of
+the reserved wires. The size of an atom stays bounded throughout.
+
+For a proof line $c$ with premises $c_1,\ldots,c_k$, group the
+premise factors, one spare $s$ and selector fillers in a bounded
+subtree. Replace this spare by $s c$. This is an equality since
+$\prod c_i=\prod c_i\cdot c$. Retain all the premises for later uses.
+There is no expansion of a proof with shared lines into a tree.
+At the false line a factor is zero, so that word and all its
+ancestor brackets cancel. Cancel $A^{-1}A$ and restore the fixed
+padding. For satisfiable $C$, set the selectors and the source to
+one, the work bits to zero and choose a satisfying assignment.
+The destination changes. This proves both claims.
+\end{proof}
+
+\status{Guard restriction} The extra zero tests are part of the actual
+function. Dropping them would require a new derivation. In particular
+this argument does not automatically give short paths for the
+unguarded words in the earlier notes.
+
+\newpage
+\section{What a short path certifies}\label{sec:back}
+Let $W$ be the word above, $U$ its equal-pair counterpart and $Q$
+\emph{any} common suffix on any polynomially larger set of wires.
+Intervening edits may cross the join and use all the additional wires.
+
+\begin{lemma}[Refutation extraction]\label{lem:extract}
+Given a length-$h$ path from $UQ$ to $WQ$, there is a refutation
+of $C$ in Definition~\ref{def:lc} with size polynomial in
+$h$, width, total word length and $L$. It can be written in that time.
+For $C=C_1(x_1)\land C_2(x_2)$ on disjoint variables and a known
+satisfying assignment of $C_2$, the same conclusion holds for $C_1$.
+\end{lemma}
+\begin{proof}
+Use a symbolic input $a$ with the variables of $C$ on the data
+wires, selectors and source one, work bits and destination zero.
+Set other inputs to constants. Evaluate each word of the path
+starting at $Q^{-1}(a)$ using fresh extension variables for all gate
+outputs. Values on the common input propagate to the edited block.
+The two four-letter computations act identically by definition.
+Each such local equality follows by a bounded check using the
+at most 24 affected wires and the gates of the two blocks.
+One can name intermediate ANDs and XORs separately. Even with
+distinct copies of the 24 inputs this uses fewer than 128 variables
+and premises per output equality. Propagate equality through the
+remaining gates by the local gate rules. Propagate the final
+equalities along the path by transitivity one bit at a time.
+The two outside copies of $Q$ cancel the input circuit $Q^{-1}$
+by adjacent involutions, yielding agreement on $a$.
+
+The $U$ computation restores the destination. On the $W$ side
+introduce extension bits for each atom and product node.
+For every written occurrence of a bracket, the effect of its
+children gives the parent effect by the two XORs
+$b'(x_h+a'x_i)+b'x_h=a'b'x_i$. Record preservation of every other
+wire by equality gates. This is a bounded inference per wire per
+occurrence, reading the actual word tree. At a bounded atom one
+can expand the fixed computation and use a finite truth-table
+proof. For a compiled input table on $k\le4$ base bits, this can be done by
+introducing gates for prefix tests, deriving the value implications
+conditioned on each assignment, and combining complementary
+prefixes. The overhead per table depends only on $b$.
+Under the constraints of $C$ all factors evaluate to one, so the
+destination changes. This gives a contradiction. For the last
+claim substitute the given constants for $x_2$ from the outset.
+\end{proof}
+
+\status{Consequence} A subfamily with superpolynomial local
+refutation length gives long paths after every common suffix of
+polynomial size. The forward theorem has a resource qualification.
+Its word contains the number of guard bits selected before seeing
+the proof. The two directions are not a claim about arbitrary
+unrestricted proof systems.
+\newpage
+\section{An independent pair of Boolean distributions}\label{sec:code}
+Here is a security premise with no mention of a walk, proof system
+or obfuscator. See \href{https://cs.runi.ac.il/~elette/HSS_FSS-Survey.pdf\#page=20}
+{\emph{Function Secret Sharing and Homomorphic Secret Sharing},
+Definitions 1.2.1--1.2.2} for the general LPN and dual LPN conventions,
+including fixed-weight noise. We give our exact parameter choice
+and prove the distributional comparisons directly. We do not
+assume a worst-case decoding theorem.
+
+\paragraph{Hypothesis.}
+For integer $r\ge2$ set
+\[
+ m=8r^2,\quad d_0=4r^2,\quad q=6r^2,\quad h_0=4r^2+1.
+\]
+Let $H$ be a uniform binary $h_0$-by-$q$ matrix,
+$e$ an independent uniform vector of weight exactly $r$ in $q$
+bits and $u$ independent uniform on $h_0$ bits. Let $\eps_r(s)$
+be the maximal acceptance gap at size $s$ between
+\begin{equation}\label{eq:lpn}
+               (H,He)\qquad\text{and}\qquad(H,u).
+\end{equation}
+We will use either negligible $\eps_r(\poly(r))$ or the stronger
+rate $2^{-r^\eta}$ at every polynomial size for one $\eta>0$.
+This is a fixed-weight binary dual LPN assumption with independent
+matrix entries. Conditioning on full row rank changes each law by
+at most $2^{h_0-q}$ by a union bound over nonzero row combinations.
+All statements below specify which rate is needed.
+
+\paragraph{The public verification problem.}
+For an $m$-by-$d_0$ matrix $A$ and an $m$-vector $b'$ over $\F$,
+use the Boolean constraints
+\begin{equation}\label{eq:code}
+   C(A,b'):\quad Au+v=b',\qquad \wt(v)\le r .
+\end{equation}
+Here $u,v$ and the checking wires are existential variables
+of the constraint system. They are separate from the uniform
+vector in \eqref{eq:lpn}. Use XOR chains for each row and a
+prefix threshold counter capped at $r+1$ for the weight check.
+Write each gate equation and each required output as an individual
+constraint. Matrix entries are constants. The layout and the
+size bound are public.
+
+\begin{itemize}
+\item For $\mathcal S$, draw $A,u$ independently uniform, $v$ uniform of
+weight $r$ and set $b'=Au+v$. This gives a satisfying assignment.
+\item For $\mathcal R$, in the $m$ rows of $[A\mid b']$ choose $r+1$
+ordered disjoint sets of size $r+1$ uniformly. In each choose a
+uniform tagged position. Draw all untagged rows independently
+uniform. Set each tagged row to the sum of its other $r$ rows
+plus the vector $(0,\ldots,0,1)$.
+\end{itemize}
+Only $A,b'$ are the public parameters. No tags or witnesses are
+required as input to the circuit compiler.
+
+\newpage
+\subsection{Two comparisons to the uniform matrix}
+\begin{proposition}\label{prop:code}
+The two public laws in Section~\ref{sec:code} have gap at most
+\[
+        (r+2)\eps_r(s')+O(2^{-\Omega(r^2)}),\qquad
+                  s'=\poly(r,s).
+\]
+The bound holds for every size-$s$ test. All draws may use exact
+finite choices, with private coins fixed by averaging for circuit
+bounds.
+\end{proposition}
+\begin{proof}
+For $\mathcal S$ discard the last coordinate of a challenge
+\eqref{eq:lpn} and the corresponding row of $H$. Append independent
+uniform columns to obtain an $(m-d_0)$-by-$m$ matrix. Uniformly
+permute its columns and call it $B$. In the first world the challenge
+vector remaining is precisely $Bv$ for a uniform weight-$r$ vector
+$v$ independent of $B$. This follows by padding the noise with
+zeros and using that the permuted matrix is independent of the
+permutation. In the second world the vector is independent uniform.
+
+For full rank $B$, draw $A$ as an ordered uniform basis of
+$\ker B$ written in columns. Draw $b'$ uniformly in the affine
+solution space for the challenge vector. In the first world
+$b'$ is uniform on $v+\operatorname{im}A$, and in the second it is
+uniform in $\F^m$. In both cases $A$ is uniform among full column
+rank matrices by invariance under the general linear group.
+The probabilities of a rank exception for $B$ and unrestricted
+$A$ are at most $2^{-d_0}$ and $2^{d_0-m}$. Use a common default
+on rank failure. Uniform basis sampling uses linear algebra and
+a uniform invertible change of basis, which can be drawn by choosing
+successive vectors outside the span so far. The randomized map
+can be implemented at polynomial circuit overhead. This proves
+the first comparison.
+
+For $\mathcal R$, plant one equation on rows at a time. At each
+step draw the preceding groups with their planted values and choose
+a uniform unused tag. There are at least
+$m-r(r+1)-1\ge q$ unused nontag positions. Embed the $q$ independent
+columns of $H$ as rows in an ordered uniform selection of these
+positions. Use independent uniform data in all remaining positions.
+Write the challenge vector plus the last unit vector at the tag.
+In the first world the hidden support chooses $r$ uniform other
+rows without replacement in the available positions. They and the
+tag have exactly the next planted law. In the second world the tag
+is independent uniform. We need no knowledge of the support,
+because all later groups in this comparison are still unplanted.
+Sum over the $r+1$ successive comparisons and use the triangle
+inequality through the uniform matrix.
+\end{proof}
+
+\newpage
+\subsection{Why the inconsistent instances have short proofs}
+\begin{lemma}\label{lem:cert}
+Every draw from $\mathcal R$ has a polynomial-size refutation
+in Definition~\ref{def:lc}. Given the private groups the sampler
+can compute that proof in polynomial time.
+\end{lemma}
+\begin{proof}
+XOR the row equations in one planted group. Each column of $A$
+has even sum, while the corresponding entries of $b'$ sum to one.
+Thus the XOR of the $v$ bits in the group is one. This calculation
+has a local proof. Name partial sums of both sides with fresh gates.
+Concatenate the row chains by associativity, permute summands by
+adjacent exchanges and cancel duplicate variables. A reassociation
+or exchange changes a bounded fragment, with any remaining equalities
+propagated gate by gate. The relations $x+x=0$ and $x+0=x$ are local.
+This is polynomial even using fresh full copies and quadratic sorting.
+For each group derive its OR is one by following the implication
+from zero prefix OR to zero prefix XOR.
+
+Here are details about the counting inference, since treating all
+the group outcomes as one inference would violate the arity bound.
+For an ordered list of bits write $p_{i,j}$ for the threshold
+of at least $j$ in the first $i$ bits. Use the gates
+\[
+ p_{i+1,j}=p_{i,j}\lor(p_{i,j-1}\land v_{i+1}),\qquad
+ p_{i,0}=1,\quad p_{0,j}=0\quad(j>0).
+\]
+Only $j\le r+1$ is used. On swapping adjacent bits $x,y$, the
+threshold after both is
+\[
+ p_j\lor(p_{j-1}\land(x\lor y))
+                \lor(p_{j-2}\land x\land y)
+\]
+for the old thresholds $p_j$, with $p_{-1}=1$. This bounded
+identity and propagation through the common suffix prove equality
+of the outputs for each adjacent swap. Thus we can work in the
+order listing the planted groups first, one after another.
+
+If threshold $j$ holds before a group, it persists. From the
+recurrence, derive after each bit of that group that its current
+prefix OR implies threshold $j+1$. This is a bounded implication from
+the previous implication, the prefix OR update, persistence and
+the threshold update. Start at $j=0$. Each complete group therefore
+increases the guaranteed threshold by one. The final threshold
+$r+1$ is true, contradicting the required output.
+\end{proof}
+
+\status{Role of the secret} The choice of groups supplies a
+polynomial path to the sampler via Theorem~\ref{th:forward}. The
+challenge contains just circuit descriptions. There is no assumption
+that a solution of a system failing the weight test can be extracted
+from those descriptions.
+\newpage
+\section{Two samplable laws on full gate lists}\label{sec:planted}
+
+Choose a fixed small rational $\rho>0$ and $r=\lfloor n^\rho\rfloor$.
+Use a common public budget $L=\poly(r)$ covering the refutation
+in Lemma~\ref{lem:cert}. Reserve a fixed part of the formula space
+for an optional 3-CNF $J$ on fresh variables with description length
+at most $3r$. We pad unused slots with constants. The following
+construction is public given $J$. First use $J=\mathrm{true}$.
+The next section specifies different choices.
+
+For $C=C(A,b')$ let $V=W(C\land J,L)$ be the word in
+Theorem~\ref{th:forward}, enlarged as described below, and let
+$U$ consist of equal pairs. The words have common even length $l$.
+Choose $\rho$ small enough that the wire bound fits, $l\le n^\alpha$
+for a prescribed constant $0<\alpha<1$, and the known refutation
+path from $U$ to $V$ for $\mathcal R$ takes at most $M$ edits.
+All costs for fixed-size substitutions can be chosen independently
+of $n$ by using only the designated wires. The choices are possible
+because all these bounds are polynomial in $r$. Use the experiment
+only above the finite fit threshold.
+
+\paragraph{Sampling.}
+Draw $X\sim\pi$ independently of the verification problem.
+Scan the disjoint pairs $(1,2),(3,4),\ldots$ of $X$. If there are
+at least $l/2$ equal pairs, delete the first $l/2$ to obtain $Q$.
+Return the two unmarked words
+\begin{equation}\label{eq:plant}
+                        (X,Y),\qquad Y\gets K^T(VQ,\cdot).
+\end{equation}
+We use no preliminary alignment in this experiment. One may first
+redraw a product-selected alignment as in Section 53.12, at cost
+at most $w$ additional edits. Use the same convention on both
+branches. Write $\nu_{\mathcal R},\nu_{\mathcal S}$ for the two
+laws when the system is respectively refutable or satisfiable.
+
+To ensure exact claims on distances we use the following common
+public defaults. If extraction fails, use $X=UQ$ for a fresh uniform
+suffix $Q$. If the walk makes more than $3T/4$ nonholding attempts,
+replace the walk by holds. These conventions affect each law by at
+most
+\[
+           \xi_n=e^{-n/4}+e^{-T/8}.
+\]
+Indeed the number of available equal pairs is binomial with mean
+$\lfloor M/2\rfloor/d\ge2n$ and $l/2\le n$. A binomial lower tail
+bounds the first exception. A fair coin upper tail bounds the second.
+The original unmodified $X$ and ordinary $K^T$ give the same
+conclusions with an explicit $O(\xi_n)$ statistical error.
+No bit, proof, assignment, prefix, extraction record, or walk tape
+is passed as auxiliary input.
+
+\newpage
+\begin{theorem}[Hard search on a planted walk]\label{th:plant}
+Put $J=\mathrm{true}$. All draws of $\nu_{\mathcal R}$ admit a
+sampler-known path of at most $T$ legal edits. All draws of
+$\nu_{\mathcal S}$ have different products. For each fixed
+polynomial-size test or prover, with polynomial overhead $s'$,
+\begin{align}
+ \gap(\nu_{\mathcal R},\nu_{\mathcal S})
+      &\le D_r=(r+2)\eps_r(s')+2^{-\Omega(r^2)},\label{eq:gap}\\
+ \Pr_{\nu_{\mathcal R}}[\text{an accepting proof is produced}]
+      &\le D_r. \label{eq:search}
+\end{align}
+The second assertion holds for any fixed polynomial-time sound
+verifier of equality and polynomial proof bound. In particular
+it holds for finding \emph{any} path of at most $T$ edits.
+Balanced equivalence prediction has excess at most $D_r/2$.
+\end{theorem}
+
+\begin{proof}
+Move the chosen pairs to the front by $baa\leftrightarrow aab$
+and recolor to $U$, at most $(l/2)(M+1)$ edits. The product is
+unchanged. In the first branch follow the proof path in the prefix,
+retaining $Q$, then the sampled trajectory. For large widths,
+\[
+           w+(l/2)(M+1)+M+3T/4<T .
+\]
+On fallback the extraction path is empty. In the second branch a
+satisfying input makes $V$ nonidentity. Equality $VQ=Q$ is then
+impossible by cancellation. One can exhibit a disagreeing input
+by applying $Q^{-1}$ to the toggled test input.
+
+The public pair is an efficient randomized function of $A,b'$ alone
+and fresh coins with the same postprocessing on both branches. The
+sampler need not exhibit its certificates. The gap bound follows
+from Proposition~\ref{prop:code}, since $n$ is polynomial in $r$.
+A prover followed by the verifier accepts with probability zero
+on the second branch, proving \eqref{eq:search}.
+\end{proof}
+
+All exact draws in this paper can use finite uniform integers with
+polynomially many bits. The choices in the walk can use a uniform
+integer modulo $(d^4)!$ and reduction modulo the current class size.
+For strict polynomial time with fair bits, use bounded rejection
+and legal defaults at every step. With $n^2$ trials per integer
+the exceptional probability is $\poly(n)2^{-n^2}$. Choose a valid
+default of the indicated combinatorial type, preserving both labels.
+Fixing independent simulation coins by averaging gives the same
+bounds for deterministic tests up to the displayed size overhead.
+
+\status{Rate} Negligible dual LPN advantage gives negligible search
+success. For $\eps_r\le 2^{-r^\eta}$ the bound is
+$2^{-n^\gamma}$ for every fixed $\gamma<\rho\min(\eta,2)$
+and all sufficiently large $n$. Defaults compared to the unmodified
+laws impose the additional restriction $\gamma<1$.
+
+\newpage
+\section{Switching from inequivalence to long distance}
+\label{sec:long}
+To get hard pairs with the \emph{same} product on both branches,
+take an unsatisfiable $J$. On $\mathcal R$ the short proof ignores
+$J$. On $\mathcal S$ any short rewrite proof refutes $J$, because
+a satisfying assignment of $C$ can be substituted into the proof.
+We give both a worst-case and a distributional version.
+
+\paragraph{Connectivity without an efficient path.}
+Choose the common length $l$ and wire reserve large enough for
+the following derivation as well as Theorem~\ref{th:forward}.
+Every unsatisfiable conjunction of bounded input constraints gives
+a connected pair $U,V$. To see this directly, reserve one extra
+copy of $s$ per data variable among the product leaves. For an
+unassigned bit $x$ use $s=s(1+x)+sx$ over $\F$. Move its reserved
+factor to a root child on its own and expand the bracket by the
+second sum identity of Section~\ref{subsec:changes}. This gives a
+product of the two child words, one in a conjugation. Rebalance
+each child before recursion. Conjugations may be kept until that
+child disappears. At a full assignment some constraint fails.
+Group that factor and its at most four assigned bits in a bounded
+subtree. Their guarded product vanishes. Cancel up the tree.
+Pending words at each depth have polynomial length and there
+are only polynomially many levels. The proof may have exponentially
+many leaves, but uses polynomial peak space and a polynomial
+register pool. The fixed-length simulation applies. Increasing the
+budget at the start also enlarges the polynomial cost of a short
+path by at most a polynomial. Choose $\rho$ only after these changes.
+
+\begin{theorem}[Robust separation]\label{th:robust}
+For any fixed $a>0$, set $B_n=\lceil 4T+n^a\rceil$.
+There are two sufficient premises for choosing $J$ so that
+simultaneously for \emph{every} satisfiable allowed $C$ and
+\emph{every} suffix $Q$ to length $M$,
+\begin{equation}\label{eq:far}
+         U\leftrightarrow^* V,\qquad
+          \dist_M(UQ,VQ)>B_n .
+\end{equation}
+\begin{enumerate}
+\item In a fixed padded encoding, no nondeterministic polynomial-time
+machine decides 3-CNF unsatisfiability correctly at all inputs of
+infinitely many lengths. Then a nonuniform choice works at every
+large width. With only $\NP\ne\coNP$ we obtain arbitrarily large
+polynomial intervals as specified below.
+\item At the relevant lengths $J$ is unsatisfiable and has no local
+refutation of size $r^b$ for a sufficiently large fixed $b$.
+This second statement uses Definition~\ref{def:lc}, independently
+of any nonuniform algorithmic lower bound.
+\end{enumerate}
+\end{theorem}
+
+\newpage
+\begin{proof}
+For part 1 use a single nondeterministic verifier on input $J$ of
+length $r$. Guess an even $n$ with $\lfloor n^\rho\rfloor=r$.
+Guess a system $C$ of the indicated format with satisfying assignment,
+a common suffix $Q$ and a path contradicting \eqref{eq:far}. Check
+all witnesses. The guess length is polynomial in $r$ for fixed
+$\rho,a$. This verifier is sound for unsatisfiability of $J$,
+since a satisfiable $J$ would make $V$ nonidentity. A missed input
+exists at every sufficiently large length under the premise.
+It must be unsatisfiable. It defeats \emph{all} the guesses, so the
+same $J$ works even when $C$ and $Q$ are selected after seeing $J$.
+Connectivity follows from the preceding derivation.
+
+For the interval conclusion allow at width $n$ the choice of a
+shorter $J$ of any length at most $\lfloor n^\rho\rfloor$. On length
+$r_0$ guess $n\in[r_0^p,r_0^{p k}]$ with fixed integers $p>1/\rho$
+and $k>1$ and proceed as before using the public budget at that
+width. This remains polynomial in $r_0$. Under $\NP\ne\coNP$ the
+sound verifier misses inputs at infinitely many lengths, since
+finitely many exceptions could be hardwired. Each miss gives a
+whole polynomial interval. Nonuniform advice may select the
+shorter $J$ in the construction. For part 2 use
+Lemma~\ref{lem:extract} with $C$ fixed to the guessed assignment.
+All resources are polynomial in $r$, so one exponent suffices.
+\end{proof}
+
+\begin{corollary}[Two distributions of equivalent circuits]
+\label{cor:decision}
+Use such a $J$ in \eqref{eq:plant} on both branches. All output
+pairs have equal products. On $\mathcal R$ their distance is at most
+$T$. On $\mathcal S$ it is greater than $2T$. The decision bound
+\eqref{eq:gap} and the search bound \eqref{eq:search} for paths of
+length at most $T$ still hold.
+\end{corollary}
+\begin{proof}
+On the second branch $\dist_M(X,UQ)<T$ and
+$\dist_M(VQ,Y)\le T$. Concatenate through $X,Y$ and use
+\eqref{eq:far}. The computational comparison has the same proof,
+using $J$ as advice if necessary. A verifier of short paths rejects
+all second-branch pairs. A general equality verifier need no longer
+reject them.
+\end{proof}
+
+In particular the geometric condition can be imposed uniformly over
+a whole family of marked constraints. The choice of the distant word
+does not depend on the sampled coins or on a proposed distinguisher.
+\newpage
+\section{Exactly where ordinary search enters}\label{sec:transfer}
+
+Let $\nu$ be the planted refutable law with $J=\mathrm{true}$.
+Use the original $X$, without a preliminary redraw. If extraction
+fails, take $Z=X$. Otherwise set $Z=VQ$. In either case
+$\dist(X,Z)\le h$, where one may take
+\[
+           h=(l/2)(M+1)+M .
+\]
+Use the \emph{ordinary}, uncapped kernel for $T+2h$ attempts from
+$Z$ and publish $(X,Y)$. The extra attempts ensure that the
+following quantities are finite. The same postprocessing on
+$\mathcal S$ can produce an equal pair only on the rare extraction
+failure. Theorem~\ref{th:plant} therefore gives, for the acceptance
+event $E$ of any proposed search circuit followed by the path
+verifier,
+\begin{equation}\label{eq:rare}
+              \nu(E)\le d_r=D_r+e^{-n/4}.
+\end{equation}
+This holds even if the verifier checks a path of length at most
+$T$ as on the original instance. It uses no premise on the
+complexity of detecting one redraw.
+
+\begin{theorem}[Transfer to ordinary endpoints]
+\label{th:transfer}
+Define $L_+(X,Y)=\log_2(\mu(X,Y)/\nu(X,Y))$ on the support of
+$\mu$. Then the optimal ordinary success probability at the
+chosen circuit budget satisfies, for every $a\ge0$,
+\begin{align}
+  p_{\rm ord}&\le \Pr_\mu[L_+>a]+2^a d_r,\label{eq:tail}\\
+  p_{\rm ord}&\le
+        \frac{D_{\rm KL}(\mu\Vert\nu)+1}{\log_2(1/d_r)}
+                  \quad (0<d_r<1).\label{eq:kl}
+\end{align}
+Here entropy uses bits. For $p_{\rm ord}$ as a maximum over tests,
+take the common polynomial overhead in $d_r$. Also
+$p_{\rm ord}\le d_r+\TV(\mu,\nu)$.
+\end{theorem}
+\begin{proof}
+Follow a path from $Z$ to $X$, use holds to fill $2h$ slots, then
+start a true $T$-step walk. Each prescribed edit has probability
+at least $1/(2wd^4)$. Hence $\mu\ll\nu$. Split $E$ according to
+the displayed likelihood ratio to obtain \eqref{eq:tail}. Group
+the two measures into $E$ and its complement. The log-sum
+inequality gives at least
+$\mu(E)\log_2(1/\nu(E))-1$ for their divergence. This proves
+\eqref{eq:kl}. The last claim is the definition of total variation.
+\end{proof}
+
+\status{First open estimate} For $\eps_r\le2^{-r^\eta}$ take
+$0<\eta<1$, decreasing it if necessary. A bound on the upper tail
+in \eqref{eq:tail} at $a=r^\eta/3$ by $2^{-n^\kappa}$ for any fixed
+$\kappa>0$ would prove stretched-exponential search hardness. An
+average divergence $o(r^\eta)$ would already imply success $o(1)$.
+A mere inverse-polynomial overlap $1-\TV(\mu,\nu)$ would imply
+weak one-wayness under negligible code advantage. None of these
+three estimates follows from the path length calculation above.
+
+\newpage
+\subsection{An edge criterion and the cost of the missing estimate}
+
+There is a useful sufficient inequality involving only the walk
+along sampler-known proofs. Use the same sampled data as before.
+Fix a constructive path $x_0=X,\ldots,x_h=Z$, adding holds at the
+end if necessary. Write $p_j=K^T(x_j,\cdot)$, and define
+\[
+ \Theta=\E\,\frac1h\sum_{j=0}^{h-1}
+       \left(1-\sum_y\sqrt{p_j(y)p_{j+1}(y)}\right).
+\]
+Here the expectation is over the actual refutable systems, the
+input word and the private proof choices. This is a geometric
+quantity. It makes no reference to a class of computational tests.
+Use the common uncapped horizon $T$ in both laws for this comparison.
+Bound \eqref{eq:rare} still applies.
+
+\begin{proposition}\label{prop:edge}
+Ordinary success is at most $d_r+h\sqrt{2\Theta}$. Under
+negligible dual LPN advantage, $\Theta\le 1/(8h^2)$
+would suffice for weak one-wayness of the ordinary tape map.
+\end{proposition}
+\begin{proof}
+Condition on all the private data. For rows $p,q$ Cauchy--Schwarz
+on $(\sqrt p-\sqrt q)(\sqrt p+\sqrt q)$ gives
+$\TV(p,q)\le\sqrt{2(1-\sum_y\sqrt{p(y)q(y)})}$.
+Use the triangle inequality along the proof, average and apply
+Jensen's inequality. This bounds the gap of any acceptance event,
+in particular the verification event. The stated threshold costs
+at most $1/2$.
+\end{proof}
+
+This inverse-polynomial target is for \emph{specific},
+sampler-generated proof paths. A bound on the stationary mean
+edge alone is insufficient in this argument. The path visits
+highly structured words. In fact, a word with a fixed prescribed
+$l$-letter prefix has stationary probability $d^{-l}$. A
+comparison dividing by that probability defeats the estimate.
+
+As a check, reaching $X$ in $h$ steps from $Z$ and inserting
+$h$ additional holds gives only
+$L_+\le h\log_2(4wd^4)$ in Theorem~\ref{th:transfer}.
+That bound can be much larger than the entire code security
+exponent. Mere existence of a short proof does not pay for
+forcing it. Proving overlap even for a single structured
+ensemble is a separate task.
+
+\paragraph{Exact meaning of inversion.}
+With finite tapes, let $F$ map a random seed for the initial word
+and the updates to its two public lists. Use ordinary draws with
+the legal bounded-rejection defaults, and give every legal integer
+a direct first-attempt encoding. An inverse supplies a valid short
+path. Conversely, encode the specified initial word, realize the
+requested window and replacement at every step of any returned
+path, and fill unused attempts by holds. Enumerating all $d^4$
+candidates and checking equal products on at most 24 active
+wires per comparison is polynomial. Thus ordinary path search
+and any-preimage inversion agree up to polynomial work and the
+finite-draw error. No high-entropy recovery of the original tape
+is required.
+\newpage
+\section{Can hard search alone explain hard decisions?}\label{sec:counter}
+
+We can keep the near law and both separate marginals of the far
+law exactly unchanged while making the two labels easy to tell
+apart. All outputs are still gate lists in the same graph with
+the same distance promises. Split the $M$ slots deterministically
+into $n$ consecutive parts of lengths differing by at most one.
+Fix an order on the alphabet. Let $\sigma(W)$ consist of the $n$
+parities of the strict inversion counts within these parts.
+Swapping two adjacent distinct symbols within one part flips
+exactly its bit.
+
+\begin{lemma}[Independent terminal bits]\label{lem:fair}
+Suppose an initial word $Z$ is coupled with arbitrary prior data
+$D_0$ and has unconditional density at most $2^{o(n)}$ relative
+to $\pi$. From $Z$ take $T$ ordinary attempts with independent
+coins to give $Y$. The joint law of $(D_0,\sigma(Y))$ has
+distance $e^{-\Omega(n)}$ or less from that of $(D_0,U_n)$
+with $U_n$ independent uniform bits.
+\end{lemma}
+\begin{proof}
+Inspect the last $n^2$ choices, including an unused independent
+start on holds. In each part the count of wholly contained
+nonholds has expectation at least $0.45n$ for large $n$. With
+probability $1-e^{-\Omega(n)}$ all counts exceed $n/4$.
+An arriving interval meets an earlier one with conditional
+probability at most $7n^2/w$. With $a=\lceil n/32\rceil$ the
+probability of at least $a$ such arrivals is at most
+$\binom{n^2}a(7n^2/w)^a=e^{-\Omega(n\log n)}$.
+Each such arrival costs at most three isolated candidates,
+counting itself and at most two previously isolated intervals.
+Each part retains at least $n/8$ isolated nonholds.
+
+At a fixed schedule the terminal density bound persists since
+every chosen kernel preserves $\pi$. Under $\pi$ the first two
+letters in each isolated window have disjoint wire sets with
+probability $1-O(1/n)$, independently in distinct windows.
+A union bound over the parts costs at most
+$n2^{o(n)}(O(1/n))^{n/8}$ for any part lacking such a window.
+In each part take the first good isolated window. Swapping its
+first two output letters is a probability-preserving involution
+on histories since they commute and later attempts avoid the
+window. The choice is unchanged. The $n$ involutions commute
+and independently flip the terminal bits while fixing all prior
+data. This proves the claim on success, with the stated total
+error after averaging.
+\end{proof}
+\newpage
+\subsection{Preserving both marginals exactly}
+
+Use the common public alignment of Section 53.12 before extraction
+in the planted laws. If $v=X(1^n)$, its starts satisfy
+$i-1\equiv 2v_1+v_2\bmod 4$. Redraw these disjoint windows at
+their respective products and write $D$ for the result. The law of
+$D$ is $\pi$ since on each product class the selection is fixed
+and the redraws are symmetric.
+
+\begin{theorem}[Changing only the joint experiment]\label{th:sign}
+Take a far law in Corollary~\ref{cor:decision} with the preliminary
+redraw. The same argument applies to a fixed short robust prefix
+instead of the code sampler. There is a polynomial-time transformation
+of this far sampler, using its private records, with the following
+properties.
+\begin{enumerate}
+\item All outputs still compute the same permutation within each
+pair, with distance greater than $2T$.
+\item The first word is left untouched on every draw. The marginal
+distribution of the second word is exactly preserved.
+\item Against either $\mu$ or the original near branch of
+Corollary~\ref{cor:decision}, a polynomial decision rule on the
+two full words succeeds with probability at least
+$1-e^{-\Omega(n)}$ under equal priors.
+\end{enumerate}
+The probability of finding a path on the near branch is unchanged.
+\end{theorem}
+\begin{proof}
+Skip the operation on any defaults. In each part of the original
+$X$, take the first wholly contained selected window whose first
+two letters have disjoint wire sets. Failure has probability
+$e^{-\Omega(n)}$ or less by a union bound over parts and all four
+fixed alignments. Swapping those two letters leaves the alignment,
+the product and the selection fixed. Conditional on $D$, the old
+$X$ comes from independently redrawing the same alignment, by
+detailed balance. Each of the $n$ swaps therefore preserves the
+joint mass of the history with $D$ and the entire later simulation
+fixed. Extraction and the other defaults depend only on $D$ or
+the subsequent coins. These swaps on $X$ are used for the proof
+only.
+
+In $Y$ take the terminal windows of Lemma~\ref{lem:fair}.
+If either selection failed, make no change. Otherwise, in every
+part where the two bits differ, perform the indicated exchange
+on the \emph{terminal} side only, at its original redraw.
+\newpage
+The full set of successful histories divides into orbits under
+the $2n$ swaps, $n$ on each side. All histories in an orbit have
+equal probability. Swapping on one side fixes the other side,
+all chosen locations, the successful selection and the flags
+for defaults. Conditional on an orbit the two sign vectors
+are independent uniform strings, and each side's word depends
+only on its own string. The operation replaces the second
+string by the first. Its marginal is still uniform. This proves
+exact preservation of both marginals on every orbit, and hence
+unconditionally since failures are left unchanged. With bounded
+rejection one skips all tape defaults too. On successful draws
+the changed outcomes have the same probabilities since every
+changed class size and all later draw ranges are preserved.
+
+Every modified redraw is still a legal choice in the same
+product class. The changed $Y$ is reached from $VQ$ with the
+original number of attempts. Thus the original distance proof
+still applies.
+
+For the probability estimates, the release source $Z=VQ$ has
+density at most $2^{o(n)}$ relative to $\pi$ before the rare
+defaults. Indeed a fixed output has at most
+$\binom{\lfloor M/2\rfloor}{l/2}d^{l/2}$ original refreshed words
+for a fixed prefix, by recording the removed pairs. Its base-two
+log is $O(l\log n)=o(n)$. Average over independent choices
+of prefix and use $D$ itself on extraction failure for this
+estimate. Rare defaults affect probabilities by $O(\xi_n)$.
+
+On either original near law the signs agree with probability at
+most $2^{-n}+e^{-\Omega(n)}$ by Lemma~\ref{lem:fair} with $X$ in
+the prior data. On the modified far law agreement holds except
+with probability $e^{-\Omega(n)}$. Predict far on agreement.
+\end{proof}
+
+\status{Interpretation} This refutes a distribution-free inference
+using only search hardness, distances and the separate marginals.
+Under the code and geometry hypotheses the two planted versions
+have exactly the same hard search problem on near pairs, while
+the decision problems differ sharply. With $\mu$ as the near
+law, any search hardness on $\mu$ survives this change to the far
+law. The revised far sampler uses the first word to correlate
+some terminal choices. The conditional erasure property used in
+Proposition 53.23 is no longer guaranteed. There is no decision
+claim here for either original, unmodified game.
+
+\section{Connection with B}\label{sec:last}
+Let $\nu_{\mathcal R}^a,\nu_{\mathcal S}^a$ be the planted laws
+with the alignment refresh, no final sign processing, $J=\mathrm{true}$.
+On extraction failure use the public fallback of Section 53.12 for
+both branches. It changes the first gate of $D$ before the walk.
+Use the exact original lag, without capping. Write $\Delta_s$ for
+the optimal computational gap between $\mu$ and $\nu_{\mathcal R}^a$.
+The planted comparison still satisfies \eqref{eq:gap}. Then
+\begin{equation}\label{eq:btransfer}
+  \beta_n(s)\le 256\left(\Delta_{s'}+D_r\right)+e^{-\Omega(n)}.
+\end{equation}
+Indeed, compare $\mu$ to $\nu_{\mathcal S}^a$ by the triangle
+inequality. In this latter law the output always has different
+product. It is generated from $D$ and independent coins, so the
+conditional law is unchanged on redrawing a selected window
+of $X$. Proposition 53.23 of \secB{} applies to this replacement
+of the second branch. Its excess over $1/2$ is half the branch gap.
+
+\newpage
+\paragraph{A catch in that argument.}
+The signed test in Proposition 53.23 uses only erasure to bound
+the B gap by a constant times a branch gap. In fact
+$\nu_{\mathcal R}^a$ also has erasure. Therefore
+$\beta_n(s)\le256\Delta_{s'}+e^{-\Omega(n)}$ even without dual LPN.
+Conversely the connected-prefix comparison of
+\stationary{}, Lemma 5, bounds $\Delta_s$ by
+$2^{O(l\log n)}\beta_n(s')+e^{-n/4}$. It applies by conditioning
+on a fixed refutable instance, using its connected prefix and
+charging the rare fallback separately. In particular a proof
+of the missing computational comparison at arbitrary sufficiently
+small prefix exponents would already address B. Treating that
+comparison as a routine change of coordinates would be circular.
+
+This explains our use of the \emph{unaligned} plant for the
+one-sided transfer in Section~\ref{sec:transfer}. A one-sided
+upper bound on the ordinary mass of rare planted events can be
+much weaker than full indistinguishability. It only has to bound
+verification success. It would leave the full decision problem open.
+
+\paragraph{Assumptions and limitations.}
+The code hypothesis has no dependence on the Toffoli walk. The
+planted search result uses a concrete compiler, including the
+guarded workspace, in addition to that computational premise.
+The version with equal products on both sides uses a separate
+robust distance argument. The worst-case premise supplies a
+nonuniform hard formula for the far comparison. No hard formula
+is needed for the search bound when the comparison is with
+inequivalent products. All results about the code are security
+implications, with no independent resolution of the assumption.
+
+The genuine ordinary experiment has two untouched endpoints of a
+single walk and no marker, guard or special prefix. Our proof of
+hardness for the planted experiment leaves a distributional step
+before it yields one-wayness there. A proof of B would separately
+give Boolean iO subject to Theorems 53.6--53.7 of \secB{}.
+No such conclusion follows here from dual LPN alone.
+
+\end{document}

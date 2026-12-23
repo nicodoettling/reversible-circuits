@@ -1,0 +1,617 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}From local rewrites to circuit equivalence}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\newcommand{\secB}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\direct}{\href{../20261220-172938-additive-transport-bounds/proof.pdf\#page=10}{Proposition 7 of the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\rr}{\mathcal R}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\Sat}{\mathsf{Sat}}
+\newcommand{\Usat}{\mathsf{Unsat}}
+\newcommand{\suppsize}{\operatorname{agr}}
+{\color{ink}\huge\bfseries Can you tell if two circuits agree?\par}
+{\large A balanced average-case formulation of the original Assumption B\par}
+\medskip
+\section{The claim to focus on}
+Given two complete lists of ordinary Toffoli
+gates of the same length, decide whether
+\[
+  \boxed{\quad X(a)=Y(a)\quad
+                \text{for every }a\in\bin^n.\quad}
+\]
+The two cases are exactly balanced. On positive
+instances $X$ is uniform and $Y$ comes from an
+ordinary walk from $X$. On negative instances a
+short circuit with a hidden disagreement is inserted
+before the walk. There is no auxiliary input.
+The observer sees both complete lists.
+
+\begin{theorem}\label{th:main}
+For the explicit uniform sampler of pages 3--5,
+suppose that for one fixed scale $\rho>0$ the best
+success at every polynomial circuit size is eventually
+at most $1/2+2^{-n^\gamma}$ for some $\gamma>0$.
+Then B holds at its original horizon $T=M^3$.
+
+Conversely, assuming \direct\ and the almost-everywhere
+worst-case lower bound for unsatisfiability on page 9,
+B implies this average-case claim for a sufficiently
+small fixed $\rho$.
+\end{theorem}
+The sampler uses a smaller ordinary walk to generate
+a satisfiable formula. A second version uses the
+range of a pseudorandom generator. With the latter
+version, a quantitative generator guarantee replaces
+the worst-case assumption in the converse.
+
+\status{Open} Neither converse proves security from
+the external premise alone. The result identifies
+the computational claim with a concrete decision
+problem. This note uses no general obfuscation
+primitive.
+
+\newpage
+\section{Parameters and the public problem}
+Use even $n\ge26$. The alphabet consists of
+$d=n\binom{n-1}{2}$ ordinary Toffolis with positive
+unordered controls distinct from the target.
+Rightmost acts first. For
+\[
+ M=2n^4+5,\quad w=M-3,\quad T=M^3,
+ \qquad K=\tfrac12\Id+\tfrac1{2w}\sum_{i=1}^w R_i,
+ \qquad P=K^T,
+\]
+$R_i$ samples uniformly among replacements of the
+four nonwrapping gates at $i$ with the same product
+on all physical inputs, including self. All attempts
+use fresh private randomness. Denote the iid uniform
+word law by $\pi$.
+
+B compares $(X,I,Y)$ with independent $X\sim\pi$
+and uniform $I\in[w]$, where $Y$ is drawn from
+$P(X)$ or $P(R_I X)$. Write $\beta_n(s)$ for the
+largest absolute acceptance gap at size $s$.
+The bound sought is $2^{-n^\gamma}$ for some fixed
+$0<\gamma<1$ and each polynomial $s$ at every
+sufficiently large even $n$. We use nonuniform
+classical circuits, with advice fixed before sampling.
+
+\paragraph{The new decision problem.}
+Let $e_n(s)$ be the largest success probability
+minus $1/2$ at deciding actual equality of $X,Y$
+on the distribution below. Inequality has a short
+witness, a single input on which the outputs differ.
+All wires count, including every auxiliary wire.
+No promise about paths is used in the decision.
+
+Equivalent formulations use the identity of
+$X^{-1}Y$ with its public split, or satisfiability
+of a comparison circuit with inputs $a$ and output
+$\bigvee_i(X(a)_i\oplus Y(a)_i)$. Retain the ordered
+gate descriptions in both conversions. A fresh
+variable for each gate of the comparison and its
+truth-table clauses give a 3-CNF version with a
+fixed readable encoding.
+
+\newpage
+\section{Exactly how to sample the two words}\label{sec:draw}
+Choose a private fair bit $b$ and draw $X\sim\pi$.
+For $b=0$ return $(X,P(X))$.
+
+For $b=1$ use the following independent randomness.
+\begin{enumerate}
+\item Evaluate $X$ on the all-ones input and call
+its first two output bits $v_1,v_2$. At every start
+$i$ with $i-1\equiv 2v_1+v_2\bmod 4$, independently
+redraw its four slots at equal product. Call the
+result $D=\rr(X)$. These windows are disjoint.
+\item Draw a satisfiable formula as on page 4 and
+turn it into the word $V$ of page 5. Its even
+length is $l=2k$ and it acts nontrivially.
+\item Inspect the disjoint pairs of slots
+$(1,2),(3,4),\ldots$ in $D$. Delete the first $k$
+pairs having two identical gates. Keep all other
+letters in order as $Q$. Set $Z=VQ$.
+\item If there were too few pairs, or the formula
+construction exceeded its physical resources,
+instead take $Z$ to be $D$ with its first gate
+changed to the next distinct gate in cyclic
+lexicographic order.
+\item Return $(X,Y)$ with $Y\sim P(Z)$.
+\end{enumerate}
+On success, $X,D,Q$ have identical products.
+Since $V$ has nonidentity product, $VQ$ and $Q$
+differ as permutations. On fallback, cancellation
+and distinct gate actions again imply inequality.
+Thus $b=0$ is precisely equality and $b=1$
+precisely inequality on every draw.
+
+\paragraph{Finite draws.}
+The clean formulas use exact finite choices.
+For strict polynomial time use $n^2$ binary rejection
+trials with a legal default for each outer draw.
+Enumerate $d^4$ words, comparing on at most 24
+active wires. This changes probabilities by
+$\poly(n)2^{-n^2}$ and preserves both labels.
+
+\newpage
+\section{Where the hidden disagreement comes from}
+Use a small positive rational $\rho<1$ and the even
+width $t=2\lfloor n^\rho/2\rfloor$. Use the same
+parameters $M_t,T_t,P_t$ there. Widths $t<26$
+may use the resource fallback. Draw an independent
+stationary pair
+\[
+                    x\sim\pi_t,\qquad y\sim P_t(x).
+\]
+Build the formula $\Phi_{x,y}$ expressing the
+following polynomially verifiable predicate,
+\begin{quote}
+There is a sequence of at most $T_t$ legal four-slot
+edits taking $x$ to $y$ at length $M_t$.
+\end{quote}
+Use a fixed deterministic checker, padded to
+exactly $T_t$ transitions by allowing unchanged
+words. Compare a proposed replacement on the union
+of the at most 24 active wires. The circuit checks
+the entire proposed list and the endpoints.
+Fix $x,y$ by unit clauses and impose the truth
+table of every fan-in-two gate by clauses. Require
+the accepting output. Repeat literals for short
+clauses. The realized path proves satisfiability
+even with legal default draws. No path is included
+in the public data.
+
+Independently choose $z\in\bin^t$ uniformly.
+Append $t$ fresh variables with unit clauses
+requiring their values to equal the bits of $z$.
+Call the conjunction $\Psi$. These additional
+variables limit the fraction of inputs on which
+the released words disagree. They have no effect
+on whether the original formula is satisfiable.
+
+Fix the verifier and an explicit, fixed-length
+encoding once. Use a public polynomial upper bound
+$S=S(t)$ on the description length, independent
+of the values of $x,y,z$. Wire assignments and the
+padding length on the next page also depend only
+on the dimensions. No secure generator and no
+unsatisfiable formula are needed by this sampler.
+
+\newpage
+\section{Turning the formula into a short word}
+Here are the semantics behind \direct.
+Use base wires for a selector $s$ and the formula
+variables. On two distinct further registers
+write $E_{ij}(a)$ for adding $a x_i$ to $x_j$.
+For a base variable this is one ordinary gate.
+On distinct registers,
+\[
+ [E_{ih}(a),E_{hj}(b)]=E_{ij}(ab),\qquad
+                   [U,V]=UVU^{-1}V^{-1}.
+\]
+Indeed the two target toggles add
+$b(x_h\oplus a x_i)\oplus b x_h=ab x_i$.
+The other registers are restored for every
+initial value. Concatenation adds coefficients.
+
+For each clause $c$ use the atom
+\[
+  s\oplus\prod_{\ell\in c}f(\ell),\qquad
+  f(x_i)=s\oplus x_i,\qquad f(\neg x_i)=x_i.
+\]
+Expand this bounded expression into XORs of
+nonempty monomials. Form each monomial by the
+commutator rule. Multiply the clause atoms together
+with one leading $s$ and one additional $s$ per
+variable. Append copies of $s$ to the next power
+of two of at least eight and use a balanced
+commutator tree with fresh internal registers.
+Use a fixed recursive order, with all base and
+endpoint registers fixed before building subtrees.
+The resulting action is one toggle with coefficient
+zero at $s=0$ and exactly $\Psi$ at $s=1$.
+
+The raw word has even length $O((S+1)^2)$. Pad on
+the right with equal pairs to $l=2(S+1)^4$, with
+the page 3 fallback if necessary. Thus $V$ acts
+nontrivially precisely when $\Psi$ is satisfiable.
+For the converse only, the direct construction
+also gives a four-slot path to equal pairs when
+$\Psi$ is unsatisfiable, at length $O((S+1)^3)$
+and width $O((S+1)^2)$. Extra equal pairs may
+be left unchanged and recolored. These bounds fit
+eventually for small $\rho$, with $l\le n^\tau$
+for an arbitrarily small fixed $\tau>0$.
+
+
+\newpage
+\section{Why this decision problem suffices for B}
+\begin{proposition}\label{prop:forward}
+At size $s'=\poly(n,s)$, with exact choices,
+\begin{equation}\label{eq:forward}
+       \boxed{\quad\beta_n(s)\le
+                      512e_n(s')+\exp(-\Omega(n)).\quad}
+\end{equation}
+This holds for \emph{every} rule in steps 2--5 of
+page 3 that always changes the product and uses
+only $D$ and independent coins.
+\end{proposition}
+\begin{proof}
+Let $H(A)$ denote the output law for the second
+word on the unequal branch, given $X=A$.
+If the alignment selects $i$, replacing $A$ by
+any $D'\in\supp R_i(A)$ leaves $H(A)$ unchanged.
+Indeed the product, alignment and all redraw classes
+are preserved. Everything afterwards sees only the
+refreshed word.
+
+Lemma 4 of \stationary\ applies to this invariance.
+For clarity, its argument starts with a marked
+test $f$. Randomly rename wires by a permutation
+$\tau$, draw a uniform mark $i$ and use a signed
+test of $(A,Y)$ formed from
+\[
+        f(\tau^{-1}A,i,\tau^{-1}Y)
+             -f(\tau^{-1}D',i,\tau^{-1}Y),
+                      \qquad D'\sim R_i(A).
+\]
+Use it only if the alignment selects $i$. Given
+a good Hamming weight of $A(1^n)$, every alignment
+has probability at least $1/128$ under renaming.
+Weight the score by $1/128$ divided by that probability.
+The bad-weight event costs $\exp(-\Omega(n))$
+by the birth and death estimate of that note.
+
+On the unequal branch the score has mean zero by
+exchangeability. On the equal branch it has mean
+$1/128$ times the signed marked gap restricted to
+good weights. Converting a signed score to a test
+costs two. The branch gap is $2e_n$ because the
+labels are exact. This gives \eqref{eq:forward}.
+\end{proof}
+
+\newpage
+\section{A bound for one connected replacement}
+Let $U$ be the word of $l/2$ equal pairs of a
+fixed gate. Suppose $V$ is connected to $U$ at
+length $l$. Denote by $H_V$ the second-branch
+law of page 3 for this fixed $V$, keeping exactly
+the stated fallback even when $V$ acts trivially.
+For $l\le n^\tau$ with $0<\tau<1$, the gap between
+$(X,P(X))$ and $(X,H_V(X))$ is at most
+\begin{equation}\label{eq:cost}
+ C(n,l)\beta_n(s')+\exp(-n/4),\qquad
+                   \log_2 C(n,l)=O(l\log n)
+\end{equation}
+at polynomial overhead. Here is why the cost
+in Lemma 5 of \stationary\ applies.
+\begin{enumerate}
+\item The initial parallel redraw preserves the iid
+law because every enabled four-slot kernel preserves
+its selection condition. Changing the release source
+through the redraws costs $w^2\beta_n$ by reversing
+the preceding operations.
+\item With $m=\lfloor M/2\rfloor$ there are
+$\operatorname{Binomial}(m,1/d)$ equal pairs of the
+tested kind, of mean at least $2n$. Failure costs
+at most $\exp(-n/4)$. On success slide pairs to
+the front by $baa\to aab$ and recolor.
+\item Record their positions and letters. There
+are at most $\binom m{l/2}d^{l/2}$ records. For a
+fixed record one needs at most
+$(l/2)(M+1)+d^l$ edits, including a simple path
+from $U$ to $V$. At each stage the other letters
+remain in their original order. Restrict a marked
+test to the fixed letters and the edited start.
+Subtract the two equal forced terms. The cost of
+conditioning on fixed letters cancels their mass
+in the input distribution.
+\end{enumerate}
+Thus one can take $C=w^2+2w\binom m{l/2}d^{l/2}
+((l/2)(M+1)+d^l)$. Only one edge is needed in advice.
+
+\newpage
+\section{The conditional step as a general principle}
+Let $\Sat_t$ be any uniformly generated distribution
+of satisfiable 3-CNFs of length bounded by a fixed
+polynomial in $t$. Use it on page 4, then append the
+independent hidden pattern. Suppose that for the
+proof there is a second distribution $\Usat_t$ of
+the same input format such that
+\begin{align*}
+ \Pr_{\Phi\sim\Usat_t}[\Phi\text{ satisfiable}]
+         &\le \nu_t,\\
+ \operatorname{gap}_{s}(\Sat_t,\Usat_t)&\le \xi_t(s).
+\end{align*}
+The comparison distribution may be nonuniform and
+the deployment sampler never has to draw from it.
+We need the bound at polynomial sizes in $t$.
+
+\begin{proposition}\label{prop:general}
+Under the direct path construction and with
+$s'=\poly(n,s)$, for sufficiently small $\rho$
+and sufficiently large $n$,
+\begin{equation}\label{eq:reverse}
+  2e_n(s)\ \le\ \xi_t(s')+\nu_t
+           +C(n,l)\beta_n(s')+e^{-n/4}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Replace the satisfiable formula on the unequal
+branch by a draw from the second distribution.
+The entire subsequent computation is polynomial,
+and $n$ is polynomial in $t$, so this costs
+$\xi_t(s')$. Charge the exceptional satisfiable
+outcomes by $\nu_t$. For every unsatisfiable
+formula the added unit pattern leaves it
+unsatisfiable. Fix it and the pattern in advice.
+The constructed word is connected to the all-pair
+prefix by page 5. Apply \eqref{eq:cost} and average.
+The initial branch gap was exactly $2e_n(s)$.
+\end{proof}
+The change in the actual equality answer during
+this proof causes no issue. Each comparison uses
+acceptance probabilities of a fixed test, with
+no scoring against a changed label. Finite draws
+add at most $\poly(n)2^{-t^2}$ to these estimates
+when comparing to the ideal experiments.
+
+\newpage
+\section{An internal source of unsatisfiable examples}
+We now use B at the smaller width $t$. The
+additional worst-case assumption is
+\begin{quote}
+In a fixed padded 3-CNF encoding with formulas at
+every large length, no nondeterministic polynomial-time
+machine decides unsatisfiability correctly on
+every input at infinitely many lengths.
+\end{quote}
+This almost-everywhere hypothesis is stronger
+than $\NP\ne\coNP$. We will separate the scopes.
+
+\begin{lemma}\label{lem:inner}
+Under that hypothesis and \direct, for every small
+fixed $\lambda>0$ and all sufficiently large even
+$t$, there is a connected identity prefix $V_*$ of
+even length $l_*\le t^\lambda$, joined to the fixed
+equal pairs $U_*$ at that length, such that for
+every common suffix $Q$,
+\begin{equation}\label{eq:inner}
+          \dist_{M_t}(U_*Q,V_*Q)>4T_t .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Choose integers $q>p>3/\lambda$. On a formula
+of length $s_0$ guess an even
+$t\in[s_0^p,s_0^q]$. Form the direct words and
+check fit. Guess the common suffix and a path
+of length at most $4T_t$ on the $M_t$ slots.
+This takes nondeterministic polynomial time in
+$s_0$. It is sound for unsatisfiability because a
+satisfying input makes the two word products
+different, which persists after appending a common
+permutation.
+
+At every sufficiently large $s_0$ this verifier
+therefore misses some unsatisfiable formula.
+The direct construction makes it a connected
+pair with $l_*=O(s_0^3)\le t^\lambda$ throughout
+the interval. Recolor its empty prefix to equal
+pairs. The intervals cover every large even width.
+\end{proof}
+The prefix is used only in the proof. Its path may
+have superpolynomial length.
+
+\newpage
+\section{Why one smaller ordinary walk suffices}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+The sufficient implication is
+Proposition~\ref{prop:forward}.
+For the converse take B with exponent $\gamma_B$,
+use $0<\lambda<\gamma_B$ in Lemma~\ref{lem:inner}
+and put $t=2\lfloor n^\rho/2\rfloor$ as before.
+
+The actual inner formula $\Phi_{x,y}$ uses an
+ordinary pair at width $t$. For the comparison
+formula, give the checker a pair generated by
+the second branch at width $t$ using the fixed
+identity $V_*$. On successful extraction we have
+\[
+ \dist_{M_t}(x,U_*Q)\le
+       w_t+(l_*/2)(M_t+1)<T_t,\qquad
+ \dist_{M_t}(V_*Q,y)\le T_t .
+\]
+If there were a path of length at most $T_t$ from
+$x$ to $y$, this would contradict \eqref{eq:inner}.
+Thus the comparison formula is unsatisfiable
+except with probability $\nu_t\le e^{-t/4}$.
+
+The formula map is efficient. Applying
+\eqref{eq:cost} at width $t$ bounds its comparison
+gap by
+\[
+      \xi_t(s')\le C(t,l_*)\beta_t(s'')+e^{-t/4}.
+\]
+Even after all reductions $s''$ is polynomial in
+$t$ for every fixed $\rho>0$. Moreover
+$\log_2 C(t,l_*)=o(t^{\gamma_B})$.
+Choose $\rho$ small enough that the outer
+$l=2(S(t)+1)^4\le n^\tau$ for some
+$\tau<\gamma_B$. Now $\log_2 C(n,l)=o(n^{\gamma_B})$.
+Proposition~\ref{prop:general} proves the required
+prediction bound, with any sufficiently small
+positive exponent below $\rho\gamma_B$.
+\end{proof}
+In particular the proof uses neither a generator
+implementation nor subexponential-size security.
+There are two applications of B. The inner one
+supplies indistinguishable formula distributions
+and the outer one hides a connected identity.
+
+
+\newpage
+\section{A version based on a conventional generator}
+There is a shorter alternative to the smaller walk.
+Fix a uniform polynomial-time doubling map
+$G_t:\bin^t\to\bin^{2t}$. In the actual sampler
+choose $u$ uniformly and form the 3-CNF expressing
+\[
+                        \exists v:\ G_t(v)=G_t(u).
+\]
+Fix only the output string as public constants
+of this formula. The seed used to choose it is
+discarded. Use the same verifier template for
+every target. The formula is always satisfiable.
+Attach the independent private pattern as before.
+The actual sampler is defined for any such $G_t$.
+
+\begin{proposition}\label{prop:prg}
+The average-case equivalence bound for this version
+implies B unconditionally. Conversely suppose the
+direct construction holds and for some $\kappa>0$
+the distributions $G_t(U_t)$ and $U_{2t}$ have
+gap at most $2^{-t^\kappa}$ for each polynomial
+size in $t$, eventually. Then B implies this
+average-case bound for sufficiently small $\rho$.
+\end{proposition}
+\begin{proof}
+The first claim follows from
+Proposition~\ref{prop:forward}. In the comparison
+formula replace the fixed target by a uniform
+$2t$-bit string. The probability of satisfiability
+is at most $2^{-t}$ by counting the possible
+images. The gap of the formula distributions is
+at most the assumed generator gap, allowing the
+cost of producing the formula. Apply
+Proposition~\ref{prop:general}.
+\end{proof}
+The security precision is part of the hypothesis.
+A generic negligible advantage need not give this
+rate. If one prefers to posit only existence of
+a quantitative doubling generator, pages 6--7 of
+\href{../20261221-192122-committed-sat/proof.pdf}{the earlier commitment note}
+give a fixed uniform expansion by XOR of independent
+time-bounded program streams, taking output length
+$2t$ here. A secure stream is enough.
+
+\newpage
+\section{What can be proved with restricted access?}
+\begin{proposition}\label{prop:oracle}
+Give the observer the full first word $X$ and
+only forward and inverse oracle access to $Y$.
+Even with unbounded computation and adaptive
+queries, the gap after $q$ calls is at most
+\[
+                         q\,2^{-t}+e^{-n/4}
+\]
+for the ideal sampler at large $n$. On successful
+extraction, the disagreement fraction is at most
+$2^{-(t+2)}$. Both assertions hold for either
+formula source without B.
+\end{proposition}
+\begin{proof}
+Fix $X$, the preliminary redraw, the formula
+before adding the pattern, and the extraction.
+All are independent of $z$ because the prefix
+length and wire layout are independent of it.
+On success the two products are $Q$ and $VQ$.
+The latter differs only when $Q(a)$ contains the
+pattern $z$ on its designated base wires, its
+selector equals one and its source register equals
+one. These are disjoint wires. For a uniform input
+$Q(a)$ is uniform, giving the stated fraction.
+
+Fix the observer's coins and record its adaptive
+queries in the equality world. Until the first
+different answer these are exactly its queries
+in the other world. A forward query $a$ can
+differ only for one value of $z$, read from
+$Q(a)$. An inverse query $a$ can differ only for
+one value read directly from $a$, since $V$ is a
+toggle preserving the base wires and
+$(VQ)^{-1}=Q^{-1}V^{-1}$. Union bound over the
+queries and charge the fallback by $e^{-n/4}$.
+\end{proof}
+This verifies that the shallow semantic difference
+itself is hard to observe by evaluation. The proof
+makes no restriction on computation with $X$.
+It requires withholding the syntax of $Y$. The
+original problem gives that syntax in full.
+
+\newpage
+\section{The exact open implication}
+\paragraph{A formulation without extra conjectures.}
+For some fixed sufficiently small rational $\rho>0$,
+consider the distribution on pages 3--5. Can one
+bound the advantage of every polynomial-size test
+on the \emph{full words} by $2^{-n^\gamma}$ for some
+fixed $\gamma>0$? An affirmative answer gives B
+by \eqref{eq:forward}, with no assumption that
+the inner planted formula is hard by itself.
+
+\paragraph{Plain $\NP\ne\coNP$.}
+The verifier of Lemma~\ref{lem:inner} still misses
+some unsatisfiable formula at infinitely many input
+lengths. Otherwise a finite table of the exceptions
+would give a nondeterministic polynomial-time
+decision procedure for unsatisfiability. Thus under
+that separation, B and the direct construction,
+the reverse conclusion holds on arbitrarily large
+polynomial intervals of even widths. Indeed $q/p$
+in the lemma can be arbitrarily large and
+$t=\Theta(n^\rho)$. This does not yield a bound at
+every large width.
+
+\paragraph{What a successful reduction still has to do.}
+A quantitative generator hides the difference
+between a planted target and a uniform target.
+The remaining comparison replaces a compiled
+unsatisfiable formula by a list of equal pairs,
+in a setting where the observer sees both full
+circuits. Page 7 uses B for exactly that part.
+The worst-case assumption on page 9 supplies long
+proofs, but likewise does not control efficient
+inspection of the two words.
+
+\paragraph{Route to iO.}
+The forward implication gives the original B of
+\secB\ directly at the stated parameters. Applying
+the chosen-edge and general Boolean path arguments
+there is an additional project dependency. The
+semantic construction for one 3-CNF above needs no
+general obfuscation theorem. No unconditional
+construction of iO is claimed.
+
+\end{document}

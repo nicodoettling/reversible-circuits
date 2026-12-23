@@ -1,0 +1,510 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Can the clock replace the public mark?}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\betaT}{\beta_T}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\old}{\href{../20261220-184103-layer-security-reductions/proof.pdf}{the layer note}}
+{\color{ink}\huge\bfseries Can the clock replace the public mark?\par}
+{\large A reduction between two fully exposed stationary experiments\par}
+\medskip
+
+\status{Result}
+Instead of choosing a window, one can ask whether a pair
+of public circuits was separated by $T$ ordinary attempts
+or $T+h$ attempts. The observer never receives a location,
+candidate rewrites or a path. Even $h=1$ suffices under the
+size and accuracy tradeoff proved here. The main cost is
+the length of an auxiliary path simulated in the reduction.
+
+\section{Security implications}
+\begin{itemize}
+\item For ordinary negligible advantage against all polynomial-size
+tests, the clock and the marked replacement are equivalent for
+every positive polynomially bounded lag. This includes doubling
+the walk time.
+\item With stretched-exponential advantage and a positive
+stretched-exponential circuit budget, the two statements
+are again equivalent, allowing changes to the exponents.
+In particular the clock assumption at this strength implies
+the polynomial-size Assumption B of \main.
+\item Under just a polynomial circuit budget, the theorem
+does not transfer stretched-exponential accuracy in the
+harder direction. It does give a reduction with polynomial
+cost in the reciprocal target gap.
+\end{itemize}
+
+\paragraph{Why the mark is a real issue.}
+The signed contributions of different window starts can
+cancel. In \old\ the private start is restricted to one
+of four phases, each containing disjoint windows. The
+ordinary clock here averages over \emph{all} starts,
+including overlapping ones. The proof uses a weighted
+sum along an actual walk. Conditional centering in reverse
+time controls this sum on the scale of a square root of
+the number of sampled transitions.
+
+\status{Scope}
+These are reductions. The marked and clock assumptions
+at the required strength both remain unproved.
+
+\newpage
+\section{Setup and the quantitative statement}
+Take $n\ge26$ even, $d=n\binom{n-1}{2}$ ordinary Toffolis
+with distinct target and unordered positive controls. Products
+act rightmost first. Define
+\[
+      M=2n^4+5,\quad w=M-3,\quad
+      K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+Each $R_i$ samples uniformly among the ordered quadruples
+with the same product on slots $i$ to $i+3$, including self.
+There is no wraparound or other noise. Each labeled redraw
+is symmetric, idempotent and preserves the iid uniform word
+law $\pi$. All coins are private except the stated mark.
+
+Write $\mu_t$ for $(X,Y)$ with $X\sim\pi$ and
+$Y\sim K^t(X,\cdot)$. Let $\delta_{T,h}(s)$ be the largest
+absolute acceptance gap between $\mu_T$ and $\mu_{T+h}$ for
+nonuniform classical Boolean circuits of size $s$. In the
+marked game sample also an independent uniform $I\in[w]$.
+Compare the honest $(X,I,Y)$ at time $T$ with the same view
+when $Y$ starts from a compulsory redraw $R_I X$ before
+the $T$ attempts. Write $\beta_T(s)$ for that gap. The
+native time is $T=M^3$.
+
+\begin{theorem}\label{th:clock}
+For any nonnegative $T$ and positive integers $h,r$, put
+\[
+     L=\lceil M\log_2 d\rceil+n+\lceil\log_2 r\rceil+2,
+ \qquad B=2^{\lceil\log_2\sqrt{2rL}\rceil}.
+\]
+For a fixed polynomial $p$ and
+$s'=r h\,p(n+\log(rh+1))(s+1)$ we have
+\[
+ \begin{split}
+   \delta_{T,h}(s)&\le (h/2)\beta_T(s'),\\
+   \beta_T(s)&\le 2B/r+4B\,\delta_{T,h}(s')+6\cdot 2^{-n}.
+ \end{split}                                                     \tag{1}
+\]
+\end{theorem}
+
+The size estimate is deliberately generous. $T$ need not be
+simulated in either comparison. Both reductions take a single
+sample from the target experiment.
+
+\newpage
+\section{A stationary path on the first coordinate}
+\begin{proof}[Proof of Theorem~\ref{th:clock}]
+For the first inequality telescope the times $T$ through
+$T+h$. At a single comparison between $T+j$ and $T+j+1$
+apply $j$ ordinary steps to the terminal word of a marked
+challenge. Ignore the mark. The extra ordinary step is a
+hold with probability one half and otherwise a compulsory
+redraw at the uniform start. This proves the claimed cost.
+
+Fix a deterministic marked test $f(x,i,y)\in\{0,1\}$.
+For $j\ge0$ write $b_j$ for its signed honest-minus-extra
+gap at time $T+jh$. By symmetry of $R_i$ and uniformity
+of $X$, this is
+\[
+ b_j=\E_{\mu_{T+jh},I}
+       \big[f(X,I,Y)-\E_{X'\sim R_I X} f(X',I,Y)\big].         \tag{2}
+\]
+The inner redraw is on the first coordinate and $Y$ stays
+unchanged.
+
+Given $(X,Y)$ from either clock law, start an independent
+walk $Z_0=X,Z_1,\ldots,Z_{rh}$ from the first word. At
+times $k=jh$ for $0\le j<r$ define an increment. On a
+hold set $\Delta_j(y)=0$. Otherwise write $i$ for the
+location of the actual transition $Z_k\to Z_{k+1}$.
+Draw another independent representative $V_j$ at this
+window's product, retaining the exterior. Set
+\[
+           \Delta_j(y)=f(Z_k,i,y)-f(V_j,i,y).
+\]
+The auxiliary representative is not the successor of
+the path. It can equivalently be drawn from $R_i Z_{k+1}$
+since this fiber is the same.
+
+For $(X,Y)\sim\mu_u$ we have $(Z_k,Y)\sim\mu_{u+k}$,
+by reversibility and the semigroup law. The start and
+hold coin at step $k+1$ are fresh. Therefore
+\[
+        \E_{\mu_T}\Delta_j(Y)=b_j/2,\qquad
+        \E_{\mu_{T+h}}\Delta_j(Y)=b_{j+1}/2.                   \tag{3}
+\]
+These expectations include all auxiliary coins.
+
+\newpage
+\subsection*{Reverse conditional centering}
+For deterministic coefficients $|a_j|\le1$ let
+\[
+                        S(y)=\sum_{j=0}^{r-1}a_j\Delta_j(y).
+\]
+Fix a \emph{constant} word $y$, first ignoring the random
+$Y$ entirely. The path starts from $\pi$ in either experiment.
+Condition on all holds and starts. In reverse it is a
+stationary path with the labeled kernels in reverse order.
+On a selected nonhold, given the successor and the later
+trajectory, $Z_k$ and $V_j$ are iid uniform on their shared
+fiber. This follows directly by sampling $V_j$ from the
+successor. Revealing later auxiliary representatives
+does not change this conditional law.
+
+Consequently, in reverse order, the differences for this
+fixed $y$ are centered and bounded by one. More explicitly
+their conditional exponential moments with parameter
+$\lambda a_j$ are bounded by
+$\cosh(\lambda a_j)\le e^{\lambda^2 a_j^2/2}$ by symmetry.
+Multiplying the conditional bounds and optimizing $\lambda$
+gives
+\[
+                 \Pr(|S(y)|>B)\le 2e^{-B^2/(2r)}.
+\]
+We have not conditioned on the correlated variable $Y$.
+A union bound over all $d^M$ possible constants $y$ now
+allows the actual $Y$ to be substituted, at cost
+\[
+     \Pr(|S(Y)|>B)\le 2d^M e^{-L}\le 2^{-n}/r .
+\]
+This bound holds on either clock law. With
+$[u]_B=\min(B,\max(-B,u))$ and $|S|\le r$, it follows that
+\[
+                |\E S(Y)-\E[S(Y)]_B|\le2^{-n},                \tag{4}
+\]
+where the second expression means the expectation of the
+clipped value. The union over terminal words is the only
+reason for the term $M\log_2 d$ in the choice of $L$.
+
+The reverse proof would not work by simply subtracting
+the score on $Z_{k+1}$. That score is fixed once the
+successor is known. A separate draw is what gives centering
+in reverse and the correct forward expectation.
+
+\newpage
+\subsection*{Extracting the initial signed gap}
+Take $S_0$ with all coefficients one, and $S_1$ with
+coefficients $(r-1-j)/r$. Two identities from (3) are
+\[
+  \E_{\mu_T}S_0(Y)=\tfrac12\sum_{j=0}^{r-1}b_j,\qquad
+  (\E_{\mu_T}-\E_{\mu_{T+h}})S_1(Y)
+     =\tfrac12\left(b_0-\tfrac1r\sum_{j=0}^{r-1}b_j\right).
+\]
+Thus $b_0$ equals twice the first expectation divided by
+$r$ plus twice the difference in the second identity.
+The first contribution is at most $2(B+2^{-n})/r$ in
+absolute value. For the second, the clipped $S_1$ lies
+between $-B$ and $B$. Its difference of expectations costs
+at most $2B\delta_{T,h}(s')$. Indeed integrate its Boolean
+thresholds over this interval and fix the auxiliary coins.
+The thresholds can be taken on the integer $rS_1$ over
+a finite range. Applying (4) twice gives the second line
+of (1), including $r=1$ when $S_1=0$.
+
+\paragraph{Circuit cost.}
+A transition can enumerate all $d^4$ tuples and compare
+two products on their at most 24 active wires. Each
+random rank can be drawn by reducing a uniform integer on
+a range of size $(d^4)!$ modulo the fiber size. The bit
+length is polynomial in $n$. After fixing all private coins
+as advice, this is a deterministic circuit of polynomial
+cost per step. The construction uses $rh$ ordinary attempts,
+at most $r$ additional redraws, at most $2r$ calls to the test,
+and integer additions, multiplications and comparisons with
+$O(\log(r+1)+\log(n+1))$ bits. This fits the stated budget.
+For the forward inequality only $h$ steps and one test are
+needed.
+\end{proof}
+
+\newpage
+\section{Quantifiers and consequences}
+Call an advantage negligible when it is below $n^{-k}$
+eventually for every constant $k>0$. Let $h\ge1$ be any
+fixed polynomially bounded sequence, allowed as advice.
+
+\begin{proposition}\label{prop:qual}
+At $T=M^3$ the following statements hold.
+\begin{enumerate}
+\item Negligibility of $\beta_T$ and of $\delta_{T,h}$ against
+all polynomial sizes are equivalent.
+\item Suppose there are fixed $\sigma,\tau>0$ with
+$\delta_{T,h}(2^{n^\sigma})\le2^{-n^\tau}$ eventually.
+Then for some positive $\sigma',\tau'$ the same type of
+statement holds for $\beta_T$. The converse holds allowing
+different exponents.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For part one fix the required power $k$ and test size.
+Choose $r=\lceil n^{2k+8}\rceil$. Then
+$B/r=O(\sqrt{L/r})=o(n^{-k})$ and $B$ and the new circuit
+budget are polynomial. The assumed negligible clock gap
+absorbs $4B$. Conversely use the first line of (1) with
+$r=1$.
+
+For part two choose any $0<u<\min(1,\sigma,\tau)$, set
+$r=2^{\lfloor n^u\rfloor}$ and take $s=2^{n^u}$, rounding
+circuit sizes down. The cost $s'$ is eventually at most
+$2^{n^\sigma}$ and $L=\poly(n)$. Both main terms of the
+second line of (1) are at most $2^{-\Omega(n^u)}$.
+This gives the assertion with $\sigma'=u$ and any
+$0<\tau'<u$. Again the reverse direction uses $r=1$.
+\end{proof}
+
+Either the adjacent-time case $h=1$ or the doubling case
+$h=T$ of the second hypothesis is sufficient for Assumption B.
+The proposed obfuscation implication further needs the
+compiler and chosen-edge reduction of \main. The negligible
+version of part one alone does not pay their exponential
+losses.
+
+\newpage
+\section{Equivalent unmarked assumptions on the lazy coins}
+Let $A=w^{-1}\sum_i R_i$, so $K=(\mathrm{Id}+A)/2$.
+On a stationary ordinary walk of length $T+1$, record
+a bit at a fixed attempt, zero for a hold and one for
+an attempted redraw. A redraw that leaves the word
+unchanged still has bit one. Only the two endpoint words
+are given to a guesser.
+
+\begin{proposition}\label{prop:bit}
+The optimal excess over $1/2$ in guessing that bit is
+exactly $\delta_{T,1}$, allowing the cost of complementing
+a test. A uniformly chosen attempt gives the same problem,
+whether or not its index is reported.
+\end{proposition}
+\begin{proof}
+The conditional laws of the endpoints are $\mu_T$ and the
+law with kernel $A K^T$. Indeed $A$ commutes with $K$.
+Their equal mixture is $\mu_{T+1}$, so half their signed
+difference on a test is the clock gap up to orientation.
+This is also the excess guess probability. Neither
+conditional law depends on the chosen attempt.
+\end{proof}
+
+\paragraph{A longer string of coins.}
+Fix any $k$ attempts in a walk of length $T+k$. The view
+consists of the two endpoints and the $k$ bits at those
+attempts. Its gap from replacing all $k$ bits by independent
+fair bits is at most $k\,\delta_{T,1}$ with polynomial overhead
+in $n,k$. To prove it, replace one bit at a time. Fix the
+outcomes of the other actual bits and all their replacements.
+The conditional endpoint kernel with the current bit fixed
+is $A^a K^T$ or $A^{a+1}K^T$, where $a$ counts the other
+actual nonholds. The replaced-bit kernel is $A^a K^{T+1}$.
+The additional $A^a$ is common postprocessing. Average and
+telescope. One may expose all these bits in their temporal
+order. Locations and redraw ranks are not included.
+
+This formulation reduces the question to the unpredictability
+of a genuine internal random coin rather than the identity of
+a particular gate. The equalities above do not prove this
+unpredictability.
+
+\newpage
+\section{No long simulation for factorized tests}
+We can keep polynomial test sizes and stretched-exponential
+accuracy for a class of marked tests on both full words.
+The size of the feature space may be exponential.
+
+\begin{theorem}\label{th:features}
+Fix $1\le h\le T$. Suppose a marked test has acceptance
+mean on all relevant pairs of the form
+\[
+            f(x,i,y)=\langle a_i(x),b_i(y)\rangle,\qquad
+             \|a_i(x)\|\le U,\quad\|b_i(y)\|\le V ,
+\]
+where $U,V>0$ and the inner products are real. It is
+enough to have this representation on pairs in the same
+connected component of the redraw graph. Suppose the
+kernel
+\[
+    g(u,v)=\frac12+
+       \frac1{2w V^2}\sum_{i=1}^{w}\langle b_i(u),b_i(v)\rangle
+\]
+is an acceptance mean of size $s$ on the unmarked pairs at
+times $T,T+h$. Then the absolute marked gap of $f$ is
+at most
+\[
+                    2UV\sqrt{(w/h)\delta_{T,h}(s)} .            \tag{5}
+\]
+If $b_i=b$ for all $i$, the factor $w$ in (5) may be
+dropped. The statement only requires efficient evaluation
+of the indicated Gram test, with no algorithm to write
+all feature coordinates.
+\end{theorem}
+
+\begin{proof}
+Use the $L^2(\pi)$ inner product, summing over feature
+coordinates. Write $D_i=\mathrm{Id}-R_i$. By symmetry and
+idempotence these are orthogonal projections, with
+$\sum_i D_i=2w(\mathrm{Id}-K)$. The signed gap equals
+\[
+                   \frac1w\sum_i\langle a_i,D_i K^T b_i\rangle .
+\]
+This follows by expanding the two laws, including the
+public mark. The representation is needed only within
+each connected component because all kernels stay there.
+
+\newpage
+Cauchy--Schwarz bounds the square of the gap by
+\[
+  \frac{U^2}{w}\sum_i\|D_i K^T b_i\|_2^2
+       \le\frac{U^2}{w}\sum_i 2w
+               \langle b_i,(\mathrm{Id}-K)K^{2T} b_i\rangle .
+\]
+For a common $b$ the sum over the projections can be taken
+\emph{before} bounding, replacing $2w$ on the right by
+$2$ after averaging. The spectrum of $K$ lies in $[1/2,1]$
+since it is half identity and half an average of projections.
+For $0\le\lambda\le1$ and $1\le h\le T$,
+\[
+   \lambda^T-\lambda^{T+h}
+       =(1-\lambda)\sum_{j=0}^{h-1}\lambda^{T+j}
+       \ge h(1-\lambda)\lambda^{2T}.
+\]
+Thus the average scalar product in the preceding display
+is at most $1/h$ times the average with operator
+$K^T-K^{T+h}$. That average is precisely $2V^2$ times the
+clock gap of $g$. Substitution proves the bounds.
+\end{proof}
+
+\paragraph{Finite accuracy.}
+If the Gram acceptance mean is approximated pointwise to
+$\xi$ on the two unmarked supports, one may replace
+$\delta_{T,h}(s)$ in (5) by $\delta_{T,h}(s)+2\xi$.
+The same is true for approximation in average absolute
+error at both times. Likewise an approximation to the
+marked acceptance mean within average absolute error
+$\eta$ in each marked branch costs an additional $2\eta$
+outside the square root.
+
+\paragraph{Context from the common permutation.}
+If the same feature rule is chosen using any efficiently
+obtainable invariant of the full product, this is a valid
+componentwise construction. Values on pairs of unrelated
+products do not enter the proof. Efficiently evaluated
+invariants may include the images of a fixed list of input
+states under the entire circuit.
+
+\newpage
+\subsection*{Examples on full public words}
+\paragraph{Equality of arbitrary features.}
+Consider $\mathbf1_{\{u_i(x)=v_i(y)\}}$ with
+polynomial-size maps whose output strings may have
+polynomial length. Use one unit coordinate vector per
+possible string. Both norm bounds equal one and the Gram
+test only compares $v_i$ on two words for a uniform mark.
+This includes equality of entire histograms and equality
+of features computed from ordered circuit descriptions.
+If the terminal map does not use the mark, the improved
+bound applies.
+
+\paragraph{A message sent from the terminal side.}
+If the test computes an $m$-bit message $v_i(y)$ and then
+processes that message arbitrarily with the old circuit,
+let $b_i(y)$ be its unit coordinate vector and let
+$a_i(x)$ consist of the conditional acceptance probabilities
+for every message. The latter vector need never be
+computed, and $\|a_i\|\le2^{m/2}$. The normalized Gram
+test is again just equality of two messages followed by
+the appropriate fair coin. Thus a clock bound of
+$2^{-n^\gamma}$ at polynomial size suffices for a
+stretched-exponential marked bound for all such efficient
+terminal messages of length $m\le(1-\varepsilon)n^\gamma$
+with fixed $\varepsilon>0$. No size restriction is needed
+on the final processing of a deterministic message.
+
+\paragraph{A message sent from the initial side.}
+For a deterministic $m$-bit message from the old word
+and mark let $a_i$ now be the unit vector and $b_i(y)$
+the vector of acceptance means of the efficient terminal
+receiver for each message. Its squared norm is at most
+$2^m$. To implement the normalized Gram term choose a
+uniform message and run two independent copies of the
+receiver on that same message. Their joint acceptance
+mean gives the desired normalized inner product. A fair
+coin implements the affine shift to $[0,1]$. This yields
+the same guarantee in the other direction.
+
+Hence a bound for one unmarked pair of times gives
+simultaneous marked security for these classes, assuming
+only the clock guarantee against polynomial-size circuits.
+There is no restriction to a particular count statistic
+in these implications.
+
+\newpage
+\section{Verification and remaining step}
+The deterministic \href{check.py}{checker} uses exact rational
+arithmetic. The \href{results.jsonl}{records} are controls
+for the identities. The small alphabets use the three
+positive Toffolis on three wires and preserve products on
+all eight inputs. No sampler has been changed.
+
+\begin{center}
+\begin{tabular}{@{}p{.28\linewidth}p{.65\linewidth}@{}}
+\toprule
+Control & Checks\\
+\midrule
+All words &
+81 length-four words and 243 length-five words, with
+nonwrapping windows and the original hold probability.\\[4pt]
+Time and coins &
+240 triangular summation identities at $T=0,1,2,4$,
+lags one and two, and horizons one to three. Also 1,940
+checks of the position-independent lazy-bit law.\\[4pt]
+Feature comparison &
+105 exact inequalities for the projected norms and the
+clock form including the common-feature estimate.\\[4pt]
+Reverse pairs &
+In a 15-word invariant product cell, 18,090 ordered
+representative choices in the centering calculation.
+Independent propagation with all sibling ranks agrees with
+the six signed marginals and the weighted identity.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{First open step.}
+Does the clock bound at polynomial circuit size and
+stretched-exponential accuracy imply the same marked bound
+for arbitrary polynomial-size tests? In Theorem~\ref{th:clock}
+the simulated reference path still costs $rh$ attempts.
+In Theorem~\ref{th:features} a small enough norm product
+and an efficient Gram test suffice. Neither argument as
+given provides both features for arbitrary full-word tests.
+
+\paragraph{Dependencies.}
+The reductions use only the explicit stationary experiment,
+symmetry, conditional centering and elementary spectral
+calculus. The layer result is background. Application to
+the proposed Boolean obfuscator uses the separate compiler
+and reduction of \main. These are author proofs pending
+review.
+\end{document}

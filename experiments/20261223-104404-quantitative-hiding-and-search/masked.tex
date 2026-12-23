@@ -1,0 +1,537 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One-way functions and encoded initial orders}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\VV}{\mathcal V}
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\Inv}{\operatorname{Inv}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\BB}{\mathsf B}
+\newcommand{\Rank}{\operatorname{rank}}
+\newcommand{\one}{\mathbf{1}}
+\begin{document}
+{\LARGE\bfseries\color{ink} A one-way function hides one extra redraw\\
+when the initial orders are encoded\par}
+{\large A worst-case source, a classical reduction and a quantum reduction\par}
+
+\status{Main theorem for independent review}
+Keep the initial iid Toffoli word, public mark, possible
+extra redraw, horizon $M^3$ and full terminal gate list.
+Even give the observer the ordinary hold and location schedule.
+Make one change to the initial disclosure. On a disjoint
+layer containing the mark, publish each block product and
+encode the original representatives with a short secret.
+Every initial gate outside this layer stays in plaintext.
+The encoding permits public evaluation of the initial
+permutation on every input.
+
+The secret $s$ has $\lceil n^\alpha\rceil$ bits for any
+fixed rational $\alpha>0$. Publish $f(s)$ and a random
+binary matrix $A$. If $z$ is the binary representation of
+the original choices, also publish
+\[
+                               u=z+As .
+\]
+Thus at most $2^{\lceil n^\alpha\rceil}$ initial words
+are possible given the display. For an injective $f$
+the exact initial word is uniquely specified.
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.46\linewidth}>{\raggedright\arraybackslash}p{.46\linewidth}@{}}
+\toprule
+Source assumption & Security of the encoded comparison\\
+\midrule
+Quantitative quantum one-wayness at polynomial size &
+Stretched-exponentially small gap for polynomial-size
+quantum tests of the classical display\\[4pt]
+Quantitative classical one-wayness at stretched-exponential size &
+The same gap guarantee for polynomial-size classical tests\\[4pt]
+Worst-case weighted Max-Cut bound on page~\pageref{sec:cut}
+and the cited reduction &
+Supplies the classical premise\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\status{Boundary}
+The security proof does not give the true initial
+representatives in plaintext. It proves a variant of B.
+The last page explains why the Boolean iO proof cannot
+currently use this variant. No obfuscation assumption
+or compiler theorem is used to establish the result.
+
+\newpage
+\section{The experiment and the assumed function}
+At sufficiently large even $n$ take the $d=n\binom{n-1}{2}$
+positive Toffoli gates with unordered controls and distinct
+wires. Use $M=2n^4+5$, $w=M-3$, $T=M^3$. Products act
+rightmost first on all states. Each ordinary attempt holds
+with probability $1/2$ and otherwise redraws at a fresh
+uniform nonwrapping start, uniformly over all ordered
+quadruples with the old product, including self.
+
+Take $k=\lceil n^\alpha\rceil$, choose uniform $s\in\F^k$
+and publish $f_k(s)$. For one observation do the following.
+\begin{enumerate}
+\item Choose an iid uniform initial word $X$ and a uniform
+public start $I$. Select a disjoint set of four-slot
+blocks containing $I$, for example all starts congruent
+to $I$ modulo four. This choice is public and depends
+only on $I$ and $n$. Keep the ordered block products
+and the other letters as $C$. An efficient representation
+of each product is its first representative in a fixed
+ordering. Obtain the list by enumerating the $d^4$
+quadruples and comparing actions on at most 24 wires.
+\item In a class of size $c$ with true zero-based rank $j$
+choose a uniform $B_0$-bit integer congruent to $j$
+modulo $c$, independently across the blocks, where
+$B_0=n^2+\lceil4\log_2 d\rceil$. Concatenate these
+binary strings into $z$. One may append independent
+uniform padding to a common length $p=w B_0$.
+Choose a fresh independent uniform $p$-by-$k$ matrix
+$A$ and release $A,u=z+As$.
+\item In the honest branch walk from $X$. In the other
+branch first redraw the marked block at its product
+without a hold. Release $C,I$, the ordinary schedule
+of holds and starts, and the full terminal list $Y$.
+Do not release the optional redraw or the redraw coins.
+\end{enumerate}
+The game permits $r$ fresh observations sharing $s$,
+with independent matrices, initial words and coins.
+We compare the two fixed branches. The case $r=1$
+is the closest to B. The encoded rank strings always
+decode to the exact original representatives given $s$.
+The public products alone suffice to evaluate the
+whole initial circuit, in either branch.
+
+\newpage
+\begin{definition}[Quantitative one-wayness]\label{def:hard}
+Use a deterministic polynomial-time family $f_k$ on
+$k$ bits. An inversion has succeeded when it returns
+\emph{any} preimage of $f_k(s)$ for uniform $s$.
+Assume a fixed $0<\theta<1$ and one of the following
+for all sufficiently large $k$.
+\begin{enumerate}
+\item In the quantum case every polynomial-size nonuniform
+quantum circuit has success at most $2^{-k^\theta}$,
+eventually for each polynomial. Use classical circuit
+descriptions, clean ancillas, a finite inverse-closed
+gate set including Hadamard, Pauli and Toffoli gates,
+and classical challenge and answer.
+\item In the classical case every nonuniform Boolean
+circuit of size at most $2^{k^\theta}$ has success
+at most $2^{-k^\theta}$. Random coins may be fixed
+by averaging.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Encoded orders]\label{th:hide}
+Under either corresponding assumption, for every fixed
+$0<\eta<\min(1,\alpha\theta)$ and $1\le r\le n^\eta$,
+the acceptance gap of every polynomial-size test
+in the corresponding model is at most $2^{-n^\eta}$
+eventually at every even width. In fact one may
+compare each branch with the game in which $u$ is
+fresh uniform independent of the walk, with the
+same asymptotic guarantee. One may also redraw an
+arbitrary specified subset of the chosen blocks,
+or resample all the representatives independently
+at fixed products.
+\end{theorem}
+
+\paragraph{Intuition.}
+A hidden index with many possible values is useful
+only if the ordinary terminal word conveys little
+enough information about it. We have such a bound
+even for the entire layer. A function of the published
+matrix and the mask that correlates with the true
+display must then have Fourier weight on indices
+of the form $(hs^\top,h)$. Any nonzero row of that
+matrix identifies the full secret. The quantum proof
+samples such an index directly. The classical proof
+needs only one row and a list of heavy coefficients.
+
+\newpage
+\section{A channel calculation independent of Toffolis}
+Write $p$ for the total length of the mask, stacking
+all records if needed. Let $V$ denote all ordinary
+public data except $f_k(s),A,u$. Let $P$ be the law
+of $(z,V)$, independent of $s,A$, and $Q$ its marginal
+on $V$. We compare the real joint release with the
+one having $V\sim Q$ and an independent uniform $u$.
+For $Q(v)>0$ set
+\[
+        L_v(z)=2^p\Pr_P[z\mid V=v],\qquad
+        \E_{z\ \mathrm{uniform}}L_v(z)=1.
+\]
+Assume at a parameter $a\ge0$ that
+\begin{equation}\label{eq:tail}
+              \Pr_{(z,v)\sim P}[L_v(z)>e^a]\le \tau .
+\end{equation}
+This hypothesis concerns probability masses only.
+
+Let the test have acceptance probability
+$g_{s,v}(A,u)=\Pr[D(f_k(s),v,A,u)=1]$.
+Its absolute gap is
+\[
+ \Delta=
+ \left|\E_{s,v\sim Q,A,u}
+         g_{s,v}(A,u)\big(L_v(u+As)-1\big)\right|,
+\]
+where $s,A,u$ are independent uniform and $v\sim Q$.
+The dependence on $s$ in $g$ is only through the
+one-way image. Use $l_v=L_v\ind_{L_v\le e^a}$ and
+$\bar l_v=\E_{\mathrm{uniform}} l_v$.
+Replacing $L_v-1$ by $l_v-\bar l_v$ costs at most
+$2\tau$ by the triangle inequality. Moreover
+\[
+      \E_{z\ \mathrm{uniform}} (l_v(z)-\bar l_v)^2
+            \le e^a\bar l_v\le e^a.
+\]
+These two estimates allow rare high densities. A mere
+small bound on the mean of $\ln L_v$ would not give
+the required tail at the same parameters.
+
+All Fourier coefficients below are normalized averages
+against $(-1)^{\langle \cdot,\cdot\rangle}$ on binary
+vectors and matrices, with entrywise binary inner product.
+For any $h\in\F^p$,
+\[
+   (-1)^{h\cdot(u+As)}
+         =(-1)^{h\cdot u+\langle hs^\top,A\rangle}.
+\]
+\newpage
+\begin{lemma}[Mass on secret rows]\label{lem:mass}
+For any test as above,
+\[
+  \E_{s,v\sim Q}\sum_{h\ne0}
+       \widehat g_{s,v}(hs^\top,h)^2
+            \ \ge\ e^{-a}(\Delta-2\tau)_+^2=:w_0 .
+\]
+\end{lemma}
+\begin{proof}
+Expand $l_v-\bar l_v$ on the characters just displayed.
+The surviving inner product is
+\[
+  \E_{s,v\sim Q}\sum_{h\ne0}
+        \widehat l_v(h)\widehat g_{s,v}(hs^\top,h).
+\]
+Its magnitude is at least $(\Delta-2\tau)_+$.
+The mean squared norm of the first factor is at
+most $e^a$ by Parseval. Apply Cauchy--Schwarz.
+\end{proof}
+
+\section{Quantum inversion with no inverse-gap size cost}
+Given a one-way image, sample $v$ independently from $Q$.
+Prepare a uniform superposition over $(A,u)$.
+Run the test coherently with a clean copy of its inputs,
+apply the sign $(-1)^\text{answer}$ and reverse the
+computation. Apply Hadamards to the matrix and vector
+registers. With all workspace clean the amplitude at
+a nonzero frequency $(J,h)$ is
+$-2\widehat g_{s,v}(J,h)$, because the clean matrix entry
+of the conjugated sign is $1-2g_{s,v}$.
+At an outcome with $h\ne0$ take any row $i$ with $h_i=1$
+and output row $i$ of $J$. At every frequency counted
+in Lemma~\ref{lem:mass} that row equals $s$.
+
+Thus exact recovery has probability at least $4w_0$,
+averaged over the uniform secret and the independent
+sample from $Q$. Every other preimage is also acceptable.
+The circuit uses the test and its inverse just once
+each. Its size depends polynomially on the input,
+test and sampling costs, independently of $1/w_0$.
+This is the clean-phase technique of
+\href{https://arxiv.org/pdf/quant-ph/0108095\#page=6}
+{Adcock and Cleve, Theorem 2}, applied to matrix
+frequencies. The computation can be implemented with
+a fixed sampling tape for $Q$ by averaging, as explained
+on page~\pageref{sec:params}.
+
+\newpage
+\section{Classical inversion by one row}
+Use a deterministic Boolean test, fixing any internal
+randomness first by averaging the signed gap. Given the
+image, sample $v\sim Q$ and take a uniform row $i$.
+Hold every input of the test except that row fixed at
+fresh uniform values, including $u$. This leaves a
+Boolean function $g'$ on $k$ bits.
+By orthogonality on the fixed coordinates,
+\[
+ \E_{s,v,i,\mathrm{restriction}}\widehat{g'}(s)^2
+        \ \ge\ w_0/p .
+\]
+Indeed for a particular $i$ the expected square collects
+all squared coefficients for which row $i$ of the
+matrix frequency equals $s$. Every coefficient in
+Lemma~\ref{lem:mass} appears for at least one such
+row. No sparsity of the Fourier expansion on the
+other rows is required.
+
+For $w_0>0$ take a positive dyadic $\delta$ with
+$w_0/(4p)<\delta\le w_0/(2p)$. Since each squared
+coefficient is at most one, the chance of
+$\widehat{g'}(s)^2\ge\delta$ is at least $\delta$.
+The next elementary version of Fourier list decoding
+will find a preimage with probability at least $\delta/2$
+and size polynomial in $n$, the test size and $1/\delta$.
+
+\begin{lemma}[Listing a large coefficient]\label{lem:list}
+For a Boolean function $g'$ on $k$ bits given by a
+circuit, a randomized circuit of polynomial cost in
+$k$, the evaluation cost and $1/\delta$ outputs a
+list including every frequency of squared coefficient
+at least $\delta$ with probability at least $1/2$.
+\end{lemma}
+\begin{proof}
+For a prefix $a$ of length $j$ the total squared
+Fourier weight extending it is
+\[
+  \E_{y,x,x'}g'(x,y)g'(x',y)(-1)^{a\cdot(x+x')},
+\]
+where $x,x'$ are independent uniform $j$-bit strings
+and $y$ an independent uniform suffix. This follows
+by Parseval in $y$. Starting with the empty prefix,
+extend retained prefixes by each bit. Estimate every
+new weight within $\delta/4$ and keep estimates
+at least $3\delta/4$. Abort if more than $2/\delta$
+prefixes survive a level.
+\newpage
+The cap gives at most $4k/\delta+2$ estimates.
+Use fresh independent samples for each. The variables
+lie in $[-1,1]$, so $O(k/\delta^3)$ samples with a
+sufficient constant make the probability of any
+inaccurate estimate below $1/2$ by the variance bound
+and a union bound, also for adaptively chosen prefixes.
+When all estimates are accurate the true retained weights
+are at least $\delta/2$, so the cap never fails by
+Parseval. Every requested prefix remains throughout.
+\end{proof}
+Test each listed opening by evaluating $f_k$.
+The list method is the binary Fourier form of
+Goldreich--Levin decoding. Here the separate row
+argument makes the ambient matrix length enter
+polynomially even when there are exponentially many
+relevant frequencies.
+
+\section{Verifying the tail for actual Toffoli records}
+Let $c$ be the size of one quadruple class and $N=2^{B_0}$.
+Each rank has either $\lfloor N/c\rfloor$ or
+$\lceil N/c\rceil$ encodings. Given the products,
+the true rank is uniform. Thus any one binary codeword
+has probability at most
+$N^{-1}(1-c/N)^{-1}$. Across one layer the density
+relative to independent uniform bits is at most
+\[
+           (1-2^{-n^2})^{-w}\le
+                    \exp(2w2^{-n^2}) .
+\]
+This handles rounding while keeping the original
+sampling game exact. Write $\zeta=2w2^{-n^2}$.
+
+For the honest channel denote its output excluding
+the products and mark by $W$ and condition on those
+data. The logarithm of $L_v(z)$ is the sum of the
+prior coding log density, at most $\zeta$, and
+\[
+                  \ln\frac{\Pr[W\mid X,C,I]}
+                                  {\Pr[W\mid C,I]}.
+\]
+The extra binary representation choices do not affect
+the walk after $X$ is specified. By equation (1) of
+\href[page=2]{locality.pdf}{the local information note},
+the positive part of the second log has exponential
+moment at most three at parameter $1/F(M)$.
+The constant is uniform in the chosen layer. The proof
+there uses finite propagation and exact factorization
+at disclosed crossing updates.
+
+\newpage
+The edited experiment has the same marginal $Q$.
+Indeed a redraw at the hidden rank preserves its
+uniform law conditional on the products. For a fixed
+display of the true ranks, the edited terminal density
+is the average of the honest densities over independently
+resampled ranks. The convex function
+$t\mapsto \max(t,t^{1+1/F(M)})$ and invariance of the
+rank distribution show that the exponential moment
+bound cannot increase. This also applies to an
+arbitrary fixed subset of the chosen blocks. No
+compiler or computational hypothesis is needed here.
+
+For $r$ fresh observations sharing the key the unmasked
+pairs $(z,V)$ are independent. Concatenate them, write
+$p$ for the resulting total bit length, and stack the
+matrices. The shared-key display really is $u=z+As$
+with one uniform $p$-by-$k$ matrix. For either channel
+the likelihood ratios multiply before masking. At
+any $t>0$, condition \eqref{eq:tail} holds with
+\[
+            \boxed{\quad a= r\zeta+F(M)(r\ln3+t),
+                           \qquad \tau=e^{-t}.\quad}        \tag{2}
+\]
+The ideal masked comparison in which $u$ is independent
+uniform has the same public law for both channels.
+
+\section{Parameters and size accounting}\label{sec:params}
+\begin{proof}[Proof of Theorem~\ref{th:hide}]
+Suppose a polynomial-size test has gap greater than
+$2^{-n^\eta}$ infinitely often. By the triangle
+inequality at least one branch differs from the common
+ideal with gap greater than $2^{-n^\eta}/2$. Take
+$t=3n^\eta$ in (2). Since $F(M)=n^{o(1)}$,
+$r\le n^\eta$ and $p$ is polynomial,
+\[
+           a\le n^{\eta+o(1)},\qquad
+           w_0\ge \exp(-n^{\eta+o(1)}).
+\]
+In the quantum case the inverter is polynomial-size
+with success at least $4w_0$. In the classical case
+the size is at most $\exp(n^{\eta+o(1)})$ and success
+is at least $w_0/(8p)$. A dyadic threshold at the
+scale of any such lower bound suffices, using
+nonuniform advice for its exponent. Since
+$\eta<\alpha\theta$ and $k=\lceil n^\alpha\rceil$,
+each case contradicts its corresponding premise.
+
+\newpage
+The null marginal $Q$ is efficiently sampled by drawing
+an ordinary iid input and running the ordinary walk.
+All its coins are independent of the inversion
+challenge and can be fixed by averaging. A single
+uniform integer modulo $(d^4)!$ per representative
+draw covers all possible class sizes, with polynomial
+bit length. Other finite draws are equally bounded.
+In particular no exact uniform preparation of a
+non-dyadic quantum state is required.
+The same proof without the initial triangle loss
+proves the comparison of either channel with the
+ideal separately.
+\end{proof}
+
+\section{A conditional worst-case source}\label{sec:cut}
+The source here is
+\href{https://github.com/anthropics/crypto-notes/blob/main/notes/000079-owf-from-worst-case-max-cut/owf-from-worst-case-max-cut.pdf\#page=9}
+{crypto-notes 79, Definition 7.1 and Theorem 7.2(a), pp.\ 9--10}.
+Use its \emph{circuit} statement. This external theorem
+is a dependency. We have checked the statement and the
+parameter translation, without independently certifying
+its proof or Lean project.
+
+Let $\omega$ be an admissible matrix multiplication
+exponent as defined there. Choose
+\[
+       6/(9-\omega)<\gamma_0<1,\qquad
+  0<c_0<\frac{(9-\omega)\gamma_0-6}{6-\omega}.
+\]
+Suppose at every sufficiently large vertex count $N$
+no deterministic fan-in-two Boolean circuit of size
+$2^{\gamma_0 N}$ solves worst-case weighted Max-Cut
+with $N$-bit integer weights in the note's model.
+This is the maximum weight problem, a special case
+of the cited weighted 2-CSP definition. For example
+the authors' numerical input $\omega=2.372$ permits
+$\gamma_0=0.906$. The cited theorem supplies a
+polynomial-time family $g_N$ on at most $N^D$ bits
+for a constant integer $D$, with inversion success
+less than $S2^{-c_0N}$ at circuit size $S$.
+
+At seed length $k$, take $N=\lfloor k^{1/D}\rfloor$,
+apply $g_N$ to the corresponding prefix and include
+$k$ in the output. Any inversion opens $g_N$.
+For any fixed $0<\theta<1/D$, a size-$2^{k^\theta}$
+inverter, including the small reduction overhead,
+has success below $2^{-k^\theta}$ eventually.
+Thus this worst-case assumption and that theorem
+suffice for the \emph{classical encoded game}.
+No quantum version of the cited Max-Cut theorem
+is invoked.
+
+\newpage
+\section{The exact gap to the original B}
+\paragraph{What is public?}
+Take the full layer at the mark's offset. The initial
+data identify a set of at most $2^k$ possible gate
+lists with the same full permutation. Anyone can
+evaluate it. All binary constraints on $z$ orthogonal
+to the columns of $A$ are publicly computable.
+The observer also receives $f_k(s)$, the schedule,
+and all terminal gates. Injectivity of $f_k$ would
+make the original $z$ mathematically unique. The
+Max-Cut dependency only promises one-wayness.
+If $k$ is much smaller than the number of blocks,
+an independent random $A$ is full column rank
+except with probability at most $2^{k-p}$ by
+a union bound, though the proof never needs this.
+
+\paragraph{Why the one-edge compiler comparison stops.}
+For a prescribed local edit the reduction in \secB{}
+tests whether the \emph{actual} initial substring is
+the first or second specified word. It runs the
+release test with opposite signs in the two cases.
+Both words have the same product. The common product
+does not identify the correct sign. The encoder
+deliberately conceals the rank that may decide it.
+
+Disclosing $X$ would change the common ideal used on
+page 8. After replacing the mask by an independent
+uniform string, the joint observations would still
+contain $(X,I,Y)$ with or without the extra redraw.
+The missing comparison would be B itself. In fact
+one can generate the extra encoding from a plaintext
+initial word using fresh secret and matrix coins.
+Thus including it alongside the plaintext does not
+remove the original problem.
+
+\paragraph{A quantitative warning.}
+Guessing all $k$ secret bits has success $2^{-k}$.
+Any total one-way function already admits guessing
+a preimage with at least this probability on average.
+The quantitative guarantee above, at exponent
+$\eta<\alpha\theta<\alpha$, cannot pay an extra
+factor $2^k$. The same issue arises if one forces
+a public pattern that determines every secret bit
+with probability only $2^{-k}$. Obtaining an
+efficient signed comparison under partial disclosure,
+or removing this disclosure restriction entirely,
+is a separate research question. No claim of iO
+from the worst-case Max-Cut hypothesis is made.
+\end{document}

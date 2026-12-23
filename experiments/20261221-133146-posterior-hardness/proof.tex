@@ -1,0 +1,688 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Exact inference for the stationary rewrite walk}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\polytime}{\mathsf P}
+\newcommand{\polyadv}{\mathsf{P/poly}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\Un}{\mathrm{Unif}}
+\newcommand{\B}{\mathsf B}
+\newcommand{\source}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+{\color{ink}\huge\bfseries Worst-case to average-case for exact branch inference\par}
+{\large A support reduction and two interpolation steps for the native Toffoli walk\par}
+\medskip
+
+\status{Main result}
+Computing an exact posterior on $99\%$ of a specified random
+observation of the stationary experiment would put $\NP$ in
+$\RP$ for uniform algorithms, or in $\polyadv$ for nonuniform
+circuits. The observation can be chosen to copy the two
+original words except with exponentially small probability.
+The proof uses the native walk at its original time.
+
+\section{What this establishes}
+\paragraph{Worst case.}
+Constrain the initial word by giving each successive triple
+a list of one or two allowed triples. Fix the released word.
+Whether these constraints have positive joint probability
+in the honest experiment is $\NP$-complete. No input circuit
+to evaluate a general constraint is supplied. The reduction
+uses only controlled additions on pairs of wires, commuting
+swaps and cancellations.
+
+\paragraph{Average case.}
+Draw a fair hidden branch in the experiment of \source.
+Keep the public mark. A local randomized channel on each triple
+of both words outputs a reported triple and a table of weights.
+Given these reports, ask for the exact conditional probability
+that the honest branch was used. We reduce the worst-case support
+problem to high-success inference on these random reports.
+The tables are independent of any satisfiability instance in
+the definition of the average distribution.
+
+\paragraph{Security boundary.}
+The reported-word game and Assumption B have equivalent
+stretched-exponential distinguishing guarantees for the
+near-identity channel. That fact concerns decisions on samples.
+It does \emph{not} transfer exact posterior hardness to the raw
+observation or imply that even a weak decision advantage is
+hard. Interpolation uses information that may be confined to
+the low-order bits. This is a hardness theorem about inference
+and a partial foundation for the problem.
+
+\newpage
+\section{Experiment and probability polynomials}
+For even $n\ge26$ use all $d=n\binom{n-1}{2}$ ordinary Toffolis
+with positive distinct unordered controls and a different target.
+Products act rightmost first. Define
+\[
+           M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+           K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{j=1}^w R_j .
+\]
+Each $R_j$ samples uniformly among ordered quadruples of the
+same product at slots $j,\ldots,j+3$. The old quadruple is
+allowed. There is no wraparound. Letters of $X$ are iid uniform
+and the public mark $I$ is independently uniform on $[w]$.
+For hidden fair branch $b$, the two conditional laws given $I=i$
+are
+\[
+ p(x,y)=d^{-M}K^T(x,y),\qquad
+ p_i'(x,y)=d^{-M}(R_i K^T)(x,y).
+\]
+Here $T$ in a superscript denotes the number of steps. Both
+words have iid uniform marginals in both branches. All the
+kernels are symmetric and preserve the uniform law.
+
+\paragraph{Grouping for the observation.}
+Partition each word into successive triples, ending with a
+shorter block if necessary. There are $D=2\lceil M/3\rceil$
+blocks across the two words. Write $a_l(x,y)$ for block $l$,
+and $q_l=d^{|l|}$ for the size of its alphabet, where $|l|$
+is its length. Put $N=\sum_l q_l$. For one variable $z_{l,a}$
+per possible letter block, define
+\[
+ \begin{split}
+ A(z)&=\sum_{x,y}p(x,y)\prod_{l=1}^D z_{l,a_l(x,y)},\\
+ B_i(z)&=\sum_{x,y}p_i'(x,y)\prod_{l=1}^D z_{l,a_l(x,y)} .
+ \end{split}                                                     \tag{1}
+\]
+These are rational polynomials homogeneous of degree $D$ and
+of degree one separately in each block of variables. They
+are both one at the all-ones vector $\mathbf1$. At an indicator
+vector $e\in\{0,1\}^N$, $A(e)$ is the chance that all blocks
+belong to their indicated lists in the honest branch.
+
+\newpage
+\section{Worst-case support with constant-size local lists}
+\begin{theorem}\label{th:np}
+Given $n$ in unary and explicitly listed nonempty sets for the
+blocks, deciding $A(e)>0$ is $\NP$-complete. Hardness holds
+with at most two choices per initial triple and one prescribed
+terminal word. The same terminal word can be used for every
+instance at a fixed width.
+\end{theorem}
+\begin{proof}
+A witness lists the initial word and at most $T$ legal redraws
+to the prescribed endpoint. Equality of two local products
+can be checked on at most 24 active wires. The length and
+alphabet are polynomial in the unary width. Holds fill any
+unused attempts. This gives membership.
+
+\paragraph{Exact-one constraints.}
+Reduce from 3SAT, using clauses of three literals and allowing
+repetitions. First convert to constraints on bits, each requiring
+its two or three entries to sum to one over the integers.
+For each variable introduce its two complementary literal
+variables, constrained to sum to one. For each clause introduce
+selectors $s_1,s_2,s_3$ summing to one. For each literal $\ell_i$
+of the clause impose
+\[
+                       s_i+\overline\ell_i+u_i=1
+\]
+with a fresh bit $u_i$ and the appropriate complementary
+literal variable. A selector may be one exactly when that
+literal is true. Some setting exists exactly for a satisfied
+clause.
+
+Split any variable with $l$ occurrences into $l$ separate
+copies $x_1,\ldots,x_l$, one per occurrence. Between consecutive
+copies enforce $x_i+v_i=1$ and $v_i+x_{i+1}=1$ with fresh $v_i$.
+Thus every variable occurs at most three times, equality is
+enforced, and there are no repeated variables within one
+constraint. Unused variables are discarded. This step uses
+only linear enlargement. Trivial empty inputs can be decided
+directly.
+
+\paragraph{Resources.}
+Let $c$ be the number of constraints and $v$ the number of
+remaining variables. Choose a sufficiently large even width,
+for example $n=2(26+c+v)$. One can pad all inputs of a given
+length to the same width using a common upper bound for $c+v$.
+
+\newpage
+\paragraph{A pair of gates per constraint.}
+Use a common control $s$, two distinct private wires $x_j,y_j$
+for each constraint $j$, and one spare pair for a dummy
+Toffoli $D_0$ controlled by $s$ and one spare. Let
+\[
+      A_j=T(s,x_j\to y_j),\qquad B_j=T(s,y_j\to x_j).
+\]
+Gates from different constraints and the dummy commute.
+When $s=0$ all gates act trivially. When $s=1$, the product
+$B_j A_j$ sends $(x,y)$ to $(y,x+y)$ over $\mathbb F_2$,
+and has order exactly three. Its inverse is $A_j B_j$.
+
+For each variable make two consecutive triples. In the first,
+list the gates $A_j$ for its incident constraints in any fixed
+order and fill unused slots with $D_0$. Allow this triple or
+the one obtained by replacing all its nondummy $A_j$ by $B_j$.
+These choices represent zero and one. The second triple is
+the fixed zero-choice triple. Append the two letters $A_j B_j$
+for each constraint, and fill every remaining slot by $D_0$.
+All the positions after the variable triples are prescribed.
+This uses $6v+2c$ slots before the final padding. Prescribe
+$Y=D_0^M$.
+
+If the number of selected variables incident to constraint $j$
+is $k_j$, its private action for $s=1$ is
+$(B_jA_j)^{k_j-1}$. The dummy action is $D_0^M$, since its
+use in each variable block is even and $6v+2c$ is even.
+Every $k_j$ lies in $\{0,1,2,3\}$, so equality to the prescribed
+product holds exactly for $k_j=1$ at every constraint.
+This proves the no case. It uses preservation on all states
+and independence of the private wire pairs.
+
+\paragraph{A positive-probability path in the yes case.}
+Stably sort gates by private pair using at most $M(M-1)/2$
+adjacent commuting swaps. Within each group, move the
+$A_jA_j$ pairs aside and recolor them to $D_0D_0$. The one
+selected pair $B_jA_j$ is followed by $A_jB_j$ after removing
+or sliding those squares. The four-letter identity can be
+replaced by four copies of $D_0$.
+
+\newpage
+More explicitly, after recoloring, slide every dummy letter
+to the end by a second stable sort. This needs at most
+$M(M-1)/2$ further swaps. Each shorter operation fits in a
+nonwrapping four-slot window, leaving any added neighbors
+unchanged. At most $M$ recolorings and $M$ final identity
+replacements suffice. The total is less than $T=M^3$.
+Each specified update, including any needed hold, has positive
+probability. The yes direction therefore concerns the actual
+finite time, without an assumption about connectivity or mixing.
+\end{proof}
+
+\section{Why the ratio can reveal its numerator exactly}
+The next lemma addresses possible cancellation of the
+numerator and denominator of the posterior. All algebra in
+this note is over the rationals.
+
+\begin{lemma}\label{lem:coprime}
+$A$ is irreducible and, for every mark $i$, $A$ and $A+B_i$
+have no nonconstant common factor.
+\end{lemma}
+\begin{proof}
+Suppose $A=FG$ is a nontrivial factorization.
+For a fixed variable block, the maximum and minimum degrees
+of the terms in that block are both additive under products.
+The extremal homogeneous parts multiply in an integral domain.
+Since both degrees are one for $A$, one factor has degree
+one throughout in this block and the other has degree zero.
+This partitions the blocks between $F$ and $G$. No cancellation
+between different pairs of monomials is possible on disjoint
+variables. Thus the support of $A$ must be a Cartesian product
+across a nonempty proper partition of its blocks.
+
+Every diagonal pair $(x,x)$ is in the support by holding.
+If corresponding blocks of the two words are separated, take
+two diagonal pairs differing at only one letter of that block.
+Recombination would yield two words differing at one gate,
+which cannot have equal products by cancellation. Therefore
+corresponding blocks must stay on the same side.
+
+\newpage
+In any remaining nontrivial partition there is a boundary
+between consecutive initial blocks on opposite sides. Place
+distinct commuting gates at the last slot of the first and
+the first slot of the second, obtaining a word $x$. Both
+$(x,x)$ and $(x,y)$ with these two gates swapped in $y$ are
+supported by the native walk. Recombination again contradicts
+the one-letter condition. This proves irreducibility.
+
+If $A$ divided $A+B_i$, then $B_i$ would have to be a constant
+multiple of $A$ by degree. Normalization at $\mathbf1$ would
+give $B_i=A$. The coefficient arrays would yield
+$K^T=R_iK^T$. But $K$ is positive definite with all eigenvalues
+at least $1/2$, because every $R_j$ is a symmetric orthogonal
+projection. The projection $R_i$ is not the identity since
+distinct commuting gates can be swapped in a quadruple.
+Invertibility of $K^T$ gives a contradiction.
+\end{proof}
+
+\paragraph{Scope of the algebra.}
+This proof works for every fixed mark. It uses just the
+positive diagonal, one-step support across each grouping
+boundary, conservation of the full product, and invertibility.
+These are established here for the original Toffoli walk.
+The polynomial $A$ has exponentially many monomials, but its
+degree and number of variables are polynomial in $n$. The
+reduction uses restrictions to lines and does not expand $A$.
+
+\paragraph{Relation to interpolation in the literature.}
+A standard method transfers the value of a polynomial on
+a worst-case input to its values near random inputs. See
+\href{https://www.scottaaronson.com/papers/optics-toc.pdf\#page=87}{Aaronson and Arkhipov, Theorems 9.2 and 9.3}
+for error-correcting interpolation and a random self-reduction
+for the Gaussian permanent. Here we need a rational posterior
+and a discrete observation channel. We prove both decoding
+steps and their error bounds below.
+
+\newpage
+\section{A randomized observation of the original game}
+Fix $H$ to be the smallest power of two at least
+$10^6ND^3$. For each of the $D$ blocks write
+$\Omega_H=\{1,3,\ldots,2H-1\}$. A report consists of a
+candidate $r_l$ in its block alphabet and an array $u_l$ of
+$q_l$ entries in $\Omega_H$. Retain the original mark $i$.
+The unobserved fair branch and the two words are sampled as
+on page 2. Given the words, generate reports independently
+at each block. At its actual symbol $a$ use the following
+channel with $\delta=2^{-n}$.
+\begin{itemize}
+\item With probability $1-\delta$, copy $r_l=a$ and draw
+all array entries independently uniformly from $\Omega_H$.
+\item With probability $\delta$, take $r_l$ independently
+uniform. Give the entry $u_{l,a}$ probability $u_{l,a}/H^2$
+at each possible value. The other entries are independently
+uniform.
+\end{itemize}
+The special probabilities sum to one because the first $H$
+odd integers sum to $H^2$. One can implement that law by
+drawing uniformly from $1,\ldots,H^2$ and using the first
+square at least as large to identify the interval of odd
+length. Candidates and arrays have polynomial representation.
+
+\paragraph{Exact posterior.}
+With respect to the reference law of an independent uniform
+candidate and iid uniform entries, the channel density for
+symbol $a$ is
+\[
+        (1-\delta)q_l\mathbf1_{\{a=r_l\}}+\delta u_{l,a}/H
+                  =(\delta/H) z_{l,a},
+ \qquad z_{l,a}=u_{l,a}+q_l H(2^n-1)\mathbf1_{\{a=r_l\}} .
+\]
+Thus every report is possible, and given the report the
+probability of branch zero is exactly
+\[
+                        F_i(z)=\frac{A(z)}{A(z)+B_i(z)}.        \tag{2}
+\]
+The ratio makes it unnecessary to supply either likelihood
+separately. The large added entries use $O(n+\log(NH))$ bits.
+
+\newpage
+\subsection*{What is preserved by the channel}
+Let $\nu$ be the distribution of the mark and reports with
+the branch hidden. Let $\nu_0$ instead copy all the true
+letters and append independent uniform arrays. Couple the
+two by using the same hidden experiment and forcing only the
+copy coins. Then
+\[
+                        \TV(\nu,\nu_0)\le D2^{-n}.              \tag{3}
+\]
+The bound also holds separately in each branch. The candidate
+words and mark in $\nu_0$ are the genuine full public data.
+The arrays are independent auxiliary randomness.
+
+\begin{proposition}\label{prop:decision}
+Let $\beta$ be the largest efficient acceptance gap in the
+original game and $\beta_{\rm obs}$ its counterpart on the new
+reports, allowing polynomial size changes between the games.
+Then
+\[
+                   \beta-2D2^{-n}\le\beta_{\rm obs}\le\beta.
+\]
+\end{proposition}
+\begin{proof}
+Given the reports, apply an original test to the two candidate
+words and mark. Use the coupling in each branch. Conversely,
+given the original observation, simulate the channel and run
+the report test. For a nonuniform bound its coins may be fixed
+to an outcome giving at least the average signed gap. Ideal
+finite draws have polynomial bit length.
+\end{proof}
+
+\paragraph{Exact inference is a different task.}
+In $\nu_0$, the true posterior is independent of the arrays.
+In $\nu$, a report can be explained by changes in hidden
+letters, however unlikely. Conditioning on the report keeps
+those alternatives in the rational number (2). The proof
+uses the correct posterior of $\nu$ even when the reports
+used as queries were prepared by copying the candidate words.
+There is no general continuity of exact posterior computation
+as a complexity problem under (3).
+
+\paragraph{Alternative sampler.}
+The reduction also works if $\delta=1$. Then no center is
+copied, $z=u$ and the candidate letters can be dropped. Page 13
+gives the replacement for (3). The decision equivalence in
+Proposition~\ref{prop:decision} is asserted only for the
+near-identity case.
+
+\newpage
+\section{Worst-case to average-case theorem}
+\begin{theorem}\label{th:avg}
+Suppose for all sufficiently large even $n$ an algorithm
+on a random report from $\nu$, including $I$, computes the
+exact rational number (2) with probability at least $0.99$.
+The probability includes all report and algorithm coins.
+\begin{itemize}
+\item A uniform randomized polynomial-time algorithm with
+this guarantee implies $\NP=\RP$.
+\item Polynomial-size nonuniform circuits with this guarantee
+imply $\NP\subseteq\polyadv$.
+\end{itemize}
+More precisely, there is a randomized polynomial-time oracle
+reduction from the support problem in Theorem~\ref{th:np} at
+the same width. It uses $(16D)^2$ nonadaptive queries and
+has success probability greater than $2/3$ at every input
+for sufficiently large $n$.
+\end{theorem}
+
+\paragraph{First interpolation step.}
+Fix a candidate vector $r$ and mark $i$, and put
+\[
+  W=u+\big(q_l H(2^n-1)\mathbf1_{\{a=r_l\}}\big)_{l,a}
+\]
+with iid uniform odd entries in $u$. Let $e$ be the indicator
+vector of the target lists. For $s,t=1,\ldots,16D$ query
+the same mark and candidates with arrays shifted so the
+polynomial argument is
+\[
+                     W+2s e+2t\mathbf1 .                      \tag{4}
+\]
+Treat entries outside the grid as failed queries. For a fixed
+row $s$ the rational expression as a function of $t$ is
+\[
+ P_s(t)/Q_s(t)=
+       A(W+2s e+2t\mathbf1)/
+       (A+B_i)(W+2s e+2t\mathbf1) .
+\]
+Each degree is exactly $D$, with known leading coefficients
+$2^D$ and $2^{D+1}$. On positive real arguments the denominator
+is positive. If these two polynomials are coprime, recovering
+their ratio uniquely determines $P_s(0)=A(W+2s e)$ by
+normalizing the numerator. The next lemma controls coprimality
+at all but a small fraction of rows.
+
+\newpage
+\begin{lemma}[No cancellation for a random row]\label{lem:line}
+For any fixed $r,i,s,e$, over the independent grid entries
+the failure probability for coprimality is at most $2D^2/H$.
+\end{lemma}
+\begin{proof}
+Replace $u$ by indeterminates. In $\mathbb Q[u,t]$ the
+substitution $u\mapsto u+\mathrm{const}+2t\mathbf1$ is an
+automorphism fixing $t$. Lemma~\ref{lem:coprime} gives
+coprimality before substitution and hence afterwards.
+Passing to the coefficient field $\mathbb Q(u)$ preserves
+coprimality by clearing primitive factors, or localization.
+
+Consider the linear map over $\mathbb Q(u)$
+\[
+           (L_1,L_2)\longmapsto L_1P_s+L_2Q_s,
+          \qquad\deg L_i<D ,
+\]
+with target the polynomials of degree below $2D$. Its kernel
+is zero since divisibility by $P_s$ would force $L_2=0$,
+then $L_1=0$. Its determinant in the monomial bases is
+a nonzero polynomial in $u$ of degree at most $2D^2$.
+Indeed each entry has degree at most $D$. If the two
+specialized polynomials share a nonconstant factor, dividing
+by it produces a nontrivial kernel vector, so the determinant
+must vanish.
+
+A nonzero polynomial of total degree $k$ vanishes with
+probability at most $k/H$ on independent uniform draws from
+sets of size $H$. Induct on the variables. If the last
+degree is $j$, the leading coefficient vanishes with
+probability at most $(k-j)/H$, and otherwise at most $j$
+choices in that variable give zero. This proves the bound.
+\end{proof}
+
+\paragraph{Second interpolation step.}
+The univariate polynomial $s\mapsto A(W+2s e)$ has degree at
+most $D$. Its coefficient of $s^D$ is precisely $2^D A(e)$
+by homogeneity, including when that coefficient vanishes.
+This is the quantity required for the support decision. It
+remains to recover both univariate restrictions despite errors,
+and to prove that the number of such errors is tolerable.
+
+\newpage
+\subsection*{Exact decoding with bad values}
+\begin{lemma}\label{lem:decode}
+At $16D$ distinct points suppose at most $6D$ values are
+wrong, with failures replaced by arbitrary rationals. A
+rational function with coprime numerator and denominator of
+degrees at most $D$, and no poles at the sample points, is
+recoverable up to scalar in polynomial bit complexity.
+The same is true for a polynomial of degree at most $D$.
+\end{lemma}
+\begin{proof}
+For points $t_j$ and claimed values $y_j$ solve
+\[
+           P'(t_j)=y_j Q'(t_j),\qquad \deg P',\deg Q'\le7D
+\]
+for a nonzero pair. A solution exists by multiplying the true
+pair $P,Q$ by the product of $(t-t_j)$ over bad points.
+No nonzero solution can have $Q'=0$ since $P'$ would vanish at
+all points. For any solution, $P'Q-Q'P$ has degree at most
+$8D$ and at least $10D$ distinct zeros. Thus it vanishes
+identically. The reduced pair is unique up to scaling.
+The polynomial case takes $Q=1$.
+
+For an implementation using only linear systems one may
+try successive common degree bounds from zero to $7D$ for
+a nonzero solution of $P'Q''-Q'P''=0$. At the first feasible
+bound, $(P'',Q'')$ is the coprime pair up to scalar, since
+a nonconstant multiplier increases the maximum degree.
+This procedure also handles a zero numerator.
+\end{proof}
+
+All linear systems have polynomial dimension. After clearing
+denominators, entries have polynomial bit length for the
+answers in this note. Gaussian elimination with exact reduced
+fractions has polynomial bit complexity, for instance by
+bounding its minors via the determinant expansion. Normalize
+the first-stage numerator to leading coefficient $2^D$.
+Use its constant term as the row answer. On malformed output,
+infeasibility or a failed degree check one can use zero. At
+the second stage normalize the denominator to one and read
+the degree-$D$ coefficient. No interpolation requires a
+guess about the location of corrupt answers.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{th:avg}]
+Sample the native hidden experiment once and use its two
+words as the candidates $r$ with its uniform mark $i$.
+Draw a single independent grid $u$ for the whole array of
+queries (4). For a single query, translating any entry by
+$2k$ changes the uniform grid law by at most $k/H$ in total
+variation, counting overflows. Hence each query is within
+\[
+                    D2^{-n}+32ND/H
+\]
+of $\nu$, by (3) and a coordinate union bound. Overflows
+are outside the target support and count as failures.
+The average fraction of wrong entries has expectation at most
+$0.01+D2^{-n}+32ND/H<0.011$ eventually. This requires only
+the marginal bound at each point. The errors need not be
+independent.
+
+A row is bad if more than $6D$ answers are wrong or its
+fraction cancels. Its expected fraction among the $16D$ rows
+is at most
+\[
+                  \tfrac{16}{6}(0.011)+2D^2/H<0.031
+\]
+by Markov's inequality and Lemma~\ref{lem:line} conditional
+on the candidates and mark. Thus the probability that more
+than $6D$ rows are bad is at most $(16/6)0.031<0.083$.
+Apply Lemma~\ref{lem:decode} within the good rows and then
+across the rows to recover $A(e)$.
+
+The input length, table sizes, and arithmetic costs are
+polynomial in $n$ as detailed on page 14. Exact finite sampling
+can be replaced with bounded rejection sampling with total
+error below $0.01$. The support decision then has error below
+$1/3$. For the uniform statement, reduce 3SAT by
+Theorem~\ref{th:np}. Standard witness recovery fixes one
+variable at a time, amplifying each decision to error below
+$1/(10(k+1))$ for $k$ variables and verifying the final
+assignment. This never accepts an unsatisfiable input and
+succeeds with probability above $1/2$ on satisfiable inputs.
+Finitely many small sizes can be treated separately.
+For the nonuniform statement amplify to error below
+$2^{-l-1}$ at input length $l$ and fix coins by the union
+bound. This gives polynomial-size circuits for 3SAT.
+\end{proof}
+
+\newpage
+\section{An alternative without any copied letters}
+Take $\delta=1$ in the channel on page 7, so $z=u$.
+The reported candidates are independent uniform junk and
+may be omitted. This version has no small channel perturbation.
+The unconditional distribution of the tables can be compared
+directly with the iid grid.
+
+\begin{proposition}\label{prop:uncentered}
+Theorem~\ref{th:avg} holds also for the channel with $\delta=1$.
+It also holds for exact evaluation of (2) on entirely iid grid
+entries and an independent uniform mark.
+\end{proposition}
+\begin{proof}
+Fix a mark. Relative to the iid grid law, the density of the
+actual reports is
+\[
+               L(u)=\E_{\rm mix}\prod_l u_{l,a_l(X,Y)}/H ,
+\]
+where the product denotes $\prod_l(u_{l,a_l(X,Y)}/H)$
+and the expectation uses both hidden branches equally.
+An individual normalized weight has mean one and second
+moment $c\le4/3$. Take two independent draws of $(X,Y)$
+from this mixture. Let $C_X,C_Y$ count matching blocks in
+their respective first and second words. Independence across
+grid entries gives
+\[
+ \E_{\rm grid}L^2
+       =\E c^{C_X+C_Y}
+       \le(\E c^{2C_X}\E c^{2C_Y})^{1/2}
+       =\prod_{l\ {\rm in\ first\ word}}\left(1+\frac{c^2-1}{q_l}\right).
+\]
+Each single word has iid uniform letters even at fixed mark.
+Its full triple blocks have coincidence probability $d^{-3}$,
+with at most one short block of probability at most $1/d$.
+The product is $1+O(M/d^3+1/d)=1+O(n^{-3})$.
+Thus the total variation distance is at most
+$\frac12\sqrt{\E L^2-1}=O(n^{-3/2})$.
+
+Use the iid grid as the base law in (4), with no candidate
+shift and a uniform mark. The preceding error tends to zero
+and replaces $D2^{-n}$ in the proof. If the oracle is for
+the iid grid, even this error vanishes.
+\end{proof}
+
+\newpage
+\section{Precision, scope and interpretation}
+Let
+\[
+          C=2w(d^4)!,\quad P_0=d^M C^{T+1},\quad
+          U_0=(2^n d^3+2)H,\quad B_0=2P_0 U_0^D .
+\]
+Each quadruple fiber has size at most $d^4$. Thus $C$ clears
+the denominators of every $K$ entry and every $R_i$ entry.
+The two probability arrays in (1) have common denominator
+dividing $P_0$. At an actual report every weight is a positive
+integer at most $U_0$. Consequently the denominator of (2) in
+lowest terms is at most $B_0$. All these integers have bit
+length polynomial in $n$. Encodings of exact answers can be
+capped at the corresponding bit lengths since anything larger
+than the prescribed reduced format is an erroneous answer.
+
+The number $N$ of coordinates is at most $Dd^3$, with
+$H=\poly(n)$. The table entries use $O(\log n)$ bits each.
+The extra candidate offsets are computed from the report,
+and each uses $O(n+\log n)$ bits. Multiplying and decoding
+the required rationals and solving the linear systems
+therefore take polynomial bit time. The reduction can sample
+$K$ by enumerating the $d^4$ possible quadruples and comparing
+products using at most 24 active wires. The required random
+indices can be sampled by rejection from the next power of two,
+with failure at most $2^{-k}$ after $k$ attempts for any one
+draw. Polynomially many draws suffice.
+
+\paragraph{How fine is the inference task?}
+Two different rationals with denominators at most $B_0$ are
+separated by at least $1/B_0^2$. The support reduction may
+depend on an extremely small positive coefficient. For
+example the explicit probability scale guaranteed by just
+one path is only $1/P_0$. This proof supplies no recovery
+at inverse-polynomial additive error. Even typical closeness
+of (2) to $1/2$ would be compatible with exact evaluation
+being hard.
+
+\newpage
+\section{Verification and the missing inference step}
+The deterministic \href{check.py}{checker} records the following
+\href{results.jsonl}{finite controls}. Its tests validate
+individual identities and the interpolation implementation.
+
+\begin{center}
+\begin{tabular}{@{}p{.28\linewidth}p{.65\linewidth}@{}}
+\toprule
+Control & Checks performed\\
+\midrule
+Constraint system &
+Four small formulas including repeated literals and a
+contradiction. The number of exact-one assignments agrees with
+the sum of products of true-literal counts.\\[4pt]
+Physical paths &
+Three satisfying assignments, 62,549 local edits. Each was
+verified on every input of the union of active wires, for
+3,234,976 checks. Extra untouched dummy letters are omitted.\\[4pt]
+Local channel &
+304 individual probabilities with small alphabets and both
+channel versions. Exact normalization and likelihood formula.\\[4pt]
+Error correction &
+Degrees 1, 2 and 4 with $16D$ values, both zero errors and
+the full $6D$ errors.\\[4pt]
+Native finite control &
+Three wires, four slots, $T=3$. The full kernel has 675
+supported ordered pairs. Two nested interpolations with
+two errors per row and two further incorrect rows recover
+$11/4860$ and zero from 392 evaluations.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Logical status.}
+The support and interpolation theorems are proofs conditional
+only on the standard starting result that 3SAT is $\NP$-complete.
+Their complexity consequences use the indicated worst-case
+separations. The interpolation reference on page 6 explains
+the general method. Its results about permanents are not
+premises here. The notes are pending independent proof review.
+
+\paragraph{What remains.}
+For a full foundation one would need a reason that even a
+small efficiently accessible correlation with the hidden bit
+would suffice for a hard task. Theorem~\ref{th:avg} uses the
+exact conditional probability on almost every report. It
+provides no such implication for a weakly correlated bit.
+That missing implication is precisely where a cryptographic
+hardness claim would go beyond the proved inference result.
+\end{document}

@@ -1,0 +1,382 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Information on long intervals}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ubit}{\href{../20261221-190306-unmarked-bit/proof.pdf}{the unmarked-bit note}}
+\newcommand{\leak}{\href{../20261221-185727-one-way-leakage/proof.pdf}{the one-wayness note}}
+\newcommand{\direct}{\href{../20261220-172938-additive-transport-bounds/proof.pdf\#page=10}{Proposition 7 of the direct 3-CNF construction}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\cert}{\mathrm{cert}}
+{\color{ink}\huge\bfseries Information on long intervals of widths\par}
+{\large A worst-case proof-length input and the actual two-word channel\par}
+\medskip
+
+\section{The statistical part of the one-wayness question}
+A conditional one-wayness argument needs two different
+facts. First, the observation must contain enough
+information to distinguish two orientations when
+computation is unlimited. Second, efficient tests
+must have very small correlation. This note treats
+the first fact. Its only circuit compilation input
+is a direct construction for 3-CNF formulas.
+
+\begin{theorem}\label{th:info}
+Assume \direct\ and $\NP\ne\coNP$. For each
+$0<\xi<1$ and $A>1$ there are arbitrarily large
+integers $N$ such that at \emph{every} even
+$n\in[N,N^A]$ the single-bit prediction excess
+in \ubit\ is greater than $2^{-n^\xi}$ for
+nonuniform existential tests of polynomial size.
+The marked gap has the same lower bound for such
+tests. In particular these bounds hold with
+unlimited computation.
+\end{theorem}
+
+A nonuniform existential test accepts when a
+polynomial-length auxiliary string exists making a
+polynomial-size circuit accept. It is an
+$\NP/\mathrm{poly}$ predicate. No algorithm for
+finding or excluding the certificate is assumed.
+This test class is used only to establish
+information availability. The computational
+security statement concerns ordinary circuits.
+
+Compared with the argument based on the full
+Boolean compiler, the direct construction needs no
+path-length estimate. Counting distinct words
+suffices. The polynomial intervals and the
+existential test class are retained separately in
+the proof.
+
+\newpage
+\section{Conventions and proof system}
+Work at even $n\ge26$. The alphabet consists of
+$d=n\binom{n-1}{2}$ ordinary Toffolis with two
+positive unordered controls different from the
+target, rightmost gate acting first. Set
+\[
+  M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+  K=\tfrac12\Id+\tfrac1{2w}\sum_{i=1}^w R_i .
+\]
+Each $R_i$ uniformly redraws the four nonwrapping
+slots at $i$ among ordered quadruples of the same
+product, including self. Use iid uniform root $X$
+and final word $Y$ after $T$ ordinary attempts.
+Draw a uniform start even on a hold. The marked
+gap compares $(X,I,Y)$ with an extra forced initial
+redraw at the independent uniform start $I$.
+
+For the other experiment the observable is just
+$(X,Y)$. The sign is
+\[
+  B=(-1)^J L_J\,\chi_{s(X)}(I_J),
+\]
+with a uniform secret zero-based time $J$, a lazy
+sign $+1$ on a hold and $-1$ on a redraw. As on
+page 2 of \ubit, $\chi$ is the binary character of
+the start minus one, selected by the rank modulo
+$2^{\lceil\log_2w\rceil}$ of the first five
+distinct targets in $X$, using zero if missing.
+The absolute excess of a Boolean test $f$ is
+$|\E[B f(X,Y)]|$ since $B$ is fair. A fixed
+nonuniform orientation suffices for absolute gaps.
+
+Write $a_{\cert}$ and $\beta_{\cert}$ for the two
+optima in the existential class. All bounds below
+use a fixed polynomial size depending at most on
+the construction. As usual finitely many size
+overheads can be combined in one polynomial.
+
+\paragraph{Certificate relation.}
+Write $y\sim_t z$ if the words are joined by at
+most $t$ legal four-slot changes. A certificate
+lists these words. One step is verified by comparing
+the products on the union of the active wires, at
+most 24. This takes polynomial time in $n,t$.
+The relation is symmetric, and all words in a path
+have the same full permutation.
+
+\newpage
+\section{An interval with no short padded derivation}
+We use the following exact input from \direct.
+For each 3-CNF formula of description length $S$
+there are two polynomial-time constructible words
+$W,V$ of common length $4\le l\le C(S+1)^3$ on
+at most $C(S+1)^2$ wires. If the formula is
+unsatisfiable the words are connected by fixed-length
+four-slot changes. If satisfiable the two products
+are different. We use this proposition as a project
+dependency, without assuming the stronger compilation
+of arbitrary equivalent Boolean circuits.
+
+Fix integers $p>\max(2,3/\xi)$ and $q>pA$.
+On a formula of length $S$ consider the following
+nondeterministic verifier.
+\begin{enumerate}
+\item Compute $W,V$. Guess an even $n$ between
+$S^p$ and $S^q$, checking that the words fit.
+\item Guess a common suffix $Q$ of length $M-l$
+and a certificate of $WQ\sim_{2T} VQ$.
+\end{enumerate}
+This takes polynomial time in $S$. It is sound for
+unsatisfiability, since a path preserves products,
+the common suffix cancels, and additional unused
+wires preserve any inequality of products.
+
+If $\NP\ne\coNP$, at infinitely many lengths $S$
+some unsatisfiable input must lack a certificate.
+Otherwise a finite table for the exceptions would
+give an NP verifier for all unsatisfiable 3-CNF
+inputs. Fix such a large $S$ and input, and any
+even $n\in[S^p,S^q]$. The words fit and
+\begin{equation}\label{eq:no}
+                    WQ\not\sim_{2T}VQ
+          \quad\text{for every suffix }Q.
+\end{equation}
+Nevertheless $W$ and $V$ are connected at length
+$l$. Deleting cycles yields a path of length at
+most $d^l$ at width $n$. No claim that an efficient
+algorithm constructs this path is required.
+
+\newpage
+\section{A gap witnessed by one reachability predicate}
+For suffix $Q$ define the predicate
+$P_Q(y)={\bf1}_{WQ\sim_T y}$. For a prefix $U$
+of length $l$ set
+\[
+  p(U)=\E_Q\Pr_{Y\sim K^T(UQ)}[P_Q(Y)=1],
+\]
+where $Q$ is iid uniform. The two endpoints have
+$p(W)=1$ and $p(V)=0$. Indeed a point of the
+support from $VQ$ passing the test would contradict
+\eqref{eq:no}. Telescope on the simple prefix path.
+There exist adjacent prefixes $U,V'$ at some
+common start $i\le l-3$ with
+$|p(U)-p(V')|\ge d^{-l}$.
+
+Let $D_i=\Id-R_i$ and put
+$[A,f]=\sum_{x,y}\pi(x)A(x,y)f(x,y)$ for uniform
+word law $\pi$. Consider the two predicates
+\[
+       f_U(x,y)={\bf1}_{x=UQ\ {\rm for\ some}\ Q}\ P_Q(y),
+                   \qquad f_{V'}\ \text{defined likewise}.
+\]
+The suffix is read directly from $x$. Each test
+has a single existential certificate and fixed
+advice of polynomial length. With the two adjacent
+prefixes the forced redraw produces the same
+distribution for every fixed suffix. Its contribution
+to the following difference cancels exactly,
+\[
+ [D_iK^T,f_U]-[D_iK^T,f_{V'}]
+                        =d^{-l}(p(U)-p(V')) .
+\]
+Thus some one predicate $f$ of the two has
+\begin{equation}\label{eq:fixed}
+             |[D_iK^T,f]|\ge \tfrac12 d^{-2l}.
+\end{equation}
+Accepting only at the given mark shows
+$\beta_{\cert}\ge d^{-2l}/(2w)$. The proof selects
+a single prefix and mark as advice. It does not
+subtract two certificate predicates in the final
+test, or ask to certify the absence of a path.
+
+\newpage
+\section{Retaining the certificate class}
+Define the signed insertion
+\[
+ U_i=\frac1T\sum_{j=0}^{T-1}(-1)^j K^j D_i K^{T-1-j}.
+\]
+Oddness of $T$ and $D_i^2=D_i$ give
+\[
+ S_i=T(U_iK+KU_i),\qquad
+            D_iK^T=D_iS_i-\tfrac12D_iS_iD_i
+\]
+by Lemma 3 of \ubit. To test the last matrix with
+the predicate of \eqref{eq:fixed}, expand each
+$D_i$ as a difference. Simulating the symmetric
+kernels $R_i,K$ on the appropriate endpoints
+and fixing all coins leaves an existential test.
+The sum of absolute coefficients is at most
+$8T$. Thus for some such test $h$,
+\begin{equation}\label{eq:ins}
+                  |[U_i,h]|\ge d^{-2l}/(16T).
+\end{equation}
+
+\paragraph{No complement assumption.}
+It remains to recover this marked correlation from
+the unmarked sign. Put $\mathcal{G}$ equal to the roots
+with at least five distinct targets and
+$\epsilon_0=\binom n4(4/n)^M$. The loss on
+$\mathcal{G}^c$ is at most $\epsilon_0$, since
+$U_i$ has zero row sum and absolute row sum at most
+two. Under a uniform wire relabeling keep good
+roots only when the full tuple rank is below
+$H\lfloor(n)_5/H\rfloor$, $H=2^{\lceil\log_2w\rceil}$.
+The retention probability on every good root is
+$q_0\ge1/2$ and the selector is then uniform on
+the $H$ character rows.
+
+For each fixed permutation $\sigma$ use two
+acceptance predicates $h_\pm$ on the relabeled
+words. Require retention and the corresponding
+selector sign $\chi_{s(X)}(i)=\pm1$. In either
+case require $h$ on the two words after undoing
+$\sigma$. Both use the \emph{same positive}
+certificate check. Neither needs a complement of
+an existential predicate.
+
+\newpage
+Averaging over the permutation, wire symmetry
+and orthogonality give
+\[
+  \E_\sigma\big(\E[B h_+(X,Y)]-\E[B h_-(X,Y)]\big)
+                   =\frac{q_0}{2w}[U_i,{\bf1}_{\mathcal{G}}h].
+\]
+Indeed the difference introduces the sign of
+character $i$, and multiplying the character of
+the true start selects $i$ after averaging.
+The factor $1/2$ is the signed lazy update.
+The absolute left side is at most $2a_{\cert}$.
+Together with \eqref{eq:ins} this gives
+\[
+        \boxed{\quad a_{\cert}\ge
+          \frac1{8w}\left(\frac{d^{-2l}}{16T}
+                                        -\epsilon_0\right).\quad}
+\]
+The two predicates need not both be available on
+one input. A single fixed permutation and one sign
+suffice for a gap by the triangle bound and averaging.
+
+\begin{proof}[Conclusion of Theorem~\ref{th:info}]
+Throughout $n\in[S^p,S^q]$,
+\[
+  2l\log_2 d+\log_2(256wT)=O(n^{3/p}\log n)=o(n^\xi).
+\]
+Also $\epsilon_0$ is exponentially smaller than
+$d^{-2l}/T$. The displayed lower bounds for the
+two gaps therefore exceed $2^{-n^\xi}$. Taking
+$N=S^p$ gives $N^A\le S^q$ as asserted.
+\end{proof}
+
+\paragraph{Almost-everywhere variant.}
+If no sound polynomial-time nondeterministic
+verifier for 3-CNF unsatisfiability is complete on
+all inputs of infinitely many lengths, the verifier
+on page 3 fails on some unsatisfiable input at
+\emph{every} sufficiently large $S$. The intervals
+then cover every large even width by taking
+$S=\lfloor n^{1/p}\rfloor$, since $q>p$.
+This stronger hypothesis is distinct from
+$\NP\ne\coNP$.
+
+\newpage
+\section{Consequences for the conditional construction}
+Use the observation channel of \ubit\ in the
+deterministic function from equations (5) and (7)
+of \leak. For the sign coded by a bit, prescribe
+the lazy coin at the chosen private time and
+use fresh randomness elsewhere, as on page 9 of
+\ubit. The statistical condition on page 10 of
+\leak\ holds on the intervals just obtained, since
+the unrestricted optimum dominates $a_{\cert}$.
+
+Suppose in addition that for some $0<\alpha<1$
+the marked gap at size $2^{n^\alpha}$ is at most
+$2^{-n^\alpha}$ at every large even width.
+Equation (11) in \ubit\ gives the analogous
+binary bound for any slightly smaller exponent.
+Take rational $0<\xi<\delta<\alpha$, leaving
+room for this change. For
+$L=n2^{\lfloor n^\delta\rfloor}$, Theorem 6 and
+Theorem 1 of \leak\ then give negligible success
+in $L$ for polynomial-size inversion of the
+specified combined function on the indexed lengths
+$L^{12}$ corresponding to those intervals.
+Under the almost-everywhere variant, this extends
+to ordinary all-length strong one-wayness by the
+padding convention of that note.
+
+\paragraph{A stronger complexity consequence of the
+polynomial-size premise alone.}
+If $\NP\ne\coNP$ and ordinary Assumption B holds,
+the certificate predicates on these intervals
+have a larger correlation than all ordinary circuits
+of any fixed polynomial size, once the widths are
+large enough. Choose $\xi$ below the computational
+exponent for the relevant comparison. In particular
+such predicates cannot have polynomial-size
+deterministic implementations at these widths.
+The same is true of approximation error below half
+the statistical advantage on the observation
+distribution for sufficiently large widths, since
+changing a Boolean test on mass $e$ changes its
+signed correlation by at most $e$.
+
+\newpage
+\section{Interpretation and dependencies}
+\paragraph{Worst-case contribution.}
+A worst-case input rules out short common padded
+paths. On one edge of a longer legal derivation a
+plain reachability event must change probability.
+The proof uses this to lower-bound available
+statistical information by a certificate predicate
+with a short description. It does not show that an
+efficient algorithm finds or simulates this event.
+
+\paragraph{Which assumptions enter?}
+The combinatorial input for Theorem~\ref{th:info}
+is \direct. The proof uses the fixed-length
+connectivity and the polynomial width and length
+bounds of that proposition. It needs no quantitative
+mixing theorem and no upper bound on the number of
+edits in the given derivation. The sign comparison
+uses just the identities and wire symmetry proved
+in \ubit. The general Boolean compiler theorem
+is absent from this argument.
+
+The ordinary $\NP\ne\coNP$ premise gives arbitrarily
+large polynomial intervals. The additional
+almost-everywhere separation on page 6 gives every
+large width. The inversion statements assume the
+larger-size computational upper bound. None of
+these conditional conclusions shows that the
+computational upper bound follows from the
+worst-case premise.
+
+\paragraph{First remaining mathematical question.}
+Can one separate ordinary polynomial-size tests
+from the full information in these distributions
+under a separately justified assumption?
+The reachability predicate exhibits information
+in an existential class, without constraining the
+relative performance of other tests. Excluding
+one deterministic simulation of that predicate
+would not by itself control every endpoint test.
+\end{document}

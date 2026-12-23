@@ -1,0 +1,567 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Worst-case unique witnesses and Assumption B}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ubit}{\href{../20261221-190306-unmarked-bit/proof.pdf}{the unmarked-bit note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\sat}{\mathsf{CircuitSAT}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\assisted}{\mathsf{Help}}
+\newcommand{\ordinary}{\mathsf{Plain}}
+\newcommand{\SATsize}{S_{\mathrm{SAT}}}
+{\color{ink}\huge\bfseries Worst-case unique witnesses and Assumption B\par}
+{\large One independently sampled pair of words per variable at the original polynomial circuit budget\par}
+\medskip
+
+\section{The assisted problem}
+An input is a Boolean circuit $F$ with exactly one
+satisfying input $x$, and a requested position $i$.
+For each variable supply one independently generated
+pair of reversible circuits, sampled from the binary
+observation channel on page 2 using the corresponding
+bit of $x$. Predict $x_i$.
+
+\paragraph{Sufficient worst-case assumption.}
+For some $\gamma\in(0,1)$, every polynomial-size
+randomized nonuniform circuit has, at every
+sufficiently large even width $n$, at least one
+promised pair $(F,i)$ on which its success is at
+most $1/2+2^{-n^\gamma}$. The circuit is selected
+before the worst-case pair. The probability is over
+the independent observations and private coins.
+
+This assumption implies exactly the original B of
+\main, with a possible change of exponent.
+The reduction uses the original polynomial circuit
+budget in $n$. An average-case predictor of the one
+walk bit would give a prediction rule working on
+\emph{every} such circuit and position, even for
+maximally asymmetric conditional error rates.
+
+\paragraph{What ordinary SAT hardness buys.}
+Under a stated almost-everywhere nonuniform
+stretched-exponential lower bound for ordinary
+circuit satisfiability, the worst-case assumption
+above is equivalent to B. The independent difficulty
+is whether witness-dependent observations help.
+The lower bound for ordinary satisfiability alone
+does not supply the assisted lower bound. We also
+give a version with constant error at a larger
+parameter and an explicit short-list condition
+that would suffice to remove the assistance.
+
+\newpage
+\section{The two-word observation}
+Use even $n\ge26$, rightmost gate first, all
+$d=n\binom{n-1}{2}$ ordinary Toffolis with two
+positive unordered controls different from the
+target, $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Start from an iid uniform word $X$. At each
+zero-based attempt $j$ choose a uniform start
+$I_j\in[w]$, even on holds. With a fair sign
+$L_j$ hold on $+1$ and on $-1$ redraw those
+four nonwrapping slots uniformly at their old
+product, including self. Let $Y$ be the final word.
+
+Let $p=\lceil\log_2w\rceil$. Use the zero-based
+lexicographic rank of the first five distinct
+targets in $X$, in order of appearance, reduced
+modulo $2^p$ and written as $p$ bits $s(X)$. Use
+zero if there are fewer than five targets.
+At a uniform private attempt $J$ take the sign
+\[
+           (-1)^J L_J (-1)^{\langle s(X),\overline{I_J-1}\rangle},
+\]
+using a binary inner product. Encode a positive sign
+by $B=0$ and a negative one by $B=1$. The channel
+$C_n(b)$ releases just $(X,Y)$ conditional on $B=b$.
+Sample by setting $L_J$ to the unique sign giving
+that bit and using ordinary coins elsewhere.
+This conditioning is exact because $L_J$ is fair
+and independent of $X,J,I_J$.
+
+Let $a_n(s)$ be the largest absolute prediction
+excess from the two words for a fair bit at circuit
+size $s$. By Theorem 1 of \ubit, the bound
+$a_n(\poly(n))\le2^{-n^\alpha}$ for some fixed
+$0<\alpha<1$ is equivalent, up to changing exponents,
+to Assumption B at exactly $T$. For ordinary
+Boolean circuits use a fixed-tape version
+$\widehat C_n$ with variation error
+$\eta=\poly(n)2^{-n^2}$ per bit, by $n^2$ rejection
+trials per bounded integer draw with a legal fallback.
+The construction is on page 9 of the cited note.
+
+\newpage
+\section{Worst-case prediction at fixed size}
+Use a fan-in-two Boolean basis allowing arbitrary
+binary truth tables, including XOR, and fixed
+constants. Let $\mathcal U_m$ contain all $m$-input
+Boolean circuits with at most $10m^3$ gates and
+exactly one satisfying input $x(F)$. For integers
+$m,R\ge1$ independent of the width $n$, form the
+following quantities,
+\begin{align*}
+ \assisted_{n,m,R}(s)=
+  \max_{|A|\le s}\ \min_{\substack{F\in\mathcal U_m\\i\in[m]}}
+     \Big(\Pr[A(F,i,Z)=x_i(F)]-\tfrac12\Big),\\
+ \ordinary_m(s)=
+  \max_{|A|\le s}\ \min_{\substack{F\in\mathcal U_m\\i\in[m]}}
+     \Big(\Pr[A(F,i)=x_i(F)]-\tfrac12\Big).
+\end{align*}
+Here $Z$ is an $m$-by-$R$ array of independent
+draws conditional on the specified assignment,
+\[
+                 Z_{jt}\sim\widehat C_n(x_j(F)).
+\]
+The algorithms have private random coins, counted
+within their size budget. A fresh uniform guess
+achieves zero excess. There is no absolute value
+inside the minimum. The same algorithm must work
+on both bit values and for every requested position.
+For page 1 use $m=n$ and $R=1$.
+
+\begin{theorem}\label{th:comparison}
+With polynomial overhead $s'=p(s,n,m,R)$,
+\begin{align}
+  \assisted_{n,m,R}(s')&\ge (a_n(s)-\eta)/2,
+                                                \label{eq:cal}\\
+  \ordinary_m(s)\ \le\ \assisted_{n,m,R}(s)
+        &\le \ordinary_m(s')+mR(a_n(s')+\eta).
+                                                \label{eq:reverse}
+\end{align}
+If $a_n(s)>\eta$, there is also a size-$s'$
+algorithm with success at least
+$1-\exp(-2R(a_n(s)-\eta)^2)$ at every $(F,i)$.
+\end{theorem}
+
+\newpage
+\begin{proof}
+Fix a sign test $f$, written as a bit, oriented to
+attain $a_n(s)$. Put
+$p_b=\Pr[f(\widehat C_n(b))=1]$ and
+$c=(p_0+p_1)/2$. The finite gap satisfies
+$p_1-p_0\ge2(a_n(s)-\eta)$. On receiving the
+requested record $Z_{i1}$, output one with conditional
+probability
+\[
+           \tfrac12+\tfrac12\big(f(Z_{i1})-c\big).
+\]
+This is in $[0,1]$ and can be implemented with
+polynomially many bits since $c$ is dyadic with
+polynomial bit length and can be hardwired. Both
+conditional probabilities of correctly answering
+are exactly $1/2+(p_1-p_0)/4$. This proves
+\eqref{eq:cal}. It is essential to correct any
+imbalance between the two conditional success rates.
+With $R$ copies instead compare the empirical
+fraction of ones to $c$ and use the one-sided
+bounded-sum inequality.
+
+For the other direction ignore the observations
+for the lower bound. For the upper bound take a
+single assisted algorithm and replace \emph{every}
+record by an independent fair mixture of the two
+channel laws. For each fixed $(F,i)$, one replacement
+affects the success probability by at most
+$a_n(s')+\eta$. Indeed the entire instance,
+its correct answer, all other independent records
+and private coins may be fixed inside a nonuniform
+test. Its gap between one conditional law and the
+mixture is half the gap between the two laws, bounded
+by the single-record prediction excess. Average and
+sum. The same upper bound holds at every $(F,i)$.
+
+The final algorithm can sample all its records using
+fair bits without knowing any assignment. It is
+one randomized unassisted algorithm, uniformly
+valid over the worst-case inputs. Taking minima
+and maxima proves \eqref{eq:reverse}.
+\end{proof}
+Private coins are retained in the last algorithm.
+Fixing them separately for different formulas would
+not give a worst-case prediction algorithm.
+
+\newpage
+\section{From plain prediction to worst-case circuit SAT}
+Write $\SATsize(m)$ for the smallest deterministic
+Boolean circuit deciding satisfiability on encodings
+of all $m$-input circuits with at most $m^3$ gates,
+using a fixed padded encoding of polynomial length.
+Use a polynomial validity check and reject invalid
+encodings. There is an absolute constant $C$ such
+that for $m$ sufficiently large and $0<e\le1/2$,
+\begin{equation}\label{eq:sat}
+   \ordinary_m(s)\ge e
+      \quad\Longrightarrow\quad
+      \SATsize(m)\le (m+s+1)^C e^{-2}.
+\end{equation}
+We include the isolation proof, following the method
+of \href{https://ics.uci.edu/~vazirani/ValVaz.pdf}{Valiant
+and Vazirani, \emph{NP is as easy as detecting
+unique solutions}}.
+
+\paragraph{Isolation without estimating the solution count.}
+Let $F$ have $A>0$ satisfying inputs. For each
+$k=1,\ldots,m+1$ independently choose a uniform
+binary $k\times m$ matrix $H$ and a uniform target
+$u$ of length $k$. Form the circuit
+\[
+                        F(z)\land[Hz=u].
+\]
+This needs $O(m^2)$ further gates and no new input
+variables. Thus with exactly one solution it is a
+promised circuit for the predictor. For
+$k=\lceil\log_2 A\rceil+1$ the mean count remaining
+is $\lambda=A2^{-k}\in(1/4,1/2]$. Two distinct
+inputs have independent retention indicators by the
+independent affine rows. If $N$ is the count, then
+\[
+   \Pr[N=1]\ \ge\ \E N-\E[N(N-1)]
+          \ \ge\ \lambda-\lambda^2\ \ge\ 3/16 .
+\]
+This includes the case $A=1$ and the whole cube
+$A=2^m$. Take a fixed constant number of independent
+repetitions using every $k$, enough that missing
+all unique restrictions has probability below $1/8$.
+
+\newpage
+\paragraph{Amplification, verification and coins.}
+On each resulting restricted circuit, run the
+unassisted predictor on all $m$ positions. Use
+independent repetitions and majority with
+$O(e^{-2}\log(m+2))$ trials per position, so
+on a promised circuit the probability of any
+wrong position is at most $1/8$. If some restriction
+is unique, condition on the hash choices and use
+this guarantee on the first unique restriction
+in the fixed ordering. The algorithm need not
+identify it. Simply check every proposed assignment
+on the \emph{original} circuit and accept if any
+check passes. This gives success at least $3/4$
+on a satisfiable circuit and never accepts an
+unsatisfiable one. No behavior on a violated promise
+can spoil soundness.
+
+There are at most $2^{\poly(m)}$ possible input
+encodings. Repeat the one-sided procedure
+$\poly(m)$ times with independent coins and accept
+if any trial accepts. Choose the repetition count
+so that the sum of all failure probabilities over
+all encodings is below one. Some fixed choice of
+coins works simultaneously for every input.
+The only factor depending inversely on $e$ is
+the majority amplification. This proves
+\eqref{eq:sat} with a fixed polynomial overhead.
+
+\paragraph{A useful contrapositive.}
+For a fixed $0<\zeta<1$, assume
+\begin{equation}\label{eq:hyp}
+      \SATsize(n)>2^{n^\zeta}
+                     \quad\text{for all sufficiently large even }n .
+\end{equation}
+Then for every polynomial $s$ in $n$ and every
+$0<\gamma<\zeta$,
+$\ordinary_n(s)\le2^{-n^\gamma}$ eventually.
+Otherwise \eqref{eq:sat} would give circuits of
+size $\poly(n)2^{2n^\gamma}<2^{n^\zeta}$ at a
+violating subsequence. Equation~\eqref{eq:hyp}
+is an explicit nonuniform almost-everywhere
+hypothesis. Ordinary $\mathsf P\ne\mathsf{NP}$,
+or a claim about uniform running time alone,
+does not give it.
+
+\newpage
+\section{Exact relation to Assumption B}
+\begin{theorem}\label{th:main}
+Consider the worst-case condition
+\begin{equation}\label{eq:help}
+ \exists\,0<\gamma<1:\quad
+ \assisted_{n,n,1}(s)\le2^{-n^\gamma}
+ \quad\text{eventually for each polynomial }s(n).
+\end{equation}
+This implies the manuscript's Assumption B at
+$T=M^3$. Under \eqref{eq:hyp}, B implies
+\eqref{eq:help}, allowing changes of exponent.
+\end{theorem}
+\begin{proof}
+Use \eqref{eq:cal} to obtain
+$a_n(s)\le2\cdot2^{-n^\gamma}+\eta$ for every
+polynomial size. Apply Theorem 1 of \ubit.
+Conversely B gives $a_n(s)\le2^{-n^\alpha}$
+for some $\alpha>0$ at polynomial size. Use
+\eqref{eq:hyp} and page 6 to bound
+$\ordinary_n(s')$. Equation~\eqref{eq:reverse}
+then gives the claim after reducing the exponent.
+\end{proof}
+
+\paragraph{Where the average case enters.}
+Failure of the binary bound supplies an algorithm
+on a single draw from the stationary walk. It gives
+a circuit accurate on every pair $(F,i)$ in the
+assisted worst-case problem. Thus a worst-case
+lower bound in that model would yield the desired
+average-case lower bound on words. The reduction
+uses an input-dependent distribution of help. It
+does not generate the help from the bare formula.
+
+\paragraph{A formulation without assuming a SAT bound.}
+By \eqref{eq:cal} and \eqref{eq:reverse},
+\eqref{eq:help} is equivalent, with changes of
+exponent, to the conjunction of B and a
+stretched-exponentially small upper bound on
+$\ordinary_n(\poly(n))$. The role of the SAT
+hypothesis is to discharge the second statement.
+It leaves the first untouched until assistance
+has been accounted for.
+
+\newpage
+\section{A sufficient short-list property}
+A proof need not simulate the joint distribution of
+the observations. To state one possible obligation,
+fix $0<\tau<\zeta$ as in \eqref{eq:hyp} and let
+$\kappa=2^{-n^\tau}$. For a polynomial-size
+assisted algorithm $A$ define
+\[
+ q_i(F)=\Pr[A(F,i,Z)=1],\quad
+ I_A(F)=\{i:|q_i(F)-1/2|\ge\kappa\},\quad
+ b_i(F)={\bf1}_{q_i(F)>1/2}.
+\]
+These definitions use the actual unique witness in
+the distribution of $Z$. The target of the next
+property is the decision pattern of the algorithm.
+It does not require the algorithm to be correct.
+
+\paragraph{Open list property.}
+For each polynomial-size family $A$ there are
+nonuniform circuits of size $2^{O(n^\tau)}$
+which, given only $F$ at each large even width,
+print lists of at most $2^{O(n^\tau)}$ binary
+strings of length $n$. On every promised $F$ at
+least one list member disagrees with $b_i(F)$
+at no more than $\lfloor n^\tau\rfloor$ positions
+of $I_A(F)$. No restriction is imposed at the
+other positions. The list algorithm need not
+identify the correct string or the set $I_A(F)$.
+
+\begin{proposition}\label{pr:list}
+This property and \eqref{eq:hyp} imply B.
+Conversely, if B holds then the list property
+holds for all sufficiently small positive $\tau$,
+with one string and zero disagreements.
+\end{proposition}
+\begin{proof}
+If an assisted algorithm has advantage at least
+$\kappa$ for every promised pair, then every
+position is in $I_A(F)$ and $b_i(F)=x_i(F)$.
+Enumerate Hamming balls of radius $\lfloor n^\tau\rfloor$
+around all list members and test each string on $F$.
+Their total size is at most
+$2^{O(n^\tau\log n)}$. This gives a deterministic
+search circuit on unique instances.
+
+\newpage
+Use the affine restrictions of pages 5--6 and
+verify candidate assignments on the original input.
+The polynomial repetition and coin fixing add
+only a polynomial factor in $n$. This would give
+$\SATsize(n)\le2^{O(n^\tau\log n)}$ at each width
+with such a successful assisted algorithm. The
+argument works on a subsequence by fixing one
+polynomial-size family, filling other lengths
+arbitrarily. This contradicts \eqref{eq:hyp}.
+Thus \eqref{eq:help} holds and implies B.
+
+For the converse, choose $\tau$ strictly below
+the binary prediction exponent. By the hybrid
+proof of Theorem~\ref{th:comparison}, the response
+probabilities $q_i^0(F)$ with independent fair-bit
+records satisfy
+\[
+                 |q_i^0(F)-q_i(F)|<\kappa/4
+\]
+eventually and simultaneously for all promised
+$F,i$. Estimate $q_i^0$ by an empirical average of
+$O(\kappa^{-2}\poly(n))$ independent samples,
+including the algorithm's private coins. A bounded
+sum inequality and a union bound over the
+$2^{\poly(n)}$ possible pairs give one set of coins
+approximating all $q_i^0$ to $\kappa/4$. Hardwire
+these coins. Threshold the estimates at $1/2$.
+All signs on $I_A(F)$ are correct. Printing the
+single string costs $2^{O(n^\tau)}$.
+\end{proof}
+
+\paragraph{Interpretation.}
+The forward property allows a list and errors,
+and does not ask for estimates of the response
+probabilities. The reduction needs it only on
+instances with unique satisfying assignments.
+The property is still a new computational premise.
+A small list of arbitrary guesses that is allowed
+to depend on the unknown witness would be vacuous.
+The same nonuniform circuit must construct the
+list from the formula alone at each width.
+
+\newpage
+\section{A constant-success search alternative}
+Fix rational $0<\delta<1$ and put
+$m=L=n2^{\lfloor n^\delta\rfloor}$ and $R=L$.
+Allow circuits polynomial in $L$. Give the
+algorithm the formula $F$ and $Z$, without
+specifying an index. Ask it to return the unique
+satisfying input. Suppose at all sufficiently large
+even widths, for each fixed polynomial budget,
+every such algorithm fails with probability at
+least $1/3$ on some promised $F$.
+
+\begin{proposition}\label{pr:constant}
+This worst-case search hypothesis implies B at
+stretched-exponential size and accuracy in $n$,
+allowing changes of exponent. Conversely, if
+B holds at size $2^{n^\alpha}$ and accuracy
+$2^{-n^\alpha}$ with $\alpha>\delta$, and
+$\SATsize(L)$ exceeds every fixed polynomial in
+$L$ eventually at these lengths, the search
+hypothesis follows.
+\end{proposition}
+\begin{proof}
+The row procedure on page 4 recovers the whole
+assignment except with probability
+\[
+                  L\exp(-2L(a_n(s)-\eta)_+^2).
+\]
+The assumed failure implies
+$a_n(s)\le\eta+\sqrt{\ln(3L)/(2L)}$ at every
+polynomial size in $L$. Apply \ubit.
+
+For the reverse implication the stronger B
+hypothesis bounds $L^2(a_n(s')+\eta)$ by $o(1)$.
+Apply the one-record replacement from page 4 to
+the event of outputting a satisfying assignment.
+This is efficiently checked given $F$. A uniform
+success guarantee above $2/3$ would give an
+unassisted randomized algorithm with worst-case
+success at least $3/5$ for large widths. Apply
+the affine isolation argument, repeat and fix
+coins. This yields polynomial-size circuits for
+ordinary satisfiability at those lengths, contrary
+to the hypothesis.
+\end{proof}
+
+\newpage
+\section{What can be shown about the assistance unconditionally?}
+Even with unlimited tests the single-observation
+channel is weak at inverse polynomial accuracy.
+Given the root, starts and redraws of the ordinary
+walk, consider the sign average
+\[
+  S=\frac1T\sum_{j=0}^{T-1}
+         (-1)^j L_j(-1)^{\langle s(X),\overline{I_j-1}\rangle}.
+\]
+Condition on the root and all starts only. The
+summands are independent fair signs by the lazy
+coins, so $\E S^2=1/T$. Averaging over the hidden
+time gives $\E[(-1)^B f(X,Y)]=\E[Sf(X,Y)]$ for
+any sign test $f$. Consequently
+\[
+           a_n(\infty)\le1/(2\sqrt T).
+\]
+In particular, when $m=n$ and $R=1$, the change in
+any success probability from the assistance to the
+independent replacement of page 4 is
+$O(n/\sqrt T+n\eta)=O(n^{-5})$ by the direct
+hybrid bound. This uses no SAT assumption.
+
+A sharper estimate for a fixed arbitrary assignment
+uses the second moment. Under the fair-bit mixture
+of the exact channel the two conditional densities
+are $1\pm h$, where $h=\E[S\mid X,Y]$ has mean
+zero and $\E h^2\le1/T$. For independent observations
+given any fixed message, the density relative to the
+product mixture is a product of such factors. Its
+mean is one and its second moment is at most
+$(1+1/T)^{mR}$. Hence the replacement error is at most
+\[
+             \tfrac12\sqrt{(1+1/T)^{mR}-1}+2mR\eta
+\]
+for the finite implementation, by Cauchy--Schwarz
+and two finite-tape comparisons. For $m=n,R=1$
+this is $O(n^{-11/2})$. This is an actual simulation
+bound for all formulas. It still falls short of
+the stretched-exponential precision in
+\eqref{eq:help}.
+
+\newpage
+\section{Dependency summary}
+\begin{itemize}
+\item Worst-case hardness with one independent
+record per input bit, in the precise weak
+prediction sense of \eqref{eq:help}, implies the
+average-case Assumption B. The prediction problem
+uses polynomial-size circuits at the original
+physical width and $T=M^3$.
+\item The converse uses the ordinary nonuniform SAT
+lower bound \eqref{eq:hyp} to handle unassisted
+prediction. The existence of a helpful observation
+is a separate issue. The worst-case input refers
+to a pair $(F,i)$ chosen against a fixed algorithm,
+before the independent channel observations.
+\item The short-list property and the same ordinary
+lower bound suffice to control this issue. The list
+property is open at the needed precision. Page 11
+supplies only a polynomial-accuracy estimate.
+\item The larger-parameter version on page 10
+asks for constant-error search hardness. It has
+different size quantifiers. Neither version proves
+a worst-case-to-average-case reduction from
+\emph{ordinary unaided} circuit SAT alone.
+\item The additional dependency for a route from
+B to iO is the project's separate Boolean
+compilation theorem together with the chosen-edge
+comparison in \main. No compiler is used to
+establish the reductions in this note.
+\end{itemize}
+
+\paragraph{First unproved step.}
+A useful target is to construct the lists on page 8
+without assuming a computational bound on the
+single-record sign. The construction may use
+subexponential time or circuit size, may output
+many candidate strings and may leave a sublinear
+number of errors. It gets no witness bits and no
+conditional sampler oracle for the true witness.
+
+\paragraph{Source.}
+The isolation idea comes from
+\href{https://ics.uci.edu/~vazirani/ValVaz.pdf}{L.\ G.\
+Valiant and V.\ V.\ Vazirani, \emph{NP is as easy as
+detecting unique solutions}} (1986). The variant,
+probabilities, circuit-size accounting and
+nonuniform coin fixing used here are proved on
+pages 5--6.
+\end{document}

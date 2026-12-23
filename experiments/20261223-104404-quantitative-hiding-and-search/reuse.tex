@@ -1,0 +1,345 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Hiding the reuse of private redraw locations}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\A}{\mathcal A}
+\newcommand{\RR}{\mathsf R}
+\newcommand{\B}{\mathsf B}
+\begin{document}
+{\LARGE\bfseries\color{ink} Detecting one shared decision on average\par}
+{\large An unmarked four-word formulation of Assumption B\par}
+
+\status{Proved reduction for independent review}
+Make two independent iid initial Toffoli words. Before each
+ordinary walk, privately flip one fair coin for each disjoint
+window in a layer. On heads, redraw the window at fixed
+product. In the first experiment the coin vectors of the two
+walks are independent. In the second, each location independently
+has probability $1/m$ of reusing the coin from the first vector,
+where $m$ is the number of windows in the layer. The other
+coins are fresh. All new representatives and ordinary walks use
+independent randomness. Publish just
+\[
+                        (X,Y,\ X',Y').
+\]
+Here $X,X'$ are the \emph{original} words and $Y,Y'$ are the
+full terminal words. Choose a common uniform phase for the
+layer and keep it private in both experiments.
+
+\begin{theorem}\label{t}
+Hiding this reuse at stretched-exponential precision against
+polynomial-size nonuniform tests is equivalent to Assumption B
+in the same computational model. It suffices to bound the
+difference for tests running the same arbitrary binary test
+independently on the two pairs and accepting if both accept.
+This holds for classical and quantum tests on classical data.
+\end{theorem}
+
+Each pair separately has exactly the same law in both
+experiments. There is no shared input word or shared permutation
+between the pairs. The private phase is drawn in both arms
+by the same rule. Given that phase there is just one reused
+coin in expectation. Most locations are completely independent.
+A fair coin may agree by chance even in the independent case.
+
+\paragraph{Related formulations.}
+Page~\pageref{one} uses just one pair and changes the
+probability of keeping a representative, from zero to $1/m$.
+Page~\pageref{hidden} never gives any true initial order and
+compares two terminal lists given the initial products.
+All three equivalences use the positive factorization and
+second moment in \href{sparse.pdf}{the sparse disclosure proof}.
+The new assumptions are still unproved.
+
+\newpage
+\section{Setup and an upper bound}
+Take even $n\ge26$ and the $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls.
+Words have length $M=2n^4+5$ and act rightmost first on
+all inputs. In each of $T=M^3$ ordinary attempts hold with
+probability $1/2$, otherwise redraw a uniform nonwrapping
+window of length four uniformly at its product, including self.
+Let $K$ be this kernel, $R_i$ the compulsory redraw at $i$
+and $w=M-3$. Assumption B bounds the gap $\beta$ on
+$(X,I,Y)$ with $X$ iid, $I$ independent uniform in $[w]$
+and $Y$ from $K^T$ on $X$ or on $R_I X$. See
+\href[page=2]{sparse.pdf}{the exact parameters}.
+Each assertion uses one fixed positive exponent against every
+polynomial size eventually. Quantum tests have classical
+descriptions and clean ancillas. All reductions allow
+polynomially larger circuits.
+
+For a fixed phase take the $m$ starts $\A$ of one residue
+modulo four. For $b\in\{0,1\}^m$ write
+\[
+     P_b=\mathcal L(X,Y),\qquad
+       Y\gets K^T\left(\left(\prod_{i:b_i=1}R_i\right)X\right).
+\]
+Since each $R_i$ is symmetric and stationary, one can also
+draw a true pair $(X,Y)$ and apply exactly those redraws to
+the displayed $X$. This is an equality of joint laws.
+Changing a specified set of initial redraws costs at most
+$w^2\beta$ by the hybrid on
+\href[page=3]{sparse.pdf}{page 3 of the sparse proof}.
+The bound allows the set to be hardwired in a test.
+
+Consequently any mixture of pairs of independent records
+$P_b\otimes P_{b'}$, for any joint distribution of the
+indices independent of the words, differs from the law with
+no redraws by at most $2w^2\beta$. Fix the phases and both
+indices, change one pair and then the other, simulating
+the unaffected pair independently. Compare the two arms
+through that reference to get the upper bound $4w^2\beta$.
+Even a test of the four words jointly is covered. No
+hypothesis about reusing the actual redraw values is involved.
+
+\newpage
+\section{One common random vector gives a variance}
+Let $q\in[0,1]$ be the conditional probability of reusing
+the first fair coin at each position. The hidden phase is
+common and uniform. Denote the best gap of the restricted
+product tests by $A(q)$, allowing $q$ to depend on $m$.
+For a fixed binary test $f$, use fresh randomness or quantum
+registers on each copy. At a fixed phase set
+\[
+             g(b)=\Pr_{P_b}[f=1],\quad
+     \widehat g(S)=\E_b\,g(b)(-1)^{\sum_{i\in S} b_i}.
+\]
+The difference in the two acceptance probabilities for the
+product test, conditional on this phase, is
+\begin{equation}\label{eq:var}
+           \E[g(b)g(b')]-\big(\E g(b)\big)^2
+                  =\sum_{S\ne\emptyset} q^{|S|}\widehat g(S)^2.
+\end{equation}
+The vectors are uniform and the sign correlation at each
+coordinate is $q$ independently. Expanding in orthogonal parity
+characters proves the formula. Thus contributions never cancel
+between phases, even if $f$ was designed for just one phase.
+
+\begin{lemma}
+At any specified phase and $k\le m$ we have
+\[
+       \Delta_{\A}(k)^2\le 2^{k+3}q^{-k} A(q),\qquad q>0,
+\]
+where $\Delta_{\A}(k)$ is the sparse disclosure gap of
+\href[page=2]{sparse.pdf}{the main proof}.
+\end{lemma}
+\begin{proof}
+Run the sparse test on the record by computing the phase's
+block products $C$ and retaining a prescribed set of $k$
+ordered blocks. For the designed phase $g$ depends only on
+the selected coins, since changes to other displayed blocks
+leave $C$ unchanged. Its values at all zeros and all ones
+on those coordinates differ by the sparse gap $e$.
+Under the uniform law the variance of $g$ is at least
+$2^{-k}e^2/2$ by keeping just those two terms in its squared
+deviations from the mean. Every nonconstant term in
+\eqref{eq:var} then has weight at least $q^k$. Averaging
+over phases costs at most four. Optimize over the sparse
+test to prove the claim.
+\end{proof}
+\newpage
+\begin{proof}[Conclusion of Theorem~\ref{t}]
+Take $q=1/m$ and suppose $A(q)\le2^{-n^\gamma}$ at
+all polynomial sizes eventually. Set $k=\lfloor n^\alpha\rfloor$
+for any fixed $0<\alpha<\min(1,\gamma)$. The logarithm of
+the loss in the lemma is $O(k\ln M)=o(n^\gamma)$, so
+the sparse hypothesis holds, with a possibly smaller exponent.
+Apply \href[page=1]{sparse.pdf}{Theorem 1 of the sparse proof}.
+The other implication follows from page 2.
+\end{proof}
+
+The proof works for every inverse-polynomial $q$, or even
+$\ln(1/q)=n^{o(1)}$. If all the fair coins are reused,
+\eqref{eq:var} is the variance of the acceptance probability
+over the private pattern of compulsory redraws. Thus B
+can also be expressed as a concentration statement about
+the acceptance probability of every efficient test on
+\emph{one} pair, as a function of its private pattern.
+
+\section{One pair, one retained representative in expectation}\label{one}
+There is a second comparison without shared coins. Publish
+the phase here, or require security for each fixed phase.
+A pair at retention rate $z$ is generated by taking a genuine
+$(X,Y)$ and keeping each block of the displayed $X$ independently
+with probability $z$. Otherwise redraw it at its product.
+Publish the resulting word and the entire $Y$. Equivalently
+publish $X$ and use this extra layer before the ordinary walk.
+No retention flags are given. Compare the rates $s$ and $t$
+where $1\ge s>t\ge0$. Denote the best gap by $D(s,t)$.
+
+\begin{proposition}\label{p}
+For fixed phase and $k\le m$,
+\[
+    \Delta_\A(k)\le
+         D(s,t)\sum_{j=1}^k
+              \frac{2^j\binom kj}{s^j-t^j},
+    \qquad D(s,t)\le 2w^2\beta .
+\]
+In particular $s=1/m,\ t=0$ gives an equivalent assumption.
+\end{proposition}
+\newpage
+\begin{proof}
+A set of $k$ representatives suffices to compute a sparse
+test $f$ given $C,Y$. Expand in the projections
+$\Pi_S$ of \href[page=3]{sparse.pdf}{the main proof}.
+Averaging a displayed block with probability $1-z$ acts
+on $\Pi_S$ by multiplication by $z$ if the position is in
+$S$, and by one otherwise. Hence the expectation of $\Pi_S f$
+in the two displays differs by
+$(s^{|S|}-t^{|S|})\E_P\Pi_S f$, where $P$ is the genuine law.
+This difference costs at most $2^{|S|}D(s,t)$ in absolute
+value, by implementing each signed conditional average
+as a separate test. Sum over nonempty $S$ in the $k$ positions.
+The upper bound follows from the fixed-set hybrid on page 2.
+For $s=1/m$ and $t=0$ the sum is $(1+2m)^k-1$.
+Choose $\alpha$ as on page 4 and apply the sparse theorem.
+\end{proof}
+
+The same proof works whenever $s-t$ is at least inverse
+polynomial, since $s^j-t^j\ge(s-t)^j$.
+A random number of retained blocks of mean one and
+exactly one retained block are different channels.
+For example on binary choices, take a terminal output
+that reveals their first two bits only through their XOR.
+Retaining just one true choice and refreshing all others
+does not reveal this relation. Independent retention at
+rate $1/m$ preserves both with probability $1/m^2$.
+This illustrates the distinction for a general channel.
+It leaves the exactly-one comparison on the Toffoli walk
+open.
+
+\paragraph{A sparse expected disclosure.}
+One may even reveal \emph{which} blocks were retained,
+or provide just their true values in one branch and fresh
+ones in the other, together with $C,Y$. Retention is
+independent of the words, so B bounds all such tests.
+Ignoring the flags after filling the remaining blocks
+independently recovers Proposition~\ref{p}. For example
+taking $s=M^{-10}$ gives expected disclosure below
+$M^{-9}$. The stretched precision is crucial to the
+converse. Mere negligible security after such thinning
+does not pay for all the factors in the proof.
+
+\newpage
+\section{Two terminal words with all initial orders private}\label{hidden}
+Fix a phase. Draw the common initial record $C$ of block
+products and uncovered letters as usual. Draw $X$ given
+$C$ and then form $X'$ by retaining each block independently
+with probability $q$, refreshing all others independently
+given their products. Run independent ordinary walks from
+$X,X'$ and publish
+\[
+                               (C,Y,Y').
+\]
+The two arms use $q>0$ and zero. Write $B(q)$ for the
+best gap of product tests applying the same binary test
+to $(C,Y)$ and $(C,Y')$ and requiring two acceptances.
+These are tests of the common public products as well as
+the two terminal words.
+
+\begin{proposition}
+With $k\le m$ we have
+\[
+                 \Delta_\A(k)^2\le d^{4k}q^{-k}B(q).
+\]
+The full three-field gap is at most $2w^2\beta$. In
+particular $q=1/m$ or $q=1$ gives an equivalent condition
+when all phases are allowed.
+\end{proposition}
+\begin{proof}
+Given $(X,Y)$, compute $C$, sample $X'$ by the indicated
+retention rule and run a fresh walk. Starting instead with
+the whole displayed $X$ redrawn given $C$ gives the zero
+arm, since that $X$ is then conditionally independent of
+$Y$. This gives the upper bound even with $w^2\beta$.
+
+For a binary test $a(C,Y)$ put
+$g(C,x)=\E[a(C,Y)\mid X=x]$ under the actual walk.
+Orthogonal expansion conditional on $C$ gives the product
+test gap
+\[
+                 \sum_{U\ne\emptyset}
+                          q^{|U|}\E[(\Pi_U g)^2].
+\]
+The constant term is exactly the zero arm. This is the
+categorical counterpart of \eqref{eq:var}.
+
+\newpage
+Let a test $f(C,X_S,Y)$ use $k$ blocks. For each of at
+most $d^{4k}$ literal values $v$ of those blocks put
+$a_v(C,Y)=f(C,v,Y)$ and define $g_v$ as for $a$ above.
+The value $v$ is hardwired and the test can be defined
+arbitrarily on incompatible products. Write
+$p_v(C)=\Pr[X_S=v\mid C]$ and $h_v=\ind_{\{X_S=v\}}-p_v(C)$.
+The original signed gap is
+\[
+    \sum_v\E[h_v g_v]=
+    \sum_v\E\left[h_v\sum_{\emptyset\ne U\subseteq S}
+                                         \Pi_U g_v\right].
+\]
+Indeed $h_v$ is centered given $C$ and depends only on
+these blocks. Also $\sum_v\E h_v^2\le1$. Cauchy--Schwarz,
+orthogonality and the product test bound give squared gap
+at most $\sum_v q^{-k}B(q)\le d^{4k}q^{-k}B(q)$.
+The exponent conversion is as before.
+\end{proof}
+
+\paragraph{What these tests isolate.}
+The experiment on page 1 uses independent initial words
+and tests whether two independent walks reused some
+preliminary update decisions. Here the two words have
+common products and the test detects the reuse of
+representatives. For one pair on page 4 the test detects
+a small change in an unmarked retention rate. All are
+questions about dependence of classical records. The
+underlying computational statement is still necessary.
+A common input permutation alone does not certify anything
+about dependence of its descriptions.
+
+\paragraph{Checks.}
+The script \texttt{check\_reuse.py} enumerates finite
+categorical and Boolean examples of the variance formulas,
+including unequal class sizes, fixed points of redraws,
+zero reuse, one expected reuse and complete reuse.
+A check of the exactly-one distinction is included.
+The numerical tests verify algebraic identities only.
+\end{document}

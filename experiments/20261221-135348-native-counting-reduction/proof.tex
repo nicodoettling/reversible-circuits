@@ -1,0 +1,789 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Counting from approximate erasure fractions}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\J}{\mathsf J}
+\newcommand{\W}{\mathsf W}
+\newcommand{\R}{\mathcal R}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\old}{\href{../20261220-201327-boolean-agreement/proof.pdf}{the Boolean agreement note}}
+\newcommand{\prev}{\href{../20261221-133904-native-variance-hardness/proof.pdf}{the earlier ratio note}}
+{\color{ink}\huge\bfseries Counting from approximate erasure fractions\par}
+{\large A worst-case to average-case reduction at stretched-exponential precision\par}
+\medskip
+
+Fix any rational $0<\gamma<1$. Use the actual stationary
+Toffoli walk and the conditional variances in equation (17)
+of \old. The numerical input to the algorithm is a score
+description. It receives no satisfiability instance and no
+conditional sampling oracle.
+
+\begin{theorem}\label{th:main}
+For every such $\gamma$ there is an explicit, efficiently
+sampled family of scores with independent random weight
+tables described on pages 2--3. Every score in the support
+has $\W\ge\J\ge1/1024$ eventually. Suppose at all sufficiently
+large even widths an algorithm on this distribution returns
+the ratio $\J/\W$ to additive error $2^{-n^\gamma}$ with
+probability at least $0.99$. There is a randomized
+polynomial-time oracle reduction computing the \emph{exact
+number} of satisfying assignments of any 3CNF with probability
+at least $2/3$.
+\end{theorem}
+
+\paragraph{Consequences.}
+For a uniform randomized polynomial-time algorithm this
+would put exact 3SAT counting in randomized polynomial time
+with bounded error and imply $\mathsf{NP}=\mathsf{RP}$. For
+nonuniform polynomial-size circuits it would give polynomial
+size for exact 3SAT counting. Unlike \prev, we do not need
+exact inference or a precision determined by the denominator
+of a complete trajectory.
+
+\paragraph{What is being justified.}
+There is genuine worst-case counting content in computing
+the variance ratio at the precision scale of Assumption B.
+But a bound on the ratio is a different task. Every random
+score used here already satisfies the conjectured lower
+bound. This theorem cannot supply decision hardness from a
+small distinguishing advantage.
+
+\newpage
+\section{The native experiment}
+For even $n\ge26$ take all $d=n\binom{n-1}{2}$ ordinary
+Toffolis with distinct target and two distinct unordered
+positive controls. Products act rightmost first. Let
+\[
+ M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{j=1}^w R_j .
+\]
+Each $R_j$ replaces slots $j$ through $j+3$ uniformly at
+the old product, including the old tuple. No window wraps.
+Start with public iid uniform $Z$ and run
+$t=\lfloor T/n\rfloor$ attempts to $U$. The proof also
+works at any specified polynomial time between $t$ and
+$T$, including $\lfloor T/n^{1/8}\rfloor$.
+
+The schedule records holds and all redraw locations, even
+if the tuple did not change. At a last center the final
+redraw overlapping its four slots was there. Keep as $\PP$
+the root, schedule, products at the disjoint last centers,
+and all uncovered letters of $U$. The remaining tuples are
+independently uniform at the retained products, because
+their updates commute to the end of the schedule. Also
+$U$ is iid uniform given just the schedule.
+
+For a score $f=f(U)$ write
+\[
+ \J(f)=\E\Var(f\mid\PP),\quad
+ \W(f)=\E\Var(f\mid Z),\qquad \R(f)=\J(f)/\W(f).
+\]
+Use $\J(f,h)$ for the associated symmetric bilinear form,
+the expected conditional covariance, and similarly for $\W$.
+Both forms are positive semidefinite and $\J\le\W$.
+If $U'$ is obtained by independently refreshing all last
+centers of $U$, then
+\[
+                 \J(f,h)=\E f(U)\big(h(U)-h(U')\big).          \tag{1}
+\]
+The right side only needs the iid endpoint and schedule.
+The denominator $\W$ of the oracle ratio need not have
+any such short evaluation rule. We eliminate it below.
+
+\newpage
+\section{The distribution given to the algorithm}
+Put $k=\lfloor n^{\gamma/4}\rfloor$. Pages 9--10 construct
+a fixed pattern depending only on $k$ with $c=O(k^3)$
+constraints and a prefix of $r=4c$ slots. Its first
+partition $\mathcal B$ groups slots into sets of size at
+most three, possibly far apart. Its second partition is
+the singletons. Write
+\[
+  F_V(U)=\prod_{B\in\mathcal B} V_{B,U_B},
+   \quad H_L(U)=\prod_{i=1}^r L_{i,U_i},
+   \quad D=|\mathcal B|+r,\quad m=rd+\sum_{B\in\mathcal B}d^{|B|}.
+\]
+Order the slots in each group by increasing position. Use
+one weight for each possible tuple. Let $P$ be the smallest
+power of two at least $10^6 mD$ and $L_0$ the smallest
+power of two at least $4DP$. Independently set every
+entry of $V,L$ to $1-u/L_0$ for a uniform integer
+$1\le u\le P$. Both products are between $3/4$ and one
+everywhere. There are no sparse support conditions on the
+random inputs.
+
+Fix a balanced subset of the alphabet, for instance the
+first $d/2$ gates in lexicographic order. Let $g$ test
+membership of $U_1$. Let $h$ be the parity of the same
+membership bits at the 512 positions $8,16,\dots,4096$.
+Choose independently uniform
+\[
+       x,y,z\ \in\ \{1,2,\ldots,16\}/4096
+\]
+and give the algorithm these coefficients, the tables
+and the unary width. The score is
+\[
+                f=\tfrac12(g+xh+yF_V+zH_L).                    \tag{2}
+\]
+It is a polynomial-size randomized acceptance mean. All
+weights are dyadic of logarithmic bit length and the sum
+of branch probabilities is less than one. Only sufficiently
+large widths are needed, with $r+3<w$. Smaller widths can
+be assigned the constant format $f=g$.
+
+\newpage
+\section{Calibrating the ratio}
+\begin{lemma}\label{lem:anchors}
+Eventually $\J(g)\ge1/128$, $\R(g)\le1/3$ and
+$\R(h)\ge 9/10$, with $\J(h)\ge 9/40$. The value $\J(g)$
+is computable exactly in polynomial bit time. All inputs in
+(2) have $\W(f)\ge\J(f)\ge1/1024$.
+\end{lemma}
+\begin{proof}
+Let $v$ be the average variance of $g$ on the first
+four-slot fiber with iid letters. Interchanging the first
+two gates when they have disjoint wires and different
+membership bits gives $v\ge(1/2-9/n)/4\ge1/16$ eventually.
+Indeed these orders are equiprobable given the unordered
+pair and the other letters. Only center one covers slot one.
+The last hit among centers one to four is uniform if there is
+a hit. For $\W$ condition on the schedule and history just
+before the last redraw at one, when present. Thus
+\[
+  \J(g)=\tfrac14(1-(1-2/w)^t)v,\qquad
+  \W(g)\ge (1-(1-1/(2w))^t)v .
+\]
+Both bracketed probabilities tend to one. Compute $v$ by
+enumerating $d^4$ tuples and grouping by product, comparing
+any two tuples on at most 24 active wires.
+
+For $h$, condition on all locations having appeared, which
+costs failure at most $w e^{-t/(2w)}$. The relative order of
+their last occurrences is uniform by symmetry. Each of the
+512 indicated starts is independently last among its seven
+neighbors including itself, with probability $1/7$, since
+these neighborhoods are disjoint. The endpoint remains iid.
+With probability at least $1-(1-1/28)^{512}-o(1)>9/10$
+there is such a center whose first two letters are disjoint
+and have different bits. Swapping them flips $h$ and preserves
+the event and the first qualifying center. The conditional
+variance given $\PP$ is therefore on average at least
+$(9/10)/4$, by refining to the first qualifying unordered
+pair. Use $\W(h)\le1/4$.
+
+Finally $\sqrt{\J}$ is a seminorm. Thus
+$\sqrt{\J(f)}\ge(\sqrt{1/128}-3/256)/2>1/32$.
+\end{proof}
+
+\newpage
+\subsection*{Recovering one covariance from noisy fractions}
+\begin{lemma}\label{lem:stable}
+Fix valid weight tables. Suppose at most one quarter of
+the $16^3$ coefficient probes in (2) give arbitrary answers.
+At every other probe the reported quotient is within
+$\epsilon$ of its true value. Then $\J(F_V,H_L)$ can be
+recovered to error at most $C\epsilon$, with $C$ absolute,
+in polynomial bit time for polynomial-length rational answers
+and a dyadic error tolerance.
+\end{lemma}
+\begin{proof}
+Use four coordinates for the functions $g,h,F_V,H_L$.
+Let $A,B$ denote the corresponding quadratic forms of
+$\J,\W$, with the factor $1/2$ in (2) omitted. Each matrix
+entry is bounded in absolute value by one by Cauchy--Schwarz.
+Write $v=(1,x,y,z)$. At a probe the oracle reports
+$a_v\simeq A(v)/B(v)$.
+
+Fit two real quadratic forms $\widetilde A,\widetilde B$
+with matrix entries in $[-1,1]$ and
+$\widetilde A(1,0,0,0)=\J(g)$. Require
+\[
+           |\widetilde A(v)-a_v\widetilde B(v)|
+                       \le 4\epsilon
+\]
+on at least three quarters of the probes. The true pair is
+feasible since $B(v)\le4$. Enumerate subsets of this fixed
+grid and solve rational linear inequalities. There are an
+absolute constant number of variables and constraints, so
+one may enumerate vertices of the bounded feasible sets.
+No numerical condition on the unknown denominator is imposed
+in this fit.
+
+On at least half the grid, both the fitted and true pairs
+obey these residual bounds. Hence
+\[
+    D_*(v)=\widetilde A(v)B(v)-A(v)\widetilde B(v)
+                  \quad\text{satisfies}\quad
+                 |D_*(v)|\le 32\epsilon
+\]
+there. This homogeneous quartic has all coefficients
+$O(\epsilon)$. Indeed a nonzero polynomial of total degree
+at most four on the three-coordinate grid vanishes on at
+most a quarter of its points, by induction using univariate
+root counts.
+
+\newpage
+Restriction to $v_1=1$ is injective on homogeneous quartics.
+Thus evaluations on any half of this fixed grid determine
+the coefficients by a linear left inverse. There are only
+finitely many such subsets, proving the uniform bound.
+
+\paragraph{Why the calibration is stable.}
+For each possible true pair define the linear map on pairs
+of quadratic forms
+\[
+ (S,T)\ \longmapsto\
+           \big(SB-AT,\ S(1,0,0,0)\big).                     \tag{3}
+\]
+This map is injective. To see it, restrict first to the
+span of $g,h$. The binary form for $B$ there is positive
+definite and the two forms are nonproportional. Indeed $B$
+is positive semidefinite with positive diagonal. If it
+had rank one, $0\le A\le B$ would make the two proportional
+on the span, contrary to the distinct ratios in
+Lemma~\ref{lem:anchors}. The same rank argument is not
+needed for $A$. It suffices that $B$ be positive definite
+on this span.
+
+In detail, $B$ on all four variables is positive semidefinite
+of rank at least two. Such a real homogeneous quadratic is
+irreducible over the reals. A factorization would be the
+product of two linear forms, which either attains negative
+values or has rank at most one. Since $A$ is not proportional
+to $B$, the two are coprime. Thus $SB=AT$ forces
+$(S,T)=c(A,B)$ and the second component of (3) determines
+$c$ because $\J(g)>0$.
+
+The set of matrix pairs obeying the entry bounds,
+$0\le A\le B$ and the closed inequalities of
+Lemma~\ref{lem:anchors} on the two diagonal positions is
+compact. The minimum norm of (3) on this set and the unit
+sphere of $(S,T)$ is positive by injectivity and continuity.
+Apply this to
+$(\widetilde A-A,\widetilde B-B)$. The image has norm
+$O(\epsilon)$, so the fitted matrices are entrywise accurate
+to $O(\epsilon)$, in particular at the required cross entry.
+\end{proof}
+
+\newpage
+\section{A short denominator for the prefix}
+Let $J_*(V,L)$ be the cross moment (1) with $f=F_V,h=H_L$,
+in the following auxiliary calculation. Use iid uniform
+letters up to slot $r+3$, and give the starts
+$1,\ldots,r+3$ a uniformly random priority order. Refresh
+those starts $j\le r$ whose priority exceeds that of every
+other start at distance at most three. The first $r$ output
+letters are then defined.
+
+\begin{lemma}\label{lem:lattice}
+For valid tables,
+\[
+   \left|J_*(V,L)-\J(F_V,H_L)\right|
+                  \le 2(r+3)e^{-t/(2w)}.
+\]
+There is a positive computable integer $B_*$ with
+$\log B_*=O(r\log n)$ such that $B_*J_*(V,L)$ is integral
+on the entire table grid.
+\end{lemma}
+\begin{proof}
+Except with probability at most $(r+3)e^{-t/(2w)}$, every
+one of the indicated locations was redrawn. Conditional on
+this event the order of the last occurrences is uniform
+by location symmetry. This order determines all last
+centers meeting the prefix. The iid endpoint is independent
+of these events, and the refresh only requires the first
+$r+3$ letters. On failure each expression in (1) has
+absolute value at most one. This proves the first assertion.
+
+Let $C$ be the least common multiple of the sizes of all
+four-slot product fibers. Crucially,
+\[
+                              C=n^{O(1)} .                    \tag{4}
+\]
+Indeed each ordered quadruple uses twelve incidences, so
+the equality pattern of at most twelve wire labels specifies
+its orbit up to relabeling, using any fixed ordering of its
+controls for this upper bound. There are at most $12^{12}$
+patterns. Fiber size is constant under relabeling. Thus
+there are at most this many distinct positive sizes,
+each at most $d^4$. This proves (4). One may compute $C$
+directly from the enumeration in Lemma~\ref{lem:anchors}.
+
+\newpage
+We can now take
+\[
+           B_*=d^{r+3}(r+3)!\,C^r L_0^D .
+\]
+The factors cover the iid prefix, priority order, at most
+$r$ independent redraws and all factors in the product of
+the two scores. This proves integrality. The grid scale
+$L_0$ is polynomial in $n$ and $D\le2r$, proving the
+bit bound.
+\end{proof}
+
+\paragraph{Rounding after calibration.}
+Use $\epsilon=2^{-\lfloor n^\gamma\rfloor}$ in
+Lemma~\ref{lem:stable}. With at most one quarter of incorrect
+coefficient probes its recovered number differs from $J_*$
+by at most
+\[
+                  C_1\epsilon+2(r+3)e^{-t/(2w)}
+                             < 1/(2B_*)
+\]
+for all sufficiently large $n$. Indeed
+$r=O(n^{3\gamma/4})$ and $t/w=\Omega(n^7)$.
+Multiplying by $B_*$ and rounding to the nearest integer
+therefore recovers the exact auxiliary cross moment. The
+algorithm does not need to know the constant $C_1$.
+
+\paragraph{Why a short prefix helps.}
+This precision argument uses the scale of a local covariance.
+The denominator of a full trajectory can grow with the
+entire walk time. The order of the last hits of a small
+set of locations has a much shorter description. Removing
+the full trajectory denominator from the quotient requires
+the stable fit on pages 5--6. A direct reconstruction of
+the original quotient as a rational number would need a
+different precision guarantee.
+
+\paragraph{Polynomial structure.}
+Formally $J_*(V,L)$ is a polynomial over the rationals
+in all the table entries, of degree exactly one per table
+in each monomial and total degree at most $D$. This follows
+by expanding (1). In particular the coefficient of $u^D$
+in $J_*(V+u V^*,L+u L^*)$ is exactly $J_*(V^*,L^*)$,
+even when some entries of the target tables vanish.
+The next step encodes a count in such a value.
+
+\newpage
+\section{A fixed incidence pattern for every input length}
+Use bits with constraints that two or three indicated
+bits sum to one over the integers. Some bits can also be
+pinned to zero or one. We give one pattern depending only
+on $k$ so that changing pins encodes any 3CNF on $k$
+variables, with exactly one extension per satisfying
+assignment.
+
+\paragraph{Boolean gates.}
+Make a complement $\bar x$ whenever needed by the binary
+constraint $x+\bar x=1$, reusing the complement of an input
+literal. A gate $z=x\wedge y$ uses fresh $a,b,c'$ and
+\[
+           \bar x+z+a=1,\quad
+           \bar y+z+b=1,\quad
+           a+b+c'=1 .
+\]
+Indeed $a=x-z$ and $b=y-z$ must be bits with $a+b\le1$.
+This forces exactly $z=xy$ and determines all three
+auxiliaries. The construction permits repeated inputs.
+
+\paragraph{Universal list of possible clauses.}
+Include every ordered triple of the $2k$ signed literals.
+For each such triple create an activation bit $e$ and
+compute with three AND gates
+\[
+                       e\land\bar l_1\land\bar l_2\land\bar l_3 .
+\]
+Pin the output to zero. Pin $e$ to one when the clause
+is present and to zero otherwise. Repeated clauses can
+be removed. Short clauses can be padded by repeating a
+literal. An empty clause gives count zero directly.
+There are $O(k^3)$ gates and constraints and the structure
+is independent of the pins. With all activations off there
+are exactly $2^k$ assignments.
+
+\paragraph{Splitting occurrences.}
+For a bit with $a$ occurrences introduce one copy per
+occurrence. For successive copies impose
+$x_i+v_i=1$ and $v_i+x_{i+1}=1$ with fresh $v_i$.
+A pin may be applied to the first copy. All copies are
+equal and the linking bits are unique. Each bit now occurs
+in at most three constraints and at least one, with no
+repeat inside a constraint. The final number $c$ of
+constraints is still $O(k^3)$. Fix any deterministic ordering
+throughout this construction.
+
+\newpage
+\section{Encoding a count by disjoint redraws}
+Take five fixed Toffolis $A,B,C,D_0,D_1$ on pairwise disjoint
+wire triples. Reuse these same gates in all $c$ consecutive
+four-slot blocks of the prefix. In block $j$, let $D_j$
+mean $D_{j\bmod2}$, so consecutive blocks use different
+markers. We construct two indicator tables $V^*,L^*$.
+They will be used only as directions in the reduction.
+
+\paragraph{The first partition and its tables.}
+The first three slots of a ternary block are the three
+bit occurrences. For a binary block use the first two
+slots and fix the third to $C$. Always fix slot four to
+$D_j$. Group all occurrences of each bit in one table
+of size at most three positions. All fixed slots form
+singletons. This is the partition $\mathcal B$ on page 3.
+It does not depend on the input formula.
+
+A bit set to one uses $B$ at every occurrence. A bit set
+to zero uses $A$ at every binary occurrence and either $A$
+or $C$ independently at each ternary occurrence. Its
+indicator table accepts exactly the patterns for the two
+values, or only those for a prescribed value if pinned.
+The fixed singletons have their own indicator tables.
+These choices define $F_{V^*}$.
+
+\paragraph{The second partition and its tables.}
+The singleton tables of $H_{L^*}$ prescribe the single
+word consisting of the blocks
+\[
+                            (D_j,B,A,C).
+\]
+Thus $F_{V^*}(U)H_{L^*}(U)=0$ for every $U$, since the
+marker is in different slots.
+
+\begin{lemma}\label{lem:count}
+Let $c_3$ count ternary blocks and $p_*$ be the probability
+that every block start is a last center in the uniform
+priority model of page 7. If $N$ is the number of satisfying
+assignments for the encoded formula, then
+\[
+             J_*(V^*,L^*)=-d^{-r}p_*\,24^{-c}2^{c_3} N.        \tag{5}
+\]
+The factor multiplying $N$ is nonzero and independent of
+the encoded formula.
+\end{lemma}
+
+\newpage
+\begin{proof}
+Assume $F_{V^*}(U)=H_{L^*}(U')=1$ in the refresh
+experiment (1). In each block $j$ its first slot changes
+to $D_j$. A selected window must cover this slot. Every
+such window is entirely inside the prefix, since even for
+the last block the first slot is $r-3$.
+
+If the covering window starts earlier than the block,
+its old letters come only from the preceding block and
+the first three slots of the current block. None is
+$D_j$, because the markers alternate. The new window
+contains exactly one $D_j$. Products cannot agree, as
+only $D_j$ acts on its three private wires. Thus the
+covering start is forced to be this block's own start.
+This reasoning applies simultaneously in all blocks
+because the last-center windows are disjoint.
+
+Within a full block the new product uses each of
+$A,B,C,D_j$ once. The old gates are from this set.
+The four independent involutions must each appear with
+odd multiplicity in the old tuple, hence exactly once.
+There is exactly one true bit at the block, and conversely
+a satisfying assignment permits exactly two arrangements
+of its false letters in a ternary block and one in a
+binary block. The choices in distinct blocks are independent
+even when the bit is the same, by the definition of its
+table. The pins and the unique extensions on page 9 give
+exactly $2^{c_3}N$ old prefixes.
+
+Each such prefix has probability $d^{-r}$. On the required
+center event each four-letter product has exactly 24 ordered
+representatives. All twelve wires are essential in the
+product of the disjoint gates. Any four-gate representation
+must therefore use twelve distinct wires, and the changed
+target coordinates and their quadratic toggles identify
+the gates. Thus the chance of the required refreshed
+prefix is $24^{-c}$. The center event has positive probability
+since one can place all block starts later in priority than
+every other start and they are four apart.
+Finally (1) gives a minus sign, proving (5).
+\end{proof}
+
+The proof uses equality of the entire permutation at every
+redraw. No path mixing estimate is needed.
+
+\newpage
+\section{Random tables and error correction}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use the grouping at the width prescribed on page 3.
+We give a randomized reduction for any pins at this width.
+Draw fresh independent tables $(V,L)$ as in the average
+distribution. On one line make the $16D$ shifts
+\[
+           (V_j,L_j)=(V,L)+\frac{j}{L_0}(V^*,L^*),
+                      \qquad j=1,\ldots,16D .                \tag{6}
+\]
+At each shifted pair call the ratio algorithm on all $16^3$
+coefficient probes. Count an out-of-grid table as an entire
+row of failures. Answers with invalid format can be replaced
+by zero.
+
+A shift in a single entry changes its uniform grid law by
+at most $16D/P$ in total variation, counting overflows.
+Thus each row's table distribution is within $16mD/P$
+of the original. The average over all coefficient probes
+in the row is \emph{exactly} the coefficient law required
+in the theorem. The expected fraction of incorrect answers
+in each row, averaging all table and algorithm coins, is
+therefore at most $0.01+16mD/P<0.011$.
+
+Call a row bad if more than one quarter of its probes fail.
+Its probability of being bad is at most $4(0.011)$.
+Every other row yields the exact value $J_*(V_j,L_j)$ by
+Lemma~\ref{lem:stable} and rounding on page 8. Use any
+polynomial-length default, for instance zero, if the fit
+is infeasible. By Markov's inequality the probability of
+more than $6D$ bad rows on this line is at most
+\[
+                    \frac{16}{6}\,4(0.011)<0.118 .
+\]
+This does not assume independent answers on different
+tables or on different probes within a row.
+
+The values to be decoded lie on a rational polynomial in
+$j$ of degree at most $D$, with leading coefficient at
+degree $D$ equal to $J_*(V^*,L^*)/L_0^D$. In particular
+this coefficient is zero on an unsatisfiable input.
+
+\newpage
+\paragraph{Decoding.}
+Given row values $b_j$, find a nonzero solution $(P_1,Q_1)$
+of
+\[
+          P_1(j)=b_j Q_1(j),\qquad
+                  \deg P_1\le7D,\quad\deg Q_1\le6D .
+\]
+When at most $6D$ values are erroneous, a solution is the
+true polynomial multiplied by the product of $(x-j)$ over
+bad rows, with this product as denominator. Every nonzero
+solution has nonzero denominator, since otherwise the
+numerator would have $16D$ roots. Subtract the true
+polynomial times $Q_1$ from $P_1$. This difference has
+degree at most $7D$ and at least $10D$ zeros, so is zero.
+Thus division yields the required polynomial exactly.
+
+Apply this procedure to two lines, one for the formula
+and one with all activations off. Multiply the ratio of
+their degree-$D$ coefficients by $2^k$. Lemma~\ref{lem:count}
+shows this is precisely the desired number of assignments.
+Even the priority probability $p_*$ cancels. The joint
+failure probability is below $2(0.118)<1/3$. All queries
+are nonadaptive and their number is at most
+$2\cdot16D\cdot16^3$.
+
+\paragraph{Width and running time.}
+For a formula on $k_0$ bits take the next even width at
+least $k_0^{4/\gamma}$, large enough for the format.
+Pad to $k$ variables and divide the final count by
+$2^{k-k_0}$. For fixed rational $\gamma$ this width is
+polynomial in the input length, with integer powers and
+roots computed by ordinary exact arithmetic. Any finitely
+many initial sizes below the validity threshold may be
+treated separately. The integer $B_*$ and all row values
+have polynomial bit length. The calibration solves a
+constant number of fixed-dimensional systems with an
+extremely large constant. The decoding systems likewise
+have polynomial bit complexity by exact elimination and
+determinant bounds. The large constants make this an
+asymptotic result.
+\end{proof}
+
+\newpage
+\section{Consequences and limits}
+\paragraph{Counting and decision.}
+A uniform efficient algorithm under the hypothesis gives a
+bounded-error exact counting procedure for 3CNF. To obtain
+one-sided error for decision, amplify and fix the input bits
+successively using the counts for the two possible settings.
+Make the probability of any incorrect answer below $1/3$
+and verify the final assignment directly. This proves
+$\mathsf{NP}=\mathsf{RP}$. In the circuit setting pad to
+one width per input length, amplify the counting algorithm
+to error below $2^{-l-1}$ at length $l$ and fix coins by
+the union bound. The resulting circuits give exact counts
+on all inputs of that length. These implications use only
+the usual completeness of 3SAT for the decision corollary.
+
+\paragraph{A simpler corollary.}
+The same reduction works with an oracle for the single
+cross moment $\J(F_V,H_L)$ on the independent dense tables.
+It suffices to query one value per row, retaining the same
+success and precision guarantees. This version needs no
+calibrating bits or auxiliary coefficients in the input.
+Each of the two functions is a product on disjoint groups
+of positions. Their joint covariance after the native
+redraws enforces the incidence constraints.
+
+\paragraph{Comparison with the security goal.}
+The distribution of tables is tailored to the chosen
+exponent $\gamma$. For any fixed such exponent, smaller
+polynomial widths of the encoded problem allow the rounding
+in Lemma~\ref{lem:lattice}. Only the numerical error scale
+is shared with Assumption B. The event used for the count
+is isolated by interpolation across many inputs to a
+numerical oracle. A decision test for B sees a single pair
+of public words and a mark. It has no obligation to estimate
+a moment, even on one input.
+
+All scores on the random support also satisfy
+$\J\ge n^{-6}\W$ eventually by Lemma~\ref{lem:anchors}.
+Both variances can be estimated to inverse-polynomial
+additive error by two-copy simulation, and the denominator
+is bounded away from zero. Thus this result is consistent
+with efficient coarse approximation and with an easy
+lower bound on every score in its distribution.
+
+\newpage
+\section{A posterior formulation without calibration}
+Here is another consequence for a single hidden bit in the
+erasure experiment. Use the same native endpoint $U$ and
+last centers. Draw a fair bit $b$ and set $V'=U$ if $b=0$,
+or $V'=U'$ if $b=1$. The observer gets only two collections
+of local reports. For $U$ use the grouped positions on
+page 3 and for $V'$ use the singletons there.
+
+Each report is a whole table of weights on its alphabet.
+Relative to the uniform product grid on page 3, given
+the true symbol $a$ its density is $w_a/\bar w$, where
+$w_a$ is the reported weight of that symbol and $\bar w$
+the grid mean. This is normalized since each coordinate
+has mean $\bar w$. Draw all reports independently conditional
+on the words. For the special entry one may accept a
+uniform trial with probability equal to its weight, retrying
+on rejection. The acceptance probability is at least $3/4$.
+All other entries are ordinary uniform draws.
+
+\begin{proposition}\label{prop:bit}
+Computing $\Pr(b=0\mid V,L)$ within $2^{-n^\gamma}$ on
+$99\%$ of these actual reports for all sufficiently large
+even $n$ has the same counting consequence as
+Theorem~\ref{th:main}.
+\end{proposition}
+\begin{proof}
+Put $A=\E F_V(U) H_L(U)$ and $B=\E F_V(U) H_L(U')$.
+The two likelihoods relative to uniform tables are
+$A/\bar w^D$ and $B/\bar w^D$. Thus the posterior is
+$p=A/(A+B)$. Both products of $D$ factors lie between
+$3/4$ and one. In particular $p$ lies in $[3/7,4/7]$.
+Moreover the first value has the explicit formula
+\[
+           A=\prod_{S\in\mathcal B}
+                \left(d^{-|S|}\sum_{a}
+                      V_{S,a}\prod_{i\in S}L_{i,a_i}\right)
+\]
+by independence on disjoint groups of slots. Therefore
+$\J(F_V,H_L)=A-B=A(2-1/p)$ can be computed to within
+a constant times the input error after clipping the estimate
+to $[3/7,4/7]$.
+
+\newpage
+The mixture density relative to the independent grid is
+at least $3/4$, so the error probability on the grid
+is at most $0.01/(3/4)$. On a shifted table row in (6)
+it is at most $0.01/(3/4)+16mD/P<0.014$. One posterior
+query per row now suffices. Apply the same rounding on
+page 8. The probability of more than $6D$ bad rows on
+either of the two lines together is bounded by
+$2(16/6)0.014<0.075$ by a union bound. The decoder and
+normalization are unchanged.
+\end{proof}
+
+\paragraph{Which bit is hidden?}
+The bit in Proposition~\ref{prop:bit} asks if the final
+representatives were independently refreshed in the
+coupled experiment defining $\J$. This is a genuine
+conditional probability on ordinary noisy reports, with no
+rare report requirement. The bit in Assumption B asks
+whether an extra update preceded the entire walk. The
+two statements concern different bits and different public
+information.
+
+The \href{../20261221-133146-posterior-hardness/proof.pdf}{posterior note}
+studies the latter bit with a channel whose candidates
+copy the full original words except with exponentially
+small probability. There the decision gaps are preserved,
+and the precision needed by the interpolation proof is
+much finer. Here we reach $2^{-n^\gamma}$ precision on the
+native variance problem and its own coupled bit. Combining
+the advantages of the two reductions would require an
+additional theorem.
+
+\paragraph{What a security reduction would still need.}
+For a proof from worst-case counting hardness, a procedure
+would have to convert a test with nonnegligible signed gap
+on the fully public B experiment into a reliable numerical
+oracle, or bypass numerical estimation entirely. The
+calibration proof starts with precisely such an oracle.
+It does not produce one from weak prediction.
+
+\newpage
+\section{Verification and status}
+The \href{check.py}{checker} records deterministic finite
+controls in \href{results.jsonl}{machine-readable form}.
+They verify components of the proof and do not simulate
+the asymptotic reduction end to end.
+
+\begin{center}
+\begin{tabular}{@{}p{.28\linewidth}p{.65\linewidth}@{}}
+\toprule
+Control & Checks\\
+\midrule
+Fixed incidence pattern &
+All 256 activation patterns for one variable, nine for two
+variables. Counts by exact-one propagation and branching
+match direct evaluation of the formulas.\\[4pt]
+Marker and orders &
+625 four-letter tuples on the five private gates. All
+4,374 wrong-window cases ruled out. Independent recursions
+give priority probabilities $1/4,11/224,13/1408$ for one,
+two and three blocks.\\[4pt]
+Small native fibers &
+Three wires, prefix length one. Nine lattice calculations,
+including the finite-time correction. All 64 pairs of reports
+on a binary weight grid give the stated posterior inversion
+and a normalized report law.\\[4pt]
+Stability &
+Two synthetic covariance matrices with 19 unknown entries.
+Exact least squares on 162 equations, then 160-bit rounded
+ratios. Maximum entry error below $2\cdot10^{-39}$.
+The finite check discards a known quarter of the grid.
+The theorem uses feasibility on an unknown subset.\\[4pt]
+Coefficient recovery &
+Separate model with five commuting disjoint toggles, one
+ternary block. Recovered counts three, one and zero from
+degree-eight lines of 13 values each with two errors.
+This control uses a restricted alphabet.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+An initial numerical test selected a square subsystem by
+pivoting after rounding. That can select rows independent
+only because of rounding. It was replaced by the overdetermined
+control reported here. The proof on pages 5--6 uses residuals
+on a large common set of probes throughout.
+
+\paragraph{Status.}
+The results are author proofs pending independent review.
+The complexity implications are conditional on the stated
+algorithms. No worst-case separation or general-purpose
+obfuscation result is assumed in the reductions.
+\end{document}

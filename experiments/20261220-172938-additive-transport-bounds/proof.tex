@@ -1,0 +1,1114 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Additive transport and rewrite certificates}
+\fancyhead[R]{\small\color{ink}Research note \quad 20 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\A}{\mathcal A}
+\newcommand{\N}{\mathsf{NP}}
+\newcommand{\coN}{\mathsf{coNP}}
+\newcommand{\SV}{\mathrm{SV}}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Tr}{\mathcal T}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\prior}{\href{../20261220-140948-transport-certificate-check/proof.pdf\#page=11}{the revised conjecture}}
+\newcommand{\taperef}{\href{../20261220-132240-first-contact-couplings/proof.pdf\#page=7}{the first-contact note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53 of the manuscript}}
+\newcommand{\SU}{\href{https://users.cms.caltech.edu/~umans/papers/SU01-final.pdf}{Shaltiel and Umans}}
+{\color{ink}\huge\bfseries Additive transport and rewrite certificates\par}
+{\large What would a stretched-exponential error imply?\par}
+\medskip
+
+\status{Answer}
+The additive error in equation (9) of \prior\ tends to zero
+unconditionally. We prove an inverse-polynomial upper bound.
+The requested stretched-exponential rate remains open for the
+original deterministic circuit hypothesis. There is a conditional
+obstruction for the same generator construction when its source is
+also hard for single-valued nondeterministic circuits.
+
+\section{Main conclusions}
+Write $\Xi_n$ for the retained transport error on page 2.
+Write $\eta_n$ for the additional error of the proof tapes on
+events defined by short paths on page 6.
+\begin{itemize}
+\item \textbf{Proved.} $\Xi_n=O(n^{-7/2}\sqrt{\ln n})$ for the
+full Toffoli walk and every generator. The error equals the least
+mass of pairs that must be left unrouted under the given edge
+capacities. We can prescribe $\Theta(n)$ movable pairs near the
+mark with $e^{-\Omega(n)}$ loss (pages 18--19).
+\item \textbf{Proved implication.} If both $\Xi_n$ and $\eta_n$
+are at most $2^{-\Omega(n^a)}$ for some $a>0$, then
+$\N=\coN$. This uses a direct construction for 3CNF, proved
+below. No general Boolean obfuscation theorem is needed.
+\item \textbf{Conditional negative result.} Suppose $\N\ne\coN$
+and the generator fools polynomial-size nondeterministic circuits
+with stretched-exponential precision. For every $0<\zeta<1$ and
+$L>1$ there are arbitrarily large $N$ such that
+\[
+             \Xi_n>2^{-n^\zeta}
+           \qquad\text{for all even }n\in[N,N^L].
+\]
+The hypothesis holds for the common parameter choice of the
+Shaltiel--Umans construction under the stronger source hardness
+specified on page 13.
+\item \textbf{Robustness test.} Under $\N\ne\coN$ and the original
+deterministic guarantee, the target fails for almost every choice
+in a particular family of reversible changes of the tape encoding
+(pages 15--17). This leaves the prescribed encoding open.
+\end{itemize}
+
+\status{Scope}
+Fooling deterministic circuits alone does not supply the
+nondeterministic guarantee in our proof. The result concerns
+a sufficient transport condition. It gives no disproof of the
+computational hiding game B. The fixed source language and output
+rate both matter.
+
+\paragraph{Intuition for the obstruction.}
+If even the probability of reaching a short-path neighborhood
+were insensitive to the substitution of proof tapes, small
+transport error would make neighboring starts agree on those
+probabilities. The key is to apply this reasoning to a long
+derivation of a fixed formula, embedded at a short prefix of the
+random word. One then obtains a polynomial-length certificate for
+every unsatisfiable formula. The verifier never runs the generator.
+
+\newpage
+\section{The exact quantity}
+Take even $n\ge26$, $d=n\binom{n-1}{2}$ ordinary Toffolis with
+two unordered positive controls and a third target, $M=2n^4+5$,
+$w=M-3$, $T=M^3$, $\tau=\lfloor T/n\rfloor$. Products act
+rightmost first on all states. A redraw $R_i$ samples an ordered
+quadruple of the old product uniformly in slots $i,\ldots,i+3$,
+including the old quadruple. The nonwrapping walk is
+\[
+             K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i .
+\]
+The starting law is iid uniform. The public game B releases
+$(X,I,Y)$ with an independent uniform mark $I$ and $Y$ drawn
+after $T$ steps from $X$ or from a compulsory redraw $R_I X$.
+All lists are exposed. There is no noise.
+
+For every directed nonloop edge $e=(i,x,y)$ let
+$\mu_e=R_i(x,y)/(wd^M)$. Keep parallel marks and do not condition
+away loops. In a block, contact means a nonholding update intersecting
+the mark, even when the update returns its input. With
+$h_i=\#\{j\in[w]:|j-i|\le3\}$ put
+\[
+  a_i=(1-h_i/(2w))^\tau,\quad b_i=(1-a_i)(h_i-1)/h_i,\quad
+  \nu_e=b_i\mu_e .
+\]
+For no contact, first contact exactly at $i$, and first contact
+at a neighbor, denote the conditional block kernels by
+$N_i,J_i,H_i$. Then $K^\tau=a_iN_i+(1-a_i)J_i/h_i+b_iH_i$.
+The two rows of $J_i$ on edge $e$ agree. Here $a_i\le e^{-2M}$,
+$b_i\le6/7$ and $a_i+(13/12)b_i<15/16$.
+
+Use exactly the shifted tape convention of \taperef. The honest
+law $H_i(x)$ is $F_i(x,r,U)$ for uniform tape $U$ independent of
+$r$. Allowed laws $\A_i(x)$ replace $U$ by $G(Z)\oplus s$ with a
+fresh uniform seed $Z$. The shift may depend on $r$, the edge and
+the side, independently of $Z$. A uniform shift gives the honest
+law. For fixed $r$ the map $F_i$ has polynomial circuit size.
+
+More precisely, $r$ contains the schedule conditional on neighbor
+contact, a uniform wire permutation and a fair reversal bit used
+internally and undone at the end, and iid offsets $r_j$ uniform
+from $0$ to $(d^4)!-1$. Reflect scheduled windows on reversal.
+For each step consume a chunk of $\lceil\log_2(d^4+1)\rceil+n$
+bits, including at a hold. With $c$ legal outputs use zero-based
+lexicographic rank $(r_j+\mathrm{int}(U_j))\bmod c$ for chunk
+$U_j$. Each offset is uniform modulo $c$ and has polynomial bit
+length. The full tape has length $B=\tau(\lceil\log_2(d^4+1)\rceil+n)$.
+
+Give each edge cost $0\le\ell_e\le1$. Let $C_e^1(\ell)$ be the
+minimum expected capped directed path cost $\min(1,d_\ell)$ over
+couplings of any marginals in $\A_i(x),\A_i(y)$. Retain the union
+$\mathcal R$ of classes containing some word starting with $g^{2n}$
+for a fixed gate $g$. Using the original masses, set
+\[
+ \boxed{\quad \Xi_n=\sup_{\ell\in[0,1]^E}
+  \sum_{e\subset\mathcal R}\nu_e
+             \left(C_e^1(\ell)-\tfrac{13}{12}\ell_e\right).\quad}    \tag{1}
+\]
+The iid mass outside $\mathcal R$ is at most $e^{-n/4}$.
+Indeed the $\lfloor M/2\rfloor$ disjoint pairs have at least $2n$
+equal pairs in expectation. A binomial lower tail applies, and
+$aa$ slides past any letter and can be recolored $gg$.
+
+\newpage
+\section{An unconditional upper bound}
+\begin{theorem}\label{th:upper}
+For every generator in the specified menu,
+\[
+ 0\le\Xi_n\le \sqrt{\frac{2M\ln d}{\tau+1}}
+                    =O(n^{-7/2}\sqrt{\ln n}).
+\]
+\end{theorem}
+\begin{proof}
+Write $W_\ell$ for transportation at the capped directed distance,
+setting distance one between disconnected components. It obeys
+the directed triangle inequality at the level of point costs.
+Take the honest marginals, and abbreviate $K^\tau(x)$ by $P_x$.
+Cancellation of the center-contact law gives
+\[
+ b_i C_e^1(\ell)
+ \le W_\ell(P_x,P_y)+a_i W_\ell(N_i(y),N_i(x)).
+\]
+Indeed superpose a transport from $P_x$ to $P_y$ and the reversed
+no-contact transport of mass $a_i$. Its net supply is
+$b_i(H_i(x)-H_i(y))$. Delete cycles, shortcut paths by the triangle
+inequality, and keep common mass in place. The reverse orientation
+of the second term is important for asymmetric costs.
+
+Bound the first term by $\TV(P_x,P_y)$ by coupling common mass.
+In the second, update the exterior identically. Averaged over
+marked pairs, disjoint exterior redraws preserve the marked
+law at each $i$. The exterior is iid, loop status is unchanged,
+and the two representatives are exchangeable. Restriction to
+whole classes commutes with these updates. Thus summing the
+second term against $\mu_e$ costs at most
+$\sum_{e\subset\mathcal R}a_i\mu_e\ell_e$.
+Since $a_i<(13/12)b_i$, its contribution is absorbed. We get
+\[
+   \Xi_n\le\sum_{e}\mu_e\TV(P_x,P_y).
+\]
+
+For clarity, the information argument of \main\ is as follows.
+Let $J_t^*=I(X_0;X_t)$ in stationarity, in nats. Then
+$J_t^*-J_{t+1}^*=I(X_1;X_{t+1}\mid X_0)$ by the Markov property.
+These differences decrease by conditional data processing.
+Their sum through $\tau$ is at most $M\ln d$.
+For each fixed $x$ let $y$ be the compulsory redraw at a random
+mark and $Q_x=K^{\tau+1}(x)$. By the half-hold convention,
+\[
+ \E_y\TV(P_x,P_y)
+ \le\TV(P_x,Q_x)+\E_y\TV(P_y,Q_x)
+ =2\E_{v\sim K(x)}\TV(P_v,Q_x).
+\]
+The mean relative entropy of $P_v$ from $Q_x$ over $x,v$
+is $I(X_1;X_{\tau+1}\mid X_0)$. Thus Pinsker's inequality and
+Jensen bound the mean two-row distance for compulsory redraws by
+$\sqrt{2(J_\tau^*-J_{\tau+1}^*)}$.
+This proves the claim.
+\end{proof}
+
+\newpage
+\section{Many movable pairs near a random mark}
+The previous reserve argument certifies $n$ squares somewhere in
+the component. The following result supplies that order of magnitude
+in the nearest $n^3$ slots on just one side of the mark.
+
+\paragraph{Choice of boxes.}
+For each $i$, take the longer exterior side, breaking ties in a
+fixed manner, and partition its nearest $n^3$ positions into
+$N=\lfloor n^3/b\rfloor$ disjoint boxes of length
+$b=\lfloor n/12\rfloor$, ignoring leftover positions. Use $n\ge48$
+in this section. Call a box successful if exactly one gate occurs
+twice, all its other letters are distinct, and those other letters
+use none of the three wires of the doubled gate. No pairwise
+disjointness among the other letters is needed.
+
+\begin{lemma}[Local availability]\label{lem:boxes}
+Let $d'=(n-3)\binom{n-4}{2}$ and use falling factorials.
+Conditional on the mark and both local representatives, the
+number $S$ of successful boxes has binomial law with parameters
+$N$ and
+\[
+           p=\frac{\binom b2}{d}\frac{(d')_{b-2}}{d^{b-2}}
+                       =\Theta(1/n).
+\]
+Its mean $\lambda=Np$ is at least $n/600$. With probability
+$1-e^{-\Omega(n)}$ the exterior therefore contains $\Omega(n)$
+such boxes. Each supplies a square by at most $b-2$ adjacent swaps
+internal to that box.
+\end{lemma}
+\begin{proof}
+The mark update leaves the iid exterior unaffected. Choose the
+two positions, their single common gate and an ordered sample
+without replacement of the remaining letters on the other wires.
+This counts each successful box once. Since $b\ge n/16$ and
+$b-1\ge n/32$, $\binom b2/d\ge1/(512n)$. Each falling-factorial
+ratio term is at least $1-11/n$, using $d'/d\ge1-10/n$
+and $b/d\le1/n$. Their product is at least $1-11b/n\ge1/12$.
+Hence $p\ge1/(6144n)$ and $N\ge12n^2-1$. The upper bound follows
+from $\binom b2/d$. A binomial lower tail at half the mean gives
+the stated probability. The repeated letter commutes with every
+letter between its copies. The swaps extend to four slots by
+retaining neighbors, even at a boundary.
+\end{proof}
+
+Applying the same argument to the whole exterior gives
+$\Theta(n^2)$ successful boxes except with probability
+$e^{-\Omega(n^2)}$. Producing a pair in each disjoint box and
+collecting $n$ pairs as on page 2 improves the iid omitted mass
+bound to $e^{-\Omega(n^2)}$ for large $n$. We keep $e^{-n/4}$
+in (3) for explicit constants.
+
+\newpage
+\subsection*{A transport reduction with prescribed successful boxes}
+Before discarding loops or restricting components, sample the same
+random mark and representatives. Choose $k=\lfloor n^{1/4}\rfloor$
+different boxes uniformly from the $N$ nearby boxes. Fill them
+independently conditional on success and all remaining slots as
+usual. The chosen sites are auxiliary sampling data. Forget them
+when forming the edge mass $\mu_e^+$ and put $\nu_e^+=b_i\mu_e^+$.
+Let $\Xi_n^+(q)$ be (1) with these weights and coefficient $q$.
+Use exactly the same walk, classes and allowed marginals.
+
+\begin{theorem}[Prescribing a reserve]\label{th:plant}
+For all sufficiently large $n$,
+\[
+ \boxed{\quad
+       \Xi_n\le \frac{64}{63}\,\Xi_n^+(21/20)
+                      +e^{-\Omega(\sqrt n)} .\quad}              \tag{2}
+\]
+\end{theorem}
+\begin{proof}
+The exact density of the planted input relative to the original
+one is
+\[
+       D(S)=\frac{\binom S k}{\binom N k\,p^k}
+           =\prod_{j=0}^{k-1}\frac{S-j}{p(N-j)}.
+\]
+Every subset of $k$ successful boxes contributes equally. This
+density applies before multiplying by $b_i$ and restricting to
+the retained edges, so no conditioning denominator is needed.
+
+Set $\theta=1/64$. On $|S-\lambda|\le\theta\lambda/(8k)$,
+if $k^2\le\theta\lambda/16$, each factor deviates from one by
+at most $\theta/(2k)$. Indeed the numerator of the deviation
+is at most $|S-\lambda|+k$ and its denominator is at least
+$\lambda-k$. The product is in $[1-\theta,1+\theta]$.
+Under planting, $S$ has law $k+\mathrm{Bin}(N-k,p)$ so its mean
+changes by at most $k$. Under either law the exceptional event
+has probability at most
+$u=2\exp[-\theta^2\lambda/(768k^2)]$ by the two-sided binomial
+tail at deviation $\theta\lambda/(16k)$. This is
+$e^{-\Omega(\sqrt n)}$.
+
+Write $C,L$ for the original weighted sums of $C_e^1$ and
+$\ell_e$, and add a superscript $+$ for planted sums. For each
+cost assignment, $(1-\theta)C\le C^++(1-\theta)u$ and
+$L^+\le(1+\theta)L+u$. Subtract and use
+$(21/20)(1+\theta)/(1-\theta)=13/12$ to obtain (2).
+\end{proof}
+
+\status{Limitation}
+The good density event has the required exponential accuracy.
+The theorem still asks for transport on a planted input. It pays
+no congestion cost for moving every square to a common location,
+because it makes no such routing claim.
+
+\newpage
+\section{How to recognize a short path}
+Let $\mathcal D_n$ be the family of radius-$T$ balls in the
+undirected graph of legal four-slot rewrites on length-$M$ words.
+Every edit can be reversed. We need a single additional quantity
+for the next argument. Define
+\[
+ \eta_n=\max\left|
+    \Pr[F_i(x,r,G(Z)\oplus s)\in D']-
+    \Pr[F_i(x,r,U)\in D']\right|,
+\]
+where the maximum ranges over fixed starts, marks, auxiliary coins,
+shifts and predicates $D'$ of the following form. Apply zero through
+$n-1$ further honest blocks with coins fixed, then check membership
+in a ball $D\in\mathcal D_n$. Fixed coins can be chosen to realize
+exact finite draws, using ranks modulo $(d^4)!$ as in \taperef.
+One may take the maximum over fixed continuations in this convention.
+There is no need to evaluate the generator inside a continuation.
+
+A ball membership assertion has a polynomial-size existential
+certificate. List at most $T$ legal updates between the two specified
+words. Each local product equality is checked on at most 24 active
+wires, a constant. Thus a guarantee on nondeterministic circuits
+applies to $\eta_n$. No such bound is inferred just from the
+deterministic circuit guarantee.
+
+\begin{lemma}[Oscillation of ball probabilities]\label{lem:balls}
+Set $t=n\tau$. For an edge $e=(i,x,y)$ let
+\[
+ u_j(e)=\max_{D\in\mathcal D_n}
+       |K^{j\tau}(x,D)-K^{j\tau}(y,D)|.
+\]
+Then
+\[
+ \sum_e\mu_e u_n(e)\ \le\
+       (15/16)^n+16\Xi_n+32\eta_n+e^{-n/4} =: B_n .             \tag{3}
+\]
+\end{lemma}
+\begin{proof}
+Let $D_j$ be the corresponding sum at $j$ restricted to retained
+edges. On any two starts the difference for one ball is bounded
+by the capped shortest path cost with edge lengths $u_j$, by
+telescoping. The no-contact case costs at most
+$\sum_{\mathcal R}\mu_e a_i u_j(e)$ by the argument on page 3.
+Central contact erases the difference. On neighboring contact the
+two allowed substitutions each cost at most $\eta_n$ for every
+ball, by averaging over fixed auxiliary and continuation coins.
+The optimal coupling for the current costs gives
+\[
+ D_{j+1}\le\sum_{\mathcal R}\mu_e a_i u_j(e)
+       +\sum_{\mathcal R}\nu_e C_e^1(u_j)+2\eta_n
+       \le (15/16)D_j+\Xi_n+2\eta_n .
+\]
+Iterate from $D_0\le1$ and restore the omitted mass once.
+\end{proof}
+
+\newpage
+\subsection*{Compressing an arbitrarily long derivation}
+\begin{proposition}[A short padded path]\label{prop:short}
+Suppose two length-$m$ words $W,V$ with $4\le m\le M$ are connected
+by $L$ legal edits on the $n$ physical wires. For an iid suffix
+$Q$ of length $M-m$ we have
+\[
+       \Pr_Q[\mathrm{dist}(WQ,VQ)>2T]\le L w d^m B_n .          \tag{4}
+\]
+In particular if $w d^{2m}B_n<1$, any connected pair admits
+a common suffix giving a path of at most $2T$ edits.
+\end{proposition}
+\begin{proof}
+For one chosen edit at $i$, write the two input words as $W_0,W_1$.
+Fix a suffix and average through all four-letter representatives
+at $i$, with the same exterior. The two middle distributions are
+identical. The triangle inequality, also after maximizing over
+balls, gives
+\[
+ \max_D|K^t(W_0Q,D)-K^t(W_1Q,D)|
+ \le\sum_{b=0}^1\ \E_{Y\sim R_i(W_b Q)}
+                      u_n(i,W_bQ,Y).
+\]
+Take $u_n=0$ on loops. Under the original iid marked law each
+event $I=i$, prefix $W_b$ has probability $1/(wd^m)$, and the two
+events are disjoint for distinct words. Averaging over $Q$ and
+using (3) bounds the left side in expectation by $wd^m B_n$.
+This argument uses the full original measure after restoring the
+omitted classes.
+
+Telescope along the $L$ edits with the same suffix. For a suffix
+where the distance exceeds $2T$, the radius-$T$ ball centered at
+$WQ$ has probability one from $WQ$ after $t\le T$ steps, and zero
+from $VQ$. This proves (4). A connected pair has a simple path
+with fewer than $d^m$ edges by counting words, giving the last
+assertion.
+\end{proof}
+
+\status{What has been proved}
+Equation (4) makes no claim that paths can be found efficiently.
+It turns a bound on two averaged errors into the existence of short
+proofs for every connected input pair after adding an identical
+suffix. A suffix of polynomial length is harmless for verifying
+equality, because right multiplication by its inverse cancels it.
+
+The next construction shows directly why such proof compression
+would have a complexity consequence. It only needs a polynomial
+bound on the maximum intermediate word length. No efficient search
+through the long path is required.
+
+\newpage
+\section{An explicit family of long derivations}
+We adapt the product and padding calculus of \main\ to a smaller
+task. We only need connectivity at polynomial peak length for
+unsatisfiable 3CNF inputs. We allow arbitrarily many edits.
+
+\paragraph{Temporary rules.}
+Insert or delete $gg$, swap adjacent commuting gates, replace four
+letters by four of the same product, or use the following relay
+in either direction on distinct wires.
+\[
+ A=T(x,i\to j),\quad B=T(x,j\to h),\qquad ABAB=T(x,i\to h).
+\]
+Here the two toggles of $h$ differ by $x^2x_i=xx_i$.
+Free group cancellation is available letter by letter. Inversion
+reverses a word since gates are involutions. The reversed relay
+uses one extra four-letter replacement.
+
+\paragraph{Products on dirty registers.}
+For a Boolean coefficient $a$ on separate base wires let
+$E_{ij}(a)$ add $a x_i$ to register $j$ and restore all other
+wires. A variable gives one Toffoli. A list of atoms on a path of
+distinct registers uses the rule
+\[
+  [U,V]=UVU^{-1}V^{-1},\qquad
+  [E_{ih}(a), E_{hj}(b)]=E_{ij}(ab).
+\]
+Indeed the two toggles of $j$ add $b(x_h+ax_i)+bx_h$.
+Split a list of $r$ atoms at any root cut with both children
+recursively balanced (split after the floor of half the length).
+With bounded-size atoms these allowed forms have length $O(r^2)$
+and use $O(r)$ wires since each level doubles the copies of a leaf.
+Internal wires of distinct subtrees are fresh.
+
+\begin{lemma}[Changing the form]\label{lem:forms}
+Suppose the one- and two-atom forms can change internal wires,
+invert and permute the two factors by bounded temporary derivations.
+Then these changes and arbitrary changes of root cut are possible
+for every $r$ at peak $O(r^3)$ with $O(r^2)$ wires.
+\end{lemma}
+\begin{proof}
+For $r\ge3$ argue by induction. First work up to inversion. Use
+three consecutive balanced pieces $A,B,C$ along a path. Put
+$D=[A,B]$, $E=[B,C]$, $\,{}^U V=UVU^{-1}$. The words $A,C$
+commute letterwise. To commute $D,E$ use induction to move their
+interiors off one another, commute and restore. Their four
+endpoints are distinct. Induction gives $E^{-1}=E$. Expanding
+$ABC$ in two ways and cancelling a common tail gives
+\[
+ DE\,CBA=ABC={}^A E\,{}^C D\,CBA,\qquad
+ [D,C]=D({}^C D)^{-1}=E^{-1}{}^A E=[A,E]^{-1}.
+\]
+Thus rotation uses only smaller calls and free operations.
+
+\newpage
+For distinct cuts $a<b$ take lengths $a,b-a,r-b$. Match the
+root registers at these cuts and use fresh remaining interiors.
+Child words can be changed individually by induction. To change
+root register at a fixed cut, visit a different cut with a fresh
+root and return. This also handles two different cuts with the
+same register by first resetting the register.
+
+To invert $Z=[U,V]$, change $Z$ up to inversion to a form whose
+registers avoid $U$ except for the common source. Commute
+letterwise and undo the change, deriving $UZU^{-1}=Z$.
+But $U^{-1}=U$ by induction, so expansion and free cancellation
+also give $UZU^{-1}=Z^{-1}$. Finally any adjacent transposition
+of factors lies in a child of size $r-1$ by choosing cut $r-1$
+or $1$. Perform the swap in both copies of this child and restore.
+These swaps generate all permutations.
+
+At a given size the successive operations reuse space. Inversion
+uses the cut construction and permutation uses the preceding
+operations sequentially. In a recursive call to a smaller size the
+surrounding context has length $O(r^2)$ and uses $O(r)$ wires.
+In particular the rotation identities insert a bounded number
+of copies of the displayed words, and both copies of a child are
+treated one at a time. Summing these bounds down a branch proves
+the peak and width claims.
+\end{proof}
+
+\paragraph{Extending the atoms.}
+For single variables the two-factor bracket has four gates, so
+the base cases follow directly. We can now use any fixed bounded
+XOR of nonempty monomials of bounded degree as an atom. Implement
+a monomial by the preceding variable construction, and an XOR by
+concatenation with common endpoints. The empty word gives zero.
+
+Here are details justifying the base cases for these atoms.
+For a bounded expression expand each bracket of sums using
+\[
+ [UV,W]={}^U[V,W][U,W],\qquad [U,VW]=[U,V]{}^V[U,W].
+\]
+Recursively expand the shorter brackets first. Reroute each
+resulting monomial to fresh interior wires by Lemma~\ref{lem:forms}
+for variables. It then shares only a source or only a destination
+with its conjugator, so the conjugator cancels by commuting.
+A bracket of two monomials is already a product form after
+balancing the children. Repeated variables can be placed in one
+two-leaf subtree by permutation and recursive cuts, contracted
+by the relay, and the affected ancestors rebalanced from below.
+All these operations have bounded size for a bounded expression.
+
+\newpage
+Monomials with the same endpoints can be sorted by moving their
+interiors apart and commuting. Match equal monomials, invert one
+copy and cancel. The square-free expansion over $\mathbb F_2$
+is unique since evaluation on each subset determines its
+coefficient after subtracting the coefficients of proper subsets.
+Thus equal bounded coefficient expressions in this calculus
+convert to a common word. This verifies the required one- and
+two-atom cases, and reduces a bounded product with zero coefficient
+to the empty word.
+
+\begin{proposition}[A direct 3CNF construction]\label{prop:cnf}
+For every 3CNF formula of description length $S$, construct in
+polynomial time two words $W,V$ on $O((S+1)^2)$ wires of the
+same length $m=O((S+1)^3)$, $m\ge4$. For an unsatisfiable
+formula the words are connected by four-slot rewrites. For a
+satisfiable formula they have distinct permutations.
+\end{proposition}
+\begin{proof}
+Use three literals per clause, permitting repetition. Use
+distinct base wires $s,x_1,\dots,x_k$, with $s$ a selector.
+Rename variables consecutively and allow a dummy variable.
+For a clause $c$ take the bounded atom
+\[
+  C_c=s+\prod_{\ell\in c} f(\ell),\qquad
+             f(x_i)=s+x_i,\qquad f(\neg x_i)=x_i.
+\]
+At $s=1$ the atom is exactly the clause truth value. Use a
+balanced product word for the following list, adding trailing
+copies of $s$ to reach a power of two of at least eight.
+\[
+           s,\quad \underbrace{s,\ldots,s}_{k\ \text{slots}},
+           \quad C_{c_1},\ldots,C_{c_b}.
+\]
+The word has nonidentity action if the formula is satisfiable,
+by setting $s$ and the source register to one. The initial $s$
+makes the coefficient vanish at $s=0$ on all inputs.
+
+At the $i$th variable slot split $s=(s+x_i)+x_i$.
+Move this factor to the end and make it the right child by
+Lemma~\ref{lem:forms}. Write it as $AB$ for the two alternatives
+by the bounded rules. Then $[U,AB]=[U,A]{}^A[U,B]$.
+Reroute the second bracket's internal wires by the lemma so
+it shares only its destination with $A$, remove the conjugator,
+and rebalance each result in the original order. This gives
+the two children as a concatenation. Recurse depth first.
+
+For an unsatisfiable formula every completed assignment falsifies
+some clause. Its atom, the original $s$, and the selected labels
+of its at most three distinct variables have product zero on all
+inputs. Permute these at most five factors into the first balanced
+eight-leaf subtree with arbitrary fillers. Reduce it to the empty
+word by the bounded rules. Every ancestor cancels freely.
+
+\newpage
+At most $k$ waiting siblings have length $O((S+1)^2)$ each.
+Reuse the workspace of Lemma~\ref{lem:forms} for successive
+calls. This gives peak $H=O((S+1)^3)$ and width $O((S+1)^2)$.
+The original word can be generated without knowing whether the
+formula is satisfiable. It remains to simulate the temporary
+rules at a fixed length.
+
+\paragraph{The five-letter buffer.}
+On at least five wires all five-letter identity words are
+connected by four-slot edits. To see this, each word joins its
+first and last letter in a bipartite graph on two copies of the
+alphabet. Words sharing the first or the last letter differ
+by a legal edit. Fix a control $x$ and identify $T(x,i\to j)$
+with arc $(i,j)$. Two consecutive arcs on three distinct vertices
+give relay gates $A,B$. The word $ABAB\,T(x,i\to h)$ and its
+cyclic shifts realize the two orientations of adjacency across
+the seam. The undirected arc graph is connected. Indeed
+\[
+         (i,j),\ (j,h),\ (h,l),\ (l,j),\ (j,i)
+\]
+reverses an arc using two other vertices. Ignoring orientation,
+the incidence graph on pairs is connected. A directed triangle
+gives an odd cycle, so walks of either parity are possible and
+the bipartite double cover is connected. The graphs for different
+controls $x,y$ overlap in both copies of $T(x,y\to j)$. Thus
+the full graph is connected, proving the buffer claim.
+
+\paragraph{Canonical suffix.}
+Choose an even $m\ge H+12$ using a fixed polynomial upper bound
+on $H$. Fill spare slots on the right with equal pairs and,
+for odd slack, one fixed five-letter identity. Pairs slide and
+recolor by edits on at most three slots, extending to four with
+unchanged neighbors. To slide a five-letter identity past $a$,
+take a four-letter relay $U$ for $a$, convert the buffer to $Ua$
+and regroup $a(Ua)=(aU)a$. Two buffers become five pairs by
+choosing words $P,P^{-1}$ and sliding out the middle pairs
+successively. Every operation reverses.
+
+A square insertion or deletion exchanges a pair with the suffix.
+To contract $ABAB=g$, bring $gg$ just before it, keep the first
+$g$ and return the identity $gABAB$ to the suffix. Reverse for
+expansion, creating two buffers from five pairs if needed.
+Slack at least twelve suffices throughout, and equal-length edits
+need no buffer. Canonically pad the original word and the empty
+word to obtain $W,V$. The added gates preserve the action on all
+states. This finishes the construction.
+\end{proof}
+
+
+\newpage
+\section{A conditional obstruction on intervals of widths}
+\begin{theorem}\label{th:obstruction}
+If $\N\ne\coN$, then for each $0<\zeta<1$ and each $L>1$
+there are arbitrarily large integers $N$ such that
+\[
+  \boxed{\quad \Xi_n+2\eta_n>2^{-n^\zeta}
+               \quad\text{for every even }n\in[N,N^L].\quad}     \tag{5}
+\]
+In particular a stretched-exponential upper bound on $\eta_n$
+alone implies this conclusion for $\Xi_n$ alone under the same
+complexity assumption.
+\end{theorem}
+\begin{proof}
+Choose integers $p>\max(2,3/\zeta)$ and $q>pL$. On an input
+formula of length $S$, the verifier of unsatisfiability computes
+$W,V$ from Proposition~\ref{prop:cnf}. It guesses an even width
+$S^p\le n\le S^q$ large enough to fit the construction, a suffix
+$Q$ of length $M-m$, and a path of at most $2T$ four-slot edits
+from $WQ$ to $VQ$. It checks the entire path. This takes polynomial
+time in $S$. A satisfiable input cannot pass since the products
+are different and the identical suffix cancels. There is no need
+to evaluate any proof tape, transport plan or complexity parameter.
+
+Since 3CNF unsatisfiability is $\coN$-complete, there must be
+infinitely many $S$ with some unsatisfiable input having no such
+witness. Otherwise one could handle finitely many exceptions by
+a fixed table and conclude $\N=\coN$. At such a large $S$, every
+even $n$ in the interval fits. The two words are connected before
+padding, so Proposition~\ref{prop:short} gives
+\[
+    1\le w d^{2m}B_n,\qquad
+    \log_2(wd^{2m})=O_q((S+1)^3\log S)=o(n^\zeta).
+\]
+In (3), the terms $(15/16)^n$ and $e^{-n/4}$ are
+$o(2^{-n^\zeta})$. Thus $\Xi_n+2\eta_n$ exceeds
+$2^{-n^\zeta}$ uniformly on the interval. Take $N=S^p$.
+If $\eta_n\le2^{-\Omega(n^a)}$, apply (5) with
+$\zeta'<\min(a,\zeta)$ and absorb $2\eta_n$.
+\end{proof}
+
+\status{Conversely}
+If (1) meets the conjectured rate while $\N\ne\coN$, then
+$\eta_n>2^{-n^\zeta}$ on such intervals for every $\zeta,L$
+as above. Suppose the tapes fool deterministic size $H_n$
+with error $1/H_n$, where $H_n=2^{\Omega(n^a)}$. On such
+intervals chosen with $\zeta<a$, deciding whether two words
+are within $T$ edits must require size greater than $H_n/2$.
+Otherwise appending that decision circuit to the fixed polynomial
+processing on page 6 would give $\eta_n\le1/H_n$.
+
+
+\newpage
+\section{Which generator hypothesis suffices?}
+Use \SU, \emph{Simple Extractors for All Min-Entropies and a
+New Pseudorandom Generator}, version of 8 December 2004,
+Sections 5.3 and 6.2--6.3. Write $S_D(g_t)$ for deterministic
+circuit complexity of a function on $t$ bits, and $S_{\SV}(g_t)$
+for single-valued nondeterministic circuit complexity. In their
+Definition 6.2, a flag input selects whether the circuit reports
+witness validity or the value of the function.
+At each input some witness must be valid, and every valid witness
+must give the correct value. Thus $S_{\SV}\le S_D+O(1)$.
+A lower bound on $S_{\SV}$ is the stronger premise. The generator
+conclusion in their equation (15) concerns ordinary existential
+acceptance, which suffices for balls.
+
+\paragraph{One common instantiation.}
+Take $g\in\mathrm E=\mathrm{DTIME}(2^{O(t)})$,
+$t=\lceil n^\alpha\rceil$ for fixed
+$0<\alpha<1$, truth-table length $2^t$, and output parameter
+$m_0=2^{\lfloor\kappa t\rfloor}$ with $\kappa>0$ sufficiently
+small. Use the Section 5.3 parameters, the binary candidates
+from (13) with the Hadamard code as in Section 6.3, and their
+independent-seed XOR (14). Truncate the result to the first
+$\tau(\lceil\log_2(d^4+1)\rceil+n)$ bits in the prescribed order.
+The seed is $O(t)$ and the tape length is polynomial in $n$.
+For all large $n$ this truncation fits.
+
+Corollaries 5.7 and 6.6 apply to these candidates. For some
+absolute constant $C>1$, if $S_D(g_t)>m_0^C$ then one candidate
+fools deterministic circuits, and if $S_{\SV}(g_t)>m_0^C$ then
+one candidate fools nondeterministic circuits. Take size a
+sufficiently large constant times $m_0$ and error $1/m_0$.
+The exponent absorbs the polynomial factors in the corollaries.
+Fix the other seeds as advice. XOR by a fixed string and taking a
+prefix preserve the uniform reference law and cost $O(m_0)$ gates.
+This proves the two guarantees for the same final output with
+size $m_0$. See also Corollaries 5.8 and 6.7 and footnote 15
+for deterministic generation from a deterministic source.
+
+\status{Conditional conclusion}
+If $S_{\SV}(g_t)\ge 2^{ct}$ eventually, choose $C\kappa<c$.
+Then $\eta_n\le1/m_0$ eventually by the verifier on page 6.
+Under $\N\ne\coN$, Theorem~\ref{th:obstruction} rules out the
+target for this choice. With just $S_D(g_t)\ge 2^{ct}$ we have
+only the deterministic conclusion above. We have made no claim
+about a different rate, source or layout of the binary tape.
+
+
+\newpage
+\subsection*{A necessary property of the original source}
+There is a conclusion about the original deterministic hypothesis
+even without assuming any $\SV$ hardness. Continue to use the
+common choice on page 13, with $C\kappa<c$ and $C\kappa<1$.
+
+\begin{proposition}\label{prop:source}
+Suppose $\N\ne\coN$ and the transport target holds for this
+fixed generator. For every $L>1$ there are arbitrarily large
+integers $A$ for which
+\[
+  S_{\SV}(g_t)\le m_0^C\le 2^{C\kappa t}
+                 \quad\text{for all integers }t\in[A,A^L].
+\]
+Consequently if the source satisfies the original deterministic
+hypothesis $S_D(g_t)\ge 2^{ct}$, then the two complexities
+differ by a factor at least $2^{(c-C\kappa)t}$ throughout
+these intervals.
+\end{proposition}
+\begin{proof}
+Use the converse on page 12 with $\zeta<\alpha$ and intervals
+$[N,N^{L+1}]$. At each even width in the interval the required
+lower bound on $\eta_n$ exceeds $1/m_0$. By Corollary 6.6 in
+the construction above, the source at that particular length
+must have $S_{\SV}(g_t)\le m_0^C$. No asymptotic hardness
+hypothesis is needed for this implication at a given length.
+On consecutive even widths the function
+$\lceil n^\alpha\rceil$ eventually increases by at most one.
+Taking $A=\lceil 2N^\alpha\rceil$ leaves the full desired
+interval in its image.
+\end{proof}
+
+\paragraph{Counting check.}
+Fix any $\zeta<\alpha$. The intervals in the proof of
+Theorem~\ref{th:obstruction} depend only on the short-path
+verifier and the exponents. Thus, for each such sufficiently large
+even $n$, at most a fraction
+\[
+                    2^{-2^t+O(t\,2^{C\kappa t})}
+\]
+of all $t$-variable truth tables can give $\Xi_n\le 2^{-n^\zeta}$
+in this instantiation. To see the constants, use (5) with
+$\zeta'<\zeta$ so the contribution $2/m_0$ is absorbed. A
+bounded fan-in circuit with $s$ gates uses $O(s)$ relevant
+witness bits after renaming, and is described by
+$O(s\log(s+t))$ bits. Each valid single-valued circuit specifies
+at most one function. Use $s=m_0^C$ and divide by $2^{2^t}$.
+
+\status{Caution}
+Random truth tables are a counting benchmark. This fraction
+does not measure how often a fixed language in $\mathrm E$
+has the displayed property.
+
+\paragraph{A simplification for the original XOR.}
+For any independent tapes $G_1,G_2$ with the prescribed bit length,
+\[
+  \Xi_n(G_1\oplus G_2)\ \ge\ \max(\Xi_n(G_1),\Xi_n(G_2)),\qquad
+  \eta_n(G_1\oplus G_2)\ \le\ \min(\eta_n(G_1),\eta_n(G_2)).
+\]
+Indeed from the viewpoint of either tape the other one is just
+additional shift randomness independent of its seed. This shrinks
+the set of admissible marginals. Conditioning on the other tape
+also proves the second inequality. Truncation commutes with XOR.
+Thus the target for the prescribed combined generator implies
+the same bound for \emph{each} separate candidate, even if the
+identity of the candidate guaranteed by Corollary 5.7 is unknown.
+A lower bound for just one candidate would suffice at that width.
+
+
+\newpage
+\section{Robustness under changes of tape encoding}
+Here we keep the source, seed length, output length, auxiliary
+coins, shifts, walk and marked law fixed. We change only the
+ordering of the $2^B$ possible tape strings by a fixed, efficiently
+computable bijection before applying the shift. This is a variation
+of the conjecture. The identity bijection is the original case.
+
+Write $\overline\Xi_n$ for (1) with just the honest marginals
+$H_i(x),H_i(y)$ available. Always
+$\Xi_n(G)\le\overline\Xi_n$. For honest marginals the argument
+of (3)--(5) applies with $\eta_n=0$. Consequently if
+$\N\ne\coN$, then on arbitrarily wide intervals as in (5) we have
+$\overline\Xi_n>2^{-n^\zeta}$ for every prescribed $\zeta\in(0,1)$.
+
+\begin{theorem}[Most encodings in a specified family]\label{th:encode}
+Suppose $G$ has error at most $2^{-\Omega(n^\alpha)}$ against
+polynomial-size deterministic circuits. For any fixed $K_0>0$
+there is a distribution on bijections $P$ of the $B$-bit tape,
+given by polynomially many uniform bits as advice, for which
+\[
+  \Pr_P\!\left[
+     0\le \overline\Xi_n-\Xi_n(P\circ G)
+                  \le 2^{-\Omega(n^\alpha)}
+          \right]\ge 1-2^{-n^{K_0}} .
+\]
+Each $P$ and its inverse have polynomial-size circuits. Every
+fixed choice preserves the deterministic guarantee with polynomial
+overhead. No assumption on nondeterministic circuits is used.
+\end{theorem}
+
+\paragraph{Consequences.}
+Suppose $\N\ne\coN$. For every fixed $\zeta\in(0,1)$ and $L>1$
+there are arbitrarily large $N$ such that at each even width
+$n\in[N,N^L]$ the fraction of these encodings giving
+$\Xi_n(P\circ G)\le2^{-n^\zeta}$ is at most $2^{-n^{K_0}}$.
+Indeed take a smaller exponent than both $\alpha$ and $\zeta$
+in the honest lower bound. By summing the failure probabilities,
+a family sampled once at each width almost surely fails the
+stretched-exponential target. A proof covering every such encoding
+would therefore imply $\N=\coN$.
+
+The draw of $P$ is made once at each width and fixed for all
+edges. This conclusion concerns an explicit distribution of
+polynomial-size changes of representation. It gives no probability
+bound on the original identity choice and need not give a
+uniform algorithm for selecting a good sequence of encodings.
+
+For the construction on page 13 the same conclusion holds if
+one changes just the encoding of a candidate guaranteed by
+Corollary 5.7 before the independent XOR. Apply the theorem to
+that candidate and then the inequalities on page 14. The other
+candidate outputs can stay exactly as they were.
+
+\newpage
+\subsection*{Proof of Theorem~\ref{th:encode}, part I}
+We first prove a general sampling fact for a fixed family of
+at most $2^{n^D}$ functions $\phi:\{0,1\}^B\to[0,1]$. The
+functions are fixed before the encoding and need have no small
+description. Split the string into lengths $p=\lfloor B/2\rfloor$
+and $q=B-p$. Write $(X,Y)=G(Z)$. For some $c_0>0$, set
+$\delta=2^{-c_0 n^\alpha}$. For all sufficiently large $n$,
+\[
+           \max_y\Pr[Y=y]\le\delta,\qquad 2^{-p}\le\delta.
+\]
+Indeed equality of the last $q$ bits to a fixed value is a
+polynomial-size test. This is the only use of the original
+deterministic guarantee in the sampling fact.
+
+\paragraph{Choice of bijection.}
+Take an integer $h=\lceil n^{D+K_0+2}\rceil$. Use independent
+uniform polynomials of degree less than $2h$ over $\mathbb F_{2^q}$
+to define functions $A$ from $q$ bits to $p$ bits and $C$ from
+$p$ bits to $q$ bits. Truncate the first output and zero-pad the
+second input in a fixed binary basis. At any $2h$ or fewer
+distinct inputs each function has independent uniform values by
+interpolation. Put
+\[
+ X'=X\oplus A(Y),\qquad Y'=Y\oplus C(X'),\qquad
+                   P(X,Y)=(X',Y').
+\]
+Undo these steps in reverse order. Fixed field arithmetic and
+polynomial evaluation use polynomial-size circuits, including
+the defining polynomial of the field as fixed advice. Since $P$
+preserves the uniform distribution, composing any deterministic
+test with $P$ proves the claimed preservation.
+
+\paragraph{A moment estimate.}
+For weights $w_i\ge0$ summing to one with maximum $v$, and
+$2h$-wise independent $[0,1]$ variables $U_i$, put
+$Z_0=\sum_i w_i(U_i-\E U_i)$. Then
+\[
+      \Pr[|Z_0|>a]\le 2(hv/a^2)^h .                              \tag{6}
+\]
+Indeed the $2h$th moment is the same as for fully independent
+copies, by expanding the power. For independent copies the
+bounded-variable Hoeffding tail is at most
+$2\exp(-2s^2/\sum_i w_i^2)$ at $s$. Integrating against
+$2h s^{2h-1}$ bounds that moment by
+$2h!(v/2)^h$. Markov's inequality proves (6).
+
+
+\newpage
+\subsection*{Proof of Theorem~\ref{th:encode}, part II}
+Put $\psi(x)=\E_{y\text{ uniform}}\phi(x,y)$. For the first
+random polynomial, average $\psi(X')$ in groups indexed by $Y$.
+Each group contributes the conditional average over $X$ at the
+chosen value of $A(Y)$. Groups have weights at most $\delta$,
+and their contributions before weighting are $2h$-wise independent.
+Their means equal the uniform average of $\phi$. Use (6) at
+$a=\delta^{1/4}$, also for the $2^p$ indicators of single values
+of $X'$. Except with probability at most
+$2(2^{n^D}+2^p)(h\sqrt\delta)^h$, simultaneously
+\[
+  |\E_Z\psi(X')-\E\phi(U)|\le\delta^{1/4},\qquad
+                   \max_x\Pr_Z[X'=x]\le2\delta^{1/4}.
+\]
+Enlarge $D$ initially to cover $B$. Fix this first polynomial.
+For the second, group by $X'$ and average over the conditional
+law of $Y$. The expected value of each group is $\psi(X')$.
+Use (6) with $a=\delta^{1/16}$. The further failure probability
+is at most $2\cdot 2^{n^D}(2h\delta^{1/8})^h$. For large $n$
+the two failure probabilities sum to at most $2^{-n^{K_0}}$.
+Thus for all functions in the fixed family,
+\[
+           |\E\phi(P(G(Z)))-\E\phi(U)|\le2\delta^{1/16}.          \tag{7}
+\]
+
+\paragraph{Only one cost assignment is needed.}
+Take a maximizer $\ell^*$ for honest transport, which exists by
+finiteness and continuity. For each marked edge take an optimal
+potential $f_e$ for honest transportation at this cost. For the
+capped directed distance $c$ we can use $0\le f_e\le1$ and
+$f_e(u)-f_e(v)\le c(u,v)$. Indeed finite transport duality gives
+functions $a(u)+b(v)\le c(u,v)$. Replacing them by $f,-f$ for
+$f(u)=\min_v(c(u,v)-b(v))$ only improves the objective, since
+$f\ge a$ and $-f\ge b$. The triangle inequality gives the stated
+constraint. Subtract the minimum to fix the range.
+
+Apply (7) to the functions $u\mapsto f_e(F_i(x,r,u\oplus s))$
+for both endpoints, all $r,s$ and edges. Their indices have
+polynomial bit length, so a fixed $D$ suffices. Average over $r$
+and any conditional shifts. The difference of the two means of
+$f_e$ drops by at most $4\delta^{1/16}$ for any allowed marginals.
+It lower bounds their expected cost under every coupling.
+Sum with weights $\nu_e$, whose total is at most one, and use
+$\ell^*$ in (1). This proves the theorem. \hfill$\square$
+
+
+\newpage
+\section{A sharper reserve reduction with conditional independence}
+The construction on page 5 leaves every unselected box iid with
+its original law. If we allow their common probability of success
+to change by a random amount, we can prescribe linearly many
+successful boxes at no cost in the transport coefficient.
+
+\begin{theorem}[Exact prescription by random priorities]\label{th:priorities}
+Use the $N$ boxes from Lemma~\ref{lem:boxes} and any $1\le k\le N$.
+Choose $k$ distinct boxes uniformly, fill each independently
+conditional on success, and draw one scalar $t\in[0,1]$ with
+density proportional to
+\[
+           k\binom Nk p^k t^{k-1}(1-pt)^{N-k}.
+\]
+Given $t$, fill the unselected boxes independently, using
+success probability $p_t=p(1-t)/(1-pt)$ and the original
+conditional contents at either status. Leave all other positions
+unchanged in law. The resulting input law is exactly the original
+law conditional on $S\ge k$ before discarding loops or classes.
+\end{theorem}
+\begin{proof}
+Give each successful box an independent uniform priority in
+$[0,1]$. On $S\ge k$, record the $k$ smallest priorities' sites
+and the largest of these $k$ values, denoted $t$. For a fixed
+subset, choose its last site in $k$ ways. That site contributes
+$p\,dt$, the other selected sites contribute $(pt)^{k-1}$, and
+the rest contribute $(1-pt)^{N-k}$. This gives the stated
+density with normalizer $\Pr[S\ge k]$. By exchangeability the
+subset is uniform and independent of $t$. Each residual box
+avoids a success below $t$ independently, giving exactly $p_t$.
+No priority uses the contents beyond the success flag.
+\end{proof}
+
+Define $\Xi_n^{\rm sel}$ using this new input law, forgetting
+the priorities and the locations, with the original factor $13/12$.
+Take $k=\lfloor\lambda/2\rfloor$ for all sufficiently large $n$.
+The objective in (1) is the expectation of a function taking
+values in $[-13/12,1]$, including zero on ignored edges. Thus
+\[
+ \boxed{\quad |\Xi_n-\Xi_n^{\rm sel}|
+                \le(25/12)e^{-\lambda/8},\qquad k=\Theta(n).\quad}  \tag{8}
+\]
+Indeed the law removed has mass at most $e^{-\lambda/8}$ by a
+binomial tail. The same reasoning in $n^4$ contiguous exterior
+slots gives $k=\Theta(n^2)$ and loss $e^{-\Omega(n^2)}$.
+This provides independent contents conditional on a single scalar
+and chosen sites. A routing theorem with bounded total edge use
+is still needed.
+
+
+\newpage
+\section{Exactly how much mass may be left unrouted?}
+For a retained directed edge $e$ choose an admissible pair of
+outputs with a joint law as on page 2. Conditional on the pair,
+send it on a simple directed path between the outputs or declare
+failure. The empty path is available on agreement. This choice
+may use its own randomness. Marginal constraints hold for the
+entire draw, including failures. Write $z_f$ for the total
+weighted load of successful paths on $f$ and $b$ for the total
+weighted failures, with initial weights $\nu_e$.
+
+\begin{proposition}[Exact meaning of additive error]\label{prop:delete}
+With capacities $v_f=(13/12)\nu_f$ on retained edges,
+\[
+                 \Xi_n=\min\{b:\ z_f\le v_f\ \text{for all }f\}.
+                                                                    \tag{R}
+\]
+\end{proposition}
+\begin{proof}
+All outputs stay in the original component. The set of achievable
+$(b,z)$ is a compact convex polytope since one can use joint
+probabilities for every simple path and the failure option, with
+linear constraints on the two marginals. For fixed $\ell$, the
+minimum of $b+\ell\cdot z$ is the sum of the weighted capped
+costs. The option to fail costs one. By finite minimax,
+\[
+ \Xi_n=\min_{b,z}\max_{0\le\ell\le1}
+               (b+\ell\cdot(z-v))
+      =\min_{b,z}\left(b+\sum_f(z_f-v_f)_+\right).
+\]
+Given any such plan, process the overloaded edges in order. At
+each edge divert just its excess weight of successful paths to
+failures, splitting path probabilities if necessary. This works
+because paths are simple. It preserves the output pair law and
+cannot increase any other load. Total extra failures are bounded
+by the original sum of excesses. The reverse bound follows by
+using a feasible plan in the last minimum.
+\end{proof}
+
+\paragraph{A concrete remaining lemma.}
+Generate inputs as on page 18 with $k=\lfloor\lambda/2\rfloor$,
+and multiply their weights by $\Pr[S\ge k]$. Keep the original
+capacities $v_f$ on \emph{all} retained edges. The minimum failed
+weight for these demands is between $\Xi_n-e^{-\lambda/8}$ and
+$\Xi_n$. Indeed drop the omitted demands, or restore them all
+as failures. Thus the original rate is equivalent to routing
+these explicit demands with failure $2^{-\Omega(n^a)}$ for some
+$a\in(0,1)$. Use the fixed tape from the original question here.
+One plan has to respect every capacity simultaneously.
+
+
+\newpage
+\section{Verification and scope}
+The \href{check.py}{checker} and \href{results.jsonl}{raw record}
+use exhaustive inputs. They exercise finite identities and boundary
+cases. The asymptotic statements rely on the proofs above.
+
+\paragraph{One literal derivation.}
+Consider $(x\vee x\vee x)\wedge(\neg x\vee\neg x\vee\neg x)$.
+Its two clause coefficients are $x$ and $s+x$ on all base states.
+Use the shorter list $(s+x,s,x)$ to test the product argument
+without the extra variable slots. With base wires $0,1$ for $s,x$
+and registers $2,\ldots,7$, form
+\[
+  [E_{23}(s+x),[E_{34}(s),E_{45}(x)]].
+\]
+The checker expands the sum, rotates the two products using
+the identity on page 8, contracts repeated variables and cancels
+the two identical monomials. It simulates every step by the
+buffer procedure on page 11 and then independently replays each
+fixed-length edit by comparing its old and new window truth tables.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Initial active length / peak / fixed length & $12\ /\ 40\ /\ 52$\\
+Temporary edits / physical four-slot edits & $128\ /\ 1{,}276$\\
+Distinct windows / input rows evaluated & $328\ /\ 83{,}968$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Other checks.}
+The checker verifies the actions for 288 ordered signed clauses
+on one through three variables, including repetitions, arbitrary
+register states and both selectors. It tests three contradictory
+formulas and three satisfiable deletions. The five-wire incidence
+graph from 600 rotations has diameter three. Exact enumeration
+checks the box counts for length three at $n=5,6,7$, the two
+planting identities on small Bernoulli spaces, and the reversible
+tape maps on three and four bits. A binary group control checks
+the branch masses and signed cancellation with exact integers
+and the information bound with numerical logarithms. A separate
+three-wire Toffoli test checks preservation of the average
+asymmetric cost under a common exterior redraw and reversal
+for $48{,}114$ directed nonloop edges at each boundary at length
+eight. These small widths are used only to check the identities.
+
+\status{Verdict}
+The fixed-generator rate remains unresolved. The conditional
+obstructions persist after the rare classes have been removed.
+A proof for the original tape would have to use a feature specific
+to it that is compatible with the consequences on pages 12--14.
+The route from a transport estimate to game B still uses the
+deterministic generator guarantee of \taperef. The further
+conditional step from B to iO is given in \main. Neither implication
+is reversed here.
+\end{document}

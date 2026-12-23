@@ -1,0 +1,487 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Balanced isolation of a trajectory}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\bitnote}{\href{../20261221-145212-hidden-attempt/proof.pdf}{the hidden-attempt note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\sat}{\mathsf{SAT}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\iso}{\mathsf{Iso}}
+{\color{ink}\huge\bfseries Balanced isolation of a trajectory\par}
+{\large A sufficient unique-solution prediction assumption at polynomial size in the physical width\par}
+\medskip
+
+\section{A question about one satisfying assignment}
+Given the two full endpoint words of a random walk,
+write a formula for all possible random tapes explaining
+them. Publicly restrict its solutions by a random
+predicate. Score an algorithm only on formulas with
+one satisfying assignment. Can it predict the first
+bit of that assignment?
+
+\paragraph{Result.}
+There is a polynomial-size restriction for which the
+unique-solution event has inverse polynomial probability.
+Conditionally on that event, the two words together
+with the first bit of the unique assignment have the
+original joint law up to exponentially small error.
+This is a distributional statement, independent of
+computational assumptions. An algorithm may also see
+the entire public restriction. A hardness bound that
+survives that extra information suffices for the
+hidden-attempt assumption.
+
+\paragraph{Why the success probability matters.}
+Usual isolation arguments provide a lower bound on
+success. If the probability depends on the number of
+explanations, conditioning can reweight the observed
+words. Here a choice of sampling rate makes the
+probability of exactly one explanation essentially
+constant over \emph{all} nonempty fibers, and the
+surviving tape essentially uniform. The proof uses
+a sum over scales and high but polynomial independence.
+
+The formulas have size polynomial in $n$. There is
+no exponentially long list of endpoint pairs. The
+conjecture concerns a specified distribution on
+formulas. A general worst-case theorem about unique
+solutions does not establish this average-case claim.
+
+\newpage
+\section{A uniform isolation lemma}
+Fix integers $D\ge1$ and $n\ge26$. Set
+\[
+  h=D+4n+8,\qquad J=2^{\lceil\log_2 h\rceil},
+  \qquad m=2^h,\qquad k=4096 n^2+1.
+\]
+For a nonempty $S\subseteq\{0,1\}^D$ of size $C$,
+and a random Boolean predicate $H$, let $Z$ be the
+single member of $S$ satisfying $H$ if there is exactly
+one, and $\bot$ otherwise.
+
+\begin{theorem}\label{th:iso}
+A single uniform polynomial-time construction in $D,n$
+of a random predicate $H$ of polynomial description
+and evaluation cost satisfies, for every such $S$,
+\begin{equation}\label{eq:iso}
+ \TV\left(\Law(Z),
+        \tfrac1J\Unif(S)+(1-\tfrac1J)\delta_\bot
+                                \right)\le 2^{-3n}.
+\end{equation}
+The construction uses no access to $S$. The law in
+\eqref{eq:iso} averages over the random description
+of $H$.
+\end{theorem}
+
+Only the binary representations of $m$ and the
+scaled probabilities are ever stored. $J$ is at
+most $2h$, so $1/J$ is inverse polynomial.
+In particular the statement holds when $S$ is a
+singleton, the full cube, or a very small part of
+a much larger set of explanations. The distribution
+of $H$ does not change.
+
+\paragraph{Relationship to isolation.}
+The setup is motivated by
+\href{https://ics.uci.edu/~vazirani/ValVaz.pdf}{Valiant
+and Vazirani's isolation argument}. The uniform
+generation problem is also studied by
+\href{https://csaws.cs.technion.ac.il/~erez/Papers/bgp.pdf}{Bellare,
+Goldreich and Petrank} with an NP oracle.
+Here the algorithm outputs a restriction. It neither
+recognizes success nor returns the unique member.
+We prove the entire estimate used here directly.
+
+\newpage
+\subsection*{Choice of the rate}
+Choose $j$ uniformly in $\{1,\ldots,J\}$ and
+put $a=2^{-j}$. First consider an ideal real random
+variable $t$ uniform on $[0,1]$. Open a common
+gate with probability $q=1/(1+t)$. If closed,
+select nothing. If open, select each element
+independently with probability $p=a(1+t)$.
+
+Fix $z\in S$. At this scale its unconditional chance
+to be the sole selected element is exactly
+\[
+  \int_0^1 q p(1-p)^{C-1}\,dt
+     =\int_a^{2a}(1-p)^{C-1}\,dp.
+\]
+The common gate cancels the factor $1+t$. Summing
+over the adjacent intervals yields
+\begin{equation}\label{eq:int}
+ \Pr[Z=z]=\frac1J\int_{2^{-J}}^1(1-p)^{C-1}\,dp
+                       =\frac{(1-2^{-J})^C}{JC}.
+\end{equation}
+The total deficit across elements relative to the
+ideal target of \eqref{eq:iso} is at most
+$C2^{-J}/J$. It goes to the failure symbol.
+
+\paragraph{Finite fair coins.}
+Replace $t$ by a uniform point in
+$\{0,1/m,\ldots,(m-1)/m\}$ and $q$ by
+$\lfloor m/(1+t)\rfloor/m$. Use independent random
+bits for the common gate. The change from rounding
+$q$ costs at most $1/m$ in total variation. Before
+rounding $q$, the integrand in \eqref{eq:int} in
+the $t$ variable is $a(1-a(1+t))^{C-1}$. It is
+nonincreasing, and its left Riemann sum differs
+from its integral by at most $a/m$. The total error
+over the $C$ possible elements is at most $C/m$.
+This also bounds total variation after the failure
+symbol is included.
+
+The rate $p$ can be implemented exactly by comparing
+a uniform $(J+h)$-bit integer to $2^{J+h}p$.
+The next step removes the need to have independent
+integers for all $2^D$ potential elements.
+
+\newpage
+\subsection*{Implementing the public hash}
+Let $b=\lceil 2\log_2 k\rceil$ and
+$R=Dk+4n+2$. Independently choose $R$ uniform
+binary matrices $A_i$ of shape $b\times D$.
+For each choose an independent uniform table
+$T_i$ from $b$-bit strings to $(J+h)$-bit strings.
+The integer for $z$ is given by the bits
+\[
+                      U_z=\bigoplus_{i=1}^R T_i[A_i z],
+\]
+where matrix arithmetic is binary. The tables have
+$2^b\le2k^2$ rows, so the description and evaluation
+costs are polynomial in $D,n$. These matrices and
+tables are independent of the rate and common gate.
+
+\begin{lemma}\label{lem:hash}
+Except with probability at most $2^{-4n}$ over the
+matrices, conditional on their values the integers
+are uniform and $k$-wise independent over the tables.
+\end{lemma}
+\begin{proof}
+For any fixed subset of at most $k$ distinct inputs,
+a fresh matrix has a collision on it with probability
+at most $\binom{k}{2}2^{-b}\le1/2$. This uses the
+fact that each nonzero difference maps to zero with
+probability $2^{-b}$. The probability that none of
+the $R$ matrices is injective on the subset is at
+most $2^{-R}$. There are at most $2^{Dk}$ nonempty
+subsets to consider, by encoding each by a sorted
+list padded by repetitions of its last element to
+length $k$. This counts correctly even for $k>2^D$.
+
+For a good choice of matrices and any fixed subset,
+fix all tables except one whose matrix is injective
+on the subset. Its remaining entries there are
+independent uniform strings, giving the conclusion.
+\end{proof}
+
+Define $H(z)$ by the common gate and threshold
+comparison on $U_z$. The output is a description
+of this predicate, with every random choice available
+for inspection. No security property of a hash
+family is used. It remains to justify the accuracy
+at the event of exactly one selection.
+
+\newpage
+\subsection*{Accuracy at the singleton event}
+Work conditionally on good matrices, an open gate
+and a fixed rate $p$. Write $X_z={\bf1}_{H(z)}$,
+$N=\sum_{z\in S}X_z$ and $\lambda=Cp$.
+The $X_z$ are $k$-wise independent with mean $p$.
+
+\paragraph{Small mean, $\lambda\le256n^2$.}
+For a fixed $z$ apply the two consecutive
+inclusion-exclusion bounds of orders $k-2$ and
+$k-1$ to the event that no other element is
+selected, intersected with $X_z=1$. Both bounds
+are identical to their values under full independence
+because at most $k$ distinct variables occur. The
+width between the two bounds is
+$\binom{C-1}{k-1}p^k$, interpreted as zero if
+$k>C$. The alternating bounds follow pointwise
+by summing $\sum_{i=0}^r(-1)^i\binom{v}{i}$
+for the number $v$ of other selected elements.
+Thus the sum over $z$ of absolute errors is at most
+\[
+  \lambda\left(\frac{e\lambda}{k-1}\right)^{k-1}
+            \le 256n^2(1/4)^{4096n^2}<2^{-4n}.
+\]
+
+\paragraph{Large mean, $\lambda>256n^2$.}
+The centered moment of order $2n$ is the same as
+under full independence. Terms with an index appearing
+exactly once vanish. With $r$ distinct indices all
+of multiplicity at least two, each term has absolute
+expectation at most $p^r$ since
+$\E|X_z-p|^l\le p$ for $l\ge2$. Hence
+\[
+ \E(N-\lambda)^{2n}
+ \le\sum_{r=1}^n\binom Cr r^{2n}p^r
+ \le 2n^{2n}\lambda^n .
+\]
+On $N=1$ the absolute deviation is at least
+$\lambda/2$, so the probability is at most
+$2(4n^2/\lambda)^n\le2^{1-6n}$ under either
+law. The sum of the singleton mass errors is at most
+$2^{2-6n}<2^{-4n}$.
+
+\newpage
+\begin{proof}[Conclusion of Theorem~\ref{th:iso}]
+The sum of absolute errors on actual elements
+bounds total variation with the extra failure symbol,
+since its mass is determined by the others. Average
+over the common gate and rates. Adding the bad
+matrices, grid, gate rounding and truncation gives
+a total of at most
+\[
+          2^{-4n}+2^{-4n}+(C+1)2^{-h}+ C2^{-J}/J
+                                              \le2^{-3n}.
+\]
+All sampling uses a fixed polynomial number of
+fair bits. In particular $J$ is a power of two,
+and the common-gate threshold is a floor of a ratio
+of polynomial-bit integers. Computing this threshold
+and comparing binary integers are elementary
+polynomial-size Boolean operations.
+\end{proof}
+
+\section{Application to any finite sampler}
+Let $U$ be uniform on $D$-bit tapes and let $Y=F(U)$
+for a deterministic circuit $F$. For each observed $y$
+let $S_y=F^{-1}(y)$. It is nonempty almost surely.
+Take the independent public restriction $H$ above
+and apply it to $S_Y$. Write $E$ for the event
+$Z\ne\bot$.
+
+\begin{theorem}\label{th:posterior}
+For $\epsilon=2^{-3n}$,
+\[
+ \left|\Pr(E)-1/J\right|\le\epsilon,\qquad
+ \TV(\Law(Y,Z\mid E),\Law(Y,U))\le2J\epsilon .
+\]
+\end{theorem}
+\begin{proof}
+Given $Y=y$, the original tape is uniform on $S_y$.
+Apply Theorem~\ref{th:iso} separately for every $y$
+and average. The reference law draws $(Y,U)$ and
+retains $U$ with independent probability $1/J$,
+returning $\bot$ otherwise. For any event on pairs
+of outputs and successful tapes, its probability
+before normalizing differs from the reference by
+at most $\epsilon$. Substitution of the actual success
+probability for $1/J$ in this comparison costs at
+most another $\epsilon$. Multiply by $J$ to conclude.
+\end{proof}
+
+\newpage
+\section{Specialization to the Toffoli walk}
+Take even $n\ge26$. With the rightmost gate acting
+first, use $d=n\binom{n-1}{2}$ ordinary Toffolis
+with two distinct positive controls different from
+the target. Put $M=2n^4+5$, $w=M-3$, $T=M^3$.
+The initial word consists of $M$ independent uniform
+letters. On each attempt draw a uniform start in
+$[w]$, also on holds. Hold with probability $1/2$
+and otherwise redraw the corresponding nonwrapping
+four letters uniformly at the old product, including
+the possibility of self.
+
+Write $W$ for both full ordered endpoint words.
+Choose one independent uniform time among the $T$
+attempts. Let $B=0$ if its start has residue
+$2,3,4,5$ modulo eight and $B=1$ otherwise.
+This bit is fair since $w\equiv2\bmod8$. Write
+\[
+        a_n(s)=\max_{|f|\le s}
+               \left|\Pr[f(W)=B]-1/2\right|.
+\]
+We use nonuniform classical circuits with a single
+sample.
+
+\paragraph{Choice of $F$.}
+Use the first tape bit $U_1$ for $B$. Draw the
+uniform time, and at that time choose the start
+uniformly from the corresponding color class. Use
+ordinary independent attempts elsewhere. For each
+uniform draw of range $r>1$ take the first legal
+value in $n^2$ trials of $\lceil\log_2 r\rceil$
+bits and use a fixed legal fallback. Singleton
+ranges are deterministic. For redrawing enumerate
+$d^4$ ordered words and compare the products on at
+most 24 wires. Reserve a fixed maximum bit budget
+for each draw and ignore unused bits. The resulting
+$F$ outputs both words and uses $D=\poly(n)$ bits.
+By the union bound,
+\[
+            \TV(\Law(F(U),U_1),\Law(W,B))\le
+                        \eta=\poly(n)2^{-n^2}.
+\]
+Every complete tape has equal mass, including
+its unused bits. The formula must count these tapes
+separately. Counting only distinct trajectories could
+change the conditional law.
+
+\newpage
+\section{The polynomial-size hypothesis}
+Generate $y=F(U)$, then independently generate $H$
+as above. Form a circuit for
+\begin{equation}\label{eq:formula}
+                   F(z)=y\quad\land\quad H(z)=1 .
+\end{equation}
+Use one variable for each of the $D$ candidate tape
+bits, including bits that $F$ might ignore. Keep the
+public description in fixed input slots set by unit
+clauses. Encode every fan-in-two Boolean gate by
+excluding the invalid local assignments and require
+the output to be one. This produces a 3-CNF of
+polynomial size, with a unique auxiliary extension for
+every valid $z$. One may recover $y,H$ from their
+public slots. Repeated literals can pad clauses of
+width below three.
+
+The unconditioned generator needs polynomial time
+in $n$. On the event $E$ that the formula has a
+unique solution, let $q_n(s)$ be the largest absolute
+prediction excess over $1/2$ for the value of $z_1$
+using the full formula. Let $q_n^{\,y}(s)$ denote
+the same task for an algorithm given only $y$.
+
+\begin{theorem}\label{th:security}
+For polynomial overhead $p$,
+\begin{align}
+  |q_n^{\,y}(s)-a_n(s)| &\le \eta+2J\,2^{-3n},
+                                                  \label{eq:exact}\\
+  a_n(s)&\le q_n(p(n,s))+\eta+2J\,2^{-3n}.
+                                                  \label{eq:suff}
+\end{align}
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{th:posterior} to the pair
+$(y,z_1)$ and add the finite-sampler error.
+This controls the success event of each fixed
+predictor, hence both optima. Every predictor
+given $y$ alone is also available on the full
+formula by reading the corresponding public bits.
+\end{proof}
+There is no assertion that the conditioned generator
+is efficiently samplable. Equivalently one can score
+the unconditioned draws with zero payoff outside $E$.
+The two normalizations differ by the factor
+$\Pr(E)=1/J\pm2^{-3n}$.
+
+\newpage
+\subsection*{A pair of ordinary decision instances}
+There is a way to ask the same question using only
+the two actual SAT answers. For $b=0,1$ form
+\[
+  G_b=\big[\exists z\ \text{solving \eqref{eq:formula}
+  with }z_1=b\big]\ \lor\
+  \big[\exists z\ne z'\ \text{both solving
+  \eqref{eq:formula}}\big].
+\]
+Both tests can be written as ordinary 3-CNF
+satisfiability questions by using separate copies of
+the verification circuit, a bitwise inequality test
+and the usual gate clauses. The public $y,H$ are
+retained.
+
+When there are zero solutions both answers are NO.
+When there are at least two both answers are YES.
+On $E$ exactly one answer is YES, namely the one
+indexed by $Z_1$. Thus if a circuit $A$ chooses an
+index from the two public formulas, its signed score
+is exactly
+\begin{align*}
+ &\E\big[{\bf1}_{G_{A}\text{ is satisfiable}}
+             -{\bf1}_{G_{1-A}\text{ is satisfiable}}\big]\\
+ &\hspace{18mm}=
+   2\Pr(E)\left(\Pr[A=Z_1\mid E]-\tfrac12\right).
+\end{align*}
+The input to the circuit is generated without
+testing any promise. The score is zero on ties.
+The pair and the original single formula convert to
+one another with polynomial overhead by reading
+the public slots and constructing the fixed circuits.
+
+\paragraph{What is public.}
+A circuit may inspect all tables, rate parameters
+and unit clauses. Only the original sampler tape
+and the assignment are absent. Equation
+\eqref{eq:exact} concerns an observer restricted to
+the endpoint words. For the full observer the
+direction established is \eqref{eq:suff}. The
+description of a successful restriction is generally
+correlated with the surviving assignment. In
+particular, uniformity of the surviving tape after
+averaging over $H$ does not imply uniformity for a
+specific public $H$.
+
+\newpage
+\section{Consequences and limitations}
+\paragraph{Sufficient conjecture.}
+For some $0<\gamma<1$ and every fixed polynomial
+$s$ in $n$, at every sufficiently large even $n$
+the prediction excess $q_n(s)$ on page 8 is at
+most $2^{-n^\gamma}$. Equivalently, for some
+possibly smaller exponent the absolute signed SAT
+score on page 9 is bounded by the same form at all
+polynomial sizes. Only a polynomial factor in $J$
+separates them.
+
+Under this conjecture Theorem~\ref{th:security}
+gives the native binary bound after reducing the
+exponent. Theorem 10 in \bitnote\ then gives the
+marked guarantee at the polynomial horizon
+\[
+                  2T^2n^4+T-1+4wn d^{18}.
+\]
+An implication to iO additionally uses the chosen-edge
+and Boolean compilation theorems of \main.
+
+\paragraph{Where this leaves the research question.}
+This is a distribution-specific average-case problem
+about the first bit of a unique solution with high
+precision. It has polynomial size at the original
+width. It does not follow from the difficulty of
+finding a whole assignment, from a theorem that
+isolates a solution on a worst-case input, or from
+a conjecture about uniformly random 3-CNF without
+a further argument. The first independent obligation
+is a lower bound for this particular predictor.
+
+\paragraph{Contrast in parameters.}
+The \href{../20261221-184453-hashed-satisfiability/proof.pdf}{companion
+satisfiability note} studies a single ordinary
+decision label with an inverse polynomial error
+requirement. Its instances contain stretched-exponentially
+many records in $n$. Here one record suffices, and
+the accuracy requirement remains stretched-exponential.
+The two premises have distinct benefits and neither
+is claimed to follow from ordinary worst-case
+NP-completeness.
+\end{document}

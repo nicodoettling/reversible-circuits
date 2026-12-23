@@ -1,0 +1,411 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Permutable keys and compact gates}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} What permutable keys give for compact gates\par}
+{\large Positive Toffolis, orientation bits and the two-factor interface\par}
+
+\status{Main result}
+Suppose a short keyed permutation can hide left multiplication
+by \emph{each single positive Toffoli} in a transformed key.
+Even without assuming pseudorandomness of the original
+permutation, this gives a pseudorandom generator. With
+polynomial-length keys the average statistical distance of
+the two transformed-key laws, including the public gate, is
+at least $\Omega(1/\log n)$. The secrecy must therefore be
+computational. Neither part uses a spectral theorem.
+
+\paragraph{The converse direction.}
+The linked
+\href{https://github.com/anthropics/crypto-notes/tree/main/notes/000127-permutable-prp-from-owf}
+{crypto-notes 127} supplies a permutable PRP for polynomial
+\emph{point support} under its stated one-way assumption.
+An $n$-wire positive Toffoli moves $2^{n-2}$ points.
+Below we give the precise quantitative hybrid for a compact
+gate list, using iO to change the implementations of
+consecutive permutations. The manuscript's B and the
+compiler theorem can supply that iO. Thus this direction
+does not establish B independently.
+
+\paragraph{Both factors can be exposed in a special experiment.}
+For a specified relation
+\[
+             (A,B)\longleftrightarrow (A\Gamma,\Gamma^{-1}B)
+\]
+the same transformed key can be used in two public programs
+computing the factors in opposite directions. The choice
+is then hidden for this pair under the permutable-key
+guarantee. This is compatible with revealing the original
+pair as well. The description of the pair determines the
+wrappers. The native walk, by contrast, must work on one
+input at a time with the same rule for all comparisons.
+
+\paragraph{Scope.}
+The first results are self-contained. External construction
+claims below use the cited statements as dependencies
+pending independent verification. Throughout, products act
+rightmost first and all tests may be nonuniform. The
+positive gates have two distinct unordered controls and
+a different target.
+
+\newpage
+\section{The single transformed key}
+At width $n$ let $K$ be a uniform $\ell$-bit seed for an
+efficient permutation $\pi_K$ of $\bin^n$ with efficient
+inverse. Given a positive Toffoli $g$ and a bit $b$,
+prepare a transformed key $L$ evaluating
+\[
+                 g^b\pi_K,\qquad \pi_K^{-1}g^b .
+\]
+The implementation may be randomized but correctness is
+exact. Release $g,L$ for a uniform positive gate, withholding
+$K$. Write $\Delta$ for the largest acceptance gap and
+$\Delta_{\rm TV}$ for total variation. This is the
+one-key convention of
+\href{https://github.com/anthropics/crypto-notes/blob/main/notes/000127-permutable-prp-from-owf/permutable-prp-from-owf.pdf\#page=8}
+{Note 127, Definition 6.1}, restricted to one family
+and averaged over gates. The chosen-gate security premise
+is stronger. The base permutation need not be pseudorandom
+for the next results.
+
+\paragraph{Logical pairs.}
+For $h\ge2$ with $2h+1\le n$, reserve $h$ address wires,
+a target, $h-2$ scratch wires at zero and two rails at
+one. All remaining wires are fixed to zero. This slice
+has $D=2^h$ disjoint pairs $(x_{j,0},x_{j,1})$ indexed
+by $h$-bit $j$, the last subscript being the target bit.
+For any permutation $\pi$ define
+\[
+   Z_j(\pi)=
+      \ind_{\{\pi^{-1}(x_{j,0})>_{\rm lex}\pi^{-1}(x_{j,1})\}},
+                       \qquad Z=(Z_j)_{j\in\bin^h}.
+\]
+\begin{lemma}[One logical flip]\label{lem:flip}
+There is a list $\Gamma_j$ of at most $4h-3$ positive
+physical Toffolis preserving the slice and exchanging
+just the indicated pair on it. Hence
+$Z(\Gamma_j\pi)=Z(\pi)+e_j$ for every $\pi$.
+\end{lemma}
+\begin{proof}
+Toggle the address wires where $j$ has zero, using
+the two rails. Compute the conjunction of the first
+$h-1$ controls by an AND ladder on the $h-2$ scratch
+bits. Use that result and the last control to toggle
+the target, reverse the ladder and undo the address
+toggles. For $h=2$ use the two controls directly.
+This costs at most $2h+2(h-2)+1$. Every physical
+gate is reversible everywhere. The statement only
+needs the indicated action on the slice.
+\end{proof}
+
+\newpage
+\section{A statistical lower bound and a generator}
+\begin{theorem}[Entropy cost]\label{th:stat}
+In the notation of Lemma~\ref{lem:flip},
+\[
+               \Delta_{\rm TV}\ \ge\
+                 \frac{(1-\ell/D)_+}{4h-3}.
+\]
+\end{theorem}
+\begin{proof}
+Write $\mu$ for the permutation law of $\pi_K$ and
+$\nu$ for its orientation law. In bits,
+$H(Z)\le\ell$. For every coordinate $j$,
+\[
+ \TV(\nu,\nu+e_j)
+   =\E_{Z_{-j}}|1-2\Pr[Z_j=1\mid Z_{-j}]|
+                  \ \ge\ 1-H(Z_j\mid Z_{-j}).
+\]
+The inequality follows from concavity of binary
+entropy on the two halves of its domain. Summing
+conditional entropies gives at most $H(Z)$ by
+the chain rule and conditioning. Thus the average
+over $j$ of $\TV(\mu,\Gamma_j\mu)$ is at least
+$1-\ell/D$ by projection to orientations.
+
+Now embed the designated wires by a uniform injection
+into the physical wires. For any one embedding the
+preceding lower bound holds. For a list of physical
+gates telescope left products, appending one new
+gate on the right, and cancel the common prefix
+inside total variation. Each term costs
+$\TV(\mu,g\mu)$ for that physical gate. Under the
+random embedding each such gate is marginally
+uniform. Even though the gates are dependent, the
+average sum costs at most $(4h-3)\Delta_{\rm TV}$:
+the law of the computed permutation is a function
+of the transformed key, so its distance is bounded
+by that of the corresponding keys. This proves
+the result.
+\end{proof}
+
+Taking $D\ge2\ell$ gives the claimed inverse logarithm
+for $\ell=\poly(n)$, choosing the smallest suitable
+$h\ge2$. Only the lower bound on statistical distance
+is claimed. It says nothing about an efficient observer's
+advantage.
+
+\paragraph{Relation to the spectral note.}
+\href{https://github.com/anthropics/crypto-notes/blob/main/notes/000115-reversible-circuits-spectral-gap/reversible-circuits-spectral-gap.pdf\#page=8}
+{Note 115, Theorem 3.2} studies random gates acting
+on tuples of inputs, including arbitrary three-wire
+permutations and controlled flips. This suggested
+the logical slice. The direct entropy calculation
+needs no convergence theorem. In B, rewrites act on
+descriptions while preserving the full permutation.
+A spectral bound on the action on tuples does not
+give a spectral bound on that description process.
+
+\newpage
+\begin{theorem}[Expansion from the gate guarantee]\label{th:expand}
+Fix a slice with $D$ polynomial in $n$. The output
+$Z(\pi_K)$ is computable in polynomial time.
+For any polynomial-size test of this string, its
+gap from uniform is at most
+\[
+             D(4h-3)d\,\Delta,\qquad d=n\binom{n-1}{2},
+\]
+with polynomial increases of circuit size. With
+chosen-gate security the factor $d$ can be omitted.
+\end{theorem}
+\begin{proof}
+Choose an independent uniform vector $v\in\F^D$.
+Compose $\Gamma_j$ for all $j$ at which $v_j=1$
+in a fixed order. The resulting orientation vector
+is $Z(\pi_K)+v$, exactly uniform. Fix the coins
+$v$ and compare the two ends of the resulting list
+by appending its physical gates on the right one
+by one. At one comparison compute all preimages
+used by the test through the inverse of the
+already fixed prefix and the inverse evaluator
+of the challenge key. The distributions are exact
+for either bit. There are at most $D(4h-3)$ changes.
+A fixed gate costs at most $d\Delta$ by invoking
+the test only when the public gate matches.
+Average over $v$.
+\end{proof}
+
+For a literal length-doubling generator one may pad the
+original seed length to a public polynomial bound
+$L\ge\max(n,\ell)$ and choose the least $h\ge2$
+with $D\ge2L$, truncating the output. Taking
+$L=n^c$ for a fixed sufficiently large integer $c$
+also yields a generator at any sufficiently large
+seed length $j$. For example set $n$ to the next
+even integer at least $j^{1/c}$, use $\ell(n)$
+seed bits and $D\ge2j$, choosing $c$ strictly
+larger than the growth exponent of $\ell$. Then
+$\ell(n)\le j$ eventually. The circuit overhead
+is polynomial and a stretched exponent remains
+positive. This construction presupposes uniform
+efficient seed evaluation at the widths used.
+
+The proof also works for quantum tests of classical
+keys, since the integrations of the keys are
+ordinary classical computations. Input-side
+permutability instead uses forward images of the
+pairs. The original-key oracle security usually
+included in a PRP definition has not been used.
+\newpage
+\section{From point swaps to compact reversible lists}
+Use the output-permutable interface for a single point
+transposition $\tau$ on $\bin^n$. Write $\epsilon_{\rm sw}$
+for its worst acceptance gap, at a sufficient polynomial
+size. Let an iO compiler for Boolean circuits have
+acceptance gap $\epsilon_{\rm io}$ on equivalent pairs
+of the same padded size and exact correctness.
+The next argument specifies separately where each
+assumption is needed.
+
+\begin{theorem}[A quantitative decomposability argument]
+Let $\Gamma$ be a list of $s$ positive Toffolis. One
+can release a public program evaluating $\Gamma^b\pi_K$
+and its inverse such that the gap between the cases
+$b=0,1$ is at most
+\[
+           s\,2^{n-3}(2\epsilon_{\rm io}+\epsilon_{\rm sw}).
+\]
+The computation of the release and the sizes of all
+tests used in the reduction are polynomial in $n,s$
+and the parameters of the primitives.
+\end{theorem}
+\begin{proof}
+A gate with two positive controls exchanges one pair
+for every assignment to its $n-3$ spectator wires.
+List these disjoint pairs by spectator rank. A partial
+gate after $j$ pairs is evaluated by checking the
+controls and comparing spectator rank with $j$.
+This has a polynomial circuit in both directions.
+Concatenating the decompositions gives
+$\Gamma_0=\id,\ldots,\Gamma_L=\Gamma$ with
+$\Gamma_{j+1}=\Gamma_j\tau_j$,
+$L=s2^{n-3}$. Both maps for each prefix have compact
+circuits.
+
+Release iO of a single common-size Boolean program
+with a direction bit evaluating $\Gamma_b^*\pi_K$
+or its inverse, where $\Gamma_0^*=\id$ and
+$\Gamma_1^*=\Gamma$. At a comparison of consecutive
+prefixes, change the first source to one wrapping
+the key for $\tau_j^0\pi_K$ with $\Gamma_j$.
+They compute the same function in both directions,
+so this costs $\epsilon_{\rm io}$. Change the single
+embedded key to the key for $\tau_j\pi_K$, paying
+$\epsilon_{\rm sw}$. The reduction receives only
+the transformed key and can compile the wrapper.
+Use iO once more to return to the ordinary
+implementation for $\Gamma_{j+1}$. The first and
+last steps can fix equivalent sources with their
+coins and then average. A nonuniform reduction
+hardwires one position, never the whole path.
+\end{proof}
+
+\newpage
+\paragraph{Exact quantitative requirement on the external input.}
+\href{https://github.com/anthropics/crypto-notes/blob/main/notes/000127-permutable-prp-from-owf/permutable-prp-from-owf.pdf\#page=13}
+{Note 127, Construction 8.3 and Propositions 8.4--8.5}
+state exact evaluation and a security loss polynomial
+in the support size, bit length of the domain and
+security parameter, with an additional $2^{-\lambda}$
+term. Converting between success excess and acceptance
+gap costs a factor two. With support two, a uniform
+quantitative doubling generator at parameter $\lambda$
+with gap $2^{-\lambda^\sigma}$ against polynomial-size
+tests would therefore give
+\[
+      \epsilon_{\rm sw}\le
+      2\big(2^{-\lambda}+\poly(n,\lambda)2^{-\lambda^\sigma}\big)
+\]
+for a sufficiently large polynomial test budget.
+The external theorem and its underlying sampler are
+dependencies. No Lean project has been independently
+checked here. Its ordinary negligible-security
+conclusion alone does not pay $2^{n-3}$.
+
+With $s$ polynomial, choose $\lambda=n^p$ with
+$p\sigma>1$ and increase the iO security parameter
+to make $\epsilon_{\rm io}\le2^{-3n}$. The resulting
+gap is exponentially small at polynomial size.
+The manuscript's B with the Boolean compiler theorem
+would supply this iO as a separate implication.
+The same reasoning applies to quantum tests of
+classical transformed keys given the corresponding
+quantum premises. The claims on classical-query
+security in Note 127 should not be read as security
+of an arbitrary quantum query interface to the
+base permutation.
+
+\paragraph{Input-side version.}
+For a desired $\pi_K\Gamma$ comparison, use
+$\Gamma_{j+1}=\tau_j\Gamma_j$, growing by prepending
+gates in the opposite order, and wrap the
+input-permuted key. Every decomposition still
+uses a single partial gate. The same count holds.
+
+\paragraph{A common parameter trap.}
+A gate moves $2^{n-2}$ points even though its
+description has logarithmic size in the width.
+The direct polynomial-support theorem suffices
+when $n=O(\log\lambda)$, which does not resolve
+the compact setting $n=\poly(\lambda)$ with
+superpolynomial domain. The decomposition above
+retains small prefix circuits, but still requires
+the quantitative hybrid and a way to change their
+published representations.
+
+\newpage
+\section{When two public factors can use the same key}
+Let $A,B,\Gamma$ be known reversible maps with efficient
+inverses fixed before generating the key. Assume the
+one-key guarantee for $\Gamma$. Given one transformed
+key $L_b$ evaluating $P_b=\Gamma^b\pi_K$ and its inverse,
+make two public programs
+\[
+                 F_b=A P_b,\qquad G_b=P_b^{-1}B .
+\]
+They can include their respective inverses.
+The user of these programs may inspect their entire
+descriptions, see all three original maps, and hold
+the transformed key itself. Both programs and any
+public auxiliary data computed from those inputs
+are postprocessing of a single challenge. Thus their
+joint gap is at most the one-key gap at polynomial
+overhead. Their product is exactly $AB$ for every
+key and either value of $b$. Equivalently the
+underlying split is
+\[
+ (A\pi_K,\pi_K^{-1}B)\quad\text{or}\quad
+ (A\Gamma\pi_K,\pi_K^{-1}\Gamma^{-1}B).
+\]
+A deterministic reversible compilation on initialized
+workspace is allowed as postprocessing. It does not
+by itself prove that two different compiled descriptions
+are connected by positive four-letter rewrites on
+every physical state.
+
+\paragraph{Why this does not yield B.}
+For any proposed pair $A_0B_0=A_1B_1$ take
+$\Gamma=A_0^{-1}A_1$, $A=A_0$ and $B=B_0$.
+This produces the two desired abstractly masked
+factorizations. The implementations use common
+wrappers built from the \emph{specified pair}.
+A general release algorithm given only $(A_1,B_1)$
+would have to produce a compatible description
+without being told which reference pair was used.
+Correct evaluation alone says nothing about that
+syntactic compatibility. Moreover B fixes the output
+distribution to an ordinary $M^3$-attempt walk at
+stationary input, even when the mark is public.
+The wrapper law above has not been related to that
+particular distribution.
+
+\paragraph{A sharp distinction about exposure.}
+Exposing two uses of the same transformed key is
+legitimate. Exposing an independent description
+of the unmodified $\pi_K$ is extra information.
+For a nonidentity $\Gamma$ with known moved point,
+the latter two maps would have different actions
+that can be compared at that point. The original
+public factorization $(A,B)$ in this lemma is
+independent of $\pi_K$. This is the interface
+condition needed when importing Note 127.
+\end{document}

@@ -1,0 +1,872 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Two-block variance and Assumption B}
+\fancyhead[R]{\small\color{ink}Research note \quad 20 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Un}{\mathrm{Unif}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Real}{\mathsf{Real}}
+\newcommand{\Extra}{\mathsf{Extra}}
+\newcommand{\prior}{\href{../20261220-184103-layer-security-reductions/proof.pdf}{the layer note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53 of the manuscript}}
+{\color{ink}\huge\bfseries Can two blocks certify Assumption B?\par}
+{\large Relative variance, public starting words, and a restricted security theorem\par}
+\medskip
+
+\status{Answer}
+The full security claim is open. We give a conditional proof
+from a variance inequality with an inverse-polynomial relative
+margin. We also obtain an unconditional stretched-exponential
+bound for a specified class of observations of the native walk.
+The restriction on the observations is essential to that proof.
+
+\section{Main results}
+\paragraph{Full public view, conditional.}
+Start a stationary walk. Take blocks of $b=M^2$ steps and
+compare the contribution of the first and second blocks to
+predicting a final score. If the first contribution is at most
+$1-n^{-3}$ times the second on the typical starts specified
+below, for every admissible score, then the original B gap after
+$M$ blocks is at most
+\[
+  \sqrt{\frac{w+1}{2}
+        \left((1-n^{-3})^{M-1}+n^3 e^{-n/4}\right)}
+                         = 2^{-\Omega(n)} .
+\]
+This reduces a long-walk security claim to a relative inequality
+for two blocks. The score is allowed to depend on the public
+start and to include an efficient randomized continuation.
+Small absolute correlations by themselves do not establish it.
+
+\paragraph{Native walk, unconditional.}
+In a group of $k$ disjoint windows whose starts are at least
+seven apart, an interaction that averages to zero in each of
+the $k$ coordinates contributes at most
+$(6/7)^k+k e^{-2T/w}$ for a unit bound on its absolute value.
+The observer may use the whole released circuit. We also give
+a statistical guarantee when the input representatives in such a
+group are exposed through a public random linear map. The remaining
+input gates and all group products are public.
+
+\paragraph{Why a different route.}
+The previous representation argument asked for exponentially
+accurate approximation by short circuits. This proof instead
+asks whether the variance of an efficient score is generated
+more strongly by the second block than by the first. The proof
+uses neither a pseudorandom tape nor a global mixing assumption.
+
+\paragraph{Measuring the gap.}
+Pages 15--16 give an equivalent criterion in terms of the
+logarithm of the ratio of two conditional variances. For scores
+with substantial final variance, stationarity proves a bound of
+order $\log n$. The criterion needs a positive power of $n$.
+
+\newpage
+\section{The experiment and the scores}
+Let $n\ge26$ be even. Use all $d=n\binom{n-1}{2}$ ordinary
+Toffoli gates with unordered positive controls and a distinct
+target. Products act rightmost first on all states. Put
+\[
+ M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad b=M^2,\quad r=M .
+\]
+A kernel $R_i$ samples an ordered quadruple uniformly at the old
+product in slots $i$ to $i+3$, including the original one.
+Windows do not wrap. The kernel and its block power are
+\[
+             K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i,
+                    \qquad P=K^b .
+\]
+Write $\pi$ for the iid uniform word law. All these kernels
+are symmetric and preserve $\pi$.
+
+\paragraph{Target.}
+The public data are $(X,I,Y)$ with $X\sim\pi$ and independent
+$I\sim\Un\{1,\ldots,w\}$. In $\Real$, sample $Y$ after $T$
+steps from $X$. In $\Extra$, first redraw $X$ at $I$ without a
+hold and then run the same walk for $T$ steps. Both full lists
+are public. There is no noise. The desired bound for every
+polynomial-size nonuniform classical test is an absolute
+acceptance gap of at most $2^{-n^\gamma}$ for some fixed
+$0<\gamma<1$ and every sufficiently large even $n$.
+
+\paragraph{Scores.}
+An admissible score $f(z,v)$ is the acceptance probability
+of a polynomial-size nonuniform randomized circuit with inputs
+$z,v$. The circuit has ordinary random bits and may use
+polynomially many independent exact uniform integers in
+$[0,(d^4)!-1]$. A fixed $z$ defines the single-word function
+$f_z(v)=f(z,v)$ in $[0,1]$. All occurrences of a randomized
+score in a product use independent coins unless a shared
+auxiliary input is explicitly fixed.
+
+This convention includes $f_z(v)=K^t D_{x,i}(v)$ for any
+$t\le T$ and any $x$ efficiently generated from $z$ with fixed
+coins. Indeed one can enumerate the $d^4$ candidate quadruples
+and check their products on at most 24 active wires. The integer
+ranks reduce uniformly modulo every possible fiber size. A
+uniform start index in $[w]$ is also available since $w\le d^4$.
+All numbers require polynomial bit length in $n$. The scores
+are mathematical means. Their exact numerical values need
+not be computable by small circuits.
+
+
+\newpage
+\section{The two-block question}
+For a Markov kernel $P$ put
+\[
+           V_P g=P(g^2)-(Pg)^2 .
+\]
+This is the variance of $g$ after one block at a given start.
+For an admissible score and a root $z$, define
+\[
+       A_f(z)=V_P(P f_z)(z),\qquad
+       B_f(z)=P(V_P f_z)(z).
+\]
+In the second expression $z$ remains fixed inside $f_z$.
+For $z\to U\to V$ over two independent blocks, $A_f$ is the
+variance of the conditional mean of $f_z(V)$ given $U$, and
+$B_f$ is the expected remaining variance. Both are nonnegative,
+and their sum is $\Var(f_z(V)\mid z)\le1/4$.
+
+\paragraph{Typical starts.}
+Count equal pairs at $(1,2),(3,4),\ldots$.
+Let $\mathcal G$ be the words with count at least $n$. Under $\pi$ the
+count is binomial with mean $\lfloor M/2\rfloor/d\ge2n$.
+The lower Chernoff tail gives
+$\pi(\mathcal G^c)\le e^{-n/4}$. Nothing requires $\mathcal G$
+to be closed under the walk. It is an explicit choice of
+exceptional set. One may instead use any set with an established
+small omitted mass.
+
+\paragraph{Open inequality.}
+For all polynomial-size nonuniform score families and all
+sufficiently large even $n$, ask whether
+\[
+ \boxed{\quad
+     \E_{z\sim\pi}\mathbf1_{\mathcal G}(z)\,A_f(z)
+      \le (1-n^{-3})\,
+           \E_{z\sim\pi}\mathbf1_{\mathcal G}(z)\,B_f(z).
+       \quad}                                                     \tag{1}
+\]
+With nonuniform scores this is effectively pointwise on
+$\mathcal G$. A circuit can hardwire any root and output zero
+elsewhere. One failing root and score at each of infinitely
+many widths would therefore violate (1).
+
+\paragraph{Interpretation.}
+If the sum of the two averages vanishes then (1) is automatic.
+Otherwise dividing the first by the sum gives the fraction of
+total conditional variance accounted for by the midpoint.
+The target is at most
+\[
+       \frac{1-n^{-3}}{2-n^{-3}}
+          = \frac12-\frac{n^{-3}}{2(2-n^{-3})}.
+\]
+It requires a relative improvement even when the variance is
+very small. An additive inverse-polynomial error would be too
+large in the iteration.
+
+\newpage
+\subsection*{A formulation with three ordinary probabilities}
+Sample $Z$ uniformly conditional on $\mathcal G$. For two
+experiments from $Z$, let $m_j$ be the probability that both
+scores accept when the two walks share the first $j$ blocks,
+then use independent remaining blocks, for $j=0,1,2$. Every
+walk runs two blocks. Their two score circuits use independent
+private coins even when their terminal words agree. Then
+\[
+ m_0=\E\big[((P^2f_Z)(Z))^2\big],\quad
+ m_1=\E P((P f_Z)^2)(Z),\quad
+ m_2=\E P^2(f_Z^2)(Z).
+\]
+Conditioning on the shared prefix gives the three identities.
+Thus (1) is exactly
+\[
+              m_1-m_0\le (1-n^{-3})(m_2-m_1).                  \tag{2}
+\]
+The same formulas apply using unnormalized probabilities on
+$\mathcal G$. In particular the middle probability need only
+be compared to a weighted average of the two extremes.
+The identities use two independent continuations for $m_1$.
+Using the same continuation would measure $m_2$ instead.
+
+\paragraph{Relation to maximal correlation.}
+At a fixed root $z$, let $g(V)$ be centered with conditional
+variance one. For any centered, unit-variance $h(U)$,
+\[
+    \E[h(U)g(V)\mid z]=
+              \E[h(U)\E(g(V)\mid U,z)\mid z].
+\]
+The squared supremum over $h$ is the variance of that
+conditional mean, by Cauchy--Schwarz and normalization. Taking
+the supremum over all $g$ gives the usual squared maximal
+correlation. See the
+\href{https://mast.queensu.ca/~communications/Papers/max-cor-mi-priv-cwit15.pdf\#page=2}{one-function characterization, equation (2)}
+in \emph{On Maximal Correlation, Mutual Information and Data
+Privacy}. The argument here is self-contained.
+
+In (1) the terminal functions are restricted to efficient scores
+and the numerator and denominator are averaged before division.
+The maximizing midpoint function need not be efficient.
+This is a variance analogue of a local gradient contraction
+bound. An unrestricted maximal-correlation estimate would be
+a much stronger requirement.
+
+\status{Why allow randomized scores?}
+An honest continuation of a deterministic terminal test has a
+real-valued conditional mean. Establishing (1) only for
+deterministic indicator functions would leave a gap in the
+amplification proof. The pair formulation above encodes the
+means without requiring a circuit to calculate them.
+
+
+\newpage
+\section{Amplification to the desired precision}
+\begin{theorem}[Full public data, conditional]\label{th:main}
+Let $0\le q<1$, $\pi(\mathcal G^c)\le\eps$, and suppose (1)
+holds with $q$ in place of $1-n^{-3}$ and optional additive
+error $\eta$ on its unnormalized right side. For the parameters
+on page 2 every polynomial-size test has gap bounded by
+\[
+  \boxed{\quad
+     \beta\le
+     \sqrt{\frac{w+1}{2}
+        \left(q^{r-1}+\frac{\eps+4\eta}{1-q}\right)} .
+      \quad}                                                     \tag{3}
+\]
+In particular (1) gives $2^{-\Omega(n)}$ and hence B.
+\end{theorem}
+\begin{proof}
+Fix a test $D$, initially keeping the public word $X=x$ and
+mark $i$ fixed. Write $d_{x,i}(y)$ for its acceptance probability.
+On an honest trajectory $(X_t)$ from $x$, put $S_j=X_{jb}$,
+and consider the conditional means at block boundaries for
+a horizon of $T+1$ steps. Keep the final step inside the score.
+\[
+       F_j=(P^{r-j}K d_{x,i})(S_j),\qquad 0\le j\le r .
+\]
+This is the conditional-mean martingale. Let
+$D_j=\E[(F_j-F_{j-1})^2]$, now averaging over the stationary
+start, independent mark and honest path. The sum of the $D_j$
+is the average conditional variance of $F_r$ given $X,I$ and
+is at most $1/4$.
+
+\paragraph{The first step.}
+Set $g=K^T d_{x,i}$. With a single honest step $V\sim K(x)$
+let $a=g(x)$, $c=R_i g(x)$ and $m=K g(x)$. One branch holds
+with probability $1/2$ and a disjoint branch redraws at $i$
+with probability $1/(2w)$. Jensen's inequality gives
+\[
+  \Var(g(V)\mid x,i)\ge
+   \tfrac12(a-m)^2+\tfrac1{2w}(c-m)^2
+                  \ge\frac{(a-c)^2}{2(w+1)} .
+\]
+The conditional mean after the first step is $g(V)$. Given a
+hold, there are exactly $T$ ordinary updates still to perform.
+Given a compulsory redraw at $i$, there are also $T$ such
+updates. Consequently $a-c$ is the signed gap of the original
+game at $x,i$. The extra step belongs only to the proof.
+
+\newpage
+\paragraph{From a step to a block.}
+The first full block reveals at least the variance
+revealed by its first step, by conditional variance decomposition
+on the trajectory. Jensen's inequality over $X,I$ gives
+\[
+                     \beta^2\le2(w+1) D_1.                      \tag{4}
+\]
+The martingale is indexed by the history. By the Markov property its
+conditional mean at a block boundary depends only on that word
+once $x,i$ have been fixed.
+
+\paragraph{The public word in later blocks.}
+For $1\le j<r$ condition on the root $Z=S_{j-1}$. Its marginal
+is $\pi$. Given $Z=z$, the original word $X$ has law
+$P^{j-1}(z,\cdot)$ by reversibility and is independent of the
+future blocks conditional on $z$. Generate it by a reverse
+trajectory with coins fixed as advice, obtaining $x=x(z)$.
+Also fix $i$. Use the admissible score
+\[
+              f_z(v)=(P^{r-j-1}K d_{x(z),i})(v).
+\]
+The average of $A_f$ over the root, reverse coins and mark is
+$D_j$, and the average of $B_f$ is $D_{j+1}$. This follows
+by conditioning first on $S_{j-1}$ and then on $S_j$. Apply
+(1) before averaging the fixed reverse coins and mark. On
+omitted roots $A_f\le1/4$. Thus
+\[
+             D_j\le qD_{j+1}+\eta+\eps/4 .
+\]
+The quantifiers allow all these applications simultaneously.
+Otherwise a failing $j$, mark and fixed reverse tape on infinitely
+many widths could be selected as one nonuniform family of
+polynomial size.
+
+Iterating gives
+$D_1\le q^{r-1}/4+(\eta+\eps/4)/(1-q)$.
+Equation (4) proves (3). For (1), $q^{M-1}\le e^{-2n}$,
+$\eps\le e^{-n/4}$ and $\eta=0$.
+\end{proof}
+
+
+\newpage
+\section{An alternative using one local step}
+A different sufficient inequality uses the conditional law
+of a genuine long walk, with a single ordinary update at its
+end. It allows averaging the relative gain over time.
+
+For an admissible score $f_x$ put
+\[
+  W_t(f)=\E_{x\sim\pi}\mathbf1_{\mathcal G}(x)V_{K^t}f_x(x),
+  \qquad
+  L_t(f)=\E_{x\sim\pi}\mathbf1_{\mathcal G}(x)
+                  K^{t-1}(V_K f_x)(x).
+\]
+Here the restriction is on the \emph{initial} word. Equivalently,
+$2W_t$ is the mean squared difference of scores on two independent
+$t$-step outputs from the same start. For $2L_t$ they share the
+first $t-1$ updates and take independent final steps. The score
+values are conditional means. By total variance,
+\[
+                 W_t(f)=W_{t-1}(Kf)+L_t(f).                      \tag{5}
+\]
+The operator $K$ on $f$ always acts on its terminal word alone.
+
+\begin{theorem}[A conditional Poincaré estimate suffices]\label{th:clock}
+Suppose for at least $T/4$ distinct times
+$t\in[\lceil T/2\rceil,T]$, the following holds simultaneously
+for all admissible scores within each required polynomial budget,
+at all sufficiently large widths.
+\[
+                       W_t(f)\ \le\ (T/n)L_t(f).                 \tag{6}
+\]
+Then the full B gap is at most
+\[
+                   \pi(\mathcal G^c)+
+                  \sqrt{(w+1)/2}\,\exp(-n/8).
+\]
+\end{theorem}
+\begin{proof}
+Fix $i$ and use $f_x=d_{x,i}$. Apply (5) with score
+$K^{T+1-t}f$ and set $a_t=W_t(K^{T+1-t}f)$ for $1\le t\le T$.
+All the smoothed scores are admissible with a common polynomial
+budget. Then $a_t$ is nondecreasing. At a time satisfying (6),
+$a_{t-1}\le(1-n/T)a_t$. Consequently
+$a_1\le e^{-n/4}a_T\le e^{-n/4}/4$.
+Use the first-step estimate on page 5 on the retained starts,
+then Cauchy--Schwarz and the omitted mass bound. Average over $i$.
+\end{proof}
+
+\newpage
+\subsection*{How strong is the one-step requirement?}
+On the support of $K^t(x,\cdot)$, one may define a reversible
+update by sampling the penultimate state conditional on the
+endpoint and $x$, then resampling the final step. Reversibility
+follows by exchanging the two conditionally independent endpoints
+given the penultimate state. Its Dirichlet form is precisely the
+conditional contribution to $L_t$. No algorithm for sampling a
+conditioned history is used in the proof. Thus (6) is a restricted
+Poincaré inequality on genuine endpoint distributions.
+
+\paragraph{Weaker form by averaging on the clock.}
+It is enough that for each fixed test and mark, along the sequence
+of honest continuations in the proof of Theorem~\ref{th:clock},
+\[
+  \sum_{t=\lceil T/2\rceil}^T
+   \frac{L_t(K^{T+1-t} f)}{W_t(K^{T+1-t}f)}
+                       \ \ge\ n/4                               \tag{7}
+\]
+whenever all denominators are positive. If one vanishes then
+$a_1=0$. Otherwise (5) gives the product of one minus these
+ratios for $a_{\lceil T/2\rceil-1}/a_T$. The bound
+$1-u\le e^{-u}$ gives the result. The estimate can hold even
+if the times of progress depend on the score. It still asks
+for relative control, which the known entropy bound does not give.
+
+\paragraph{An unconditional calculation for two blocks.}
+For a terminal score $g$ independent of the public root, on all
+starts without restriction, stationarity gives
+\[
+ \E A_g=\|Pg\|_2^2-\|P^2g\|_2^2,\qquad
+ \E B_g=\|g\|_2^2-\|Pg\|_2^2 ,
+\]
+where the norms are in $L^2(\pi)$. Since $P$ is symmetric,
+\[
+      \E B_g-\E A_g=\|(\mathrm{Id}-P^2)g\|_2^2
+             \ \ge\ \frac{(\E B_g)^2}{\Var_\pi g}.
+\]
+Center $g$ and use Cauchy--Schwarz, treating constants separately.
+This proves the required relative margin on the unrestricted
+root law whenever $\E B_g\ge n^{-3}\Var_\pi g$.
+The calculation does not cover general $g_z$ or arbitrarily
+small relative changes. Both are needed for the full iteration.
+
+
+\newpage
+\section{A tempting stronger inequality and its cost}
+Here is why simply proving a global inverse-polynomial spectral
+estimate for scores on individual words risks recovering the
+earlier statistical obstruction. Let $\mathcal R$ be a union
+of components with $\pi(\mathcal R^c)\le e^{-n/4}$, for instance
+the union of the components meeting $\mathcal G$. Use the
+unnormalized inner product restricted to $\mathcal R$. Write
+$L=\mathrm{Id}-K$ and $\mathcal E(g)=\langle g,Lg\rangle$.
+
+\begin{proposition}\label{prop:strong}
+Suppose every efficient randomized single-word score satisfies
+$\|Lg\|_2^2\ge\lambda\mathcal E(g)$ with $0<\lambda\le1$ and
+$\lambda\ge n^{-c}$ for a fixed $c>0$.
+Then for some polynomial walk time the \emph{statistical} gap
+of B is exponentially small, including the omitted mass.
+\end{proposition}
+\begin{proof}
+Laziness puts the eigenvalues of $K$ in $[0,1]$.
+By diagonalization,
+$\mathcal E(g)-\mathcal E(Kg)=\langle g,L^2(\mathrm{Id}+K)g\rangle
+\ge\|Lg\|_2^2$. Apply this to
+$K^j\mathbf1_{\{y\}}$ for every word $y$ and polynomially
+bounded $j$. These are admissible scores by simulation. Write
+$N=d^M$. Thus $\mathcal E(K^t\mathbf1_{\{y\}})\le e^{-\lambda t}/N$
+for any fixed polynomial horizon. Nonuniform advice permits any
+$y,j$ within the budget. The definition of $K$ and idempotence
+of the symmetric projections $R_i$ give
+\[
+  \frac1w\sum_i \|(\mathrm{Id}-R_i)g\|_2^2=2\mathcal E(g).
+\]
+Cauchy--Schwarz over the starts and marks, followed by summing
+over $y$, bounds the statistical gap by
+$\pi(\mathcal R^c)+\sqrt{N/2}\,e^{-\lambda t/2}$.
+Take $t=\lceil n^c(M\ln d+2n)\rceil$.
+\end{proof}
+
+Given the 3CNF path construction of
+\href{../20261220-172938-additive-transport-bounds/proof.pdf\#page=10}{Proposition 7 in the additive transport note},
+this implies $\mathsf{NP}=\mathsf{coNP}$ by the common-suffix
+argument on pages 9--10 of \prior. That argument only needs
+polynomial time and short paths, so the changed horizon is valid.
+The conditional laws in (6) use a bounded range of times.
+The argument above does not establish such an implication for
+(1) or (6).
+
+
+\newpage
+\section{Unconditional security for separated interactions}
+We next use the native $K$ with exactly the original public
+words and mark. The result here restricts the allowed dependence
+of the test on the old representatives. No restriction is needed
+on its processing of the final word.
+
+Fix a mark $i$ and a set $J$ of window starts at pairwise
+distance at least seven. Let $Z$ contain the old products in
+these windows and every other old letter. Let $U_j$ be the
+zero-based index of the old quadruple among the $c_j$ ordered
+representatives of its product. Given $Z$, these indices are
+independent and uniform. A test can equivalently be written
+as a function of $Z,(U_j),Y$.
+
+\begin{lemma}[First contacts]\label{lem:touch}
+For each $j\in J$ call a schedule successful at $j$ if its
+first nonholding update intersecting that window occurs at $j$
+itself, including a redraw that leaves the word unchanged.
+For $S\subseteq J$ the chance that none in $S$ succeeds is at most
+\[
+                        (6/7)^{|S|}+|S|e^{-2T/w}.                \tag{8}
+\]
+Given a fixed schedule, $Z$ and all old digits outside the
+successful coordinates, the successful digits are independent
+uniform even conditional on the entire release $Y$.
+\end{lemma}
+\begin{proof}
+The sets $H_j=\{a\in[w]:|j-a|\le3\}$ are disjoint. In an
+infinite schedule, first sample whether a step holds, hits a
+specified $H_j$, or hits the remaining positions. At a hit
+draw an independent uniform index within the indicated set.
+The first such choices are independent and hit their centers
+with probabilities $1/|H_j|\ge1/7$. The probability a set has
+not been hit by time $T$ is $(1-|H_j|/(2w))^T\le e^{-2T/w}$
+since $|H_j|\ge4$. A union bound gives (8).
+
+Conditional on the schedule, before a successful first contact
+no update touches the corresponding quadruple. The new
+representative at that contact depends on its product and
+independent coins. With the same coins on every other update,
+changing any successful initial digit cannot change $Y$.
+This holds jointly for every successful coordinate. Since
+the schedule is independent of the iid input, the asserted
+conditional law follows.
+\end{proof}
+
+\newpage
+\begin{theorem}[A restricted class with exponential precision]\label{th:interaction}
+For each $i$, let $D_i(x,y)$ be the acceptance probability
+of a test and let $R_i^x$ act on the old word only. Suppose
+\[
+       D_i-R_i^xD_i=\sum_{\ell=1}^{m_i}F_{i,\ell}.
+\]
+Each summand has absolute value at most $c_{i,\ell}$. It has
+a fixed set $S_{i,\ell}$ of at least $k$ starts at pairwise
+distance at least seven such that
+$R_j^x F_{i,\ell}=0$ pointwise for all $j\in S_{i,\ell}$.
+The sets may differ between summands. With
+$C=\max_i\sum_\ell c_{i,\ell}$, the B gap is at most
+\[
+                  C\big((6/7)^k+k e^{-2T/w}\big).                \tag{9}
+\]
+Thus polynomial $C$ and $k=\lfloor n^\xi\rfloor$ with
+$0<\xi<1$ suffice for the target precision on this class.
+\end{theorem}
+\begin{proof}
+By uniformity of the old word and symmetry of the compulsory
+redraw, the joint law in $\Extra$ for a fixed mark is obtained
+by applying $R_i$ to the old word in the $\Real$ joint law.
+Therefore the signed gap is exactly the honest expectation of
+$D_i-R_i^xD_i$. For each summand choose any fixed $k$ starts
+from its set. On schedules with a successful contact at one
+of them, average over the corresponding initial digit using
+Lemma~\ref{lem:touch}. The summand has conditional mean zero.
+Use (8) on the other schedules and sum the bounds.
+\end{proof}
+
+\paragraph{Example.}
+Fix $k$ separated positions including the mark. On each
+four-slot fiber choose a real function $a_j$ of mean zero
+bounded by one. It can depend on the released word and the
+old data outside these windows as long as that centering
+holds pointwise with those data fixed. The score
+\[
+           \tfrac12\left(1+g(Z,Y)\prod_{j\in J} a_j(U_j)\right),
+                     \qquad |g|\le1 ,
+\]
+satisfies the theorem with one summand. Singleton fibers
+permit the zero function. Sums of such centered interactions
+also qualify with a bound on total weight. This requirement
+restricts the test class. A nonzero centered term involving
+only the marked representative need not satisfy it.
+
+
+\newpage
+\section{Arbitrary processing of a compressed view}
+Here only the old-word observation changes. Given a public mark
+$i$, fix $k$ starts $J\ni i$ at pairwise distance at least seven.
+The choice must be independent of the words, for example use
+starts congruent to $i$ modulo seven. Take any $1\le k\le
+\lfloor w/7\rfloor$. Retain $Z$ from page 10, including
+\emph{every} old letter outside those windows. Encode all $k$
+ranks jointly by an injective mixed-radix encoding $U$ on
+$D=\lceil4k\log_2 d\rceil$ bits. Let $H$ be a uniform public
+$\ell$-by-$D$ binary matrix, independent of the experiment.
+
+\begin{theorem}\label{th:sketch}
+For $\ell=\lfloor k/56\rfloor$, the total variation distance
+between the $\Real$ and $\Extra$ versions of
+\[
+                        (I,Y,Z,H,HU)
+\]
+is at most
+\[
+           2e^{-k/112}+2k e^{-2T/w}+2^{-k/112}.                 \tag{10}
+\]
+The bound holds at each fixed $i$. It also holds with the same
+choice of $J$ and any one marked start in $J$.
+\end{theorem}
+\begin{proof}
+Use the infinite schedules in Lemma~\ref{lem:touch}. A successful
+window supplies at least two representatives if its first two
+old gates use disjoint wires, since then they can be exchanged.
+For $n\ge26$ this event has probability
+\[
+        \frac{(n-3)(n-4)(n-5)}{n(n-1)(n-2)}\ge\frac12.
+\]
+Thus $c_j\ge2$ with probability at least $1/2$. The events
+$c_j\ge2$ are independent for the disjoint windows and
+independent of the schedule. Combined with the independent
+infinite-schedule successes, the mean count of successful
+windows with $c_j\ge2$ is at least $k/14$. A lower Chernoff
+tail and the finite-schedule correction give
+\[
+     \Pr[\text{fewer than }k/28\text{ such windows by }T]
+                    \le e^{-k/112}+k e^{-2T/w}=:\eta .
+\]
+This choice of the good event depends on products and schedule,
+without conditioning the remaining old ranks on their particular
+representatives.
+
+\newpage
+In $\Real$, condition on the schedule, $Z$, the other old
+digits and $Y$. On success the remaining joint rank is uniform
+on a subset of size $N\ge2^{k/28}$ by Lemma~\ref{lem:touch}.
+Generate $\Extra$ by redrawing the old digit at $i$ in this same
+joint experiment. The public $Y,Z$ are unchanged. A successful
+digit remains uniform if refreshed, and if $i$ is outside the
+successful coordinates, simply condition also on its new value.
+Thus the same lower bound on $N$ holds for the second law.
+
+For any uniform source on $N$ distinct binary strings let $p_H$
+be the probability mass of its image under the fixed matrix.
+Two different strings have equal images with probability
+$2^{-\ell}$ over the matrix. Using independent copies of the
+source gives
+\[
+  \E_H\sum_z p_H(z)^2
+    =\frac1N+\left(1-\frac1N\right)2^{-\ell}.
+\]
+Cauchy--Schwarz and Jensen show
+\[
+  \E_H\TV(p_H,\Un\{0,1\}^{\ell})
+      \le\frac12\sqrt{2^\ell/N}
+      \le\frac12\,2^{-k/112}.
+\]
+The matrix is fresh and independent of all the conditioning.
+We may therefore release it publicly. Average the bound over
+the conditioned data, allowing $\eta$ on failure. Both laws are
+within $\eta+2^{-k/112}/2$ of the same law with independent
+uniform output bits. The triangle inequality proves (10).
+\end{proof}
+
+\paragraph{Scope.}
+For $k=\lfloor n^\xi\rfloor$ with $0<\xi<1$ the observation
+retains $M-4k$ old letters verbatim, all $k$ old window products,
+the public matrix, $\lfloor k/56\rfloor$ extracted bits and
+the entire released word. This is statistical security against
+arbitrary processing of that observation. The matrix need not be
+secret, but its output is shorter than the full rank encoding.
+The proof gives no transfer back to the full input list.
+When $\ell=0$ the two views coincide exactly. The loose bound
+in (10) can always be capped at one.
+
+\paragraph{Comparison with the previous entropy calculation.}
+Page 14 of \prior\ treats the complete ranks of a disjoint
+layer at inverse-polynomial error. The exponential guarantee here
+uses only a summary of the ranks. The two conclusions concern
+different public observations.
+
+
+\newpage
+\section{Controls for the variance inequality}
+\begin{lemma}\label{lem:minor}
+If every row $P(u,\cdot)$ with $u$ reachable in one block
+from $z$ dominates $(1-\theta)\mu_z$ for the same probability
+law $\mu_z$, $0\le\theta<1$, then
+\[
+                A_f(z)\le\frac{\theta}{1-\theta}B_f(z)
+\]
+for every real score.
+\end{lemma}
+\begin{proof}
+For $\theta=0$ the means agree. Otherwise write the row as
+$(1-\theta)\mu_z+\theta Q_u$. If $m$ and $m_u$ are the two
+means of $f_z$, its row variance is at least
+$\theta(1-\theta)(m_u-m)^2$. The variance of the row means
+over the first block is bounded above by their mean squared
+deviation from $m$, namely $\theta^2\E(m_U-m)^2$.
+\end{proof}
+
+\paragraph{Exact control.}
+Take a finite group as the whole alphabet and retain the same
+four-slot redraw rule and laziness. At fixed product, all
+interior prefix products are free coordinates. Each redraw
+replaces three consecutive such coordinates with independent
+uniform values. The chance a coordinate receives no update in
+$b$ attempts is at most $e^{-b/(2w)}$. Conditional on a schedule
+covering every coordinate the terminal word is uniform at its
+product. Thus Lemma~\ref{lem:minor} applies at every start with
+$\theta\le (M-1)e^{-b/(2w)}$, which tends to zero at $b=M^2$.
+
+\paragraph{A restricted Toffoli control.}
+If each pair of rows in the lemma instead has TV distance at
+most $\theta<1$, apply the same decomposition to each pair
+using its common mass. For two row means $m_1,m_2$ with row
+variances $v_1,v_2$, this gives
+\[
+        (m_1-m_2)^2\le
+        \frac{2\theta}{1-\theta}(v_1+v_2).
+\]
+Average over two iid first-block outputs and divide by two.
+Hence $A_f(z)\le 2\theta B_f(z)/(1-\theta)$.
+For the alphabet consisting only of $T(s,y\to x)$ and
+$T(s,x\to y)$, the
+\href{../20261220-113917-stationary-proof-couplings/proof.pdf\#page=8}{earlier two-gate theorem}
+gives $\theta\le(M+1)e^{-b/(5w)}$. Conditional on that
+theorem this verifies (1) for the restricted alphabet for
+large $M$. Neither control covers all positive Toffolis.
+
+
+\newpage
+\section{An exact measure of the remaining gap}
+For this section use all roots. For an admissible terminal
+score $f_x$ put
+\[
+ a_t=\E_{x\sim\pi}V_{K^t}(K^{T+1-t} f_x)(x),
+             \qquad 1\le t\le T .
+\]
+This is the variance explained by observing the first $t$ steps,
+averaged over the starting word. Define $\mathcal A$ to be the
+supremum of $a_1$ over the score class. Each comparison of
+computational bounds allows a polynomial change of circuit size.
+Let $\beta_*$ denote the B gap maximized over tests.
+
+\begin{proposition}[Comparison with B]\label{prop:equiv}
+Under the preceding size convention,
+\[
+                  \mathcal A\ \le\ \beta_*
+                     \ \le\ \sqrt{2(w+1)\mathcal A}.             \tag{11}
+\]
+\end{proposition}
+\begin{proof}
+The upper bound follows from the one-step calculation on page 5
+after hardwiring the index in a terminal score. For the other
+direction let $X\sim\pi$, $I$ uniform and $V$ a compulsory redraw
+of $X$ at $I$. Write $p_x(u)=(K^T f_x)(u)$. The variance about
+a mean is at most the squared deviation about any reference.
+Using $p_X(X)$ as reference and the lazy coin gives
+\[
+             a_1\le\tfrac12\E(p_X(X)-p_X(V))^2.
+\]
+By the prediction proposition of \main, the two joint laws with
+public $X,I,V$ and a release from $X$ or from $V$ have gap at
+most $2\beta_*$. Equivalently, insert a third independent
+representative of the common product between the two laws.
+Each comparison to that intermediate law costs at most $\beta_*$
+by exchangeability and independent resampling of the other
+public representative.
+
+Apply closure under independent efficient sampling and bounded
+postprocessing to the centered product of scores
+\[
+          \tfrac12+
+          (f_X(Y)-\tfrac12)(p_X(X)-p_X(V)).
+\]
+It lies in $[0,1]$ and is an admissible mean by using independent
+copies for the three factors' score evaluations. Each $p_X$
+uses an independent honest continuation. The two expectations
+differ by $\E(p_X(X)-p_X(V))^2$. Thus $a_1\le\beta_*$.
+\end{proof}
+
+\newpage
+\subsection*{Growth of the explained variance}
+When $a_T>0$ define $\Lambda(f)=\ln(a_T/a_1)$, interpreted as
+$+\infty$ when $a_1=0$. From (5) with all roots, when $a_1>0$,
+\[
+ \Lambda(f)=
+ \sum_{t=2}^{T}-\ln\left(1-
+        \frac{L_t(K^{T+1-t} f)}{W_t(K^{T+1-t} f)}\right).
+                                                                    \tag{12}
+\]
+Here $W_t,L_t$ also use all roots. This quantity is unchanged
+by scaling the score by a nonzero constant within its allowed range.
+
+\paragraph{Exact asymptotic criterion.}
+By (11), B holds if and only if for some $c>0$, eventually
+for every polynomial-size score family,
+\[
+       a_T<e^{-n^c}\qquad\text{or}\qquad \Lambda(f)\ge n^c .
+                                                                    \tag{13}
+\]
+In the first case $a_1\le a_T$ suffices. In the second,
+$a_1\le e^{-n^c}/4$. Conversely, if B holds with exponent
+$\gamma$, choose $0<c<\gamma$. Then (11) gives
+$a_1\le2^{-n^\gamma}$, so for $a_T\ge e^{-n^c}$ one has
+$\Lambda(f)\ge(\ln2)n^\gamma-n^c\ge n^c$ eventually.
+The free choice of a smaller exponent absorbs polynomial losses.
+
+\paragraph{What can be proved for every score?}
+For the stationary honest walk put $J_t=I(X_0;X_t)$ in nats.
+A conditional mean of a $[0,1]$-valued score changes by at most
+the total variation of the two conditioning laws. Center at the
+law after $T+1$ steps from $x$ and apply Pinsker conditionally.
+This gives
+\[
+ a_t\le \tfrac12 I(X_t;X_{T+1}\mid X_0)
+       =\tfrac12(J_{T+1-t}-J_{T+1}).
+\]
+In particular $a_1\le M\ln d/(2(T+1))$, since the successive
+information decrements are nonincreasing by conditional data
+processing and sum to at most $M\ln d$. Therefore
+\[
+             \Lambda(f)\ge
+              \ln\!\left(\frac{2(T+1)a_T}{M\ln d}\right).        \tag{14}
+\]
+For $a_T$ bounded below by a positive constant, this proves at
+least $2\ln M-\ln\ln d-O(1)$ growth. It leaves a gap to (13).
+For small $a_T$ the lower bound may be vacuous. Criterion (13)
+is an equivalence. The new sufficient hypotheses are (1) and (6).
+
+
+\newpage
+\section{Verification and conclusions}
+The \href{check.py}{checker} uses integer transition masses
+and rational identities. Its \href{results.jsonl}{records}
+cover the following finite controls. The number of signatures
+and score vectors was fixed in advance. These calculations
+test the algebra used in the proof.
+
+\begin{center}
+\begin{tabular}{@{}p{.37\linewidth}p{.56\linewidth}@{}}
+\toprule
+Control & Verification\\
+\midrule
+Native alphabet on three wires &
+All words at lengths $4,5,6$. Transition symmetry, exact
+row mass, preservation of every product on every state, and
+31,590 entries in the variance identities for three fixed
+vectors, $b=2$, $r=3$\\[4pt]
+Separated first contacts &
+145,962 schedules on five short controls with exact weights,
+including holds, finite misses and clipped boundary windows\\[4pt]
+Successful center redraws &
+Four fixed schedules at length 11, with 6,561 pairs of
+quadruples each. Changing a successful initial representative
+leaves the result unchanged under common remaining ranks.
+Later updates overlap earlier windows\\[4pt]
+Linear summary &
+All 325 binary matrices in four controls, including mixed
+radices, a singleton and a zero-bit output\\[4pt]
+Whole group alphabet &
+Exact prefix coverage probabilities by recurrence over subsets
+at lengths $4,5,8,11$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Limitations.}
+The short controls are outside the asymptotic parameter regime.
+They establish no security or mixing exponent. The numerical
+values displayed for the coverage ratios are rounded from exact
+rational bounds. The tests do not search for distinguishers.
+The earlier two-gate mixing proof and the direct 3CNF path
+construction are separate dependencies where cited.
+
+\paragraph{Decision.}
+Theorem~\ref{th:main} is a sufficient computational security
+theorem. Theorem~\ref{th:clock} gives an alternative route based
+on conditional endpoint distributions. Neither premise is
+proved for all positive Toffolis. For further work, the most
+direct quantitative target is (2) with the public root retained,
+or a proof of sufficient accumulated progress in (7).
+Theorems~\ref{th:interaction} and~\ref{th:sketch} are
+unconditional within their stated scopes. The implication from
+the original B to iO continues to depend on the compiler theorem
+of \main.
+\end{document}

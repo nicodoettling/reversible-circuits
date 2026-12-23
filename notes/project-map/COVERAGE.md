@@ -526,13 +526,13 @@ The earlier marked bijection remains provisional. Independent review is outstand
 
 Records: [S-TWO-ORDER-FOREST](RESULTS.md#s-two-order-forest), [HB-FOREST-SPLICE](RESULTS.md#hb-forest-splice), [HB-FOREST-BOARD](RESULTS.md#hb-forest-board), [HB-CYCLE-FOLD](RESULTS.md#hb-cycle-fold)
 
-## stationary-toffoli: December 19 stationary hiding and logical point swaps
+## stationary-toffoli: Stationary hiding, circuit equivalence and logical point swaps
 
-0 discovered entries. Keep the quantitative assumption open and separate the Boolean implication from the logical simulation.. Depth: Integrated Section 53 and the December 19 ledger. Replayed both finite check streams..
+0 discovered entries. Keep B open. Separate the conditional iO result, the full-description comparisons and the logical simulation. Depth: Section 53, December 19 ledger and selected December 20–21 arguments. Replayed two earlier and three new finite checks.
 
 Independent review pending. No new cryptographic security certification.
 
-Records: [ALT-STATIONARY-B](RESULTS.md#alt-stationary-b), [ALT-TOFFOLI-IO](RESULTS.md#alt-toffoli-io), [ALT-GUARDED-SWAPS](RESULTS.md#alt-guarded-swaps)
+Records: [ALT-STATIONARY-B](RESULTS.md#alt-stationary-b), [ALT-TOFFOLI-IO](RESULTS.md#alt-toffoli-io), [ALT-GUARDED-SWAPS](RESULTS.md#alt-guarded-swaps), [ALT-STATIONARY-EQUIVALENCE](RESULTS.md#alt-stationary-equivalence)
 
 ## Unresolved and Reconciled Discrepancies
 
@@ -1287,7 +1287,7 @@ Full files are fingerprinted; listed read scopes may be excerpts only.
 - [fs-demo](../../experiments/20261217-140048-forest-splice/demo.py): All 144 combinations evaluated.
 - [fs-controls](../../experiments/20261217-140048-forest-splice/template.html): Wire and forest drawing.
 - [fs-explore](../../experiments/20261217-140048-forest-splice/explore.html): Complete reproduction, script checked on mock document.
-- [sr-section](../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex): Full integrated author argument, including the stationary path comparison, conditional Boolean construction, guarded edits and midpoint count. Independent review pending.
+- [sr-section](../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex): Full integrated author argument, including the stationary path comparison, conditional Boolean construction, guarded edits and midpoint count. Independent review pending. December 21 reviewed the new iO explanation, the two costs and the inclusion of sr-evidence. Previous theorem statements are unchanged.
 - [sr-report](../../experiments/20261219-092532-b-padding-lift/report.md): Claims, status ledger, caveats, commands and scope of finite checks.
 - [sr-path](../../experiments/20261218-110716-four-gate-hybrids/proof.tex): Boolean compiler, ordered products, transport and padding arguments used in Section 53.
 - [sr-previous](../../experiments/20261218-135317-exposed-stationary/proof.tex): Definitions of A and B and the entropy estimate. The two-assumption compiler is background.
@@ -1295,6 +1295,7 @@ Full files are fingerprinted; listed read scopes may be excerpts only.
 - [sr-outputs](../../experiments/20261219-092532-b-padding-lift/results.jsonl): Matched all 23 output rows byte for byte.
 - [sr-logical](../../experiments/20261219-092532-b-padding-lift/logical.py): Replayed logical unranking, compact walk and guarded block emission.
 - [sr-walks](../../experiments/20261219-092532-b-padding-lift/logical.jsonl): Matched all 29 output rows byte for byte.
+- [sr-evidence](../../papers/transposition_identity_samplers/sections/stationary_evidence.tex): Sections 53.11–53.13, both snapshot bounds, balanced equivalence distribution, one-way sufficient condition, restricted access and conditional converse. Author arguments pending independent review.
 
 ## Branch Retrieval
 

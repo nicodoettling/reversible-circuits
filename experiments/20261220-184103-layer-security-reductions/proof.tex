@@ -1,0 +1,804 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Layer reductions for the Toffoli walk}
+\fancyhead[R]{\small\color{ink}Research note \quad 20 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Un}{\mathrm{Unif}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\prior}{\href{../20261220-172938-additive-transport-bounds/proof.pdf}{the additive transport note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53 of the manuscript}}
+\newcommand{\SU}{\href{https://users.cms.caltech.edu/~umans/papers/SU01-final.pdf}{Shaltiel and Umans, Corollary 5.8}}
+{\color{ink}\huge\bfseries Layer reductions for the Toffoli walk\par}
+{\large From worst-case circuit hardness to a question about permutations of ranks\par}
+\medskip
+
+\status{Status}
+Assumption B is open. The obstruction in \prior\ concerns a
+sufficient proof condition. Here we give a different sufficient
+condition, prove its information-theoretic part for the native walk
+and isolate a circuit-size requirement. The latter remains open.
+
+\section{What changes}
+Disjoint four-gate windows can be refreshed simultaneously.
+Given the product of each such window and the remaining gates,
+one integer specifies the whole word. Call this integer its rank.
+In stationarity we can first sample the released circuit and
+then run the same walk backward to produce the original rank.
+This changes which random quantity we need to understand.
+
+\begin{itemize}
+\item \textbf{Proved.} Hiding a marked redraw, hiding a single
+redraw at an undisclosed position in each of four layers, and
+hiding all the ranks in one layer at a time are equivalent up
+to polynomial losses. A single conditional bit also suffices.
+\item \textbf{Proved.} Even given the release and the layer
+products, the old rank has $\Omega(M)$ bits of smooth conditional
+min-entropy. This uses final, disjoint updates in the reverse walk.
+It allows an exact mixture representation outside an exponentially
+small exceptional mass, using permutations of an arbitrary
+short-support distribution.
+\item \textbf{Conditional.} If for one suitable pseudorandom
+generator these permutations fit its circuit-size guarantee,
+with the stated average precision, B follows. Selecting
+the mixture may take unlimited computation. We prove the required
+property for a different reversible sampler on one layer of the
+full Toffoli alphabet.
+\item \textbf{Proved.} A change in the preprocessing of the padded
+release reduces its worst-case to average-case loss by the product
+of the local fiber sizes away from the edited gates.
+\item \textbf{Proved.} At the native time the statistical error
+of refreshing an entire layer is $O(n^{-2}\sqrt{\ln n})$.
+Page 14 gives the entropy estimate. The desired precision is
+stretched-exponential.
+\end{itemize}
+
+\status{Scope}
+The intended implication to indistinguishability obfuscation
+still depends on the Boolean compiler in \main. The results here
+are reductions and distributional identities. They give no
+independent proof of security for the native walk.
+
+\newpage
+\section{The four layers}
+Use all $d=n\binom{n-1}{2}$ ordinary Toffolis on $n$ wires with
+positive unordered controls and a distinct target. Products act
+rightmost first on all states. Unless stated otherwise,
+\[
+   n\ge26\text{ even},\quad M=2n^4+5,\quad w=M-3,\quad T=M^3.
+\]
+Let $R_i$ replace the four gates starting at $i\in[w]$ by a
+uniform ordered quadruple with the same product, including itself.
+The Markov kernel is
+\[
+       K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+There is no wrapping. Each $R_i$ is a symmetric projection.
+In B, $X$ is iid uniform, $I$ is uniform independent in $[w]$,
+and the public view is $(X,I,Y)$ with $Y$ obtained by $T$ steps
+from $X$ or from a compulsory redraw of $X$ at $I$. There is no
+noise. Write $\beta$ for the largest absolute probability gap.
+
+\paragraph{Convention on bounds.}
+All gaps are for polynomial-size nonuniform classical circuits,
+allowing polynomial overhead between the compared games. A bound
+for every fixed polynomial is required eventually. All displayed
+finite identities use exact draws. When a reduction uses independent
+coins, its absolute gap is at most the maximum for a fixed choice
+of those coins. Exact uniform redraws can be implemented for this
+purpose by fixing a uniform integer modulo $(d^4)!$ and reducing
+it modulo the fiber size. The bit length is polynomial. Enumerating
+all $d^4$ quadruples requires comparing permutations on at most
+24 active wires per comparison. In a uniform implementation,
+$n^2$ rejection attempts and a valid fallback add at most
+$\poly(n)2^{-n^2}$ error.
+
+\paragraph{Operators on the old word.}
+Let $\rho$ denote the joint law of $(X,Y)$ in the first world.
+An operator on $\rho$ below acts only on its first coordinate.
+Since $X$ is uniform and $R_i$ is symmetric, the second law
+conditional on $I=i$ is $R_i\rho$. This follows by transposing
+the extra update across the joint probability table.
+Define the nonempty layers
+\[
+ L_a=\{i\in[w]:i\equiv a\bmod4\},\quad k_a=|L_a|,\qquad
+ A_a=k_a^{-1}\sum_{i\in L_a}R_i,\qquad P_a=\prod_{i\in L_a}R_i .
+\]
+Members of a layer have disjoint windows and commute. For each
+fixed $a$ let $\delta_a$ and $\alpha_a$ be the gaps between
+$\rho$ and $A_a\rho$, and between $\rho$ and $P_a\rho$,
+respectively. Both full lists are public. The choice of position
+in $A_a$ is private. The phase $a$ can be fixed in advance.
+
+
+\newpage
+\subsection*{One private location suffices}
+\begin{theorem}\label{th:phase}
+Let $\beta_i$ be the gap at fixed $i$. For $i\in L_a$,
+$k=k_a$, and every positive integer $r$,
+\[
+ \beta_i\le 2\alpha_a,\qquad
+ \beta_i\le 2k\delta_a+(1-1/k)^r .
+\]
+Conversely $\delta_a\le(w/k)\beta$ and $\alpha_a\le w\beta$.
+Thus for the precision of B one can use just the four comparisons
+with a single extra update at a private location. Take $r=kn$.
+\end{theorem}
+\begin{proof}
+A stochastic postprocessing that can be performed efficiently
+cannot increase the computational gap, allowing its size as
+overhead. Since $R_iP_a=P_a$, the first bound follows from
+$\rho-R_i\rho=(\mathrm{Id}-R_i)(\rho-P_a\rho)$.
+
+For the next bound put $A=A_a$. If $k>1$ let $A_{-i}$ be the
+average excluding $i$. Idempotence and disjointness give
+\[
+  (\mathrm{Id}-R_i)A^j
+        =(1-1/k)^j(\mathrm{Id}-R_i)A_{-i}^j .
+\]
+Apply this identity to
+$\rho=\sum_{j=0}^{r-1} A^j(\rho-A\rho)+A^r\rho$.
+Each signed term costs at most $2(1-1/k)^j\delta_a$.
+The remainder compares two probability laws with coefficient
+$(1-1/k)^r$. Sum the geometric series. For $k=1$ the two
+comparisons are identical.
+
+Finally $\beta=w^{-1}\sum_i\beta_i$ with the polynomial
+overhead of choosing a circuit by the public index and orienting
+its sign. The average over one phase gives the $\delta_a$ bound.
+Telescope the product defining $P_a$. Each summand is a common
+postprocessing of $\rho-R_i\rho$, giving the $\alpha_a$ bound.
+\end{proof}
+
+All losses above are polynomial, so a bound $2^{-\Omega(n^b)}$
+for fixed $b>0$ yields the target $2^{-n^\gamma}$ at any
+$0<\gamma<\min(1,b)$. This argument uses disjointness within a
+phase. An average over all overlapping positions with the phase
+also hidden is a separate question.
+
+\paragraph{Symmetry.}
+Reversing the word sends $i$ to $w+1-i$ and preserves the
+kernels with reflected indices, since every gate is involutive.
+Here $w\equiv2\bmod4$, so phases $1,2$ give the same bounds,
+as do phases $0,3$. Only two separate estimates are needed.
+
+\newpage
+\section{The conditional rank and one hidden bit}
+Fix a phase $a$. The label $Z$ consists of the ordered window
+products in this layer and all letters outside it. Let $c_i$
+be the number of ordered representatives of the product at
+window start $i$. Set
+$C(Z)=\prod_{i\in L_a}c_i$. Lexicographic enumeration at each
+window and mixed radix give a bijection
+\[
+        X\longleftrightarrow (Z,U),\qquad 0\le U<C(Z).
+\]
+Its two directions use polynomial time. Products can be named
+by the first quadruple in their fiber. Under iid inputs, $U$
+given $Z$ is uniform. In the joint law $\rho$, the information
+that $Y$ gives about $U$ is the issue.
+
+\begin{proposition}\label{prop:rank}
+The layer comparison is exactly
+\[
+ (Y,Z,U)\quad\text{versus}\quad (Y,Z,\widetilde U),
+ \qquad \widetilde U\mid(Y,Z)\sim\Un\{0,\ldots,C(Z)-1\}.
+                                                               \tag{1}
+\]
+To sample the first law, draw $Y$ iid uniform, run $T$ steps of
+$K$ from $Y$ and rank the resulting word.
+\end{proposition}
+\begin{proof}
+Refreshing every layer window resamples the complete rank.
+The second assertion uses $(K^T)^\top=K^T$ and uniform
+stationarity. Each claim concerns the full pair of words.
+\end{proof}
+
+\paragraph{A conditional bit.}
+In the reverse sampler, draw a second rank $V$ independently
+uniform given $Z$. Reveal $Y,Z$ and the sorted pair of ranks.
+Let $B_*$ record which entry is $U$, using a fresh fair bit on
+ties. This bit is fair given $Z$ and the pair before $Y$ is
+revealed. Let $\kappa_a$ be the gap between the joint law with
+$B_*$ and the same public data with an independent fair bit.
+Then
+\[
+                       \alpha_a/2\le\kappa_a\le\alpha_a .        \tag{2}
+\]
+For the lower bound select the indicated rank. Replacing the bit
+by a fresh fair one gives half of each law in (1). For the upper
+bound start instead with the second law of (1). Sorting two iid
+ranks makes the orientation independent and fair, ties included.
+Both the real and randomized orientations are thus within
+$\alpha_a$ of the same law. More precisely randomizing the
+orientation averages the real and flipped laws, so its distance
+from the real one is at most half of $2\alpha_a$.
+
+This is a fixed predicate of sampler coins in the sense of a
+\href{https://www.ccs.neu.edu/home/wichs/class/crypto-fall15/lecture7.pdf}{hard-core predicate}.
+General hard-core theorems use an additional construction and
+do not assert the property for this particular bit.
+
+
+\newpage
+\section{How much randomness survives conditioning?}
+\begin{theorem}[Conditional flat pieces]\label{th:flat}
+For each layer of $k$ windows put $h=\lfloor k/72\rfloor$.
+The law of $(Y,Z,U)$ has an event of failure probability at most
+\[
+             \omega_k=e^{-k/12960}+e^{-k/288}.
+\]
+On success it is a mixture, separately for every $(Y,Z)$, of
+uniform laws on subsets of at least $2^h$ ranks. The mixture may
+depend on the public data. In particular, after dropping at most
+$\omega_k$ total mass, the conditional min-entropy is at least
+$h=\Omega(M)$ bits. This is a statement about the original walk.
+\end{theorem}
+\begin{proof}
+Use the reverse experiment in Proposition~\ref{prop:rank}.
+Inspect only the last $w$ scheduled attempts. A scheduled redraw
+counts even if the representative does not change. Call a layer
+start $i$ available if the last scheduled redraw that intersects
+its four slots exists in these attempts and occurs at $i$ itself.
+With $h_i=\#\{j\in[w]:|j-i|\le3\}$, its probability is
+\[
+       \frac{1-(1-h_i/(2w))^w}{h_i}
+                \ge\frac{1-e^{-2}}7>\frac19 .
+\]
+This covers boundary starts, since $4\le h_i\le7$.
+
+Let $N$ be the number available. Changing one of the $w$
+independent schedule entries can change $N$ by at most four.
+Each of the old and new windows intersects at most two layer
+windows. By bounded differences and $w\le5k$,
+\[
+   \Pr[N<k/18]\le \exp\left(-\frac{2(k/18)^2}{16w}\right)
+                        \le e^{-k/12960}.
+\]
+For a fixed schedule the terminal word is iid uniform because
+the initial word is uniform and each scheduled kernel preserves
+it. Thus the product labels of the available windows are
+independent in this conditional law. For each of these windows
+the probability of at least two representatives is at least
+\[
+              \frac{(n-3)(n-4)(n-5)}{n(n-1)(n-2)}\ge\frac12.
+\]
+Indeed the first two letters can use disjoint wires, in which
+case they are distinct and can exchange positions.
+When $N\ge k/18$, a binomial lower tail bounds the probability
+that fewer than $N/4$ of the available windows have two or more
+representatives by $e^{-N/16}\le e^{-k/288}$.
+
+\newpage
+\paragraph{Deferring the last draws.}
+Fix the reverse start $Y$, the schedule and all coins except
+the final draws at the available starts. A draw being deferred
+cannot affect any later scheduled update, because none touches
+its window. All deferred windows are disjoint. Their products,
+all other final letters, and hence $Z$ are determined before
+these last choices. The success event above depends only on
+these determined data and the schedule. It does not impose any
+restriction on the remaining choices of representatives.
+
+Consequently the remaining draws give a uniform distribution
+on a Cartesian subset of the ranks of size
+$\prod_{i\text{ available}} c_i$. On success the size is at
+least $2^h$. Averaging over the frozen data conditional on $Y,Z$
+and success proves the claim. The probability estimate used
+stationarity before fixing $Y$. It is a bound on total discarded
+mass, with no assertion for a prescribed release.
+\end{proof}
+
+\subsection*{Permuting a short-support distribution}
+\begin{lemma}\label{lem:perm}
+Let $W$ be any random variable on a set of $C$ ranks supported
+on at most $H$ elements. For each subset $S$ of size at least
+$H$, a random permutation $\Pi$ independent of $W$ exists such
+that $\Pi(W)$ is uniform on $S$.
+\end{lemma}
+\begin{proof}
+Map the support injectively into $S$ and extend the injection
+to a permutation of all $C$ ranks. Follow it by a uniform cyclic
+shift in a fixed ordering of $S$, fixing the complement. This
+sends every support element to the uniform law on $S$.
+\end{proof}
+
+Fix any map $G$ on $s\le h$ seed bits with a binary output.
+Let $W_Z$ be its output on an independent uniform seed interpreted
+as an integer modulo $C(Z)$. Apply Lemma~\ref{lem:perm} on
+every successful piece, sampling the piece before the seed.
+On failure choose the identity permutation. For a suitable
+mixture depending on $Y,Z$ we have unconditionally
+\[
+ \boxed{\quad
+   \TV\big((Y,Z,U),(Y,Z,\Pi W_Z)\big)\le\omega_k .\quad}        \tag{3}
+\]
+The two sides have exactly the same $(Y,Z)$ marginal. The law
+of $\Pi$ can depend on that marginal's realized value and on
+$G$, but must be independent of the fresh seed conditional on
+$Y,Z$. The extension of the injection may require an exponential
+table. No bound on circuit size follows from this argument.
+
+
+\newpage
+\section{A sufficient circuit-size condition}
+Fix a map $G:\{0,1\}^s\to\{0,1\}^B$ where
+\[
+  s\le \min_a\lfloor k_a/72\rfloor,\qquad
+  B=\lceil 4M\log_2 d\rceil+n .
+\]
+Integer outputs are read in a fixed order. Here $B$ denotes a
+tape length. The largest $C(Z)$ is at most $d^M$, so reduction
+of a uniform tape modulo $C(Z)$ has total variation error at most
+$C(Z)/2^B\le 2^{-n}$. Write $W_Z$ as on page 6.
+
+\paragraph{Open lemma for the native walk.}
+For a size budget $p(n)$ and each phase, let
+\[
+ D_a(G,p)=\E_{Y,Z}
+   \min_{\nu\in\operatorname{conv}
+     \{\Law(\pi(W_Z)):\ \pi\ \text{permutes the ranks},
+                        \ \mathrm{size}(\pi)\le p(n)\}}
+      \TV\big(\Law(U\mid Y,Z),\nu\big).                           \tag{4}
+\]
+Size counts Boolean gates evaluating the forward map on binary
+ranks, with arbitrary behavior on invalid encodings. The missing
+claim is $D_a(G,p)\le 2^{-\Omega(n^b)}$ for some $b>0$ and all
+sufficiently large even $n$, for the same $G$ used in the theorem
+below. No computational tests occur in (4).
+
+\begin{theorem}[Security reduction]\label{th:security}
+If $G$ has pseudorandomness error $\eps$ for deterministic circuits
+of size $p(n)+\poly(n)$, including the test and overhead, then
+\[
+ \boxed{\quad\beta\le2\max_a D_a(G,p)+2\eps+2^{1-n}.\quad}        \tag{5}
+\]
+The cost overhead includes $p(n)$, ranking and modular reduction.
+\end{theorem}
+\begin{proof}
+Fix $Y,Z$ and one permutation in a minimizing mixture. Both public
+strings and the circuit for this particular permutation fit as
+nonuniform advice. Replace the generator by a uniform tape at
+cost $\eps$. The rank is now within $2^{-n}$ of uniform, since a
+permutation preserves the uniform law. Average over the mixture
+and the actual $(Y,Z)$ marginal. The triangle inequality in (1)
+gives $\alpha_a\le D_a(G,p)+\eps+2^{-n}$.
+Apply Theorem~\ref{th:phase}.
+\end{proof}
+
+There is no need to compute mixing weights, sample the permutation
+efficiently, invert it, or use one choice at different public data.
+Only the forward circuit size of each realization matters.
+Equation (3) establishes (4) when the size bound is removed.
+
+\newpage
+\subsection*{Quantifying the remaining step}
+For the Cartesian subsets on page 6 the proof of (3) gives an
+explicit upper bound $O(2^s\poly(n))$ on circuit size, with a
+fixed polynomial independent of $G$. For the injection, pair
+each support point outside the subset with a different unused
+point inside and swap those pairs. At most $2^s$ transpositions
+are needed. Their endpoints can be stored in the circuit.
+Membership in the subset is a check on fixed digits of the
+mixed-radix encoding. A cyclic shift of its free digits is
+computable by integer division, addition and reduction on
+polynomial-length integers.
+
+The required improvement depends on generator security. The minimization
+in (4) is over the \emph{aggregate} conditional distribution. It
+does not require handling each frozen schedule separately.
+This distinction is essential. For a known Cartesian subset $S$
+and a fixed small permutation, the probability of landing in $S$
+differs from $|S|/C$ by at most $\eps+2^{-n}$ under the stated
+generator guarantee, because the digit checks have small circuits.
+Thus representing an individual small piece this way cannot be
+the general strategy. The mixture over histories must be used.
+
+\paragraph{A worst-case source.}
+Suppose a fixed language in $\mathrm E=\mathrm{DTIME}(2^{O(t)})$
+has deterministic circuit size at least $2^{ct}$ for every
+sufficiently large input length $t$, for some $c>0$. By
+\SU\ in the \href{https://users.cms.caltech.edu/~umans/papers/SU01-final.pdf}{December 2004 version}, take input length
+$t=\lceil n^\xi\rceil$ with $0<\xi<1$, truth-table length $2^t$,
+and hardness parameter $2^{ct}$ rounded down. The corollary
+supplies a generator with seed length $O(t)$ and output
+$m_0=2^{\Omega(t)}$ with error $1/m_0$ for size $m_0$.
+Take the first $B$ bits. Both $B$ and every fixed polynomial
+overhead in (5) fit eventually. In particular we may take
+$p(n)=\lfloor m_0/2\rfloor$. For constants $A,\kappa>0$ with
+$s\le At$ and $m_0\ge2^{\kappa t}$, the respective upper and
+target circuit bounds may be written
+\[
+        2^{At}\poly(n)
+        \qquad\text{and}\qquad \lfloor 2^{\kappa t}/2\rfloor .
+\]
+The seed bound on page 7 holds. Generation time $2^{O(t)}$
+is permitted because the published walk never runs it.
+
+\status{Conditional implication}
+This worst-case premise plus (4) for that family gives B for
+any $\gamma<\min(\xi,b)$ with $\gamma>0$. The worst-case premise
+alone does not supply (4). A different option is to assume an
+efficient PRG with the required quantitative security, keeping
+(4) for that exact new choice. Qualitative pseudorandomness
+alone does not give the precision used by the compiler.
+
+
+\newpage
+\subsection*{What survives the earlier obstruction?}
+\paragraph{A less restrictive sufficient condition.}
+For a fixed $y,z$, allow an arbitrary distribution on circuits
+$F$ taking a $B$-bit tape to a valid rank. Let $V$ be a uniform
+tape and $S$ a uniform generator seed, independent of the circuit
+choice. Minimize
+\[
+  \TV\big(\Law(U\mid y,z),\Law(F(G(S)))\big)
+       +\TV\big(\Un[C(z)],\Law(F(V))\big),                       \tag{6}
+\]
+where $[C(z)]$ here denotes the zero-based ranks.
+The laws average over the circuit choice. Only this average must
+preserve uniformity. There is no need for individual bijections.
+Use size at most $p(n)$ including arithmetic. If the average
+minimum over $Y,Z$ is $d_a$, the same argument gives
+$\beta\le2\max_a d_a+2\eps$. The mixture must be identical for
+the two appearances of $F$. This formulation asks for a linear
+feasibility statement on probability tables with a size bound
+on their realizing circuits.
+
+\paragraph{The earlier complexity issue still matters.}
+If the generator also fools nondeterministic circuits of the
+requisite size at the same precision, the proof of (5) transfers
+to those tests. All postprocessing is deterministic after fixing
+coins. In particular it applies to the event that the released
+word is within $T$ legal edits of a specified word. Existence of
+a path of length at most $T$ has polynomial-size witnesses.
+
+The conditional averages in (4) and (6) suffice for this
+transfer. After fixing $Y,Z$, the rank circuit can be followed
+by the polynomial-size path verifier with its existential
+witness. The inequality $\beta_i\le2\alpha_a$ uses the triangle
+inequality and common postprocessing, so no closure under
+complement is required. We use only this direction of
+Theorem~\ref{th:phase} for the following consequence.
+
+\paragraph{Use the prescribed prefix.}
+Fix one legal edge $W_0,W_1$ of length $m$ at $i$, and an iid
+suffix $Q$. On the two inputs $W_bQ$, consider membership in
+the ball centered at a fixed prescribed prefix word followed by
+that same $Q$. This is an existential test with $Q$ public.
+Treat the two prefix events separately, each of probability
+$1/(wd^m)$ in B. The compulsory redraw has the same row for the
+two prefixes. Thus their signed difference on this ball, averaged
+over $Q$, is at most twice the B bound times $wd^m$ in absolute
+value. No complementation of an existential circuit is needed.
+
+\newpage
+Telescope using the same center, namely the initial word with
+suffix $Q$, over a simple path of fewer than $d^m$ edits.
+The initial ball has probability one from this center, and
+probability zero from any word at distance greater than $2T$.
+If the nondeterministic B gap is $\beta_{\rm nd}$, we obtain
+\[
+    \Pr_Q[\mathrm{dist}(W_0Q,W_{\rm end}Q)>2T]
+                      \le 2wd^{2m}\beta_{\rm nd}.
+\]
+For the 3CNF construction in Proposition 7 of \prior, the
+two words have polynomial length in formula size and are
+connected on unsatisfiable inputs. Satisfiable inputs give
+different products. If $\beta_{\rm nd}$ is stretched-exponentially
+small, take even width a sufficiently large polynomial in formula
+size. A common suffix and a path of at most $2T$ edits then
+certify unsatisfiability, and cannot exist for satisfiable inputs.
+This gives $\NP=\coNP$ conditional on that 3CNF construction.
+
+\status{Implication for the choice of proof generator}
+The representability claim cannot be justified for every
+generator using only its short support. Under $\NP\ne\coNP$ and
+the above construction, one cannot obtain the desired bound
+for a generator with the stronger nondeterministic guarantee.
+The problem therefore remains specific to the generator chosen.
+The deterministic worst-case premise on page 8 leaves this open.
+
+\section{A positive control using physical Toffoli windows}
+For a fixed layer perform the following different refresh.
+Write $X=(Z,U)$. Independently draw a fair sign $\sigma$ and
+a uniform seed $S$. Use the same length-$B$ generator as on
+page 7 and return the word of rank
+\[
+                 U'=U+\sigma\,\mathrm{int}(G(S))\pmod{C(Z)}.
+                                                                    \tag{7}
+\]
+This walk keeps the actual products of all layer windows.
+It changes at most $k$ disjoint quadruples by literal legal edits.
+The choices of their representatives are correlated. An efficient
+generator gives an efficient sampler. With the proof generator
+from page 8 the generation time must be charged separately.
+
+Every shift is a permutation of the words at fixed $Z$. The
+fair sign pairs a permutation with its inverse, proving exact
+reversibility and stationarity of the iid law. The backward
+rank given the release and the label has exactly the form in
+(4), by the two permutations $u\mapsto U'\pm u\bmod C$.
+Each requires only polynomial-size arithmetic.
+
+
+\newpage
+\begin{proposition}[One-layer security and statistical separation]
+For the refresh in (7), the full layer comparison on the chosen
+phase has computational gap at most $\eps+2^{-n}$. Each fixed
+mark in this phase has gap at most $2(\eps+2^{-n})$.
+For the same full layer comparison the statistical distance is
+at least
+\[
+             (1-e^{-k/16})(1-2^{s+1-k/4})
+\]
+whenever the second factor is positive.
+\end{proposition}
+\begin{proof}
+The conditional rank representation is exact. Use page 7
+and the projection identity of Theorem~\ref{th:phase}, which
+depends only on the joint law of the two words and symmetry of
+the compulsory redraw. For the counting statement, a fixed
+release has at most $2^{s+1}$ possible old ranks. Uniform ranks
+have $C(Z)$ possibilities. The same disjoint-gate calculation as
+on page 5 gives $C(Z)\ge2^{k/4}$ except on mass at most
+$e^{-k/16}$. Average the conditional support bound.
+\end{proof}
+
+\status{What this example proves}
+There are reversible product-preserving refreshes on actual
+Toffoli words where the full public layer is computationally
+hidden under generator security and conditional ranks are far
+from uniform statistically. This verifies that (4) has nontrivial
+examples. Equation (7) uses correlated choices within one
+specified layer. We have no proof of (4) for all phases of one
+native walk. Running four successive versions of (7) would
+require handling the effect of overlapping phases on previous
+edits.
+
+\paragraph{Why the product data are included.}
+For a layer with a single possible rank the full layer gap is
+zero. If some windows are rigid, their digits have radix one.
+All arguments, including the uniform reference in (1), retain
+these cases. There is no conditioning on a nontrivial edit.
+The proof of entropy needs many disjoint windows with at least
+two choices in total. It does not need a uniform lower bound
+for every fiber.
+
+\paragraph{Which task this leaves.}
+The aggregate law in (4) can be written as a mixture over
+histories in which different positions were updated last.
+The main missing estimate is that this mixture admits a new
+decomposition using short descriptions of forward permutations
+or balanced maps as in (6). The result would have to hold for
+two representative phases of the same kernel and generator,
+including their different boundary conditions.
+
+
+\newpage
+\section{Improving the chosen-word reduction}
+This is an independent change to the release compiler of \main.
+Assume B. Partition the $m$ input positions into consecutive
+four-slot blocks starting at $1,5,9,\ldots$, leaving a final
+incomplete block unchanged. Refresh every complete block
+independently at its old product. Denote the resulting random
+word by $W^*$. Put $L=M-m+1$. Choose $J$ uniform in $[L]$ and
+iid uniform pads $P,Q$ of lengths $J-1,L-J$. Publish
+\[
+           (J,\ P^{-1}\, K^T(P W^* Q)\, Q^{-1}).
+\]
+Here the kernel denotes one sampled word. Every outcome computes
+the input permutation because the initial block refresh preserves
+the product. The pads can be recovered from the public cuts.
+
+\begin{theorem}[Using multiple representatives]\label{th:gain}
+Let $4\le m\le M$. Suppose $W_0,W_1$ differ by one four-slot
+edit on interval $D$. Let $\mathcal B$ be the complete blocks,
+$\mathcal H=\{B\in\mathcal B:B\cap D\ne\varnothing\}$ and
+\[
+       V_D=\prod_{B\in\mathcal B\setminus\mathcal H}
+                                  c(W_0|_B),
+\]
+where $c$ is the four-slot fiber size. The gap for the new
+release on these words is at most
+\[
+           \boxed{\quad
+           (1+2|\mathcal H|)\,\frac{w\,d^m}{L\,V_D}\ \beta .
+           \quad}                                               \tag{8}
+\]
+Here $|\mathcal H|\le2$. If the edit coincides with a complete
+block the gap is zero.
+\end{theorem}
+\begin{proof}
+Couple the untouched blocks identically. On the affected blocks
+fix the local choices on each side for the moment. Undo the
+initial refresh on these blocks, perform the given edit, and
+redo the chosen output refreshes on the second side. This takes
+at most $1+2|\mathcal H|$ local edits. No step inspects or
+changes an untouched block. The set of common choices outside
+$\mathcal H$ has size $V_D$ with equal weights. Thus every
+intermediate comparison averages over this same set.
+
+Consider one nontrivial step at local start $j$. For any fixed
+public insertion position, each side of the comparison specifies
+a set of $V_D$ distinct inserted words. The two sets are disjoint
+because the local edit changes a fixed substring outside the
+untouched blocks. The marked position $I$ determines $J=I-j+1$.
+
+\newpage
+Under the iid marked law the event on either side that $J$ is
+valid and the inserted word lies in that set has probability
+\[
+                         \frac{L V_D}{w d^m}.
+\]
+It leaves $J$, the exterior and the common block choices with
+exactly their prescribed laws. The two conditioned laws agree
+after the compulsory extra redraw, since for each common choice
+the changed quadruples have the same product. The two events
+are disjoint and can be recognized by local product checks.
+By the signed conditioning identity of \main, Theorem 53.4,
+the gap for this step is at most $\beta$ divided by the displayed
+probability. Explicitly, on one event use the release acceptance
+value, on the other its complement and elsewhere zero. Subtracting
+the two B expectations cancels the common redraw contribution.
+Sum the step bounds and average over the fixed local choices.
+
+When the entire edit is inside one complete block, both initial
+refresh laws already coincide. This proves the zero case and
+finishes the proof.
+\end{proof}
+
+\paragraph{Consequences.}
+For a path $W_0,\dots,W_q$ sum the right sides of (8) with
+the actual $V_{D_j}$ of each edge. If $b_0$ untouched complete
+blocks consist of two adjacent doubled letters each, their
+products are identity and each has at least $d^2$ representatives
+of the form $gghh$. The improvement over prescribing every
+letter is then a factor at least $d^{2b_0}/5$ on that edge.
+The factors do not require a fixed buffer or one canonical
+representative. Even a refresh with only two choices contributes
+a factor of two.
+
+If $V_D=1$, the new estimate can be worse by a factor at most
+five. One can retain the original compiler when no benefit is
+available. The compiler must be selected independently of the
+other equivalent input. A path-dependent choice between the two
+release algorithms would not justify an iO theorem. In general
+the factor in (8) remains exponential in $m$.
+
+\status{Direction of the reduction}
+This transfers average-case B security to a chosen padded word.
+It does not establish B from a worst-case decision problem.
+The other direction of reasoning on page 8 starts at worst-case
+circuit hardness and requires a separate average representation
+lemma. These are two different steps in the proposed route.
+
+
+\newpage
+\section{An unconditional estimate at the native time}
+The unrestricted representation on page 6 has exponentially
+small error. Here is a different bound with polynomial-size
+permutations at inverse-polynomial error. It controls the
+\emph{entire} layer. Adding the individual total variation
+bounds of \main\ directly would lose a factor of order $M$.
+
+\begin{theorem}[Entropy of a whole layer]\label{th:entropy}
+With entropy measured in nats, for every phase and every $T\ge0$,
+\[
+ \E\ln C(Z)-H(U\mid Y,Z)
+          = I(U;Y\mid Z)\le \frac{2wM\ln d}{T+1}.
+\]
+Consequently the statistical distance in (1), and $D_a(G,p)$
+for every $G$ with $p$ sufficient for modular translations, are
+at most
+\[
+  \boxed{\quad\sqrt{\frac{wM\ln d}{T+1}}
+                    =O(n^{-2}\sqrt{\ln n})\quad(T=M^3).\quad}     \tag{9}
+\]
+\end{theorem}
+\begin{proof}
+Write $U=(U_i)_{i\in L_a}$ as independent digits conditional on
+$Z$. By the entropy chain rule and conditioning reducing entropy,
+\[
+ I(U;Y\mid Z)\le \sum_{i\in L_a}I(U_i;Y\mid Z,U_{-i}).
+\]
+For a stationary trajectory $(X_j)$ let $J_t=I(X_0;X_t)$.
+Stationarity and the Markov property give
+$J_T-J_{T+1}=I(X_1;X_{T+1}\mid X_0)$.
+Let $D$ denote the first schedule entry, including a hold symbol.
+Given $X_1$, the future is independent of $D,X_0$. Thus the last
+mutual information is at least
+$I(X_1;X_{T+1}\mid X_0,D)$, by the chain rule.
+On $D=i\in L_a$, $X_0$ fixes precisely the other digits and
+the product constraints for the refreshed $X_1$, together with
+an old digit independent of the new one. The resulting conditional
+information, averaged over $X_0$, is
+$I(U_i;Y\mid Z,U_{-i})$. Each such $D=i$ has probability $1/(2w)$.
+All remaining terms are nonnegative.
+
+Conditional data processing makes $J_t-J_{t+1}$ nonincreasing,
+and their sum through $T$ is at most $M\ln d$. This proves the
+entropy inequality. Pinsker bounds the distance in (1). Finally,
+a mixture of uniform cyclic translations takes any $W_Z$ to a
+uniform rank. This is feasible in (4), proving the same bound
+there without a generator assumption.
+\end{proof}
+
+
+\newpage
+\section{Checks and research decision}
+The \href{check.py}{finite checker} writes a
+\href{results.jsonl}{machine-readable record}. The arithmetic
+is exact apart from the logarithms in the entropy controls.
+All inputs are exhaustive within the specified test sets.
+
+\begin{center}
+\begin{tabular}{@{}p{.46\linewidth}p{.47\linewidth}@{}}
+\toprule
+Control & Checks performed\\
+\midrule
+Projections on five Cartesian spaces &
+846 identities for powers zero through five, including singleton
+digits and one-position layers\\[3pt]
+Final scheduled touches &
+All schedules for $w=1,2,4,5,6$ with their exact hold weights\\[3pt]
+Placing short supports &
+13,021 subset pairs for radices one to seven with unequal
+source weights\\[3pt]
+Reversible control, three wires &
+144 ordered product labels, 6,561 words, 52,488 evaluations
+on physical states\\[3pt]
+Chosen-word preprocessing &
+An 18-letter word, four aligned edits, nine crossing edits and
+two involving the tail. 6,640 pairs of choices on affected
+blocks for the nonaligned edits\\[3pt]
+Information bound &
+Exact one- and two-step masses at $M=4,5,8$ on three wires,
+checking the chain of entropy inequalities at $T=1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The small controls test algebraic identities outside the
+asymptotic parameter regime. No inference about generator
+security or fast mixing is drawn from them.
+
+\paragraph{Decision.}
+The existing obstruction gives a reason to separate proof
+methods from the actual computational hypothesis. The strongest
+positive conclusion here for the native chain is the combination
+of pages 6, 8 and 14. We can meet the error target with expensive
+permutations, or the circuit-size target at inverse-polynomial
+error. The missing result must achieve both simultaneously.
+
+I would concentrate on (6) for the aggregate conditional rank
+law, fixing one generator at the outset. The full layer has
+room for a long pseudorandom string. The hidden position,
+the entire path and even the choice of a particular backward
+schedule can be removed from this statement. The positive
+example on page 10 explains the desired form of the maps.
+A successful proof for the native kernel would still need
+compatibility with the complexity consequence on pages 9--10.
+\end{document}

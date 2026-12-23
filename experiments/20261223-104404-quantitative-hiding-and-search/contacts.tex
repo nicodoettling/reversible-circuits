@@ -1,0 +1,378 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}First and last contacts in a random word}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\ct}{\mathcal G}
+\newcommand{\bc}{\mathfrak b}
+\begin{document}
+{\LARGE\bfseries\color{ink}First and last contacts in a random word\par}
+{\large An expansion estimate for a graph of maximum degree eight\par}
+
+\status{Proved here, subject to review}
+Take $n$ wires. Each of $l$ independent letters uses a uniform
+three-element set of wires. Extra independent choices, such as a
+uniform target among the three, do not affect the graph. Two
+letters \emph{meet} if they share a wire. For each position draw
+an undirected edge to its first later meeting, if any, and another
+to its last earlier meeting, if any. Ignore duplicate edges.
+Denote the graph by $\ct$. Times matter, including for repeated
+letters. The edges need not join consecutive positions.
+
+Fix $0<\xi<1/10$ and set
+\[
+ r=\lfloor n/10000\rfloor,\quad J=\lceil n^\xi\rceil,\quad
+                 l=rJ,\qquad H=\lceil n^{\xi/8}\rceil .
+\]
+All statements are for sufficiently large $n$. An interval of
+$r$ letters is called a chunk. Use $J$ consecutive chunks.
+\begin{theorem}\label{main}
+Except with probability at most $\exp(-n^{\xi/32})$ every
+cut with smaller side of size $k$ has at least $k n^{-3\xi}$
+edges across it. In particular every real vector $v$ then obeys
+\[
+  \sum_i(v_i-\bar v)^2
+            \le 16 n^{6\xi}\sum_{ij\in\ct}(v_i-v_j)^2 .
+\]
+\end{theorem}
+
+\status{Why this graph}
+The adjacent-swap argument in \href{curvature.pdf}{the variance
+note} can transport a derivative up to the first gate it meets.
+Transport through more intervening contacts would require
+different estimates. Both chronological directions together
+give quantitative agreement on a typical long interval.
+
+\status{Scope}
+This is an iid word statement. We use no hypothesis about convergence
+to a uniform product class, and no independence of different edges.
+\newpage
+\section{Geometry and an online coloring estimate}
+Each vertex sends at most two edges and receives at most
+three from either side. Indeed two earlier senders using the
+same wire of the receiver would already meet each other.
+The same reasoning applies in reverse.
+
+We first impose two events on the uncolored word.
+\begin{enumerate}[label=(\roman*)]
+\item Every $H$ consecutive chunks use every wire.
+\item In each chunk, the graph of \emph{all} meetings within
+that chunk has components of size at most $D=\lceil n^{\xi/16}\rceil$.
+\end{enumerate}
+Failure of (i) has probability at most $Jn\exp(-3rH/n)$.
+For (ii), a specified tree on $s$ positions has probability
+at most $(9/n)^{s-1}$ of all its meetings, by exposing
+successive children from a root. There are at most $s^{s-1}$
+trees by recording the parents towards a fixed root.
+A larger connected component contains a connected set of
+size $D$. Thus the failure probability is at most
+\[
+ J\binom rD D^{D-1}(9/n)^{D-1}
+       \le Jn(9er/n)^D.
+\]
+We will use these events as conclusions on a realized word,
+never when computing conditional probabilities online.
+
+Under (i), consecutive first meetings have gaps at most
+$(H+1)r$, and a chain of successive first meetings ends in
+the last $H$ chunks. Successive last earlier meetings lead
+back to the first $H$ chunks. Thus each component spans the
+word in the sense that it has at least $J/(4H)$ vertices.
+
+\paragraph{Colors revealed in order.}
+Suppose each letter gets one of two colors by an arbitrary
+rule seeing the word so far, including this letter, and no
+future letters. A past position is active until it first
+meets a later letter. All active triples are disjoint.
+If a new letter meets active positions of both colors, call
+this a conflict. Whatever color is assigned, a crossing
+first-meeting edge has just been completed. Different
+conflicts give distinct crossing edges.
+
+\newpage
+\begin{lemma}\label{online}
+In three consecutive chunks let $m$ be the smaller color
+count in the first two chunks together. Let $B$ count conflicts
+in the third using active senders from those two chunks.
+There are absolute constants $c,C,C_0>0$ such that, given
+the past before the three chunks,
+\[
+                 \E\exp(c m-C B)\le C_0 .
+\]
+\end{lemma}
+\begin{proof}
+Fix $1\le s\le r$ and specify which color is to have at
+least $s$ letters and which at least $r$ in the first two
+chunks. Mark the first $s$ arrivals of one color and the
+first $r$ of the other there, if present. For either mark
+quota $q$, count all marked positions of that color removed
+from activity up to the end of the third chunk.
+At a step the number removed is at most three and its
+conditional expectation is at most $9q/n$ by a union bound.
+The exponential moment of that increment is at most
+$\exp(9(e^3-1)q/(3n))$ by convexity. Iterating over
+$3r$ steps, the probability of at least $q/2$ removals
+is at most $\exp(-q/3)$. This holds even when the quota
+is never filled.
+
+On completing both quotas with fewer than half removed in
+each color, at every step in the last chunk there are at
+least $s/2$ and $r/2$ active marks of the respective colors
+just before the draw. With these counts, sampling the first
+two wires of the random triple in order gives conditional
+conflict probability at least
+\[
+                 p=\frac{sr}{n^2}.
+\]
+To avoid conditioning on future survival, count a success
+automatically whenever either count is insufficient before
+a draw. The conditional expectation of $\exp(-1)$ raised to
+the resulting zero-one success indicator is at most
+$\exp(-(1-e^{-1})p)$. Iteration bounds the probability of
+fewer than $rp/3$ successes by $\exp(-rp/4)$.
+
+Hence for some absolute $a,b>0$,
+$\Pr(m=s,\ B<a s)\le 6e^{-bs}$ by taking both assignments
+of the colors. Take $c<b/2$ and $C>c/a$. Sum the geometric
+tail on $B<a m$ and use a bound of one otherwise.
+\end{proof}
+\newpage
+\section{Encoding a sparse cut}
+Consider an arbitrary two-coloring of the completed word, with
+smaller side $k>0$ and $\bc$ crossing edges. Write $m_i$ for
+the minority count in chunk $i$, and $c_i$ for its majority
+color, with ties always assigned to color zero. Use the integer
+\[
+           W=\sum_{i=1}^J m_i+
+                    r\sum_{i=1}^{J-1}\ind_{\{c_i\ne c_{i+1}\}} .
+\]
+When there is no change of majority, $W=k$. Otherwise $W\ge r$
+and $k\le JW$. Suppose $\bc<k n^{-3\xi}$.
+If $W<n^{\xi/2}$ then $k=W$, $\bc=0$ and one side is smaller
+than any component by (i), which is impossible. We can
+therefore assume
+\[
+       W\ge n^{\xi/2},\qquad \bc\le 2W n^{-2\xi}.
+                                                        \tag{1}
+\]
+
+Read the word in the direction for which at least half the
+weight $W$ lies wholly after the first $\lfloor J/4\rfloor$
+chunks. Such a direction exists since the discarded weights
+at opposite ends, including a change across a discarded
+boundary, are disjoint. In those first chunks take a run
+of $H$ chunks of internal weight at most $10HW/J$, by
+averaging over disjoint runs. Write $u$ for the index of
+its last chunk. Keep its exact colors as a seed.
+
+Beyond the seed follow the color of the most recent earlier
+meeting, except at a recorded list of positions where the
+opposite color is used. By (i) every required meeting exists
+in the portion starting with the seed. Each exception is a
+distinct crossing edge, so there are at most $\bc$.
+This is a fixed online rule once the seed and exception
+positions are fixed. If a meeting is missing on another
+input word, use zero before the possible flip.
+
+The seed requires the first majority, the locations of
+majority changes, and the positions of all minority letters
+in it. For fixed $W$, including the two directions and all
+seed choices, the number of online descriptions to try is
+at most
+\[
+    \exp\big(O((1+HW/J+W n^{-2\xi})\ln n)\big).           \tag{2}
+\]
+No description of the earlier discarded letters is needed.
+\newpage
+\section{A bound including the final chunk}
+For $u<i\le J-2$ let $v_i$ be the smaller color count in
+chunks $i,i+1$ together. Set $V=\sum_{i=u+1}^{J-2}v_i$.
+The internal weight of chunks $u+1,\ldots,J-1$ is at most
+$3V$. Indeed $v_i\ge m_i+m_{i+1}$ and $v_i\ge r/2$
+when the two majorities differ.
+
+We claim the weight in the retained suffix is at most
+\[
+                      C_1 D(V+\bc)                      \tag{3}
+\]
+for an absolute constant $C_1$. Only the last chunk and
+the last change of majority remain to be counted. If
+$V\ge r/2$ their combined weight is at most $4V$.
+Otherwise all earlier retained chunks have the same
+majority. In the $H$ chunks preceding the last one there
+are at most $V$ letters opposite to that majority.
+
+Take any opposite letter in the last chunk. Follow most
+recent earlier meetings backwards up to a color exception
+or an exit from the chunk. A position just before the
+exit in this backwards traversal points to one of the
+at most $V$ earlier opposite letters, unless itself an
+exception. Each such earlier letter is pointed to at
+most three times. By (ii) there are at most $D(\bc+3V)$
+opposite letters in the final chunk. Its minority is at
+most that number and a majority switch implies at least
+$r/2$ opposite letters. This proves (3).
+
+In particular, since the retained weight is at least $W/2$,
+(1) and (3) force
+\[
+                         V\ge c_1 W/D                     \tag{4}
+\]
+for some absolute $c_1>0$. This endpoint argument is needed
+because a color first appearing near the end may have no
+time left to produce a conflict.
+\newpage
+\section{Summing the probabilities}
+Fix one description in (2). In the selected direction and
+given any word through the seed, all remaining triples are
+fresh iid triples. In each of the three residue classes of
+indices $i$ modulo three the tests on chunks $i,i+1,i+2$
+are disjoint in time. Lemma~\ref{online} applied in
+chronological order therefore gives
+\[
+ \E\exp\left(c\sum_{i\text{ in class}} v_i
+                     -C\sum_{i\text{ in class}} B_i\right)
+                                                     \le C_0^J .
+\]
+At least one class has total minority count at least $V/3$.
+For a coloring giving the cut under consideration the
+conflict count in any one class is at most $\bc$.
+By Markov's inequality, (1) and (4), the probability that
+the description works and both geometric events hold is
+at most
+\[
+       3\exp\big(O(J+W n^{-2\xi})-c_2 W/D\big).
+\]
+Here one must account for the $O(J)$ term. If
+$W\ge n^{3\xi/2}$ it is already negligible. For smaller
+$W$ use the refinement below.
+
+\paragraph{Sparse windows.}
+For a fixed triple of chunks, the tail estimate in the
+proof of Lemma~\ref{online} has an absolute prefactor,
+which cannot just be multiplied over many empty windows.
+An online rule can have a few minority births in many
+different windows. We use a single marking process over
+the entire suffix to handle this case.
+\newpage
+\section{Small cuts and the variance conclusion}
+Impose also that at the end of every sliding interval of $r$
+letters at least $r/2$ of its letters are still active,
+in both directions. The failure probability is at most
+$2l\exp(-r/3)$ by the removal estimate on marking all $r$
+positions in each interval.
+
+If $n^{\xi/2}\le W<n^{3\xi/2}$, all chunks have a common
+majority, $W=k=o(r)$ and $V$ counts opposite letters with
+multiplicity at most two. Fix this majority as one more
+advice bit. Mark the first
+$s=\lfloor c_1 W/(3D)\rfloor$ opposite letters after
+the seed, stopping before the final chunk. Condition (4)
+guarantees that all $s$ marks are made. Keep each mark
+for the next $r$ draws or until it is hit, whichever
+comes first. Write $a_t$ for the number of active retained
+marks before draw $t$.
+Always $\sum a_t\le rs$. With $U_t$ the number hit at
+the draw, $0\le U_t\le 3$ and
+$\E[U_t\mid\text{past}]\le 9a_t/n$. Iterating the exponential
+moment after subtracting $3(e^3-1)a_t/n$ in its exponent
+gives
+\[
+             \Pr\big(\textstyle\sum U_t\ge s/2\big)
+                                          \le \exp(-s/3).
+\]
+Otherwise, if the quotas were filled, $\sum a_t\ge rs/2$.
+
+At each draw there are at least $r/3$ active majority
+letters among the previous $r$ positions on the desired
+event. Those positions lie within the seed or later.
+Count an artificial conflict automatically when this
+majority count is insufficient. Otherwise count a real
+conflict between one of these majority letters and a
+retained mark. Its conditional probability is at least
+$p_t=r a_t/n^2$. For the indicators $I_t$ we have
+$\E\exp(\sum_t((1-e^{-1})p_t-I_t))\le1$ by iteration.
+On the desired event $\sum I_t\le\bc=o(s)$, and with
+the preceding sum bound $\sum p_t\ge r^2s/(2n^2)$.
+The probability per description is thus $e^{-\Omega(W/D)}$
+in this case too.
+
+\newpage
+The logarithm in (2) is $o(W/D)$ uniformly over (1).
+There are at most $2l$ possible values of $W$. Adding the
+failure probabilities for the geometric events proves
+the advertised cut bound.
+
+For completeness let $x$ be the positive part of $v$
+above a median, with support of size at most $l/2$.
+Integrating the cut inequality over levels of $x^2$
+and using Cauchy--Schwarz,
+\[
+ n^{-3\xi}\sum_i x_i^2
+  \le \sum_{ij\in\ct}|x_i^2-x_j^2|
+  \le \left(\sum_{ij\in\ct}(x_i-x_j)^2\right)^{1/2}
+                             \left(16\sum_i x_i^2\right)^{1/2}.
+\]
+Apply this also to the negative part. Their squared
+differences add to at most the original squared difference
+on each edge. Centering at the mean minimizes squared
+deviations. This proves Theorem~\ref{main}.
+\hfill$\square$
+
+\paragraph{Boundary checks.}
+The assertion is asymptotic. For one chunk the full meeting
+graph can be disconnected and the online argument has no
+seed interval of the required size. A single isolated
+position in the entire word would defeat expansion, but
+condition (i) precludes it for the parameters used here.
+Repeated triples pose no exception to the degree bound
+or the active-set argument. Reverse reading uses the same
+two edge rules with their roles interchanged.
+
+\status{Verification}
+\href{check_contacts.py}{The finite diagnostic} checks
+degree, conflict accounting, online decoding, the last
+chunk estimate and the variance calculation on small
+graphs. It is separate from the asymptotic probability
+proof. For the wire record application, all coordinates
+of a word remain iid marginally even when its partner
+is dependent. We only need a union bound over polynomially
+many fixed intervals.
+\end{document}

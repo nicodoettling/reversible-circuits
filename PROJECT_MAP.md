@@ -2,7 +2,7 @@
 
 # Research Project Map
 
-Documentary consolidation: 2026-12-19 (Europe/Berlin).
+Documentary consolidation: 2026-12-21 (Europe/Berlin).
 
 **Question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
 
@@ -165,6 +165,7 @@ Documentary consolidation: 2026-12-19 (Europe/Berlin).
 - A public random reversible encoder with hidden output bit flips gives a concrete nonlinear noisy-code conjecture. The CNOT baseline is exactly LPN; new Toffoli-ensemble hardness remains open. Linked audit proves fault/noise obstructions and Fourier tests for shallow butterfly encoders. [ALT-NCT-CODE](notes/project-map/RESULTS.md#alt-nct-code)
 - Broad polynomial local statistical overlap for canonical compact circuits would imply NP=coNP. Computational hiding remains open; exact frozen raw pairs are repaired by square padding, and canonical finite tests retain short-time leakage. [ALT-COMPACT-OVERLAP-BARRIER](notes/project-map/OBSTRUCTIONS.md#alt-compact-overlap-barrier)
 - [Section 53](papers/transposition_identity_samplers/sections/stationary_rewrites.tex) reduces chosen edits with public padding to assumption B. Its Boolean iO consequence is conditional. The separate compact simulation preserves the finite logical law. [Review scope](notes/project-map/integration-2026-12-19-stationary-rewrites.md). [ALT-STATIONARY-B](notes/project-map/RESULTS.md#alt-stationary-b)
+- [Sections 53.11–53.13](papers/transposition_identity_samplers/sections/stationary_evidence.tex) give an equivalent three-snapshot game and a sufficient average-case circuit equivalence premise for B. The converse already uses B. [Review scope](notes/project-map/integration-2026-12-21-stationary-evidence.md). [ALT-STATIONARY-EQUIVALENCE](notes/project-map/RESULTS.md#alt-stationary-equivalence)
 
 ## Read Next
 

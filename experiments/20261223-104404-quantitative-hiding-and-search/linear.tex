@@ -1,0 +1,591 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Linear word length throughout Boolean compilation}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\T}{\mathsf T}
+\newcommand{\Rt}{\rightsquigarrow}
+\newcommand{\conj}[2]{{}^{#1}\!#2}
+\newcommand{\Lt}{\mathcal L}
+\begin{document}
+{\LARGE\bfseries\color{ink} Linear word length throughout\\[2pt]
+the Boolean rewrite path\par}
+{\large A compressed product and an increment with no waiting siblings\par}
+
+\status{Main theorem for independent review}
+The length that matters for the padding loss in
+\secB{} is the largest word along the path.
+The \href{threshold.pdf}{threshold proof} gives a quadratic
+bound. Here both the endpoint words and the largest
+intermediate word have linear length. The number of
+steps can still be exponential.
+
+\begin{theorem}\label{main}
+Let $S$ bound the sum of input count $k$, output count
+and number of bounded fan-in Boolean gates, on a fixed
+basis. Uniformly encode a circuit in a word of positive
+Toffolis on $O(S+1)$ physical wires. For any prescribed
+$m\ge C(S+1)$, with $C$ an absolute constant for the basis,
+the encoder can use exactly $m$ letters. Initialization and
+readout are fixed by the public format. Equivalent circuits
+of the same interface have encodings joined by a path of
+at most $2^k\poly(S+1,m)$ nonwrapping four-slot equal-product
+edits at that length. Different functions give different
+permutations on the full physical state space.
+\end{theorem}
+
+\paragraph{Consequences.}
+For Assumption B with exponent $\gamma>0$, width proportional
+to $(S+\lambda+2)^p$ for any fixed $p\ge1$ with $p\gamma>1$
+suffices for the paper's Boolean iO loss calculation.
+With a modest logarithmic correction one can choose power
+$1/\gamma$ for $0<\gamma\le1$.
+The security premise itself remains open.
+
+\paragraph{Proof map.}
+Pages 2--6 prove the new word calculus including a change
+of register layout with linear peak. Pages 7--8 construct
+the threshold. Pages 9--10 apply the calculus to Boolean
+circuits and to a direct clause product. Page 11 gives
+the security accounting. We include the algebra since an
+equality of actions on clean inputs would not give any
+of the claimed paths.
+
+\newpage
+\section{Words and the short form}
+Products act rightmost first. Use the same three temporary
+rules as in \secB{}, within any context. Insert or delete a
+square of a letter or swap commuting neighbors. Replace
+four letters by four with equal product. Finally, for
+distinct $x,i,j,h$, contract or expand
+\[
+ ABAB\ \longleftrightarrow\ \T(x,i\to h),\qquad
+ A=\T(x,i\to j),\quad B=\T(x,j\to h).
+\]
+Here $\T(x,i\to j)$ adds $x\,x_i$ to $x_j$ over $\F$.
+The relay uses $x^2=x$. Inversion reverses a word and
+preserves derivations, using the four-slot rule to
+reverse a relay before contracting. Free insertion of
+a word followed by its inverse costs linearly many
+moves. The largest intermediate letter count is the peak.
+
+Each label initially is a base bit or the XOR of two
+different base bits. On distinct register wires
+$v_0,\ldots,v_r$ write $e_a$ for the word adding
+$\ell_a x_{v_{a-1}}$ to register $v_a$. Use one Toffoli
+per summand. Base wires are disjoint from registers.
+We use inverses as written, so no change of order is
+implicit in a formula. Put
+\[
+   [A,B]=ABA^{-1}B^{-1},\qquad \conj{A}{B}=ABA^{-1}.
+\]
+Define the \emph{short form} on a nonempty list $F$ by
+\[
+ W(F)=
+ \begin{cases}
+ e_1 & r=1,\\
+ [e_1,\conj{e_2^{-1}\cdots e_{r-1}^{-1}}{e_r}]& r\ge2.
+ \end{cases}
+\]
+It has length $O(r)$, including when every label is a sum.
+In the conjugated last gate the source $v_{r-1}$ has
+received successive additions. Toggling $v_1$ by $e_1$
+changes that source by $x_{v_0}\prod_{a<r}\ell_a$.
+Thus the bracket adds $x_{v_0}\prod_{a\le r}\ell_a$
+to $v_r$ and restores the other registers for every
+initial setting.
+
+A \emph{cut form} $[W(L),W(R)]$ for $F=LR$ uses
+the path's middle register as destination then source.
+Both children are short. Its action is the same. A
+balanced cut is after $\lfloor r/2\rfloor$ labels.
+Only the root is expanded.
+\newpage
+\section{Changing forms by local moves}
+\begin{lemma}\label{forms}
+For fixed nonempty $F$ of length $r$ and fixed endpoints
+any short and cut forms and their inverses can be transformed
+into one another, including arbitrary changes of the
+interior registers. The cost is polynomial in $r$, the
+peak is $O(r)$ and $O(r)$ extra wires suffice.
+\end{lemma}
+\begin{proof}
+Induct on $r$. A single label is its own inverse by
+commuting. A bracket of two single bits uses four letters,
+hence permits a change of intermediate register, exchange
+of the labels and inversion. For sums, distribute via
+\begin{equation}\label{prod}
+ [UV,Z]=\conj{U}{[V,Z]}[U,Z],\qquad
+ [U,VZ]=[U,V]\conj{V}{[U,Z]}.
+\end{equation}
+Reroute the expanded two-bit brackets by the four-slot
+rule to avoid their conjugators. They share only a common
+source or a common destination among the registers, and
+so commute letterwise. Remove the conjugations. Use
+different interiors for distinct terms to reorder or
+invert them. This proves the base cases including exchange
+at length two.
+
+\paragraph{First prove cut-to-cut changes, for $r\ge3$.}
+This part uses only smaller sizes. For three consecutive
+nonempty lists let $A,B,C$ be their short forms along
+one register path. Put $D=[A,B]$, $E=[B,C]$.
+The words $A,C$ commute letterwise. Also $D,E$ can
+commute by the induction hypothesis since their lengths
+in labels are strictly smaller and all four endpoints
+are distinct. Reroute to disjoint registers, commute and
+return. The identity
+\[
+        DE\,CBA=ABC=\conj{A}{E}\,\conj{C}{D}\,CBA
+\]
+uses only free cancellations and the commutation of
+$A,C$. Cancel the tail and commute $D,E$. Hence
+\[
+ [D,C]=D(\conj{C}{D})^{-1}
+        =E^{-1}\conj{A}{E}=[E,A]=[A,E]^{-1}.
+\]
+The penultimate step uses inversion of $E$ at smaller
+size. This rotates a cut, up to inversion. The children
+before and after the rotation can be changed individually
+using the smaller-size assertion.
+\newpage
+\paragraph{Register choices and inversion.}
+Two different cuts specify the three pieces by their
+ordered locations. Use distinct middle registers for
+these cuts and choose all other interiors fresh during
+the rotation. To compare arbitrary cuts, route each
+through the balanced cut $p=\lfloor r/2\rfloor$.
+To reset its middle register use the two rotations
+$p\to p+1\to p$, with a fresh intermediate middle
+register. This works also at $r=3$. It handles coincident
+registers or cuts without requiring two distinct vertices
+to share a name during a rotation.
+
+For inversion take a balanced root $Z=[U,V]$. By the
+preceding changes move $Z$, up to inversion, to a cut
+form avoiding $U$ except for the common source among
+registers. This proves $\conj{U}{Z}=Z$ by commuting
+and undoing the changes. But also $\conj{U}{Z}=Z^{-1}$
+by inverting the smaller $U$ and free reduction.
+This gives inversion at the balanced cut and completes
+the cut-to-cut argument. It has not used the short form
+at size $r$.
+
+\paragraph{Now expose the balanced cut of the short form.}
+At $r=3$ use
+$[e_1,\conj{e_2^{-1}}{e_3}]=[e_1,[e_2,e_3]]$
+by inversion of the single label and commutation of
+$e_1,e_3$. Otherwise $p\ge2$ and $r-p\ge2$. Set
+\[
+ \begin{array}{ll}
+ P=e_2^{-1}\cdots e_{p-1}^{-1}, & L=P e_p^{-1},\\
+ A_0=\conj{P^{-1}}{e_1}, & A=\conj{e_p}{A_0},\\
+ H_0=\conj{e_{p+2}^{-1}\cdots e_{r-1}^{-1}}{e_r},
+      & H=\conj{e_{p+1}^{-1}}{H_0}.
+ \end{array}
+\]
+An empty conjugator is allowed. Call the short forms
+on the two sublists $W_L,W_R$. By free changes,
+$W(F)=\conj{L}{[A,H]}$.
+Since $H=W_R H_0$ up to single-label inversion,
+and $A$ commutes with $H_0$, the inner bracket is
+$[A,W_R]$. Also $A=[e_p,A_0]A_0$, and $A_0$ commutes
+with $W_R$. Therefore
+\[
+               W(F)\ \Rt\
+              \conj{L}{\big[[e_p,A_0],W_R\big]} .
+\]
+All commutations here are letterwise, as can be
+checked at the two neighboring vertices of the cut.
+\newpage
+Since $[e_p,A_0]=\conj{P^{-1}}{W_L^{-1}}$ and $P$
+commutes with $W_R$, this last expression is
+\begin{equation}\label{cut}
+         \conj{P e_p^{-1}P^{-1}}{[W_L^{-1},W_R]} .
+\end{equation}
+Invert the smaller left child. The conjugator need
+not commute with these \emph{written} children. Use the
+cut-to-cut result already proved at this same size
+to change the whole bracket to a balanced cut whose
+interiors avoid every register of the conjugator.
+The latter uses $v_1,\ldots,v_p$ and neither endpoint.
+Remove it by commuting. This yields a balanced cut
+and finishes the induction. In particular there is no
+call from the cut-to-cut part back to the short form
+of its own size.
+
+\paragraph{Accounting for the recursion.}
+Call an input form central if short or if its cut has
+both pieces of size between $r/4$ and $3r/4$. Any
+change proceeds through a balanced cut. At one size,
+use a bounded number of the displayed rotations,
+the inversion procedure and the conversion
+\eqref{cut}, ordering these as above. Treat these
+same-size operations as one level. Each level invokes
+only a bounded number of smaller changes and
+$\poly(r)$ elementary edits. All words waiting around
+one such call total $O(r)$ letters, since every piece
+is short or has only constantly many brackets above
+short pieces. They reserve $O(r)$ registers.
+
+For $r\ge40$, during a change between central forms
+all next calls have size at most $0.8r$. Indeed the
+rotation cuts are central, so omitting either outer
+piece leaves at most $3r/4$ labels. During any change
+a child of size above $0.9r$ can occur only for an
+extreme requested cut. One side of such a rotation
+is balanced or differs by one. The long child is
+short, or a two-piece bracket at a cut with one part
+of size $r/2+O(1)$ and the other of size above
+$0.4r-O(1)$. Both its requested forms are central
+(the deviation from $r/2$ is at most $3/2$).
+Consequently the size shrinks by a fixed factor
+every two levels above a constant threshold. This
+gives polynomial time and geometric sums for both
+the peak and the simultaneous wire count.
+\end{proof}
+\newpage
+\section{Label operations and transport}
+\begin{lemma}\label{labels}
+The following operations on short forms have linear peak,
+linear wire count and polynomial time in the list length.
+One may permute labels and contract a duplicate bit.
+For nonempty $F$ one may split
+\[
+  W(F,x+y)=W(F,x)W(F,y).
+\]
+If $F$ contains $s$ then
+$W(F)=W(F,s+x)W(F,x)$ for $x\ne s$. A list containing
+$s,s+x,x$ cancels.
+\end{lemma}
+\begin{proof}
+To swap adjacent labels, split near the middle so they
+are in the same child. For $r\ge3$ one can keep the larger
+child strictly smaller, of size at most
+$\lceil r/2\rceil+1$. Recurse on both copies and return
+to short form, using Lemma~\ref{forms} at each change.
+At size two use the base case. For contraction bring the
+two copies together and recurse as above, contracting by
+the relay at size two and shortening ancestors as they
+are restored. There are polynomially many calls with
+geometrically decreasing context lengths above a fixed
+threshold. Arbitrary permutations cost at most $r^2$
+successive swaps. For a split use a cut before the last
+label, \eqref{prod}, then reroute the conjugated bracket
+away from the conjugator except at the destination,
+commute and cancel. Contracting a duplicate $s$ after a
+split gives the next identity. For the zero list split
+$s+x$, contract duplicates and cancel two identical
+products using inversion.
+\end{proof}
+
+For selectors $s,t$ and ordinary base bits $q$, let
+$F_z$ contain $s,t$ and one label per $q_a$, namely
+$q_a$ at one and $s+q_a$ at zero in $z$.
+If $g=\T(b,c\to q_a)$ acts on the base, put
+$g_*z=g(z)$ with both selectors one. Then
+\[
+                   gW(F_z)g\Rt W(F_{g_*z}).
+\]
+Indeed isolate the target as the last label.
+For the target gate $Y=\T(q_a,h\to j)$ use the four-slot
+rule $gYgY=[\T(b,h\to v),\T(c,v\to j)]$ at fresh $v$.
+Both sides add $bc\,x_h$ to $x_j$. The extra product
+commutes with $Y$ and any selector summand.
+Distribute it through the outer bracket by \eqref{prod}
+and reroute the result. If one control is false it
+cancels by Lemma~\ref{labels}. Otherwise both are duplicate
+positive bits, and the split rule complements the
+last test. This is the manuscript's transport proof
+using short forms throughout.
+\newpage
+\section{An unsigned comparison in linear length}
+Let $x=(x_1,\ldots,x_k)$, high bit first.
+For $0\le r<2^k$ write the $k$ bits of $r$ as $r_a$.
+Use
+\[
+  \ell_a =
+    \begin{cases}x_a&r_a=1,\\s+x_a&r_a=0.\end{cases}
+\]
+The word $D_{k,r}^{ij}=W_{ij}(s,\ell_1,\ldots,\ell_k)$
+has coefficient $s\ind_{x=r}$. Subscripts on short
+forms may specify the source and destination.
+
+Use a register path $i,p_0,\ldots,p_{k-1},j$
+for $k\ge1$. Let $B$ add $s\,x_i$ to $p_0$,
+and let $e_a$ add $\ell_a x_{p_{a-1}}$ to
+$p_a$ for $1\le a<k$. Let $c_a$ add
+$(s+x_a)x_{p_{a-1}}$ to $j$ if $r_a=1$ and be
+the empty word otherwise. Set
+\[
+   P_a=e_1^{-1}\cdots e_{a-1}^{-1},\qquad
+   H_{k,r}=\prod_{a=1}^k\conj{P_a}{c_a},
+   \qquad \Lt_{k,r}^{ij}=[B,H_{k,r}].
+\]
+Write $H$ with adjacent inverse pairs removed:
+\[
+   c_1 e_1^{-1} c_2 e_2^{-1}
+            \cdots e_{k-1}^{-1} c_k\,
+                  e_{k-1}\cdots e_2 e_1 .
+\]
+Thus $\Lt$ has linear length. The difference of
+the two toggles of $j$ after $B$ has coefficient
+\[
+       s\sum_{a:r_a=1}(s+x_a)\prod_{b<a}\ell_b
+                           =s\ind_{x<r}.
+\]
+At $s=1$ the first differing bit identifies the unique
+successful term. At $s=0$ the prefactor vanishes.
+The register $p_0$ and all intermediate registers are
+restored.
+
+Choose $\Lt_{k,0}=1$ by free cancellation and
+$\Lt_{k,2^k}=W_{ij}(s)$. These conventions include
+$k=0$, when $D_{0,0}=W_{ij}(s)$. The layout for
+prefixes always uses the same $i,j$ and the beginning
+of the register path, dropping unused registers.
+
+\newpage
+\section{Carry propagation without stored context}
+\begin{lemma}\label{increment}
+For all $0\le r<2^k$ there is a path
+\[
+               \Lt_{k,r}D_{k,r}\Rt\Lt_{k,r+1}
+\]
+of polynomially many temporary edits, using $O(k+1)$
+peak and $O(k+1)$ wires.
+\end{lemma}
+\begin{proof}
+For $k\ge1$ put $r=2a$ or $2a+1$. Two identities
+suffice:
+\begin{align}
+  \Lt_{k,2a}&\Rt\Lt_{k-1,a},\label{even}\\
+  \Lt_{k,2a+1}&\Rt\Lt_{k-1,a}D_{k,2a}.\label{odd}
+\end{align}
+When the last threshold bit is zero, the final term of
+$H$ is empty and the last forward and backward steps
+cancel. For a one bit split $H$ as the preceding $H'$
+and $\conj{P_k}{c_k}$. This costs linear peak by
+inserting the cancelling prefix at only this one
+junction. By \eqref{prod} the new bracket is
+\[
+      [B,H']\;\conj{H'}{[B,\conj{P_k}{c_k}]} .
+\]
+The inner bracket is precisely a short form for the
+equality test of $2a$. Reroute to avoid $H'$ except
+at $j$ and commute it away from the conjugator.
+This proves \eqref{odd}, including $k=1$ with $H'=1$.
+For \eqref{even} at $k=1$ the word is already empty.
+
+An even increment follows from \eqref{even} and
+\eqref{odd} in reverse order of traversal. For an odd
+increment use \eqref{odd} and the selector split of
+Lemma~\ref{labels}:
+\[
+   \Lt_{k,2a+1}D_{k,2a+1}\Rt
+   \Lt_{k-1,a}D_{k,2a}D_{k,2a+1}\Rt
+   \Lt_{k-1,a}D_{k-1,a}.
+\]
+The recursive call is now on the \emph{entire} word.
+It gives $\Lt_{k-1,a+1}$. Use \eqref{even} backwards,
+or the full-threshold convention if $a+1=2^{k-1}$.
+The zero-bit increment is immediate.
+There are at most $k+1$ successive stages and a return
+pass of the same length. No earlier stage keeps any
+letters around the recursive call. Therefore the
+peak is the maximum of the linear stage bounds.
+\end{proof}
+\newpage
+\section{Compiler with a common output guard}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Normalize to the evaluator $A$ of the
+\href[page=6]{threshold.pdf}{quadratic proof}, keeping
+$x,s,t$ and computing each output in a fresh work bit
+$w_{o_\ell}$ when $s=t=1,w=0$. Fresh AND targets,
+copies using $s$, and toggles using $s,t$ suffice in
+$O(S+1)$ letters and wires. Take separate output wires
+$h_\ell$. Put
+\[
+  U=(s,t,(s+w_a)_a),\qquad X=W_{ij}(U),\qquad
+  V_A=A^{-1}\Big(\prod_\ell\T(w_{o_\ell},j\to h_\ell)\Big)A .
+\]
+Encode by $[X,V_A]$. Only $h_\ell$ change, by
+$x_i s t\ind_{w=0}C_\ell(x)$. Set $s,t,x_i$ to one
+and work and output to zero. This also proves the
+different-permutation claim.
+
+Let $P_r=[W_{ih}(U),\Lt^{hj}_{k,r}]$ using disjoint
+interiors, and $X_r=W_{ij}(F_{(r,0)})$ on base $(x,w)$.
+Then $P_0\Rt1$, $P_{2^k}\Rt X$, and
+$P_{r+1}\Rt P_r X_r$. For the last step use
+Lemma~\ref{increment} backwards, expand by \eqref{prod}
+and change the new bracket of short forms to the
+concatenated list. Merge duplicate $s$, permute and
+reroute to remove the conjugation as on page~8.
+
+At a complete assignment, transport $X_r$ under $A$.
+Inside the resulting bracket each output control $w_o$
+is known from the transported list. For output zero
+the bracket with its gate cancels by $s,s+w_o,w_o$.
+For output one replace that control by $s$, since the
+bracket with the difference cancels by $s,w_o,s+w_o$.
+Use \eqref{prod} at the end of the commuting output list,
+as proved on \href[page=6]{threshold.pdf}{page 6 of the
+threshold note}. Undo transport. Thus $[X_r,V_A]$
+has a common word for all equivalent evaluators.
+
+For two such evaluators $A,D$ reduce
+$[P_{r+1},V_A]^{-1}[P_{r+1},V_D]$ to the same expression
+at $r$ using \eqref{prod} and cancelling the common leaf.
+Start at $2^k$ and finish at zero. This transforms the
+two encodings with $2^k\poly(S+1)$ edits and linear peak
+and width, exactly as on \href[page=7]{threshold.pdf}{page 7}.
+Apply the paper's fixed-length simulation with at least
+five wires and twelve spare slots, costing $O(m)$ per
+edit. Choose $C$ to cover the peak and slack.
+\end{proof}
+
+\newpage
+\section{An optional shorter direct word}
+Allow single atoms that are fixed bounded XORs of
+nonempty monomials of bounded degree on base wires.
+Implement each monomial by a short form and the sum
+by concatenation on common endpoints with fresh interior
+registers. Take the empty word for zero.
+
+The proof of Lemma~\ref{forms} extends to these atoms.
+Allocate disjoint private register pools in the single
+atoms. The single- and two-atom assertions follow by
+bounded expansion using the already proved variable
+calculus. Explicitly distribute brackets by \eqref{prod},
+move each resulting product onto fresh interiors to
+drop its conjugator, sort and contract duplicate
+variables, and cancel matching monomials. The square-free
+expansion over $\F$ is unique by evaluating successively
+on the subsets of variables in increasing cardinality.
+This also cancels a bounded subtree of zero coefficient.
+All transformations of the bounded expressions cost
+constant peak and time. The larger induction uses
+only the single-atom inversions, the two-atom case and
+commutations on disjoint register paths. Permutation of
+atoms and contraction of duplicate variables follow
+as in Lemma~\ref{labels}.
+
+\begin{corollary}
+For a 3-CNF on $k$ variables with $b$ clauses, one
+may use two words of common length $O(k+b+1)$ on
+$O(k+b+1)$ wires with unequal products for satisfiable
+formulas and a four-slot path of length
+$2^k\poly(k+b+1)$ otherwise.
+\end{corollary}
+\begin{proof}
+Use the clause labels of
+\href[page=8]{threshold.pdf}{the threshold note} with
+a leading selector $s$. Take $W_{ij}(F)$ and identity.
+The same $J_r=[\Lt_{k,r}^{ih},W_{hj}(F)]$ argument
+works with short operands. In an unsatisfiable instance
+the bracket for a single assignment contains a
+falsified clause, $s$, and its at most three distinct
+assignment labels. Move these labels to a prefix,
+expose that prefix as a short child by Lemma~\ref{forms}
+or use the whole list if already bounded. Its product
+vanishes on all selector settings, so it cancels.
+Summing successive stages costs linear peak. Apply
+fixed-length simulation as before. Empty clauses may
+be handled by returning identical identities.
+\end{proof}
+This changes the direct word. For the \emph{original}
+paper's comparison keep its exact balanced construction
+and use the separate quadratic-peak result instead.
+
+\newpage
+\section{Rate and dependencies}
+\status{Conditional security consequence}
+At even $n\ge26$ use $d=n\binom{n-1}{2}$ ordinary
+positive Toffolis, $M=2n^4+5$ and $T=M^3$.
+In Assumption B the first $M$ letters are iid uniform
+and the public mark is independent and uniform over
+nonwrapping four-slot starts. Each ordinary step holds
+with probability one half, otherwise redraws a uniform
+window uniformly at its product, including self. The
+two observations expose the entire start, mark and
+terminal word after $T$ ordinary attempts with or
+without a compulsory initial redraw at the mark.
+Assume acceptance gap at most $2^{-n^\gamma}$ for a
+fixed $\gamma>0$ at every nonuniform polynomial size
+eventually, classically or for quantum tests of classical
+releases in the corresponding model.
+
+The \secB{} hybrid with Theorem~\ref{main} gives
+\[
+   \mathrm{gap}\ \le\
+   2^k\poly(S+1,m)\,d^m\,\frac{M-3}{M-m+1}\,
+               2^{-n^\gamma}+\text{finite-tape error}.
+\]
+Take $m=\lceil C(S+1)\rceil$. Put $h=S+\lambda+2$.
+For $p\gamma>1$ and $p\ge1$ a sufficiently large
+even width of order $h^p$ gives log loss
+$O(h\log h)=o(n^\gamma)$, and enough wires.
+For $0<\gamma\le1$ one may instead take
+$n$ the next even integer above
+$A(h\log_2 h)^{1/\gamma}$ for a large fixed $A$.
+The coefficient of $h\log_2 h$ in the log loss
+is at most $3C/\gamma+o(1)$ while $n^\gamma$
+is at least $A^\gamma h\log_2 h$.
+Take $A^\gamma>6C/\gamma+1$. The sampling errors
+can use $n^2$ independent bounded rejection trials
+per finite draw and legal defaults, for total error
+$\poly(n)2^{-\Omega(n^2)}$. Implementation can use
+fixed rational exponents and integer rounding, reducing
+the assumed exponent slightly if needed.
+
+\paragraph{Dependencies and scope.}
+The linear peak proof uses the stated temporary moves,
+the simultaneous output argument in the threshold note
+and the fixed-length simulation of the manuscript.
+The security consequence further uses its padding hybrid
+and the unresolved B. The compressed words implement
+controlled additions on arbitrary initial registers.
+The new content needed for this application is the
+space bound on the \emph{derivations}, including
+changes of the register path, cuts and increments.
+There is no polynomial bound here on the number of
+steps for arbitrary equivalent Boolean circuits.
+\end{document}

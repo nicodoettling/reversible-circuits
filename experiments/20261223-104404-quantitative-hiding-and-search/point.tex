@@ -1,0 +1,512 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A single hidden pattern and circuit equality}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\red}{\mathsf{red}}
+\newcommand{\Om}{\mathcal W}
+\newcommand{\B}{\mathsf B}
+\newcommand{\ep}{\mathsf E_{\mathrm{pt}}}
+\newcommand{\hh}{\mathsf H}
+\newcommand{\fr}[2]{\href[page=#1]{free.pdf}{#2}}
+\newcommand{\atomref}[2]{\href[page=#1]{../20261220-172938-additive-transport-bounds/proof.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink} Circuit equality at one hidden pattern\par}
+{\large A two-list decision assumption without a smaller walk or a verifier\par}
+
+\status{New formulation}
+Give the observer two positive-Toffoli circuits
+$X,Y$ of length $M$. Are their permutations equal?
+In the unequal case they always differ by the same
+simple kind of operation. On the output of $X$,
+toggle one specified bit precisely when two specified
+wires are one and a specified register of $k$ wires
+equals a private uniform pattern $z$. No other bit
+changes. This moves exactly a $2^{-k-2}$ fraction
+of all physical states.
+
+\begin{theorem}\label{main}
+Use the two explicit samplers on pages 2--3.
+Assume the project's product-word calculus and
+fixed-length simulation identified on pages 5--6.
+At stretched-exponential precision against nonuniform
+polynomial-size circuits,
+\[
+                 \boxed{\quad\ep\iff \B\ \land\ \hh.\quad}
+\]
+Here $\ep$ asserts hardness of the new equality
+experiment for some sufficiently small fixed
+pattern exponent. The condition $\hh$ is a worst-case
+SAT margin bound defined on page 3.
+The statement holds separately in the classical and
+quantum models for the same classical observations.
+\end{theorem}
+
+The implication $\ep\Rightarrow\B$ needs just the
+\href{squares.pdf}{square comparison} and the
+invariance of free reduction. With the
+\href{margin.pdf}{earlier equivalence theorem}
+and its project dependencies, $\ep$ is therefore
+equivalent to the manuscript's original equality
+assumption. The sampler uses no formula about
+another trajectory, no generator and no preliminary
+redraw layer.
+
+\status{Remaining security claim}
+The worst-case condition alone has not been shown
+to imply $\ep$ or B. The theorem characterizes a
+simpler distribution of the equality problem.
+These proofs are for independent review.
+
+\newpage
+\section{The complete public experiment}
+Use even $n\ge26$ and the $d=n\binom{n-1}{2}$
+positive Toffolis with distinct wires and unordered
+controls. Products act rightmost first on all
+physical inputs. Take $M=2n^4+5$, $w=M-3$,
+$T=M^3$. One attempt $K$ holds with probability
+one half, otherwise redraws a uniform nonwrapping
+window of length four uniformly at its original
+product, including self. Use $P=K^T$.
+All schedules and redraw coins are private.
+
+Fix rational $0<\rho<1/4$, let
+\[
+           k=\lfloor n^\rho\rfloor,\qquad
+           l=2(k+1)^4 .
+\]
+Use the \fr{2}{free reduction} $R=\red(X)$ that
+cancels adjacent copies of the same gate until
+none remain, and the set $\Om_a(R)$ of length-$a$
+words with this reduced list. Sample as follows.
+\begin{enumerate}
+\item Draw $X$ iid uniform conditional on
+$M-|\red(X)|\ge l$. Let $R=\red(X)$.
+Choose the answer by an independent fair coin.
+\item \textbf{Equal.} Give $(X,P(X))$.
+\item \textbf{Unequal.} Draw $Q$ independently
+uniform in $\Om_{M-l}(R)$ given $R$, and a uniform
+$z\in\bin^k$. Give
+\[
+                            (X,P(V_z Q)),
+\]
+using the explicit length-$l$ word $V_z$ on page 3.
+\end{enumerate}
+These ordered lists are the entire public data.
+The answer is equivalence on \emph{every} physical
+input. It is also whether there exists a path of
+at most $T$ legal edits, since the equal arm has
+its generated path and the unequal arm has none.
+
+The conditioning costs $e^{-\Omega(n)}$ by the
+\fr{8}{disjoint-pair estimate}. Use the
+\fr{2}{tree table} for the shorter conditional
+word. All sizes and draws fit for sufficiently
+large even $n$. Finitely many earlier widths can
+be omitted or use any fixed correctly labeled pairs.
+\newpage
+\section{The word and the two assumptions}
+Fix disjoint base wires $u,x_1,\ldots,x_k$ and
+register endpoints $a,b$. The desired action is
+\begin{equation}\label{toggle}
+              b\longmapsto b+a u\,[x=z]
+\end{equation}
+over $\F$, fixing every other wire. Choose $L$ the
+least power of two at least $8(k+1)$. Use factors
+\[
+       u,\quad f_1,\ldots,f_k,\quad u,\ldots,u
+         \quad\text{to length }L,\qquad
+       f_i=\begin{cases} x_i&z_i=1,\\
+                          u+x_i&z_i=0.
+              \end{cases}
+\]
+A single factor on endpoints $a,b$ adds $a f$ to
+$b$, using one Toffoli per summand. At any internal
+node use a fresh register $j$ and the commutator
+$A B A^{-1}B^{-1}$ of the two balanced halves
+on $a,j$ and $j,b$ respectively. Choose fresh
+registers in a fixed public order. For half products
+$F,G$ the two toggles of $b$ add exactly $aFG$
+and $j$ is restored even on dirty inputs. Induction
+gives \eqref{toggle}. The word has even length
+at most $2L^2$. Fill the remaining slots of $l$
+by a fixed repeated gate in pairs. Because $Q$ and
+$X$ have the same product, the two labels are exact.
+
+\paragraph{Rates.}
+The assertion $\ep$ asks for some such $\rho$ and
+one $\delta>0$ with prediction success at most
+$1/2+2^{-n^\delta}$ eventually for each polynomial
+size at all even widths. Classical tests are
+nonuniform Boolean circuits. Quantum tests have
+classical descriptions, clean ancillas and a fixed
+inverse-closed universal gate set including Hadamard,
+Pauli and Toffoli gates. No quantum advice is used.
+
+The premise $\hh$ asks that for some $0<\kappa<1$,
+at each sufficiently large description bound $A$
+for any fixed polynomial size, every randomized
+solver of that size has some Boolean circuit of
+description length at most $A$ on which SAT success
+is at most $1/2+2^{-A^\kappa}$. In the quantum
+model use quantum solvers at the same margin.
+\newpage
+\section{Why this decision assumption implies B and H}
+Recall B gives $X$ iid without conditioning, a
+uniform independent mark $I$ and $P(X)$ or
+$P(R_I X)$ where $R_I$ is the compulsory redraw.
+It asks for absolute acceptance gap at most
+$2^{-n^\gamma}$ for some fixed positive $\gamma$,
+at the same circuit budgets. A prediction excess
+is half the corresponding absolute gap after
+choosing the better orientation.
+
+In the unequal law the conditional distribution
+of the second list depends on the first only
+through $\red(X)$. At any fixed position prescribe
+$gg$ or $hh$ with $g=T(1,2\to3)$ and $h=T(4,5\to6)$.
+These give the same reduced list for every exterior.
+In particular the eligibility condition is identical.
+Given any test of the exterior and terminal, restrict
+the equality comparison to either prescription.
+The unequal-arm contributions cancel in the
+difference. Removing the conditioning then costs
+at most $O(d^2)e^{-\Omega(n)}$. Thus the ordinary
+fixed-square acceptance gap is at most
+\[
+           4d^2\,2^{-n^\delta}+O(d^2)e^{-\Omega(n)} .
+\]
+This follows also by multiplying the restricted
+expectations by $d^2\Pr(G_l)$, with $G_l$ the
+conditioning event. Average over insertions and
+apply \href[page=1]{squares.pdf}{the square theorem}
+to obtain B. This part uses no path result for
+Boolean circuits.
+
+For $\hh$, build the polynomial-size Boolean circuit
+that accepts a physical input if the two displayed
+outputs differ. Its description size is at most
+$n^D$ for a fixed integer $D$. A SAT solver with
+uniform margin at bound $A$ would decide the
+equality label at the same margin for
+$n=2\lfloor A^{1/D}/2\rfloor$. Choose
+$\kappa<\delta/D$. Infinitely many violations
+of the worst-case margin premise for this $\kappa$
+at one polynomial size contradict $\ep$, since
+$A$ is polynomial in $n$. This proves necessity.
+\newpage
+\section{The word comparison for zero or one witness}
+A 3-CNF $\Phi$ in exactly $k$ variables, allowing
+unit clauses by repetition, will be used only in
+the proof. Suppose it has at most $L-k-1$ clauses.
+Use the same balanced list as on page 3, initially
+with all $f_i=u$. Replace one trailing $u$ per
+clause $c$ by the bounded coefficient
+\[
+      C_c=u+\prod_{\lambda\in c} f(\lambda),
+             \qquad f(x_i)=u+x_i,\quad
+                       f(\neg x_i)=x_i .
+\]
+At $u=1$ the clause value is obtained. Expand the
+bounded XOR of monomials by concatenation and use
+the same product calculus within each monomial.
+Choose disjoint fresh interiors as necessary.
+This is the direct clause-product construction
+of \atomref{10}{Proposition 7}. Pad canonically to
+$l$ and call the word $V_\Phi$.
+
+\begin{lemma}\label{unique}
+For all sufficiently large $k$ the following
+connections are by legal four-slot rewrites at
+the fixed length $l$ and width $n$.
+\begin{enumerate}
+\item For unsatisfiable $\Phi$, $V_\Phi$ is
+connected to the fixed list $g^l$ of equal pairs.
+\item For a unique satisfying assignment $z$,
+$V_\Phi$ is connected to the specified $V_z$.
+\end{enumerate}
+The construction of $V_\Phi$ uses neither a witness
+nor the number of satisfying assignments.
+\end{lemma}
+
+\paragraph{Exact project inputs.}
+We use the \atomref{8}{product changes of form}
+and \atomref{9}{bounded coefficient rules} on
+pages 8--10 of the direct proof. They allow
+permutation of the factors, change of interior
+registers and of a product cut, expansion on
+a variable, and reduction of a bounded product
+by its Boolean polynomial. The
+\atomref{11}{fixed-length simulation} pads
+temporary derivations to a common length with
+at least twelve spare slots.
+\newpage
+\begin{proof}[Proof of Lemma~\ref{unique}]
+Expand the $k$ slots successively via
+$u=(u+x_i)+x_i$ as in the direct proof.
+Visit the resulting binary tree depth first.
+At a leaf the factor labels force one full assignment
+when $u=1$. A falsified clause gives product zero
+among its atom, the leading $u$ and the at most
+three labels of its variables. Permute these
+factors into a balanced eight-leaf subtree and
+use the bounded rules to cancel the subtree.
+The remaining ancestors cancel freely.
+
+On a satisfying leaf, handle a clause using the
+same leading $u$ and its variable labels. Their
+product times $C_c$ equals their product times $u$
+on every base assignment. At $u=0$ both vanish,
+and at $u=1$ the labels force the clause if their
+product is nonzero. Put these at most five factors
+in an eight-leaf subtree with arbitrary fillers.
+Reduce the two bounded expressions to a common
+word by the bounded coefficient rules, replacing
+$C_c$ by $u$. This leaves the labels available.
+Repeat for all clauses and restore the specified
+order, factor forms and interior registers.
+The resulting leaf is exactly the page 3 product
+before padding.
+
+All leaves disappear in the unsatisfiable case.
+If just one survives, keep this one word as
+context while resolving any remaining siblings.
+The full list has $O(k)$ bounded atoms. A balanced
+word uses $O(k^2)$ letters, and there are at most
+$k$ waiting siblings and one retained word.
+Changes of form use peak $O(k^3)$ and $O(k^2)$
+wires by the project calculus, with the same
+workspace reused between operations. The canonical
+suffix simulation therefore fits $l=2(k+1)^4$
+and $n$ wires eventually. These bounds count atoms,
+not the bit length of their variable names.
+\end{proof}
+
+\paragraph{Using the comparison.}
+Choose $\rho$ so $4\rho<\min(1,\gamma)$ with
+$\gamma$ the exponent of B. Then $l\le n^\zeta$
+eventually for some $4\rho<\zeta<\min(1,\gamma)$.
+The \fr{8}{shorter-word theorem} gives indistinguishability
+from the equal branch for each zero-witness word.
+\newpage
+For a unique witness, the same
+\fr{9}{one-edge density argument} compares
+$(X,P(V_\Phi Q))$ with $(X,P(V_z Q))$.
+For clarity, the initial reference word in
+that argument is $g^l Q$, with density at most
+$2(Md)^{l/2}$ relative to iid. At each step
+of the path replace its prescribed prefix by
+$g^l$ to recover the reference, draw $X$ given
+$\red(Q)$ and apply B to the chosen edit.
+This works for any two connected prefixes,
+since recovering $Q$ uses only the cut at $l$.
+The simple path has at most $d^l$ edges.
+
+Both bounds thus hold with error
+$\varepsilon\le2^{-n^\nu}$ for some fixed
+$\nu>0$, uniformly over the formulas at the
+chosen parameters. Otherwise one edge, a record
+and a test could be hardwired along an infinite
+sequence of widths. The estimate uses the classical
+postprocessing of a test, also valid for quantum
+acceptance probabilities.
+
+\section{An isolation experiment in the proof}
+Set $A=\lfloor k^{1/4}\rfloor$. On any Boolean
+circuit $C$ of description length at most $A$,
+pad the input to $A$ bits requiring unused bits
+zero. Pick $j\in[1,A+1]$ as below and impose
+a random affine binary system $h(v)=0$ with $j$
+output bits. Use all matrices and shifts uniformly.
+Encode acceptance and this system by a 3-CNF
+$\Phi$ with exactly one extension of each successful
+input to the internal wires. In detail, enforce
+each binary truth table by one clause per
+forbidden local assignment, express XOR rows by
+binary gates, and force the desired outputs.
+Use $O(A^2)$ variables and clauses before padding.
+Set every unused variable through index $k$ to
+zero. Thus the number of clauses is at most
+$k+O(A^2)\le L-k-1$. Padding creates no multiplicity.
+
+\paragraph{Isolation probability.}
+If the padded circuit has $N\ge1$ witnesses, choose
+$j$ with $2N\le2^j<4N$. For that $j$, let $Z$
+count surviving witnesses. Pairwise independence
+of the affine outputs gives the next estimate.
+\newpage
+\[
+ \Pr[Z=1]\ \ge\ \E Z-\E[Z(Z-1)]
+      =N2^{-j}-N(N-1)2^{-2j}\ \ge\ 1/8 .
+\]
+Distinct inputs have independent images since
+their difference is nonzero and the affine
+shift is independent. Choose $j$ uniformly to
+within a factor two by drawing from the next power
+of two and mapping excess choices to one.
+The unconditional isolation probability on each
+satisfiable circuit is at least $1/(16(A+1))$.
+This is the elementary isolation step in the spirit of
+\href{https://ics.uci.edu/~vazirani/ValVaz.pdf}
+{Valiant and Vazirani}. The algorithm need not
+recognize when isolation succeeded.
+
+\section{Squaring removes all sign and multiplicity issues}
+Fix a test $D$ of the two published gate lists.
+Let $p_0,p_1$ be its acceptance probabilities on
+the actual equal and unequal branches and put
+$\Delta=|p_0-p_1|$. For each fixed $\Phi$ define
+$p_\Phi$ by one different trial.
+\begin{enumerate}
+\item Shift all $k$ Boolean variables by a fresh
+uniform mask $a\in\bin^k$, i.e.\ flip literal signs
+to represent $\Phi(x+a)$. Call this formula $\Phi^a$.
+\item Draw $X,Q$ as in the actual unequal branch.
+Run $D(X,P(V_{\Phi^a}Q))$.
+\end{enumerate}
+For unsatisfiable $\Phi$, $|p_\Phi-p_0|\le\varepsilon$.
+For a unique witness $v$, the shifted formula has
+unique witness $v+a$, exactly uniform on all $k$
+bits. Thus $|p_\Phi-p_1|\le\varepsilon$.
+Nothing about the test is assumed for other formulas.
+
+Conditional on $\Phi$, generate two independent
+trials $B_1,B_2$ with mean $p_\Phi$, including
+fresh independent masks. Generate two further
+independent trials $D_1,D_2$ with mean $p_0$.
+Then
+\[
+   S=(B_1-D_1)(B_2-D_2)\in\{-1,0,1\},\qquad
+                   \E[S\mid\Phi]=(p_\Phi-p_0)^2 .
+\]
+\newpage
+It is essential to reuse the isolation formula
+but rerandomize the trials conditional on it.
+The mean is nonnegative even when there are many
+surviving assignments. Consequently
+\begin{align}
+  C\text{ unsatisfiable}&\ \Longrightarrow\
+                 \E S\le\varepsilon^2,\nonumber\\
+  C\text{ satisfiable}&\ \Longrightarrow\
+        \E S\ge\frac{(\Delta-\varepsilon)_+^2}{16(A+1)} .
+                                                 \label{sq}
+\end{align}
+The construction works with ordinary samples
+from quantum tests on classical data. It requires
+neither coherent queries nor a sign bit for the gap.
+
+\begin{proof}[Sufficiency in Theorem~\ref{main}]
+Assume B and $\hh$. Choose $\rho$ as on page 6
+and choose a sufficiently small rational
+\[
+              0<\delta<\min(\nu,\rho\kappa/4,1).
+\]
+If a test had $\Delta\ge2^{-n^\delta}$ infinitely
+often, let $\tau=2^{-\lceil3n^\delta\rceil}$ at
+such a width. Eventually the first bound of
+\eqref{sq} is at most $\tau/4$ and the second
+at least $2\tau$. Output SAT with probability
+\[
+                         \tfrac12+(S-\tau)/4 .
+\]
+This is a valid dyadic probability. On every
+input the margin is at least $\tau/8$ before
+finite simulation error.
+
+All samplers and tests have size polynomial in $n$,
+which is polynomial in $A$. Capping all finite draws
+and the high-success conditioning at polynomial
+time costs $e^{-\Omega(n)}$ or less in variation.
+On a conditioning timeout one can use a fixed
+eligible word, and all integer selection defaults
+can use valid choices so the labels stay exact.
+Thus the margin exceeds $2^{-A^\kappa}$ on infinitely
+many distinct $A$, contradicting $\hh$. This proves
+$\ep$ and completes the equivalence.
+\end{proof}
+\newpage
+\section{Interpretation and limits}
+\paragraph{The worst-case premise.}
+A bounded-error worst-case SAT lower bound against
+size $2^{A^\theta}$ eventually at every large
+description bound, for some fixed $\theta>0$,
+implies $\hh$ in the same model. A solver with
+larger minimum margin could be repeated independently
+$O(2^{2 A^\kappa})$ times for $\kappa<\theta$.
+Use a smaller positive exponent if needed. The
+\href[page=5]{margin.pdf}{earlier comparison}
+also explains the quantum witness-recovery version.
+An ordinary bounded-error polynomial-size lower
+bound alone gives no such precision by this proof.
+
+\paragraph{Why the decision question is specific.}
+The unequal pair always differs by multiplication
+on the left by a uniformly hidden pattern operation
+\eqref{toggle}. Equivalently, it swaps
+$2^{n-k-3}$ disjoint pairs of output points. It
+does not swap just one pair of physical states.
+The action is compact even though the number of
+swaps may be exponential. All other relations of
+the positive-Toffoli group play no role in the
+conditional law of $Q$, which uses free reduction.
+
+If the observer sees $X$ and can only query the
+forward and inverse permutations of $Y$, then
+$q$ classical adaptive queries give acceptance
+gap at most $q2^{-k}$. Fix $X$ and all query coins,
+run on the equal permutation, and inspect this
+deterministic list of queries. Each forward answer
+or inverse input can involve at most one hidden
+pattern before the first difference. Union bound
+over these patterns. This information-theoretic
+calculation is specific to the oracle view.
+
+\paragraph{Precise dependency for iO.}
+An independent proof of $\ep$ would give B by
+page 4, then Boolean iO subject to the project
+compiler theorem. This direction needs neither
+$\hh$ nor any hypothesis about the conditional
+tree sampler. The opposite direction in Theorem~\ref{main}
+uses B itself to compare connected words. The
+squared-score reduction is a worst-case consequence
+\emph{conditional on that comparison}. An independent
+derivation of B from SAT or ordinary one-wayness
+remains open.
+\end{document}

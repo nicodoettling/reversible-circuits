@@ -1,0 +1,497 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A classical instance for quantum search}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Bq}{\mathsf B_{\rm Q}}
+\newcommand{\Bc}{\mathsf B_{\rm C}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\Obf}{\mathsf{Compile}}
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\Tag}{\mathsf{Tag}}
+\newcommand{\Inv}{\operatorname{Inv}}
+\begin{document}
+{\LARGE\bfseries\color{ink} A classical function whose one-wayness\\[2pt]
+would imply Assumption B\par}
+{\large Polynomial input length, any preimage, and no oracle\par}
+
+\status{Main result for review}
+There is a family of explicitly specified deterministic polynomial-time
+functions $W_{k,p}$, for fixed positive integers $k,p$. Sample a
+uniform input, hand over the complete classical output, and ask for
+\emph{any} preimage. Use nonuniform polynomial-size quantum circuits
+with classical descriptions and no external quantum advice. Write
+$\mathsf{Hard}(W)$ if success is at most $2^{-n^\rho}$ for some fixed
+$\rho>0$ at all sufficiently large even widths, for each polynomial
+size. All lengths are polynomial in $n$. Then
+\[
+  \boxed{\quad \exists k,p\ \mathsf{Hard}(W_{k,p})
+         \quad\Longrightarrow\quad \Bq
+         \quad\Longrightarrow\quad \Bc .\quad}
+\]
+Here $\Bc$ is Assumption 53.2 and $\Bq$ allows quantum tests of
+the very same classical strings. The first arrow uses only
+functional correctness, including correctness of a reversible
+compiler. Even a compiler that discloses its entire source gives
+a valid implication, though it would give a poor candidate.
+
+\status{Conditional converse}
+Grant the Boolean path theorem in \secB{} and existence of a
+doubling pseudorandom generator secure to stretched-exponential
+precision against polynomial-size quantum tests. Then
+\[
+          \Bq\quad\Longrightarrow\quad
+                    \exists k,p\ \mathsf{Hard}(W_{k,p}).
+\]
+We use the manuscript's compiler at a larger width. We do not
+assume its security independently in this implication.
+
+\status{Boundary}
+The security of this particular function remains unproved.
+Existence of \emph{some} quantum-secure one-way function is
+insufficient as a premise for the argument given here. Ordinary
+negligible inversion probability would only give negligible
+distinguishing advantage. The cost of the Boolean iO theorem
+requires the stated stronger precision. The function differs from
+the endpoint map $(X,r)\mapsto(X,\mathsf{Walk}(X;r))$.
+
+\newpage
+\section{A sufficient condition for any one-way function}
+First separate the mathematical condition on the data from the
+choice of implementation. At width $n$ let $D_0,D_1$ be two
+classical laws on strings of the same length. For a finite signed
+measure $\nu$ of zero mass put
+$\|\nu\|_*=\max_{0\le f\le1}|\sum_z f(z)\nu(z)|=\tfrac12\|\nu\|_1$.
+Write $m\ge1$ and $L=2^m$. Take a deterministic function $F$ of
+a uniform classical input. Suppose an event of probability $1-\eta$
+in its generation, called normal, gives an output $y$ with a
+latent string $s\in\F^m$. The following three maps are efficient.
+\begin{enumerate}
+\item From $y$ and $s$ a map $R$ returns a valid preimage of $y$.
+\item A deterministic map $E(y,r)$ produces a record for
+      $r\in\F^m$.
+\item A sign $\sigma(y,r)\in\{-1,1\}$ is publicly computable.
+\end{enumerate}
+There may also be a private sign $b\in\{-1,1\}$ associated with
+the normal sample. With fresh uniform $r$, define
+\[
+ \nu(z)=\E\!\left[b\,\sigma(y,r)(-1)^{r\cdot s}
+                          [E(y,r)=z]\mid\mathrm{normal}\right].
+\]
+The following condition uses only a signed histogram over
+\emph{one random address}. It requires neither independent
+records nor a computational assumption on the encoding:
+\begin{equation}\label{eq:measure}
+  \Big\|\nu-\lambda (D_0-D_1)/2\Big\|_1\le\xi,\qquad \lambda>0.
+\end{equation}
+Use the full $\ell_1$ norm here since $\nu$ need not have zero mass.
+All coin lengths and circuits, including $m$, are polynomial in $n$.
+
+\begin{theorem}[A single signed identity suffices]\label{th:embed}
+For any quantum acceptance gap $g$ on $D_0,D_1$ there is an
+inverter for $F$ of polynomially related size with success
+\[
+                \Inv_F\ \ge\
+           (1-\eta)\big(\lambda |g|-\xi\big)_+^2 .
+\]
+This holds for many-to-one $F$ and any dependence between its
+records. It needs no sampling access conditional on $y$.
+\end{theorem}
+
+\newpage
+\begin{proof}
+Given $y$, prepare the uniform superposition over $r$. Compute
+$E$ reversibly, apply the public sign and the compute--phase--reverse
+operation for the chosen test, uncompute $E$ and apply Hadamards
+to the address. If the test has acceptance probability $p(z)$,
+the amplitude of output $s$ with workspace clean is
+\[
+             C=L^{-1}\sum_{r}(-1)^{r\cdot s}
+                      \sigma(y,r)(1-2p(E(y,r))).
+\]
+Its conditional expectation after multiplying by $b$ is
+$\sum_z\nu(z)(1-2p(z))$. The absolute value is at least
+$\lambda |g|-\xi$ since $|1-2p|\le1$. The probability of
+guessing $s$ is at least $\E[C^2\mid\mathrm{normal}]$ on
+average over normal samples. Apply Jensen's inequality, then
+run $R$ on the measured answer. No private sign is needed in
+the algorithm.
+\end{proof}
+
+\paragraph{A meaningful requirement on an independent source.}
+For a pre-existing hard function one can supply $E,\sigma,R$ or
+a randomized choice of the public maps with the coins fixed
+during the computation. A polynomially small $\lambda$ and
+stretched-exponentially small $\xi$ suffice. Matching the two
+positive laws separately is stronger than \eqref{eq:measure}.
+Cancellation is allowed. A statement that the two distributions
+merely have overlapping support is much weaker.
+
+\paragraph{Information check.}
+Let the two laws be statistically separated. With a deterministic
+optimal test, the same proof with unlimited computation gives
+a string recovery probability at least
+$(\lambda\TV(D_0,D_1)-\xi)_+^2$ on normal draws. For a given
+$y$, the squared Fourier amplitudes over all $s$ sum to one.
+Consequently
+\[
+ \E_y \max_u\Pr[s=u\mid y,\mathrm{normal}]
+          \ \ge\ (\lambda\TV(D_0,D_1)-\xi)_+^2
+\]
+where $y$ has the normal law. Exact secret recovery in this
+statement is justified even when other preimages suffice for
+inversion. A completely hidden, high-entropy secret cannot meet
+this condition at a large statistical gap.
+
+\newpage
+\section{An explicit instance}
+Let $n\ge26$ be even. Words consist of $M=2n^4+5$ positive
+Toffoli gates with unordered controls on distinct wires.
+Products act rightmost first. Start $X_0$ with independent
+uniform letters, choose a uniform nonwrapping four-slot start
+$I$ independently, and take $X_1$ a uniform redraw there at
+the same product, including self. Run $T=M^3$ attempts from
+$X_j$ to produce $Y$. Each holds with probability $1/2$ and
+otherwise redraws at a fresh uniform start. Release
+\[
+                        D_j=(X_0,X_1,I,Y).
+\]
+The best quantum gap $\delta$ satisfies $\beta\le\delta\le2\beta$
+for B's gap $\beta$, with polynomial overhead, by the independent
+third representative argument in
+\href[page=2]{quantum.pdf}{the companion note}.
+Let $\widetilde D_j$ be the finite-tape version, with
+$\widetilde D_1$ obtained by swapping fields of
+$\widetilde D_0$. Use $n^2$ rejection trials per finite draw
+and a fixed legal fallback. Each arm is within
+$\tau=\poly(n)2^{-n^2}$ in total variation of the ideal.
+Use a padded tape length $B_0=\poly(n)$, fixed independently
+of the arm, and write $S(j,U)$ for this algorithm.
+
+Fix integers $k,p\ge1$ and put $m=\lfloor n^{1/k}\rfloor$.
+Choose a public length-doubling map $G_j$ on $j$ bits for each
+$j$. Page~\pageref{sec:univ} fixes it universally. Take
+$\Tag(s)=G_m(s)$. A tree based on $G_n$ has a uniform root $K$
+of $n$ bits. Expand each node to two children and follow the
+bits of $r\in\F^m$ to a leaf. Expand that leaf repeatedly,
+emitting the second half and continuing with the first,
+until $B_0$ bits are obtained. Truncate the last block.
+Write $U_K(r)$ for this tape. Choose an independent binary
+$B_0$-by-$m$ matrix $A$ and $B_0$-vector $u$ uniformly.
+The following deterministic program has hardwired
+$s,a,K,A,u$ with $a$ an additional fair bit:
+\begin{equation}\label{eq:program}
+    P(r)=S\!\left(a+r\cdot s,\ U_K(r)+Ar+u\right).
+\end{equation}
+Use a common padded circuit format. The shift $u$ alone gives
+uniformity at a single address. Including $Ar$ gives pairwise
+independence even for the identically zero $G$.
+
+\newpage
+\section{From a planted string to any preimage}
+Let $C$ be the output of the exact Boolean compiler applied to
+$P$, including all parameters for public evaluation. For clarity,
+the compiler first forms the Boolean word, then uses the
+random padding and walk in \secB{}. Its security parameter is
+$n$. With common source size $S_0$, take the outer width to
+be the next even integer at least
+$(S_0+n+2)^p$ and large enough for the layout, padding
+and minimum width. Fix valid fallback choices for sampling.
+The source size includes room for all variants in the proof
+below, including the tree with a puncture and a stored record.
+All lengths are polynomial for fixed $p,k$. Exact evaluation
+holds for every choice of compiler coins.
+
+\paragraph{The planted problem.}
+Sample independent uniform $s,a,K,A,u$ and compiler coins. Publish
+\[
+                         y=(\Tag(s),C).
+\]
+A solution is any $s'$ with $\Tag(s')=\Tag(s)$. This is an
+ordinary classically verifiable relation. From only the classical
+description $C$ one may evaluate it reversibly at a superposition
+of inputs, using a universal evaluator and erasing workspace.
+
+\paragraph{A deterministic function with uniform input.}
+The input to $W_{k,p}$ consists of $m$ mode bits, $s$, all
+coins above except $s$, and a spare string $J$ as long as $C$.
+The input is uniform. Evaluate
+\[
+ W_{k,p}=
+ \begin{cases}
+       (\Tag(s),C) &\text{unless all mode bits vanish},\\
+       (\Tag(s),J) &\text{otherwise}.
+ \end{cases}
+\]
+The second line is a way of giving a preimage from a tag opening
+without reproducing any compiler randomness. On either line
+\emph{every} preimage opens the tag. Conversely any opening and
+the public output give a preimage by using zero mode bits, copying
+the displayed second field into $J$ and setting unused coins to
+zero. Thus inversion is exactly tag opening for this output law.
+The ordinary distribution of the planted problem differs by at
+most $2^{-m}$ from the output law of the function.
+
+The extra mode can be omitted for the search relation. It is
+included to make a literal any-preimage theorem. There is no
+requirement that the returned input be a typical preimage or
+reproduce the hidden tape.
+\newpage
+\section{Sufficiency without assuming security of a compiler}
+On normal draws let $E$ evaluate $C$, let $\sigma=1$ and let
+$b=(-1)^a$. At each $r$ the label $a+r\cdot s$ is fair and
+the input tape to $S$ is uniform even conditional on the label.
+Consequently
+\[
+  \nu(z)=\tfrac12\big(\widetilde D_0(z)-\widetilde D_1(z)\big).
+\]
+In Theorem~\ref{th:embed} take $\eta=2^{-m},\lambda=1$ and
+$\xi=2\tau$. For each original one-record quantum test of
+absolute gap $\beta_0$, the resulting inverter satisfies
+\begin{equation}\label{eq:fwd}
+       \boxed{\quad\Inv_W\ge
+          (1-2^{-m})(\beta_0-2\tau)_+^2 .\quad}
+\end{equation}
+One ignores $X_1$ in the record. The test can have ordinary
+classical logic. No reduction step assumes that $C$ hides $s$,
+that $G$ is random-looking or that $\Tag$ is one-way.
+The proof also permits replacing the compiler by any
+polynomial-length representation with exact public evaluation.
+
+\paragraph{Exact classical comparison.}
+Consider only inverters that ignore the tag, use the two
+Hadamard transforms with a deterministic classical record
+predicate, and output the special-mode preimage of the measured
+string. On normal draws the probability that the measured
+string equals the \emph{planted} $s$ is precisely
+\[
+                 2^{-m}+(1-2^{-m})g^2
+\]
+for predicate gap $g$ on the finite arms. This follows by
+expanding the square as in
+\href[page=4]{quantum.pdf}{Theorem 2 of the companion note},
+using the independent affine offsets at any two distinct
+addresses. Equality is for string recovery, since collisions of
+the tag can increase inversion success. For unrestricted quantum
+inversion one must also account for other preimages, the public
+source representation and all coherent computations an algorithm
+may perform. That is the purpose of the converse.
+
+\paragraph{A useful boundary case.}
+When $G$ is identically zero the tag can be opened by any
+string. The relation is trivial even though the displayed signed
+identity holds exactly for the finite arms. Functional correctness
+alone does not prove security of the search problem.
+
+\newpage
+\section{One universal expansion}\label{sec:univ}
+For a length $j$ write $\alpha(j)$ for the best quantum
+acceptance gap of $G_j(U_j)$ versus uniform on $2j$ bits
+at the polynomial size needed in a given argument. A
+quantitative generator has $\alpha(j)\le 2^{-j^\theta}$ for
+some fixed $\theta>0$ for every polynomial size eventually.
+The assumption is on tests of classical samples.
+
+Use the universal expansion in the
+\href[page=6]{../20261221-192122-committed-sat/proof.pdf}
+{earlier formula construction}, specialized to output length
+$2j$. Here is its argument for quantum tests.
+Set $a_0=\lfloor\sqrt j\rfloor$. Split the first $a_0^2$ seed
+bits into $a_0$ disjoint blocks of $a_0$ bits. Enumerate binary
+descriptions of deterministic programs paired with an integer
+$d\ge1$ in unary, in length-lexicographic order. Use the first
+$a_0$ descriptions. A valid program starts on the first
+$t=\lfloor a_0^{1/d}\rfloor$ bits of its block. Allow $a_0$
+simulated steps per invocation. Interpret a $2t$-bit output
+as the next $t$-bit state and the next $t$-bit output block.
+Use zeros on malformed output or timeout, and the zero stream
+for an invalid description. Generate $\lceil2j/t\rceil$ blocks,
+truncate to $2j$ bits and XOR all streams. Fix a standard
+deterministic Turing machine encoding and bounded simulator.
+This specifies a uniform polynomial-time algorithm.
+
+If any uniform quantitative generator exists, the enumeration
+eventually contains its program with a fixed $d$ exceeding its
+time exponent. For this component $t=\Theta(j^{1/(2d)})$.
+Replace each successive expansion by a uniform pair, in
+chronological order. At each change the input state is uniform
+and independent of the earlier emitted blocks. A test of the
+whole stream yields a test of one expansion by sampling other
+blocks and computing the suffix. This costs a polynomial in
+$t$ and loses only the number of blocks in advantage. XOR
+with all other independent streams preserves this conclusion.
+Hence the fixed $G$ is quantitative with a possibly smaller
+exponent. No theorem about constructing generators from
+arbitrary one-way functions is needed.
+
+\newpage
+\section{The cost of exposing the whole program}
+Assume the quantitative generator in the preceding section.
+Fix any polynomial-size quantum inverter. All gaps below allow
+polynomially larger circuits. Set $B_1=\lceil B_0/n\rceil$,
+and let $\omega$ be the quantum iO gap of the outer compiler
+on equivalent padded sources. We use \emph{only} classical
+challenges for its security. Write $\delta$ for the ideal
+symmetric record gap at a sufficient polynomial size.
+
+\begin{theorem}[Upper bound on every inverter]\label{th:upper}
+For the stated $W_{k,p}$, inversion success is at most
+\begin{equation}\label{eq:reverse}
+  2^{-m}+2^{-m}+\alpha(m)
+  +2^m\left(2\omega+2(m+B_1)\alpha(n)+\delta+2\tau\right).
+\end{equation}
+The first term covers the special mode. The second bounds
+membership in the image of the doubling map for a uniform tag.
+The size cost is polynomial even though the advantage cost
+contains $2^m$.
+\end{theorem}
+\begin{proof}
+On the normal mode record only the success of opening the
+tag, which is efficiently testable even if the opening is
+different from $s$. For $i=0,\ldots,2^m$ change the program
+to use label zero at the first $i$ addresses in binary order,
+keeping its original label elsewhere. Each program needs only
+one comparison against a hardwired threshold. Use the same
+source size throughout. At the end the program has a description
+independent of $s,a$, with the label expression removed or
+its inputs set to constants at the last change by functional
+equivalence.
+
+\newpage
+\subsection*{A single change to a public program}
+To pass one address $r_*$ do the following.
+\begin{enumerate}
+\item Replace the source inside the compiler by a punctured
+implementation. It hardwires the sibling seeds along the path
+to $r_*$ and the single actual answer there. Every other
+address descends from a sibling, so all evaluations are
+unchanged. This costs $\omega$. In the last step back to a
+regular implementation choose the final source with $s,a$
+removed. No additional compiler change is needed.
+\item With only the siblings and the special answer in the
+punctured source, replace the leaf tape at $r_*$ by uniform,
+at cost $(m+B_1)\alpha(n)$. To see this, replace the $m$
+tree expansions along the path from the root down, then the
+$B_1$ stream expansions in order. At each step the input state
+is uniform independent of all earlier side data. Given a
+doubling challenge one can generate siblings and remaining
+expansions, compile the source and verify the tag opening.
+The independently chosen $s,a,A,u$ and tag may all be
+included. No seed of an ancestor is included.
+\item The special answer can now be sampled directly as
+$\widetilde D_{a+r_*\cdot s}$. Change it to
+$\widetilde D_0$ at cost at most $\delta+2\tau$.
+When the arms differ, a single classical record fills this
+literal. The punctured source, its compilation, the tag and
+the opening check are all generated efficiently. No knowledge
+of the coins behind that record is needed.
+\item Restore the real leaf distribution conditional on siblings
+with the new label by reversing the generator comparison.
+Return to the next regular source by functional equivalence.
+These steps cost another $(m+B_1)\alpha(n)+\omega$.
+\end{enumerate}
+All the reductions can fix the changed address nonuniformly.
+Taking a sum over addresses requires no exponentially long
+description or computation. At the end the entire published
+code is independent of the tag. Replace $\Tag(s)$ by uniform
+at cost $\alpha(m)$, computing the code independently and
+checking the proposed opening. At most $2^m$ of the $2^{2m}$
+uniform strings have preimages. This proves \eqref{eq:reverse}.
+\end{proof}
+
+\paragraph{Why the public code matters.}
+The number of addresses has disappeared from the cost of the
+oracle comparison in the companion note. Here the inverter sees
+the code itself. The hybrid above pays one term per address.
+Puncturing after exposing an unmodified key, or publishing the
+root seed together with a puncture, would not justify step 2.
+The evaluation of the program can be coherent even though all
+challenge strings in this proof are classical.
+
+\newpage
+\section{Parameter audit and iO}
+Suppose $\Bq$ holds with exponent $\gamma>0$. In the
+manuscript's iO proof all intermediate samples are classical.
+The postprocessing in the one-edge bound simulates classical
+fields and runs the given test once. The Boolean path comparison
+telescopes expected acceptance on a fixed sequence of circuits.
+Nonuniform choice of the edge, context and simulation coins
+remains valid for quantum acceptance probabilities. Thus under
+the same Boolean path theorem the proof applies to our quantum
+tests of classical outputs. No rewinding or copying of a
+quantum input is involved.
+
+In detail, for outer width $N$, logical word length
+$l=\Theta((S_0+1)^3)$, input count $m$ and the path polynomial
+$h$, the manuscript bounds the ideal gap by
+\[
+  2^m h(S_0,l)\,
+   \left(N\binom{N-1}{2}\right)^l
+   \frac{2N^4+2}{2N^4+6-l}\,\beta_{\rm Q}(N).
+\]
+Rejection cutoffs add $O(\poly(N)2^{-N^2})$. Take a fixed
+$p$ with $p\gamma>4$ so the outer width on page 5 gives
+$\omega\le2^{-n}$ eventually. All source constructions have
+polynomial size and the template can be padded to a common
+polynomial bound chosen before this outer width. The use of
+the outer compiler is confined to this reverse implication
+as a \emph{security} claim.
+
+Let $\theta$ be the exponent of the universal doubling map.
+Choose a fixed integer $k$ with
+$1/k<\min\{\gamma,\theta,1\}$. In \eqref{eq:reverse} every
+term multiplied by $2^m$ remains stretched-exponentially small,
+since $\delta\le2\beta_{\rm Q}$ and $m=\lfloor n^{1/k}\rfloor$.
+The unmultiplied term $\alpha(m)$ is at most $2^{-m^\theta}$
+eventually, as $n$ is polynomial in $m$. This proves the
+conditional converse for every fixed polynomial inversion
+budget, with one common positive exponent. Conversely
+\eqref{eq:fwd} gives $\Bq$ from any one such hard family.
+
+\paragraph{What remains open.}
+To obtain iO from a familiar independent problem, one route
+is to prove \eqref{eq:measure} for an independently hard
+function. A second is to prove the one-wayness of this
+particular $W$ by independent means. This note establishes
+neither missing statement. Its upper bound explains the
+strength of the new assumption and its lower bound lets one
+use it without assuming iO security. The Boolean path theorem
+remains a manuscript proof pending independent review.
+\end{document}

@@ -1,0 +1,392 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Entropy of the initial Toffoli word}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Log}{\log_2}
+\newcommand{\previous}{\href{erasure.pdf}{the simultaneous coupling note}}
+\begin{document}
+{\LARGE\bfseries\color{ink} How much of the original word is hidden?\par}
+{\large A statistical entropy bound even with block products and multisets\par}
+
+\status{Author result for review}
+Start an ordinary Toffoli walk from an iid gate list $X$ and
+release the entire terminal list $Y$. Split $X$ into consecutive
+blocks of length
+\[
+           b=\lfloor n/(\ln n)^4\rfloor
+\]
+with a possible shorter last block. Also reveal the
+\emph{multiset} of gates in each block and its ordered product.
+Denote these extra data by $B$. Even with unlimited computation
+an observer still has substantial uncertainty about $X$.
+
+\begin{theorem}[A high probability bound]\label{th:main}
+For absolute constants $c,C>0$ and all sufficiently large
+even $n$, there exists a subprobability law
+$\mu'\le\mathcal L(X,Y,B)$ of mass at least $1-e^{-cn}$
+such that
+\[
+      \sum_{y,b'}\max_x \mu'(x,y,b')\ \le\ 2^{-k},
+      \qquad
+      k=\left\lfloor M(\Log n-C\Log\Log n)\right\rfloor.
+\]
+Consequently any procedure listing at most $L$ guesses
+for $X$ from $(Y,B)$ succeeds with probability at most
+$e^{-cn}+L2^{-k}$. An independent public binary matrix
+can extract $k-2n$ bits within $e^{-\Omega(n)}$ of uniform
+jointly with the matrix and $(Y,B)$.
+\end{theorem}
+
+This is an average conditional smooth min-entropy bound,
+with the smoothing convention specified in the display.
+Revealing the multisets alone leaves at most
+$\sum_j\Log(b_j!)\le M\Log b$ bits of order information,
+where $b_j$ are the block lengths. Thus the leading term
+is sharp in this model. No claim is made that every
+specific ordering bit is hidden. In particular a public
+hash can hide almost all order information and still omit
+the bit that matters for B.
+
+\newpage
+\section{Use a short piece of the reversed trajectory}
+At even width $n\ge26$ use $d=n\binom{n-1}{2}$ positive
+Toffoli gates with unordered controls and distinct wires.
+Words act rightmost first. Set $M=2n^4+5$, $w=M-3$,
+$T=M^3$. Each attempt holds with probability $1/2$ and
+otherwise makes a proposal at a uniform nonwrapping start.
+A proposal redraws the four letters uniformly at their
+current product, including self. Each kernel is symmetric,
+so the iid start is stationary and the pair can equivalently
+be generated starting at $Y$ and ending at $X$.
+
+Write $a=\ln n$ and
+\[
+       h=\lfloor n^2/a^6\rfloor,\qquad
+       b=\lfloor n/a^4\rfloor,\qquad
+       D=\lceil 20\sqrt h\,a\rceil .
+\]
+Ignore the event of fewer than $wh$ proposals, which
+has probability $e^{-\Omega(T)}$. Condition on enough
+proposals. In the reversed trajectory, let $Z$ be the
+word immediately before the final $wh$ proposals.
+It is iid. These last proposals, including all their
+tapes, are independent of $(Y,Z)$ because their number
+is fixed and the lazy coins are independent.
+
+Give the $M$ slots of $Z$ distinct labels, and follow
+only the independent uniform shuffle components of these
+proposals, ignoring gate values and all corrections on
+constrained pairs. Write $P$ for the final permutation
+of labels and $PZ$ for the corresponding gate list.
+We need the following three ingredients.
+\begin{enumerate}
+\item The ideal $P$ is independent of $(Y,Z)$ and has small
+maximum point probabilities after removing small mass.
+\item With high probability $PZ$ differs from $X$ in only
+$O(M/a)$ letters, and all but $O(M/a)$ labels travel
+distance at most $D$ in $P$.
+\item Except on small mass, $P$ can be specified given
+$(X,Z)$ with $O(M)$ extra bits, and $B$ can be specified
+given $Z$ with $O(M\Log a)$ bits.
+\end{enumerate}
+Only the proof uses labels, the intermediate word and
+the extra descriptions.
+
+\newpage
+\section{Comparing the ideal shuffle with adjacent swaps}
+We give the needed censoring argument to specify the exact
+discrete comparison. The relevant background is
+\href{https://arxiv.org/pdf/1309.3873\#page=15}
+{Lacoin, Proposition 3.6} and
+\href{https://arxiv.org/pdf/2304.02588\#page=7}
+{Nestoridi, Priestley and Schmid, Lemmas 3.1--3.2}
+on adjacent and block shuffles.
+
+Order permutations by all prefix counts
+\[
+                N_{i,j}=\#\{t\le i:\ P(t)\le j\}.
+\]
+Larger counts are higher, so the identity is maximal.
+An adjacent heat bath $A_i$ sorts positions $i,i+1$
+in ascending or descending order with a fair coin.
+It takes increasing functions to increasing functions.
+For a fixed $j$, the new count at $i$ is respectively
+\[
+       \min(N_{i-1,j}+1,N_{i+1,j}),\qquad
+       \max(N_{i-1,j},N_{i+1,j}-1).
+\]
+All other counts are unchanged. The two orders at a
+fixed pair are comparable. If a law has increasing
+density $f$ relative to uniform, its density after
+the update is $A_i f$, still increasing by symmetry.
+For any increasing $g$,
+$\langle f,g\rangle\ge\langle A_i f,g\rangle$,
+since the difference on each pair is a nonnegative
+multiple of the product of two differences of the
+same sign.
+
+A uniform shuffle of a four-slot interval is a limit
+of adjacent heat baths inside it, in repeated sweeps
+starting with its leftmost edge. This follows from
+irreducibility and a positive holding probability on
+the 24 orders. It preserves increasing functions and
+increasing densities and can only lower expectations
+of increasing functions from such a density. Consequently
+one may replace a four-slot shuffle by its first
+adjacent heat bath, or omit it, increasing the resulting
+law in stochastic order. For a sequence of replacements,
+use monotonicity of the common suffix and the increasing
+density of the prefix. This comparison holds conditional
+on any schedule, starting at the identity.
+
+The unconditional density of the ideal shuffle is
+increasing. For a threshold $u$ the set
+$A=\{\pi:\Pr[P=\pi]>u\}$ is therefore increasing.
+Bounding the mass of this set under a censored law
+will bound the mass above $u$ in the actual ideal law.
+
+\newpage
+\section{Many independent intervals in the censored process}
+Use the Poisson construction of page 9 of \previous{}
+with time $h$. For now do not condition on the ring count.
+Split the first $b\lfloor(M-2)/b\rfloor$ slots into
+$J=\lfloor(M-2)/b\rfloor$ full intervals. At each ring
+keep only the adjacent heat bath on the first two
+positions if both lie in the same full interval.
+This gives independent adjacent processes with each
+edge ringing at rate one. The discarded suffix has
+fewer than $b+2$ slots.
+
+\begin{lemma}[One interval]
+For an interval of length $b\ge2$ the distance to the
+uniform ordering after time $h$ is at most
+$C b^4 e^{-2h/b^2}$.
+\end{lemma}
+\begin{proof}
+Couple the top, bottom and an initially uniform ordering
+by using the same ringing edges and sorting coins.
+For each height $N_{i,j}$ the expected drift conditional
+on the state is $(N_{i-1,j}+N_{i+1,j})/2-N_{i,j}$.
+The differences of top and bottom have zero boundary
+values. Weight their sum by $\sin(\pi i/b)$ and sum over
+all internal $i,j$. The expectation decays at rate
+$1-\cos(\pi/b)\ge2/b^2$ by the sine recurrence.
+Its starting value is at most $b^3$. If the extremal
+chains have not coalesced, this nonnegative sum is at
+least $\sin(\pi/b)\ge2/b$. Markov's inequality and
+the monotone coupling give the result.
+\end{proof}
+
+Independently couple each interval to uniform with
+mismatch probability at most $e^{-\Omega(a^2)}$, since
+$h/b^2$ is of order $a^2$. Except with probability
+$e^{-\Omega(n)}$, at most $s=\lceil J/a\rceil$
+intervals mismatch. Indeed a union bound over subsets
+gives $\binom{J}{s}\exp(-\Omega(sa^2))$.
+For any set $A$ of full permutations the censored
+probability of $A$ is at most
+\[
+               e^{-\Omega(n)}+|A|\,2^J (b!)^{-(J-s)}.
+\]
+For a particular permutation specify which intervals
+may mismatch and require the independent uniform
+outputs on every other interval to agree. No conditioning
+on a successful coupling is needed for this count.
+
+\newpage
+Apply the comparison on page 3 for each schedule and
+condition the ideal law on exactly $wh$ proposals.
+The probability of that count is at least $c/\sqrt{wh}$,
+so for every increasing $A$ we obtain
+\[
+    \Pr[P\in A]\le e^{-\Omega(n)}+|A|\,u,\qquad
+    u=C\sqrt{wh}\,2^J(b!)^{-(J-s)}.
+\]
+Here and henceforth $P$ denotes the ideal shuffle with
+the specified fixed proposal count. Apply this inequality
+to its own upper level set from page 3. Truncating each
+atom at $u$ removes mass at most $e^{-\Omega(n)}$.
+By $\Log(b!)\ge b\Log b-O(b)$,
+\begin{equation}\label{eq:mass}
+            -\Log u\ \ge\ M\Log n-O(M\Log a).
+\end{equation}
+This truncation can be implemented for the analysis
+by an independent retention coin depending on $P$.
+It preserves the product form with the earlier history.
+
+\section{How far can the physical walk differ?}
+Use the representation by random bijections in
+\href[page=3]{erasure.pdf}{Lemma 2 of the coupling note}.
+Every initial label whose trajectory has no dangerous
+contact follows its ideal path throughout with the same
+gate value. Indeed, while at least eleven wires occur
+and its gate is disjoint from the other three, any
+correction of a constrained pair affects only the others.
+For the iid starting word $Z$, apply
+\href[page=10]{erasure.pdf}{Lemma 7 of the coupling note}
+and its spatial tail bound with all slots as potential
+starting positions. Except on $e^{-\Omega(n)}$ mass the
+number of labels with a dangerous contact is at most
+\[
+             O\left(M\sqrt h/n+n(h+n)\right)=O(M/a).
+\]
+Thus $PZ$ and $X$ disagree in at most this many places.
+
+For completeness also bound the displacement in the ideal
+shuffle. On the circle a tagged label, lifted to integer
+positions, makes a mean-zero jump of magnitude at most
+three at rate four, independently of its past displacement.
+The exponential moment of that displacement at parameter
+$|t|\le1/3$ is at most $\exp(Cht^2)$ by Taylor expansion
+of the compound Poisson moment. Its tail beyond $D$
+is $e^{-\Omega(a^2)}$ by taking $t$ of order $D/h$
+with a sufficiently small constant.
+Away from the boundary, the same estimate up to the
+light-cone error applies on the line. Use the spatial
+tail argument from page 9 of \previous{} again. Count
+the $O(h+n)$ boundary slots in full. At most $O(M/a)$
+labels exceed the displacement bound except on
+$e^{-\Omega(n)}$ mass. Intersect all these good events.
+
+\newpage
+\section{Encoding the ambiguity}
+We need two more properties of iid words. First, in $Z$
+there are at most $O(M/a)$ slots with another occurrence
+of the very same gate within distance $2D$. The probability
+for one slot is at most $4D/d$. Partition by residues modulo
+$4D+1$ and apply the exponential moment argument of
+\previous{}, giving $O(MD/d+nD)$ exceptions with
+failure probability $e^{-\Omega(n)}$.
+
+Second, in $X$ there are at most $O(M/a)$ slots whose
+gate shares a wire with another in its own $b$-block.
+The probability per slot is at most $9b/n$. The
+blocks are independent, so partition by the position
+within a block, giving $O(Mb/n+nb)$ exceptions with
+the same failure bound. Here $X$ is marginally iid
+even after conditioning on enough proposals. We use
+unconditional failure bounds before intersecting events.
+
+\paragraph{Recovering $P$ given $X,Z$.}
+Mark the terminal slots with a discrepancy between $PZ$
+and $X$, a long label displacement, or an initial
+label with a nearby duplicate. There are $O(M/a)$ of
+them. Send their indices and the initial labels that
+landed there using $O(M)$ bits. In every remaining slot
+$i$, the matching gate $X_i$ occurs uniquely in $Z$
+within distance $D$ of $i$, since two occurrences there
+would be within $2D$ of one another. This identifies
+the initial label at every slot. Hence there are at
+most $2^{O(M)}$ possible $P$ for fixed $X,Z$ on the
+good event.
+
+\paragraph{Recovering $B$ given $Z$.}
+For each initial label in $Z$ record its destination
+block under $P$. Except for $O(M/a)$ labels, there are
+$O(1+D/b)=O(a^2)$ alternatives by the displacement
+bound. Use explicit indices for the exceptions. This
+costs $O(M\Log a)$ bits. Correct the resulting block
+multisets at the $O(M/a)$ discrepancies by recording
+a block, a deleted letter and an added letter per
+discrepancy. This costs $O(M)$ bits. From the corrected
+multisets we know which letters share a wire with
+another occurrence in the same block. Give their ordered
+lists within blocks, costing $O(M)$ more bits. All
+remaining letters commute with every other letter
+of the block, so the data determine each block product.
+This is a count of possibilities. It needs no equality
+algorithm for large arbitrary circuits.
+
+\newpage
+\section{Guessing and extraction}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Keep the clipped probability law for $P$ from
+\eqref{eq:mass} and restrict the full experiment to the
+good events above. Write $\mu'$ for the resulting
+subprobability law, also omitting the rare short schedules.
+The union bound on lost mass is $e^{-\Omega(n)}$.
+For any fixed $y,z,x,b'$ the mass with
+$Y=y,Z=z,X=x,B=b'$ is at most
+\[
+           \Pr[Y=y,Z=z]\ 2^{O(M)}u ,
+\]
+where the probability on the right can use the normalized
+experiment given enough proposals. Indeed $P$ was
+independent of $Y,Z$ before any restrictions and at most
+$2^{O(M)}$ of its possible values remain. For each fixed
+$z$, at most $2^{O(M\Log a)}$ different $b'$ can occur.
+Sum the maxima over $y,z,b'$ to obtain
+\[
+      \sum_{y,b'}\max_x\mu'(x,y,b')
+                \le 2^{O(M\Log a)}u\le 2^{-k}.
+\]
+In fact the estimate permits giving $Z$ to the observer
+as well. The list bound follows by summing over at most
+$L$ responses.
+
+For extraction encode the word injectively in fixed-length
+bits, and use an independent uniform binary matrix $H$
+with $l=k-2n$ rows. For fixed side information $v=(y,b')$
+of positive mass $p_v$ in $\mu'$, let $q_v$ be its
+normalized conditional word law. Distinct words collide
+under the hash with probability $2^{-l}$. Thus the
+expected sum of squared deviations of the hashed
+probabilities from $2^{-l}$ is at most
+$\sum_x q_v(x)^2\le\max_x q_v(x)$.
+Cauchy--Schwarz over outputs and then over $v$ gives
+average total variation at most
+\[
+       \tfrac12\sqrt{2^l\sum_v p_v\max_x q_v(x)}
+                             \le 2^{-n-1}.
+\]
+Restoring the discarded mass to both experiments adds
+at most $e^{-\Omega(n)}$ in total variation.
+\end{proof}
+
+\paragraph{What remains hidden in B.}
+In the marked game the observer sees $X$ itself.
+The bound here concerns extraction from private $X$
+given $Y$ and public coarse information. It gives no
+uniform guarantee on the individual ordering of a
+particular quadruple after all other initial letters
+have been exposed.
+\end{document}

@@ -1,0 +1,495 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}From clock leakage to Assumption B}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\clocknote}{\href{../20261221-141808-unmarked-clock/proof.pdf}{the clock comparison}}
+\newcommand{\ubit}{\href{../20261221-190306-unmarked-bit/proof.pdf}{the unmarked-bit note}}
+\newcommand{\leak}{\href{../20261221-185727-one-way-leakage/proof.pdf}{the general inversion note}}
+\newcommand{\intervals}{\href{../20261221-191204-witness-information/proof.pdf}{the interval argument}}
+\newcommand{\witness}{\href{../20261221-190736-worst-case-witness/proof.pdf}{the worst-case witness note}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\inv}{\operatorname{Inv}}
+\newcommand{\aux}{\operatorname{Aux}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+{\color{ink}\huge\bfseries One-wayness with a hidden walk length\par}
+{\large A sufficient inversion assumption for the original Toffoli walk\par}
+\medskip
+
+\section{The experiment in plain terms}
+Draw a uniform key $x$ and reveal a public image
+$h(x)$. For every bit of $x$ generate independent
+pairs of full reversible circuits. In each pair
+the first circuit is uniformly random. The second
+comes from performing $T$ ordinary local updates
+if the bit is zero and $2T$ if it is one.
+Give all pairs to the observer in rows indexed by
+the bit positions. The goal is to find \emph{any}
+preimage of the public image.
+
+\begin{theorem}\label{th:main}
+If this task has inverse-polynomial failure for
+every nonuniform polynomial-size circuit for one
+choice of $h$ and the parameters on page 2, then
+Assumption B holds at its original horizon $T=M^3$.
+\end{theorem}
+
+This is an efficiently sampled and verified inversion
+problem. It needs no marked location, phase label,
+path certificate or conditioning promise. On page 6
+we give a length-preserving deterministic function
+whose ordinary weak one-wayness is equivalent to
+the new assumption. Page 8 fixes a possible $h$
+using only the walk and binary linear maps.
+
+\paragraph{The price.}
+The input to the inversion problem is much larger
+than the walk width. The proof gives a converse
+at stretched-exponential circuit size in that width.
+At the original polynomial size, a different single
+fair bit gives an exact two-way comparison with B
+on page 9.
+
+\paragraph{Status.}
+The reductions are proved below or linked to their
+precise dependencies. The required inversion lower
+bound is open. The existence of unrelated one-way
+functions does not establish that the additional
+observations are safe to reveal.
+
+\newpage
+\section{Parameters and public information}
+For even $n\ge26$ use $d=n\binom{n-1}{2}$ ordinary
+Toffolis with two positive unordered controls distinct
+from the target. Rightmost gates act first. Put
+\[
+ M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i .
+\]
+Each $R_i$ uniformly redraws the nonwrapping window
+of four gates at $i$ among ordered quadruples of the
+same product, including self. All coins are private.
+For an iid uniform root $X$ write $\mu_t$ for the
+joint law of $X$ and its output after $t$ attempts.
+Write $\Delta_T(s)$ for the optimal absolute gap
+between $\mu_T$ and $\mu_{2T}$ at size $s$.
+The marked gap $\beta_T(s)$ in \main\ compares
+$(X,I,Y)$ with and without a compulsory initial
+redraw at an independent uniform mark $I$ before
+the $T$ attempts.
+
+For a fixed rational $0<\delta<1$ put
+\[
+ L=n2^{\lfloor n^\delta\rfloor},\qquad m=L^8,\qquad
+ R=2^{\lfloor n^{\delta/2}\rfloor},\qquad N=mR^2.
+\]
+Use any uniformly polynomial-time $h_n$ on $m$
+bits with output length at most $2m$ fixed at
+each width. Draw $x$ uniformly from $\bin^m$.
+Supply $h_n(x)$ and $R$ samples per bit as on
+page 1. The array has $mR$ pairs. Let $\aux_n(s)$
+be the maximum success in producing any $x'$ with
+$h_n(x')=h_n(x)$. The precise sufficient assumption
+is that for some $c>0$, for each fixed polynomial
+$s$ in $m$, at every sufficiently large even $n$,
+\begin{equation}\label{eq:hyp}
+                          \aux_n(s)\le1-m^{-c}.
+\end{equation}
+All budgets are nonuniform classical. $N=m^{1+o(1)}$.
+Both $m$ and $N$ are stretched-exponential in $n$.
+
+\newpage
+\section{Step one. Inversion bounds the clock gap}
+Use a deterministic channel $C_n(b,U_D)$ with a
+fixed independent $D$-bit tape per observation.
+The exact target is $\mu_T$ for $b=0$ and
+$\mu_{2T}$ for $b=1$. For each draw in a range
+of size $u>1$ take the first legal value in $n^2$
+trials of $\lceil\log_2u\rceil$ bits, with a fixed
+legal fallback. Treat singletons directly. Enumerate
+$d^4$ ordered words to sample a redraw and compare
+their actions on the at most 24 active wires. Fix
+lexicographic conventions, reserve the maximum
+tape length and use only the selected number of
+attempts. Both $D$ and the binary record length $b_W$
+are polynomial in $n$. The total variation error
+per record is at most $\eta=\poly(n)2^{-n^2}$.
+Use this finite version in \eqref{eq:hyp}.
+
+\begin{lemma}\label{lem:inv}
+Under \eqref{eq:hyp}, for every polynomial $s$ in
+$m$, eventually
+\[
+             \Delta_T(s)\le
+              2\eta+\sqrt{2(c+1)\ln m/R}.
+\]
+\end{lemma}
+\begin{proof}
+Orient an optimal clock test so its acceptance
+probabilities $p_0,p_1$ on finite records obey
+$p_1-p_0\ge\Delta_T(s)-2\eta$. The case of
+nonpositive right side is immediate. Otherwise
+apply the test to every observation. In each row
+compare the fraction accepting to $(p_0+p_1)/2$.
+The midpoint is dyadic with at most $D+2$ bits
+and can be fixed as advice.
+
+Conditional on $x$ the row is a sequence of
+independent trials. The one-sided bounded-sum
+inequality gives a bit error at most
+$\exp(-R(\Delta_T(s)-2\eta)^2/2)$. Sum over $m$
+rows. Recovering the entire key certainly gives
+a valid preimage, and the total size is polynomial
+in $m$. Use \eqref{eq:hyp} and rearrange.
+\end{proof}
+The argument does not require $h_n$ to be injective.
+The public image can be ignored to recover the key.
+
+\newpage
+\section{Step two. From two lags to a marked step}
+Here is the part of \clocknote\ needed in the proof.
+For integer $r\ge1$ put
+\[
+ H=\lceil M\log_2d\rceil+n+\lceil\log_2 r\rceil+3,
+                 \qquad B_0=\lceil\sqrt{2rH}\rceil .
+\]
+With $s'=\poly(n,r,s)$ one has
+\begin{equation}\label{eq:clock}
+       \beta_T(s)\le 2B_0/r+4B_0\Delta_T(s')+6\cdot2^{-n}.
+\end{equation}
+We include the proof because the simulation length
+determines which size assumption is needed.
+
+For a marked Boolean test $f$, let $b_j$ be its
+signed gap at time $T+jT$, with the ordinary law
+first. Given a pair $(X,Y)$ from $\mu_T$ or
+$\mu_{2T}$, extend an independent ordinary walk
+from $Z_0=X$ for $rT$ attempts. At step $jT$,
+$j=0,\ldots,r-1$, put $D_j(y)=0$ on a hold.
+On a nonhold with start $i$ sample a second
+independent redraw $V_j$ at $i$ and use
+\[
+                 D_j(y)=f(Z_{jT},i,y)-f(V_j,i,y).
+\]
+The second redraw is separate from the successor.
+Symmetry and stationarity give
+$\E_{\mu_T}D_j(Y)=b_j/2$ and
+$\E_{\mu_{2T}}D_j(Y)=b_{j+1}/2$.
+
+For a \emph{fixed} word $y$, conditioned on the
+starts and holds, these differences are centered
+and bounded by one in reverse path order.
+Indeed the predecessor and the second redraw are
+iid uniform in the same class given the successor
+and the already exposed future. This uses the
+stationary marginal of $X$, before considering the
+correlated terminal word. Thus for deterministic
+$|a_j|\le1$ the usual bounded-increment exponential
+moment estimate gives
+\[
+     \Pr[|\textstyle\sum_j a_jD_j(y)|>B_0]
+                                  \le2e^{-B_0^2/(2r)} .
+\]
+
+\newpage
+Union bound over the $d^M$ possible constants $y$.
+Substituting the actual $Y$ now costs probability
+at most $2^{-n}/r$. The sum has absolute value at
+most $r$, so clipping to $[-B_0,B_0]$ costs at
+most $2^{-n}$ in expectation in either experiment.
+
+Let $S_0$ be the sum with all coefficients one
+and $S_1$ the sum with coefficients $(r-1-j)/r$,
+both at $Y$. Direct telescoping yields
+\[
+ b_0=\frac2r\E_{\mu_T} S_0+
+           2(\E_{\mu_T}-\E_{\mu_{2T}})S_1.
+\]
+Use the clipping bound. A clipped value in this
+range is an average of Boolean thresholds scaled
+by $2B_0$, plus a constant. Fix the simulation
+coins and thresholds by averaging. This proves
+\eqref{eq:clock}. Each step needs polynomial cost
+in $n$ and the reduction uses at most $rT$ steps
+and $2r$ calls to the test. For exact redraws a
+common random integer modulo all allowed class
+sizes may be taken from a range of size $(d^4)!$,
+whose bit length is polynomial. The coins can
+be fixed nonuniformly.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Take $r=\lfloor\sqrt R\rfloor$. Even for any
+polynomial $s$ in $m$, the $s'$ of
+\eqref{eq:clock} is polynomial in $m$. Lemma
+\ref{lem:inv} applies. Since $H$ and $\ln m$
+are polynomial in $n$ and $B_0=O(R^{1/4}\sqrt H)$,
+\[
+       \boxed{\quad\beta_T(s)
+         \le\poly(n) R^{-1/4}+O(2^{-n}) .\quad}
+\]
+This gives every smaller positive exponent than
+$\delta/2$, in particular at polynomial size in $n$.
+The time in the marked conclusion is exactly $T$.
+\end{proof}
+For the route to iO apply the chosen-edge reduction
+and the separate Boolean path theorem of \main.
+The large inversion experiment is used in the proof.
+The compiled walk itself still uses $T$ attempts.
+
+\newpage
+\section{An ordinary length-preserving function}
+Use a uniform input of length $N=mR^2$. Read
+$x$ of length $m$, a selector $u$ of length $n$,
+$mR$ independent tapes $U_{it}$ of length $D$
+and an arbitrary string $V$ of length $mRb_W$.
+Ignore the rest. The required bits fit at large
+widths because $D+b_W=\poly(n)=o(R)$.
+Pad the following output by fixed zeros to $N$
+bits,
+\begin{equation}\label{eq:fun}
+ F_n(x,u,U,V)=
+ \begin{cases}
+  (h_n(x),\, (C_n(x_i,U_{it}))_{i,t}) & u\ne0^n,\\
+  (h_n(x),\,V) & u=0^n.
+ \end{cases}
+\end{equation}
+Use a fixed trivial function at exceptional small
+lengths. Evaluation is deterministic and polynomial
+in $N$. The second encoding occurs with probability
+$2^{-n}$, negligible in $N$ since $\delta<1$.
+
+Every valid preimage has a first component $x'$
+with $h_n(x')=h_n(x)$. Conversely any such $x'$
+yields a valid preimage by choosing the second
+encoding and copying the observed array into $V$.
+This avoids assuming that an algorithm recovering
+a key can also reconstruct the original walk tapes.
+For polynomial overhead $p$,
+\begin{align*}
+ \inv^{F}_n(p(m,s))&\ge(1-2^{-n})\aux_n(s),\\
+ \inv^{F}_n(s)&\le(1-2^{-n})\aux_n(p(m,s))+2^{-n}.
+\end{align*}
+Here inversion is on a uniform input with any
+preimage accepted. The inequalities follow by
+conditioning on the first encoding. They prove
+equivalence of \eqref{eq:hyp} to weak one-wayness.
+
+The indexed lengths strictly increase and have
+bounded successive ratio, eventually at most
+$4^8\cdot4$. At intermediate lengths apply the
+last indexed function to the prefix and copy the
+suffix, preserving length. Inverting at intermediate
+lengths gives prefix inversion by adjoining a
+fresh uniform suffix. Its coins can be fixed.
+The same nonuniform argument applies to the choice
+of intermediate length in each interval. Thus this
+is ordinary all-length weak one-wayness.
+
+\newpage
+\section{Exactly which strengthening admits a converse?}
+Consider
+\begin{equation}\label{eq:strong}
+ \exists\,0<\alpha<1:\quad
+  \beta_T(2^{n^\alpha})\le2^{-n^\alpha}
+                 \quad\text{for all sufficiently large even }n.
+\end{equation}
+This strengthens B's circuit budget. For every
+fixed rational $0<\delta<\alpha$ and every weakly
+one-way base family $h_n$ at the indicated lengths,
+\eqref{eq:strong} implies \eqref{eq:hyp}.
+
+Indeed $\Delta_T(s)\le(T/2)\beta_T(s')$ with
+polynomial overhead. Telescope the $T$ successive
+one-step comparisons. At each step ignore the mark
+and extend the second word by that many ordinary
+steps. One further ordinary step is a half mixture
+of a hold and the forced update at a uniform mark.
+Next, in \eqref{eq:hyp} replace records singly by
+independent fair mixtures of the two finite clock
+laws. At a fixed key and fixed other records, the
+event of producing a valid key answer is a Boolean
+test on one record. Its change is bounded by
+$\Delta_T(s')/2+\eta$. The final array is independent
+of the key, so with $p$ polynomial in $m,s$,
+\[
+ \aux_n(s)\le\inv^h_n(p(m,s))
+            +mR\big(\Delta_T(p(m,s))/2+\eta\big).
+\]
+The last term is negligible in $m$. This preserves
+weak and strong one-wayness. The choice of base
+function can depend on the conjecture but must be
+fixed before sampling.
+
+Consequently, assuming ordinary nonuniform weak
+one-way functions exist, \eqref{eq:strong} is
+equivalent to existence of one surviving base
+function for some $\delta$. To fit the output
+bound of page 2, apply any given weak one-way
+function on a prefix of length $\lfloor m^a\rfloor$
+for a sufficiently small fixed rational $a>0$,
+ignoring the other input bits. Its original input
+length is polynomially related to $m$. The reverse
+implication from \eqref{eq:hyp} needs no separate
+existence assumption, by Theorem~\ref{th:main}.
+
+\newpage
+\section{Fixing the base function using only the walk}
+Use the following specific $h_n$ in \eqref{eq:fun}.
+This is the construction of pages 9--13 of
+\leak\ with $C_n$ replaced by the two clock lags
+on page 3. Include all the sampler's ignored bits.
+
+From a uniform $d_0=D+3$ bit string $v$ read a
+public bit $r_0$, a selector, a fresh bit and a
+$D$-bit tape. Define $A_b(v)$ to output $r_0$
+and $C_n$ on the tape with bit $r_0\oplus b$ if
+the selector is set, and the fresh bit otherwise.
+For $k=0,\ldots,Ld_0$ include $L$ independent
+blocks of the following deterministic map,
+\[
+       (b,v_1,\ldots,v_L,H)
+   \longmapsto
+       ((A_b(v_i))_{i=1}^L,H,Hv).
+\]
+Here $H$ is a binary $k\times Ld_0$ matrix and
+$v$ concatenates the $L$ tapes. Read all blocks
+from the uniform $m$-bit key in the stated order
+and copy unused bits. The used bits and block
+outputs have length $L^{4+o(1)}$, so the claimed
+sizes hold. This fixes an ordinary function family
+without an external primitive. Weak one-wayness
+of the combined function is sufficient as before.
+
+\paragraph{Additional evidence for this choice.}
+Assume the direct 3-CNF path result specified in
+\intervals\ and $\NP\ne\coNP$. The unrestricted
+$\beta_T$ exceeds $2^{-n^\xi}$ throughout arbitrarily
+large polynomial intervals, for each fixed $\xi>0$
+below one. The unrestricted clock inequality
+\eqref{eq:clock} gives the same conclusion for
+$\Delta_T/2$ with any slightly larger exponent
+$\xi'<1$. Indeed choose $\xi<u<\xi'$ and
+$r=2^{\lceil 4n^u\rceil}$. The first and last
+terms in \eqref{eq:clock} are $o(2^{-n^\xi})$
+and $\log_2 B_0=O(n^u)$. The slack $\xi'>u$
+absorbs this loss. No efficiency is needed here.
+
+\newpage
+Choose $\xi'<\delta<\alpha$. Theorem 6 of
+\leak\ applies to the base function on the
+indicated widths under \eqref{eq:strong}. Its
+proof needs one-record computational and statistical
+bounds, which pages 7--8 supply, and a polynomial
+finite-tape sampler. The argument on page 7 then
+gives negligible inversion success for \eqref{eq:fun}
+on those indexed lengths. To get this conclusion
+at all large lengths one needs the stronger
+almost-everywhere condition in \intervals, or an
+independent eventual information bound. There is
+no claim of computational hardness solely from
+the statistical condition.
+
+\section{If the original polynomial budget is essential}
+A separate result avoids enlarging the budget.
+On a trajectory of exactly $T$ ordinary attempts
+choose a secret uniform zero-based time $J$. Let
+$L_J=+1$ for a hold and $-1$ for a redraw, counting
+even self-redraws. Take $p=\lceil\log_2w\rceil$
+and let $s(X)$ be the zero-based lexicographic
+rank of the first five distinct targets in $X$
+modulo $2^p$, or zero if missing. The bit is
+the sign
+\[
+           (-1)^J L_J
+             (-1)^{\langle s(X),\overline{I_J-1}\rangle},
+\]
+using a binary inner product. The predictor receives
+only the two endpoint words. By Theorem 1 of
+\ubit, stretched-exponentially small prediction
+excess at polynomial size in $n$ is equivalent
+to the original B, with changes of exponent.
+
+The comparison uses wire relabeling to separate
+the private starts, then an alternating sum to
+cancel all intermediate updates at the odd time
+$T$. Its reverse uses a signed simulation of
+$\mathrm{Id}-K$ and lazy binomial smoothing.
+The proof of \eqref{eq:clock} instead simulates
+a long auxiliary path. That is why the simple
+clock formulation and the signed-bit formulation
+have different circuit budgets here.
+
+\newpage
+\section{Worst-case interpretation and open problem}
+For a worst-case alternative at polynomial size,
+give a randomized circuit a Boolean circuit $G$
+on $n$ variables with exactly one satisfying
+assignment $x$, a requested variable $i$ and
+one independent endpoint pair per variable
+conditioned on the sign on page 9 encoding $x_j$.
+The goal is to predict $x_i$. Every instance has
+a fixed answer. The help is generated from the
+unknown assignment.
+
+By Theorem 2 of \witness, a worst-case upper bound
+of $1/2+2^{-n^\gamma}$ on success for every
+polynomial-size algorithm, for some $\gamma>0$
+and all large even widths, implies B. Here each
+algorithm must have \emph{some} hard instance at
+each such width. A converse uses a separate
+almost-everywhere stretched-exponential circuit-SAT
+lower bound. The property on page 8 of that note
+would suffice to remove the assistance with
+subexponential lists.
+
+\paragraph{What would constitute independent progress?}
+The cleanest single target is the inversion problem
+on page 1. Proving \eqref{eq:hyp} for just one
+base function proves the desired marked guarantee.
+For the specific base on page 8, this is a question
+about one explicit deterministic length-preserving
+function on uniform inputs. The input and solution
+conditions contain no obfuscation algorithm.
+
+A bare worst-case SAT assumption controls an
+unassisted algorithm. A bare one-wayness assumption
+controls an inverter given just the image.
+Neither of the present proofs removes the additional
+observations under those hypotheses alone. Also the
+converse on page 7 is about a stronger B than the
+one stated in the manuscript. These are the two
+main limitations.
+
+\paragraph{Proof guide.}
+Pages 2--6 contain the forward proof. Pages 7--8
+and the beginning of page 9 give the converse and
+its information condition. The other results on
+pages 9--10 have independent detailed proofs in
+the linked notes. The adjacent report provides
+the scope and finite verification of each direction.
+\end{document}

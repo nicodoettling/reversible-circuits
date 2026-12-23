@@ -1,0 +1,883 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Relative variance for Toffoli windows}
+\fancyhead[R]{\small\color{ink}Research note \quad 20 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\old}{\href{../20261220-192810-two-block-security/proof.pdf}{the two-block note}}
+\newcommand{\good}{\mathcal G}
+\newcommand{\cell}{\mathcal C}
+\newcommand{\codim}{\operatorname{codim}}
+{\color{ink}\huge\bfseries How much of equation (1) can we prove?\par}
+{\large Relative variance for the native Toffoli walk with a public start\par}
+\medskip
+
+\status{Partial result}
+There is a large class of terminal functions for which a second
+block explains strictly more variance than the first. The proof
+is pointwise in the starting word and permits arbitrarily small
+variance. The general computational inequality remains open.
+
+\section{Results at a glance}
+\paragraph{An important quantifier.}
+In \old, the exact inequality (1) averages over good public
+starts. An efficient circuit can restrict itself to any one
+hardwired start. Thus the exact claim requires the bound at
+\emph{every} retained start. A small additive error changes
+the question and still suffices for security.
+
+\paragraph{A concrete class.}
+Suppose, after subtracting a constant, the score has mean zero
+under each of five single-window redraws at starts separated by
+at least seven positions. At every root the midpoint accounts
+for less than $46.3\%$ of the total variance. The target is just
+below $50\%$. No lower bound on that total is needed.
+
+\paragraph{Sparse scores.}
+Every retained root satisfies (1) for scores that differ from
+a constant on at most $\lfloor\sqrt M/12\rfloor$ reachable words.
+The proof uses one doubled pair. A local commutation condition
+permits exponentially many exceptional words (pages 15--17).
+
+\paragraph{A dimension bound on reachable words.}
+For all but $e^{-\Omega(M\log n)}$ of the iid starts, there is
+a set $H$ with endpoint probability at least
+$1-e^{-\Omega(M\log n)}$. Inside the real functions supported
+on $H$, a subspace of relative codimension at most $e^{-M/80}$
+satisfies a stronger bound. The midpoint fraction there is at most
+$e^{-\Omega(M)}$. This counts directions on the actual endpoint
+support. A small-dimensional exception can still contain
+efficient scores.
+
+\paragraph{The remaining question.}
+We reduce the exact inequality to a slightly stronger margin
+for scores reading at least half the terminal gates only via
+disjoint four-gate products, with a shorter second block.
+For the original security goal, the same restriction suffices
+with the original two equal blocks, the original margin, and an
+additive error. The public experiment keeps both full words.
+
+\newpage
+\section{Exact target and root quantifiers}
+Let $n\ge26$ be even. Words consist of $M$ ordinary Toffolis
+with two distinct unordered positive controls and a different
+target. Products act rightmost first. Use
+\[
+ d=n\binom{n-1}{2},\quad M=2n^4+5,\quad w=M-3,\quad
+ b=M^2,\quad T=M^3,\quad \nu=n^{-3}.
+\]
+Write $\pi$ for the iid uniform word law. At $i\in[w]$, $R_i$
+redraws slots $i,\ldots,i+3$ uniformly among all quadruples
+with their old product, including the old quadruple. Set
+\[
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i,\qquad P=K^b.
+\]
+There is no wraparound or additional noise. Each $R_i$ is a
+symmetric idempotent and $K$ is reversible for $\pi$.
+
+At a fixed public root $z$, let $U\sim P(z,\cdot)$ and
+$V\sim Q(U,\cdot)$ for a second kernel $Q$, normally $P$.
+For a terminal score $f=f_z$ set
+\[
+ A_Q=\Var(\E[f(V)\mid U]),\quad B_Q=\E\Var(f(V)\mid U),
+ \quad D_Q=\Var(f(V))=A_Q+B_Q.
+\]
+Write $\rho_Q=A_Q/D_Q$ and set it to zero for $D_Q=0$.
+Let $q=1-\nu$, $c=q/(1+q)$. On $\good$, the words with at
+least $n$ equal pairs among $(1,2),(3,4),\ldots$, the target is
+\[
+ \boxed{\quad \E_{\pi}\mathbf1_{\good} A_P
+                   \ \le\ q\,\E_\pi\mathbf1_{\good} B_P .\quad}       \tag{1}
+\]
+The root is fixed inside each variance. The pair count has
+binomial mean $\lfloor M/2\rfloor/d\ge2n$, so the lower tail
+gives $\pi(\good^c)\le e^{-n/4}$.
+
+\paragraph{Scores and quantifiers.}
+A score is the acceptance probability of a polynomial-size
+nonuniform classical randomized circuit taking $(z,v)$. It
+uses fair bits and independent uniform integers in
+$[0,(d^4)!-1]$, as in \old. Exact ordinary continuations are
+allowed. Enumerate $d^4$ candidates, compare products on at most
+24 active wires and reduce an integer modulo the fiber size.
+The integer has polynomial bit length and $w\le d^4$.
+
+For each polynomial size budget, (1) for all families eventually
+is equivalent, allowing polynomial overhead, to $\rho_P\le c$
+at each $z\in\good$ eventually. If there are failures at infinitely
+many widths, hardwire one root and score at each such width,
+returning zero at every other root. Its positive mass multiplies
+both sides equally. The converse follows by summation.
+
+\newpage
+\section{A relative estimate for random schedules}
+Fix any root and allow any real terminal function. Suppose
+$Q=\sum_s p_s Q_s$, where the choice of $s$ is independent
+of the midpoint $U$. For example, fix the times and locations
+of some redraws while keeping the new representatives random.
+All variances below use the same midpoint law.
+
+\begin{lemma}[Mixtures]\label{lem:mix}
+If $A_{Q_s}\le c_s D_{Q_s}$ for $0\le c_s\le1$, then
+\[
+                       \rho_Q\le\sum_s p_s c_s .                    \tag{2}
+\]
+In particular, if $Q_s f$ is constant over possible midpoints
+except with probability $\delta$ in $s$, then $A_Q\le\delta D_Q$.
+\end{lemma}
+\begin{proof}
+Put $m_s=\E[Q_s f(U)]$ and $g_s=Q_s f-m_s$. With norms taken
+in the midpoint law,
+\[
+ \begin{split}
+ \sqrt{A_Q}
+   &=\left\|\sum_s p_s g_s\right\|_2
+     \le\sum_s p_s\sqrt{c_sD_{Q_s}}\\
+   &\le\left(\sum_s p_sc_s\right)^{1/2}
+        \left(\sum_s p_sD_{Q_s}\right)^{1/2}.
+ \end{split}
+\]
+Total variance gives $D_Q=\sum_s p_sD_{Q_s}+\Var_s m_s$.
+For the last assertion use $c_s=0$ on constant rows and $1$
+elsewhere.
+\end{proof}
+
+\paragraph{Why the order matters.}
+On exceptional schedules the conditional variance could be much
+larger than usual. The estimate $\sum_s p_s A_{Q_s}$ alone can
+charge essentially the entire variance to those schedules.
+Taking the norm of the mean first gives a factor $\delta$ even
+in this case. It is crucial here that the schedule law is
+independent of $U$. The proof does not condition on the
+particular quadruples drawn.
+
+\paragraph{Boundary cases.}
+If the endpoint score is constant on all reachable words then
+both sides of (1) vanish. The estimates also apply to a score
+shifted by any function of the root or of the preserved total
+product. For singleton fibers averaging has no effect, so a
+centered score vanishes on that fiber.
+
+\newpage
+\section{Five windows suffice for centered interactions}
+A schedule records a hold or a nonholding location at each
+attempt. A redraw that returns the original tuple counts as a
+contact. Write $H_j=\{a\in[w]:|a-j|\le3\}$. A location $j$
+is a \emph{last center} if the last nonholding contact in $H_j$
+exists and is at $j$. For a schedule operator $Q_s$, written
+as a product of redraws in chronological order on functions,
+\[
+                 Q_s R_j=Q_s\qquad\text{at a last center }j .
+\]
+Indeed all later redraws are disjoint from $j$ and commute with
+$R_j$. Use $R_j^2=R_j$. At a \emph{first center}, defined with
+the first contact, $R_j Q_s=Q_s$ by the same reasoning.
+
+\begin{theorem}\label{th:five}
+Suppose $f_z=a_z+h_z$, where $a_z$ is a constant and
+$R_j h_z=0$ at each of $l$ fixed locations at pairwise
+distance at least seven. The locations may depend on $z$.
+For the original two blocks,
+\[
+            \rho_P\le (6/7)^l+l e^{-2b/w}.                         \tag{3}
+\]
+Taking any five such locations gives $\rho_P<0.463<c$,
+hence $A_P\le0.863 B_P$ at the given root.
+\end{theorem}
+\begin{proof}
+Read the second schedule backwards, extending it by independent
+steps. The sets $H_j$ are disjoint and $4\le |H_j|\le7$.
+Generate each step by choosing a set, a hold or the remainder,
+then sampling uniformly within the chosen set. The first
+locations seen in the selected sets are independent and each
+hits its center with probability $1/|H_j|$. A set is missed in
+$b$ attempts with probability $(1-|H_j|/(2w))^b\le e^{-2b/w}$.
+By a union bound the chance of no last center among the $l$
+locations is at most (3). A single such center gives $Q_s h_z=0$.
+Apply Lemma~\ref{lem:mix}.
+\end{proof}
+
+\paragraph{A nonconstant efficient example.}
+Take five separated windows. In each identity-product fiber
+give $+1$ to four copies of gate $a$ and $-1$ to four copies
+of another gate $a'$. Give zero to every other tuple. Let
+$f=(1+\prod_j h_j)/2$ for these five signs. From the constant
+word of $a$ gates, holds and a single centered redraw already
+allow distinct score values. This root belongs to $\good$.
+
+\newpage
+\subsection*{Many interactions at once}
+The following extensions permit dependencies between the
+individual erasure events. All scores can depend on the
+entire public starting word.
+
+\paragraph{Different sets for different terms.}
+If $f=a+\sum_j h_j$ and each $h_j$ is centered on $l_j$
+separated windows as in Theorem~\ref{th:five}, then
+\[
+             \rho_P\le \sum_j\big((6/7)^{l_j}+l_j e^{-2b/w}\big).
+\]
+Use the union bound on schedules failing to erase some term.
+There is no bound on the coefficients and the terms can cancel.
+For a polynomial number of terms a sufficiently large multiple
+of $\log n$ windows per term suffices for (1).
+
+\paragraph{A common layer with many terms.}
+Fix $m$ locations $J$ at separation at least seven. The
+commuting projections give an algebraic expansion
+\[
+ h=\sum_{S\subseteq J} h_S,\qquad
+ h_S=\prod_{j\in S}(\mathrm{Id}-R_j)
+                    \prod_{j\in J\setminus S} R_j h .
+\]
+This need not be orthogonal for the actual endpoint law.
+If $f=a+h$ and only terms with $|S|>13m/14$ occur, then
+\[
+                        \rho_P\le e^{-m/56}+m e^{-2b/w}.           \tag{4}
+\]
+Indeed, in the infinite backward schedule the number of last
+centers in $J$ has mean at least $m/7$ and independent indicators.
+The multiplicative lower tail at half the mean is at most
+$e^{-m/56}$. Charge any missed neighborhoods as in (3).
+At least $m/14$ centers intersect every such $S$, so all terms
+vanish together. This proof allows exponentially many terms.
+
+\paragraph{Overlapping windows.}
+Suppose instead $R_j h=0$ at every $j$ in an interval of
+length $l$. The last contact with the union of their neighborhoods
+hits the interval with conditional probability at least
+$l/(l+6)$. Thus
+\[
+       \rho_P\le 1-\frac{l}{l+6}\big(1-e^{-bl/(2w)}\big).
+\]
+Seven consecutive starts suffice. This argument uses a single
+last contact for the union. Treating its overlapping
+neighborhoods as independent would be invalid.
+
+\newpage
+\section{How many disjoint redraws can be used?}
+Set
+\[
+ s=2w,\quad k=\lceil w/8\rceil=(M+3)/8,\quad
+ a=\frac{1-e^{-4}}7-\frac18>0,\quad
+ \eta=\exp(-a^2w/16).
+\]
+For even $n$ we have $4k=(M+3)/2$. The numerical constants
+are conservative. We have $\eta<\nu/2$ for $n\ge26$. Indeed,
+$a>0.015$ and $0.015^2 n^4/8>\ln(2n^3)$ at 26 and thereafter
+by differentiation.
+
+\begin{lemma}[First and last centers]\label{lem:count}
+In $s$ independent attempts, there are at least $k$ first
+centers except with probability at most $\eta$. The same
+holds for last centers. Within either collection the selected
+windows are pairwise disjoint.
+\end{lemma}
+\begin{proof}
+Two intersecting locations cannot each precede the other in
+their common schedule. More precisely, the earlier of their
+first occurrences prevents the later from being a first center.
+Let $N$ count first centers. For $h_j=|H_j|$,
+\[
+ \E N
+  =\sum_{j=1}^w\frac{1-(1-h_j/(2w))^s}{h_j}
+  \ge w(1-e^{-4})/7 .
+\]
+Changing one schedule entry can affect only the indicators whose
+neighborhood contains the old or the new location. These lie
+in at most two intervals of length seven, each containing at
+most two first centers in either schedule. The affected count
+therefore changes by at most four. Reveal entries one at a time.
+The successive increments of the conditional mean of $N$ are
+conditionally centered and lie in intervals of length at most four.
+
+For a centered random variable in an interval of length $L$,
+its log moment generating function is at most $\lambda^2 L^2/8$.
+Indeed its second derivative is a tilted variance, bounded by
+$L^2/4$ by comparison to the midpoint of the interval. Integrate
+twice. Applying the bound successively and optimizing the
+exponential tail yields
+\[
+ \Pr[N<k]\le\Pr[N-\E N\le-aw]
+       \le \exp\left(-\frac{2a^2w^2}{4^2s}\right)=\eta .
+\]
+Here $N<k$ implies $N<w/8$. Reversing the schedule proves
+the other assertion.
+\end{proof}
+A deterministic selection of $k$ centers, for example the
+leftmost $k$, depends only on the schedule. The full second
+block has enough attempts for this lemma on its last $s$ steps.
+
+\newpage
+\section{A subspace on the actual endpoint support}
+Fix a root $z$. Write $\lambda_z=P^2(z,\cdot)$ and
+$S_z=\supp\lambda_z$. For a choice $L$ of $k$ disjoint windows,
+let $\cell_L$ partition all words by the letters outside those
+windows and the individual products within them. Each cell is
+a Cartesian product of the selected fibers with outside letters
+fixed. Call a cell complete at $z$ if $C\subseteq S_z$.
+
+\begin{theorem}[Relative bound on a large subspace]\label{th:dim}
+For every sufficiently large even $n$, except for a set of roots
+of $\pi$-mass $e^{-\Omega(M\log n)}$, there is $H\subseteq S_z$
+with $\lambda_z(H)\ge1-e^{-\Omega(M\log n)}$ such that the space
+\[
+ \mathcal W_z=\left\{h\in\mathbb R^{H}:
+  \ \sum_{v\in C\cap H} h(v)=0
+  \text{ for every }L\text{ and every complete } C\in\cell_L
+                                      \right\}                      \tag{5}
+\]
+satisfies
+\[
+ \frac{\codim_{\mathbb R^H}\mathcal W_z}{|H|}
+           \le e^{-M/80},\qquad
+       A_P(h)\le \eta D_P(h)\quad (h\in\mathcal W_z).
+\]
+Functions are extended by zero off $H$. An arbitrary constant
+may be added after this extension. The variance conclusion holds
+for any root and any $H\subseteq S_z$ in (5).
+\end{theorem}
+
+\begin{proof}[Proof of the variance assertion]
+Condition on the schedule of the last $s$ steps of the second
+block. Except with probability $\eta$, choose $k$ last centers
+$L$ using Lemma~\ref{lem:count}. Commute these redraws to the
+end of the schedule. The remaining operator followed by
+$\prod_{j\in L}R_j$ samples a mixture of uniform measures on
+cells of $\cell_L$.
+
+Every cell used with positive probability from a reachable
+midpoint is complete. Indeed this schedule has positive
+probability, and so does each tuple of its final ranks. Therefore
+(5) makes the conditional mean zero at every such midpoint.
+Apply Lemma~\ref{lem:mix}. The sums in (5) use counting measure
+even when $\lambda_z$ is far from uniform.
+\end{proof}
+
+\newpage
+\subsection*{Obtaining a high-probability set}
+The actual support $S_z$ might be sparse among all words. A
+count of independent constraints in the whole word space would
+say little about (5). We use a sequence of nested sets inside
+$S_z$.
+
+Put $J=\lceil 10 M\ln d/k\rceil$ and $r_t=3+6t$ for
+$0\le t\le J$. Call a slot bad at radius $r$ if its gate shares
+any wire with some other gate at distance at most $r$ in the
+word. Let $G_t$ contain the words with at most $\lfloor k/10\rfloor$
+bad slots at radius $r_t$. These sets decrease with $t$.
+
+\begin{lemma}\label{lem:clean}
+With $u=\lceil k/20\rceil$,
+\[
+ \pi(G_J^c)\le
+        \delta:=2\binom{M}{u}(9r_J/n)^u=e^{-\Omega(M\log n)}.
+\]
+At all roots except a set of $\pi$-mass at most $\sqrt\delta$,
+$\lambda_z(G_J)\ge1-\sqrt\delta$.
+\end{lemma}
+\begin{proof}
+A gate uses three wires. A uniform new gate contains any one
+specified wire with probability $3/n$. Given all preceding
+gates, the probability of sharing a wire with any of the last
+$r_J$ gates is at most $9r_J/n$. At any specified $u$ slots,
+the probability that this happens at all of them is at most
+$(9r_J/n)^u$, by successive conditioning. If more than $k/10$
+slots are bad, at least $u$ have this property in the forward
+order or at least $u$ do in the reverse order. Union bound over
+both choices and the slots. Since $r_J=O(\log n)$ and
+$u=\Theta(M)$, the bound has the stated asymptotics. Finally
+$\E_\pi\lambda_z(G_J^c)=\pi(G_J^c)$ by stationarity. Apply
+Markov's inequality.
+\end{proof}
+
+\paragraph{Scope of typicality.}
+The numerical bound can be vacuous at small widths. The estimate
+on the omitted roots is useful for additive bounds. It gives
+no license to discard a single retained root when proving (1).
+The next argument only requires $S_z\cap G_J\ne\varnothing$.
+
+\newpage
+\subsection*{Counting the complete cells}
+\begin{proof}[Proof of the dimension assertion of Theorem~\ref{th:dim}]
+At a root retained by Lemma~\ref{lem:clean}, take $H_t=S_z\cap G_t$.
+For sufficiently large $n$, $|H_J|\ge1$. Since $|H_0|\le d^M$,
+\[
+ \prod_{t=1}^J \frac{|H_{t-1}|}{|H_t|}\le d^M .
+\]
+Choose $t$ with $|H_{t-1}|\le e^{k/10}|H_t|$ and put $H=H_t$.
+We have $\lambda_z(H)\ge1-\sqrt\delta$.
+
+Fix $L$ and a complete cell $C\in\cell_L$ meeting $H$. Take
+$x\in C\cap H$. At least $9k/10$ selected windows avoid all
+bad slots at radius $r_t$, by disjointness. Within each of
+these windows the four gates use disjoint wires. They are
+distinct and commute, giving $24$ possible orders with exactly
+the same product. Independently reordering them gives at least
+$24^{9k/10}$ different words $y\in C\subseteq S_z$.
+
+Every such $y$ belongs to $H_{t-1}$. Each gate moved by at most
+three slots. Any pair sharing a wire at distance at most
+$r_{t-1}$ in $y$ was such a pair at distance at most $r_t$ in
+$x$. Tracking individual occurrences gives an injection of bad
+slots in $y$ into bad slots in $x$ at the respective radii.
+
+Distinct cells for fixed $L$ are disjoint. Thus at most
+$|H_{t-1}|/24^{9k/10}$ complete cells meet $H$ for this $L$.
+There are $\binom{M-3k}{k}$ choices of $L$, by subtracting
+$3(j-1)$ from the $j$th ordered start. This is at most
+$\binom{5k}{k}\le(5^5/4^4)^k<13^k$ by the binomial theorem.
+Counting one constraint per cell gives
+\[
+ \codim\mathcal W_z
+   \le |H|\left(\frac{13e^{1/10}}{24^{9/10}}\right)^k
+   \le |H|e^{-k/10}\le |H|e^{-M/80}.
+\]
+\end{proof}
+The argument uses only local commutation of disjoint Toffolis
+and the native redraw rule. It assumes no global classification
+of components or uniformity on them.
+
+\newpage
+\subsection*{Quantitative extension to an arbitrary score}
+Use the norm of $L^2(\lambda_z)$ on $S_z$. Let $E_z$ be the
+orthogonal complement of $\mathcal W_z$ inside the functions
+supported on $H$. It is spanned by the vectors
+\[
+             v\longmapsto\frac{\mathbf1_{C\cap H}(v)}{\lambda_z(v)}
+\]
+for the complete cells in (5), since their inner products
+recover precisely the unweighted cell sums. Let $\Pi_z$ denote
+orthogonal projection onto $E_z$. For $g=f-\E_{\lambda_z} f$
+write
+\[
+    e_z(f)=\|\Pi_z g\|_2^2,\qquad
+    u_z(f)=\|\mathbf1_{S_z\setminus H}g\|_2^2 .
+\]
+Then every real score satisfies
+\[
+ \boxed{\quad \sqrt{A_P(f)}
+ \le \sqrt{\eta}\sqrt{D_P(f)-e_z(f)-u_z(f)}
+                    +\sqrt{e_z(f)+u_z(f)} .\quad}                \tag{6}
+\]
+Indeed $h=\mathbf1_H g-\Pi_z g$ lies in $\mathcal W_z$ and has
+squared norm $D_P-e_z-u_z$. The map
+$f\mapsto \E[f(V)\mid U]-\E f(V)$ is a contraction between
+the two $L^2$ spaces. Apply Theorem~\ref{th:dim} to $h$, this
+contraction to $g-h$, and the triangle inequality. Centering
+$h$ separately is unnecessary since $D_P(h)\le\|h\|_2^2$.
+
+\paragraph{What would suffice.}
+At any root with $\eta<c$, a sufficient condition for the
+exact ratio bound is
+\[
+           e_z(f)+u_z(f)\le(\sqrt c-\sqrt\eta)^2 D_P(f).
+\]
+For $[0,1]$ scores and the typical roots in
+Theorem~\ref{th:dim}, $u_z\le\sqrt\delta$. In particular
+$A_P(f)\le e_z(f)+\sqrt\delta+\sqrt\eta$ there, using
+$D_P\le1/4$. The exceptional term $e_z$ involves only
+$e^{-M/80}|H|$ dimensions at most.
+
+\status{Limitation}
+Dimension alone gives no uniform control of this projection
+for efficient scores. The projections depend on the unknown
+endpoint weights and need not be efficiently computable.
+The next reduction stays within the allowed circuit class.
+
+\newpage
+\section{An efficient reduction for general scores}
+Call $g_z$ a product score for $L$ when $R_j g_z=g_z$ for
+every $j\in L$, where $L$ consists of $k$ disjoint windows.
+Equivalently it depends on those $4k$ slots only through the
+$k$ products. All other slots and the public root remain
+available. Canonicalizing a representative \emph{within each
+quadruple} takes polynomial time by enumeration, so the two
+descriptions agree for efficient scores as well.
+
+\begin{theorem}[Sufficient restricted inequality for (1)]\label{th:reduce}
+Put $Q_-=K^{b-s}$, keeping $P$ as the first block. Suppose that
+for every polynomial-size admissible product score, every
+choice of $L$, and all retained roots eventually,
+\[
+                 A_{Q_-}(g)\le(1-2\nu)B_{Q_-}(g).                \tag{7}
+\]
+Then (1) holds for every admissible score with the original
+two blocks and margin $\nu$.
+\end{theorem}
+\begin{proof}
+Condition only on the last $s$ schedule entries of the second
+block. For a fixed suffix $\sigma$, let $F_\sigma$ be its
+redraw operator and let $g_\sigma=F_\sigma f$. It is an
+admissible score obtained by hardwiring the schedule and drawing
+fresh ranks. By Lemma~\ref{lem:count}, except with probability
+$\eta$, it is a product score at $k$ first centers of the suffix.
+
+For this fixed schedule the second kernel is $Q_- F_\sigma$.
+The conditional mean given $U$ is $Q_-g_\sigma(U)$ and total
+variance gives
+\[
+  A_{Q_- F_\sigma}(f)=A_{Q_-}(g_\sigma),\qquad
+  D_{Q_- F_\sigma}(f)\ge D_{Q_-}(g_\sigma).
+\]
+Thus on good schedules the conditional ratio is bounded by
+$c'=(1-2\nu)/(2-2\nu)$. On all others use one.
+Lemma~\ref{lem:mix} gives
+\[
+            \rho_P(f)\le c'+(1-c')\eta\le c
+\]
+since $(c-c')/(1-c')=\nu/(2-\nu)>\eta$. Nonuniformity gives
+one eventual bound for all hardwired schedules of the allowed
+size, by the same selection argument as on page 2.
+\end{proof}
+
+\newpage
+\subsection*{A version with additive error and equal block lengths}
+For a terminal score $g_z$ and second kernel $Q$, let
+\[
+ \Phi_Q(g)=\E_{z\sim\pi}\mathbf1_{\good}(z)
+               (A_Q(g_z)-qB_Q(g_z)).
+\]
+We now use the original $q=1-\nu$ everywhere.
+
+\begin{lemma}\label{lem:extra}
+Suppose for every admissible product score $g$ on any $k$
+disjoint windows that
+\[
+                         \Phi_Q(g)\le\xi,\qquad \xi\ge0.          \tag{8}
+\]
+Then every admissible score $f$ satisfies
+$\Phi_{QK^s}(f)\le\xi+\eta/4$.
+\end{lemma}
+\begin{proof}
+For a fixed suffix schedule $\sigma$, total variance gives
+\[
+ A_{QF_\sigma}(f)=A_Q(g_\sigma),\qquad
+ B_{QF_\sigma}(f)\ge B_Q(g_\sigma).
+\]
+Averaging over schedules can only decrease $A$ relative to
+the average of the conditional $A$'s, by Jensen in the
+midpoint space. It can only increase $B$ relative to the
+average conditional $B$ by total variance given the midpoint.
+Therefore
+\[
+         \Phi_{QK^s}(f)\le\E_\sigma\Phi_Q(F_\sigma f).
+\]
+Apply (8) on good schedules and $A\le1/4$ on the remainder.
+The selected locations depend only on $\sigma$, so no
+conditioning of the root law has occurred.
+\end{proof}
+
+\paragraph{Two applications.}
+With $Q=Q_-$, this proves (1) with additive error $\xi+\eta/4$.
+With $Q=P$, it bounds the first block against a second block
+of $b+s$ attempts. The following argument handles that excess
+without assuming a stronger margin or changing the released
+walk.
+
+In both versions it suffices to prove (8) for the functions
+$F_\sigma f$ on the good schedules. Even their unnormalized
+schedule average on the good event suffices. This last, weaker
+requirement can take advantage of the random locations.
+No efficient procedure is assumed for computing the value of
+a conditional mean.
+
+\newpage
+\section{Equal blocks suffice for the security implication}
+For the comparison in Assumption B, take $X\sim\pi$, an
+independent uniform mark $I\in[w]$ and both full words public.
+The two distributions of $(X,I,Y)$ use
+$Y\sim K^T(X,\cdot)$ and $Y\sim R_I K^T(X,\cdot)$, respectively.
+Write $\beta$ for the absolute acceptance gap of any
+polynomial-size nonuniform classical test.
+
+\begin{theorem}[Overlapping intervals]\label{th:security}
+Suppose (8) holds with $Q=P$ for all admissible product scores
+within every polynomial size bound eventually. Put $N=T+1$,
+$L_0=2b+s$, $\theta=1-\nu/(8b)$ and
+$\Delta=\xi+(\eta+e^{-n/4})/4$. Then
+\[
+  \boxed{\quad \beta^2\le2(w+1)
+      \left(\frac{8b}{\nu}\Delta+
+          \frac{b+s}{4}\theta^{N-2L_0+2}\right).\quad}           \tag{9}
+\]
+In particular $\xi\le e^{-n^\gamma}$ for fixed $\gamma>0$
+suffices for the stretched-exponential goal in B.
+\end{theorem}
+\begin{proof}
+At fixed public $x,i$ write $d_{x,i}(y)$ for the test mean.
+On the stationary honest walk with $X_0=X$ and independent $I$,
+define the conditional-mean martingale and its increments
+\[
+ F_t=(K^{N-t}d_{X,I})(X_t),\quad
+ d_t=\E(F_t-F_{t-1})^2,\quad 1\le t\le N,
+ \qquad F_0=(K^N d_{X,I})(X).
+\]
+Orthogonality gives $\sum_t d_t\le1/4$. Put $h=K^T d_{x,i}$,
+$a=h(x)$, $c_i=R_i h(x)$ and $m=Kh(x)$. The hold branch
+and the redraw branch at $i$ imply
+\[
+  \Var(h(X_1)\mid x,i)\ge
+  \tfrac12(a-m)^2+\tfrac1{2w}(c_i-m)^2
+                  \ge\frac{(a-c_i)^2}{2(w+1)} .
+\]
+The remaining walk has exactly $T$ steps on either branch.
+Averaging and applying Jensen gives $\beta^2\le2(w+1)d_1$.
+
+\newpage
+\paragraph{Recovering the full public input.}
+For each $0\le j\le J_0=N-L_0$, condition on $Z=X_j$.
+Its law is $\pi$. Conditional on $Z=z$, the original word $X$
+has law $K^j(z,\cdot)$ by reversibility and is independent of
+the future. Fix a reverse simulation tape and mark as advice to
+obtain $x=x(z)$, and use the score
+\[
+                        f_z(v)=K^{N-j-L_0}d_{x(z),i}(v).
+\]
+These scores are admissible with a common polynomial budget.
+Apply Lemma~\ref{lem:extra} with $Q=P$, then average over the
+advice. Add at most $e^{-n/4}/4$ for omitted roots. By conditioning
+on $X_j$ and $X_{j+b}$ and summing orthogonal increments,
+\[
+    \sum_{l=1}^b d_{j+l}
+           \le q\sum_{l=b+1}^{L_0} d_{j+l}+\Delta .              \tag{10}
+\]
+The conditioning argument keeps $x(z)$ fixed throughout each
+future interval. The root law in (8) is exactly the law needed
+before averaging the reverse tape.
+
+\paragraph{Summing the overlapping inequalities.}
+Multiply (10) by $\theta^j$ and sum, moving all increment
+terms to the left. The coefficient of $d_1$ is one.
+For $t\le J_0+1$ the coefficient of $d_t$ is
+\[
+  \theta^t\left(\sum_{l=1}^{\min(b,t)}\theta^{-l}
+          -q\sum_{l=b+1}^{\min(L_0,t)}\theta^{-l}\right).
+\]
+For $t\le b$ the second sum is empty. Otherwise the bracket
+is at least $b-q(b+s)\theta^{-L_0}\ge0$, because
+\[
+    \theta^{L_0}\ge1-3\nu/8>
+          (1-\nu)(1+\nu/4)\ge q(1+s/b),
+\]
+using $L_0\le3b$ and $s/b\le2/M\le\nu/4$.
+For $t\ge J_0+2$ at most $b+s$ negative terms occur, each
+with magnitude at most $\theta^{J_0+2-L_0}$. Thus
+\[
+ d_1\le\Delta/(1-\theta)+(b+s)\theta^{N-2L_0+2}/4 .
+\]
+This proves (9). The final power is $e^{-\Omega(n)}$ since
+$\nu T/b=\nu M\ge2n$. Polynomial factors are absorbed by
+reducing the exponent in the target.
+\end{proof}
+
+\newpage
+\section{A pointwise result using the doubled pair}
+The previous dimension argument omitted some roots. The next
+proof gives (1) at \emph{every} retained root for a different
+class of scores, including all single-word indicators.
+
+\begin{lemma}[Small support]\label{lem:sparse}
+Let $f=a+h$ at a fixed root. Suppose $h$ is supported on $F$
+within $S_z$ and $P(u,F)\le p$ for every reachable midpoint.
+Then $A_P(f)\le p D_P(f)$.
+\end{lemma}
+\begin{proof}
+Cauchy--Schwarz gives $(Ph(u))^2\le p\,P(h^2)(u)$. Average
+over $u$, then subtract $(\E h(V))^2$ from both sides. Since
+$p\le1$, this proves the claim. Here and below a probability
+bound can always be capped at one.
+\end{proof}
+
+\begin{theorem}[Uniform point probabilities]\label{th:atoms}
+At every $z\in\good$ and every midpoint reachable from $z$,
+\[
+             \max_y P(u,y)\le (3+2\sqrt2)/\sqrt M .              \tag{11}
+\]
+Consequently (1) holds if, for each retained $z$, $f_z$ differs
+from a constant on at most $\lfloor\sqrt M/12\rfloor$ words in
+$S_z$. These exceptions may depend arbitrarily on $z$.
+\end{theorem}
+\begin{proof}
+Use counting measure on words. Join distinct words by an edge
+when one allowed redraw connects them. Every retained root
+contains adjacent equal gates. They lie in a four-slot window,
+including at the boundary. Replacing both by any other identical
+pair preserves their product. The component thus has at least
+$d\ge \lceil\sqrt M\rceil$ words. One double suffices here.
+
+For any real vector $g$, the energy is
+\[
+  \mathcal E(g)=\langle g,(\mathrm{Id}-K)g\rangle
+    =\frac1{2w}\sum_i\sum_{C\in\cell_{\{i\}}}
+                      \sum_{v\in C}(g(v)-\overline g_C)^2 ,
+\]
+where $\overline g_C$ is the arithmetic mean on a single-window
+cell. This uses the symmetry and idempotence of the redraws.
+
+\newpage
+Along a shortest path no two edges can use the same indexed
+cell, since that entire cell is a clique. For one edge the
+squared difference is at most twice the sum of squared deviations
+in its cell. Cauchy--Schwarz along a shortest path of length $l$
+therefore gives
+\[
+            |g(x)-g(y)|^2\le 4wl\,\mathcal E(g).                  \tag{12}
+\]
+This bound is independent of the number of representatives of
+a four-slot product.
+
+Take $g=K^b\mathbf1_{\{u\}}$. By symmetry $g(y)=P(u,y)$.
+It has unit total mass and maximum $p>0$. The spectrum of $K$
+lies in $[0,1]$ by its expression as a lazy average of orthogonal
+projections. For $0\le x\le1$,
+$(1-x)x^{2b}\le x^b/b$ since
+$b(1-x)x^b\le1-x^b$. Diagonalization gives
+\[
+                 \mathcal E(g)\le P(u,u)/b\le p/b.
+\]
+Let $x_*$ attain the maximum. Its ball of radius $m-1$ with
+$m=\lceil\sqrt M\rceil$ contains at least $m$ vertices, by
+connectedness within this component and its size lower bound.
+One has mass at most $1/m$. Comparing that vertex with $x_*$
+in (12) yields
+\[
+ p\le\frac1m+2\sqrt{\frac{w(m-1)p}{b}}
+   \le \frac1{\sqrt M}+2\sqrt{p/\sqrt M}.
+\]
+Thus $r=\sqrt{p\sqrt M}$ satisfies $r^2\le1+2r$, proving
+(11). For the asserted support size Lemma~\ref{lem:sparse}
+gives $\rho_P\le(3+2\sqrt2)/12<0.486<c$.
+\end{proof}
+
+\paragraph{Scope.}
+The alphabet is unrestricted throughout (11). The components
+may have large diameter and the argument gives no global
+mixing bound. Only enough distinct words near a maximum and
+one-block energy smoothing were used. A small probability of
+each individual output does not bound the probability of an
+arbitrary event with many outputs.
+
+\newpage
+\subsection*{Exponentially many exceptions using local commutation}
+There is a second way to control the support, allowing
+exponentially many words where the score can vary.
+
+\begin{proposition}\label{prop:cells}
+Fix any root. Suppose $f=a+h$ and for every complete cell $C$
+from (5),
+\[
+             \left(\sum_{v\in C}h(v)\right)^2
+                  \le \alpha |C|\sum_{v\in C}h(v)^2,
+                       \qquad 0\le\alpha\le1 .                   \tag{13}
+\]
+Then $\rho_P(f)\le\alpha+(1-\alpha)\eta$. In particular
+$\alpha=0.49$ suffices for (1) at all widths under consideration.
+\end{proposition}
+\begin{proof}
+For a good suffix schedule, every row from a reachable midpoint
+is a mixture of uniform measures on complete cells. By Jensen
+and (13) its squared mean of $h$ is at most $\alpha$ times its
+second moment. Subtract the squared global mean for that
+schedule as in Lemma~\ref{lem:sparse}. Use
+Lemma~\ref{lem:mix} for the schedules.
+\end{proof}
+
+\paragraph{Example with no cancellation.}
+Suppose $h$ vanishes outside $F\subseteq G_0\cap S_z$, where
+$G_0$ is the radius-three set on page 8. Any complete cell
+meeting $F$ contains at least $24^{9k/10}$ distinct words by
+permuting disjoint gates in its windows. If
+\[
+                          |F|\le 0.49\cdot24^{9k/10},
+\]
+Cauchy--Schwarz on $C\cap F$ proves (13). This requires
+only the local property of the exceptional words, without any
+typicality hypothesis on $z$. More generally a density at
+most $0.49$ within each complete cell suffices, even if the
+total number of exceptional words is larger.
+
+\paragraph{Positive examples versus the open part.}
+A word indicator is an admissible score and is covered
+unconditionally by Theorem~\ref{th:atoms}, including when the
+word has many overlapping gates. Passing to sums of these
+indicators without support or cancellation bounds would require
+control of their cross terms. No such general estimate follows
+from (11).
+
+\newpage
+\section{Checks and the remaining problem}
+The \href{check.py}{checker} records exact finite controls in
+\href{results.jsonl}{the results file}. All inputs are fixed or
+enumerated. The two displayed decimal probabilities in the file
+are rounded only after checking the exact rational bounds.
+
+\begin{center}
+\begin{tabular}{@{}p{.29\linewidth}p{.64\linewidth}@{}}
+\toprule
+Control & Checks performed\\
+\midrule
+Native walk &
+All three-wire words at lengths 4, 5 and 6. Three fixed
+vectors, 3,159 mixture bounds and 11,421 conditional moment
+checks, including zero variances. All row products verified
+on every input.\\[4pt]
+Operator order &
+Twelve identities on all 6,561 words at length 8, including
+overlapping redraws and all holds.\\[4pt]
+Schedules &
+91,496 short schedules. Exact first and last center counts,
+boundary clipping and single-entry changes. A separate
+32-state recursion checks (3) at $w=29,35$.\\[4pt]
+Counting &
+Five disjoint-window counts. All 576 orders of two disjoint
+groups of four commuting gates for a radius check.\\[4pt]
+Overlapping intervals &
+All 391 coefficients on three short horizons, including
+the early and late partial intervals.\\[4pt]
+Energy &
+243 length-five roots at 25 steps. Energy smoothing and
+5,433 path inequalities within the components.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{First open step for equation (1).}
+Prove (7) for arbitrary efficient functions of the individual
+products and the unselected letters at all retained roots.
+The difficult case left by these proofs allows dense scores with
+large conditional means on entire cells. The dimension theorem
+does not bound those means for efficient scores. The finite
+controls give no asymptotic estimate of them.
+
+\paragraph{First open step for security.}
+It suffices to prove (8) with $Q=P$ and stretched-exponentially
+small $\xi$. Even the version averaged over good suffix schedules
+on page 12 suffices. This permits small exceptional mass and
+keeps both block lengths equal. Neither condition has been
+proved here. Any subsequent implication to iO still requires
+the separate compiler result of
+\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}.
+\end{document}

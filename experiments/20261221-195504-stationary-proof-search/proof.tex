@@ -1,0 +1,761 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Two ordinary words and the cost of a proof}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\newcommand{\secB}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\direct}{\href{../20261220-172938-additive-transport-bounds/proof.pdf\#page=10}{Proposition 7 of the direct 3-CNF construction}}
+\newcommand{\efnote}{\href{../20261221-194801-statistical-difference/proof.pdf\#page=14}{the proof with extension variables}}
+\newcommand{\middlenote}{\href{../20261221-194133-middle-snapshot/proof.pdf}{the middle-snapshot note}}
+\newcommand{\invnote}{\href{../20261221-193749-prefix-inversion/proof.pdf}{the inversion note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\FF}{\mathcal F}
+{\color{ink}\huge\bfseries Two ordinary words and the cost of a proof\par}
+{\large From worst-case unsatisfiability to proof search on a stationary walk\par}
+\medskip
+\section{Results at the original polynomial budget}
+\begin{theorem}\label{th:main}
+For the uniform sampler on pages 3 and 10,
+the following average-case hardness assumption
+implies the original B of \secB. Given just
+two length-$M$ words, no polynomial-size classical
+circuit can decide
+\[
+  \boxed{\quad\dist_M(X,Y)\le T\quad}
+\]
+with success above $1/2+2^{-n^\gamma}$ for some
+fixed $\gamma>0$, eventually at each polynomial
+size. The YES source is exactly an ordinary
+stationary trajectory at lag $T$. Scoring uses
+the actual minimum number of legal four-gate edits.
+
+Conversely, assuming the direct 3-CNF construction
+and the random formula proof-size hypothesis on
+page 10, B implies this bound for a sufficiently
+small fixed prefix exponent.
+\end{theorem}
+
+\begin{theorem}\label{th:search}
+Assume B, the direct construction and the
+almost-everywhere worst-case hypothesis of page 12.
+Then on the ordinary stationary trajectory alone
+every polynomial-size circuit has at most
+$2^{-n^{\Omega(1)}}$ probability of finding
+\emph{any} polynomial-length path between the
+endpoints. This gives a one-way function taking
+an ordinary walk tape to its two endpoint words.
+\end{theorem}
+The search statement has a weaker interval version
+under $\NP\ne\coNP$. The implication from ordinary
+path-search hardness alone to B remains open.
+Pages 14--15 give a sufficient one-wayness condition.
+
+\newpage
+\section{The model and the elementary two-word experiment}
+At even $n\ge26$ use the $d=n\binom{n-1}{2}$
+ordinary Toffoli gates with two positive unordered
+controls distinct from the target. Rightmost acts
+first. Let
+\[
+ M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+ K=\tfrac12\Id+\tfrac1{2w}\sum_{i=1}^w R_i,\quad
+ P=K^T.
+\]
+At $i$, $R_i$ redraws a nonwrapping window of four
+gates uniformly at the old product on all physical
+states, including self. Every attempt has private
+fresh coins. The iid uniform word law $\pi$ is
+reversible. Legal edits are the same four-slot
+replacements without charging holds. Write
+$\dist_M$ for shortest edit distance or infinity
+in different components.
+
+The gap $\beta_T(s)$ of B compares $(X,I,Y)$ with
+$X\sim\pi$, $I$ uniform independently in $[w]$,
+and $Y\sim P(X)$ or $P(R_I X)$. B requires
+a bound $2^{-n^\gamma}$ for some fixed
+$0<\gamma<1$ and each polynomial $s$ at all
+sufficiently large even $n$. All optima are over
+nonuniform classical circuits with advice chosen
+before the sample.
+
+\paragraph{One parallel redraw without a mark.}
+For a word $x$, let $v(x)$ be its output on the
+all-ones input. Set
+\[
+ \sigma(x)=2v_1(x)+v_2(x),\qquad
+ \RR(x)=\prod_{i-1\equiv\sigma(x)\bmod 4} R_i(x)
+\]
+where the product denotes successive independent
+redraws on the indicated disjoint windows of $x$.
+This rule is deterministic given the product, apart
+from the independent redraws. Every edit preserves
+$v$ and $\sigma$. Comparing the two-word laws
+$(X,P(X))$ and $(X,P(\RR X))$ is already equivalent
+to B by pages 4--6. A second transformation will
+give the genuine path decision.
+
+\newpage
+\section{The distance instance}\label{sec:sample}
+Choose a private fair bit $b$ and draw $X\sim\pi$.
+The two inputs to the decision are just $X,Y$.
+\begin{itemize}
+\item For $b=0$ draw $Y\sim P(X)$.
+\item For $b=1$ draw $D\sim\RR(X)$. Draw an
+independent identity prefix candidate $V$ of even
+length $l=2k$ using page 10. Let $U$ be $k$
+copies of a fixed equal pair $gg$.
+
+Partition the first $2m$ letters of $D$ into the
+disjoint pairs $(1,2),(3,4),\ldots,(2m-1,2m)$,
+with $m=\lfloor M/2\rfloor$. Select the first $k$
+pairs having equal letters. If there are too few,
+put $F(D)=D$. Otherwise delete the selected pairs,
+retaining the remaining word $Q$ in order, and
+put $F(D)=VQ$. Draw $Y\sim P(F(D))$.
+\end{itemize}
+The observer sees neither the selected pairs nor
+the prefix candidate separately. For exceptional small widths with insufficient
+resources use the fixed pair specified on page 10.
+No test of satisfiability is performed. The source
+may very rarely produce unequal products. A
+nonuniform fixed good identity removes this issue.
+
+Write $\delta(s)$ for the optimal absolute gap
+between these branches, and $e(s)$ for the largest
+excess over $1/2$ at deciding the true distance.
+With polynomial overhead,
+\begin{equation}\label{eq:overlap}
+                    \delta(s)\le4e(s').
+\end{equation}
+Indeed, writing $a=\Pr[b=1,\dist_M(X,Y)\le T]$,
+constant YES has excess $a$. A branch predictor
+has excess $\delta(s)/2$ on the bit and loses
+at most $a$ on true labels. Add the inequalities.
+In particular no assumption on $V$ is needed for
+this direction.
+
+\newpage
+\section{Why the product provides all four alignments}
+\begin{lemma}\label{lem:weight}
+For $X\sim\pi$ the probability $\epsilon_w$ that
+$\wt(v(X))$ is outside $[n/8,7n/8]$ is
+$\exp(-\Omega(n))$ or smaller.
+\end{lemma}
+\begin{proof}
+A fresh uniform gate at weight $a$ moves down
+and up with respective probabilities
+\[
+         \binom a2(a-2)/d,\qquad
+         \binom a2(n-a)/d .
+\]
+Above $h=\lfloor 3n/4\rfloor$ the mean decrease
+$a(a-1)(2a-n-2)/(n(n-1)(n-2))$ exceeds $1/8$.
+Start at weight $n$ and stop at first hitting $h$.
+The probability of not hitting by $M$ is at most
+$\exp(-\Omega(M))$. Indeed, center each stopped
+increment by its conditional mean. On no hit
+the sum of centered increments is at least
+$M/8-n$, and each is bounded in absolute value
+by two. Apply the bounded-increment martingale
+tail inequality.
+
+The transition matrix on weights is reversible
+for weights proportional to $\binom na$ because
+each individual gate is an involution. From $h$,
+at any remaining deterministic time, the probability
+of landing in the two tails is bounded by
+\[
+          \frac{2\sum_{a\le n/8}\binom na}{\binom nh}
+                          \le \exp(-\Omega(n)).
+\]
+For example, the ratio of successive coefficients
+increases the denominator by a factor at least two
+at each step from $\lfloor n/8\rfloor$ to
+$\lfloor n/4\rfloor$. Condition on the hitting time.
+\end{proof}
+For a uniformly random renaming $\tau$ of wires,
+$v(\tau x)=\tau v(x)$. On the good weights, each
+two-bit prefix therefore has probability at least
+$c_0=1/128$ by sampling without replacement,
+for the stated widths.
+
+\newpage
+\section{Hiding one parallel redraw suffices}
+\begin{lemma}\label{lem:phase}
+Let $H(x)$ be any law invariant under replacing one
+of the windows selected by $\sigma(x)$. For the gap
+$\delta_H$ between $(X,P(X))$ and $(X,H(X))$,
+\begin{equation}\label{eq:phase}
+                \beta_T(s)\le256\delta_H(s')+\epsilon_w .
+\end{equation}
+This holds in particular for $H=P\circ\RR$
+in sampling order and for the entire second branch
+on page 3.
+\end{lemma}
+\begin{proof}
+Given $(A,Y)$, choose $I$ uniformly and an
+independent uniform wire renaming $\tau$. Write
+$q_i(a)$ for the probability that a random renaming
+of a word of weight $a$ selects start $i$. It
+depends only on $a$ and the residue of $i-1$.
+Set the score to zero unless $A$ has good weight
+$a$ and selects $I$. Otherwise draw $D\sim R_I(A)$
+and use the score
+\[
+ \frac{c_0}{q_I(a)}
+ \left[f(\tau^{-1}A,I,\tau^{-1}Y)
+             -f(\tau^{-1}D,I,\tau^{-1}Y)\right]
+\]
+for a marked Boolean test $f$. It is in $[-1,1]$.
+Under $H$ its expectation is zero by symmetry
+of $(A,D)$, since the weight, selection and
+conditional law of $Y$ are unchanged.
+
+Under $P$, change coordinates to
+$X=\tau^{-1}A$. The word $X$ is uniform and
+independent of $\tau$. Both redraws and the walk
+commute with renaming. Averaging the selection
+indicator over $\tau$ cancels $q_I(a)$. Exchanging
+the roles of the two representatives in the second
+term gives $c_0$ times the signed B gap restricted
+to good weights. The excluded part costs at most
+$\epsilon_w$ in that gap. Convert the score to an
+acceptance probability by adding one and dividing
+by two. Fix randomness by averaging, giving
+\eqref{eq:phase}.
+\end{proof}
+
+
+\newpage
+\section{Charging for the preliminary redraw}
+Let $\delta_\parallel$ be the gap when the only
+transformation is $\RR$. For polynomial overhead,
+\begin{equation}\label{eq:parallel}
+                        \delta_\parallel(s)\le w^2\beta_T(s').
+\end{equation}
+For each start $i$ define an operation that redraws
+by $R_i$ if the position is selected, doing nothing
+otherwise. This is a symmetric kernel: the selection
+condition is constant on every $R_i$ class. The
+enabled positions are fixed along the entire run
+and their windows are disjoint. Thus the product
+of the operations gives $\RR$, leaves $\pi$
+stationary and can be run backwards in reverse
+order. In fact $\RR$ is itself symmetric.
+
+Telescope the source of the final release through
+these $w$ operations while retaining the original
+root $X$. For operation $i$ take a marked challenge,
+accept only if its mark is $i$ and the root selects
+that position. Starting at the marked root, simulate
+the preceding operations backwards to recover a
+correctly distributed initial word. Use that word
+and the given release in the test. The gap for
+the operation is at most $w\beta_T(s')$. Summing
+gives \eqref{eq:parallel}. Together with
+Lemma~\ref{lem:phase} this is a two-word equivalence
+independent of any path assumption.
+
+\paragraph{Exact coins.}
+For a window list, enumeration over $d^4$ candidates
+and equality checking on at most 24 active wires are
+polynomial in $n$. An integer uniform modulo $(d^4)!$
+can supply an exact choice for any possible fiber size
+and has polynomial bit length. The other finite
+ranges, including the acceptance correction in
+Lemma~\ref{lem:phase}, also admit common multiples
+of polynomial bit length. Fixing independent draws
+in a test is therefore valid. For strictly bounded
+samplers use $n^2$ binary rejection trials per draw
+with a legal fallback. This costs an additional
+$\eta=\poly(n)2^{-n^2}$ in TV. Every sampled
+transition is still legal.
+
+\newpage
+\section{Finding space in a uniform word}
+Because $D\sim\pi$, the number of equal disjoint
+pairs on page 3 is binomial with mean
+$m/d=(n^4+2)/d\ge 2n$. If $k\le n$, then
+\begin{equation}\label{eq:tail}
+      \Pr[\text{fewer than }k\text{ pairs}]
+                    \le \exp(-n/4)
+\end{equation}
+by the lower-tail inequality for a sum of
+independent Bernoulli variables.
+
+A selected pair $aa$ can be moved to the left
+across a letter $b$ by $baa\to aab$. Recoloring
+$aa\to gg$ is also a legal equality. Both changes
+can be extended to four slots by retaining neighbors.
+In increasing order move each selected pair to the
+next free pair on the left and recolor it. Each
+successful word has a path of length at most
+$k(M+1)$ to $UQ$.
+
+Record the $k$ initial pair positions and their
+letters in a descriptor $a$. There are at most
+\[
+                     H_l=\binom mk d^k
+\]
+descriptors. For fixed $a$, insert the indicated
+pairs into $Q$ to recover a candidate $D_a(Q)$.
+Let $E_a(Q)$ assert that the selection rule indeed
+returns $a$. This is an efficiently checked predicate
+on $Q$. At each stage of the prescribed moves the
+word consists of the same $Q$ in the same order,
+with $l$ fixed letters at positions determined
+solely by $a$ and the stage. In particular its
+remaining coordinates can be read back even if some
+of the letters in $Q$ equal the fixed ones.
+
+If $U,V$ are connected at length $l$, append a
+simple path changing that prefix with $Q$ fixed.
+The same description by fixed letters applies.
+The total length per descriptor is at most
+\[
+                      J_l=k(M+1)+d^l .
+\]
+
+\newpage
+\section{The cost of replacing the pairs}\label{sec:transfer}
+\begin{lemma}\label{lem:transfer}
+For a fixed connected $U,V$ of length $l=2k$,
+the two branches of page 3 have gap at most
+\begin{equation}\label{eq:cost}
+         (w^2+2w H_l J_l)\,\beta_T(s')
+\end{equation}
+at polynomial overhead, independent of the
+possibly superpolynomial path length.
+\end{lemma}
+\begin{proof}
+After \eqref{eq:parallel}, generate the joint law
+by drawing $D$ uniformly and simulating $X$ from
+$D$ via the reverse parallel redraw. Thus any
+test on $(X,Y)$ becomes a randomized test on
+$(D,Y)$. The no-pair fallback makes no change.
+
+For a descriptor $a$ write two consecutive stages
+of the path on page 7 as $S(Q),S'(Q)$. They differ
+by an edit at a fixed window $i$ for all $Q$.
+For either stage make a B test requiring the mark
+to be $i$ and the initial root to have exactly the
+specified $l$ letters at the prescribed positions.
+This event has probability $d^{-l}/w$. Read
+$Q$ from the other positions, check $E_a(Q)$
+and apply the test with $D_a(Q)$ and the given
+release. On a forced redraw the two acceptance
+terms are identical for each $Q$. Subtracting
+the signed B gaps therefore bounds the absolute
+difference of the ordinary expectations weighted
+by $\mathbf 1_{E_a(Q)}$ by $2wd^l\beta_T(s')$.
+
+In the actual uniform word law, the contribution
+of this descriptor has the factor $d^{-l}$:
+the $l$ inserted positions must have the recorded
+letters. This cancels $d^l$ exactly. Sum over
+at most $H_l J_l$ edges. Each test has only one
+descriptor and one edge in advice.
+\end{proof}
+In particular $\log_2(w^2+2wH_lJ_l)=O(l\log n)$.
+If $l$ is random, average the result conditional
+on the prefix choice, charging disconnected or
+exceptional pairs by their probability.
+
+\newpage
+\section{When the hidden bit is the true decision}
+Suppose for a sampled pair that on every common
+suffix of length $M-l$,
+\begin{equation}\label{eq:far}
+    \dist_M(UQ,VQ)>2T+w+k(M+1).
+\end{equation}
+Every edit throughout the $M$ slots is allowed.
+No condition keeps the join fixed along these paths.
+On successful extraction the path from $X$ to
+$UQ$ has length at most $w+k(M+1)$, including
+the parallel redraw. There is also a path of length
+at most $T$ from $VQ$ to $Y$ on the second branch.
+If $\dist_M(X,Y)\le T$, concatenation contradicts
+\eqref{eq:far}.
+
+Write $\zeta$ for the probability of disconnection
+of $U,V$ at length $l$, $\nu$ for failure of
+\eqref{eq:far}, and
+$C_*=\max_{l\le l_*}(w^2+2wH_lJ_l)$ over allowed
+even lengths. We get
+\begin{align}
+  \beta_T(s)&\le1024e(s')+\epsilon_w,
+                                         \label{eq:forward}\\
+  e(s)&\le\tfrac12
+   \big(C_*\beta_T(s')+\zeta+\nu+e^{-n/4}\big).
+                                         \label{eq:reverse}
+\end{align}
+The first line uses only \eqref{eq:overlap} and
+\eqref{eq:phase}. The second uses the branch gap
+of Lemma~\ref{lem:transfer} and the probability
+that the bit and the decision disagree. Finite-tape
+sampling adds at most $1024\eta$ and $\eta$,
+respectively.
+
+If $l_*\le n^\tau$ with $\tau<\gamma_B$, the
+exponent of B, then $\log_2 C_*=o(n^{\gamma_B})$.
+Thus stretched-exponentially small $\zeta,\nu$
+suffice for the converse. With a fixed good identity
+prefix, both public words always have the same
+product, including on the fallback.
+
+
+\newpage
+\section{A uniform prefix choice}\label{sec:source}
+Fix a sufficiently small rational $\rho>0$.
+Set $r=\lfloor n^\rho\rfloor$. Independently
+generate $r$ formulas, each with $8r$ independent
+clauses on $r$ variables. In each clause draw
+three distinct variables uniformly without regard
+to order and choose independent fair signs.
+
+For each formula use \direct. The construction
+returns a canonically padded empty word and a
+padded product word of common even length
+$O((r\log r)^3)$ on $O((r\log r)^2)$ wires.
+The first consists of equal pairs. For an
+unsatisfiable formula they are connected at that
+length. A satisfiable formula gives unequal products.
+Use separate physical wire sets for the $r$ copies
+and concatenate their respective product words
+to get $V$. The concatenated empty words can be
+recolored to $U$. The length is
+$l=O(r^4\log^3 r)$ and the wires fit for small
+$\rho$. At small resource exceptions use fixed
+identical four-letter identity words. No formula
+answer is used by the sampler.
+
+\paragraph{Additional conjecture for the converse.}
+For each fixed $a>0$, at every sufficiently large
+$r$, the probability that a single such formula
+has an Extended Frege refutation of size at most
+$r^a$ is at most $1/2$. This is a proof-size
+hypothesis. It is not implied by difficulty of
+finding proofs by a particular algorithm.
+Extended Frege here means classical propositional
+Frege with fresh variables defined in terms of
+previously available expressions. See
+\href{https://courses.cs.washington.edu/courses/cse599s/20au/notes/Proof_Complexity_Notes.pdf\#page=18}{CSE 599S, Extended Frege proofs}.
+
+The two geometric errors are small for different
+reasons. A union bound over the $r$ formulas and
+their assignments gives
+\[
+             \zeta\le r2^r(7/8)^{8r}=\exp(-\Omega(r)).
+\]
+
+\newpage
+\begin{proof}[Proof of the distance bound and Theorem~\ref{th:main}]
+Any path violating \eqref{eq:far}, for even one
+common suffix, yields a polynomial-size Extended
+Frege refutation of \emph{each} of the $r$ formulas.
+Here we use the explicit direct construction and
+\efnote, Lemma 5. We give the additional details
+for concatenation.
+
+Use variables for intermediate wire values and
+symbolically start on $Q^{-1}(z)$, so the common
+suffix cancels. A bounded proof template for two
+equal four-gate windows on at most 24 wires
+propagates equality through each edit. At the end
+we have a proof that $V$ acts as the identity on
+the selected symbolic input $z$. To refute one
+formula put its variables into its own block, set
+the selector and source to one and destination to
+zero. Set all other blocks to constants. Their
+gates cannot affect this destination. In the
+specified block a clause atom is true by that
+clause. The commutator composing two child
+coefficients $a,b$ toggles the destination by
+$abx_i$ since
+$b(x_h\oplus ax_i)\oplus b x_h=abx_i$.
+The bounded templates and the written word tree
+give a polynomial proof that the destination
+becomes one, a contradiction. This works independently
+for each formula using only its own clauses as
+hypotheses.
+
+The path length in question and all words have
+size polynomial in $n$, hence in $r$ for fixed
+$\rho$. A common fixed exponent $a$ covers the
+refutations. Independence and the page 10 assumption
+give $\nu\le2^{-r}$. Choose $4\rho<\tau<\gamma_B$.
+Apply \eqref{eq:reverse}. The forward implication
+was \eqref{eq:forward} without either geometric
+assumption.
+\end{proof}
+The same construction works for any prescribed
+polynomial threshold exceeding $T$, with the
+corresponding increase of the distance in
+\eqref{eq:far}. For this statement the threshold
+is fixed before the asymptotic bound is taken.
+
+\newpage
+\section{Proof search from ordinary snapshots}\label{sec:search}
+We now use only the ordinary branch of the
+experiment as input to a search algorithm.
+Fix any polynomial-time verifier $V_0(X,Y,p)$
+sound for equality of the two permutations on all
+physical states. No completeness requirement is
+made. Fix a polynomial bound on proof length in
+$n$. A path verifier is one example.
+
+\paragraph{Almost-everywhere hypothesis.}
+For a fixed padded encoding with formulas at every
+large length, assume no nondeterministic polynomial-time
+machine decides 3-CNF unsatisfiability correctly on
+every input at infinitely many lengths. Arbitrary
+malformed inputs can be rejected. This is stronger
+than $\NP\ne\coNP$.
+
+\begin{proposition}\label{prop:all}
+Under this hypothesis, B and \direct, every
+polynomial-size nonuniform search circuit given
+only $(X,Y)$ with $X\sim\pi$, $Y\sim P(X)$ has
+success at most $2^{-n^{\Omega(1)}}$ in producing
+an accepting proof for $V_0$. Under just
+$\NP\ne\coNP$ in place of the almost-everywhere
+hypothesis the conclusion holds on arbitrarily
+large polynomial intervals of widths.
+\end{proposition}
+\begin{proof}
+Choose integers $q>p_0>3/\gamma_B$.
+On a formula of length $S$, the verifier below
+guesses an even $n\in[S^{p_0},S^q]$. Form the direct
+word $V$ for this single formula and its empty
+counterpart $U$ recolored in equal pairs. Check
+that they fit. Guess the following data.
+\begin{enumerate}
+\item Words $X,D,Q$ with a legal parallel redraw
+from $X$ to $D$, successful pair extraction on $D$
+with this $Q$ and the prescribed prefix length.
+\item A legal path of length at most $T$ from $VQ$
+to $Y$, and an accepting proof for $V_0(X,Y,p)$
+within the prescribed bound.
+\end{enumerate}
+
+\newpage
+The verifier is uniform and polynomial in $S$.
+Its acceptance implies that $X$ and $Y$ have
+the same product. The product of $X$ equals that
+of $D$, hence that of $Q$. The product of $Y$
+equals that of $VQ$. Thus $V$ acts as identity,
+which is impossible for a satisfiable formula.
+
+At every sufficiently large $S$ this verifier must
+miss some unsatisfiable formula. Under plain
+$\NP\ne\coNP$ this still holds at infinitely many
+$S$, since finitely many exceptions could be stored
+in the verifier. For that formula and each even
+$n$ in the indicated interval, no proof exists
+on a successful extraction on the second branch
+of page 3 with this fixed prefix. The circuit
+attempting to find such a proof does not occur
+in the nondeterministic verifier.
+
+The pair $U,V$ is connected because the formula is
+unsatisfiable, and $l=O(S^3)=O(n^{3/p_0})$.
+Test success of the search circuit by $V_0$.
+Equation~\eqref{eq:tail} and
+Lemma~\ref{lem:transfer} give
+\begin{equation}\label{eq:search}
+       \Pr[\text{success on the ordinary pair}]
+        \le e^{-n/4}+(w^2+2wH_lJ_l)\,\beta_T(s').
+\end{equation}
+All overhead is polynomial in $n$ and the circuit
+size, with constants allowed to depend on the
+verifier. The logarithm of the factor is
+$o(n^{\gamma_B})$. Consecutive intervals cover
+all sufficiently large widths in the first case.
+Taking $q$ arbitrarily large gives the claimed
+intervals in the second.
+\end{proof}
+
+This proves Theorem~\ref{th:search} for paths.
+In particular, the deterministic map taking a
+finite tape to $(X,Y)$ is strongly one-way under
+the eventual hypotheses. Any preimage supplies a
+path, and finite sampling costs $\eta$. Pad the
+input tape to a fixed sufficiently high power of
+$n$ by ignored bits, pad the output by zeros and
+at intermediate lengths copy the remaining suffix.
+Successive input lengths have bounded ratio.
+
+\newpage
+\section{A sufficient search problem using ordinary walks}
+There is a way to make the search implication run
+toward B. The price is extra data about the original
+tape and a larger instance. Let
+\[
+ N=n2^{\lfloor n^\delta\rfloor},\quad
+ R=\lfloor N^{1/2}\rfloor,\quad 0<\delta<1
+                          \quad\text{rational}.
+\]
+Write $h_n(x)=(X,Y)$ for the ordinary stationary
+walk map of page 13, with $m=\poly(n)$ input bits
+and the two words encoded canonically.
+\begin{enumerate}
+\item Give the observer $h_n(x)$ for a uniform
+$m$-bit $x$.
+\item For each bit $x_i$, draw $R$ independent
+stationary trajectories with snapshots $A,B,C$
+at times $0,T,2T$. If $x_i=0$ present $(B,A,C)$,
+otherwise present $(A,B,C)$. Use independent
+finite tapes and give the rows in bit order.
+\item The goal is to find any path of at most
+$T$ edits from $X$ to $Y$.
+\end{enumerate}
+\begin{theorem}\label{th:aux}
+Suppose for one such $\delta$ and some $c>0$
+every circuit of size polynomial in $N$ fails with
+probability at least $N^{-c}$ eventually. Then B
+holds, even in the larger regime
+$\beta_T(2^{n^\alpha})\le2^{-n^\alpha}$ for some
+fixed $0<\alpha<1$.
+\end{theorem}
+\begin{proof}
+Write $\Delta$ for the gap of the two possible
+triple laws at a given polynomial size in $N$.
+An oriented test at a gap above
+$2\eta+\sqrt{2(c+2)\ln N/R}$ would recover each
+bit by comparing the empirical rate with the
+midpoint of its two finite rates, with error
+below $N^{-c-2}$. The rates are dyadic of
+polynomial bit length. Sum over $m$ bits and use
+the recovered tape. This contradicts the hypothesis.
+Equation (8) of \middlenote\ gives
+$\beta_T^2\le32\Delta$ with polynomial overhead.
+Every fixed $0<\alpha<\delta$ works eventually.
+\end{proof}
+
+\newpage
+\section{Ordinary weak one-wayness and a converse}
+The hypothesis on page 14 is equivalent to weak
+one-wayness of one deterministic length-preserving
+function, accepting any preimage. Use the same
+two encodings as on page 4 of \invnote.
+From $N$ uniform input bits take the first tape
+$x$, an $n$-bit selector $u$, fresh tapes $r$
+for the additional observations $B(x,r)$ on
+page 14 and an arbitrary string $v$ as long as
+that array. Output
+\[
+ \begin{cases}
+ (h_n(x),B(x,r)) & u\ne0^n,\\
+ (h_n(x),v) & u=0^n .
+ \end{cases}
+\]
+Ignore spare input and pad with zeros to $N$.
+The used length is $\poly(n)\sqrt N=o(N)$.
+Copy the remaining suffix between indexed lengths,
+whose successive ratio is eventually at most four.
+Use the identity at exceptional small lengths.
+
+Any preimage gives a path via its first tape.
+Conversely a valid path can be turned into a tape
+by specifying the initial gates, the window and
+rank of every prescribed edit on the first trial,
+and holds for remaining steps. With $u=0^n$ copy
+the array. The exceptional input probability $2^{-n}$
+is negligible in $N$, proving the equivalence.
+The search task itself uses no such selector.
+
+\paragraph{Conditional converse.}
+Assume the larger regime of Theorem~\ref{th:aux},
+the direct construction and the page 12
+almost-everywhere hypothesis. Take $\delta<\alpha$
+and choose $p_0>3/\alpha$. Remove additional
+observations one by one by replacing each with
+the fair mixture of its two orders. The cost in
+success probability per record is at most
+$T\beta_T(s')/2+\eta$ by Lemma 2 of \middlenote,
+fixing the first tape and all other records.
+The remaining data are independent padding.
+Equation~\eqref{eq:search} applies even at these
+larger sizes, since testing path validity and
+all other costs are polynomial in $N$ and the
+nondeterministic verifier only needs the length-$T$
+path. All bounds are negligible in $N$.
+
+\newpage
+\section{Where the independent lower bound is missing}
+\paragraph{The shortest exact reformulation.}
+Compare an ordinary stationary pair with the
+result of one initial parallel redraw chosen by
+the common product, without disclosing a mark.
+Pages 4--6 prove equivalence at the original
+polynomial size without any complexity premise.
+
+\paragraph{The decision version.}
+Hardness of actual short-path membership on the
+page 3 distribution suffices. Under the additional
+geometric inputs, the two words with high probability have
+the same permutation and a sharp difference in
+proof length. A YES instance admits a polynomially verifiable
+path certificate. The
+extended proof-size conjecture supplies distances
+only. A computational lower bound for deciding
+that particular distribution remains open.
+
+\paragraph{The search version.}
+On ordinary endpoint pairs, proof search is a
+necessary hardness consequence under the specified
+worst-case lower bound. On page 14 the additional
+data make a sufficient search assumption. The open
+question is whether there is an independent way to
+justify search hardness with these observations.
+An arbitrary one-way function gives no reduction
+for the particular function on page 15.
+
+\paragraph{Route to iO.}
+All implications to B in this note are at the
+original horizon $T$. After B the chosen-edge
+comparison and the Boolean path argument in
+\secB\ are still required. Those are separate
+project results. The direct 3-CNF construction
+used here concerns only specific formulas and
+does not replace general compilation.
+
+The estimates are asymptotic. At small widths
+there may be very little usable space for the
+formula construction. Neither finite experiments
+nor equality of the stationary marginals supplies
+the open computational lower bound.
+\end{document}

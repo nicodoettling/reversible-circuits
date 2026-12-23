@@ -1,0 +1,347 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Linear wire records at the original time}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\dd}{\mathcal D}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\cc}{\simeq}
+\newcommand{\rc}[2]{\href[page=#1]{records.pdf}{#2}}
+\newcommand{\ival}[2]{\href[page=#1]{interval.pdf}{#2}}
+\newcommand{\prc}[2]{\href[page=#1]{products.pdf}{#2}}
+\newcommand{\brg}[2]{\href[page=#1]{bridge.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Linear wire records at the original time\par}
+{\large From stationarity after resampling to the true pair, with a larger comparison budget\par}
+
+\status{Author result for review}
+All the following equivalents of B can use wire fields of length
+$n$, or $n^{1+o(1)}$, at exactly $T=M^3$ attempts.
+\begin{itemize}[leftmargin=*]
+\item The \rc{1}{three-record question} with two offsets.
+\item The \href{longforecast.pdf}{one-gate forecast} with only
+two records and a moving cut.
+\item \href[page=2]{guess.pdf}{Guessing one feasible name}
+with advantage measured above the conditional chance level.
+\end{itemize}
+These are reductions. The corresponding prediction guarantee
+is open. They improve the earlier requirement $l=n^{1-\alpha}$
+with fixed $\alpha>0$. No unmarked time premise is used.
+
+\section{A general transfer result}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$ ordinary positive
+Toffolis on distinct wires with unordered controls and products
+acting rightmost first. Let $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Each $K$ attempt holds with probability one half. Otherwise
+redraw a uniform nonwrapping window of length four uniformly
+at its product including self. Use the pair law $\mu_t$ of an
+iid root and its entire terminal word at lag $t$. Write
+\[
+  \mu=\mu_T,\quad R=(K_x+K_y)/2,\quad
+  \lambda=\text{independent uniform words}.
+\]
+By symmetry $\mu_t R=\mu_{t+1}$. On pairs $R$ is symmetric
+and half lazy. For a law $\theta$ put
+$\|f\|_\theta^2=\theta(f^2)$ and
+$\dd_\theta(f)=\E_{z\sim\theta,v\sim R(z)}(f(z)-f(v))^2$.
+Use an efficient uniform resampling $A$ given a fixed partition
+of the pair space. Write $L=I-A$ and $\nu_t=\mu_t A$, $\nu=\nu_T$.
+\newpage
+\begin{theorem}\label{general}
+Suppose $\nu$ versus $\nu R$ has acceptance gap at most
+$\delta=2^{-n^\gamma}$ for fixed $\gamma>0$ against each
+polynomial size eventually. Assume for all real $f$
+\[
+        \|Lf\|_\theta^2\le Q\dd_\theta(f),
+                                   \qquad\theta=\nu,\lambda.
+\]
+If $1\le Q\le n^{6+o(1)}$, then $\mu\cc\nu$. In fact it is
+enough that $Q\le n^{6+\rho/2}$ for a fixed
+$0<\rho<\min(1/32,\gamma/8)$.
+\end{theorem}
+
+Here $\cc$ means acceptance gap at most $2^{-n^\eta}$ for some
+fixed $\eta>0$ under the same polynomial size quantifiers.
+Use nonuniform classical or quantum circuits on classical
+data, the latter with classical descriptions and clean
+ancillas. All sampling operators have polynomial implementations
+to $2^{-\Omega(n^2)}$ variation. Exact means can be used
+throughout since these costs are absorbed. For $K$ enumerate
+$d^4$ candidates and test on at most 24 affected wires.
+
+\status{Idea of proof}
+First make the test tiny in the norm of the reconstructed law.
+Use only short delays and signed averages with total weight very
+close to one. The true norm might be larger, but stays bounded
+because every subtracted term is a function of the record and
+has the same norm under both laws.
+
+Then move backwards in time. A nonnegative score already of
+size $e^{-\Omega(r)}$ stays small over a time interval longer
+than the ordinary analytic scale by nearly a factor $\sqrt r$.
+This supplies room for repeated contractions of the true norm.
+The second part uses only ordinary stochastic powers. The true
+mean is preserved exactly there.
+
+\status{Why two lengths matter}
+The \rc{8}{earlier transfer} used the same delay for signed
+extrapolation and the actual trajectory comparison. At $Q=n^6$
+the trajectory comparison already costs order $n^{10}\log n$,
+outside the range of that extrapolation. Here the initial part
+only needs delays near $Q$ before interpolation.
+
+\newpage
+\section{Short delays at the reference law}
+Fix $\rho$ as above, $r=\lceil n^{4\rho}\rceil$ and
+$b=\lceil2048Q\rceil$. Use signed sums of efficient acceptance
+means with total absolute coefficient called their cost.
+Each stochastic operation costs a factor one, $L$ costs two
+and products multiply the costs by independent evaluation.
+The individual terms use polynomially many elementary operations
+and at most two base tests. No sum of exponentially many terms
+is computed. Choices of delays can be hardwired.
+
+For a mean $h$ of cost $B$, the conditional variance in $R$
+is at least $\dd_\nu(h)/4$ on average, keeping one of two
+independent attempts on the hold part. By stationarity on $h^2$
+and the variance assumption,
+\[
+   \|Lh\|_\nu^2\le4Q\big(\|h\|_\nu^2-\|Rh\|_\nu^2+B^2\delta\big).
+\]
+Also $\|R^j h\|_\nu^2\le\|h\|_\nu^2+jB^2\delta$ at every
+polynomial delay used here. Summing the display for $R^j h$,
+$1\le j\le b$, gives a delay $a\in[1,b]$ with
+\[
+     \|LR^a h\|_\nu^2\le
+             \tfrac1{512}\big(\|h\|_\nu^2+(b+1)B^2\delta\big).
+\]
+
+Use the \prc{7}{quadratic nodes} with this $a$:
+\[
+  d_i=a+1024br i^2,\quad q_i=\prod_{j\ne i}\frac{d_j}{d_j-d_i},
+  \qquad S_a=\sum_{i=0}^{r-1} q_i R^{d_i},\quad D=b+1024br^3,
+\]
+where the product uses the same range $0,\ldots,r-1$.
+Then $1\le q_0\le 1+1/(128r)$ and
+$\sum_{i>0}|q_i|\le1/(128r)$, so $W=\sum |q_i|\le1+1/(64r)$.
+Indeed $q_0\le\exp(2/(1024r))$ by its product and
+$|q_i|/q_0\le 2/(1024r i^2)$ by factoring the differences
+of squares. Write $B_*=2^{r+2}$. The choice of $a$ and the
+bounds at the other nodes imply for $B\le B_*$
+\[
+ \|LS_a h\|_\nu\le \tfrac14(\|h\|_\nu+\tau),
+ \quad \|AS_a h\|_\nu\le 2(\|h\|_\nu+\tau),\qquad
+                  \tau=\sqrt{D+1}\,B_*\sqrt{\delta}.
+\]
+\newpage
+\section{Preserving the actual expectation}
+Since $\mu R^j=\mu_{T+j}$, for all $\|h\|_\infty\le B_*$
+the \href[page=5]{analytic.pdf}{symmetric-chain Newton estimate}
+through degree $r-1$ gives on $0\le j\le D$ a remainder bounded by
+\[
+   6 B_*(T+1)
+     \left(\frac{4D\sqrt{2+M\ln d}}{T}\right)^r
+                          =e^{-\Omega(r\ln n)}.
+\]
+Indeed $D=O(n^{6+13\rho})$ with $\rho<1/32$. The signed
+combination evaluates polynomials of degree below $r$ at zero.
+It follows that $|\mu S_a h-\mu h|\le e^{-\Omega(r\ln n)}$.
+When $Ah=0$ we have $\nu h=0$ and
+$|\mu A S_a h|=|\nu S_a h|\le W D B_*\delta$ by telescoping.
+Thus the same expectation estimate applies to $L S_a h$.
+
+Start with $h_0=Lf$ for an efficient acceptance mean $0\le f\le1$.
+At step $j$ choose the preceding $a$ for $h_{j-1}$, writing
+$S_j$ for $S_a$, and put
+\[
+               h_j=LS_j h_{j-1},\qquad c_j=AS_j h_{j-1}.
+\]
+All $h_j$ have $A h_j=0$ and cost at most
+$2^{j+1}(1+1/(64r))^j\le B_*$. Since $\tau\le2^{-3r}$
+eventually, iteration gives
+\[
+ \|h_j\|_\nu\le 2^{-j},\quad
+ \|c_j\|_\nu\le 4\cdot 2^{-(j-1)},\quad
+       |\mu h_r-\mu L f|\le e^{-\Omega(r\ln n)} .           \tag{2}
+\]
+The following bound on the actual norm is also needed:
+\[
+                         \boxed{\quad\|h_r\|_\mu=O(1).\quad} \tag{3}
+\]
+The cost bound $B_*$ alone would be too large for the number
+of trajectory contractions available in the second part.
+\newpage
+\section{Two uses of the relative time estimate}
+Put $H=2M\ln d$, the log of the pair state count.
+For $0\le G\le B_*^2$, $u=20r$ and $0\le j\le D'<T$
+write
+\[
+           z(D')=\frac{12D'\sqrt{u(H+u)}}{T-D'}.
+\]
+The \brg{5}{relative time estimate, Corollary 2}
+applied to $G/B_*^2$ gives
+\[
+ \mu_{T+j}G\le e^{2z(D')}(\mu_T G+B_*^2 e^{-u}),\qquad
+ \mu_{T-j}G\le e^{z(D')}(\mu_T G+2B_*^2 e^{-u}).
+                                                        \tag{4}
+\]
+The forward bound uses $z(D')/D'\le1/2$ at positive delays,
+which holds in our uses. We have enlarged the log state bound
+of the original one-word walk to $H$.
+
+\paragraph{First use.}
+Take $D'=D$. Then $r z(D)=o(1)$ since
+$rD\sqrt{uH}/T=O(n^{-4+19\rho}\sqrt{\ln n})$.
+By Jensen and (4) for $G=h_{j-1}^2$,
+\[
+   \|S_j h_{j-1}\|_\mu
+      \le W e^{z(D)}
+                (\|h_{j-1}\|_\mu+B_* e^{-u/2}).
+\]
+Since $c_j$ is a function of the resampling class,
+$\|c_j\|_\mu=\|c_j\|_\nu$. Use $h_j=S_jh_{j-1}-c_j$
+and the triangle inequality. The product of the multipliers
+is at most $\exp(1/64+r z(D))$ and the centering costs
+are summable by (2). This proves (3).
+
+\paragraph{Second use.}
+Let $J=\lceil n^\rho\rceil$,
+$b_2=\lceil10^5 Q(H+3n+1)\rceil$ and $D'=J b_2$.
+Now
+\[
+  D'=O(n^{10+3\rho/2}\ln n),\qquad
+       z(D')=O(n^{7\rho/2}\ln^{3/2} n)=o(r).
+\]
+This need not be $o(1)$. The gain comes from using (4)
+only on already exponentially small nonnegative means.
+
+\newpage
+For every $0\le j\le D'$,
+\[
+      \nu_T (R^j h_r)^2\le 4^{-r}+jB_*^2\delta
+\]
+by (2) and the reference contraction. Apply (4) to
+$G=A((R^j h_r)^2)$, with values bounded by $B_*^2$.
+It follows uniformly that
+\[
+                    \nu_{T-j}(R^j h_r)^2\le e^{-\Omega(r)} .
+                                                            \tag{5}
+\]
+The bound does not require stationarity at any earlier lag.
+
+\section{Contractions without further subtractions}
+We use the \ival{8}{actual-pair martingale estimate}
+with its hypotheses above. For $b_2\le t\le T$ and
+$|h|\le B_*$ it supplies some integer $a$ with
+$b_2/2\le a\le b_2$ such that
+\[
+ \mu_{t-a}(R^a h)^2\le\nu_{t-a}(R^a h)^2+
+         \frac{200Q(H+3n+1)}{b_2}\mu_t h^2+
+                                     100 Q B_*^2 e^{-n}.
+\]
+It uses the uniform-space variance comparison, symmetry,
+the half hold, and a reverse-path likelihood estimate on
+at most $e^H$ states. Its proof does not need the specific
+record beyond the variance bound and conditional averaging
+by $A$.
+
+Take $t=T-j$, $h=R^j h_r$ and start at $j=0$.
+Increase $j$ by the chosen $a$ and repeat $J$ times.
+No more centering terms appear. By (5) at $j+a$ each
+iteration contracts the actual squared norm by a factor
+at most $1/4$ plus $e^{-\Omega(r)}$. The times remain
+within the allowed range since $J b_2=o(T)$.
+From (3) the last norm is $e^{-\Omega(J)}$. Throughout,
+\[
+                        \mu_{T-j} R^j h_r=\mu h_r .
+\]
+Thus Cauchy--Schwarz and (2) give
+$|(\mu-\nu)f|=|\mu L f|\le e^{-\Omega(n^\rho)}$.
+This proves Theorem~\ref{general}.
+\hfill$\square$
+
+\newpage
+\section{Applications and limits}
+For a wire field record the ordered gate names separately
+on each wire, including the control and target labels.
+Conditional uniform resampling is uniform interleaving by
+linear extensions as in \href[page=3]{trace.pdf}{the extension
+sampler}. It preserves all products. Resample independently
+in each field on both words. For maximum field length $l$,
+the \ival{5}{conditional variance comparison} gives
+\[
+                     Q=4wl^2 .
+\]
+It applies at both required laws because each is uniform
+conditional on the pair of records. A short last field or a
+different first cut makes no change to the bound.
+
+For $l=n^{1+o(1)}$, rounded to positive integers with an
+efficiently specified layout, this $Q$ is $n^{6+o(1)}$.
+Thus stationarity after filling at the single lag $T$ implies
+the full pair and the filled pair are indistinguishable.
+For example at a specified exponent $\gamma$ in the
+stationarity premise, $l\le n^{1+\rho/5}$ is sufficient with
+$\rho$ as on page 2. That extension uses the exponent slack.
+
+\paragraph{Three records.}
+The \rc{3}{conditional edge reconstruction} obtains the
+reference stationarity hypothesis from the hidden direction
+of the near two records given the remote record. Use both
+offsets. Once the transfer is proved, adjacent disjoint swaps
+are hidden by their inclusion in one of the partitions.
+The \href{swap.pdf}{single disjoint swap theorem} gives B.
+
+\paragraph{One gate.}
+The \href[page=4]{longforecast.pdf}{moving cut} already gives
+the hypothesis at a single partition and invariance under
+each window of the filled law. Theorem~\ref{general} therefore
+gives B directly. Its converse still uses the efficient sampler.
+The \href[page=3]{guess.pdf}{conditional minimum probability}
+for every feasible name holds for all lengths up to $M$,
+so guessing and forecasting remain equivalent.
+
+\status{Boundary}
+The comparison does not extend to an entire $M$-slot trace by
+inserting $l=M$ in this bound. A stronger variance inequality
+or a different transfer would be needed. None of these
+applications independently proves the proposed security of
+the walk.
+\end{document}

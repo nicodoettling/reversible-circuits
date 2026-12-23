@@ -1,0 +1,340 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=22mm,headheight=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scale=.91]{tgheros}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,microtype,xcolor,fancyhdr,enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{HTML}{15334A}
+\definecolor{accent}{HTML}{04645D}
+\definecolor{light}{HTML}{EAF5F2}
+\definecolor{rulegray}{HTML}{C8D6D8}
+\definecolor{muted}{HTML}{4B6573}
+\definecolor{warm}{HTML}{8B4619}
+\definecolor{sand}{HTML}{FAF3E9}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent,
+  pdftitle={What the Toffoli walk assumptions buy us},
+  pdfauthor={Reversible circuits research notes}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\footnotesize\sffamily\bfseries\color{accent} REVERSIBLE CIRCUITS \quad / \quad RESEARCH NOTE}
+\fancyhead[R]{\footnotesize\sffamily\color{muted}22 December 2026}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}Author arguments for review \quad / \quad Links open the relevant proofs}
+\fancyfoot[R]{\small\sffamily\bfseries\color{ink}\thepage\quad/\quad 5}
+\newcommand{\hd}[2]{\par{\sffamily\bfseries\fontsize{23}{26}\selectfont\color{ink}#1\par}
+{\sffamily\large\color{muted}#2\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\large\sffamily\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\go}[3]{\href[page=#2]{#1.pdf}{{\sffamily #3}}}
+\newcommand{\paper}[2]{\go{../../papers/transposition_identity_samplers/main}{#1}{#2}}
+\newcommand{\boxnote}[3]{\par\begingroup\setlength{\fboxsep}{10pt}%
+\colorbox{#1}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+{\sffamily\bfseries\color{#2}#3}\par\smallskip\ignorespaces}}
+\par\endgroup}
+\newcommand{\focus}[2]{\par\begingroup\setlength{\fboxsep}{10pt}%
+\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{{\sffamily\bfseries\color{accent}#1}\quad#2}}\par\endgroup}
+\newcommand{\still}[2]{\par\begingroup\setlength{\fboxsep}{10pt}%
+\colorbox{sand}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{{\sffamily\bfseries\color{warm}#1}\quad#2}}\par\endgroup}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\B}{\mathsf B}
+\newcommand{\Eq}{\mathsf E}
+\newcommand{\pair}{\mathsf{EFID}_{\rm str}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\tinylabel}[1]{{\sffamily\small\bfseries\color{accent}#1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.035}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=3pt,topsep=2pt,leftmargin=1.6em}
+\raggedbottom
+\begin{document}
+\hd{What the Toffoli walk assumptions buy us}{A guide to distance, path search and the route to obfuscation}
+
+The strongest conclusion concerns the paper's original average-case
+equivalence experiment $\Eq$. Subject to the project word lemmas,
+its extra content beyond Assumption B is exactly the existence of
+two efficient samplers with at least inverse-polynomial statistical
+distance and a stretched-exponentially small computational gap.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\sffamily\small,align=center},
+    main/.style={draw=accent,rounded corners=3pt,fill=light,inner sep=6pt,
+       minimum height=1.2cm,text=ink},
+    alt/.style={draw=rulegray,rounded corners=3pt,fill=white,inner sep=5pt,
+       minimum height=1.05cm,text=ink},
+    arrow/.style={-{Stealth[length=2.2mm]},line width=.95pt,color=accent}]
+\node[main,minimum width=6.9cm] (e) at (3.45,0)
+      {\textbf{Hard equivalence decision $\Eq$}\\Original two-word sampler};
+\node[main,minimum width=6.6cm] (plus) at (12.45,0)
+      {\textbf{Local hiding B + a hard pair}\\Quantitative classical $\pair$};
+\draw[arrow,{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] (e.east) -- (plus.west);
+\node[alt,minimum width=6.9cm] (search) at (3.45,-2.16)
+      {\textbf{Hard ordinary path search}\\Any path of at most $T$ edits};
+\node[alt,minimum width=6.6cm] (io) at (12.45,-2.16)
+      {\textbf{Boolean iO}\\Exact correctness};
+\draw[arrow] (e) -- node[right,font=\sffamily\footnotesize,text=muted]{verify a returned path} (search);
+\draw[arrow] (plus) -- node[right,font=\sffamily\footnotesize,text=muted]{B + compiler theorem} (io);
+\end{tikzpicture}
+\end{center}
+
+\tinylabel{Conditional theorem}\quad
+The horizontal equivalence uses the connected-prefix comparison
+and the direct word for unsatisfiable formulas. The iO implication
+separately uses the Boolean path construction, pending independent
+review. The reverse arrow from path search to $\Eq$ is open.
+\go{equivalence}{6}{Theorem 3}
+
+\sub{The three research questions}
+\textbf{Distance.} One hard contradiction gives connected identity
+prefixes that stay more than $4T$ edits apart under \emph{every}
+common suffix. This needs a proof lower bound. Plain $\NP\ne\coNP$ gives this result
+on arbitrarily large polynomial intervals of widths. See page 3.
+
+\textbf{Search.} Failure on just $n^{-1/2}$ of shorter ordinary
+pairs would suffice for negligible success on the full walk.
+A single average overlap estimate would establish this failure
+under an independent assumption. See pages 3--4.
+
+\textbf{Decision.} We can keep the near experiment and both single-word
+marginals of a far experiment unchanged while making its label easy
+to predict. This identifies a real obstruction to inferring decision
+hardness from search alone. See page 5.
+
+\sub{What changes at ordinary negligible advantage?}
+Assume B at the paper's rate and retain the word lemmas. Then
+strong one-wayness of $F$ is equivalent to negligible decision
+advantage in the original equivalence experiment, using the
+standard one-way-function to generator theorem. The proof still
+uses B at two widths. \go{equivalence}{9}{Corollary 4}
+
+\still{Main open problem}{Prove B independently. A concrete intermediate
+target is the overlap estimate on page 4. It would establish ordinary
+search hardness under the stated auxiliary premise. It would still
+leave a separate local prediction problem.}
+\newpage
+\hd{Two games with different labels}{Which bit must remain hidden from the observer?}
+
+Use even $n\ge26$ wires, $d=n\binom{n-1}{2}$ ordinary positive
+Toffolis on distinct wires with unordered controls, and
+\[
+ M=2n^4+5,\qquad w=M-3,\qquad T=M^3,\qquad
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i .
+\]
+Each $R_i$ redraws a nonwrapping window of four uniformly at its
+product, including self. Products act rightmost first on all states.
+An edit may choose any same-product replacement. The ordinary pair
+$\mu$ is a uniform iid word $X$ and the word $Y$ after $T$ attempts.
+
+\sub{B asks about a single extra redraw}
+Give the observer an independent uniform mark $I$ and both full words.
+Compare the two laws
+\[
+        (X,I,K^T(X)) \qquad\text{and}\qquad
+        (X,I,K^T(R_I X)).
+\]
+Both always have equal products. B bounds the largest absolute
+acceptance gap $\beta_n(n^c)$ by $2^{-n^\gamma}$ for some fixed
+$\gamma>0$, for each fixed $c$ at all sufficiently large even $n$.
+Tests are classical nonuniform circuits with advice chosen before
+the sample. \paper{201}{Assumption 53.2}
+
+\sub{E asks whether the two products agree}
+Give only two words and choose the label by a fair coin. The
+equal branch is $\mu$. On the other branch refresh disjoint
+windows at an alignment determined by the product of $X$. Replace
+some equal pairs by a compiled word for a satisfiable formula,
+then walk for $T$ attempts. The formula says a smaller ordinary
+pair has a short path. The two products differ on at least
+one physical input. The paper's fallback also changes the product.
+\go{equivalence}{2}{Exact sampler}
+
+If $e_n$ denotes optimal success above $1/2$, the erasure of the
+refreshed representatives gives $\beta_n\le512e_n+e^{-\Omega(n)}$
+with polynomial overhead. $\Eq$ asks for the same type of
+stretched-exponential bound on $e_n$. \paper{219}{Proposition 53.23}
+
+Unrestricted equivalence is $\coNP$-complete. On this distribution
+both labels have short certificates. A path certifies agreement
+on the positive branch, and one input certifies disagreement.
+This is a distribution on a disjoint NP pair.
+\go{decisions}{9}{Canonical pair}
+
+\focus{Why the converse needs another ingredient}{The branches of
+$\Eq$ themselves give two efficiently samplable distributions with
+disjoint supports. Conversely, B and \emph{any} statistically
+separated hard pair at this rate suffice. Repetition and an affine
+test on sampler tapes give formulas with almost opposite truth values.
+B at the smaller width then gives unequal products that look ordinary.
+Substituting those into the path formula rules out all paths. B at
+the outer width completes the proof. \go{equivalence}{4}{Lemma 2}}
+\newpage
+\hd{Distance and the planted experiment}{Where worst-case hardness enters, and what the sampler knows}
+
+\sub{One contradiction protects all suffixes}
+Fix any constant $a>0$. The target consists of two connected identity
+words $U,V$ of common even length $l\le n^\alpha$ for fixed
+$0<\alpha<1$. The first is a list of equal pairs. Require
+\[
+    \min_{|Q|=M-l}\dist_M(UQ,VQ)>4T+n^a .
+\]
+Edits may use every slot and every wire. In the proof, compile
+$C\land J$ where $C$ ranges over a prescribed family of small
+satisfiable formulas and $J$ is a fixed contradiction.
+
+A nondeterministic verifier on $J$ guesses the companion formula
+$C$, a solution for it, the padding $Q$ and a path violating the
+bound. If $J$ were satisfiable the compiled word would act
+nontrivially and no common suffix could undo this discrepancy.
+Thus the verifier is sound for UNSAT. One unsatisfiable input it
+misses defeats \emph{all} these guesses simultaneously. The project
+word construction supplies connectivity, possibly along a very
+long path. \go{proof}{12}{Theorem 7}
+
+\begin{itemize}
+\item $\NP\ne\coNP$ gives this conclusion on arbitrarily large
+polynomial intervals of widths.
+\item For every sufficiently large even width, use the stronger
+assumption that no NP machine is correct for 3-CNF UNSAT on
+all inputs at infinitely many lengths in the fixed padded encoding.
+A sufficiently high polynomial lower bound for the stated local
+proof rules also suffices. The choice of $J$ may require advice.
+\end{itemize}
+
+\sub{How to get a hard pair with private witnesses}
+A one-bit encryption gives the public formula asking whether a
+ciphertext has an opening as one. An encryption of one has a known
+witness. For zero we need a short local refutation from private
+correctness data for \emph{all} possible opening coins. In the guarded
+compiler this gives a short path. Passive security, with the specified
+circuit model and rate, hides the label. A separate construction uses
+a fixed-weight dual LPN assumption.
+\go{encryption}{4}{Encryption proof}\quad\go{proof}{7}{Code proof}
+
+\focus{Guarantee}{Without $J$ this gives short paths versus unequal
+products. Adding the same hard $J$ on both branches gives connected
+equal products with distances $\le T$ versus $>2T$. Both give hard
+search on the planted positive law by verifying a returned path.
+The walk starts from an inserted prefix.}
+
+\textbf{Less distance suffices for $\mathsf E$ given B.}
+For connected prefixes with $l\log n=o(n^\gamma)$, it suffices
+that distance exceed $2\lceil M^2\sqrt{\ln d}\rceil$ on an
+inverse-polynomial fraction of suffixes at every large width.
+One fixed padding can certify all suffixes.
+\go{equivalence}{10}{Distance proof}\quad
+\go{equivalence}{13}{Explicit near vs.\ far sampler}
+\newpage
+\hd{Path search on the ordinary walk}{Three sufficient assumptions and what each leaves unproved}
+
+The target is inversion of $F(X,r)=(X,\mathsf{Walk}(X;r))$ on
+a uniform word and a fresh random tape. A path of at most $T$
+edits supplies a valid tape by filling unused time with holds.
+Every preimage supplies such a path. This equivalence uses the
+direct finite encoding and negligible rounding error.
+\go{consequences}{2}{Encoding}
+
+\sub{1 \quad Weak failure on shorter ordinary words}
+Use the same $n$ wires. Start with $n^3$ independent uniform
+gates, take $n^6$ ordinary attempts and give only the two full
+words. Form the Boolean constraints asserting that they differ
+on some input. Assume that every polynomial-size solver fails
+on at least $n^{-1/2}$ of samples to refute these constraints by
+bounded local deductions with fresh gate definitions.
+
+Then every polynomial-size solver has negligible path success
+on $\mu$. We can insert $\Theta(n)$ independent short walks into
+one comparison. A successful full path would solve a requested
+short instance by undoing all the others. If many short inputs
+are rarely solved, a full success would have to avoid all of
+them at once. \go{blocks}{4}{Theorem 2}
+
+\sub{2 \quad A robust worst-case condition}
+Take $r=\lfloor n^{6/5}\rfloor$ rounds, cycling through four
+offsets of disjoint windows. For every polynomial solver and
+every set of starting words of inverse-polynomial density, allow
+arbitrary later exclusions of total size at most the starting set
+size divided by $n^{1/5}$. Require one avoiding legal history
+on which the solver fails to find \emph{any} $2T$ path. This
+suffices for negligible ordinary success.
+\go{transfer}{19}{Packing proof}
+
+\sub{3 \quad An independent primitive plus average overlap}
+Use the two $n^3$-slot laws $\lambda,\nu$ below. Both start with
+the same iid word. For $\lambda$ run $n^6$ ordinary attempts.
+For $\nu$ use equal pairs whose intervening gates avoid their
+wires. Insert the positive prefix of page 3 and run $n^6$ attempts.
+The open mathematical target is
+\[
+  \boxed{\quad\sum_{u,v}\min\{\lambda(u,v),\nu(u,v)\}
+                        \ \ge\ n^{-1/2} .\quad}
+\]
+The estimate averages over all starts. \go{blocks}{6}{Corollary 4}
+At a longer allowed time, it suffices to find one connecting path
+after arbitrary small deletions. The converse loses little in the
+time and threshold. \go{blocks}{16}{Precise open problem}
+
+\focus{Why overlap helps}{Any test that never accepts unequal
+products has negligible acceptance on the positive plant by
+the auxiliary security assumption. Overlap forces failure on
+short ordinary inputs. Amplification gives negligible full success.
+With a hard contradiction and overlap for the modified plant we
+also obtain \emph{some} hard distant law.
+\go{blocks}{9}{Corollary 5}\quad\go{blocks}{10}{Security rates}}
+
+\newpage
+\hd{Why search alone does not settle B}{What a two-word test can see without finding a path}
+
+\sub{A counterexample on the same rewrite graph}
+Split each word into $n$ parts. In each part compute one bit,
+the parity of the number of inversions in a fixed ordering of
+the gates. Compare the two resulting strings.
+
+On an ordinary or planted near draw the strings agree with
+probability at most $2^{-n}+e^{-\Omega(n)}$. On a modified
+planted far draw, the generator can arrange agreement with
+probability $1-e^{-\Omega(n)}$ by choosing the order of two
+commuting output gates in each of $n$ isolated terminal redraws.
+A symmetry argument preserves \emph{both} single-word marginals
+exactly. The near sampler stays unchanged and the far words are
+still connected at distance greater than $2T$.
+\go{proof}{16}{Proof on pp.~16--18}
+
+\still{Scope}{This gives an easy decision with the very same near
+search task. It changes the joint far law. It provides no test
+of the paper's original sampler or of B.}
+
+\sub{The two missing implications}
+\textbf{From proofs to recognition.} A path verifier never
+accepts a far input. A circuit can have this guarantee without
+producing any proof. At negligible accuracy, hardness of
+\emph{all} such one-sided recognition on $\mu$ is equivalent
+to existence of some indistinguishable connected far law.
+The minimax argument gives no efficient sampler in general.
+\go{transfer}{23}{Theorem 18}
+
+\textbf{From recognition to local hiding.} A signed test can prefer
+one representative of a four-slot product to another even if it
+never recognizes a true pair. This additional prediction task
+captures B up to polynomial factors. Under the auxiliary
+comparison and a stronger smoothing estimate, it can even be
+posed on a population consisting entirely of negative pairs.
+\go{decisions}{3}{Paired scores}\quad
+\go{orientation}{10}{Negative pairs}
+
+The smaller-interval method gives a separate sufficient condition.
+Hide a terminal redraw in the two local experiments for the middle
+and the physical ends. Reversibility then moves the redraw to
+the initial word in the original game. \go{local}{7}{Corollary 3}
+
+\sub{What is sufficient for iO}
+The paper bounds the number of edits between compiled equivalent
+Boolean circuits on $k$ inputs by $2^k\poly(S,m)$. There is also
+a $d^m$ cost for embedding a fixed word of length $m$. B at a
+stretched-exponential rate can absorb both losses by increasing
+the physical width polynomially. This step relies on the separate
+Boolean path theorem. Generic negligible search hardness gives
+no such bound. \paper{203}{Theorems 53.6--53.7}
+\end{document}

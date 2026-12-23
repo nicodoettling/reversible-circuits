@@ -1,0 +1,520 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Weak one-wayness and the hidden bit}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\bitnote}{\href{../20261221-145212-hidden-attempt/proof.pdf}{the hidden-attempt note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\inv}{\operatorname{Inv}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\bin}{\{0,1\}}
+{\color{ink}\huge\bfseries Weak one-wayness is sufficient for a specific function family\par}
+{\large From two independent uniform keys to an ordered array of pairs of reversible circuits\par}
+\medskip
+
+\section{Main result}
+Choose two independent uniform keys $x_0,x_1$. Encode
+each bit of $x_0$ repeatedly by sampling a walk with
+the specified hidden bit, using tapes derived from
+$x_1$. Do the symmetric operation for $x_1$ using
+$x_0$. Publish all the endpoint pairs in order.
+There are no random choices beyond the two keys.
+
+\begin{theorem}\label{th:main}
+If \emph{one} of the deterministic functions on
+pages 3--4 is weakly one-way against nonuniform
+polynomial size, the native binary hidden-attempt
+hypothesis holds with stretched-exponential precision
+against polynomial size in the width.
+\end{theorem}
+
+Weak one-wayness has its usual inversion meaning here.
+On a uniform input, returning \emph{any} preimage
+must fail with at least inverse polynomial probability.
+The output length can be $m^{1+o(1)}$ for input length
+$m$. This uses a larger security parameter than the
+walk width $n$.
+
+\paragraph{Scope.}
+The forward theorem has no generator security
+hypothesis. It applies to a whole family of public
+polynomial-time expansion rules, with a small
+independence construction included in the function.
+Whether any member is weakly one-way is the new
+substantive assumption. Existence of an arbitrary
+one-way function does not by itself establish the
+premise. We prove a converse for an ideal random
+function under a stronger size bound on the binary
+hypothesis. This separates the coding argument from
+the unresolved public implementation question.
+
+\newpage
+\section{The binary sampling channel}
+Use even $n\ge26$. On $n$ wires take the
+$d=n\binom{n-1}{2}$ ordinary Toffolis with two
+distinct positive controls different from the target.
+Rightmost letters act first. Put
+\[
+  M=2n^4+5,\qquad w=M-3,\qquad T=M^3.
+\]
+Start with an iid uniform word of length $M$.
+On each attempt choose a uniform start in $[w]$
+even on holds. Hold with probability $1/2$ and
+otherwise redraw the nonwrapping window of four
+letters uniformly at the old product, including self.
+Release both full ordered words $W$. At an independent
+uniform time let $B=0$ if the start has residue
+$2,3,4,5$ modulo eight and $B=1$ otherwise.
+This is fair since $w\equiv2\bmod8$. Write
+\[
+ a_n(s)=\max_{|f|\le s}
+               \left|\Pr[f(W)=B]-\tfrac12\right|.
+\]
+
+\paragraph{Public deterministic channel $C_n(b,r)$.}
+Given $b$, choose the time uniformly and at that time
+draw the start uniformly within the indicated class.
+All other choices are ordinary. Use $D=D(n)$ fair
+bits $r$ in a fixed order. For each draw of range
+$u>1$ take the first valid draw from $n^2$ blocks
+of $\lceil\log_2u\rceil$ bits, with a fixed legal
+fallback. Singleton draws are deterministic. Reserve
+the maximum required length per attempt and ignore
+unused bits. Product lists are obtained by enumerating
+$d^4$ quadruples and comparing actions on at most
+24 wires. Use any fixed lexicographic convention.
+This is uniformly computable in polynomial time in
+$n$, with $D=\poly(n)$.
+
+For each $b$ the conditional endpoint law is
+approximated up to total variation
+$\eta=\poly(n)2^{-n^2}$ by the union bound. Under
+either value of $b$, each specified endpoint pair
+has probability at most $1/d+\eta\le1/2$, using
+only the first letter of the initial word.
+
+\newpage
+\section{A deterministic function on two keys}
+Choose fixed rationals $0<\rho<\delta<1$. Set
+\[
+  \ell=n2^{\lfloor n^\delta\rfloor},\qquad
+  R=2^{\lfloor n^\rho\rfloor},\qquad
+  g=\lceil\log_2\ell\rceil^2 .
+\]
+There are $\ell$ rows, $g$ groups per row and $R$
+positions per group. For each of the two domains
+$a\in\{0,1\}$, use a public deterministic rule
+$G_a$ sending an $\ell$-bit key to an array of
+$D$-bit tapes of shape $\ell\times g\times R$.
+Its construction on page 4 is part of the function.
+Put $P=\ell gR$.
+
+On input $(x_0,x_1)\in\bin^{2\ell}$ output the ordered
+array
+\begin{equation}\label{eq:function}
+ \mathcal F_n(x_0,x_1)_{a,j,u,t}
+   = C_n\!\left((x_a)_j,\,
+           G_{1-a}(x_{1-a})_{j,u,t}\right).
+\end{equation}
+Indices are $a=0,1$, $j\in[\ell]$, $u\in[g]$ and
+$t\in\{0,\ldots,R-1\}$. Entries are just the two
+full endpoint words. No sign, key, time or stream
+is included separately. There is no auxiliary trapdoor
+or input-dependent advice. Both rules and the
+construction are public.
+
+\paragraph{Sizes.}
+Every entry has $\poly(n)$ bits and takes
+$\poly(n)$ time aside from the tape expansion.
+Since $n=\poly(\log\ell)$, $R=\ell^{o(1)}$ and
+$g=\poly(\log\ell)$, the output length is
+$\ell^{1+o(1)}$. If the public rules take polynomial
+time in $\ell$, so does the full function.
+All powers for rational exponents rounded down are
+computable by integer powers and roots.
+
+\newpage
+\subsection*{Implementing the expansion rule}
+Set $v=\log_2 R$. Split each key into a core $z$
+and $g$ independent blocks $(A_u,b_u)$, where $A_u$
+is a binary $D\times v$ matrix and $b_u$ is a binary
+$D$-vector. These blocks take $gD(v+1)=\poly(n)$
+bits, eventually at most $\ell/2$. Let
+$r=\ell-gD(v+1)$ be the core length. For finitely
+many small parameters with insufficient room, use
+a fixed trivial output.
+
+Choose any two fixed uniform polynomial-time maps
+$P_a$ of the core to arrays of $P$ tapes. In the
+formula below, $\bar t$ is the $v$-bit encoding of
+$t$ and additions are binary,
+\begin{equation}\label{eq:pad}
+ G_a(x)_{j,u,t}
+   = P_a(z)_{j,u,t}+A_u\bar t+b_u .
+\end{equation}
+The premise of Theorem~\ref{th:main} is existential
+over $P_0,P_1,\rho,\delta$. The same map with a
+domain bit can implement both. No claim is made for
+every choice of the maps.
+
+\begin{lemma}\label{lem:ind}
+Condition on the entire key $x_a$ and the core
+of the other key $x_{1-a}$. In a fixed row $j$
+of side $a$, groups are independent. Within each
+group, the $R$ tapes are pairwise independent
+uniform $D$-bit strings.
+\end{lemma}
+\begin{proof}
+The array from the opposite core is now fixed.
+Each group uses distinct independent matrix and
+vector bits. For two positions $t\ne t'$ the vectors
+$(\bar t,1)$ and $(\bar t',1)$ are linearly independent
+over the binary field. Each row of the random
+augmented matrix gives two independent fair bits.
+Adding arbitrary fixed offsets preserves this law.
+\end{proof}
+The same matrix bits may be reused across rows.
+There is no independence requirement between rows
+or between the two sides. In particular bits in
+the matrix blocks themselves are included among
+the key bits encoded by the opposite side.
+
+\newpage
+\section{The quantitative reduction}
+For a size budget $S$ let $\inv_n(S)$ be the largest
+probability of returning a string $x'$ with
+$\mathcal F_n(x')=\mathcal F_n(x)$ given
+$\mathcal F_n(x)$ on a uniform input $x$.
+Algorithms can know $n$ and use nonuniform classical
+circuits. Randomized circuits can fix their coins.
+
+\begin{theorem}\label{th:forward}
+For some fixed polynomial $p$, if
+\begin{equation}\label{eq:threshold}
+                 a_n(s)\ge \eta+2/\sqrt R ,
+\end{equation}
+then
+\[
+     \inv_n(p(\ell,s))\ge 1-2\ell\,2^{-g}.
+\]
+In fact the reduction returns the original input
+with at least this probability.
+\end{theorem}
+\begin{proof}
+Orient a test $f$ so that its prediction success on
+the actual binary channel is $1/2+a_n(s)$. For the
+finite channel put
+\[
+       p_b=\Pr[f(C_n(b,U_D))=1].
+\]
+The two conditional success rates need not be equal.
+The useful consequence of \eqref{eq:threshold} is
+\[
+                 p_1-p_0\ge2(a_n(s)-\eta)\ge4/\sqrt R .
+\]
+Compare the fraction of outputs equal to one in each
+group to the midpoint $(p_0+p_1)/2$. The midpoint
+can be hardwired with $D+2$ bits, since both
+probabilities are dyadic of denominator $2^D$.
+Nonuniformity is used here. Take a majority of the
+$g$ group decisions for each key bit.
+
+For a fixed bit, condition as in Lemma~\ref{lem:ind}.
+The group average has expectation $p_b$ and variance
+at most $1/(4R)$. Its distance in expectation from
+the threshold is at least $2/\sqrt R$. Thus each
+group is wrong with probability at most $1/16$ by
+the variance bound, even conditionally on the fixed
+values.
+
+\newpage
+For a fixed row the groups are independent under
+this conditioning. Counting subsets of at least
+$g/2$ wrong groups gives a row error at most
+\[
+                 2^g(1/16)^{g/2}=2^{-g},
+\]
+including an arbitrary tie rule. Average out the
+conditioning, and sum over all $2\ell$ bits on
+the two sides. No independence across rows is
+needed. The circuit uses $2P$ copies of the test
+and polynomial additional logic in $\ell$. It
+recovers every bit with the asserted probability.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Assume that for some $c>0$ and every fixed
+polynomial size bound in $\ell$, at every sufficiently
+large even $n$ the inversion failure is at least
+$(2\ell)^{-c}$. Since $g=\lceil\log_2\ell\rceil^2$,
+the error in Theorem~\ref{th:forward} is eventually
+smaller than this inverse power. Hence for every
+polynomial $s$ in $\ell$, eventually
+\[
+ a_n(s)<\eta+2/\sqrt R
+        =\poly(n)2^{-n^2}+2^{1-\lfloor n^\rho\rfloor/2}.
+\]
+This gives $a_n(s)\le2^{-n^\gamma}$ for every fixed
+$0<\gamma<\rho$, in particular for polynomial size
+in $n$. An infinite subsequence violating this bound
+would contradict the assumed eventual inversion
+failure on that subsequence.
+\end{proof}
+
+\paragraph{Consequences.}
+Theorem 10 in \bitnote\ gives the marked guarantee
+at the polynomial horizon
+\[
+               t_*=2T^2n^4+T-1+4wn d^{18}.
+\]
+The chosen-edge and Boolean path theorems of \main\
+are further dependencies for an implication to iO.
+The compiler need not evaluate $\mathcal F_n$.
+The much larger length $2\ell$ is the security
+parameter of the premise. The obfuscating walk
+still has polynomial cost in the physical width.
+
+\newpage
+\subsection*{Ordinary input lengths}
+The index $m_n=2n2^{\lfloor n^\delta\rfloor}$ is
+strictly increasing with even $n$. Eventually
+$m_{n+2}/m_n\le4$ because the increment of
+$n^\delta$ over two consecutive even widths is
+below one. The factor $n$ ensures every even
+width has its own input length even when the
+floors agree.
+
+Define one total deterministic function on binary
+strings. At input length $m$ choose the largest
+even $n\ge26$ with $m_n\le m$, if any, apply
+$\mathcal F_n$ to the first $m_n$ bits and copy the
+remaining bits. Include an unambiguous length tag
+for $m$ and use a fixed trivial convention for the
+finitely many exceptional lengths. This has polynomial
+time and output length $m^{1+o(1)}$. Inversion at
+each $m_n$ is exactly the indexed problem, up to the
+length tag. Conversely, for $m_n\le m<m_{n+2}$ an
+inverter can be run with an independent uniform copied
+suffix and the result truncated to its first $m_n$
+bits. Whenever the padded inverse is valid the prefix
+is valid. Its size is polynomial in $m_n$ if polynomial
+in $m$. This proves equivalence of weak one-wayness
+under the two conventions.
+
+\paragraph{Choice of public rule.}
+The only property needed in the proof is a
+conditional group error bound and enough independent
+groups for a given row. Equation~\eqref{eq:pad}
+supplies both with a negligible fraction of key bits.
+The core expansion is left open so the assumption
+can concern existence of a function in a well-defined
+class. An implementation motivated by a conventional
+pseudorandom function could use a domain bit and the
+three indices as input and the core as key. Ordinary
+pseudorandomness alone is not used to justify the
+two-key function. The opposite array in
+\eqref{eq:function} also depends on the expansion
+key through its message bits. This makes a direct
+replacement by independent tapes a separate proof
+obligation.
+
+\newpage
+\section{An ideal public random function}
+We give a conditional result under a different model
+of access to the expansion. Replace each $P_a$ by
+a freshly sampled independent random function on
+$r$-bit cores, returning the full $P$-tape array
+per query. The two functions are public through
+oracle queries. An algorithm can query either
+domain adaptively. Its circuit and advice are fixed
+before the random functions are sampled. The inputs
+to $\mathcal F_n$ remain independent uniform keys.
+The success probability averages over the functions
+as well as the keys. A query returning a whole array
+costs polynomially many bits in $\ell$.
+
+\begin{theorem}\label{th:oracle}
+For every classical oracle circuit of size $S$
+making at most $q$ queries, its probability of
+returning \emph{any} preimage is at most
+\begin{equation}\label{eq:ro}
+    (q+2)2^{-r}
+       +2P\big(a_n(p(\ell,S,q))+\eta\big)
+       +2^{2\ell-P}
+\end{equation}
+for a fixed polynomial $p$. The last term may be
+capped at one.
+\end{theorem}
+
+\paragraph{Idea.}
+Separate the event of ever naming a correct core
+from a valid alternative preimage which names
+neither core. The first is a statement about
+independent endpoint records until the first correct
+query. For the second, the initial root words already
+supply enough independent randomness to give a
+small collision bound in the ideal model.
+
+\paragraph{Independence of the ideal challenge.}
+Conditional on the full key pair the arrays at
+the true cores are independent uniform tape arrays,
+also after adding the deterministic offsets.
+Consequently the $2P$ records are mutually
+independent conditional on the keys. Each has
+the finite channel law for the designated bit.
+This assertion is only about their marginal
+generation in the ideal model. Their correlation
+with later oracle queries is handled in the proof.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{th:oracle}]
+Sample the two keys and the $2P$ records as on
+page 8. Simulate all oracle replies using independent
+lazy tables, independent even of the arrays used in
+the challenge. Mark a hit if a query names a true
+core in its own domain or if the proposed preimage
+contains either correct core in the corresponding
+position. In this experiment the probability of a
+hit equals its probability with the real oracles.
+Indeed the two transcripts can be coupled identically
+until a first correct query. If it occurs the hit is
+already recorded. If it does not, the output is also
+identical. No equality of transcripts after a correct
+query is required.
+
+In the independent-reply simulation replace each
+record in turn by a sample of the finite channel
+with a fresh fair bit. For a single replacement
+condition on the keys. Fix all other records and
+all independent simulation coins. The hit test
+is then a circuit in one record. Polynomial size
+suffices because a lazy table needs at most $q$
+entries, each of polynomial length in $\ell$, and
+repeated queries can be checked against this list.
+At a fixed bit $b$ the difference between the
+conditional law and the fair mixture on this test
+is half the difference between the two conditional
+acceptance rates. This is at most
+$a_n(p(\ell,S,q))+\eta$ by interpreting the test
+as a bit predictor, with complementation as needed.
+Summing costs the middle term of \eqref{eq:ro}.
+
+In the final simulation the transcript and proposed
+key pair are independent of the true keys. Each
+of the $q$ queried cores and two output cores hits
+its corresponding secret with probability at most
+$2^{-r}$. This proves the first two terms.
+
+Now work in the original oracle experiment. Fix
+the true keys and the two arrays at their true
+cores. For any fixed candidate with both cores
+different, the new oracle entries are independent
+of these arrays by domain separation. On just
+one side the $P$ independent records must all
+match prescribed values. By page 2 this has
+probability at most $2^{-P}$.
+
+\newpage
+There are at most $2^{2\ell}$ alternative key
+pairs. The union bound on their existence covers
+even a candidate chosen after adaptive queries.
+Together with the hit estimate this proves
+\eqref{eq:ro}.
+\end{proof}
+
+\subsection*{Quantitative interpretation}
+Suppose for some $\alpha>0$ the binary hypothesis
+holds with $a_n(2^{n^\alpha})\le2^{-n^\alpha}$
+at every sufficiently large even width. Choose
+$0<\rho<\delta<\min(1,\alpha)$. For every polynomial
+size and query budget in $\ell$, the size in
+\eqref{eq:ro} is eventually below $2^{n^\alpha}$.
+We have $r\ge\ell/2$, $P=\ell^{1+o(1)}$ and
+$P/\ell\to\infty$. Therefore all three terms are
+negligible in $\ell$, meaning smaller than every
+inverse polynomial. The ideal function is strongly
+one-way under this stronger binary premise.
+
+Conversely, weak one-wayness in this ideal model
+suffices by the same reasoning as Theorem
+\ref{th:forward}. For the oracle version condition
+also on the full expansion tables, which are
+independent of the uniform keys. The affine
+independence argument still applies and the
+predictor-based circuit makes no oracle queries.
+
+\paragraph{Conclusion with changes of exponent.}
+Existence of a choice of $\rho,\delta$ with weak
+one-wayness in this oracle model is equivalent to
+the displayed stronger binary hypothesis for some
+positive $\alpha$. In the forward implication from
+weak one-wayness take $\alpha<\rho$ small enough to
+fit both accuracy and size. In the converse use
+the choices above. This equivalence has no Boolean
+compiler dependency.
+
+It is important that the random functions are
+sampled independently of the circuit and its advice.
+An oracle is not supplied in the deterministic
+function conjecture on page 1. The proof does not
+replace a public implementation by a random oracle.
+
+\newpage
+\section{What would settle this route?}
+\paragraph{Standard-model question.}
+Do there exist two uniform polynomial-time maps
+$P_0,P_1$ and rational $0<\rho<\delta<1$ for
+which the deterministic function in
+\eqref{eq:function}--\eqref{eq:pad} is weakly
+one-way on uniform inputs against nonuniform
+polynomial size? This is a question about ordinary
+inversion with no separate hidden-bit scoring rule.
+The input consists of exactly two keys and every
+output entry consists of two complete words.
+
+\paragraph{Dependency ledger.}
+The forward implication uses only the finite
+sampling bound, elementary pairwise independence,
+a variance bound and the group repetition argument.
+The equivalence on page 10 additionally needs fresh
+public random functions in the oracle model.
+All reductions are classical. The total-function
+convention on page 7 needs no advice to evaluate.
+The implication to iO on page 6 requires the
+separate hidden-attempt theorem and the project's
+Boolean compiler.
+
+\paragraph{A second approach.}
+One can change the function by separating the key
+from independent sampler randomness. A public
+image of the key then identifies valid key answers.
+An alternative encoding can let anyone with a valid
+answer generate the same output, without reconstructing
+the original randomness. That direction allows a
+standard-model analysis at the cost of a different
+function. None of its conclusions would by itself
+settle the deterministic two-key question above.
+\end{document}

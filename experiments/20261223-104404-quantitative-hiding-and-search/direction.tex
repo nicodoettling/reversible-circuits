@@ -1,0 +1,530 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Time direction from two words}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\B}{\mathsf B}
+\newcommand{\arr}{\mathsf{Dir}}
+\newcommand{\tr}{\operatorname{tar}}
+\newcommand{\Good}{\mathcal G}
+\newcommand{\jj}{\mathcal J}
+\begin{document}
+{\LARGE\bfseries\color{ink} Time direction from two words\par}
+{\large An equivalent assumption about one stationary channel\par}
+
+\status{Main theorem for independent review}
+We give a deterministic map $J$ on gate lists. It is
+its own inverse and changes at most four consecutive gates,
+preserving the entire permutation. There is no public mark
+or auxiliary randomness. Use one fixed transition:
+\[
+      \text{apply }J\text{ once, then run }T\text{ ordinary attempts}.
+\]
+Start in the uniform iid law. Toss a fair bit to decide
+whether to give the two words in chronological or reversed
+order. Can an observer predict that bit?
+
+\begin{theorem}\label{t}
+For the explicit $J$ on page~2 this time-direction question
+is equivalent to Assumption B. Let $\alpha$ be the gap
+between the forward and backward laws, twice the prediction
+excess at equal priors, and $\beta$ the marked gap.
+Allowing polynomial overhead in circuit size in each
+direction, for some absolute $c>0$ at all large widths,
+\[
+            \boxed{\quad
+           \alpha\le 4(M-3)\beta,\qquad
+           \beta\le 2^{60}\alpha+ e^{-cn}.
+                         \quad}
+\]
+The bounds hold for classical tests and quantum tests on
+the same classical records. They preserve polynomial size
+and stretched-exponential precision simultaneously.
+\end{theorem}
+
+Both displayed words are marginally iid uniform. The two
+words in a record have exactly the same permutation.
+The chronological transition and its reverse use the
+same number of ordinary steps. Only the order of the
+ordinary channel and the involution changes.
+
+\paragraph{Scope.}
+The original reversible chain alone has exactly zero
+time-direction gap. The modification here uses one
+deterministic local edit, chosen from the word. The
+result does not settle the
+\href{../20261221-141808-unmarked-clock/proof.pdf}
+{two-word clock comparison} of $T$ and $T+1$ attempts.
+Hardness of the new prediction problem is open.
+\newpage
+\section{The single deterministic edit}
+At even $n\ge26$ take $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls.
+Products act rightmost first on every physical input.
+Use $M=2n^4+5$, $w=M-3$, $T=M^3$. For a word $x$ put
+$v=x(1^n)$. This bit string is unchanged under a legal
+edit. Choose $b=2\lfloor n/8\rfloor$ extractor coordinates
+$E=[b]$, and split the other coordinates, in order,
+into two equal sets $A,B$.
+
+For $s\ge1$ put $\ell(s)=\lceil\log_2 s\rceil$ and
+$N_s=2^{\ell(s)}$. A field of length zero represents
+zero. Read consecutive disjoint pairs of bits of $v$
+in $E$, ignoring equal pairs and writing the first bit
+of each unequal pair. Require
+\[
+           L=\ell(w)+\ell(M-4)+\ell(d^4)
+\]
+bits, taking the first $L$. If there are too few,
+$J$ does nothing. Treat fields as binary integers.
+\begin{enumerate}
+\item From the first field of length $\ell(w)$ take
+a zero-based index of one of the $w$ nonwrapping
+four-slot windows. Denote the one-based start by $i$.
+The next field of length $\ell(M-4)$ indexes one
+of the exterior positions $j$ in increasing order.
+Do nothing for either invalid index.
+\item Require that the target wire of gate $x_j$
+belongs to $A$. Otherwise do nothing.
+\item Enumerate the class of ordered quadruples of
+the same product as the chosen window. Use a fixed
+lexicographic order with controls sorted, and let
+$c$ be the class size. Read the next $\ell(c)$ bits
+as $s$. Ignore remaining bits. If $s\ge c$, do nothing.
+Otherwise replace the zero-based rank $a$ by
+\[
+                         s-a\bmod c.
+\]
+\end{enumerate}
+This entire prescription is deterministic. A second
+application has the same $v,i,j$, exterior trigger, class
+and rank parameter. Thus $J^2=\mathrm{Id}$ including
+all defaults. Computing $J$ takes polynomial time since
+there are $d^4$ candidates and an equality check uses
+at most $24$ wires. The position choice is global.
+Only the resulting edit is local.
+
+\newpage
+\section{The two orientations and the easy direction}
+Let $R_i$ redraw window $i$ uniformly in its class,
+including the old quadruple. The ordinary kernel $K$
+holds with probability one half. Otherwise it chooses
+one of the $w$ starts uniformly and uses $R_i$.
+Let $(X,Y)\sim\mu$ denote an iid uniform list and
+the endpoint of $T$ ordinary attempts from it.
+Each $R_i$ is symmetric and preserves the uniform law,
+so $\mu$ is exchangeable. A simultaneous renaming of
+the wires also preserves $\mu$.
+
+Write the two time-direction laws as
+\[
+                  (JX,Y),\qquad (X,JY),\qquad (X,Y)\sim\mu .
+\]
+Indeed $JX$ is uniform and the specified chronological
+channel from $JX$ first applies $J$ to return to $X$.
+Exchangeability gives the opposite orientation. The
+absolute difference of test means is the gap $\alpha$
+when optimized over tests of the indicated budget.
+
+In B the ordinary branch is $(X,I,Y)$ with an independent
+uniform mark. In the other branch a compulsory redraw
+at $I$ precedes the $T$ attempts. By symmetry this second
+law can also be generated by redrawing the \emph{displayed}
+$X$ at $I$ in the ordinary branch without changing $Y$.
+Write the optimal acceptance gap as $\beta$.
+
+\begin{proof}[Proof of the first bound of Theorem~\ref{t}]
+For a test $D$ write $d(x,y)$ for its acceptance mean.
+Use the signed score
+\[
+    \ind_{\text{indices valid and selected start }=I}\,
+                  (d(X,Y)-d(JX,Y)).
+\]
+On the redrawn branch its mean is zero. Conditional on
+the exterior, the product of window $I$, and $Y$, the
+displayed representative is independent uniform there.
+Validity and choice of the indices depend only on $v$.
+Whenever the selected start is $I$, the edit is a
+bijection of this conditional class. On the ordinary
+branch the score has mean
+$\E[d(X,Y)-d(JX,Y)]/w$.
+A signed score in $[-1,1]$ costs a factor two by using
+one fair coin and a complement. Therefore the difference
+between $\mu$ and $(JX,Y)$ costs at most $2w\beta$.
+Exchanging the tests' arguments gives the other
+orientation at the same cost.
+\end{proof}
+\newpage
+\section{Typical pairs have many exterior triggers}
+For a pair $x,y$ and a start $i$, let $\jj_i(x,y)$
+be the exterior positions $j$ at which
+$\tr(x_j)\ne\tr(y_j)$, where $\tr$ is the target
+wire. Write $h_i=|\jj_i|$. Choose $c_0=2^{-14}$.
+Call $x,y,i$ good if
+\[
+       n/8\le\wt(x(1^n))\le7n/8,\qquad
+                   h_i\ge c_0(M-4).
+\]
+Goodness is unchanged by an edit at $i$ in either
+word or by a simultaneous wire permutation.
+
+\begin{lemma}\label{lgood}
+For $(X,Y)\sim\mu$, all starts are good simultaneously
+except with probability $e^{-\Omega(n)}$.
+\end{lemma}
+\begin{proof}
+For the weight bound one can use the proof in
+\secB{}. Reading the iid gates in evaluation order,
+from weight $a$ the expected decrease is
+$\binom a2(2a-n-2)/d$. Above $\lfloor3n/4\rfloor$
+it is at least $1/8$ for large $n$. Starting at
+$n$ the first hitting time of $\lfloor3n/4\rfloor$
+exceeds $M$ with probability $e^{-\Omega(M)}$
+by bounded martingale differences, stopping at that
+level. From that level, reversibility with weights
+$\binom na$ bounds the probability of either tail
+at each remaining time by
+\[
+           2\sum_{a\le n/8}\binom na
+                 \bigg/\binom n{\lfloor3n/4\rfloor}
+                   =e^{-\Omega(n)} .
+\]
+Condition on the first hitting time.
+
+For the target count, reserve the final
+$R=\lfloor w/32\rfloor$ ordinary attempts. Draw a
+location even on a hold. Call an attempt isolated if
+it redraws and all other $R-1$ locations are at
+distance at least four from it. Its probability is
+at least
+$\tfrac12(1-7/w)^{R-1}\ge1/4$ at large widths.
+The number of isolated attempts is a function of $R$
+independent location and hold choices. Changing one
+choice can affect its own status, isolated attempts
+lost near its new location and isolated attempts
+gained near the old one. In either group there are
+at most two locations, since isolated locations
+are separated by at least four.
+\newpage
+Thus the bounded differences constant is five. Except
+with probability $e^{-\Omega(M)}$ there are at least
+$R/8$ isolated updates.
+
+The word $Z$ before the last $R$ attempts is iid
+uniform by stationarity, independently of this terminal
+schedule. The isolated quadruples are disjoint. With
+probability $1-O(1/n)$ an iid quadruple has twelve
+distinct wires. By an independent Bernoulli tail,
+except with probability $e^{-\Omega(M)}$, at least
+$R/16$ isolated windows have this property. This
+estimate is unconditional on the earlier word $X$.
+
+For such a quadruple the class consists of exactly
+its $4!$ orders. Indeed the action moves four target
+coordinates, and each of the eight distinct controls
+affects a changed output. Every representation must
+use all twelve wires. Four gates therefore have
+disjoint supports, and the changed outputs determine
+the targets and their two controls uniquely. All
+orders give the same action.
+
+Now condition on $X,Z$ and the final schedule. In
+each good isolated window the final four targets
+are an independent uniform ordering. Their probability
+of matching all four targets of $X$ there is at most
+$1/24$, even though $X,Z$ may be extremely dependent.
+No other reserved attempt touches this window. A
+second Bernoulli tail gives at least $R/32$ windows
+with a mismatch except with probability
+$e^{-\Omega(M)}$. Removing any four positions loses
+at most four mismatches. The remaining count is
+above $c_0(M-4)$ for all sufficiently large $n$.
+Combining the bounds proves the lemma.
+\end{proof}
+
+\paragraph{Why an exterior mismatch helps.}
+If the selected index is $i$ and $j\in\jj_i$, a
+renaming can put the first word's target at $j$
+in $A$ and the second's in $B$. The same product
+gives the same control string $v$ and thus the same
+two indices on both words. In this event $J$ is
+disabled on the second word. The first can change
+representative, but the exterior targets and the
+permutation do not change. This allows the test to
+recognize the orientation condition on the data it
+actually receives, without knowing either original
+representative in advance.
+\newpage
+\section{Exact probability after a random renaming}
+Fix $x,y,i$ good with identical permutation, and
+$j\in\jj_i$. Write $U$ for the quadruple of $x$ at $i$,
+and $U'$ for any specified member of its product class,
+including $U$ itself. Put $t=\tr(x_j)$, $t'=\tr(y_j)$ and
+\[
+   S=\supp(U)\cup\supp(U')\cup\{t,t'\},\quad
+       k=|S|\le26,\quad a=\wt(v),\quad z=\sum_{p\in S}v_p,
+             \qquad v=x(1^n).
+\]
+Support means all named wires, whether or not a gate
+cancels. Overlaps with $t,t'$ are allowed.
+
+Let $\sigma$ be a uniform wire permutation. Define $q$
+as the probability of the following event:
+\begin{enumerate}
+\item All wires of $S$ land outside $E$, and $\sigma t$
+lands in $A$, $\sigma t'$ in $B$.
+\item The extraction from $\sigma v$ yields at least
+$L$ bits.
+\end{enumerate}
+Here $\sigma v=(\sigma x)(1^n)$, since the all-ones
+input is fixed by all wire permutations.
+
+\begin{lemma}\label{lq}
+Uniformly on the good triples above, for all large
+$n$, $q\ge2^{-30}$. It can be computed exactly with
+polynomially many bits and operations. The probability
+of the event together with selecting precisely $i,j$
+and sending $\sigma U$ to $\sigma U'$ is
+\begin{equation}\label{mass}
+                      \frac{q}{N_w N_{M-4}N_c}
+\end{equation}
+where $c$ is the product class size. For this event
+require a valid rank field even when $U=U'$.
+\end{lemma}
+\begin{proof}
+Put $m=n-b$ and $(x)_k=x(x-1)\cdots(x-k+1)$.
+The probability of the first condition is
+\[
+             \frac{(m)_k}{(n)_k}\cdot\frac{(m/2)^2}{m(m-1)}
+                 \ \ge\ 2^{-28}.
+\]
+This uses only $k\le26$, distinctness of $t,t'$, and
+large $n$. Fix any permitted assignment of the names
+in $S$. On the remaining $n-k$ coordinates the bits
+are uniform with exactly $a-z$ ones.
+\newpage
+The second probability conditional on this assignment is
+\[
+ \frac{\displaystyle
+     \sum_{j'\ge L}
+       [x^{a-z}u^{j'}]\,(1+2ux+x^2)^{b/2}
+                                (1+x)^{n-k-b}}
+      {\displaystyle\binom{n-k}{a-z}} .
+\]
+Multiply the two probabilities to get $q$. The coefficient
+table uses polynomial-size integers. For bounded width
+exceptions one can give score zero whenever this probability
+is zero. At large widths the proportion of remaining ones
+is between $1/16$ and $15/16$. The expected number
+of unequal designated pairs is
+\[
+       \frac b2\,\frac{2(a-z)(n-k-a+z)}{(n-k)(n-k-1)}
+                            =\Omega(n).
+\]
+Exposing a random permutation of these remaining bits
+has bounded martingale differences of at most two for
+this count. Indeed the conditional laws under two
+choices of the next bit couple by a transposition, which
+changes at most two pair statuses. Thus the probability
+of fewer than $L=O(\log n)$ emissions is $e^{-\Omega(n)}$,
+proving the asserted lower bound on $q$.
+
+Conditional on these two events, still fixing the
+assigned labels of $S$, the extracted bits are independent
+fair bits. This follows by swapping the two positions of
+each unequal pair independently. Such swaps change none
+of the constraints. In particular the ranks of
+$\sigma U,\sigma U'$ in their common class are fixed:
+their definitions depend only on the assigned wire
+names in $S$, with the entire public alphabet available
+for enumeration. Exactly one value of the last field of
+length $\ell(c)$ effects the reflection from the first
+rank to the second, namely the sum of those ranks modulo
+$c$. The two index fields and this field give
+\eqref{mass}, even though the required integer can
+depend on the assigned names.
+\end{proof}
+
+This exact probability calculation avoids treating the
+selected window, outside trigger and candidate rank as
+automatically independent of the word. The typicality
+test and exclusion of $S$ from $E$ are used in the
+reduction, not in the definition of $J$.
+\newpage
+\section{Recover the marked gap from time direction}
+\begin{proof}[Proof of the second bound of Theorem~\ref{t}]
+Take a marked test with acceptance mean $f(x,i,y)$.
+On the two displayed words $a_1,a_2$ in the orientation
+game perform the following check in their displayed labels.
+\begin{enumerate}
+\item Obtain $i,j$ and the rank field for the first
+word. Require sufficient bits and valid fields. Require
+the same control string for both words. Require that the
+target at $j$ in the first word is in $A$, and that in
+the second is in $B$.
+\item Require goodness at $i$. Use the quadruples of
+$a_1$ and $J a_1$ at $i$ and both targets at $j$
+to form $S$ in the displayed labels. Require that all
+of $S$ is outside $E$.
+\item Compute $q$ by the formula on pages 6--7.
+Write $c$ for the class size at $i$ in $a_1$, and $h_i$
+for the exterior count. Set
+\[
+           \lambda=2^{-60},\qquad
+           p=\frac{\lambda N_w N_{M-4}N_c}{w c h_i q}.
+\]
+\end{enumerate}
+Reject on any failed check. The weight $p$ lies in
+$[0,1]$ for all large widths since
+$N_s\le 2s$, $h_i\ge2^{-14}(M-4)$ and $q\ge2^{-30}$.
+Accept with probability
+\[
+              p f(\sigma^{-1}a_1,i,\sigma^{-1}a_2)
+\]
+for a fresh uniform permutation $\sigma$.
+One may implement $p$ by thresholds on $[0,1]$
+and average over both the threshold and $\sigma$.
+For any fixed threshold only comparison with finitely
+many polynomial-bit fractions is required. The threshold
+can be replaced by one of polynomial bit length inducing
+identical decisions, or approximated on a $2^{-n^2}$
+grid. Thus the loss bounds apply to polynomial-size
+tests, by fixing the extra random choices as advice
+in a signed average.
+
+\newpage
+To evaluate this test, by renaming invariance we may
+first draw $(x,y)\sim\mu$ independently of $\sigma$
+and use $\sigma x,\sigma y$ as the words \emph{before}
+the possible action of $J$. Compare the backward
+orientation minus the forward one:
+\[
+         (\sigma x,J\sigma y)
+            \qquad\text{against}\qquad
+         (J\sigma x,\sigma y).
+\]
+On the accepted checks $J$ is disabled at $\sigma y$.
+The target at $j$, the two indices, field validity,
+the weight and the value of $h_i$ are the same in
+either orientation. The unordered pair of representatives
+used in computing $S$ is unchanged because $J$ is an
+involution. So are $S,z$ and $q$. Thus the checks
+pass simultaneously or fail simultaneously.
+
+For a fixed $x,y,i$ with the goodness condition and a
+fixed $j\in\jj_i$, sum over possible $U'$. For each
+such $U'$ the acceptance multiplier times its event
+probability is \emph{exactly}
+\[
+      p\;\frac{q}{N_wN_{M-4}N_c}
+                         =\frac{\lambda}{w c h_i}.
+\]
+Here $q$ may change with $U'$, and its cancellation
+is termwise. Writing $x^{i,U'}$ for the edited word,
+the test's signed gap is therefore
+\[
+  \lambda\,\E_{(X,Y)\sim\mu,\,I}
+        \ind_{\Good(X,Y,I)}
+       \left(f(X,I,Y)-\E_{U'} f(X^{I,U'},I,Y)\right)
+\]
+where $I$ is uniform and $U'$ is independent uniform
+at its product. Indeed summing over $j\in\jj_i$ removes
+the factor $h_i$ and summing over $U'$ gives the class
+average. Ties give zero contribution without affecting
+any probabilities. By the displayed-word form of B
+on page 3 and Lemma~\ref{lgood}, dropping the indicator
+introduces at most $\lambda e^{-\Omega(n)}$ error.
+Maximizing over the initial marked test proves the bound.
+\end{proof}
+The same reduction applies to the acceptance probability
+of a quantum circuit on a classical record. No copying
+of a quantum input or coherent random access to the
+sampler is required.
+\newpage
+\section{Interpretation and boundaries}
+For a stationary transition $P$ with uniform law the
+forward and reverse record probabilities are proportional
+to $P(x,y)$ and $P(y,x)$. The hypothesis obtained here
+asks for computational indistinguishability of these
+laws for one explicit $P$. The experiment samples an
+ordinary iid list and runs one specified algorithm,
+then hides the order of the two words. One may score
+only antisymmetric functions:
+\[
+           \E_{x\sim\pi,\ y\sim P(x)}
+                         \big(d(x,y)-d(y,x)\big).
+\]
+Optimizing the absolute score over efficient $[0,1]$ tests
+is exactly the orientation gap. Ties in the two words
+contribute zero.
+
+\paragraph{Why the involution matters.}
+Uniform stationarity follows for the modified transition
+because both $J$ and the ordinary attempts preserve the
+uniform law. Reversibility need not follow from these
+two properties. If $J$ commuted with the ordinary channel,
+then the product of the two symmetric kernels would
+itself be symmetric. The exterior condition in $J$ lets
+one compare its action on opposite ends separately.
+Merely applying a fixed relabeling commuting with the
+walk would give no such comparison. Likewise, one
+more ordinary attempt commutes with the walk.
+
+\paragraph{What is unconditional.}
+All implications above are comparisons of tests.
+With arbitrary tests the same proof compares the two
+total variation distances. This fact alone gives no
+stretched-exponential upper bound. With polynomial
+tests the equivalence leaves exactly the time-direction
+assumption open. Combining that assumption with the
+\href{linear.pdf}{linear word theorem} and the padding
+comparison of \secB{} would yield Boolean iO just as
+with the original B.
+
+\paragraph{Finite controls.}
+Small widths can have $L>b/2$, so the literal $J$ is
+then the identity. The tests check the combinatorial
+probability law on reduced fields small enough to fit,
+the activation and orientation identities on product
+preserving toy records, the rank reflection including
+invalid fields, and the isolated-target counting argument.
+These checks are separate from the asymptotic proof
+and are not empirical security claims.
+\end{document}

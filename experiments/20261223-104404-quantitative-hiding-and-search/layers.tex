@@ -1,0 +1,380 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}What the coupling implies for search and hiding}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Bq}{\mathsf B_{\rm Q}}
+\newcommand{\Bc}{\mathsf B_{\rm C}}
+\newcommand{\Adv}{\operatorname{Adv}}
+\begin{document}
+{\LARGE\bfseries\color{ink} Almost all choices can be hidden jointly\par}
+{\large What a single ordinary Toffoli walk gives for search and for decision\par}
+
+\status{Main distinction}
+There are $m=\Theta(n^4)$ disjoint four-gate windows.
+Give the observer two possible orders or representatives
+in every window, all other initial gates and the full
+terminal word. The binary choices $b$ used to form
+the initial word are private. Compare three questions.
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.46\linewidth}>{\raggedright\arraybackslash}p{.45\linewidth}@{}}
+\toprule
+Task & Guarantee\\
+\midrule
+Recover all $m$ independent bits $b$ &
+Success at most $e^{-\Omega(n)}$ even with
+unlimited computation\\[5pt]
+Distinguish two messages masked by a public random
+linear map of $b$ &
+Statistical distance $e^{-\Omega(n)}$ for
+$m-O(M\log n/n)$ message bits\\[5pt]
+Tell whether \emph{all} the bits shown to the observer
+are the actual choices or fresh fair bits &
+Equivalent to Assumption B up to polynomial losses,
+open even for classical tests\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The first two bounds follow from the
+\href{erasure.pdf}{simultaneous coupling theorem}.
+The third comparison is elementary and does not need
+that theorem. The distinction persists for an observer
+using quantum computation on the classical records.
+
+\paragraph{Worst-case consequence.}
+Under an explicit exponential circuit lower bound for
+searching for a unique satisfying assignment, a single
+ordinary walk carrying that assignment in its choices
+still leaves worst-case search exponentially hard.
+This transfer does not require the computational
+assumption B. The last pages explain why a proposed
+conversion from this particular search guarantee to B
+would imply a collapse of classical complexity classes
+under the manuscript's compiler theorem.
+
+\newpage
+\section{A channel on disjoint candidates}
+Use even $n\ge26$, $d=n\binom{n-1}{2}$ positive Toffolis,
+$M=2n^4+5$, $w=M-3$ and $T=M^3$. All wires of a gate
+are distinct, controls unordered, and words act rightmost
+first. Each ordinary attempt holds with probability $1/2$,
+and otherwise redraws a uniform nonwrapping window of four
+uniformly at its old product including self. Use all starts
+of a specified residue modulo four. Their count $m$
+differs from $w/4$ by at most one.
+
+Sample a uniform iid word. At each chosen window keep its
+representative as candidate zero and draw candidate one
+independently at the same product. The common information
+$C$ consists of both candidates everywhere and the uncovered
+letters. Write $X_b$ for the word using choices
+$b\in\F^m$. Take $Y\gets K^T(X_b)$.
+For every \emph{fixed} $b$, $X_b$ has the iid law.
+The candidates may be identical. Their hidden indices
+are still the bits to be recovered.
+
+\begin{lemma}[Adaptive simulation]\label{lem:read}
+For $q=\lceil C_0M\log(n)/n\rceil$ with $C_0$ sufficiently
+large, there is a polynomial-size randomized classical
+algorithm reading at most $q$ coordinates of $b$ and
+producing $(C,Y)$ within $\epsilon=e^{-\Omega(n)}$
+in total variation, for every fixed $b$. The same statement
+holds jointly with any data sampled together with $b$
+independently of the fresh candidates and walk coins.
+\end{lemma}
+\begin{proof}
+Generate $C$. Apply \href[page=1]{erasure.pdf}{Theorem 1}
+using the products and uncovered letters in $C$. When it
+requests a representative, read that bit. Couple to the
+exact sampler up to the cap. The simulator is exact
+conditional on every fixed input word before capping,
+even when the second representative is present. For
+each fixed $b$ its failure probability averaged over
+$C$ is as stated since $X_b$ is iid. The bounded coin
+implementation adds $\poly(n)2^{-n^2}$ to the error.
+Conditioning on $b$ proves the final assertion.
+\end{proof}
+The guarantee is uniform over fixed choices but averages
+over fresh candidates for each choice. It does not allow
+an adversary to pick $b$ after inspecting $C$.
+
+\newpage
+\section{Privacy amplification at rate tending to one}
+For the next result use uniform $b$. Fixing the capped
+simulator's coins gives a binary decision tree of depth
+at most $q$. Each realized leaf specifies values of at
+most $q$ coordinates. Conditional on it all the remaining
+coordinates are still independent fair bits. The entire
+public view can be generated from the coins and the leaf.
+Keep the coins and leaf private unless explicitly stated.
+
+\begin{theorem}[Four guarantees]\label{th:hide}
+For all sufficiently large $n$ the following statements hold.
+\begin{enumerate}
+\item From $(C,Y)$ the success of any procedure naming
+$b$ is at most $2^{q-m}+\epsilon$. A list of length $L$
+has success at most $L2^{q-m}+\epsilon$.
+\item Any fixed parity involving more than $q$ coordinates
+has prediction probability at most $1/2+\epsilon$.
+More generally any fixed linear map all of whose nonzero
+row combinations have weight greater than $q$ gives uniform
+output independent of the capped view. In the actual view
+the joint law is within $2\epsilon$ of the independent law.
+\item Independently choose a uniform binary $l$-by-$m$
+matrix $H$ with $l=m-q-n$. Then $(H,C,Y,Hb)$ is within
+$2\epsilon+2^{-n}$ in total variation of $(H,C,Y,U_l)$
+for uniform independent $U_l$. In particular two fixed
+messages masked by adding $Hb$ yield distance at most
+$4\epsilon+2^{1-n}$, including all the public information.
+\item Any two input distributions on choices independent
+of $C$ that agree on all marginals of at most $q$ bits
+give public views $(C,Y)$ at distance at most $2\epsilon$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Condition on a leaf as above. The first claim is counting.
+For the second, a linear output is uniform if its restriction
+to the free columns has full row rank, which is exactly
+what the weight condition ensures. For the third, at most
+$2^l-1$ nonzero row combinations could vanish on the
+free columns. Each does so with probability at most
+$2^{-(m-q)}$. The matrix is independent of the tree and
+its path. For the fourth, the probability of reaching
+each fixed leaf depends only on the indicated marginal.
+Use the simulation error on each side as needed.
+\end{proof}
+
+\newpage
+\section{Showing the actual choices is equivalent to B}
+Choose a uniform start $I$ in $[w]$ to specify the offset
+and distinguish one position of that layer. Generate
+$C,b,Y$ as before with $b$ uniform. Compare the public laws
+\[
+          (I,C,Y,b)\qquad\text{and}\qquad
+          (I,C,Y,b'),\qquad b'\text{ independent uniform}.
+\]
+Let $\Lambda$ denote the best absolute acceptance gap at a
+specified circuit size. Let $\beta$ be the original marked
+gap on $(X,I,Y)$ with or without one enforced redraw
+before $T$ ordinary attempts. Circuits are nonuniform with
+classical descriptions. Either allow classical Boolean tests
+or allow quantum tests of these classical observations.
+
+\begin{theorem}[Full exposure]\label{th:eq}
+With polynomial overhead in the same model,
+\[
+                     \beta\le2\Lambda,\qquad
+                     \Lambda\le w\beta .
+\]
+\end{theorem}
+\begin{proof}
+Flip the displayed bit at $I$ in the actual law. The independent
+law is invariant, so this costs at most $2\Lambda$ by the
+triangle inequality. Reading the word selected by the
+displayed bits gives exactly the two experiments of B,
+by exchangeability of the two representatives.
+
+For the upper bound replace the displayed bits by fresh ones
+one window at a time. At each replaced bit, with probability
+one half a flip occurs. For a fixed start $j$ the best gap
+of such a flip is at most $2\beta_j$, where $\beta_j$
+is the marked gap at that fixed start. Indeed in the
+symmetric two-candidate comparison insert a third independent
+representative for generating $Y$, paying $\beta_j$ on
+each side. The other candidate pairs are simulated by
+fresh independent redraws from the actual word, assigning
+a random label to its genuine representative and simulating
+the displayed bits according to the hybrid. This works
+also with $I$ fixed. The cost for the layer is at most
+$\sum_{j=1}^w\beta_j\le w\beta$ since a nonuniform
+test can hardwire all $w$ oriented tests and branch
+on the mark. Ties need no special treatment.
+\end{proof}
+Showing all but a small number of \emph{linear combinations}
+and showing the complete choice vector are therefore
+substantially different tasks.
+\newpage
+\section{A worst-case consequence without B}
+Use one fixed offset. For input a Boolean circuit $V$ on $m$
+variables with exactly one satisfying assignment $b$, give
+a solver $V$ and the single fresh classical view $(C,Y)$ for
+that $b$. Require the entire assignment. The formula may
+be arbitrary, including its encoding and all of its constants.
+The fresh candidates are independent of that formula.
+
+\begin{theorem}[Removing one observation]\label{th:remove}
+Suppose a size-$S$ solver succeeds with probability at
+least $p$ on every such circuit of a given size bound.
+A circuit with no supplementary view, of size
+$\poly(n,S)$ including verifier size, has success at least
+\[
+                        2^{-q}(p-\epsilon)_+
+\]
+on every such instance, in the same classical or quantum
+model. This is also true for average success on any distribution
+of instances. The same bound holds for any other verified
+search problem in which $b$ is a fixed function of the instance
+or part of its generation.
+\end{theorem}
+\begin{proof}
+Run the capped simulator. Guess a fresh fair bit on every
+new query and keep it for repeated queries. At a fixed tape
+and real input, all guesses on the genuine path are
+simultaneously correct with probability at least $2^{-q}$.
+The public input given to the solver on that event is exact
+for the capped simulation. Success elsewhere is nonnegative.
+Average and use Lemma~\ref{lem:read}. No duplication of a
+quantum state is needed, since the auxiliary input is classical.
+\end{proof}
+
+\paragraph{Example of an independent assumption.}
+Fix a real $\kappa$ with $3/4<\kappa<1$. Suppose that for
+some fixed integer $d_0\ge1$ and all sufficiently large $m$,
+no nonuniform randomized circuit of size $2^{m^\kappa}$
+decides satisfiability on every $m$-input Boolean circuit of
+size at most $m^{d_0}$ with error at most $1/3$. Alternatively
+take the corresponding quantum circuit lower bound. Then
+every polynomial-size solver for the unique problem with
+the above observation has some promised circuit of size
+at most $m^{d_0}+O(m^2)$ at each sufficiently large width
+with success at most $e^{-c_1 n}$ for an absolute $c_1>0$.
+This is a strong worst-case premise about nonuniform circuits.
+An ordinary uniform exponential-time hypothesis would not
+justify these quantifiers.
+
+\newpage
+\begin{proof}
+For isolation use the
+\href{https://ics.uci.edu/~vazirani/ValVaz.pdf}
+{Valiant--Vazirani method}. If there are $s_0\ge1$ satisfying
+assignments, take $j=\lceil\log_2 s_0\rceil+1\le m+1$.
+A random affine binary map to $j$ bits has independent
+uniform values on each pair of distinct inputs. The expected
+number $N$ of solutions mapped to zero lies in $[1/4,1/2]$.
+Moreover
+\[
+     \Pr[N=1]\ \ge\ \E N-\E[N(N-1)]
+                  \ \ge\ (\E N)(1-\E N)\ \ge\ 1/8.
+\]
+Conjoin this zero test using $O(m^2)$ gates and try every
+$j=1,\ldots,m+1$. Verify each answer. For the appropriate
+$j$ the preceding theorem gives one-round success at least
+$2^{-q}(p-\epsilon)/8$ when $p>\epsilon$.
+Unsatisfiable instances never pass verification.
+
+Take $c_1$ less than half the positive constant in the
+exponential simulation error. If $p>e^{-c_1 n}$ for all
+promised inputs, $O(2^q e^{c_1 n})$ rounds suffice for bounded
+error. The size including all polynomial factors is
+$2^{O(m^{3/4}\log m)}$ as $m=\Theta(n^4)$, contradicting
+the lower bound at large $m$. Fresh repetitions use
+freshly prepared classical inputs. This proof includes the
+width subsequence and requires the hardness premise at
+all those input lengths.
+\end{proof}
+
+\paragraph{Average case with independent one-wayness.}
+If any efficiently verifiable search source on $m$-bit
+witnesses has optimal average success $\iota$ without the
+view, the assisted success at the original size is at most
+$2^q\iota+\epsilon$, with polynomial overhead in $\iota$.
+This works for any planted preimage in the channel,
+including when a different preimage is accepted. A source
+with success $2^{-m^\kappa}$ for $\kappa>3/4$ at polynomial
+size retains stretched-exponential security. The assumption
+here concerns an independent search source. The statement
+does not require a circuit deciding the equivalence of
+Toffoli words.
+
+\newpage
+\section{A barrier to a direct reduction from these bits}
+Use the full-exposure channel with private $b$, with
+$C$ public and $Y$ generated from $X_b$. Suppose that
+from $y=(C,Y)$ one seeks a map $E(y,r)$, a public sign
+$\sigma(y,r)$ and an optional private sign $v$. With
+a uniform independent $r\in\F^m$ form the signed measure
+\[
+        \nu(z)=\E[v\,\sigma(y,r)(-1)^{r\cdot b}
+                       \ind_{\{E(y,r)=z\}}].
+\]
+The goal in the \href[page=2]{public.pdf}{single-address
+reduction} would be
+\[
+       \|\nu-\lambda(D_0-D_1)/2\|_1\le\xi,
+\]
+where $D_0,D_1$ are the symmetric one-window experiments.
+Here $b$ is uniform and the maps may use unlimited computation.
+In this paragraph no separate instance that identifies $b$
+is included in $y$.
+
+\begin{proposition}[Incompatibility with a large statistical gap]
+Every such representation satisfies
+\[
+          \lambda\TV(D_0,D_1)
+                    \ \le\ \xi+\sqrt{2^{q-m}+\epsilon}.
+\]
+\end{proposition}
+\begin{proof}
+Apply the clean Fourier calculation of the single-address
+reduction with an unrestricted optimal record test and
+measure the string directly. Its success is at least
+$(\lambda\TV(D_0,D_1)-\xi)_+^2$. Apply
+Theorem~\ref{th:hide} to the same observation.
+\end{proof}
+Thus a polynomially large $\lambda$ and a stretched-exponentially
+small error for every sufficiently large even width would
+give the statistical version of B. Under the manuscript's
+Boolean path theorem this would imply $\NP=\coNP$ by the
+common-release argument of \secB{}. This conclusion is
+conditional on that path theorem. It does not rule out
+the construction with a separate verification instance or
+with a public program admitting many coherent evaluations.
+
+\paragraph{Resolution of the search question in this model.}
+The whole-string guarantee can hold for purely information
+theoretic reasons, while the full-choice decision problem
+retains exactly the computational content of B. To use
+search for B one needs a way for a one-record gap to
+produce a complete solution. The separate public-program
+construction supplies that implication for a different
+function. A single terminal word with one private bit per
+window has a genuine information constraint.
+\end{document}

@@ -1,0 +1,456 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Conditional sampling from sparse inputs}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} Conditional sampling from sparse inputs\par}
+{\large When weight two and three determine an entire Toffoli product class\par}
+
+\status{Target law}
+Fix $n\ge3$ and the $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls.
+A word of length $k\ge0$ acts rightmost first on
+all physical inputs. Given a product $P$, promised
+realizable at length $k$, the target is uniform on
+\[
+             \Omega_k(P)=\{W:|W|=k,\ \operatorname{prod}(W)=P\}.
+\]
+Time bounds count $n,k$ and evaluation of the given
+word or oracle. No table of $2^n$ values is assumed.
+
+\begin{theorem}\label{main}
+There is a deterministic certificate using only the
+images of inputs of weights two and three. Whenever
+it passes, these images and $k$ determine all of
+$\Omega_k(P)$. Its words are exactly the linear
+extensions of an explicitly recovered partial order
+on $k$ distinct gates. In particular one obtains
+\begin{enumerate}
+\item exact uniform sampling in expected polynomial
+time in $n,k$ and the cost of the indicated queries,
+\item a polynomial worst-case time sampler within
+$2^{-b}$ variation, also polynomial in $b\ge1$.
+\end{enumerate}
+For iid uniform words of length $k=o(n)$ the
+certificate passes with probability tending to one.
+For $k/n\to c\in[0,\infty)$ its pass probability tends to
+\[
+                           \exp(-5c^2-16c^3).
+\]
+\end{theorem}
+
+\status{Scope}
+These are author proofs for review. The certificate
+does not cover a nonempty identity product. It gives
+a conditional uniform sampler for products represented
+by a typical short compact word and a precise way of
+recognizing when the wire-order description can be
+replaced by the product alone.
+
+\newpage
+\section{The certificate}
+Identify an input with its set of one bits. Write
+$g(C,t)$ for the gate toggling $t$ if the two wires of
+$C$ are both one, where $t\notin C$. We use
+\emph{execution order} for all precedence constraints.
+Reverse the resulting list when writing the word.
+
+Query $P$ on every two-set. Form
+\[
+  \mathcal C=\{C: |C|=2,\ P(C)\ne C\}.
+\]
+Require all the following.
+\begin{enumerate}
+\item $|\mathcal C|=k$.
+\item For every $C\in\mathcal C$ the image is
+$S_C=C\cup\{t_C\}$ for one extra wire $t_C$, and
+the only member of $\mathcal C$ contained in $S_C$
+is $C$.
+\item Whenever $C,D\in\mathcal C$ are distinct
+and $t_C\in D$, the only members of $\mathcal C$
+contained in $S_C\cup S_D$ are $C,D$.
+\end{enumerate}
+For each pair in the third test, write $D=\{t_C,r\}$.
+Then $r\notin S_C$ by the second test. Query
+\[
+                            P(C\cup\{r\}).
+\]
+Compare with applying the two candidate gates
+$g(C,t_C)$ and $g(D,t_D)$ in either order. Require
+a unique matching order. Record that precedence.
+Reject inconsistent constraints or directed cycles.
+Only polynomially many queries and bit operations
+are needed.
+
+\paragraph{The promise.}
+A supplied length-$k$ word establishes realizability.
+For an arbitrary black box without the promise, a
+permutation could agree on every query but change
+unqueried inputs. No such testing claim is made.
+Zero and singleton inputs are fixed automatically.
+The certificate is sufficient, and rejection is not
+a hardness indication.
+\newpage
+\section{Why the certificate works}
+\begin{lemma}\label{force}
+Under the first two conditions every representing
+length-$k$ word contains precisely the $k$ gates
+$g(C,t_C)$, once each.
+\end{lemma}
+\begin{proof}
+On the input $C\in\mathcal C$ a first firing is
+necessary. Its two controls must be $C$, since
+the input has not changed yet. There are exactly
+$k$ gates, so each required pair occurs once and
+there is no spare gate.
+
+The last gate that fires on the same input leaves
+its two controls set. Its controls are therefore a
+member of $\mathcal C$ contained in $S_C=P(C)$.
+The second condition forces that member to be $C$.
+Since this pair occurs only once, the first and
+last firings coincide. That single gate toggles
+$t_C$. Apply the same proof at every $C$.
+\end{proof}
+
+\begin{lemma}\label{order}
+Under all three conditions the weight-three
+comparisons determine the order of every pair
+where one target occurs in the other's controls.
+The words realizing $P$ are precisely the extensions
+of these constraints.
+\end{lemma}
+\begin{proof}
+Use the two candidates in the certificate and
+start at $C\cup\{r\}$. As long as only those
+two gates can fire, all one bits lie in
+$S_C\cup S_D$. No other gate can fire first
+outside the pair since its controls are not contained
+there. This proves the restriction by induction.
+
+In execution order $D$ then $C$, the first gate
+is inactive since $t_C$ is initially zero. Gate
+$C$ sets $t_C$. In order $C$ then $D$, the same
+change is followed by a toggle of $t_D$. The
+outputs differ even when $t_D\in C$. Thus the
+queried image determines the order. The promised
+realization gives consistent constraints.
+\newpage
+If neither target occurs in the opposite controls,
+the two gates commute. Neither changes the bits used
+to decide the other's toggle. This includes shared
+controls and equal targets. Incomparable elements
+in the recovered partial order therefore commute.
+All linear extensions are connected by adjacent
+incomparable swaps. To match another extension,
+move its first element to the front through the
+elements preceding it and continue on the remaining
+suffix. Every crossed pair has opposite orders in
+the two extensions and is incomparable. Starting
+from the promised representative, every extension
+thus has product $P$. The preceding forced comparisons
+give the converse. Distinct controls make these
+extensions bijective with words.
+\end{proof}
+
+\paragraph{A test directly on the original word.}
+Write $C_i,t_i,S_i$ for the controls, target,
+and three-wire support of gate $i$. The certificate
+passes if and only if both of the following
+properties hold:
+\begin{align}
+  & C_j\not\subseteq S_i
+                          &&\text{for all }i\ne j, \label{pair}\\
+  & C_h\not\subseteq S_i\cup S_j
+             &&\text{for distinct }i,j,h\text{ with }t_i\in C_j .
+                                                        \label{triple}
+\end{align}
+Necessity follows from Lemma~\ref{force} and the
+tests. For sufficiency, \eqref{pair} makes all
+control pairs distinct. On input $C_i$ only gate
+$i$ can fire before any change, and after firing
+no other controls are contained in $S_i$. An input
+which is no control pair never changes. We get
+the first two tests, then \eqref{triple} and
+Lemma~\ref{order} give the rest.
+
+If the bipartite graph of gates and incident wires
+is a forest, both conditions hold. A violation of
+\eqref{pair} gives a four-cycle. When $t_i\in C_j$,
+the two supports already meet, so a third gate
+meeting their union in two wires creates a cycle.
+Acyclicity is sufficient and need not be checked
+by the sampler.
+
+\newpage
+\section{Exact conditional sampling}
+For $k=0,1$ use the unique extension. For $k\ge2$
+use the kernel on linear extensions from the
+\href[page=3]{trace.pdf}{wire-list note, pages 3--4},
+whose proof uses only a partial order. Pick
+$i\in\{1,\ldots,k-1\}$ with probability
+\[
+           i(k-i)/B_k,\qquad B_k=(k^3-k)/6 .
+\]
+With probability half propose the adjacent swap and
+perform it if incomparable. Otherwise hold. The
+kernel is symmetric, and the same coupling proof
+gives variation at most $k^2 e^{-s/B_k}$
+after $s$ steps from any one extension. This
+suffices for the stated strict polynomial time
+approximation, using $O(B_k(b+\ln k))$ steps with
+an adequate constant. Rational draws can use
+additional bits per step so the total simulation
+error is at most half the desired variation bound.
+
+\paragraph{Making the output exactly uniform.}
+Let $\epsilon=2^{-4k^2}$. Start at a fixed topological
+ordering and take $s=16 B_k k^2$ steps using exact
+rational random draws by rejection. Let $q$ denote
+the resulting distribution. Its distance to the
+uniform law $p$ on extensions is at most
+\[
+               k^2e^{-16k^2}\le\epsilon/k! .
+\]
+Indeed $\ln(k!)\le k\ln k$.
+Every extension has $p(x)\ge1/k!$, so
+$q(x)\le(1+\epsilon)p(x)$ and hence
+$(1-\epsilon)q(x)\le p(x)$.
+
+With probability $1-\epsilon$ just return a sample
+of $q$. On the remaining event enumerate all
+extensions and sample exactly from
+\[
+                    \frac{p-(1-\epsilon)q}{\epsilon}.
+\]
+This is a nonnegative law of mass one. Compute
+$q$ on that event by ordinary forward probabilities
+on the finite state graph, using denominators
+dividing $(2B_k)^s$. Rational probabilities have
+polynomial bit length. All the extensions can be
+listed by testing $k!$ permutations, and even a
+quadratic scan in $k!$ times polynomial overhead
+has polynomial expected cost after multiplication
+by $\epsilon$. No unbounded loop is needed other
+than exact random draws of finite ranks.
+\newpage
+\section{How often the certificate succeeds}
+Now draw the $k$ gates independently uniformly.
+Let $N_2=\binom n2$. Failure of \eqref{pair}
+has probability at most $3k(k-1)/N_2$. For
+\eqref{triple}, first require $t_i\in C_j$,
+of probability $2/n$. Conditional on the first
+two gates their union has at most five wires.
+The independent control pair $C_h$ is inside with
+probability at most $10/N_2$. Therefore
+\[
+  \Pr[\text{failure}]
+       \le \frac{3k(k-1)}{N_2}
+          +\frac{20 k(k-1)(k-2)}{n N_2}.
+\]
+This proves the claim at $k=o(n)$.
+
+For an unordered pair of gate indices, the probability
+of violating \eqref{pair} in at least one direction is
+\[
+                 \frac{5-2/(n-2)}{N_2}.
+\]
+Indeed each directed event has probability $3/N_2$.
+Their intersection consists of equal control pairs
+or a common support with distinct controls.
+The respective probabilities are $1/N_2$ and
+$2/((n-2)N_2)$. Distinct pair events are independent
+even when they share one index, by conditioning on
+the common gate and using symmetry. Thus, writing
+$\lambda_2=\binom k2(5-2/(n-2))/N_2$,
+\[
+ \lambda_2-\lambda_2^2/2
+ \le \Pr[\text{failure}]
+ \le \lambda_2+\frac{20 k(k-1)(k-2)}{nN_2}.
+\]
+For $2\le k=o(n)$ the leading failure probability
+is $5k(k-1)/(n(n-1))$ up to relative $o(1)$.
+
+For $k/n\to\infty$ the probability of passing
+tends to zero, already by the necessity of distinct
+control pairs. The probability of no collision is
+at most $\exp(-k(k-1)/(2N_2))$ for $k\le N_2$
+and zero for $k>N_2$.
+
+\newpage
+\section{The linear length threshold}
+Suppose $k/n\to c<\infty$.
+Count the following two types of events on
+unordered gate index sets.
+\begin{enumerate}
+\item Two supports share exactly two wires and
+at least one of the two targets is private to
+its gate. This is precisely a violation of
+\eqref{pair} for these supports.
+\item Three supports form a loose triangle. Each
+pair shares one distinct wire and each gate has
+one private wire. Require that \eqref{triple}
+fails for some ordering of the three gates.
+\end{enumerate}
+Let $W$ be the sum of all the indicated events.
+Up to probability $O(1/n)$ the certificate fails
+exactly when $W>0$. Indeed identical supports have
+expected pair count $O(k^2/n^3)$. In the absence
+of a pair violation, a triple violation has
+the second and third gates meeting the other
+supports as required by \eqref{triple}. The union
+uses at most six wires. For exactly six, the first
+two have a single intersection and the third's
+two controls must hit their exclusive parts, one
+each, or there would be a pair violation. Its
+target is new. This is the stated triangle. At
+most five wires costs $O(k^3/n^4)$ by enumeration
+of the wire assignments.
+
+The two-support probability of the indicated event is
+\[
+     \frac{3(n-3)}{\binom n3}\cdot\frac59
+                      \sim\frac{10}{n^2}.
+\]
+Both targets would have to be shared to avoid the
+event. For a fixed triple the probability of a
+loose triangle is $(n)_6/\binom n3^3$, with $(n)_6$
+the falling factorial. The six labeled wires are
+the three intersections and three private wires.
+Conditional on them the target choices are
+independent uniform.
+
+For a specific choice of the third gate $h$ in
+\eqref{triple}, its target must be private and
+exactly one of the remaining two gates must target
+their mutual intersection. This has probability
+$(1/3)\cdot(4/9)=4/27$.
+\newpage
+These events are mutually exclusive over the choice
+of $h$. If two targets are private, the remaining
+gate cannot target both of its different intersections
+with the two others. Thus the conditional probability
+for a triangle to count is $4/9$, giving an
+unconditional probability asymptotic to $96/n^3$.
+
+\begin{lemma}
+For every fixed integer $a\ge1$,
+$\E (W)_a\to (5c^2+16c^3)^a$.
+\end{lemma}
+\begin{proof}
+Expand over ordered lists of distinct events.
+If all gate sets are disjoint, probabilities multiply.
+With $r$ pairs and $s$ triples, $r+s=a$, their
+contribution is
+\[
+ \binom ar\frac{(k)_{2r+3s}}{(2!)^r(3!)^s}
+     \left(\frac{10+o(1)}{n^2}\right)^r
+     \left(\frac{96+o(1)}{n^3}\right)^s .
+\]
+Summing yields the desired limit.
+
+For overlap, take the incidence graph on the $v$
+distinct gate indices and $u$ distinct wires.
+There are $3v$ edges. Each selected pair event
+contains its own four-cycle, and each triple event
+its own six-cycle. Distinct events use different
+gate sets, hence give distinct cycles. Each component
+has at least one cycle and a component containing
+overlapping events has at least two distinct cycles.
+Consequently $3v\ge v+u+1$, or $u\le2v-1$.
+For fixed $a$ there are only constantly many unlabelled
+patterns. Their total contribution is at most a
+constant times $k^v n^u n^{-3v}=O(n^{-1})$
+per pattern, even ignoring the target requirements.
+\end{proof}
+Finite inclusion-exclusion upper and lower bounds on
+$\Pr[W=0]$ now tend to the even and odd partial sums
+of $\exp(-5c^2-16c^3)$. Let the truncation order grow
+after taking the limits to prove Theorem~\ref{main}.
+
+\newpage
+\section{Consequences and boundary checks}
+\paragraph{Shortest words.}
+At $k=0$ the product must be the identity and the
+unique extension is empty. At $k=1$ the changed
+weight-two input identifies the single gate.
+Odd lengths are allowed. For $n=3$ any positive
+Toffoli has full support, so at length two or
+greater the certificate always fails. For $n=2$
+the specified positive Toffoli alphabet is empty.
+There is no iid model of positive length in that
+case.
+
+Two copies of the same gate compute the identity
+and fail the test, even though the length-two
+identity class is simply all $d$ equal pairs.
+Distinct gates with equal controls and distinct
+targets also fail, even though they commute.
+A pair with a single target-to-control intersection
+and no other overlap passes and has a forced
+execution order. A disjoint pair passes and admits
+both orders.
+
+\paragraph{Identity words with prescribed middle product.}
+When the certificate passes, two independent uniform
+representatives $U,V$ give $U V^{-1}$ uniform
+over all length-$2k$ identity words whose left half
+has product $P$. The right half is forced to have
+product $P^{-1}$, and inversion is a bijection by
+reversal. Sampling $P$ by an ordinary iid length-$k$
+word would weight it by $|\Omega_k(P)|$. Global
+identity sampling requires a weight proportional
+to $|\Omega_k(P)|^2$ and includes failed certificates.
+
+\paragraph{Connection to compact records.}
+On certified products no ordering information beyond
+the product itself is required to sample the complete
+fiber. The \href{records.pdf}{three-record theorem}
+uses all wire orders, which can retain even the
+order between commuting gates. One may use the order
+only between noncommuting gates instead, as long as
+one supplies the corresponding fiber and transition
+proof. A single block typically passing does not
+justify assuming that every block in a length-$M$
+word passes. In particular even inverse-polynomial
+exceptional probabilities are too large for the
+compiler's precision.
+\end{document}

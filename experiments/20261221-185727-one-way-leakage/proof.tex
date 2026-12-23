@@ -1,0 +1,744 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One-wayness with independent leakage}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\bitnote}{\href{../20261221-145212-hidden-attempt/proof.pdf}{the hidden-attempt note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\graphnote}{\href{../20261221-182901-planted-recovery/proof.pdf}{the planted-recovery note}}
+\newcommand{\inv}{\operatorname{Inv}}
+\newcommand{\aux}{\operatorname{Aux}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\negl}{\operatorname{negl}}
+\newcommand{\KL}{D_{\rm KL}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Law}{\mathcal L}
+{\color{ink}\huge\bfseries One-wayness with independent leakage\par}
+{\large An ordinary inversion assumption for the walk, with a standard-model converse\par}
+\medskip
+
+\section{The question to prioritize}
+Fix a public polynomial-time function $h$. Draw a
+uniform binary string $x$. Give the observer $h(x)$
+and a rectangular array of independent samples given
+$x$. Row $i$ consists of endpoint pairs of a
+Toffoli walk conditioned on the hidden bit being
+$x_i$. Can the observer find \emph{any} preimage
+of $h(x)$?
+
+\paragraph{One surviving function suffices.}
+Suppose for one such $h$, at the lengths on page 3,
+every polynomial-size observer fails with at least
+inverse polynomial probability. This implies the
+binary security bound for the walk. It is also
+equivalent to weak one-wayness of a particular
+ordinary deterministic function on uniform inputs.
+Both implications are in the standard model.
+
+\paragraph{A converse for every base function.}
+If the binary bound holds at stretched-exponential
+size and accuracy, then for suitable parameters
+\emph{every} weakly one-way base function remains
+weakly one-way with this leakage. The result also
+preserves strong one-wayness. The input length
+of the base function is stretched-exponential in
+the physical width of the walk.
+
+\paragraph{A choice with no external primitive.}
+Pages 9--14 construct a base function entirely from
+the same sampler and binary linear maps. Its converse
+requires an additional statistical information
+condition. Its forward implication requires only
+weak one-wayness of the specified combined function.
+No theorem here proves this concrete one-wayness
+claim from the mere existence of one-way functions.
+
+\newpage
+\section{The binary observation channel}
+Use even $n\ge26$. With the rightmost gate acting
+first, the alphabet consists of $d=n\binom{n-1}{2}$
+ordinary Toffolis with two positive unordered
+controls distinct from each other and the target.
+Let $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+
+Start with an iid uniform word of length $M$.
+On each of the $T$ attempts draw a uniform start
+in $[w]$, also on holds. Hold with probability
+$1/2$, otherwise redraw the corresponding four
+nonwrapping letters uniformly at the old product,
+including self. Let $W$ be both ordered endpoint
+words. Let $B=0$ if the start at an independent
+uniform attempt has residue $2,3,4,5$ modulo eight
+and $B=1$ otherwise. This bit is fair because
+$w\equiv2\bmod8$. For nonuniform classical circuits
+put
+\[
+ a_n(s)=\max_{|f|\le s}
+            \left|\Pr[f(W)=B]-1/2\right|,
+ \qquad
+ a_*=\tfrac12\TV(\Law(W\mid B=0),\Law(W\mid B=1)).
+\]
+The second expression is the unrestricted optimum.
+
+\paragraph{Finite implementation.}
+Use $C_n(b,U_D)$ for the conditional channel with
+a uniform $D$-bit tape. First choose the time and
+prescribe only its start class. For each draw in a
+range of size $u>1$, take the first legal value in
+$n^2$ independent trials of $\lceil\log_2u\rceil$
+bits and use a fixed valid fallback. Handle singleton
+ranges directly, reserve fixed maximum tape lengths
+and ignore unused bits. Enumerate at most $d^4$
+ordered quadruples and compare actions on at most
+24 wires. Fix lexicographic conventions throughout.
+This uniform implementation uses $D=\poly(n)$ bits
+and $\poly(n)$ time. The output has fixed binary
+length $b_W=\poly(n)$. For either conditioning
+bit, the total variation error is bounded by
+$\eta=\poly(n)2^{-n^2}$ by the union bound.
+
+\newpage
+\section{The assumption as an inversion game}
+Fix rational $0<\delta<1$. Set
+\[
+             L=n2^{\lfloor n^\delta\rfloor},
+      \qquad m=L^8,\qquad P=mL=L^9.
+\]
+Let $h_n$ be any uniformly polynomial-time family on
+$m$-bit inputs with a fixed polynomial output length
+bound, padding if necessary. It may be a familiar
+function at these lengths. The power eight leaves
+room for the explicit construction below. Take a
+uniform $x\in\bin^m$ and sample independently given
+$x$,
+\begin{equation}\label{eq:game}
+      h_n(x),\qquad
+      Y_{it}=C_n(x_i,U_{it})
+                 \quad(i\in[m],\ t\in[L]),
+\end{equation}
+where all $U_{it}$ are independent uniform $D$-bit
+tapes. Revealing the arrays gives both complete
+words of every trial in their original order.
+A proposed $x'$ wins if $h_n(x')=h_n(x)$. It need
+not explain any observations. Let $\aux_n(s)$ be
+the optimal probability of winning at size $s$.
+Write $\inv^h_n(s)$ for the optimum given just
+$h_n(x)$.
+
+\paragraph{Candidate assumption.}
+For some $\delta,h$ and some constant $c>0$,
+for every fixed polynomial $s$ in $L$, eventually
+at every even width
+\begin{equation}\label{eq:premise}
+                     \aux_n(s)\le1-L^{-c}.
+\end{equation}
+The game is efficiently sampled and checked in
+time polynomial in its actual input length. No
+promise or conditional success event is needed.
+Nonuniformity allows separate circuits at every
+width. The message bits $x_i$ are independent before
+conditioning on the public image.
+
+For weak one-wayness of $h_n$ itself replace $\aux$
+by $\inv^h$ in \eqref{eq:premise}. Strong one-wayness
+asks instead for success smaller than every inverse
+polynomial. The polynomial budgets in $L$ include
+all polynomial budgets in $m$ and in the full
+instance size.
+
+\newpage
+\section{Two quantitative directions}
+\begin{theorem}\label{th:comparison}
+For some fixed polynomial $p$ in $L,s$ and all
+sufficiently large even $n$,
+\begin{align}
+ 1-\aux_n(p(L,s))
+   &\le m\exp\big(-2L(a_n(s)-\eta)_+^2\big),
+                                             \label{eq:recover}\\
+ \inv^h_n(s)\ \le\ \aux_n(s)
+   &\le \inv^h_n(p(L,s))+P\big(a_n(p(L,s))+\eta\big).
+                                             \label{eq:hyb}
+\end{align}
+Here $(u)_+=\max(u,0)$. The polynomial may depend
+on the evaluation cost of $h$.
+\end{theorem}
+\begin{proof}
+For \eqref{eq:recover} the claim is trivial if
+$a_n(s)\le\eta$. Otherwise fix a test $f$ oriented
+to achieve success $1/2+a_n(s)$, and put
+$p_b=\Pr[f(C_n(b,U_D))=1]$. Then
+\[
+          (p_1-p_0)/2\ge a_n(s)-\eta .
+\]
+In each row classify by comparing the empirical
+fraction of ones to $(p_0+p_1)/2$. Nonuniform
+advice can store this dyadic midpoint in $D+2$
+bits. Ordinary majority at $1/2$ would require
+further symmetry that we do not assume.
+
+Conditional on $x$, a row consists of $L$
+independent Boolean trials with mean $p_{x_i}$.
+A one-sided bounded-sum tail bound gives error at
+most $\exp(-2L(a_n(s)-\eta)^2)$ for that row.
+Sum over the $m$ rows. Recovering all of $x$
+certainly wins, even for many-to-one $h_n$.
+The public image can be ignored in this direction.
+
+For \eqref{eq:hyb} the lower bound follows by
+ignoring the observations. Replace the $P$ records
+one at a time by samples of $C_n$ using independent
+fair bits instead of $x_i$.
+
+\newpage
+Condition on $x$ and all the other records. The
+event of producing an $x'$ with the right public
+image is now an ordinary Boolean test of one record
+of polynomial size in $L,s$. Its gap between the
+conditional law for a fixed bit and the fair mixture
+is half the gap between the two conditional laws.
+This is at most $a_n(p(L,s))+\eta$, by interpreting
+the test as a predictor and allowing complementation.
+The bound is uniform over the fixed values because
+the single-record size budget is nonuniform.
+
+Average and sum. In the final game the array is
+independent of $x$ and can be drawn by a circuit
+given only $h_n(x)$. Its extra coins can be fixed
+by averaging. This proves \eqref{eq:hyb}.
+\end{proof}
+
+\begin{theorem}\label{th:security}
+Under \eqref{eq:premise}, for each polynomial
+size $s$ in $L$ one eventually has
+\[
+ a_n(s)\le \eta+\sqrt{(8+c)\ln L/(2L)}.
+\]
+In particular $a_n(s)\le2^{-n^\gamma}$ for every
+fixed $0<\gamma<\delta$ at all large even widths.
+\end{theorem}
+\begin{proof}
+Use \eqref{eq:premise} at size $p(L,s)$ in
+\eqref{eq:recover}. Rearrange using $m=L^8$.
+The asymptotic statement follows from
+$\ln L=\Theta(n^\delta)$.
+\end{proof}
+
+\paragraph{Towards iO.}
+Theorem 10 in \bitnote\ translates this binary
+bound to the marked bound at the longer horizon
+\[
+                 t_*=2T^2n^4+T-1+4wn d^{18}.
+\]
+The remaining implications to iO require the
+chosen-edge and Boolean path theorems in \main.
+The large array in \eqref{eq:game} is part of the
+assumption. The proposed compiler uses only the
+polynomial-length walk.
+
+\newpage
+\section{An ordinary deterministic function}
+We can make \eqref{eq:premise} literally weak
+one-wayness of a function on uniform inputs. The
+important point is that winning \eqref{eq:game}
+should suffice to produce a preimage even without
+the random tapes.
+
+For large $n$ use a string of length $N=L^{12}$.
+Parse its prefix as
+\[
+                 x,\ u,\ (U_{it})_{i,t},\ V
+\]
+with respective lengths $m,n,PD,Pb_W$. Ignore
+the rest. This fits because $D+b_W=\poly(n)$.
+Let $V$ be interpreted as a binary array of the
+same length as the public observation array. Define
+\begin{equation}\label{eq:function}
+ \mathcal F_n(x,u,U,V)=
+ \begin{cases}
+ (h_n(x),\, (C_n(x_i,U_{it}))_{i,t}) & u\ne0^n,\\
+ (h_n(x),\,V) & u=0^n.
+ \end{cases}
+\end{equation}
+The second encoding has negligible probability
+$2^{-n}$ in $L$ since $\delta<1$. It is a legal
+input for the inversion task. Every valid preimage
+in \emph{either} encoding supplies a valid preimage
+for the first component. Conversely, given a valid
+$x'$ for that component, set $u'=0^n$ and copy
+the second component into $V'$, filling all other
+slots arbitrarily.
+
+\begin{proposition}\label{pr:ordinary}
+For some polynomial $p$ and all large even widths,
+\begin{align*}
+ \inv^{\mathcal F}_n(p(L,s))&\ge(1-2^{-n})\aux_n(s),\\
+ \inv^{\mathcal F}_n(s)&\le(1-2^{-n})\aux_n(p(L,s))+2^{-n}.
+\end{align*}
+Thus ordinary weak one-wayness of \eqref{eq:function}
+is equivalent to \eqref{eq:premise}. Strong
+one-wayness is likewise equivalent to negligible
+success in \eqref{eq:game}.
+\end{proposition}
+\begin{proof}
+Condition on the first encoding and use the two
+conversions above. Bound the other probability of
+successful inversion between zero and one.
+\end{proof}
+
+\newpage
+\subsection*{Extending to every input length}
+Here $N=N_n$ increases strictly with even $n$.
+The factor $n$ in $L$ prevents repeated lengths.
+Eventually $L_{n+2}/L_n\le4$ since the increment
+of $n^\delta$ is below one. Thus $N_{n+2}/N_n$
+is bounded by the fixed constant $4^{12}$.
+
+On an arbitrary input of length $N'$ choose the
+largest even $n\ge26$ with $N_n\le N'$. Apply
+\eqref{eq:function} to the prefix and copy the
+remaining bits. Include an unambiguous length tag
+for $N'$. Use a fixed trivial output convention
+with its length tag for the finitely many exceptional
+lengths. The width is found by integer powers and
+roots in polynomial time. This defines one
+uniformly polynomial-time function on binary
+strings. All lengths are polynomially related to
+the preceding indexed length, and the length tag
+prevents an unintended preimage of a different
+length.
+
+At the exact indexed lengths this is the same
+inversion task up to the tag. Conversely, given a
+prefix challenge, add a fresh uniform suffix of
+any desired intermediate length, run the inverter
+there and take the prefix of its answer. Whenever
+it inverts the padded image it inverts the prefix
+image. Extra coins can be fixed. For nonuniform
+size the best intermediate length in each interval
+may also be fixed. This proves equivalence for
+both weak and strong one-wayness. The same
+extension works for an indexed base function
+of input length $m=L^8$.
+
+\paragraph{Scope of the encoding.}
+The alternative encoding deliberately makes the
+difficulty depend on finding a valid key answer.
+It introduces additional preimages, and no
+injectivity or regularity property is claimed.
+Omitting it would require a separate algorithm
+for reconstructing compatible walk tapes in order
+to infer key recovery from an inversion lower
+bound. The secret key in this game consists of
+ordinary independent bits. The challenge never
+contains a claim that the observed array itself
+has a unique explanation.
+
+\newpage
+\section{An all-or-nothing relation with changes of exponent}
+Consider the stronger binary hypothesis
+\begin{equation}\label{eq:strong}
+  \exists\,0<\alpha<1:\quad
+    a_n(2^{n^\alpha})\le2^{-n^\alpha}
+                 \quad\text{eventually at every even width}.
+\end{equation}
+Round circuit budgets down throughout. This is
+stronger in size than a bound only at $\poly(n)$.
+
+\begin{theorem}\label{th:all}
+If \eqref{eq:strong} holds, for every rational
+$0<\delta<\alpha$, every weakly one-way base family
+$h_n$ at the indexed lengths satisfies
+\eqref{eq:premise}. A strongly one-way family
+gives negligible success there. Conversely, for
+one rational $0<\delta<1$ and just one $h_n$,
+\eqref{eq:premise} implies \eqref{eq:strong}.
+\end{theorem}
+\begin{proof}
+For polynomial $s$ in $L$, the size $p(L,s)$ in
+\eqref{eq:hyb} is eventually at most $2^{n^\alpha}$
+and $P(2^{-n^\alpha}+\eta)$ is negligible in $L$.
+Apply \eqref{eq:hyb}. For the converse use Theorem
+\ref{th:security} with $\alpha$ strictly between
+zero and $\delta$, so the circuit size $2^{n^\alpha}$
+also fits.
+\end{proof}
+
+Thus if an arbitrary weak one-way function exists,
+the existence of \emph{some} survivor in
+\eqref{eq:game} is equivalent to \eqref{eq:strong}.
+For the forward choice take that ordinary function
+at $m=L^8$. Its assumed security is at all large
+lengths. The reverse implication does not need
+a prior existence assumption.
+
+\paragraph{What remains a hypothesis.}
+The survival condition may be posed for one function
+whose ordinary one-wayness is separately believed.
+Showing that it remains hard given the additional
+samples is the missing step. Ordinary one-wayness
+by itself only controls the leftmost term of
+\eqref{eq:hyb}. We next give a specific choice
+of $h$ using only the walk, with a different
+conditional converse.
+
+\newpage
+\section{A base function made from the same channel}
+We construct a fixed $h_n$ which under
+\eqref{eq:strong} and a statistical information
+condition is itself strongly one-way. The construction
+uses an input bit common to a block of records and
+hashes the input tapes. Giving every possible hash
+length its own independent block avoids having to
+compute an entropy threshold.
+
+\paragraph{Symmetric records.}
+On $d_0=D+3$ uniform tape bits $v$ take a fair
+public bit $r_0$, a fair selector, a fair auxiliary
+bit and a $D$-bit channel tape. For $b=0,1$ let
+$A_b(v)$ output $r_0$ and the endpoints obtained
+by using $r_0\oplus b$ when the selector is one,
+and the auxiliary bit otherwise. Write $P_b$ for
+its law. These laws have common support, ratios
+between $1/3$ and $3$, and are interchanged by
+flipping the public bit. Put
+\[
+ c_b(z)=2^{d_0}P_b(z),\qquad
+ \mu_+=\E_{P_0}\log_2 c_0,\qquad
+ \mu_-=\E_{P_0}\log_2 c_1,\qquad
+ \Delta=\mu_+-\mu_- .
+\]
+Under $P_1$ interchange $0,1$ to get the same
+two means. The $c_b$ are positive integer tape
+counts on the common support.
+
+Write $\widehat\nu_j$ for the conditional law of
+$C_n(j,U_D)$. Then
+\[
+ P_b(r_0,y)=
+       (3\widehat\nu_{r_0\oplus b}(y)
+                         +\widehat\nu_{1-r_0\oplus b}(y))/8 .
+\]
+Here $1-r_0\oplus b$ means the opposite bit to
+$r_0\oplus b$. Consequently
+$\TV(P_0,P_1)=\tfrac12\TV(\widehat\nu_0,\widehat\nu_1)$
+and the gap of any size-$s$ test on $P_0,P_1$ is
+at most $a_n(s+O(1))+\eta$. For the latter, fix
+each possible public bit separately in the test
+and use the half-gap characterization on page 2.
+
+\newpage
+\subsection*{The function, defined without entropy estimates}
+Let $N_0=Ld_0$. For every $k=0,\ldots,N_0$ use
+$L$ independent blocks. A block input consists
+of an orientation bit $b$, a vector $v$ of $L$
+tapes of length $d_0$ and a binary $k\times N_0$
+matrix $H$. Its output is
+\begin{equation}\label{eq:block}
+    Z=(A_b(v_i))_{i=1}^L,\qquad H,\qquad Hv .
+\end{equation}
+All arithmetic in the hash is binary. The same
+orientation is used within a block, independently
+across blocks. Key bits are independent because
+the full base input is uniform. The function $h_n$
+returns all block outputs in fixed order. Copy
+remaining unused input bits to the output.
+
+There is room in $m=L^8$ bits. Indeed the total
+input requirement is
+\[
+       L\sum_{k=0}^{N_0}(1+N_0+kN_0)
+                         =O(L N_0^3)=L^{4+o(1)} ,
+\]
+using $d_0=\poly(n)=L^{o(1)}$. Take a fixed
+trivial convention at the finitely many small
+widths where necessary. The function takes
+polynomial time in $L$, uses no advice and samples
+no fresh coins beyond its input.
+
+\paragraph{Information condition.}
+For a rational $0<\xi<\delta$, suppose
+\begin{equation}\label{eq:stat}
+                       a_*\ge 2^{-n^\xi}.
+\end{equation}
+The divergence in bits obeys
+\[
+ \Delta=\KL(P_0\Vert P_1)
+    \ge (2/\ln 2)\TV(P_0,P_1)^2
+    \ge (2/\ln 2)(a_*-\eta)_+^2 .
+\]
+For the middle bound, group the alphabet by
+whether $P_0>P_1$. Convexity of $x\ln x$ gives
+a binary lower bound. Binary divergence in nats
+at fixed second argument has second derivative
+$1/(p(1-p))\ge4$ in its first, proving the claim.
+Under \eqref{eq:stat}, $\Delta\ge L^{-o(1)}$.
+
+\newpage
+\subsection*{A separating length exists}
+Fix the length
+\[
+           k_*=\left\lfloor L(\mu_++\mu_-)/2\right\rfloor,
+       \qquad t=L\Delta/8 .
+\]
+This choice is used only in the proof. At widths
+satisfying \eqref{eq:stat}, eventually $t\ge1$.
+For one block generated with bit $b$, let
+\[
+                N_c(Z)=\prod_{i=1}^L c_c(Z_i)
+                       \qquad(c=0,1).
+\]
+These are the numbers of candidate tapes before
+the hash at each orientation. The logarithms are
+sums of $L$ independent variables in $[0,d_0]$.
+Their respective means for $c=b,1-b$ are
+$L\mu_+,L\mu_-$. With probability at least
+$1-\tau$ over $Z$, where
+\[
+            \tau=2\exp(-L\Delta^2/(8d_0^2)),
+\]
+both inequalities hold,
+\begin{equation}\label{eq:gap}
+       N_b(Z)\ge2^{k_*+t},
+         \qquad N_{1-b}(Z)\le2^{k_*-t}.
+\end{equation}
+Use the two one-sided bounded-sum inequalities
+with tolerances $L\Delta/4$. The slack $t\ge1$
+covers the integer rounding. Both $\tau$ and
+$2^{-t/2}$ are negligible in $L$ under
+\eqref{eq:stat}.
+
+\begin{lemma}\label{lem:simulate}
+At this length, given $b,Z$, replace $Hv$ in
+\eqref{eq:block} by an independent uniform vector
+$u$ of length $k_*$, retaining the uniform $H$.
+The total variation error, averaged over $Z$, is at
+most $\tau+2^{-t/2}/2$. In the replacement law the
+probability of any compatible tape of orientation
+$1-b$ is at most $\tau+2^{-t}$.
+\end{lemma}
+
+The two assertions distinguish a planted hash value
+from a uniformly sampled right-hand side. Agreement
+of these laws is essential for the inversion argument.
+
+\newpage
+\begin{proof}
+Given $b,Z$, the true vector $v$ is uniform among
+the $N_b(Z)$ compatible tapes. For a fixed $H$ let
+$\pi_H$ be the resulting distribution of $Hv$ and
+let $U$ be uniform on $k_*$ bits. Distinct tapes
+collide under $H$ with probability $2^{-k_*}$
+since their difference is nonzero. Therefore
+\[
+ \E_H\sum_z(\pi_H(z)-2^{-k_*})^2
+                      =(1-2^{-k_*})/N_b(Z).
+\]
+Cauchy--Schwarz and Jensen give
+\[
+       \E_H\TV(\pi_H,U)
+              \le \tfrac12\sqrt{2^{k_*}/N_b(Z)}
+              \le 2^{-t/2}/2
+\]
+on \eqref{eq:gap}. Add the probability of its
+failure. For the other orientation, any fixed
+candidate tape hits an independent uniform target
+with probability $2^{-k_*}$. The union bound over
+$N_{1-b}(Z)$ candidates proves the second claim.
+\end{proof}
+
+\begin{theorem}\label{th:native}
+For every polynomial size $s$ in $L$ and a fixed
+polynomial $p$, at widths with $t\ge1$,
+\begin{align*}
+ \inv^h_n(s)\le{}&
+        2^{-L}+L^2(a_n(p(L,s))+\eta)\\
+       &+L(2\tau+2^{-t/2}/2+2^{-t}).
+\end{align*}
+In particular under \eqref{eq:strong}, with
+$\delta<\alpha$, the base function of
+\eqref{eq:block} is strongly one-way on the
+widths satisfying \eqref{eq:stat}.
+\end{theorem}
+\begin{proof}
+Focus on the $L$ independent blocks at length $k_*$.
+Simulate all other blocks by true independent
+inputs. Replace the $L$ right-hand sides at $k_*$
+by independent uniform vectors, costing at most
+$L(\tau+2^{-t/2}/2)$ by Lemma~\ref{lem:simulate}.
+The success event here explicitly checks a proposed
+inverse by recomputation.
+
+\newpage
+In the replacement experiment, except with
+probability $L(\tau+2^{-t})$, no selected block
+admits a preimage with an incorrect orientation.
+A successful inversion therefore predicts all $L$
+independent bits, with at most this additional loss.
+We now use only the event of predicting these bits.
+
+Replace each of the $L^2$ selected records by
+an independent draw from $(P_0+P_1)/2$.
+Conditioning on the bit vector and all other
+independent randomness in one replacement gives
+a test on one record. The value of $k_*$ can be
+hardwired. The single-record test bound on page 9
+applies since the number of inputs and the size of
+the test are polynomial in $L,s$. The cost is at
+most $L^2(a_n(p(L,s))+\eta)$. In the final game
+the input to the inverter is independent of the
+$L$ fair orientation bits. It can name all of them
+with probability at most $2^{-L}$. This proves
+the inequality. Every error term is negligible
+under the stated parameters.
+\end{proof}
+
+\paragraph{Why every length is present.}
+The proof may single out a favorable hash length
+using nonuniform advice. Including all cutoffs in
+the function avoids an entropy-estimation algorithm.
+The $L$ repetitions at that length turn a bound
+on guessing one orientation into a negligible
+success probability for full inversion. Different
+lengths must use independent input blocks for this
+argument.
+
+\paragraph{Combining the two functions.}
+Use this particular $h_n$ in \eqref{eq:function}.
+Under \eqref{eq:strong} and the stated information
+condition, Theorem~\ref{th:native} and
+\eqref{eq:hyb} give strong one-wayness for the
+combined function at the indicated widths.
+Conversely weak one-wayness of this one specified
+function at all large widths, for one rational
+$\delta$, gives \eqref{eq:strong} with a smaller
+exponent by Proposition~\ref{pr:ordinary} and
+Theorem~\ref{th:security}. The converse from
+one-wayness requires no statistical lower bound.
+
+\newpage
+\section{How far does the worst-case input go?}
+The statistical information condition
+\eqref{eq:stat} concerns arbitrary tests. By
+Theorem 5 of \graphnote, assuming the project's
+Boolean compilation theorem, it holds for every
+fixed rational $0<\xi<1$ on infinitely many even
+widths if $\NP\ne\coNP$. Under the stronger
+hypothesis that circuit unsatisfiability has no
+sound polynomial-time nondeterministic verifier
+complete on all instances of infinitely many
+lengths, it holds eventually.
+
+The proof there uses the unrestricted form of the
+hidden-attempt reduction and the chosen-edge padding
+loss. If the statistical signal were too small,
+equivalent compiled circuits of appropriately
+smaller description length would have intersecting
+padded release supports. Two legal trajectories to
+the same release are a sound NP certificate for
+equivalence. Apply this to comparison with zero.
+The infinitely-often and eventual conclusions use
+different hypotheses.
+
+\paragraph{Conditional equivalence for a fixed family.}
+If the information condition holds eventually for
+every positive rational $\xi<1$, the following are
+equivalent with changes of exponent.
+\begin{enumerate}
+\item Equation~\eqref{eq:strong} holds for some
+positive $\alpha<1$.
+\item For some rational $\delta\in(0,1)$ the
+deterministic combined function of
+\eqref{eq:function} and \eqref{eq:block} is weakly
+one-way against nonuniform polynomial size.
+\item For some such $\delta$ this combined function
+is strongly one-way against that class.
+\end{enumerate}
+Indeed choose $\xi<\delta<\alpha$ for the implication
+from the first to the third, then use the previous
+page. If the information condition holds only
+infinitely often, the resulting strong one-wayness
+bound holds only on the indicated indexed lengths.
+It cannot be promoted to all large lengths by this
+argument.
+
+No computational average-case lower bound follows
+here from $\NP\ne\coNP$ alone. The conditional
+compiler input is needed only for the interpretation
+of the statistical condition and the route to iO.
+
+\newpage
+\section{Choosing the next proof target}
+\paragraph{The shortest sufficient statement.}
+Pick one $\delta$ and one base function $h$.
+Prove that finding a preimage of $h(x)$ given
+\eqref{eq:game} fails with inverse polynomial
+probability on average, even for nonuniform
+polynomial size. Theorem~\ref{th:security} is the
+entire reduction from that statement to the binary
+prediction bound. There are no earlier proof-tape
+or transport conjectures in this implication.
+
+\paragraph{Why it is a significant remaining problem.}
+Each record is a full pair of circuits. Records in
+a row share their conditioning bit, with independent
+sampling randomness. The number of records per
+bit is stretched-exponential in the width. A
+single-record information upper bound of order
+$1/T$ for the squared signal is insufficient to
+bound the accumulated information by a constant.
+A theorem allowing a bounded total number of
+leaked bits would need an additional compression
+or simulation argument here.
+
+\paragraph{An independent target.}
+One can instead take the single combined function
+of pages 6 and 10. Its inversion experiment is
+ordinary and efficiently verifiable. To prove
+security from a separately accepted hypothesis,
+one must address its actual public image and
+the indicated observation array. An assumption
+about an unrelated input distribution does not
+solve this obligation.
+
+\paragraph{Three distinctions to preserve.}
+\begin{itemize}
+\item All forward implications use weak inversion
+hardness at the base function's input scale. The
+converse on page 8 uses the larger circuit budget
+of \eqref{eq:strong}. The original binary premise
+at polynomial size in $n$ alone is insufficient
+for that proof.
+\item The additional statistical condition is used
+only to certify the particular base function of
+page 10 in the reverse direction. It is absent from
+the sufficient assumption and the general transfer.
+\item The final implication to iO remains conditional
+on the project's separate Boolean compilation
+argument. Neither one-wayness nor that compiler
+is proved here without its hypotheses.
+\end{itemize}
+\end{document}

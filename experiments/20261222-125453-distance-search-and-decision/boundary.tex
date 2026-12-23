@@ -1,0 +1,347 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Parallel layers and trace reduction}
+\fancyhead[R]{\small\color{ink}Research note \quad 22 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} A depth restriction on the parallel comparison\par}
+{\large Exhaustive four-letter analysis and a uniform bound at linear depth\par}
+
+\status{Result for review}
+At depth $r=O(n\log n)$, the independently resampled parallel
+layers of the \href[page=8]{transfer.pdf}{transfer note} permit
+a polynomial-time path finder with at least inverse-polynomial
+success. At $r=O(n)$ it has at least constant success, and at
+$r=o(n)$ its success tends to one. The argument uses an exhaustive
+finite classification of four-slot products, with a separate
+completeness argument for all widths. It gives a lower boundary
+on the depth for an auxiliary search hypothesis. The estimates
+do not decide the proposed $n^2$ layers or ordinary search at
+the full time $T$.
+
+\section{Setup}
+Use the same positive Toffolis, acting rightmost first on all
+physical states, at even $n\ge26$. The controls are unordered
+and all three wires distinct. Set $d=n\binom{n-1}{2}$,
+$M=2n^4+5$, $T=M^3$. One legal edit substitutes a four-letter
+word at any nonwrapping window by any quadruple of equal product.
+The ordinary process holds with probability $1/2$, otherwise
+redraws a uniform such window uniformly at its product, including
+the current quadruple. The auxiliary process here instead makes
+$r$ parallel rounds on a prescribed schedule. Each round consists
+of any fixed collection of disjoint windows, with independent
+uniform same-product replacements including self and no further
+holds. Letters outside are retained. The initial word is iid
+uniform. Each individual layer preserves that law. Only the two
+full endpoint lists are published.
+
+Use the following two elementary relations on words, allowing
+temporary changes of length.
+\begin{itemize}
+\item Two neighbors can exchange places if neither target is a
+control of the other letter.
+\item Two adjacent equal letters can be removed or inserted.
+\end{itemize}
+Both operations preserve the full permutation. Call equivalence
+under these two rules \emph{trace equivalence with cancellation},
+abbreviated to trace equivalence below. A general four-slot edit
+need not preserve it. Define the support size of a quadruple to
+be the number of different wire names written in the four gates,
+including names which have no net effect.
+
+\newpage
+\section{The elementary normal form}
+
+For any word, first remove equal letters for which every letter
+between them can commute past them. Then take the smallest
+lexicographic order reachable by adjacent commutations of distinct
+letters. This gives a unique reduced representative of its trace
+equivalence class. Here are details so that the calculation does
+not need an external normal form theorem.
+
+At a fixed length regard two orders as the same if one can be
+obtained by commuting adjacent letters. One description records
+all occurrences and their order on every pair of dependent
+occurrences, treating equal letters as dependent for ordering.
+Any linear extension of these constraints is reachable. Move
+the desired first occurrence left through the incomparable
+occurrences, then continue on the remainder. Thus the lexicographic
+choice can be made greedily, always taking the least available
+letter. Equal occurrences can be kept in their original order.
+
+Cancellation of two equal occurrences is possible exactly when
+no dependent occurrence remains between them. The test is invariant
+under commutations. If two possible cancellations are disjoint,
+performing either still permits the other, even with interleaved
+endpoints. If they share one occurrence, the three letters are
+the same. All intervening letters commute with that letter, so
+the results agree up to commutation. Termination and induction
+on the length now give uniqueness after cancellation. Explicitly,
+compare the first choices of two reductions, join their one-step
+results as above and use uniqueness at the shorter lengths.
+An insertion has the original word as one of its reductions.
+This proves invariance in both directions.
+
+The pass used in the checker maintains a reduced prefix. To append
+$g$, scan from the right through letters that commute with $g$,
+stopping first at an equal copy or a blocking letter. In the equal
+case cancel the two copies. This cannot expose a new cancellation
+in the old prefix, since a letter blocked by the deleted copy
+could not have occurred in the suffix just scanned. In the other
+case the new prefix is already reduced. Sort at the end as above.
+
+\paragraph{Fixed physical length.}
+Keep removed pairs in a reserve at the left end, slide a pair past
+one letter by $baa\leftrightarrow aab$ and recolor pairs to a fixed
+gate. These are legal edits retaining neighbors up to four slots.
+Commute the live letters into the normal order. This takes
+$O(M^2)$ legal edits per endpoint, since at most $M/2$ cancellations
+are made, each costing $O(M)$ swaps and slides, and the final
+sorting takes $O(M^2)$ adjacent swaps. The number of stored pairs
+is determined by the reduced length. Thus trace-equivalent endpoints
+can be joined efficiently within the budget $2T$.
+
+\newpage
+\section{Exact reduction of the local classification}
+
+\begin{lemma}[Eight or more wires]\label{lem:eight}
+Suppose two length-four words have the same product and
+\emph{each} has support size at least eight. Then they are trace
+equivalent. The support sets need not be identical.
+\end{lemma}
+
+\begin{proof}[Computer-assisted proof]
+The included \href{local_patterns.py}{finite checker} and
+\href{patterns.jsonl}{records} perform the following steps.
+
+\paragraph{Generate all patterns.}
+Read each gate as target and two controls. Name a fresh wire
+by the next unused integer in order of appearance, starting with
+zero. At the controls read old names first and order them
+increasingly. Two fresh controls may be named in either order,
+since their order in the gate has no significance. The recursion
+tries any existing target or the next unused name and then
+the ordered pair of distinct controls excluding the target.
+It prunes only if three additional names per remaining gate
+would be insufficient. Every concrete word on any number of wires
+has such a representative, by induction over the gates. The same
+isomorphism type can occur more than once, which is harmless.
+
+For an independent count, a pattern with $u$ gates whose two
+controls were both fresh contributes $s!/2^u$ labeled words when
+using exactly $s$ given wires, counted with the fractional weights
+of its possible representatives. The $2^u$ choices describe the
+possible ways to name the two fresh controls, whether or not
+their later occurrences distinguish them. Summing these weights
+agreed at each $s$ with the inclusion-exclusion count
+\[
+           \sum_{i=3}^{s}(-1)^{s-i}\binom si
+                       \left(i\binom{i-1}{2}\right)^4.
+\]
+
+\paragraph{Evaluate every product.}
+Start with the input variables. For a gate add the product of
+the control polynomials to the target over $\F$ with $x^2=x$,
+using square-free sets of variables for monomials and symmetric
+difference for addition. Subtract the input at each coordinate.
+The resulting list of changed-output polynomials uniquely describes
+the permutation. Indeed the multilinear expansion on Boolean
+inputs is unique by induction on one variable at a time.
+The computation also checks a separate bit-parallel evaluation
+on all $2^s$ inputs for every enumerated pattern.
+\newpage
+\paragraph{Compare across different labelings.}
+Call a wire active if a changed-output polynomial at that wire
+is nonzero, or it occurs in a monomial of any changed output.
+On every pattern in the table the reduced word uses exactly
+these active names. This is checked, including the cases with
+a deleted pair. In particular two concrete equal products can
+be compared on their common active names alone.
+
+View a changed term as an edge with a distinguished output and an
+unordered set of inputs. Start all active names at the same color.
+At each refinement use the old color and the sorted incident list
+of output and input roles together with the old colors of the
+other roles. Assign consecutive colors by sorting those lists.
+Iterate until the number of classes stops changing. Each step
+is invariant under renaming of a product, by induction. It need
+not distinguish all inequivalent names.
+
+Enumerate every permutation inside every final color, assigning
+consecutive ranks by colors. For each labeling store the sorted
+list of changed terms as key and compare the lexicographic
+reduced trace with the value at that key. For two equal concrete
+products the same assignment of ranks to active physical names
+occurs in both searches. Thus equality of the recorded values
+proves trace equivalence on those actual names. One common
+dictionary across all support sizes handles words with different
+numbers of unused names.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Support & Patterns & With deletion & Labelings & New keys\\
+\midrule
+12 & 1 & 0 & 967680 & 2520\\
+11 & 36 & 0 & 10944 & 42\\
+10 & 510 & 0 & 274880 & 930\\
+9 & 3675 & 6 & 70170 & 647\\
+8 & 14346 & 96 & 49318 & 1565\\
+\bottomrule
+\end{tabular}
+\end{center}
+There were no mismatches in these rows. This and the coverage
+argument prove the lemma subject to the supplied finite computation.
+\end{proof}
+
+\paragraph{Sharp boundary.}
+Let $A=T(a,b\to c)$, $B=T(c,a\to e)$,
+$B'=T(c,b\to e)$ on four distinct names and let $D$ be a gate
+on three fresh names. Then $BABD=B'AB'D$ as permutations,
+since the two conjugations add $ab$ to both $c$ and $e$.
+No equal letters cancel across $A$, and the two traces differ.
+Each support size is seven. The checker also encountered
+mismatches at seven. One example suffices to rule out the
+extension of Lemma~\ref{lem:eight}.
+
+\newpage
+\section{How long can every applied edit have the simple form?}
+
+\begin{theorem}[Uniform layers at low depth]\label{th:ll}
+For any fixed schedule of $r$ parallel rounds, the chance of
+recovering a legal path of length at most $2T$ by the trace
+normal form is at least
+\[
+             \exp(-O(r/n))
+\]
+for $1\le r=O(n\log n)$ and all sufficiently large $n$.
+This includes the cyclic offsets. It also applies when that
+schedule is drawn independently of the initial word and update
+coins.
+\end{theorem}
+\begin{proof}
+For each used window and for each of the two states just before
+and after its layer consider the event that the four letters use
+at most seven different wires. Uniformity at each layer gives the
+bound
+\[
+            p=\binom n7\left(\frac{7\binom62}{d}\right)^4
+                                            =O(n^{-5})
+\]
+on the probability of each event. This uses all 7-element subsets
+to cover smaller supports. Independence between layers is not
+assumed. Give each initial letter and each redraw its own
+independent random source. A window event depends only on
+sources in a backward region extending at most three positions
+to either side per preceding round. Events with center separation
+greater than $6r+8$ have disjoint sources. Consequently each
+event is independent of the joint family outside its at most
+$D_0=O((r+1)^2)$ neighbors, counting all rounds.
+
+Here is the local probability bound used for these events.
+Set $x=2p$. For large $n$, $p\le x(1-x)^{D_0}$ since
+$p D_0=o(1)$. Induct on the number of other events required to
+be absent. The conditional probability of a given event is at
+most $x$. To see this, condition first on absence of all the
+nonneighbors in the list. This leaves its unconditional
+probability unchanged. Requiring absence also of the neighbors
+increases the upper bound by at most $(1-x)^{-D_0}$, since
+their successive avoidance probabilities are at least $1-x$
+by the smaller conditioning cases. This also proves positivity
+of the conditioning events.
+
+There are at most $2r\lfloor M/4\rfloor$ events. By the chain
+rule the probability of avoiding every one is at least
+$(1-2p)^{2r\lfloor M/4\rfloor}\ge\exp(-O(r/n))$.
+On avoidance serialize each disjoint layer. Both sides of
+every applied edit satisfy Lemma~\ref{lem:eight}. Hence the
+normal forms agree and page 2 gives the required path.
+\end{proof}
+\newpage
+\section{What this excludes, and what it leaves open}
+
+At linear depth the last argument gives a constant lower bound,
+even if the implied constant in the expected number of exceptional
+windows exceeds one. A union bound alone at linear depth would
+not give this conclusion. At any constant multiple of $n\ln n$
+it gives inverse-polynomial success. Thus the hypothesis of
+negligible success for independently resampled layers cannot
+hold at these depths. At $n^2$ the same elementary avoidance
+argument supplies only an exponentially small lower bound. It
+does not settle that benchmark.
+
+\paragraph{Worst-case histories.}
+The robust conditions on pages 16--21 of the
+\href[page=16]{transfer.pdf}{transfer note} permit adversarial
+choices inside each layer. They do not assume independent uniform
+resampling. In particular the constant lower bound for random
+linear-depth histories does not resolve those conditions. For a
+direct boundary calculation, call a word exceptional if any of its
+$w$ windows has support size at most seven. Its uniform mass is
+at most $wp=O(1/n)$. If an adversary is allowed to exclude this
+whole set at every slice, every remaining history is solvable by
+trace reduction. In the strong version take as the allowed roots
+the complement of this set. At $r=o(\sqrt n)$ the total volume
+of the later exclusions is $o(D/\sqrt n)$ for $D=d^M$, so that
+version with the same exclusion allowance would fail. At $r=n$
+the same volume estimate does not suffice.
+
+\paragraph{Ordinary walk.}
+The original process has $T=M^3$ attempts. The analysis above counts
+parallel layers. The expected number of low-support windows
+seen in those attempts can be much larger than in the theorem.
+The argument gives no inverse-polynomial success guarantee
+there. There is also no converse saying that seeing an exceptional
+window makes a trajectory hard. The seven-wire example shows
+only that a single normal form ceases to be complete.
+
+\paragraph{Reproducibility.}
+From this directory run
+\[
+       \texttt{python3 -B local\_patterns.py 7 > patterns.jsonl}.
+\]
+There is no random seed. The checker uses only the standard
+library and \texttt{check.py} for an independent evaluation of
+the listed boundary examples. The count and Boolean truth-table
+checks are executed on every run. The use of a finite check
+is confined to four letters, whose support has size at most twelve
+independently of the circuit width.
+
+\end{document}

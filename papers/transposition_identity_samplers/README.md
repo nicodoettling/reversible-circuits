@@ -40,13 +40,20 @@ walk has logarithmic steps on stored instructions. Both use Section 36.
 [Six-wire explorer](../../experiments/20261217-140048-forest-splice/explore.html)
 · [checks and limitations](../../experiments/20261217-140048-forest-splice/report.md).
 
-[Section 53](sections/stationary_rewrites.tex) asks whether a single
-extra rewrite can be detected when the original random Toffoli word,
-the location and the entire final word are public. It gives the exact
-loss for embedding a chosen edit, a conditional Boolean iO construction,
-and a compact simulation of a finite transposition walk. Assumption B
-is open. The path proofs await independent review.
-[Verification record](../../experiments/20261219-092532-b-padding-lift/report.md)
+[Section 53](main.pdf#page=198) asks whether a single extra rewrite can
+be detected when the original random Toffoli word, the location and
+the entire final word are public. Read [the experiment](main.pdf#page=200)
+and [Assumption B](main.pdf#page=201) for the observer's task and its
+required success bound. [The conditional iO theorem](main.pdf#page=203)
+explains [the two costs in the reduction](main.pdf#page=204).
+[The three-snapshot experiment](main.pdf#page=217) is equivalent to B.
+[The separate average-case circuit equivalence assumption](main.pdf#page=219)
+would suffice for B. Security remains open when both gate lists are
+visible. The path proofs await independent review.
+[Compiler source](sections/stationary_rewrites.tex)
+· [New comparisons](sections/stationary_evidence.tex)
+· [December 21 review scope](../../notes/project-map/integration-2026-12-21-stationary-evidence.md)
+· [Verification record](../../experiments/20261219-092532-b-padding-lift/report.md)
 · [Earlier computational-moves audit](https://github.com/nicodoettling/reversible-circuits/blob/748d4f77d28ea9659b2ed50a3ebe0d913e6c216d/experiments/20261113-computational-moves/reviews/20261114-audit/reconciliation-v1.md).
 
 The main paper has three parts. The first presents direct sampling in the

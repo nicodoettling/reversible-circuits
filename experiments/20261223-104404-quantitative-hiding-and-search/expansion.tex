@@ -1,0 +1,364 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}From quantum one-wayness to quantitative expansion}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\io}{\mathsf{iO}}
+\newcommand{\Inv}{\operatorname{Inv}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\lgp}{\log_2}
+\newcommand{\Bq}{\mathsf B_{\rm Q}}
+\begin{document}
+{\LARGE\bfseries\color{ink} Quantitative expansion from one-wayness\\
+against polynomial-size quantum circuits\par}
+{\large Removing the generator assumption in the worst-case SAT setting\par}
+
+\status{Author proof for review}
+An exponentially small prediction advantage can yield a
+small probability of recovering a preimage by one Fourier
+measurement. Keeping that probability instead of amplifying
+it allows polynomial circuit size even at stretched-exponential
+precision. We apply this observation to arbitrary fibers of a
+deterministic classical function.
+
+\begin{theorem}\label{t}
+Let $f_n:\bin^n\to\bin^{q(n)}$ be a uniform deterministic
+polynomial-time family, with polynomial output length.
+Suppose for some fixed $\gamma>0$ the probability of finding
+\emph{any} preimage of $f_n(X)$ for uniform $X$ is at most
+$2^{-n^\gamma}$ for every polynomial-size nonuniform quantum
+circuit eventually. Then there is a uniform deterministic
+polynomial-time generator $G_j:\bin^j\to\bin^{2j}$ with
+acceptance gap from uniform at most $2^{-j^\eta}$ for some
+fixed $\eta>0$ against the same class of tests.
+\end{theorem}
+
+All challenges are classical strings. Quantum circuits use
+clean ancillas, classical nonuniform descriptions and a fixed
+inverse-closed finite gate set including Hadamard, Paulis and
+Toffoli. A universal extension is permitted. No quantum advice
+is assumed. The proof uses the quantum inversion hypothesis
+even when the final test of generator output is classical.
+
+\paragraph{Background.}
+We follow the next-block approach of
+\href{https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/salil/files/haitner.pdf}
+{Haitner, Reingold and Vadhan, Theorems 4.1 and 5.1},
+and the phase computation of
+\href{https://arxiv.org/pdf/quant-ph/0108095\#page=6}
+{Adcock and Cleve, Theorem 2}. We give the quantitative
+proof here, including the sizes and uniformity. We do not
+infer a quantum or small-bias bound by applying the ordinary
+classical generator theorem as a black box.
+
+\newpage
+\section{The gain from a guessed prefix}
+Fix $n$, put $h=n+2$ and let $A$ be a uniform binary
+$h$-by-$n$ matrix independent of $X$. Set
+\[
+             Y=f_n(X),\quad B=AX,\quad
+             N_y=|\{x:f_n(x)=y\}|.
+\]
+For $N_y>0$ let $d_y=\lfloor\lgp N_y\rfloor+2\le h$.
+Our ordered blocks, with $A$ always public, are the whole
+$Y$ followed by $B_1,\ldots,B_h$. In the comparison for
+position $i$, retain the \emph{true} previous blocks and
+replace just $B_i$ by an independent fair bit when
+$i\le d_Y$. Call this comparison bit $B_i^*$. Later
+bits are not in the experiment. No algorithm has to compute
+$d_y$ in the actual generator.
+
+\begin{lemma}\label{l}
+A quantum test of $(A,Y,B_{<i},B_i)$ versus
+$(A,Y,B_{<i},B_i^*)$ with acceptance gap $g$ gives
+a quantum inverter for $f_n$ of success at least $2g^2$.
+The circuit uses a test implementation and its inverse
+with polynomial overhead independent of $1/g$.
+\end{lemma}
+\begin{proof}
+Write $A_-$ for the first $i-1$ rows, $a$ for row $i$
+and $A_+$ for the remaining rows. For fixed $y,A_-,A_+$
+and a candidate prefix $v\in\F^{i-1}$, let $p(a,b)$
+be the acceptance probability when the current bit is
+$b$. Define the real coefficient
+\[
+       c_x(v)=\E_{a\in\F^n}
+                       (-1)^{a\cdot x}(p(a,0)-p(a,1)).
+\]
+Up to the orientation of $g$ the signed gap is
+\begin{equation}\label{e}
+   2g=\E_{X,A_-,A_+}
+             \ind_{\{i\le d_Y\}} c_X(A_-X).
+\end{equation}
+This follows by subtracting the mean over a uniform
+current bit. All rows other than $a$ remain public.
+
+\newpage
+Given $y$, draw $A_-,A_+$ and guess $v$ uniformly
+independently. Put $a,b$ into a uniform superposition.
+Use the test coherently with a phase on its answer and
+uncompute. Include another phase $(-1)^b$. The clean
+amplitude at each input is multiplied by
+$(-1)^b(1-2p(a,b))$. A separate copy of the computational
+basis input keeps the query registers intact. Apply
+Hadamards to $a,b$ and measure $a$. The amplitude of
+answer $x$ with the bit and workspace zero is $-c_x(v)$,
+by averaging over $b$. Thus success, even counting only
+clean outputs and guesses of the correct prefix for each
+answer, is at least
+\[
+    \E_{Y,A_-,A_+}
+          2^{1-i}\!\sum_{x:f_n(x)=Y} c_x(A_-x)^2 .
+\]
+This sums probabilities of distinct orthogonal answers.
+Several answers with the same prefix can all be counted.
+
+For $i\le d_y$ we have $2^{i-1}\le 2N_y$.
+Since $X$ is uniform on the fiber given $Y=y$, this
+lower bound is at least
+\[
+       \tfrac12\E_{X,A_-,A_+}
+                \ind_{\{i\le d_Y\}} c_X(A_-X)^2
+            \ \ge\ 2g^2
+\]
+by \eqref{e} and Cauchy--Schwarz. This proves the lemma.
+\end{proof}
+
+\paragraph{Why an extra bit is available.}
+On every fiber we have $d_y\ge\lgp N_y+1$. The information
+content of a realized value $Y=y$ in bits is
+$n-\lgp N_y$. Averaged over the successive comparisons,
+the true first block and the comparison bits therefore
+supply at least
+\[
+             \E(n-\lgp N_Y)+\E d_Y\ge n+1
+\]
+bits of conditional entropy. This argument concerns
+separate experiments at each position. To avoid treating
+them as a single joint distribution of a row, we use
+independent rows at different positions in each column.
+\newpage
+\section{An array with independent positions in each column}
+Set $J=4nh$, $L=2h^5$ and $l=(n+1/2)L$. For each
+index $r=1-h,\ldots,J$ draw a batch of $L$ independent
+copies of $(X,A)$, independently over all batches.
+Write $Z_{r,c,0}=Y_{r,c}$ and $Z_{r,c,i}=B_{r,c,i}$
+for copy $1\le c\le L$ and $1\le i\le h$.
+
+For each column $j=1,\ldots,J$, concatenate the strings
+\[
+           V_j=(Z_{j-i,c,i})_{
+                       0\le i\le h,\ 1\le c\le L}.
+\]
+Thus a single sample contributes its $Y$ at column $r$
+and then one bit per column through $r+h$, keeping only
+columns in the displayed range. Within one column the
+positions $(i,c)$ use distinct independent samples.
+All positions seen from a sample in earlier columns are
+among its earlier blocks.
+
+Independently draw a binary $l$-by-$(q(n)+h)L$ hash
+matrix $H_j$ for each column. The actual generator
+returns
+\[
+                  (\, (A_{r,c}),\ (H_j),\
+                         (H_j V_j)_{j=1}^J\,).
+\]
+Its input consists of the uniform $X$ strings and every
+matrix entry. The matrices are returned in full. Relative
+to the $n(J+h)L$ private seed bits the number of hashed
+output bits is larger by
+\[
+                Jl-n(J+h)L=(J/2-nh)L=nhL.
+\]
+There are only polynomially many uniform input bits,
+including all matrices.
+
+\paragraph{Order of proof.}
+Replace hashed columns by uniform strings from right to
+left. At step $j$ the earlier columns are genuine and the
+later ones are fresh uniform. The proof of security of
+the current step can therefore give away all true earlier
+blocks from each sample contributing to that column.
+For a row that entered before the first column these
+include any skipped earlier blocks. Public matrices stay
+unchanged throughout.
+
+\newpage
+\section{One hashed column}
+Let $W$ contain the matrices $A$ and all earlier true
+blocks of the samples in column $j$. Include all data
+of samples not in that column and all other independent
+coins needed for the hybrid except the current hash seed.
+The past hashed columns can be computed given $W$. No
+later true blocks of the active samples need be included.
+
+Replace the current block at each of the $hL$ bit
+positions by its comparison bit. Write $V_j^*$ for
+the resulting column. The $L$ copies of the initial
+block $Y$ are unchanged. If $\epsilon_f$ bounds inversion
+at the required polynomial size, the total computational
+cost of this step is at most
+\[
+                         hL\sqrt{\epsilon_f/2}
+\]
+by Lemma~\ref{l}. To apply that lemma at one position,
+all independent data from other samples can be fixed
+nonuniformly, including any of their comparison bits.
+The target sample supplies its true earlier blocks.
+The reductions may fix other hash matrices, the
+independent future outputs and the current hash matrix
+by averaging. The computation of the whole test is
+polynomial. This use of nonuniformity avoids any
+need for an efficient procedure to recognize a large
+fiber.
+
+\begin{lemma}\label{hash}
+For uniform independent $H_j$, the statistical distance
+between $(W,H_j,H_j V_j^*)$ and $(W,H_j,U_l)$ is at most
+\[
+               \exp(-L/(8(h+1)h^2))+2^{-L/8}.
+\]
+\end{lemma}
+\begin{proof}
+Before the current hash matrix is chosen the conditional
+mass of a sampled column given $W$ is at most $2^{-S}$
+where
+\[
+ S = \sum_{c=1}^L (n-\lgp N_{Y_{j,c}})
+       +\sum_{i=1}^h\sum_{c=1}^L
+                       \ind_{\{i\le d_{Y_{j-i,c}}\}} .
+\]
+Indeed each first block has its original probability
+even given its matrix, and each eligible ideal bit is
+fresh given its previous blocks. For the other bits use
+the bound one. Conditional independence is over distinct
+samples, and $W$ consists of their separate histories
+and independent data.
+
+\newpage
+Unconditionally, the $(h+1)L$ summands are independent,
+each of range at most $h$, and their total mean is at
+least $(n+1)L$. Hoeffding's inequality bounds the
+probability of $S<(n+3/4)L$ by the first displayed
+term. Restrict the joint law to the complementary event
+without renormalizing. For fixed $W=w$ the resulting
+conditional subprobabilities $p_v$ are bounded by
+$2^{-(n+3/4)L}$. Let $p=\sum_v p_v$.
+A random binary linear map has collision probability
+$2^{-l}$ on every two distinct inputs. Hence
+\[
+   \E_H\sum_z\left(\sum_{v:Hv=z}p_v-p2^{-l}\right)^2
+            \le\sum_v p_v^2\le2^{-(n+3/4)L}.
+\]
+By Cauchy--Schwarz the expected total variation for
+this sublaw is at most
+$\tfrac12\sqrt{2^l2^{-(n+3/4)L}}\le2^{-L/8}$.
+Average over $W$ and charge the omitted mass directly.
+This proves the lemma.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{t}]
+Telescope over the $J$ columns. The total gap is at most
+\[
+     J\left(hL\sqrt{\epsilon_f/2}
+                 +e^{-L/(8(h+1)h^2)}+2^{-L/8}\right).
+\]
+This is stretched-exponentially small in $n$ by hypothesis.
+At the end the returned matrices and all hashed strings
+are independent uniform.
+
+For arbitrary large seed length $j$ choose
+$n=\lfloor j^{1/D}\rfloor$ with an integer $D$ strictly
+larger than the polynomial degree bounding the constructed
+seed length. Use a prefix of the seed, append all unused
+bits verbatim and truncate the output to $j+1$ bits.
+This yields one extra bit with a positive stretched
+exponent in $j$, including against every polynomial-size
+test since $j$ is polynomial in $n$. Use any fixed
+default for the finitely many short lengths.
+
+\newpage
+For doubling, iterate the resulting map on a $j$-bit
+state, outputting the last bit and keeping the first $j$
+as the next state for $j$ iterations. Return all emitted
+bits and the final state. Replace expansions by uniform
+strings in chronological order. Each input state is
+uniform independent of the earlier emitted bits when its
+turn comes. Simulating the suffix has polynomial cost.
+The factor $j$ in advantage preserves some positive
+stretched exponent. This gives a uniform polynomial-time
+doubling generator.
+\end{proof}
+
+\section{Consequence for the walk}
+Assume the quantum version of the
+\href[page=1]{worstcase.pdf}{worst-case SAT premise}
+for some exponent, and the manuscript's Boolean path proof.
+Then the one-wayness condition of
+\href[page=1]{public.pdf}{the public function note} satisfies
+\[
+    \boxed{\quad \Bq\ \Longleftrightarrow\
+               \exists k,p\ \mathsf{Hard}(W_{k,p}).\quad}
+\]
+No additional generator assumption is needed under these inputs.
+
+Indeed the right side implies $\Bq$ by the correctness and
+Fourier argument there. For the other direction, $\Bq$
+gives a quantitatively secure, perfectly correct Boolean
+compiler against quantum tests on classical data.
+Its map $r\mapsto\io(0;r)$ is quantitatively one-way.
+Otherwise, on a worst-case SAT input $C$, run the inverter
+on $\io(C)$ and verify a preimage under the zero map.
+A satisfiable $C$ admits none. An unsatisfiable $C$ gives
+success within the iO gap of success on zero. An excessive
+success probability at polynomial size gives a bounded-error
+SAT algorithm by repetition \emph{after} applying iO, as in
+\href[page=6]{worstcase.pdf}{the worst-case proof}.
+This is the perfect-correctness argument of
+\href{https://www.wisdom.weizmann.ac.il/~naor/PAPERS/iO_NPvsBPP.pdf}
+{Komargodski et al., Lemma A.1}, at the stated precision.
+Use the SAT input length as the security parameter and
+choose iO padding for the specified polynomial source bound.
+The uniform random tape length is polynomial in that
+parameter. The same padding with unused bits as on page 6
+converts this family to every large seed length.
+Apply Theorem~\ref{t}, then the public function converse.
+\end{document}

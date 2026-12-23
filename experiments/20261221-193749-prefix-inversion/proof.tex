@@ -1,0 +1,472 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One hard pair and an ordinary one-way function}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\newcommand{\secB}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\clocknote}{\href{../20261221-191546-clock-inversion/proof.pdf}{the clock inversion note}}
+\newcommand{\direct}{\href{../20261220-172938-additive-transport-bounds/proof.pdf\#page=10}{Proposition 7 of the direct 3-CNF construction}}
+\newcommand{\paired}{\href{../20261221-192529-paired-reachability/proof.pdf}{the distance note}}
+\newcommand{\inv}{\operatorname{Inv}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\bin}{\{0,1\}}
+{\color{ink}\huge\bfseries Can one hard pair suffice?\par}
+{\large From worst-case path length to inversion on uniform inputs\par}
+\medskip
+\section{An explicit candidate}
+Given two circuits differing only on a short random
+prefix, release one of them after $T$ ordinary
+updates. Publish both starting circuits and the
+release. Repeat independently. Finally, for every
+bit used to produce this data, give the observer
+independent pairs of full random circuits separated
+by $T$ or $2T$ ordinary updates according to the bit.
+The task is to produce \emph{any} input explaining
+the first collection. The last pairs can be used
+freely as additional information.
+
+\begin{theorem}\label{th:main}
+For some rational scale $0<\delta<1$, assume
+ordinary weak one-wayness of the explicit
+length-preserving function $F_\delta$ on pages 3--4.
+Then Assumption B of \secB\ holds, in fact with
+the larger size bound on page 2.
+
+Conversely, the larger size bound and a worst-case
+lower bound on padded proof length imply strong
+one-wayness of $F_\delta$ for a suitable $\delta$.
+One hard prefix pair per sufficiently large width
+is enough, without an algorithm to find it.
+\end{theorem}
+The function uses only ordinary walks and elementary
+bit operations. No formula compiler, pseudorandom
+generator, hash family or oracle appears in it.
+A proof-length hypothesis supplies the combinatorial
+part of the converse. It does not imply computational
+security by itself.
+
+\newpage
+\section{Exact regime and two different hardness claims}
+At even $n\ge26$ use the
+$d=n\binom{n-1}{2}$ ordinary Toffolis with two
+positive unordered controls different from the target.
+Rightmost acts first. Put
+\[
+ M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i.
+\]
+At $i$, $R_i$ samples uniformly among replacements
+of the four consecutive gates of identical product
+on all physical states. Self is included. Windows
+do not wrap. Write $\dist_k$ for shortest edit
+distance on length $k$, allowing every four-slot
+replacement of the specified kind and giving
+different components infinite distance.
+
+For an iid uniform word $X$ of length $M$ and an
+independent uniform $I\in[w]$, let $\beta_T(s)$
+be the maximum absolute gap of size-$s$ tests on
+\[
+         (X,I,K^T(X)) \quad\text{vs.}\quad
+         (X,I,K^T(R_I X)).
+\]
+B asks for a bound $2^{-n^\gamma}$ for some fixed
+$0<\gamma<1$ at every polynomial size in $n$.
+The \emph{larger size bound} is
+\begin{equation}\label{eq:strong}
+ \exists\,0<\alpha<1:\quad
+                  \beta_T(2^{n^\alpha})\le2^{-n^\alpha}.
+\end{equation}
+All assertions are eventual along even widths unless
+a smaller set of widths is specified. We use classical
+nonuniform circuits throughout.
+
+For a polynomial-time function $F$ let $\inv_F(s)$
+be maximum success in producing any preimage of
+$F(U_N)$, over circuits of size $s$ at input length
+$N$. Weak one-wayness means that for some $c>0$,
+at each polynomial size in $N$ this is eventually
+at most $1-N^{-c}$. Strong one-wayness means
+negligible success in $N$.
+
+\newpage
+\section{The map on uniform inputs}\label{sec:base}
+Choose a rational $0<\delta<1$ and define
+\[
+ N=n2^{\lfloor n^\delta\rfloor},\qquad
+ J=R=\lfloor N^{1/4}\rfloor,\qquad
+ l=\lfloor n^{\delta/2}\rfloor .
+\]
+Ignore exceptional small widths with $l<4$ or
+insufficient room. Fix lexicographic gate indices.
+For a draw in a range of size $u>1$, take the first
+legal outcome in $n^2$ independent trials of
+$\lceil\log_2u\rceil$ bits with the first legal
+value as fallback. Singletons require no coins.
+Use fixed-length tapes and ignore unused bits.
+Four-letter lists are found by enumerating $d^4$
+candidates and checking at most 24 active wires.
+The error per record in total variation is at most
+$\eta=\poly(n)2^{-n^2}$. Every fallback is legal.
+
+\paragraph{First collection.}
+A block of $D_0=\poly(n)$ bits specifies
+\begin{itemize}
+\item two independent iid uniform prefixes $U,V$
+of length $l$ and a common iid uniform suffix $Q$
+of length $M-l$,
+\item a fair bit $b$ and an independent tape for
+$T$ attempts from $UQ$ if $b=0$ and $VQ$ otherwise.
+\end{itemize}
+Use the finite draws just described. Return the triple
+\[
+                      (UQ,\ VQ,\ Z)
+\]
+where $Z$ is the resulting word. Write $h(x)$ for
+the $J$ triples from independent blocks of the
+$m=JD_0$ bits of $x$. To make the tape convention
+explicit, use independent slots for every root
+letter, hold, start and conditional draw in that
+order within the relevant stage. Reserve space
+for $d^4$ possibilities for each conditional draw.
+The bit $b$ is a separate fair input bit. Conditional
+on the prefixes the suffix, bit and walk coins are
+still independent.
+
+\newpage
+\paragraph{Second collection.}
+Let $C(a,r)$ sample, from a fixed independent tape
+$r$, the word pair $(X,Y)$ with $X$ iid uniform
+and $Y\sim K^{(1+a)T}(X)$. Reserve space for
+$2T$ attempts, with the same finite convention.
+Define
+\[
+           B(x,r)=
+           \big(C(x_i,r_{ij})\big)_{i\le m,\ j\le R}.
+\]
+Thus only ordinary attempts are required. The symbol
+$B(x,r)$ here denotes an array, distinct from
+Assumption B.
+
+\paragraph{A deterministic function.}
+From a uniform string of length $N$ read $x$,
+a selector $u$ of $n$ bits, all the tapes $r$,
+and an arbitrary string $v$ as long as the encoded
+array. Set
+\begin{equation}\label{eq:F}
+ F_\delta(x,u,r,v,\ldots)=
+ \begin{cases}
+     (h(x), B(x,r))&u\ne0^n,\\
+     (h(x), v)&u=0^n .
+ \end{cases}
+\end{equation}
+Ignore surplus input and pad the output with zeros
+to $N$ bits. Both layouts fit since the used length
+is $N^{1/2}\poly(n)=o(N)$. The exceptional encoding
+is deliberate. Any correct preimage $x'$ of $h(x)$
+can reproduce the whole observed array by copying it
+into $v$ and setting $u=0^n$. Conversely every valid
+preimage must invert $h$. This avoids a requirement
+to reconstruct particular walk tapes for the array.
+
+The indexed lengths increase strictly and successive
+ratios are eventually at most four. Between them apply
+the map at the last indexed length and copy the
+remaining input bits. Use the identity for exceptional
+small lengths. Both evaluation and finding the index
+are polynomial in the actual input length. Padding
+gives independent bits that can be fixed in advice,
+so the two notions of one-wayness on page 2 are
+unchanged by this extension.
+
+\newpage
+\section{Sufficiency of weak one-wayness}
+Let $\Delta(s)$ be the maximum size-$s$ absolute
+gap between the exact two clock laws at lags $T$
+and $2T$. If $F_\delta$ is weakly one-way then
+for each polynomial $s$ in $N$ eventually
+\begin{equation}\label{eq:delta}
+ \Delta(s)\le2\eta+\sqrt{2(c+2)\ln N/R}.
+\end{equation}
+Indeed, orient a test so its two finite acceptance
+rates differ by at least $\Delta(s)-2\eta$, with
+the larger rate for one. The midpoint is a dyadic
+threshold of polynomial bit length and can be fixed
+in advice. For each of the $m$ bits take the average
+of the test on the $R$ observations and compare it to
+that threshold. If \eqref{eq:delta} fails, the bit
+error is at most
+\[
+        \exp\big(-R(\Delta(s)-2\eta)^2/2\big)
+                       < N^{-c-2}.
+\]
+This follows from the one-sided bounded-sum
+inequality conditional on $x$ in the usual encoding.
+A union bound over the $m$ bits and the exceptional
+selector gives failure at most $mN^{-c-2}+2^{-n}$
+using the copying encoding. This contradicts weak
+one-wayness. The whole computation has polynomial
+size in $N$.
+
+\paragraph{Returning to the original mark.}
+For each integer $r\ge1$ put
+$H=\lceil M\log_2 d\rceil+n+\lceil\log_2 r\rceil+3$
+and $B_0=\lceil\sqrt{2rH}\rceil$. Pages 4--5 of
+\clocknote\ prove with $s'=\poly(n,r,s)$,
+\begin{equation}\label{eq:clock}
+   \beta_T(s)\le 2B_0/r+4B_0\Delta(s')+6\cdot2^{-n}.
+\end{equation}
+With $r=\lfloor\sqrt R\rfloor$, the result is
+$\beta_T(s)\le\poly(n)R^{-1/4}+O(2^{-n})$ at all
+polynomial sizes in $N$. Any $\alpha<\delta$
+positive suffices in \eqref{eq:strong}. This direction
+needs no worst-case input.
+
+
+\newpage
+\section{The worst-case premise for the converse}
+Suppose for this width there is one ordered pair
+$U_*,V_*$ of length $l$ with both properties
+\begin{align}
+ &U_*,V_*\text{ are connected at length }l,
+                                           \label{eq:path}\\
+ &\dist_M(U_* Q,V_* Q)>2T
+                    \quad\text{for every }Q. \label{eq:far}
+\end{align}
+All edits are allowed, even those crossing the join.
+The pair need never be found by the function.
+A shorter pair of length at least four suffices,
+by appending the same extra gates to both words
+when \eqref{eq:far} holds for every common suffix
+of the appropriate length.
+
+\begin{lemma}\label{lem:row}
+On a block with prefixes $U_*,V_*$ every preimage
+has the original bit $b$. Conditional on these
+prefixes, the maximum size-$s$ computational gap
+between the two triple laws is at most
+\begin{equation}\label{eq:row}
+       \epsilon_s=2wd^{2l}\beta_T(s')+2\eta ,
+          \qquad s'=\poly(n,s).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first two words fix $U_*,V_*,Q$ exactly. A
+second opening with the opposite bit gives two
+paths of length at most $T$ to the same $Z$, contrary
+to \eqref{eq:far}. This applies even to default draws.
+
+For the gap, use a simple path of length at most
+$d^l$ at length $l$. For adjacent prefixes $A,A'$
+edited at $i$, restrict the marked test to roots
+starting with $A$ and mark $i$, then run the
+triple test using the suffix of that root and the
+released word with $U_*,V_*$ in advice. Do the
+same with $A'$. The forced terms are identical.
+Subtract the signed gaps and multiply by $wd^l$,
+then sum along the path. Only one edge is needed
+per test. The finite suffix and release laws cost
+$2\eta$ in total, absorbed into the convention
+for $\eta$.
+\end{proof}
+
+\newpage
+\section{From one pair to average-case inversion}
+Let $p$ be the probability of exactly $(U_*,V_*)$
+in one finite block. Independent slots give
+\[
+  p\ge (1-2^{-n^2})^{2l}d^{-2l}
+      \ge\tfrac12 d^{-2l},\qquad
+  \log_2(1/p)=O(n^{\delta/2}\log n)=o(\log N).
+\]
+Thus $p\ge N^{-o(1)}$, even if there is only one
+ordered pair.
+
+\begin{proposition}\label{prop:base}
+At widths satisfying \eqref{eq:path}--\eqref{eq:far},
+with polynomial circuit overhead in $N,s$,
+\begin{equation}\label{eq:base}
+      \inv_h(s)\le (1-p/2)^J + Jp\,\epsilon_{s'} .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Condition on the list of prefixes in all blocks.
+Let $S$ index occurrences of the specified pair.
+Every successful inversion recovers every bit in
+$S$, by Lemma~\ref{lem:row}. Score just this latter
+event, using the true bits even in modified
+experiments.
+
+One block in $S$ at a time, replace its release by a
+release from the first root, independent of the true
+bit. Fix the true bits and all other blocks. Success
+of the circuit on the designated bits is a Boolean
+test on the remaining triple, costing only polynomial
+overhead. Lemma~\ref{lem:row} bounds its change by
+$\epsilon_{s'}$. At the end, the original bits in
+$S$ are independent fair bits given the entire
+observation. Hence success is at most
+$2^{-|S|}+|S|\epsilon_{s'}$. Average using
+$|S|\sim\operatorname{Binomial}(J,p)$.
+\end{proof}
+This proves the product estimate even for a circuit
+acting jointly on the whole collection. No assumption
+about independent guesses by that circuit is needed.
+
+\newpage
+\section{What the additional observations cost}
+For a polynomial $P$ large enough, the map in
+\eqref{eq:F} satisfies
+\begin{equation}\label{eq:leak}
+  \inv_{F_\delta}(s)
+   \le 2^{-n}+\inv_h(P(N,s))+
+      mR\left(\frac{T}4\beta_T(P(N,s))+\eta\right).
+\end{equation}
+Indeed, every successful inversion produces a
+valid first key. Set aside the exceptional selector
+and replace each observation by a fresh finite
+sample at an independent fair choice of the two
+lags. Fix the key and all other observations. The
+event of producing a valid first key can be tested
+using $h$, so its change is at most half the
+two-lag gap plus $\eta$.
+
+For completeness, $\Delta(s)\le(T/2)\beta_T(s')$.
+To compare successive lags $T+j,T+j+1$, place
+one additional attempt at the beginning and
+extend the release by $j$ ordinary steps. An
+attempt holds half the time. In the other half
+this uses the forced part of the marked experiment,
+ignoring the mark. Fix simulation coins by averaging.
+For exact redraws use common multiples of all
+possible fiber sizes such as $(d^4)!$, with
+polynomial bit length. Sum over $j=0,\ldots,T-1$.
+After all replacements the array is independent
+of $x$, so it can also be fixed in advice.
+
+\begin{proof}[Converse of Theorem~\ref{th:main}]
+Assume \eqref{eq:strong} and choose $0<\delta<\alpha$
+for which the worst-case premise holds eventually.
+In \eqref{eq:base} the first term is at most
+$\exp(-Jp/2)=\exp(-N^{1/4-o(1)})$.
+All sizes polynomial in $N$ fit \eqref{eq:strong}.
+Every factor $d^{2l}$ costs only $N^{o(1)}$, so
+the remaining terms in \eqref{eq:base} and
+\eqref{eq:leak} are negligible in $N$. This proves
+strong one-wayness.
+\end{proof}
+This also establishes the conclusion restricted to
+any specified set of widths where both premises hold.
+
+\newpage
+\section{How much worst-case hardness is needed?}
+Here are three distinct sufficient inputs for the
+geometric premise. None is needed in the definition
+of $F_\delta$. The second and third use \direct.
+It maps a 3-CNF of description length $S$ to two
+positive Toffoli words of length $O((S+1)^3)$ on
+$O((S+1)^2)$ wires. Unsatisfiable formulas give a
+path at that length. Satisfiable formulas give
+unequal permutations.
+
+\begin{enumerate}
+\item Directly assume that for every small rational
+$\delta>0$ the two conditions of page 6 hold at
+all sufficiently large even widths. They concern
+only path length.
+\item Assume no nondeterministic polynomial-time
+algorithm correctly decides 3-CNF unsatisfiability
+at all inputs of length $S$ for infinitely many
+$S$. Use a fixed padded encoding with formulas at
+every large length. This is an almost-everywhere
+hypothesis, stronger than $\NP\ne\coNP$.
+\item Assume Rudich's demi-bit conjecture.
+Proposition 7 of \paired\ gives suitable pairs
+at every large width by choosing its prefix exponent
+below $\delta/2$. Its distance bound at length $2M$
+implies \eqref{eq:far} since a shorter padded path
+at length $M$ could be extended with another $M$
+unchanged gates.
+\end{enumerate}
+
+For item 2 fix integers $q>p_0>6/\delta$. On a
+formula guess an even $n\in[S^{p_0},S^q]$.
+Check fit and guess a common suffix and a path
+at length $M$ of at most $2T$ edits. This is a
+nondeterministic polynomial-time predicate in $S$.
+It is sound for unsatisfiability by product equality
+and cancellation. It must miss some unsatisfiable
+formula at \emph{every} sufficiently large $S$.
+That formula gives the required pair throughout
+this interval. The intervals cover every large
+width, proving the claim.
+
+\newpage
+\section{Consequences and the unresolved direction}
+\paragraph{Under plain $\NP\ne\coNP$.}
+The verifier on page 9 must still miss a formula
+at infinitely many $S$. We get the inversion bound
+on arbitrarily large polynomial intervals of widths,
+under \eqref{eq:strong} and the quoted construction.
+Since $q$ is any fixed integer larger than $p_0$,
+such intervals reach from $n_0$ to $n_0^A$ for
+arbitrarily large $n_0$ and each fixed $A>1$.
+An ordinary all-length assertion does not follow
+from that argument.
+
+\paragraph{What is a worst-case to average-case step here?}
+One worst-case long proof makes inversion ambiguous
+to an efficient observer, \emph{provided} the
+computational gap in \eqref{eq:row} is already small.
+The rarity of a specified hard pair is absorbed by
+the input scale $N$. The proof does not reduce B to
+$\NP\ne\coNP$.
+
+\paragraph{The independent sufficient premise.}
+Ordinary weak one-wayness of \eqref{eq:F} with even
+one fixed $\delta$ implies B. It is an assumption on
+a particular function. Ordinary one-wayness of $h$
+alone does not control inversion with the additional
+observations. The second collection is what makes
+the implication run toward B. The larger size bound
+is used only to justify a conditional converse.
+
+\paragraph{Relation to the target compiler.}
+For a positive answer one still needs either an
+independent reason to believe this function remains
+one-way, or a proof of B by another method. After B,
+the chosen-edge and Boolean path arguments in
+\secB\ are separate dependencies for iO.
+
+The exact original polynomial-budget decision
+formulation is on page 1 of \paired. The smaller
+inversion assumption here concerns only finding a
+preimage, but its instances have a much larger
+bit length than a single width-$n$ walk.
+\end{document}

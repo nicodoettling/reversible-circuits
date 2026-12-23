@@ -1,0 +1,620 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Proof search in the four-gate graph}
+\fancyhead[R]{\small\color{ink}Research note \quad 22 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} Where search stops and decision starts\par}
+{\large A worst-case condition on false pairs, with the original law on true pairs\par}
+
+\status{Main conclusion}
+Consider the two unmarked full gate lists in the question. A machine
+that returns a verified short path gives a test that never accepts
+a false pair. There are two ways to give the test more power.
+\begin{enumerate}
+\item Let it recognize true pairs without explaining how to get a
+path. Retain the prohibition on accepting false pairs.
+\item Give it scores $-1,0,1$. Allow a $+1$ on a false pair only
+if it scores $-1$ on a specified legal variant of the same pair.
+A fixed point of the variant cannot receive a positive score on
+a false input.
+\end{enumerate}
+Both changes keep the observer's input and the true distribution
+unchanged. The second introduces exactly a signed prediction about
+one four-slot edit, up to polynomial losses. Under an additional
+condition giving a hard negative comparison, the second task is
+equivalent to B in the stretched-exponential regime.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{p{.30\linewidth}p{.28\linewidth}p{.29\linewidth}}
+\toprule
+Quantity & Behavior on false pairs & Reward on a true pair\\
+\midrule
+$P$, verified path search & No accepted answer & $1$ for any valid path\\
+$C$, one-sided recognition & No acceptance & $1$ for acceptance\\
+$L$, paired scores & Sum at most zero on two variants & Signed score\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For polynomial circuit overhead, the bounds for unequal products
+as false pairs are
+\[
+ P\le C\le L,\qquad
+ \boxed{\quad\beta\le L\le C+2(M-3)\beta.\quad}
+\]
+The two implications one would need for a search-based route are
+now separate. One asks whether recognition on a nonnegligible
+fraction of true pairs entails production of paths. The other
+asks whether the additional signed prediction can be removed.
+A path verifier alone does neither.
+
+\status{Scope} Author proofs. Pages 2--5 use no Boolean compiler,
+no hardness hypothesis and no assumption about long paths.
+We then give conditional converses, the connection to proof
+complexity and a finite worst-case to average-case guarantee.
+
+\newpage
+\section{Ordinary observations, worst-case false inputs}
+Let $n\ge26$ be even, $M=2n^4+5$, $w=M-3$, $T=M^3$.
+Letters are positive Toffolis with distinct wires and two unordered
+controls, $d=n\binom{n-1}{2}$ choices. A word acts rightmost
+first on all inputs. One edit replaces any nonwrapping contiguous
+quadruple by another of equal product. The graph distance is
+$\dist$, infinite between components. Let $R_i$ perform a uniform
+such redraw at $i$, including the current tuple. Put
+\[
+  K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^w R_i,\qquad
+  \mu=\mathcal L(X,Y),\quad X\sim\text{uniform},\
+                              Y\gets K^T(X,\cdot).
+\]
+The initial letters are independent. $P_s$ is maximum success
+at producing an explicit path of at most $T$ edits on $\mu$.
+It counts all valid paths, including zero edits. The circuit has
+size at most $s$. All circuits here are nonuniform classical
+circuits with advice fixed before sampling. The supremum over
+deterministic circuits suffices for path success.
+
+Write $\mu_i$ for the pair law with a preliminary $R_i$ before
+the $T$ attempts. The marked B gap is
+\begin{equation}\label{eq:b}
+ \beta_s=\max_f\left|\frac1w\sum_{i=1}^w
+        (\E_\mu-\E_{\mu_i}) f(X,i,Y)\right|.
+\end{equation}
+The maximum is over size-$s$ Boolean tests. Symmetry of $R_i$
+and the uniform initial word give
+\begin{equation}\label{eq:sym}
+       \mu_i=\mathcal L(X',Y),\qquad (X,Y)\sim\mu,\quad
+                               X'\gets R_i(X,\cdot).
+\end{equation}
+In particular the first listed window in $\mu_i$ at $i$ is
+uniform over its product class conditional on the outside
+letters, the class and $Y$. No intermediate list is published.
+
+Two choices for the false set $\mathcal N$ will be useful.
+\begin{align*}
+ \mathcal N_{\ne}&=\{(x,y): x,y\text{ act differently}\},\\
+ \mathcal N_q&=\{(x,y): x,y\text{ are connected},\ \dist(x,y)>q\},
+                  \qquad q\ge T .
+\end{align*}
+Every positive observation belongs to neither set. The second
+set consists entirely of equal products. Distances in this note
+always refer to the original length $M$ unless specified otherwise.
+
+\newpage
+\section{One legal variant}
+Fix once for the circuit an index $i$ and an integer
+$0\le a<(d^4)!$. On each product class at $i$ order its $k$
+quadruples lexicographically with ranks $0,\ldots,k-1$. Replace
+the rank $r$ by
+\[
+                         a-r\bmod k .
+\]
+This gives a deterministic involution $\tau_{i,a}$ acting on $x$.
+We also write $\tau(x,y)=(\tau x,y)$. An individual $\tau$ is
+polynomial time. The integer $a$ uses polynomially many bits,
+and equal products of two quadruples can be checked on at most
+24 wires. For fixed $i$, averaging over a uniform $a$ gives
+exactly $R_i$, since every $k$ divides $(d^4)!$. The ranks in
+a one-element class never change.
+
+\begin{definition}[Two recognition budgets]\label{def:score}
+For a false set $\mathcal N$ define $C_s(\mathcal N)$ as the
+maximum $\mu$-acceptance probability of a Boolean circuit $A$
+of size $s$ with $A(z)=0$ for every $z\in\mathcal N$.
+Define $L_s(\mathcal N)$ as the maximum $\E_\mu h$ over the
+fixed choices $i,a$ and size-$s$ circuits with values in
+$\{-1,0,1\}$ satisfying
+\begin{equation}\label{eq:false}
+ h(z)+h(\tau z)\le0
+   \quad\text{whenever }z,\tau z\in\mathcal N .
+\end{equation}
+These are semantic conditions on circuits. There is no requirement
+that the prover or the verifier test them efficiently.
+\end{definition}
+
+Both see exactly $(X,Y)$. The choice $i,a$ is in the description
+of the circuit and can be hardwired independently of the inputs.
+It is never drawn as a function of $X,Y$. For the inequality
+condition no advice describing a probability law on false
+instances is required.
+
+\begin{theorem}[Decomposition]\label{th:decompose}
+Allow polynomially larger size $s'$ on right-hand sides. Then
+\begin{align}
+  P_s&\le C_{s'}(\mathcal N)\le L_{s'}(\mathcal N),
+                    & \beta_s&\le L_{s'}(\mathcal N),\label{eq:low}\\
+  L_s(\mathcal N_{\ne})&\le C_{s'}(\mathcal N_{\ne})+2w\beta_{s'},
+                    &&\label{eq:up}\\
+  L_s(\mathcal N_q)&\le C_{s'}(\mathcal N_{q+1})+2w\beta_{s'} .
+                    &&\label{eq:upfar}
+\end{align}
+The first line holds for every false set disjoint from all
+pairs at distance at most $T$.
+\end{theorem}
+\newpage
+\begin{proof}
+A path finder followed by the verifier never accepts a false
+pair. A Boolean recognizer is an admissible score with no
+negative outputs. For the other lower bound take the sign of
+the B difference in \eqref{eq:b} positive by complementing its
+test if necessary. By \eqref{eq:sym}, averaging
+\[
+           h_{i,a}(x,y)=f(x,i,y)-f(\tau_{i,a}x,i,y)
+\]
+over $i,a$ has expectation $\beta_s$. Every such score satisfies
+$h_{i,a}(\tau z)=-h_{i,a}(z)$ everywhere, so it meets
+\eqref{eq:false} on any false set. Fix a choice with expectation
+at least the average.
+
+For the converse write
+\[
+ h_{\rm even}(z)=\tfrac12(h(z)+h(\tau z)),\qquad
+ h_{\rm odd}(z)=\tfrac12(h(z)-h(\tau z)).
+\]
+For $\mathcal N_{\ne}$ both partners of each negative are negative.
+For $\mathcal N_q$, if $z\in\mathcal N_{q+1}$, the partner is still
+connected and has distance greater than $q$ by the triangle
+inequality. Thus the Boolean test
+$\ind\{h_{\rm even}>0\}$ is a one-sided recognizer in the
+corresponding right-hand side. It upper bounds $h_{\rm even}$
+on every input.
+
+The odd score has zero expectation under $\mu_i$ since this law
+is invariant under $\tau$. The Boolean tests
+$\ind\{2h_{\rm odd}\ge t\}$ and
+$\ind\{2h_{\rm odd}\le -t\}$ for $t=1,2$ give the odd score by
+adding the former two, subtracting the latter two and dividing by
+two. Each difference of expectations under $\mu$ and $\mu_i$
+has magnitude at most $w\beta_{s'}$, by testing only when the
+public mark equals $i$ in \eqref{eq:b}. This gives
+$|\E_\mu h_{\rm odd}|\le2w\beta_{s'}$ and proves both claims.
+\end{proof}
+
+\begin{corollary}[Pure orientation]\label{cor:pure}
+Let $O_s$ be the optimum over scores satisfying
+$h(\tau z)=-h(z)$ on \emph{every} input. Then
+\[
+                \beta_s\le O_{s'},\qquad O_s\le 2w\beta_{s'} .
+\]
+\end{corollary}
+
+Even when neither member of a pair is ever accepted jointly, a
+consistent preference for the ordinary first word over its variant
+is enough to violate B. There is no assertion of truth attached
+to that preference. This is the missing type of signal if all one
+has is security against production of valid certificates.
+\newpage
+\section{An exact worst-case to distributional conversion}
+
+There is a useful dual form of \eqref{eq:false}. Fix $\tau$
+and a nonempty family $\mathcal B$ of the probability measures
+$(\delta_z+\delta_{\tau z})/2$ with both endpoints false.
+Each element is an adversarial test of soundness using one fair
+coin. Fix a finite Boolean circuit class $\mathcal A_s$ containing
+the two constants and closed under complement, for example by
+allowing a free output negation. Set
+\[
+ D_s(\tau)=\max_{A\in\mathcal A_s}
+      \left(\E_\mu A-\max_{B\in\mathcal B}\E_B A\right).
+\]
+For the family of \emph{all} such measures, $D_s(\tau)$ and the
+best score of Definition~\ref{def:score} at this fixed involution
+satisfy $D_s(\tau)\le L_{s'}(\tau)$. Indeed if
+$\max_B\E_B A=0$ take $h=A$. If it is $1/2$ take $h=2A-1$.
+If it is $1$ the displayed gap is nonpositive.
+
+For the reverse inequality one must allow a randomized test.
+Write $\overline D_s$ for the same maximum over probability
+mixtures of $\mathcal A_s$. Then $\overline D_{s'}\ge
+L_s(\tau)/2$ by outputting one for $h=1$, zero for $h=-1$,
+and a fair bit on zero. For deterministic circuits, the possible
+zero scores are important. To avoid a rounding assumption we
+use the following direct minimax identity.
+\begin{equation}\label{eq:minimax}
+ \overline D_s(\tau)
+ =\min_{\nu\in\operatorname{conv}(\mathcal B)}
+                   \max_{A\in\mathcal A_s}
+                   |\E_\mu A-\E_\nu A|.
+\end{equation}
+This is the finite zero-sum game with entries
+$\E_\mu A-\E_B A$, by the minimax theorem and closure under
+complement. The equality relates a guarantee against every
+adversarial false pair to a single distribution of false pairs
+against all the tests. It alone does not give a polynomial
+sampler for that distribution.
+
+A quantitative bound deals with the rounding issue. For the
+full family and $\mathcal N_{\ne}$, average the mixture on
+$z,\tau z$, then subtract its largest negative mean. Its positive
+part is supported on a one-sided accepting set. Approximating
+a small gap $\epsilon$ uniformly requires care about circuit
+size. The next page makes this cost explicit.
+\newpage
+\begin{proposition}[Cost of converting a mixture]\label{prop:mix}
+Let $b_0$ bits suffice to describe a pair of words, and let
+$\mathcal B$ contain all the false pairs for this involution.
+For $0<\epsilon<1$ there is $s^*=\poly(n,s,1/\epsilon)$ with
+\[
+  \tfrac12 L_s(\tau)\le\overline D_{s'}(\tau),\qquad
+  \overline D_s(\tau)\le 2L_{s^*}(\tau)+2\epsilon .
+\]
+\end{proposition}
+\begin{proof}
+The first inequality was shown above. Draw
+$k=\lceil 2(b_0+2)/\epsilon^2\rceil$ independent circuits
+from an optimal mixture. The average $f$ of the $k$ Boolean
+outputs simultaneously approximates every input's acceptance
+probability to within $\epsilon$ for some choice of the circuits.
+Indeed the probability of failure is at most
+$2^{b_0+1}e^{-2k\epsilon^2}<1$. Hardwire such a list.
+Put $\lambda=\max_{B\in\mathcal B}\E_B f$. This is a multiple of
+$1/(2k)$ and may also be hardwired. Then
+\[
+ \overline D_s(\tau)-2\epsilon\le\E_\mu(f-\lambda).
+\]
+The even part of $f-\lambda$ is bounded above by the indicator
+that the even part is positive. This indicator always vanishes
+on a pair of partners that are both false, so it is an admissible
+score. The odd part is the average of $k$ differences
+$(A(z)-A(\tau z))/2$, each half of an admissible score. This
+bounds the last expectation by $3L_{s^*}(\tau)/2$, proving
+the stated looser estimate. Counting and comparison are polynomial
+in the parameters indicated.
+\end{proof}
+
+\paragraph{Consequences.}
+For inverse-polynomial gaps the conversion costs polynomial size.
+For stretched-exponential gaps it can cost stretched-exponential
+size. There is no such loss in Theorem~\ref{th:decompose}.
+The distinction matters for the later route to obfuscation.
+
+One can also approximate an optimal negative distribution in
+\eqref{eq:minimax} by a uniform table of
+$O((1+\log|\mathcal A_s|)/\epsilon^2)$ elementary pairs with
+at most $\epsilon$ extra gap, by the same concentration and union
+bound over tests. Sample a table record, then choose its partner
+by a fair coin. This is advice depending on the test size and
+accuracy. The table bound is inadequate for a single efficient
+sampler secure against every polynomial-size test.
+\newpage
+\section{When the negative distribution can be explicit}
+
+The minimax calculation uses no external assumptions. Here one
+can instead use the special distributions arising in the project.
+Fix the $i$ and $a$ of a score. On the negative side start with
+$X$ uniform, set $D\gets R_i X$, remove the first $l/2$ adjacent
+equal pairs in the disjoint scan of $D$ and prepend a chosen word
+$V$ of length $l$ to the resulting remainder $Q$. Run exactly $T$
+attempts on $VQ$ and release $(X,Y)$. In the calculations below
+an extraction failure uses $D$ itself to start the walk. Its mass
+is at most $e^{-n/4}$ for $l\le n^\alpha$, $0<\alpha<1$.
+For unequal products one may also change the first letter on
+failure. The mark and $D$ are never released.
+
+Given $D$, the conditional law of $X$ is a uniform redraw of
+the same window. It is invariant under $\tau_{i,a}$. Thus the
+negative expected score is at most zero on any event determined
+by $D$ and the later coins for which both partners are negative.
+Outside that event it is at most one. A single fixed preliminary
+window suffices here because the score's choice is fixed.
+
+\paragraph{Comparison to a connected prefix.}
+If $V$ is connected to equal pairs $U$ at length $l$, the gap
+of any size-$s$ test from $\mu$ is bounded by
+\begin{equation}\label{eq:cost}
+       H(n,l)\beta_{s'}+O(e^{-n/4}),\qquad
+                           H(n,l)=2^{O(l\log n)}\poly(n).
+\end{equation}
+This is the record-counting argument of \stationary{}, Lemma 5.
+For clarity, the first redraw costs at most $w\beta_{s'}$ by
+testing only at mark $i$ in B. For each later edge on the
+extraction path, record the positions and values of the removed
+pairs and which step is being taken. The intermediate word and
+record recover $D$. On the prefix path fix one vertex and edge
+at a time in advice and read $Q$ after the prefix. There is a
+simple path with at most $d^l$ edges. In either case one can
+sample the original $X$ given $D$ by a single redraw. The
+number of records and steps is $2^{O(l\log n)}\poly(n)$, and
+a chosen edit is charged by the local comparison of Section 53.
+This is the fixed-window specialization of that lemma, with the
+reverse redraw replacing the conditional reverse alignment.
+For ternary scores the two Boolean indicators cost a factor two,
+absorbed in $H$. No efficient method of finding the connected
+path is required for this nonuniform bound.
+\newpage
+\begin{theorem}[Two specific converses]\label{th:neg}
+The following are sufficient for small paired scores from B.
+\begin{enumerate}
+\item Suppose there are equal pairs $U$ and a word $V$ of
+common even length $l\le n^\alpha$ connected at that length
+with $\dist(UQ,VQ)>4T$ for every common suffix to length $M$.
+Then
+\[
+ L_s(\mathcal N_{2T})\le H(n,l)\beta_{s'}+O(e^{-n/4}).
+\]
+\item Suppose a polynomial-size generator of gap $\delta_j$ at
+parameter $j=\lfloor n^\rho\rfloor$ has at least $j$ extra bits.
+Use the direct gate word for a preimage, with length $l=\poly(j)$.
+With the direct path construction and $\rho$ sufficiently small,
+\[
+ L_s(\mathcal N_{\ne})\le
+           H(n,l)\beta_{s'}+2\delta_j(s')+O(2^{-j}+e^{-n/4}).
+\]
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Both $X$ and $\tau X$ reach $UQ$ in at most $1+(l/2)(M+1)<T$
+edits on extraction success. From $VQ$ the terminal word is
+within $T$ edits. In the first case connectivity is preserved and
+both distances to the terminal word exceed $2T$. Apply conditional
+invariance and \eqref{eq:cost}.
+
+In the second case use a generator output as the target of the
+preimage test. Its direct word is nonidentity so both pairs are
+negative on successful extraction. Replacing the target by uniform
+costs at most twice the generator gap for a ternary score, by
+using the two Boolean indicators. The remaining word is connected
+to pairs except on the at most $2^{-j}$ fraction of targets in
+the range. Apply \eqref{eq:cost} to each connected instance.
+\end{proof}
+
+If B holds with exponent $\gamma_B$, take $\alpha<\min(1,\gamma_B)$
+and in the second case take $\rho$ small enough to achieve the
+length bound. The first conclusion is then stretched-exponential.
+The second inherits the weaker of that rate and the generator rate.
+In particular the two-worst-case-variant condition on the true
+unmarked walk suffices for B without either extra premise, by the
+lower bound in Theorem~\ref{th:decompose}. Conversely a hard
+geometric pair suffices for the far version, or a quantitative
+generator and a direct word for the unequal version.
+\newpage
+\section{Which worst-case promise is involved?}
+
+This part concerns inputs chosen adversarially. It separates the
+underlying promise problem from the particular distributions in
+the preceding pages. The standard canonical pair of a propositional
+proof system compares short refutations and satisfiability.
+See \href{https://users.math.cas.cz/~pudlak/can.pdf\#page=1}
+{Pudl\'ak, The canonical pairs of bounded depth Frege systems,
+Section 1} for terminology. We use explicitly the rules in
+\href[page=2]{proof.pdf}{Definition 1 of the companion note}.
+No completeness or lower-bound theorem about Frege is invoked.
+
+\begin{description}[leftmargin=9mm]
+\item[Boolean pair $\mathcal B_{\rm loc}$.]
+An input is $(C,1^L)$ for a conjunction of truth-table constraints
+on at most four variables, with description length at most $L$.
+YES means it has a local refutation of size at most $L$.
+NO means it has a satisfying assignment.
+\item[Gate pair $\mathcal G$.]
+An input is $(1^n,X,Y)$ of the prescribed even width, with full
+length-$M$ words. YES means distance at most $T$. NO means
+different products. An input may be outside the promise.
+\end{description}
+Each pair consists of disjoint NP sets. A distinguishing input
+for inequality takes $n$ bits. Equal products with long paths
+are outside the second promise. Unrestricted equivalence on
+these widths is in coNP. It is coNP-hard by the controlled formula
+word and large polynomial padding, even without appealing to the
+path construction. This last assertion concerns all input pairs,
+including those outside the promise.
+
+\begin{theorem}[Canonical pair for the four-slot graph]\label{th:canon}
+Subject to the controlled word construction of the companion
+Theorem 2, the two pairs are polynomial-time equivalent by
+many-one reductions preserving the two labels. In both directions
+given a witness for either input label one can construct a
+witness for the corresponding output label in polynomial time.
+\end{theorem}
+\begin{proof}
+For $\mathcal B_{\rm loc}\to\mathcal G$ compile the guarded word
+$W(C,L)$ and $U$ consisting of equal pairs. Choose a polynomially
+larger even $n$ fitting all the wires, the prefix positions and
+the polynomial edit cost within $T$. Append a common suffix to
+length $M$. A short refutation gives a path. A satisfying assignment
+gives a distinguishing input by setting the guards appropriately
+and applying the inverse common suffix.
+
+\newpage
+For $\mathcal G\to\mathcal B_{\rm loc}$ use input variables for
+an arbitrary state $x$ and variables for a gate-by-gate evaluation
+of the two circuits on $x$. A final binary tree of ORs checks that
+some output XOR is one. Require its output to equal one. This is
+a bounded constraint instance, and a differing input gives every
+variable value. Given a path, evaluate every intermediate circuit
+on the same symbolic $x$ using extension variables. Each adjacent
+pair of computations agrees by a bounded check at the edited
+quadruples, followed by propagation on unchanged gates. Use the
+argument of Lemma 3 of the companion note. Connect the two
+outside computations to the input constraints by induction gate
+by gate. Each output XOR is zero, contradicting the asserted OR.
+This refutation has a fixed polynomial bound in $n,M,T$ which
+can be used as $L$ independently of the path. This direction
+needs no rebracketing or compiler theorem.
+\end{proof}
+
+\paragraph{Consequences for average hardness.}
+If either pair admits efficiently samplable indistinguishable
+branches with witnesses, the other does too. Take the image
+under the same reduction on both branches. An efficient test
+of the image composes with the reduction, and the witness maps
+are available to the sampler. At each index use fixed polynomial
+budgets and padded descriptions. The converse is for existence
+of \emph{some} such distributions. It does not assert a reduction
+to a uniform random choice of gates.
+
+Theorem~\ref{th:canon} also gives an independent proof-search
+formulation for the ordinary law. Draw the Boolean input
+$C_{X,Y}$ above on $\mu$. It comes with a short local refutation
+known to its sampler. If producing any refutation within the
+stated bound on that particular law is hard, then ordinary path
+search is hard. The reverse requires a way to turn local proofs
+back into paths for the \emph{original} $X,Y$. Applying the
+forward compiler instead gives a path for a different guarded
+word. Thus this sufficient proof-complexity hypothesis still
+depends on the ordinary input distribution.
+
+\paragraph{A qualification about search.}
+Witness maps here go in the direction of instance maps. A search
+reduction would usually need to recover a solution of the original
+instance from any returned solution of the new one. For the
+guarded word, Lemma 3 does extract a refutation, but with a
+polynomially increased bound. It cannot certify the original
+literal budget $L$ without an additional argument.
+\newpage
+\section{An unconditional finite transfer from worst-case difficulty}
+
+We now allow the positive distribution to vary. Here is a precise
+consequence of a worst-case separation lower bound. It applies
+to either canonical pair and supplies sampler advice for both
+labels, including their witnesses. The limitations of the advice
+are material.
+
+\begin{theorem}[Finite hard distributions]\label{th:wc}
+Let $A,B$ be finite nonempty disjoint sets of $b$-bit inputs.
+Let $\mathcal A_s$ be the Boolean circuit class above.
+Fix $0<\epsilon<1$ and put $k=\lceil 16(b+1)/\epsilon^2\rceil$.
+If there is no circuit of size $O(k(s+\log k))$ separating every
+input in $A$ from every input in $B$, with a sufficiently large
+absolute constant, there are distributions $p$ on $A$ and $q$ on
+$B$ with
+\[
+           \max_{f\in\mathcal A_s}|\E_p f-\E_q f|\le\epsilon .
+\]
+They can be replaced by uniform tables with
+$O((1+\log|\mathcal A_s|)/\epsilon^2)$ records apiece and error
+$2\epsilon$ in place of $\epsilon$. For the two pairs above
+one may include a valid label witness in every private record.
+\end{theorem}
+\begin{proof}
+Suppose every choice $p,q$ permits a gap greater than $\epsilon$.
+By complementing the test make the gap positive. Apply minimax
+to the payoff $f(x)-f(y)$ with adversary choosing $(x,y)\in A\times B$.
+Only the marginals of this choice matter. A mixture of circuits
+therefore has acceptance function $g$ with
+$\min_A g>\max_B g+\epsilon$.
+Draw $k$ independent circuits in this mixture. With positive
+probability their empirical average differs from $g$ by less
+than $\epsilon/3$ on all inputs, by a union bound over $2^b$
+points and the elementary bounded-sum concentration inequality.
+Fix such circuits and a threshold on the number of positive
+answers lying between the two ranges. Counting the $k$ bits
+and comparing to a hardwired threshold separates $A$ from $B$
+within the stated size. This is a contradiction.
+
+For the table statement sample each distribution independently,
+approximating all test means to within $\epsilon/2$. Apply the
+same inequality with a union bound over the tests on both sides.
+Witnesses can be chosen once for each table entry without changing
+the visible input.
+\end{proof}
+\newpage
+\subsection{How far the transfer goes}
+
+If $A$ is the set of short paths' endpoint pairs and $B$ the set
+of unequal products, an accepted path on $A$ is a one-sided test.
+It has average success at most the test gap on the distributions
+of Theorem~\ref{th:wc}, allowing for the verification overhead.
+At polynomial accuracy and any prescribed polynomial circuit
+budget a superpolynomial worst-case circuit lower bound would
+therefore give a hard distribution with polynomial sampler advice
+at the corresponding hard sizes. For size $s$ on $b$-bit inputs,
+$\log|\mathcal A_s|=O((s+1)\log(s+b+2))$ by recording the
+input wires and truth tables of each binary gate.
+
+This conclusion has three important limitations.
+\begin{itemize}
+\item Worst-case hardness of separating the two promises is a
+specific premise. General coNP-hardness of unrestricted equality
+does not supply it.
+\item The advice grows with the test size. A larger test can
+recognize a polynomial table by storing all its positive entries.
+A single fixed table of polynomial length cannot give security
+against all polynomial-size nonuniform tests.
+\item The positive distribution is unspecified. In particular
+the argument gives no preference to the iid root and ordinary
+walk. Preserving that law requires a one-sided condition such
+as the one in Section 3, or a separate distributional comparison.
+\end{itemize}
+
+\paragraph{The quantifier that cannot be removed by minimax.}
+A worst-case lower bound can have just a few hard positive
+instances. To see the issue in a finite abstraction, take any hard
+disjoint pair, prefix all its inputs by a one, then add an arbitrary
+large, easily recognizable collection of positives starting with
+zero. Restricting back to the one-prefix preserves the lower bound,
+while a source concentrated on the new positives allows perfect
+success. No property of the Toffoli walk is asserted by that
+example. The concrete two-word separation in Theorem 12 of
+\href[page=17]{proof.pdf}{the companion note} addresses the
+complementary problem of changing the negative distribution.
+
+\paragraph{Open implications.}
+For the actual walk we still need either a way to control pure
+orientations from an independent premise or a route to the exact
+hard negative distribution. A statement that no algorithm outputs
+a legal path controls $P$ only. The decomposition identifies a
+test using no certificate at all that must also be controlled.
+Under B and the project compiler the final route to Boolean iO
+is that of Section 53. It uses the stretched-exponential rate.
+
+\end{document}

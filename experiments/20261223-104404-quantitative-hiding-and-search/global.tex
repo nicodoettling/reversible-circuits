@@ -1,0 +1,468 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Global identity sampling on positive Toffolis}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\act}{\mathcal A}
+\newcommand{\OmegaT}{\Omega^{\mathrm{Tof}}}
+\begin{document}
+{\LARGE\bfseries\color{ink} Global identity sampling on positive Toffolis\par}
+{\large An exact rejection sampler in a sparse regime of compact words\par}
+
+\status{Target law}
+Use $n$ physical wires, all positive Toffolis
+with distinct wires and two unordered controls,
+and rightmost-first composition on every physical input.
+Write $\OmegaT_{n,m}$ for the ordered length-$m$
+words of product identity. We seek the uniform law
+on \emph{all} these words, with no conditioning
+on a prefix, a component or a middle product.
+
+\begin{theorem}\label{main}
+There is a direct exact sampler for the uniform law
+on $\OmegaT_{n,m}$ in expected bit time polynomial in
+$n,m$ whenever
+\[
+                            0\le m\le\sqrt n/32 .
+\]
+It reports infeasibility on empty classes. The
+guarantee includes odd lengths. The constant is
+chosen for the proof, with no claim of optimality.
+\end{theorem}
+
+\paragraph{Why rejection can work here.}
+For a word to be the identity, every control pair
+must occur at least twice. Separate gates whose
+target is ever read as a control from gates writing
+only to output wires. Among the first kind every
+control pair used there must again occur at least
+twice. For any control pair used exclusively in
+the second kind, all its gates occur with even
+multiplicities. These conditions give a much smaller
+set of proposals than arbitrary words.
+
+Checking a proposal can be exponential in the
+number of control pairs of the first kind. The proof
+charges that cost to the proposal count. No efficient
+general identity test or mixing bound is assumed.
+The sampler uses neither Assumption B nor any
+computational hardness hypothesis.
+
+\status{Status}
+This is an author proof for independent review.
+It is a sparse result for compact gates.
+The length $2^n$ and the compiler length $2n^4+5$
+lie outside its range.
+
+\newpage
+\section{Structure forced by identity}
+Let $N=\binom n2$ and $d=N(n-2)$ for $n\ge3$.
+Write $(C,z)$ for the gate toggling $z$ if both
+wires in $C$ are one. Form the set $S$ of wires
+appearing anywhere as controls in a word.
+Call a gate \emph{active} if its target is in $S$
+and \emph{passive} otherwise. All changes to $S$
+come from the active subword. Every passive target
+lies outside $S$ and is never read.
+
+\begin{lemma}\label{structure}
+For any nonempty identity word the following hold.
+\begin{enumerate}
+\item Every distinct control pair occurs at least twice.
+Every targeted wire is targeted at least twice.
+\item In the active subword every distinct control
+pair occurs at least twice. Every active target is
+used at least twice in this subword.
+\item For every control pair having no active gate,
+each gate with that control pair occurs an even
+number of times.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Start with only the two bits of a given control
+pair set. The first gate that fires must have those
+controls. There is a firing since the pair occurs.
+The last firing leaves its controls set and the
+output equals the input, so it too has the given
+controls. A single firing cannot restore the input.
+
+If a wire is targeted only once, choose an input
+with the two controls set immediately before that
+gate. Such an input exists by bijectivity of the
+preceding computation. The target changes and
+cannot be restored. This proves part 1.
+
+The active subword acts autonomously on $S$ and
+must be the identity there. Apply part 1 to it.
+Finally start with only the two bits of a pair
+having no active gate. No gate changes any bit
+of $S$ on this input. The passive toggles at
+these controls must therefore cancel separately
+on each target. This proves part 3.
+\end{proof}
+\newpage
+\section{A counting subroutine}
+For integers $b,a\ge0$ let $F(b,a)$ count strings
+of length $a$ on $b$ labels with no label used
+exactly once. In particular $F(b,0)=1$.
+For $a\ge1$ use
+\[
+         F(b,a)=b\sum_{j=2}^{a}
+                  \binom{a-1}{j-1}F(b-1,a-j)
+                                  \qquad(b\ge1)
+\]
+and $F(0,a)=0$. This chooses the first label and
+all its positions. A table and backward choices
+proportional to the summands give exact uniform
+sampling in polynomial bit time in expectation.
+All counts have $O(1+a\log(b+1))$ bits.
+
+\begin{lemma}
+With zero exponents evaluated as one,
+\[
+                     F(b,a)\le(16ba)^{a/2}.
+\]
+\end{lemma}
+\begin{proof}
+For $a=0,1$ the result is immediate. For $b<a$
+use $b^a\le(ba)^{a/2}$. For $b\ge a\ge2$,
+at most $a/2$ labels can occur. Overcount by
+$\sum_{j=1}^{\lfloor a/2\rfloor}\binom bj j^a$.
+Since $(eb/x)^x$ is increasing on $0<x\le b$,
+this is at most
+\[
+                 a(2eb/a)^{a/2}(a/2)^a
+                            \le(16ba)^{a/2}.
+\]
+\end{proof}
+
+Define also
+\[
+      P(h,u)=\sum_{v=0}^u\binom uv h^{u-v}F(n,v).
+\]
+Here $u$ extra passive positions can refer to an
+old label by an index among $h$ possibilities, or
+can use a new name. Every new name in these positions
+must occur at least twice. The construction may
+propose invalid old indices or new names colliding
+with old names. Such proposals will be rejected.
+All weights are defined without first inspecting
+the particular gate names.
+
+\newpage
+\section{A uniform proposal on descriptions}
+Suppose $m\ge2$. Choose $1\le h\le\lfloor m/2\rfloor$,
+put $s=m-2h$, and choose $0\le j\le h$, $0\le t\le s$.
+Use probability proportional to the integer
+\begin{align}
+  D_{hjt}={}&\frac{m!}{2^h h!s!}(N)_h\,h^s
+                      \binom hj\binom st \nonumber\\
+     &\hspace{10mm}\cdot n^{h-j}
+                   F(2h,2j+t)P(h,s-t) .              \label{proposal}
+\end{align}
+The falling factorial is zero for $h>N$.
+Conditional on these integers use the following
+independent uniform choices, subject to the given
+counts. Zero-weight branches are omitted.
+
+\begin{enumerate}
+\item Choose an unordered collection of $h$ disjoint
+pairs of positions, and $s$ remaining positions.
+Order the pairs by their smaller positions. Assign
+distinct control pairs to them in this order.
+For every remaining position choose one of the
+$h$ control pairs. The position pairs are called
+primary pairs. Use the fixed written order of
+slots for all tie breaking.
+\item Mark $j$ primary pairs active, both positions
+together. Mark $t$ extra positions active.
+The remaining $h-j$ primary pairs are passive.
+For each such pair choose one common target from
+$[n]$. Repeated choices are permitted.
+\item For the $2j+t$ active positions in slot order
+use a string counted by $F(2h,2j+t)$.
+Interpret labels as indices into the sorted list
+of distinct control wires $S$. Reject out-of-range
+indices. There are at most $2h$ possible wires.
+\item For the $s-t$ passive extra positions use
+$P(h,s-t)$. Choose the $v$ new positions and their
+no-singleton string on $[n]$. For every old
+position choose an index in $[h]$ into the sorted
+list of distinct passive primary targets. Reject
+invalid indices and reject any new name also
+on this list.
+\end{enumerate}
+Reject any illegal gate and require that the active
+positions are exactly those targeting $S$.
+\newpage
+\section{Unique accepted descriptions}
+The remaining checks take place before the final
+identity test.
+\begin{enumerate}
+\item In each control group with any active slot,
+require at least two active slots and require that
+the primary pair consists of the first two active
+positions of this group.
+\item In every other control group require even
+multiplicities of each target. Its primary pair
+must be its first position and the next position
+in the group with that same target.
+\end{enumerate}
+In particular the number of distinct control pairs
+in the active subword is exactly $j$ on reaching
+the identity test. Accept just when that test
+also succeeds.
+
+\begin{lemma}\label{bij}
+Every word in $\OmegaT_{n,m}$ has exactly one
+accepted description. Every accepted description
+has the same probability in a proposal.
+\end{lemma}
+\begin{proof}
+Given an identity, its control groups and active
+positions are fixed. Lemma~\ref{structure} permits
+each primary pair to be chosen as required and
+that choice is unique. This determines all position
+and placement data. Active target indices are
+unique and have no singleton by the lemma. Each
+passive extra name outside the list of passive
+primary targets must occur at least twice among
+the passive extras since it is never an active
+target and never a primary one. The old and new
+positions, names and ranks are therefore unique.
+This constructs the unique description, including
+$h,j,t$. The product check excludes all other
+words.
+
+The factors of \eqref{proposal} count the
+unfiltered choices in the four steps exactly.
+One can conceptually draw all data before any
+rejection. Thus each description has probability
+$1/\sum_{hjt} D_{hjt}$.
+\end{proof}
+
+Independent repetitions until acceptance therefore
+give the desired exact law whenever it is nonempty.
+Integer selection from these tables uses random
+bits by rejection from a power of two, with less
+than two trials on average for each draw.
+
+\newpage
+\section{Checking every physical input}
+Let $B$ be the set of control wires of the
+\emph{active} gates. Then $|B|\le2j$.
+The active subword reads only $B$. Some active
+targets may be in $S\setminus B$. They can be
+read by passive gates, so their effects must
+be retained.
+
+Fix an assignment to $B$ and keep each input wire
+in $S\setminus B$ as an independent Boolean variable.
+At every time the current values on $B$ are
+constants and the values in $S\setminus B$
+are single input variables plus constants over
+$\mathbb F_2$. This follows by induction. Each
+active gate adds just a constant determined by
+the current values on $B$. Each passive gate
+leaves $S$ fixed.
+
+For this assignment, verify that the final values
+on $S$ agree with their inputs. Simultaneously
+accumulate the change to every passive target as
+a Boolean polynomial of degree at most two in
+the independent variables. Indeed each toggle
+multiplies two affine input expressions and the
+resulting changes are added by XOR. Reduce squares
+by $x^2=x$. Such a multilinear polynomial is
+zero on all inputs exactly when every coefficient
+vanishes, as seen successively on inputs of
+weights zero, one and two. Perform these checks
+in execution order for every assignment to $B$.
+Their total cost is
+\[
+                         4^j\,\poly(n,m).
+\]
+This test is exact. Passive-only control groups
+must still be processed, since their controls can
+change during the computation.
+
+\paragraph{Counting the verification cost.}
+A description failing the cheap tests on page 5
+is rejected before the exponential work. Its
+cost too is bounded in expectation by
+$4^j\poly(n,m)$. For the complete sampler the
+expected cost is consequently at most
+\begin{equation}\label{cost}
+          \poly(n,m)\,
+          \frac{\sum_{h,j,t}4^j D_{hjt}}{|\OmegaT_{n,m}|}.
+\end{equation}
+This follows from the one-trial expectation divided
+by its acceptance probability, by restarting
+independently after each rejection.
+\newpage
+\section{Bounding the weighted number of proposals}
+Write $p=\lfloor m/2\rfloor$ and define
+\[
+             L_m=\frac{m!}{2^p p!}(Nn)^p .
+\]
+This is a numerical scale, not a count of valid
+words. Assume $m\le\sqrt n/32$ and $m\ge2$.
+
+For $0\le u\le s$ and $s\ge1$ the page 3 bound gives
+\[
+    P(h,u)\le(h+4\sqrt{ns})^u\le(5\sqrt{ns})^u .
+\]
+When $s=0$, $P(h,0)=1$. For $a=2j+t$,
+\begin{align*}
+ F(2h,a)&\le(16ma)^{j+t/2}\\
+        &\le (32mj)^j e^{t/2}(4m)^t
+         \le (32mj)^j(8\sqrt{ns})^t .
+\end{align*}
+The second line uses $a\le m$ and
+$(1+t/(2j))^j\le e^{t/2}$ when $j>0$.
+For $j=0$ simply omit that factor. Use the same
+zero-exponent convention when $s=0$.
+Summing with $\binom st$ gives
+\[
+    \sum_{t=0}^s\binom st F(2h,2j+t)P(h,s-t)
+         \le (32mj)^j(13\sqrt{ns})^s .
+\]
+Now charge the full verification factor.
+For $j>0$,
+\[
+   \binom hj4^j n^{-j}(32mj)^j
+        \le (128e hm/n)^j\le(200m^2/n)^j .
+\]
+Since $200m^2/n\le200/1024<1/2$, the sum
+including $j=0$ is at most two. Therefore
+\[
+      \sum_{j,t}4^j D_{hjt}
+       \le 2\frac{m!}{2^hh!s!}(Nn)^h
+                            h^s(13\sqrt{ns})^s .
+\]
+\newpage
+Dividing the last bound by $2 L_m$ and using
+$2^{p-h}p!/h!\le m^{p-h}$ gives at most
+\[
+     \left(\frac{m}{Nn}\right)^{p-h}
+          \frac{m^s(13\sqrt{ns})^s}{s!}.
+\]
+Put $\epsilon=m\bmod 2$, so $p-h=(s-\epsilon)/2$.
+Since $Nn\ge n^3/4$, this is at most
+\[
+   n^{3\epsilon/2}
+      \left(\frac{26m^{3/2}}{n}\right)^s
+               \frac{s^{s/2}}{s!}
+   \ \le\
+   n^{3\epsilon/2}\left(\frac{26e m^{3/2}}n\right)^s .
+\]
+The ratio inside the last parentheses is below
+$1/2$ since $26e/32^{3/2}<1/2$.
+Each $s$ specifies $h$ uniquely. Summing yields
+\begin{equation}\label{top}
+         \sum_{h,j,t}4^j D_{hjt}
+                   \le 4 n^{3\epsilon/2} L_m .
+\end{equation}
+
+\section{A lower bound for genuine identities}
+For $m=2p$, choose an arbitrary perfect matching
+of the positions. Assign one gate to each pair,
+requiring the $p$ gates to have disjoint supports.
+Each resulting word is an identity since the
+different gates commute. Its matching is recoverable
+uniquely from the repeated letters. Among iid choices
+of $p$ gates, failure of disjointness has probability
+at most $9\binom p2/n$ by a union bound.
+Also $(1-2/n)^p\ge1-2p/n$. Thus
+\begin{equation}\label{lower}
+            |\OmegaT_{n,2p}|\ge L_{2p}/4
+\end{equation}
+in the stated range. This includes $p=0$ by direct
+inspection. Consequently the ratio in \eqref{cost}
+is at most 16 for positive even lengths in the
+range, before the polynomial overhead.
+\newpage
+\paragraph{Odd lengths.}
+On four distinct wires $x,y,z,w$ put
+\[
+    a=T(x,y\to z),\quad b=T(x,z\to w),\quad
+                                      c=T(x,y\to w).
+\]
+Then $abab=c$ since the change to $w$ is
+$xz+x(z+xy)=xy$ and $z$ is restored.
+Hence $ababc$ is a fixed identity of length five.
+For odd $m\ge5$ prepend it to every identity
+of even length $m-5$. There is no need to avoid
+the same wires in the remainder. By injectivity
+and \eqref{lower},
+\[
+        |\OmegaT_{n,m}|\ge L_{m-5}/4,\qquad
+             L_m/L_{m-5}\le m^5 (Nn)^2 .
+\]
+Together with \eqref{top} this makes \eqref{cost}
+polynomial also at odd lengths.
+
+\begin{proof}[Conclusion of Theorem~\ref{main}]
+All tables have polynomially many entries of
+polynomial bit length. The proposal and acceptance
+proof and \eqref{cost} now give the required exact
+law and expected bit cost. The empty word is always
+feasible. With $n<3$ there is no nonempty word.
+With $n=3$ each gate is one transposition, so
+odd lengths are impossible. With $n\ge3$ each
+positive even length is feasible by repeating a
+gate in pairs. A single gate cannot be identity.
+At length three Lemma~\ref{structure} forces a
+single control pair and a single target, hence
+three copies of an involution, again impossible.
+The length-five construction covers all remaining
+odd cases when $n\ge4$.
+\end{proof}
+
+\paragraph{Comparison to the transposition problem.}
+The alphabet here has size polynomial in the
+physical width and odd identity relations exist.
+The transposition parity obstruction therefore
+does not transfer to these Toffoli words. The
+proposal is a direct sampler with rejection.
+It supplies neither an implementation by bounded
+local moves nor a worst-case polynomial runtime
+for its exact output.
+\end{document}

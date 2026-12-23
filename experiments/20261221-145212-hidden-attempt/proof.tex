@@ -1,0 +1,1139 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A hidden phase in the ordinary walk}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\rates}{\href{../20261221-142348-rate-stability/proof.pdf}{the rate prediction note}}
+\newcommand{\clocknote}{\href{../20261221-141808-unmarked-clock/proof.pdf}{the clock note}}
+\newcommand{\kmax}{k_{\max}}
+\newcommand{\mean}{\overline R}
+{\color{ink}\huge\bfseries A hidden phase in the ordinary walk\par}
+{\large A single four-way prediction question sufficient for Assumption B\par}
+\medskip
+
+Run the ordinary stationary Toffoli walk once. Give the
+observer just the two complete ordered words.
+\begin{enumerate}
+\item Choose two distinct attempt numbers uniformly,
+secretly, and keep the earlier attempt.
+\item What is the starting position of its window
+\emph{modulo four}? Draw a location even on holds.
+No time, location, rank, trajectory or hold bit is given
+to the observer.
+\end{enumerate}
+A small adjustment for unequal residue class sizes makes
+chance success exactly $1/4$. Equivalently compare guessing
+the raw residue with guessing an independent residue
+having its actual probabilities.
+
+\section{Main finding}
+A stretched-exponential bound on the excess prediction
+probability of polynomial-size circuits implies Assumption B
+at the \emph{same} walk length $T=M^3$ and polynomial
+circuit size. The loss in the prediction advantage is polynomial in
+the width, so the exponent can be taken arbitrarily close
+to its original value. The reciprocal direction holds
+allowing a longer walk, $2T+1$ attempts.
+
+The earlier of two samples has a linearly decreasing
+probability in time. Reversing the endpoint words gives
+the increasing weights at no cost. A matrix identity
+then isolates a single change of rates at the start.
+Repeatedly applying the rate change eventually redraws
+every window in one residue class. Finally the lazy
+coins make it possible to remove the extra time at
+controlled cost.
+
+\status{Unresolved}
+This is a reduction. We do not know a proof that the
+hidden residue cannot be predicted at the required
+precision. The separate compiler theorem is still needed
+for the obfuscation implication.
+
+\newpage
+\section{Model and scores}
+Let $n\ge26$ be even, $d=n\binom{n-1}{2}$ and use all
+ordinary Toffoli gates with two distinct unordered
+positive controls and a different target. Products act
+rightmost first. Set
+\[
+  M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+  \mean=\frac1w\sum_{i=1}^{w}R_i,\qquad K=(\Id+\mean)/2 .
+\]
+Here $R_i$ uniformly redraws the four letters starting
+at $i$ at their old product, including self. There is
+no wrap. Independently at each attempt draw a uniform
+start and a fair bit. Hold on zero and apply its $R_i$
+on one. The root $X$ has the iid uniform word law
+$\pi$. Write $Y$ for the terminal word. All kernels
+act on column functions, in chronological order from
+left to right in their product.
+
+For a signed matrix $D$ write
+\[
+         [D,f]=\sum_{x,y}\pi(x)D(x,y)f(x,y).
+\]
+Testing with $f(y,x)$ replaces $D$ by $D^\top$, since
+$\pi$ is uniform. Every $R_i$ is symmetric and
+idempotent. Prepending a symmetric kernel in this
+bracket amounts to applying it to the first public
+word. Appending a kernel acts on the last word.
+
+\paragraph{The marked quantity.}
+At any length $m$, $\beta_m$ denotes the greatest
+absolute acceptance gap of a Boolean test given
+$(X,i,Y)$, for an independent uniform mark $i$,
+between the two endpoint kernels
+\[
+                             K^m,\qquad R_i K^m .
+\]
+Assumption B asks for $\beta_T\le2^{-n^\gamma}$
+eventually for each polynomial size budget and some
+fixed $0<\gamma<1$. The tests are classical nonuniform
+circuits with a single challenge. The quantitative
+bounds below specify changes of budget. For upper
+bounds on $\beta_m$ we can bound the gap for each
+fixed $i$, fixing $i$ as advice in the reduced test.
+
+\newpage
+\section{A balanced prediction problem}
+Use $m\ge2$ attempts. Choose two of the $m$ times
+uniformly without replacement and in secret. Number
+the attempts from $0$. The earlier index $j$ has law
+\[
+            p_j=\frac{2(m-1-j)}{m(m-1)},\qquad 0\le j<m .
+\]
+Let $C$ be the residue of the start at this index
+modulo four, using one-based window starts. Let
+$L_a=\{i:i\equiv a\bmod4\}$, $k_a=|L_a|$ and
+$\kmax=\max_a k_a$. Write $w=4k+2$. Classes $1,2$ have
+size $k+1$ and classes $0,3$ have size $k$.
+
+\paragraph{Balancing.}
+If $C\in\{1,2\}$ replace it by $C+2\bmod4$ with
+probability $1/(2(k+1))$ using an independent coin.
+Otherwise leave it unchanged. The resulting label $C'$
+is uniform, because each larger class contributes
+probability $1/(2w)$ to a smaller one. Define
+\[
+ e_m=\max_g\left(\Pr[g(X,Y)=C']-\tfrac14\right).
+\]
+The only inputs of the four-way circuit $g$ are $X,Y$.
+One could sample the label last, after the walk.
+
+Let
+\[
+ P_a=\frac1{k_a}\sum_{i\in L_a}R_i,\quad
+ Q_a=(\Id+P_a)/2,\quad H_a=Q_a-K.
+\]
+Given raw $C=a$, the selected attempt uses $Q_a$.
+All other attempts are independent ordinary attempts
+conditional on the earlier index. Therefore the
+conditional kernel minus the ordinary kernel is
+\begin{equation}\label{eq:J}
+              J_a=\sum_{j=0}^{m-1}p_j K^j H_a K^{m-1-j}.
+\end{equation}
+All $J_a$ have row sum zero. We use both orders of the
+endpoint pair. There is no assumption that $H_a$
+commutes with $K$.
+
+\newpage
+\begin{lemma}\label{lem:balance}
+For every Boolean test $f$ of the two words and every
+class $a$, with constant extra decision overhead,
+\[
+                     |[J_a,f]|\le8 e_m .
+\]
+Conversely $e_m$ is at most the maximum raw conditional
+gap over classes and Boolean tests with constant overhead.
+\end{lemma}
+\begin{proof}
+Write $\widetilde J_a$ for the conditional difference
+given $C'=a$. For a large class this is $J_a$.
+For a small class $a$ receiving mass from $b$,
+\[
+      \widetilde J_a=\frac{2k}{2k+1}J_a+
+                                \frac1{2k+1}J_b.
+\]
+Predict $a$ on acceptance of $f$ and use a uniform guess
+on rejection. The excess is $[\widetilde J_a,f]/4$.
+Complement $f$ for the other sign and fix the auxiliary
+guess by averaging. This bounds the absolute balanced
+difference by $4e_m$. Invert the displayed relation,
+at cost at most $1+1/k\le2$. Conversely the excess
+of any predictor is
+$\tfrac14\sum_a[\widetilde J_a,\mathbf1_{\{g=a\}}]$,
+which gives the last assertion by convexity.
+\end{proof}
+
+\paragraph{Equivalent raw-label formulation.}
+Let $\widehat C$ be independent of the two words with
+$\Pr(\widehat C=a)=k_a/w$. A predictor may be scored
+by
+\[
+               \Pr[g(X,Y)=C]-\Pr[g(X,Y)=\widehat C].
+\]
+This is at most the maximum raw gap. Conversely on
+acceptance predict $a$, otherwise predict an independent
+uniform class, using a complement for the desired sign.
+The difference for this rule is $(k_a/w)|[J_a,f]|$.
+Indeed a uniform guess makes identical contributions
+on rejection in both experiments. Thus balancing can
+be dispensed with at constant cost. With unequal
+class sizes one should specify the baseline. The
+raw comparison above subtracts the success of the
+\emph{same} prediction rule against an independent label.
+
+\newpage
+\section{An exact identity at the start of the walk}
+\begin{lemma}\label{lem:time}
+With $J=J_a$ and $H=H_a$,
+\begin{equation}\label{eq:identity}
+        \boxed{\quad H K^m=\frac m2 J K-
+               \frac{m-1}{2}KJ+\frac12 J^\top K .\quad}
+\end{equation}
+In particular every endpoint test of $H_aK^m$ has
+absolute signed gap at most $8m e_m$ with one ordinary
+step and constant decision overhead.
+\end{lemma}
+\begin{proof}
+Put $F=\sum_{j=0}^{m-1} K^j H K^{m-1-j}$. Symmetry of
+$H,K$ gives $J+J^\top=2F/m$. The successive coefficients
+of $\binom m2 J$ differ by one, ending at zero. Thus
+\[
+  \binom m2(J K-KJ)
+         =(m-1)H K^m-\sum_{j=1}^{m-1}K^j H K^{m-j}
+         =mH K^m-F K .
+\]
+Substitute for $F$ to obtain \eqref{eq:identity}.
+Each term on the right can be tested using the two
+given words, a possible exchange of their roles,
+and one fresh ordinary step on one of them.
+Lemma~\ref{lem:balance} and the sum $m$ of the absolute
+coefficients give the bound.
+\end{proof}
+
+\paragraph{Smallest case.}
+For $m=2$, $J=HK$ and $J^\top=KH$. The last two
+terms cancel exactly. For general $m$ the order of
+the two chosen times is doing work. If one used a
+uniform attempt instead, $F/m$ would be symmetric,
+and its commutator with $K$ would give only the
+difference between the two boundary terms. The
+decreasing weights provide the additional identity.
+
+\paragraph{Relation to the rate question.}
+The derivative and neighboring horizons in \rates\
+also isolate an initial change of rates. Here the
+weighted incidence of a real internal attempt and
+time reversal suffice. This experiment uses the
+unmodified stationary walk at just one fixed horizon.
+
+\newpage
+\section{From one phase to any mark}
+Let $N\ge1$ be an auxiliary number of steps. For
+$i\in L_a$ define $D_i=\Id-R_i$.
+
+\begin{lemma}\label{lem:clean}
+For any nonnegative $u$ and Boolean endpoint test $f$,
+\[
+   \left|[D_i K^{m+N+u},f]\right|
+       \le 16mN e_m+\exp(-N/(2\kmax)).
+\]
+The predictor needs at most $N+u+2$ simulated steps
+in addition to one evaluation of $f$.
+\end{lemma}
+\begin{proof}
+Write $Q=Q_a$. Telescope
+\[
+        (Q^N-K^N)K^m
+          =\sum_{j=0}^{N-1} Q^j (Q-K)K^m K^{N-1-j}.
+\]
+Test after multiplying by $D_i$ on the left and $K^u$
+on the right. Expand $D_i$ into its two terms. Each
+summand costs at most $16m e_m$ by
+Lemma~\ref{lem:time}. Prefixes are simulated in reverse
+order on the first public word and suffixes in forward
+order on the second.
+
+All starts in $L_a$ are disjoint. Thus $R_i$ commutes
+with every term used by $Q$, and $D_i$ annihilates
+any sequence of these steps containing a redraw at
+$i$. The probability of no such redraw in $N$ steps
+is $(1-1/(2k_a))^N$. On that event the absolute test
+gap of the two remaining probability laws is at most
+one. This bounds $[D_i Q^N K^{m+u},f]$ in absolute
+value and proves the lemma.
+\end{proof}
+
+At this point the desired comparison is proved at a
+slightly later time, for example $m+4wn$. The marked
+game in \main\ specifies $T=M^3$ exactly. We next
+remove the extra time. Only ordinary lazy steps are
+used to do so.
+
+\newpage
+\section{Recovering the prescribed time}
+For a matrix $D$ write
+$\|D\|_{\infty}=\max_x\sum_y |D(x,y)|$. This norm is
+submultiplicative and equals one for Markov kernels.
+\begin{lemma}\label{lem:smooth}
+For $1\le r\le m$ and $N\ge1$,
+\[
+       \|(\Id-K^N)^r K^m\|_{\infty}
+            \le (2N\sqrt{r/m})^r .
+\]
+\end{lemma}
+\begin{proof}
+For $l\ge1$ the coefficients of $K^l$ in powers
+of $\mean$ are the binomial probabilities
+$p_j=2^{-l}\binom lj$. Since $\Id-K=(\Id-\mean)/2$,
+\[
+  \|(\Id-K)K^l\|_{\infty}
+          \le\tfrac12\sum_j|p_j-p_{j-1}|
+          =\max_j p_j\le\sqrt{2/(l+1)} .
+\]
+Extend the probabilities by zero on both sides.
+The equality is unimodality. For the last bound,
+the central coefficient for $l=2a$ equals
+$\prod_{i=1}^a(1-1/(2i))\le1/\sqrt{a+1}$
+by the harmonic sum. For $l=2a+1$ taking another
+fair coin cannot increase the maximum.
+
+Telescope $\Id-K^N$ into $N$ differences to get
+$\|(\Id-K^N)K^l\|_\infty\le N\sqrt{2/(l+1)}$.
+Allocate $l=\lfloor m/r\rfloor$ ordinary steps to
+each of the $r$ factors. The remaining steps are
+contractions, and $l+1\ge m/r$. This proves the
+displayed bound.
+\end{proof}
+
+The high difference is small uniformly in the initial
+word. In particular neither stationarity within a
+permutation fiber nor mixing across the fiber is
+required for this estimate. The lazy coin supplies
+the necessary smoothing in time.
+
+\newpage
+\subsection*{First bound by consecutive future times}
+For any $1\le r\le m$, the binomial theorem gives
+\[
+ K^m=\sum_{j=1}^r(-1)^{j-1}\binom rj K^{m+jN}
+                                      +(\Id-K^N)^r K^m .
+\]
+By Lemmas~\ref{lem:clean} and \ref{lem:smooth}, at the
+appropriate polynomial simulation cost for $r,N$
+polynomial,
+\begin{equation}\label{eq:first}
+ \beta_m\le 2^r\big(16mN e_m+e^{-N/(2\kmax)}\big)
+                               +2(2N\sqrt{r/m})^r .
+\end{equation}
+One can fix the summand, the sign and all simulated
+coins in the reduction. The factor $2^r$ concerns the
+advantage, without a requirement to execute $2^r$ tests.
+
+At $m=T$, taking $N=4wn$ and $r=\lceil n^\gamma/
+\log n\rceil$ suffices for a stretched-exponential
+implication. We give a sharper argument because the
+factor $2^r$ here can be avoided.
+
+\section{Polynomial loss at the original horizon}
+\begin{theorem}\label{th:poly}
+For $m\ge2$, $1\le r\le m$, $J_0\ge1$ and an absolute
+constant $C$, there is a size bound
+$s'=s+\poly(n,m,r,J_0)$ such that
+\begin{equation}\label{eq:poly}
+ \boxed{\quad\begin{aligned}
+ \beta_m(s)\ \le\ & Cwmr\,e_m(s')\\
+     &+Cwr\left(Cwr\sqrt{r/m}\right)^r
+         +Cr\exp(-J_0/(4w)).
+ \end{aligned}\quad}
+\end{equation}
+In particular for $m=T$, $r=n$ and $J_0=8wn$,
+\[
+           \beta_T(s)\le \poly(n)\,e_T(s')+e^{-\Omega(n)}.
+\]
+Only the same two public words are needed in the
+prediction problem, with no auxiliary oracle.
+\end{theorem}
+
+\newpage
+\subsection*{The recurrence}
+Fix $i\in L_a$ and write $Q=Q_a$, $H=Q-K$, $D=\Id-R_i$.
+Define
+\[
+           F_j=D Q^j K^m,\qquad
+           E_j=F_{j+1}-F_j K=D Q^j H K^m.
+\]
+Our target is $F_0$. For $q=1-1/(2k_a)$ let $Q_-$ be
+the conditional one-step law of $Q$ given that $i$
+is not redrawn. By commutation inside this phase,
+\begin{equation}\label{eq:decay}
+                     D Q^j=q^j D Q_-^j .
+\end{equation}
+In particular $\|D Q^j\|_\infty\le2q^j$. More importantly,
+any test of $E_j K^u$ for $u\ge0$ costs at most
+$16m q^j e_m$, by the same prefix and suffix simulation
+as in Lemma~\ref{lem:clean}. The factor $q^j$ is retained
+even for this computational estimate.
+
+We will use polynomials $p_j(x)$ in nonnegative powers
+of $x$, with $p_{-1}(x)=1$, satisfying formally
+\[
+       p_j(x)\equiv x^{-j-1}\pmod{(x-1)^r}.
+\]
+This notation means agreement of derivatives at $1$
+through order $r-1$. There is no inverse transition
+kernel. The exact telescoping identity is
+\begin{equation}\label{eq:tel}
+ F_0=-\sum_{j=0}^{J_0-1} E_j p_j(K)
+       +F_{J_0}p_{J_0-1}(K)
+       +\sum_{j=0}^{J_0-1} F_j\big(p_{j-1}(K)-K p_j(K)\big).
+\end{equation}
+Indeed expand $E_j$ and cancel the two sums.
+The first term will be tested via the hidden phase.
+The second is small by \eqref{eq:decay}. For the
+third, each polynomial in parentheses has a zero of
+order at least $r$ at one. The smoothing from $K^m$
+then applies. We need an explicit bound on coefficient
+sizes in all three terms.
+
+\newpage
+\subsection*{Interpolation in the exponent}
+Write $|p|_1$ for the sum of absolute coefficients of
+a polynomial. Use the $r$ distinct nonnegative integer
+nodes $t_l=w l^2$ for $1\le l\le r$. For each $j\ge0$
+let
+\[
+   p_j(x)=\sum_{l=1}^r c_{j,l} x^{t_l},\qquad
+   c_{j,l}=\prod_{a\ne l}\frac{-(j+1)-t_a}{t_l-t_a}.
+\]
+These are Lagrange coefficients for evaluation at
+$-(j+1)$ in the exponent variable. For every $v<r$
+the coefficient of $(x-1)^v$ in $x^t$ is
+$\binom tv$, a polynomial in $t$ of degree $v$ also
+for negative $t$ as a Taylor coefficient. This proves
+the required agreement at $1$.
+
+At evaluation point zero the absolute coefficient of
+node $l$ is
+\[
+       \prod_{a\ne l}\frac{a^2}{|l^2-a^2|}
+            =\frac{2(r!)^2}{(r-l)!(r+l)!}\le2 ,
+\]
+by factoring $l^2-a^2$. At $-(j+1)$ the extra factor
+is bounded by $\prod_{a\ge1}(1+z/a^2)$ for $z=(j+1)/w$.
+For $z>0$ the log of this product is at most
+\[
+ \int_0^\infty \log(1+z/u^2)\,du
+       =\sqrt z\int_0^\infty \log(1+1/v^2)\,dv
+       \le C_0\sqrt z .
+\]
+Use monotonicity on the unit intervals. The last
+integral is finite by bounding near zero with
+$\log 2-2\log v$ and above one with $v^{-2}$.
+Thus $|p_j|_1\le2r e^{C_0\sqrt{(j+1)/w}}$.
+As $q^j\le e^{-j/(2w)}$, completing a square gives
+\begin{equation}\label{eq:cost}
+ q^j\big(|p_j|_1+|p_{j-1}|_1\big)
+                    \le C r e^{-j/(4w)} ,
+\end{equation}
+including $j=0$. The sum of the right side is $O(wr)$.
+
+\newpage
+\subsection*{A Taylor bound for powers of a Markov kernel}
+If $g$ is a polynomial of degree at most $L$ vanishing
+to order $r$ at $1$, then
+\begin{equation}\label{eq:taylor}
+        \|g(K)K^m\|_\infty
+        \le |g|_1 \binom Lr (2\sqrt{r/m})^r .
+\end{equation}
+To verify this, for an integer $t\ge r$ expand
+\[
+ x^t=\sum_{v=0}^{r-1}\binom tv(x-1)^v+
+ (x-1)^r\sum_{b=0}^{t-r}\binom{t-1-b}{r-1}x^b .
+\]
+The case $r=1$ is the geometric sum. Replacing
+$x^b$ in the remainder by $1+(x-1)\sum_{j<b}x^j$
+and summing binomials proves the next order.
+For $t<r$ the remainder vanishes. The nonnegative
+remainder coefficients after removing $(x-1)^r$
+sum to $\binom tr$. On combining the monomials of $g$
+the lower Taylor terms vanish. Apply contraction of
+each $K^b$ and Lemma~\ref{lem:smooth} with $N=1$.
+
+\begin{proof}[Proof of Theorem~\ref{th:poly}]
+Apply a Boolean test to \eqref{eq:tel}. For the first
+term expand $p_j$, use the computational bound following
+\eqref{eq:decay}, then sum \eqref{eq:cost}. The result
+is at most $C mwr e_m$. The terminal term has row
+norm at most $2q^{J_0}|p_{J_0-1}|_1$, at most
+$Cr e^{-J_0/(4w)}$.
+
+For each remaining summand set
+$g=p_{j-1}-x p_j$. This has the required order of
+vanishing and degree at most $L=wr^2+1$.
+Use \eqref{eq:decay}, \eqref{eq:taylor} and
+$\binom Lr\le(eL/r)^r$ to bound its row norm by
+\[
+          2q^j(|p_{j-1}|_1+|p_j|_1)
+                                  (Cwr\sqrt{r/m})^r .
+\]
+Sum by \eqref{eq:cost}. This proves \eqref{eq:poly}
+for each mark and hence also on averaging.
+
+\newpage
+At $m=M^3$ and $r=n$,
+$wr\sqrt{r/m}=O(n^{-1/2})$. The middle error is
+$e^{-\Omega(n\log n)}$ and the last is $e^{-\Omega(n)}$
+for $J_0=8wn$.
+
+For the budget, each reduced test simulates at most
+$J_0+wr^2+O(1)$ steps. It fixes a summand, its sign
+and the private coins by averaging. A single uniform
+redraw can enumerate the $d^4$ ordered words and
+compare products on the at most 24 active wires. The
+private ranks and index choices have polynomial bit
+length. For example reduce an integer uniform on a
+range of size $(d^4)!$ modulo a fiber size. Conditional
+phase steps avoiding one specific redraw can be
+generated by a uniform choice among $2k_a-1$ remaining
+start-bit pairs. Such private randomness can always be
+fixed in the Boolean circuit bound. No circuit estimates
+a conditional probability or evaluates an inverse.
+The coefficient sizes enter the analytic bounds on
+expectations, and only the specified polynomial
+simulation cost enters $s'$.
+\end{proof}
+
+\section{The converse with a longer horizon}
+\begin{proposition}\label{prop:conv}
+For $m\ge2$ and $0\le t\le\lfloor(m-1)/2\rfloor$,
+with polynomial overhead for $m$ polynomial,
+\[
+                         e_m\le4\beta_t .
+\]
+This holds for \emph{any} law of the secret time
+independent of the walk, including uniform.
+\end{proposition}
+\begin{proof}
+For each term $K^j H_a K^{m-1-j}$ transpose if
+necessary so the longer side, of length at least $t$,
+is on the right. Simulate both extra stretches on the
+given words, in reverse order on the left. It remains
+to test $H_aK^t$. Write
+\[
+  2H_a=\frac1{k_a}\sum_{i\in L_a}(R_i-\Id)
+                   -\frac1w\sum_i(R_i-\Id).
+\]
+The first term costs at most $(w/k_a)\beta_t$ by
+using the marked test only on that class. The second
+costs $\beta_t$ by ignoring the mark.
+
+\newpage
+Average over times and use $(1+w/k_a)/2\le4$.
+The converse part of Lemma~\ref{lem:balance} completes
+the argument.
+\end{proof}
+
+\paragraph{Consequences.}
+The original B at $T$ implies the hidden phase property
+at $2T+1$. The hidden phase property at $T$ for the
+earlier of two times implies B at $T$ itself. Neither
+direction requires a larger than polynomial circuit
+budget. The reverse bound does not establish a
+same-horizon equivalence.
+
+\section{What if the secret time is uniform?}
+Let $u_m$ be the excess in the same four-way prediction
+experiment when the attempt is uniformly chosen from
+all $m$ attempts. This amounts to testing one random
+entry of the empirical distribution of attempted
+locations modulo four. The order of attempts is not
+needed to define the prediction label.
+
+\begin{theorem}\label{th:uniform}
+For $m=T$, let $b_0=m^2n^4$ and $t=2b_0+m-1$.
+At polynomial size with polynomial overhead,
+\[
+                \beta_t\le\poly(n)\,u_m+e^{-\Omega(n)} .
+\]
+The same argument works for any polynomially bounded
+$m\ge2$ if $b_0$ is increased to a multiple of $m$
+at least $m^2 n^4+M^3$. Thus a stretched-exponential
+bound for the uniform-time prediction at $T$ suffices
+for the compiler using a longer polynomial walk.
+\end{theorem}
+
+The proof uses the commutator from the uniform average.
+It lets us move a whole block $K^m$ from one side of
+a phase change to the other. The extra time smooths
+both sides enough to interpolate shorter powers from
+multiples of $m$. This is where the horizon is paid.
+We make no claim of an optimal time.
+
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{th:uniform}]
+Fix a phase and write $H=Q_a-K$ and
+\[
+           U=\frac1m\sum_{j=0}^{m-1} K^j H K^{m-1-j} .
+\]
+Lemma~\ref{lem:balance} now bounds tests of $U$ by
+$8u_m$. The exact identity
+\[
+                  H K^m-K^m H=m(U K-K U)
+\]
+bounds tests of this commutator by $16m u_m$.
+Both estimates still apply if either matrix is
+multiplied on either side by any polynomial number
+of ordinary walk steps, by simulating the additional
+steps. Moving $a$ whole blocks of $m$ steps across
+$H$ therefore costs at most $16am u_m$ by telescoping.
+
+\paragraph{Short shifts on a long background.}
+For each $0\le j<m$ choose a polynomial
+\[
+         p(x)=\sum_{l=1}^r c_l x^{m l^2},\qquad r=n,
+\]
+by interpolating evaluation at $j$ in the exponent
+variable from the nodes $m l^2$. As on page 10 the
+polynomial $p(x)-x^j$ vanishes to order $r$ at one.
+Each $|c_l|\le2$, since $0\le j<m$ only decreases
+the coefficient magnitudes from evaluation at zero.
+By \eqref{eq:taylor} with smoothing length $b_0$,
+\begin{equation}\label{eq:short}
+      \|(K^j-p(K))K^{b_0}\|_\infty
+      \le(2r+1)(Cmr\sqrt{r/b_0})^r
+      =:\zeta\le e^{-\Omega(n\log n)}.
+\end{equation}
+The same bound holds on the other side since these
+matrices commute. Symmetry also bounds the column
+norm. The nodes and all simulated lengths are
+polynomial, and the sum of absolute coefficients
+is at most $2r$.
+
+\newpage
+\paragraph{Moving a partial block.}
+Consider an individual summand of $K^{b_0}U K^{b_0}$,
+before the factor $1/m$:
+\[
+                 K^{b_0+j} H K^{b_0+m-1-j}.
+\]
+Replace $K^j$ on the left by $p(K)$ at row-norm cost
+at most $2\zeta$ since $\|H\|_\infty\le2$. Each term
+of $p$ has exponent a multiple of $m$. Move it
+through $H$ to the right by the commutator estimate,
+costing at most $32mr^3 u_m$ in the signed test gap.
+Replace $p(K)$ on the right back by $K^j$, using
+\eqref{eq:short} at cost at most $2\zeta$ again.
+The result is
+\[
+                       K^{b_0} H K^{b_0+m-1},
+\]
+independent of $j$. Averaging, this last expression
+has absolute test gap at most
+$8u_m+32mr^3 u_m+4\zeta$. Finally move the $b_0/m$
+whole blocks on its left to the right, paying
+$16b_0 u_m$. We have shown
+\[
+                 |[H K^t,f]|
+         \le (8+32mr^3+16b_0)u_m+4\zeta .
+\]
+
+\paragraph{Recover each mark.}
+The proof of Theorem~\ref{th:poly} from page 9 onward
+only uses the bound $8m e_m$ for tests of $H_aK^m$.
+Apply the proof at time $t$ with this input replaced
+by the last display for each phase. Since $t\ge M^3$,
+$r=n$ and $J_0=8wn$ give the same bounds on both
+remaining errors. All required estimates allow a
+polynomial number of simulated transitions on either
+side, so the resulting circuit size is polynomial.
+This proves the theorem.
+\end{proof}
+
+\paragraph{Why the longer time is useful.}
+At a uniform time no asymmetric weights need to be
+encoded in the label. The observer is trying to learn
+one spatial frequency in a completely ordinary
+schedule. The extra polynomial length is paid in the
+conclusion, with no change in the prediction sample.
+
+\newpage
+\section{An equivalent correlation problem}
+Write $N_a$ for the number of attempts with start in
+$L_a$, counting even the locations sampled on holds.
+The $m$ starts are independent uniform with no reference
+to any hidden rates. Conditional on the entire
+trajectory with its starts, a uniform secret time
+has class probabilities $N_a/m$. For any Boolean
+endpoint score $f$ we therefore have exactly
+\begin{equation}\label{eq:cov}
+ \E\left[\left(\frac{N_a}{m}-\frac{k_a}{w}\right)f(X,Y)\right]
+                           =\frac{k_a}{w}[U_a,f],
+\end{equation}
+where $U_a$ is the uniform average on page 14.
+Thus the uniform-time premise can be phrased entirely
+as a correlation bound for empirical frequencies.
+No extra prediction label need be implemented.
+
+\begin{proposition}\label{prop:equiv}
+Allow the choice of a polynomial walk length, keep
+the native $n,M,w$ and classical polynomial circuit
+budget, and ask for some fixed stretched-exponential
+accuracy. The following existence statements are
+equivalent.
+\begin{enumerate}
+\item Assumption B with that freedom in the length.
+\item The earlier-of-two hidden phase prediction bound.
+\item The uniform hidden phase prediction bound.
+\item The absolute correlations in \eqref{eq:cov}
+are small for all four phases and all such tests.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Proposition~\ref{prop:conv} gives both prediction
+properties from the first using $2t+1$ attempts.
+Theorem~\ref{th:uniform} gives the first from the third.
+For the second use Lemma~\ref{lem:clean} with $N=4wn$,
+allowing this extra length. Finally
+Lemma~\ref{lem:balance} and \eqref{eq:cov} compare the
+last two at constant cost because $k_a/w$ is bounded
+below. When necessary one may choose a new slightly
+smaller positive exponent to absorb polynomial factors.
+\end{proof}
+As usual a variable horizon for a uniform construction
+must be efficiently specified. The transformations
+of the horizon above preserve this property.
+
+\newpage
+\section{An adaptive schedule consequence}
+Suppose an observer sees both endpoints of an ordinary
+run of length $L$ and has query access to the list of
+$L$ start-bit pairs. Repeated queries give the same
+entry. Compare the true list with an independent fresh
+list of the same length having the same iid law.
+The values sampled for the new quadruples are always
+private. Queries can depend on both endpoints and all
+previous answers.
+
+\begin{theorem}\label{th:adaptive}
+Suppose $q+1$ disjoint deterministic intervals of
+length $t$ fit inside the $L$ attempts. The gap for
+every observer making at most $q$ schedule queries is
+bounded by
+\[
+                        2(q+1)(L-t)w\,\beta_t
+\]
+with polynomial circuit overhead for polynomial $q,L$.
+More generally, with $p$ such designated intervals the
+bound $2p(L-t)w\beta_t$ applies whenever the observer
+always leaves at least one of the $p$ intervals unread.
+\end{theorem}
+\begin{proof}
+Fix one designated interval. First give the observer
+the entire list of entries \emph{outside} this interval.
+For each fixed outside list, the true endpoint kernel
+is its prefix of identity or redraw matrices, then
+$K^t$, then its suffix of identity or redraw matrices.
+For the independent list the endpoint kernel is $K^L$.
+
+Starting from the unchanged central interval, replace
+successive neighboring steps by $K$, moving outwards
+in both directions. Each such replacement costs at
+most $2w\beta_t$. Indeed a fixed marked comparison
+costs at most $w\beta_t$ by using only that one mark
+in the uniform experiment. This compares a specified
+redraw with identity, and averaging gives the same
+bound between $K$ and identity. The comparison works
+on the other side by time reversal. All remaining
+prefix and suffix matrices can be simulated on the
+two public words around the unchanged stretch.
+The outside list is fixed as advice in each comparison.
+Average the resulting bound $2(L-t)w\beta_t$ over
+its common iid law.
+
+\newpage
+For the adaptive observer partition acceptance by the
+index of the \emph{first unread} designated interval
+in their prescribed order. For the summand assigned
+to interval $a$, use just the outside list from the
+preceding comparison. Run the observer, rejecting
+immediately if it asks for an entry in interval $a$.
+At completion require acceptance and that every
+earlier designated interval was queried. This event
+has exactly the desired probability in each experiment.
+No answer in interval $a$ is needed. Sum over the $p$
+possible indices. The case $p=q+1$ follows because
+each query can touch at most one designated interval.
+\end{proof}
+
+\paragraph{How much can be revealed?}
+At horizon $(q+1)T$ even $q$ adaptively selected entries
+can be exposed under B. An observer leaving a fixed
+interval of $T$ steps untouched can instead see
+\emph{every} other start and bit. This is a joint
+statement about the actual answers. It does not give
+the observer the ranks or intermediate words.
+
+\paragraph{One query gives the reverse reduction.}
+Pick the earlier of two distinct uniform times, read
+its start, apply the balancing rule and check the
+guess of a four-way predictor based on the endpoints.
+The acceptance gap is exactly its excess because an
+independent list gives success probability $1/4$.
+Consequently hiding one query at time $T$ implies B at
+$T$ by Theorem~\ref{th:poly}. Theorem~\ref{th:adaptive}
+gives the reverse implication at time $2T$.
+One can also take a single fixed uniform secret index
+and compare via Theorem~\ref{th:uniform}.
+
+\paragraph{Exposing the ranks would change the experiment.}
+The proof conditions on a fixed list of locations and
+bits. Each redraw, still averaged over its representative
+choice, is a symmetric transition preserving $\pi$.
+Fixing the rank would no longer give that argument.
+All claims in this section concern only locations and
+bits.
+
+\newpage
+\section{Proved cases of the prediction bound}
+Let $W$ be any observation of the terminal word which,
+jointly with the entire root and schedule, is within
+$\epsilon$ in total variation of replacement by an
+independent reference value. Then both prediction
+experiments from $(X,W)$ have excess at most $\epsilon$.
+Indeed the balanced class is drawn using the schedule
+and fresh coins. It is uniform and independent of $X$.
+After the replacement it is independent of the
+observation as well. A prediction success probability
+can change by at most $\epsilon$. The same observation
+also gives a gap of at most $2\epsilon$ for the
+adaptive schedule experiment, since one may replace
+in both worlds.
+
+The following proofs provide such observations at
+the native time.
+\begin{itemize}
+\item Theorem 6 of
+\href{../20261221-143057-diffusive-hidden-pairs/proof.pdf}{the diffusive pair note}
+conditions on data containing the whole schedule.
+It allows order $n^2$ suitably separated sums of
+all gate multiplicities at a fixed odd prime. The
+conditional character bound there remains valid when
+the schedule is retained, since it is in those data.
+\item Theorem 1 of
+\href{../20261221-143805-parity-triples/proof.pdf}{the parity note}
+allows order $n/\log n$ separated binary sums of all
+gate counts, with the schedule included, for its
+prescribed family of columns. Its even-modulus
+extension also works with the schedule.
+\item Equation (11) in
+\href{../20261220-201327-boolean-agreement/proof.pdf}{the Boolean agreement note}
+protects order $M$ positional bits from counts at
+specified subsets of slots. The order-choice data
+retain the entire schedule and all exact gate counts.
+\end{itemize}
+The comparisons in this paragraph use columns fixed
+in advance or chosen only from the public root and
+independent coins. They do not encode the secret
+schedule in the observation rule. The observer retains
+the original word in full. These estimates are proofs
+for restricted observations, and no implication for
+arbitrary processing of the complete other word follows.
+
+\newpage
+\section{Route to the compiler}
+\paragraph{Sufficient prediction assumption.}
+For some fixed $0<\gamma<1$ and every polynomial
+circuit budget, suppose eventually at every even
+width that the excess over $1/4$ in the experiment
+of page 3 at $m=T$ is at most $2^{-n^\gamma}$.
+Theorem~\ref{th:poly} supplies Assumption B with any
+slightly smaller positive exponent. There is a second
+sufficient premise using a uniform time, or equally
+\eqref{eq:cov}. Theorem~\ref{th:uniform} then supplies
+the marked bound for $2T^2n^4+T-1$ ordinary attempts.
+
+\paragraph{Using the marked bound.}
+For a length-$l$ inserted word and a path of $s$ legal
+edits the chosen-edge reduction of \main\ costs
+\[
+                           s\,d^l w/(M-l+1)
+\]
+times the marked gap. It applies at either horizon.
+Conditional on the separate Boolean compiler and path
+bound there, the length is polynomial in the circuit
+description size and the logarithm of the number of
+edits is polynomial as well. Taking the physical width
+a sufficiently large fixed power of the description
+size plus the security parameter absorbs the loss.
+Changing the number of attempts to the longer polynomial
+does not change correctness or this loss. The strict
+polynomial simulation with capped rejection can use
+the same $n^2$ trials per local draw, since the total
+number of draws remains polynomial.
+
+\paragraph{What a hardness argument would have to prove.}
+The new label concerns an ordinary sample at iid
+stationarity with neither location nor auxiliary
+parameter supplied. For the uniform version it is
+enough to control just four first moments against
+all efficient endpoint tests. The result is a
+worst-case marked-to-average prediction reduction
+when composed with the chosen-edge reduction. It is
+not a reduction from the worst-case hardness of
+circuit equivalence to the hardness of this prediction
+problem. Hardness of estimating a posterior probability
+to many digits would also require a separate argument
+to imply small prediction advantage.
+
+\newpage
+\section{One balanced bit suffices with a longer walk}
+\label{sec:bit}
+There is a simpler prediction question when the
+compiler is allowed a polynomial horizon. The time
+is uniform and the target is exactly one fair bit,
+with no additional balancing or public index.
+
+Color the starts by
+\[
+  \chi(i)=
+  \begin{cases}
+     +1 & i\bmod8\in\{2,3,4,5\},\\
+     -1 & i\bmod8\in\{6,7,0,1\}.
+  \end{cases}
+\]
+As $n$ is even, $w=2n^4+2\equiv2\bmod8$. Reflection
+$i\mapsto w+1-i$ exchanges the two colors. Each has
+$w/2$ starts. An initial or final run can be truncated.
+Every full run consists of four consecutive starts.
+Runs of the same color have disjoint sets of slots
+touched by their four-slot windows, since there are
+four intervening starts of the other color.
+
+\begin{theorem}\label{th:bit}
+On the ordinary stationary trajectory of length $m=T$,
+draw an independent uniform index $J$ from the $m$
+attempts. Let $I_j$ denote the random start at attempt
+$j$, even on holds. Define
+\[
+       a_m=\max_g\left(\Pr[g(X,Y)=\chi(I_J)]-\tfrac12\right),
+\]
+where $g$ takes values $\pm1$ with no input other than
+the two ordered words. For an explicit polynomial
+length $t_*$ given on page 24,
+\[
+                 \beta_{t_*}\le\poly(n)\,a_T+e^{-\Omega(n)}
+\]
+with polynomial circuit overhead. Equivalently one
+may assume a correlation bound for
+\begin{equation}\label{eq:onebit}
+            \E\left[f(X,Y)\frac1T\sum_{j=1}^T\chi(I_j)\right]
+\end{equation}
+against all Boolean endpoint tests. Its largest
+absolute value equals $a_T$.
+\end{theorem}
+
+\newpage
+\subsection*{Proof of the binary reduction}
+Let $G_+,G_-$ be the sets of starts of the two colors,
+each of size $k=w/2$. For one chosen color define
+\[
+      Q=\tfrac12\Id+\tfrac1{2k}\sum_{i\in G}R_i,
+       \qquad H=Q-K .
+\]
+The two possible $H$ matrices are negatives of each
+other. At uniform time the conditional kernel given
+the chosen color differs from $K^m$ by
+\[
+                      U=\frac1m\sum_{j=0}^{m-1}
+                                       K^j H K^{m-1-j}.
+\]
+Predict the positive label when $f$ accepts and the
+negative label otherwise. The signed excess equals
+$[U_+,f]$, since the two conditional kernels differ
+by $2U_+$. It also equals \eqref{eq:onebit} by conditioning
+on the schedule. Complementing the predictor gets
+the absolute value.
+
+The argument of pages 14--15 through the comparison
+for $HK^t$ used only symmetry, the uniform average,
+the Markov property of $Q$ and the smoothing of $K$.
+There was no commutation within a class in that
+calculation. Thus for $b_0=T^2n^4$ and $t=2b_0+T-1$,
+\begin{equation}\label{eq:binaryrate}
+                |[HK^t,f]|\le\poly(n)\,a_T+
+                                         e^{-\Omega(n\log n)}.
+\end{equation}
+This holds for either color.
+
+We need to replace the commuting calculation of
+Lemma~\ref{lem:clean}. With a fixed color every run
+contains $h\le4$ starts. Their union has length
+$h+3\le7$, and no window in a different run of that
+color ever touches the union. While $Q$ can have
+many invariant subspaces, it is enough to mix within
+one connected component of a single run.
+
+\newpage
+\subsection*{A finite local estimate independent of the global walk}
+Fix mark $i$ and use its color. On the run containing
+$i$ use the marginal kernel per global $Q$ attempt
+\[
+        L=\left(1-\frac{h}{2k}\right)\Id+
+                        \frac1{2k}\sum_{j\ {\rm in\ run}}R_j .
+\]
+It is symmetric and lazy. On any communicating
+component there are $s_0\le d^7$ states, with uniform
+law. Every positive off-diagonal transition has
+probability at least $p=1/(2k d^4)$.
+
+For $s_0\ge2$ its gap is at least $p/s_0^2$.
+Indeed join each ordered pair by a simple path of
+length at most $s_0-1$. Cauchy--Schwarz bounds the
+squared difference by $s_0$ times the sum of squared
+differences over all unordered positive edges. The
+variance is half the mean pairwise squared difference,
+and the Dirichlet form is at least $p/s_0$ times
+that edge sum. This proves even the claimed conservative
+bound. A singleton has zero discrepancy starting there.
+
+\paragraph{Keeping all outside letters.}
+A marginal mixing bound alone would not ensure that
+the rest of the circuit could be retained. Condition
+instead on which of the $N$ attempts of $Q$ select
+the given run for a nonhold, and on all other choices
+and rank seeds \emph{outside} this run. The conditional
+evolution inside it consists of $D$ independent steps
+of
+\[
+                   L_0=\frac1h\sum_{j\ {\rm in\ run}}R_j
+\]
+where initially $D\sim\operatorname{Bin}(N,h/(2k))$.
+The conditional exterior trajectory never depends on
+the internal changes. Each $R_j$ is a projection,
+so $L_0$ is positive semidefinite even without a hold.
+Its edge probabilities on the same components are
+at least $1/(h d^4)$, and its gap there is at least
+$1/(h d^{18})$ by the same calculation.
+
+\newpage
+On a component of size $s_0$ the total variation
+distance to its uniform law after $D$ such steps from
+any starting state is bounded by
+\[
+              \tfrac12\sqrt{s_0}\,(1-1/(h d^{18}))^D.
+\]
+Use the mean-zero $L^2$ contraction on densities
+relative to uniform and then Cauchy--Schwarz. The
+two starting laws before and after the specified
+$R_i$ belong to the same component. Conditional on the
+chosen times, the exterior has the same output law
+for the two inputs. The component comparison and
+the binomial moment formula therefore imply, for
+every starting word,
+\[
+ \TV\big(Q^N(x,\cdot),(R_i Q^N)(x,\cdot)\big)
+      \le d^{7/2}\left(1-\frac1{2k d^{18}}\right)^N
+      \le d^{7/2} e^{-N/(2k d^{18})}.
+\]
+This derivation applies separately to the two colors.
+Choose the polynomial length
+\[
+       N=4wn d^{18},\qquad
+       t_*=2T^2n^4+T-1+4wn d^{18}.
+\]
+The error above is $e^{-\Omega(n)}$. Telescope
+$(Q^N-K^N)K^t$ as in Lemma~\ref{lem:clean}. Each of
+the $N$ summands is controlled by \eqref{eq:binaryrate}
+with polynomial simulation overhead. Multiplying on
+the left by $\Id-R_i$ costs a factor two. The local
+comparison above controls the remaining
+$(\Id-R_i)Q^NK^t$ term. This proves
+Theorem~\ref{th:bit}. \hfill$\square$
+
+\paragraph{A shorter choice if time order is allowed.}
+When the hidden index is the earlier of two distinct
+times instead, apply Lemma~\ref{lem:time} directly
+to the chosen color, at cost $m$ times the binary
+prediction excess. The same proof then gives the
+marked bound at time $T+4wn d^{18}$. Both horizons
+are conservative. They are polynomial in physical
+width, with a large degree coming from the local
+component count.
+
+\newpage
+\subsection*{Interpretation and reverse direction}
+The label in Theorem~\ref{th:bit} is the sign of a
+fixed periodic coloring at one random attempt. In
+particular the correlation in \eqref{eq:onebit} is
+with a sum of independent fair signs before observing
+the two words. It is the \emph{signed fraction}, not
+the sign of the sum, that appears in that equation.
+
+Proposition~\ref{prop:conv} applies to a color class of
+size $w/2$ with the factor $(1+w/k)/2=3/2$ in its
+proof. For either sampling rule in this section,
+\[
+                        a_{2t+1}\le\tfrac32\beta_t
+\]
+with polynomial overhead. Thus the existence of a
+polynomial horizon for the one-bit prediction statement
+is equivalent to the corresponding existence of a
+horizon for B. For a general starting polynomial
+horizon $m$, take $b_0$ divisible by $m$ and at least
+$m^2n^4+M^3$ as in Theorem~\ref{th:uniform}.
+The binary cleaning step is unchanged.
+
+\paragraph{Which version to use.}
+For a proof about the specified horizon $T$ in
+\main, Theorem~\ref{th:poly} uses the four classes
+modulo four and an earlier-of-two time. For the
+conditional existence of an obfuscator, a bound on
+the single quantity \eqref{eq:onebit} at $T$ suffices
+with the longer polynomial release. Either experiment
+keeps both complete endpoint words. Neither assumes
+uniformity given a global circuit product.
+
+\paragraph{Remaining conjecture.}
+For some fixed $0<\gamma<1$, for every polynomial-size
+family $f$ of Boolean circuits on the two endpoint
+words, eventually
+\[
+     \left|\E\left[
+         f(X,Y)\frac1T\sum_{j=1}^T\chi(I_j)\right]\right|
+                              \le2^{-n^\gamma}.
+\]
+The computation of this correlation on the ordinary
+trajectory is well-defined for each fixed test. The
+open part is its uniform upper bound for efficient
+tests. The reductions are independent of any worst-case
+hardness theorem for estimating real numbers.
+\end{document}

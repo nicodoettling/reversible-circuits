@@ -1,0 +1,439 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Resampling at the freely reduced list}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\red}{\mathsf{red}}
+\newcommand{\Om}{\mathcal W}
+\newcommand{\B}{\mathsf B}
+\newcommand{\sq}[2]{\href[page=#1]{squares.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink} Resampling at the freely reduced list\par}
+{\large An exact conditional sampler and a two-word characterization of B\par}
+
+\status{Operation}
+Delete adjacent identical letters until no such
+pair remains. Call the resulting ordered word
+$\red(X)$. Keep every other relation out of this
+operation. For example $gh$ and $hg$ are different
+reduced words for distinct commuting gates. The
+identification is precisely in the free product
+of copies of the group of order two, one per gate.
+
+\begin{theorem}\label{main}
+At the parameters of B, draw $X$ iid uniform and,
+given $R=\red(X)$, draw an independent uniform
+length-$M$ word $X'$ with $\red(X')=R$. Let $P$
+denote the ordinary $T$-step walk. Then
+\[
+   \boxed{\quad \B\quad\Longleftrightarrow\quad
+      (X,P(X))\approx_c (X,P(X')) .\quad}
+\]
+The right side has no public mark. The two starting
+words always have the same physical permutation.
+The conditional sampler is exact in expected
+polynomial bit time and has a strictly polynomial
+implementation to arbitrarily small specified
+variation at logarithmic cost in the inverse error.
+\end{theorem}
+
+In addition one can replace $X'$ by \emph{any}
+fixed short prefix connected to equal pairs, followed
+by a uniform shorter word with the same reduced list
+as $X$. The length exponent for this extension
+depends on the exponent of B. See page 8.
+
+\status{Meaning}
+The equivalence uses the \sq{1}{single-square theorem}
+in one direction. For the other we give a direct
+family of four-slot paths with a small description
+of how to undo intermediate changes. This is a
+computational reduction, independent of global
+mixing and the Boolean compiler. The original
+indistinguishability claim is still open.
+
+\newpage
+\section{Setup and an exact sampler}
+Use even $n\ge26$ and all
+$d=n\binom{n-1}{2}$ positive Toffolis with distinct
+wires and unordered controls. The rightmost gate
+acts first on all states. Take $M=2n^4+5$,
+$w=M-3$ and $T=M^3$. Write $\pi$ for the iid
+uniform word law. One ordinary attempt $K$ holds
+with probability $1/2$, otherwise redraws a uniform
+nonwrapping window of length four uniformly at
+its product, including self. Put $P=K^T$.
+B compares $(X,I,P(X))$ to $(X,I,P(R_I X))$
+for $X\sim\pi$, $I$ independent uniform in $[w]$
+and $R_I$ a compulsory redraw there.
+
+Use $\approx_c$ for absolute gaps at most $2^{-n^\gamma}$
+with a common $\gamma>0$ eventually at all even widths
+for every polynomial circuit size. Use classical
+nonuniform circuits or quantum circuits with classical
+descriptions and clean ancillas, on classical inputs.
+Exponents may decrease. All auxiliary uniform draws
+have polynomial bit length and can be simulated at
+$e^{-\Omega(n^2)}$ variation with polynomial time
+by capping restarts.
+
+\paragraph{The tree.}
+Read the word in written order. Push a letter if
+different from the stack top, and pop if equal.
+Each letter acts as an involution on stacks.
+Deleting an adjacent equal pair therefore preserves
+the final stack, and a word without such a pair
+already equals its own stack. This proves uniqueness.
+All reduced words are the vertices of a $d$-regular
+tree rooted at the empty word, with one edge for
+each possible next letter. Away from the root, the
+edge to the parent pops the top letter.
+
+For a fixed reduced $R$ let $\Om_a(R)$ consist of
+length-$a$ words ending there. Write $N_t(h)$ for
+the number of paths of $t$ remaining steps from
+distance $h$ to the desired vertex. Then
+\[
+ N_0(h)=\ind_{h=0},\quad N_t(0)=dN_{t-1}(1),\quad
+ N_t(h)=N_{t-1}(h-1)+(d-1)N_{t-1}(h+1)\quad(h>0).
+\]
+\newpage
+Use zero for $h>t$. At positive distance the
+next step toward the target is unique, found from
+the common prefix of the current stack and $R$.
+Sampling each letter with weight the number of
+remaining completions gives the exact uniform law
+on $\Om_a(R)$ whenever $a\ge |R|$ and $a-|R|$ is
+even. It reports infeasibility otherwise. All
+counts are at most $d^a$. At most $a$ nontrivial
+choices and a polynomial table suffice.
+
+\section{Two kinds of useful steps}
+\paragraph{Going from the comparison to B.}
+In the second law of Theorem~\ref{main} the conditional
+terminal law depends on $X$ only through $\red(X)$.
+At any specified adjacent slots, replace $gg$ by
+$hh$. Their reduced lists agree for every exterior.
+Thus the two \emph{ordinary} terminal laws at those
+prescriptions are computationally close. Condition
+on each prescription in the comparison, each at
+cost $d^2$, and use the same test of the outside
+letters and terminal. Average over gaps. For the
+fixed disjoint $g,h$ of the \sq{1}{square theorem}
+this gives B.
+
+\paragraph{Transporting a score under B.}
+Write $Z$ for an iid word. For any specified start $j$
+and prescribed quadruples $U,V$ with equal product,
+the gap for an efficient test of the remaining
+letters and $P(Z)$ with $U$ versus $V$ there is at most
+\[
+                        2 w d^4 \beta ,
+\]
+where $\beta$ is the B gap at the required enlarged
+size. Restrict to $I=j$ and the quadruple, then
+insert the common redraw. Any polynomial work with
+the exterior, the known quadruple and independent
+coins may be part of the test. In particular a
+step changing two or three letters by a same-product
+edit can be padded to a four-slot step. Split by
+the window and its before and after quadruples at
+a further polynomial cost whenever needed.
+\newpage
+\section{A short inverse description is enough}
+\begin{lemma}\label{route}
+Suppose a starting word $W$ has efficiently
+computable density $p(W)\le D$ relative to $\pi$.
+A route of polynomially many legal edits takes
+$W$ to $C$. Its independent random coins can be
+fixed in advance. On a good event, at each step
+the current word and one of at most $L$ records
+recover $W$ uniquely in polynomial time.
+Record choice and the route are efficiently checkable
+by replay. Suppose the test uses $P$ of the current
+word, $W$ and any additional data efficiently sampled
+given $W$, independently of the routing coins. The
+gap between the initial and final tests is at most
+\[
+           \Pr[\text{bad}]+D L\,\poly(n)\,\beta .
+\]
+One may add $DL\,\poly(n)e^{-\Omega(n^2)}$ for
+finite simulation of auxiliary draws.
+\end{lemma}
+\begin{proof}
+Bound the whole difference on bad samples by their
+mass. On good samples telescope by step, padding
+shorter routes by stays. Fix coins and record for
+a single term. For an iid candidate current word,
+invert and check that replay up to the step gives
+this precise word, record and eligibility. Reject
+otherwise. The original source weight is restored
+by accepting with probability $p(W)/D$ and multiplying
+the gap by $D$. This works because the map on a
+fixed record is injective and both words are measured
+against the same uniform counting law. Extra data
+are generated from the recovered $W$.
+
+Now split by the polynomially many locations and
+pairs of quadruples. The two tests differ only in
+the terminal distribution, as on page 3. Sum over
+the records and steps, then average the independent
+coins. This is a linear bound on expectations.
+A circuit handles one fixed record, with its polynomial
+description as advice. No circuit searches the
+records. It suffices that the density and the
+probability comparisons have polynomial bit cost.
+\end{proof}
+\newpage
+\section{Where the stack exceptions occur}
+The unmatched pushes give $R=b_1\cdots b_r$.
+Each matched push and its pop are contained entirely
+between consecutive unmatched pushes or outside them.
+Indeed a later unmatched push could never be crossed
+by that pop. Thus we have consecutive gaps
+\[
+              W=D_0 b_1 D_1\cdots b_r D_r,
+      \qquad |D_i|=2q_i,\qquad
+                   \sum_i q_i=q=(M-r)/2 .
+\]
+Each $D_i$ reduces to the empty word. For $i>0$
+and $q_i=1$ the pair is $aa$ with $a\ne b_i$.
+Give each gap an ordered palette of $d-1$ letters,
+excluding $b_i$ at gap $i>0$, and excluding one
+fixed letter at gap zero. Call $D_0$ and all gaps
+with $q_i\ge2$ exceptional. Write $b(W)$ for their
+total number of pairs.
+
+\begin{lemma}\label{tail}
+For every fixed $0<\xi<1$ and $k=\lceil n^\xi\rceil$,
+\[
+                 \Pr_{\pi}[b(W)>k]\le
+                                   e^{-\Omega(k\ln n)} .
+\]
+\end{lemma}
+\begin{proof}
+In a gap with $s\ge2$ pops there are $s-1$ successive
+distances between pop positions, with sum at most
+$2s-1$. At least $s/4$ of these distances are at
+most four. For $s=2$ this is direct, and for $s\ge3$
+use $s-1-(2s-1)/5\ge s/4$. Taking alternating
+edges in each run gives at least $s/8$ disjoint
+pairs of close pops. Gap zero with exactly one pop
+contributes at most one exception left over.
+
+Given any past, the probability of a pop at a fixed
+next slot is at most $1/d$. Hence the chance of
+$j$ disjoint pairs of pops at distance at most
+four is at most $(4M/d^2)^j$ by a union bound.
+Use $j=\lfloor(k-1)/8\rfloor$ and $M/d^2=O(n^{-2})$.
+\end{proof}
+\newpage
+\section{Flatten and shuffle}
+A \emph{flat word} at $R$ is obtained by interleaving
+the $r$ consecutive single tiles $b_1,\ldots,b_r$
+in their fixed relative order with $q$ double tiles
+$aa$ colored from their current gap palettes.
+The stack parsing recovers this tiling exactly.
+The single tiles are unmatched pushes and a double
+tile always pushes then pops. In particular any
+number of consecutive double tiles in a gap is
+allowed. There are exactly
+\[
+                        \binom{r+q}q(d-1)^q
+\]
+flat words. Write $C_R$ for their uniform law.
+
+\paragraph{First phase.}
+In each exceptional gap move some adjacent equal
+pair to the front of the gap and give it the first
+color in its palette. Repeat on the remaining
+subgap until empty. Always take the leftmost
+possible pair, for definiteness. A nonempty word
+reducing to empty contains an adjacent equal pair.
+Each slide $aa b\to b aa$ or its reverse and each
+recoloring is a legal local edit after padding.
+This produces a flat word $S$. At any intermediate
+step we can recover $W$ by keeping just the original
+exceptional intervals and their contents. At most
+$2k$ slots are recorded on $b(W)\le k$, and the
+same record works given $S$.
+
+\paragraph{Second phase.}
+Choose a uniform permutation of the $r+q$ tile
+positions and express it as a fixed list of adjacent
+transpositions. For an exchange of two equal types
+do nothing. For unlike types exchange them and change
+the double tile's letter to keep its rank in the
+new palette. Thus either $aa b\to b cc$ or its
+inverse is used. It is an involution on flat words,
+since the fixed ordered single tiles and the new
+gap recover the old palette and rank. Every such
+step preserves the product. Finally add an independent
+uniform offset modulo $d-1$ to the rank at each
+double tile, in increasing order. These operations
+too are invertible given the random coins.
+\newpage
+The binary string of tile types undergoes exactly
+the chosen permutation. It is therefore uniform
+on all strings with the prescribed counts, even
+though equal types were never exchanged. The last
+offsets make all colors independent uniform conditional
+on the type string. Thus the output has law $C_R$
+independent of the starting word given $R$. Fixing
+the coins for inversion can use separate permutation
+and offset data for each of the polynomially many
+possible lengths $r$, sampled in advance.
+
+\paragraph{Recovering an intermediate state.}
+During phase two first parse the flat word, then
+undo the specified part of the permutation or offsets
+to recover $S$. Restore the recorded intervals.
+The phase and local step counters, including the
+duration of phase one, can be stored in a polynomial
+number of possibilities. Replay the route to verify
+all claims. For a fixed $k$ the total record count is
+\[
+                        L\le 2^{O(k\log n)} .
+\]
+The word $R$ is preserved throughout both phases.
+No particular flat word is used by all paths.
+
+\begin{proof}[Conclusion of Theorem~\ref{main}]
+Assume B with exponent $\gamma>0$ and choose
+$0<\xi<\min(1,\gamma)$. Apply Lemma~\ref{route}
+with $D=1$ and Lemma~\ref{tail} to the two phases.
+The loss remains stretched exponentially small.
+This compares $(X,P(X))$ to $(X,P(C_R))$ where
+the notation means a fresh sample from $C_R$
+followed by the ordinary walk.
+
+In $(X,P(X'))$ the marginal of $X'$ is again iid,
+and given $X'$ the original $X$ is uniform in
+$\Om_M(\red(X'))$. Sample this extra datum with
+the tree algorithm. The same proof starting from
+$X'$ compares this law to the same $(X,P(C_R))$.
+The triangle inequality and page 3 finish both
+directions.
+\end{proof}
+\newpage
+\section{A shorter word and a prescribed prefix}
+For even $l$ with $0\le l\le n^\zeta$, fix
+$0<\zeta<\min(1,\gamma)$ where $\gamma$ is a B
+exponent. Condition $X\sim\pi$ on
+\[
+            G_l=\{M-|\red(X)|\ge l\}.
+\]
+It fails with probability $e^{-\Omega(n)}$ since
+there are at least as many pops as equal pairs
+in the fixed disjoint scan, and the number of these
+pairs is binomial of mean $(M-1)/(2d)\ge2n$.
+One can delete all these pairs first, by confluence.
+
+\begin{theorem}\label{prefix}
+Under B, given $X$ on this event, let $Q$ be
+uniform on $\Om_{M-l}(\red(X))$. Let $U=g^l$
+for a fixed gate $g$. If $V$ is any fixed word
+connected to $U$ at length $l$ by legal four-slot
+edits, then
+\[
+              (X,P(X))\approx_c (X,P(VQ)).
+\]
+The bound is uniform over the allowed $V,l$.
+For $l<4$ use $V=U$. Independent mixtures of
+these choices at fixed $l$ are also permitted.
+\end{theorem}
+
+\begin{proof}
+First use $U$. The source $W=UQ$ of length $M$
+has density relative to $\pi$ on its support
+\[
+     p(W)=\frac{|\Om_M(R)|}
+                 {\Pr(G_l)\,|\Om_{M-l}(R)|},
+             \qquad R=\red(W)=\red(Q).
+\]
+Indeed the law of $R$ is proportional to the
+numerator and the shorter realization is uniform.
+The support and density are efficiently computable.
+Use the distance table on page 2 and sum over reduced
+lengths, with $d(d-1)^{r-1}$ reduced words of each
+positive length $r$ and one at length zero.
+\newpage
+Any word ending at $R$ with at least two spare
+letters has an adjacent equal pair. Delete the
+first, recording its position and name, to give
+an injection into shorter words with a record of
+at most $Md$ possibilities. Repeating yields
+\[
+                 p(W)\le 2(Md)^{l/2}.
+\]
+Choose $\zeta<\xi<\min(1,\gamma)$ in the flattening
+proof. The tail in Lemma~\ref{tail} still costs
+$e^{-\Omega(n^\xi\ln n)}$ after multiplication
+by this density. The inverse records and density
+in Lemma~\ref{route} cost $2^{O(n^\xi\log n)}$.
+Extra data $X$ are sampled uniformly at the reduced
+list of $W$. Therefore $(X,P(UQ))$ compares to the
+same flat intermediate as in Theorem~\ref{main},
+now at the conditioned law of $R$. The initial
+$(X,P(X))$ also compares to it by the same proof,
+using density $\ind_{G_l}/\Pr(G_l)$ for its start.
+
+For $V$ take a simple path of length at most $d^l$
+from $U$ to $V$. At a single edge we can recover
+the initial $UQ$ from either intermediate by restoring
+$U$ in the prefix. Use the same density test as
+above and sample $X$ from the recovered $Q$.
+Only the prescribed prefix and one edge need to
+be hardwired, as in the \secB{} reduction. The
+absolute costs sum over the edges, with total
+additional loss at most $2^{O(l\log n)}\poly(n)$.
+No efficient procedure is assumed for finding
+the path. This proves the claimed uniform bound.
+\end{proof}
+
+\paragraph{Relevance to equality.}
+One can now put a different permutation in that
+prefix. All information about $X$ used to sample
+the shorter word goes through its reduced list.
+Changing a displayed adjacent square never changes
+that list. This property alone will let an
+equivalence assumption imply B. Its converse needs
+a separate argument whenever the prefix is nonidentity.
+\end{document}

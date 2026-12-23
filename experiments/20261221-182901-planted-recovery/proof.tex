@@ -1,0 +1,672 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Planted recovery from whole circuits}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\bitnote}{\href{../20261221-145212-hidden-attempt/proof.pdf}{the hidden-attempt note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+{\color{ink}\huge\bfseries Planted recovery from whole circuits\par}
+{\large From one weak prediction to exact recovery of two latent classes\par}
+\medskip
+
+\status{Question}
+Each edge of a complete graph carries two complete
+ordered Toffoli words. Each word by itself is iid
+uniform. Even the pair at a single edge has exactly
+the ordinary stationary law, and the observations on
+any forest have the product of those laws. Can one
+recover an unseen partition of the vertices, up to
+swapping the classes?
+
+\section{Findings}
+An inverse-polynomial or much smaller advantage for
+a single episode gives a polynomial-time procedure
+in the graph size recovering the entire partition.
+Thus a constant-success lower bound for this one
+explicit weighted block model suffices for the
+conditional obfuscation construction. A second
+sufficient premise is that a polynomial-size circuit
+cannot distinguish the graph from independent edges
+with constant advantage.
+
+The number $L$ of vertices is stretched exponential
+in the number $n$ of physical wires, but each observation
+has only $\poly(\log L)$ bits. We quantify this tradeoff.
+The direction back to prediction involves circuits
+polynomial in $L$, which can be much larger than
+polynomial in $n$.
+
+\paragraph{Where worst-case hardness enters.}
+Assuming the project's Boolean compilation theorem,
+a worst-case complexity separation implies that
+exact recovery is possible with unlimited computation
+on infinitely many widths. A stronger, almost-everywhere
+separation gives this at every sufficiently large
+width. This shows how one can separate insufficient
+information from the conjectured computational cost.
+
+\status{Open}
+No theorem of computational hardness for ordinary
+weighted block models is assumed here. The candidate
+hardness concerns a specific distribution on circuit
+descriptions. The unresolved issue is the cost of
+making use of the edge information.
+
+\newpage
+\section{The two edge laws}
+For even $n\ge26$ let $\mathcal T_n$ contain all $d=
+n\binom{n-1}{2}$ ordinary Toffolis with two unordered
+positive controls and a third distinct target. Use
+rightmost-first products on all physical states. Set
+\[
+  M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+  K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+Each $R_i$ samples uniformly among the ordered
+quadruples with the product at slots $i$ to $i+3$,
+including the current one. There is no wrap. From
+an iid uniform word $X$ run $T$ ordinary attempts to
+$Y$, drawing a uniform start $I_j$ even on a hold.
+Let $J$ be independently uniform on $[T]$. Put
+\[
+   \chi(i)=\begin{cases}+1&i\bmod8\in\{2,3,4,5\},\\
+                         -1&\text{otherwise},\end{cases}
+   \qquad B=\chi(I_J).
+\]
+Since $w\equiv2\bmod 8$, $B$ is a fair sign. For
+$b\in\{\pm1\}$ write $P_b=\mathcal L(X,Y\mid B=b)$,
+$P=(P_++P_-)/2$. For a Boolean test $f$, put
+\[
+        a(f)=\tfrac12(\E_{P_+} f-\E_{P_-} f),\qquad
+        a_*=\tfrac12\TV(P_+,P_-).
+\]
+The largest absolute $a(f)$ over all tests is $a_*$.
+For any test, predicting $+1$ on acceptance has
+excess $a(f)$ over chance. Complementing the test
+reverses the sign.
+
+\paragraph{Sampling $P_b$.}
+Choose $J$ uniformly and use a start uniform in color
+$b$ there, including on a hold. Use the ordinary start
+law everywhere else. Give out just $(X,Y)$. The
+common state space is finite and the public generation
+takes expected polynomial bit time in $n$. The
+per-step comparisons of $d^4$ candidates use at most
+24 active wires. The colored attempt has its ordinary
+independent fair hold bit.
+
+\newpage
+\section{A weighted two-class block model}
+Fix a rational $0<\delta<1$ and let
+$L=2^{\lfloor n^\delta\rfloor}$. Draw independent fair
+vertex signs $\sigma_1,\ldots,\sigma_L$. For every
+$i<j$, independently conditional on $\sigma$, supply
+\[
+            W_{ij}\sim P_{\sigma_i\sigma_j}.
+\]
+The null graph has independent $W_{ij}\sim P$.
+No edge includes the chosen time, its color, a public
+mark or the trajectory. The weights can equivalently
+be binary strings of fixed length $O(M\log d)$.
+The tests here are nonuniform classical circuits.
+
+\paragraph{Two sufficient candidate assumptions.}
+For a fixed $\delta$, each of the following is considered
+separately. For every polynomial in $L$, at every
+sufficiently large even width,
+\begin{enumerate}
+\item no circuit of that size outputs the entire planted
+sign vector up to a global flip with probability at
+least $2/3$, or
+\item no circuit of that size distinguishes the planted
+and null graphs with advantage at least $1/3$.
+\end{enumerate}
+We require just one of these statements for one
+$\delta$. They are assumptions for these edge laws.
+The model is a version of the weighted stochastic block
+model studied by
+\href{https://arxiv.org/abs/1509.06418}{Jog and Loh}.
+Here the labels are iid, the observation alphabet grows,
+and we do not supply a likelihood-ratio table. No
+external threshold theorem is used.
+
+\paragraph{Forest identity.}
+On any fixed forest, the edge products $\sigma_i\sigma_j$
+are independent fair signs. Indeed the signs at one
+root in each tree and all edge products give a bijection
+back to the vertex signs. After integrating the products,
+these observations have exactly their null law.
+Conditional on any sign, both $X$ and $Y$ individually
+are iid uniform since every fixed-start step preserves
+that law. Thus even a complete graph of only the first
+or only the second words is independent of the labels.
+
+\newpage
+\section{The reduction to recovery}
+\begin{theorem}\label{th:forward}
+Let $f$ be a Boolean test of size $s$ on an edge.
+Suppose
+\[
+                        L\,a(f)^2\ge C\log L
+\]
+for a sufficiently large absolute $C$ and large $L$.
+There are circuits of size $O(L^2s)+\poly(L,n)$
+which recover the labels up to a global flip with
+probability at least $1-L^{-2}$, and circuits within
+the same budget distinguishing the graphs with gap
+at least $1-2L^{-2}$. The theorem also holds with
+unlimited computation for $a_*$ in place of $|a(f)|$.
+\end{theorem}
+
+\paragraph{A quick weaker estimate.}
+Take $a=a(f)>0$ by complementing if necessary,
+$p=\E_P f$ and $Z_{ij}=f(W_{ij})-p$. For each $i>1$
+the products $Z_{1j}Z_{ij}$ for $j\notin\{1,i\}$
+are independent conditional on the signs, with mean
+$a^2\sigma_1\sigma_i$ and magnitude at most one.
+Majority by the sign of their sum succeeds for all
+$i$ except with probability
+\[
+                        L\exp(-(L-2)a^4/2).
+\]
+Already this suffices for stretched-exponential
+implications with a change in the exponent. Our
+stronger bound uses the whole matrix to avoid the
+fourth power.
+
+\paragraph{Where a cycle first helps detection.}
+The expectation of $Z_{12}Z_{23}Z_{13}$ is exactly
+$a^3$ under planting and zero under the null. The sign
+of the product of the three vertex-pair labels is
+always positive. This particular statistic consumes
+the cube of the correlation.
+
+\paragraph{Auxiliary constants.}
+The nonuniform reductions may include $p,a$ as
+advice. They are rationals with polynomial bit length
+in $n$, because one may use common ranges of size
+$(d^4)!$ for all redraw ranks. The marginal of $X$,
+the choices of time, starts and holds likewise have
+denominators with polynomial bit length after $T$
+steps.
+
+\newpage
+\subsection*{Concentration for the centered matrix}
+\begin{proof}[Proof of Theorem~\ref{th:forward}]
+Use a training set of $h=\lfloor L/2\rfloor$ vertices.
+Let $Z$ be their symmetric matrix of centered tests,
+with diagonal zero. Conditionally on the signs,
+\[
+              Z=a(ss^\top-I)+D,\qquad
+                   s=(\sigma_i)_{i\le h}
+\]
+where the $D_{ij}$ above the diagonal are independent,
+centered and contained in intervals of length one.
+Under the null just use $Z=D$. In this proof $s$
+denotes the vector, distinct from the size parameter.
+
+For a fixed unit vector $x$, the scalar $x^\top D x$
+is a sum of independent centered variables with sum of
+squared range lengths
+$4\sum_{i<j}x_i^2 x_j^2\le2$. Thus the chance that its
+absolute value exceeds $u$ is at most $2e^{-u^2}$
+by the exponential bound for bounded sums. A
+$1/4$-net on the unit sphere of size at most $9^h$
+exists by packing disjoint balls of radius $1/8$
+inside a ball of radius $9/8$. The maximum absolute
+quadratic form on this net is at least half the
+spectral norm, by replacing an optimizing unit vector
+and using the triangle inequality. Hence under
+either law,
+\[
+              \Pr(\|D\|>8\sqrt h)\le2e^{-(16-\log9)h}.
+\]
+In the planted law let $v=s/\sqrt h$. Provided $C$
+and $L$ are sufficiently large, on this event's
+complement
+\[
+                   \|Z-ahvv^\top\|\le ah/100 .
+\]
+Under the null $\|Z\|\le ah/100$ similarly. Testing
+whether the top quadratic form exceeds $ah/2$
+distinguishes to the required accuracy. We next
+give a finite rational implementation together with
+an estimate of the sign vector.
+
+\newpage
+\subsection*{Finding and completing a partial partition}
+In the planted case the top eigenvalue is at least
+$0.99ah$ and all others have absolute value at most
+$0.01ah$. The latter follows from the quadratic form
+bound on the orthogonal complement of $v$ and the
+global lower bound $-0.01ah$.
+One standard basis vector has top eigenvector
+coefficient of magnitude at least $1/\sqrt h$.
+Take $q=\lceil 2\log_2 L\rceil$ and choose a nonzero
+column of $Z^q$ maximizing the Rayleigh quotient for
+$Z$. Use a fixed default if all vanish. The indicated
+basis vector gives a column whose ratio of orthogonal
+to principal norm is at most $\sqrt h(1/99)^q$.
+Thus the chosen unit direction $x$ has quotient at
+least $0.98ah$. For the detection step, the maximum
+column quotient therefore also suffices.
+
+It follows that $|\langle x,v\rangle|^2\ge0.97$.
+Choosing an orientation $\tau=\pm1$ in the analysis
+gives $\|x-\tau v\|^2<0.04$. Each wrongly rounded
+sign costs at least $1/h$ in this squared distance.
+With any fixed tie rule the rounded vector $u$ thus
+satisfies $\sum_{i\le h} u_i\tau\sigma_i\ge0.9h$.
+No normalization is needed for the signs. The matrix
+powers and quotient comparisons use rational arithmetic
+with polynomial bit length, by clearing a common
+denominator before powering.
+
+For $j>h$ output the sign of $\sum_{i\le h}u_iZ_{ij}$.
+Conditional on the training data and signs, its
+mean in the desired orientation is at least $0.9ah$,
+with independent summands of range length one.
+A union bound gives all second-half labels in the
+same orientation except with probability
+$L e^{-2(0.9a)^2h}$. Then infer the first half by
+the analogous sums against the second. For this
+step bound the failure event of the sums using the
+\emph{true} second-half labels by $L e^{-2a^2(L-h)}$.
+On success these are precisely the actual sums up
+to the common sign. No extra independence after
+conditioning on correct recovery was used. Exact
+zero sums count as failures in both estimates.
+The total error is below $L^{-2}$ as claimed.
+\end{proof}
+
+\newpage
+\section{What graph hardness implies}
+\begin{theorem}\label{th:security}
+Either graph premise on page 3 for one $\delta>0$
+implies, for every polynomial-size test in the width,
+\[
+                 |a(f)| < \sqrt{C\log L/L}
+                   \le 2^{-\Omega(n^\delta)}
+\]
+eventually. In fact the same conclusion holds for
+every size polynomial in $L$, allowing the polynomial
+overhead in Theorem~\ref{th:forward}. Consequently
+the marked bound for a polynomial horizon follows
+from either premise. With the Boolean path compiler
+of \main\ this implies polynomial-time iO.
+\end{theorem}
+\begin{proof}
+A sequence of tests violating this conclusion infinitely
+often gives by Theorem~\ref{th:forward} a graph circuit
+family on those lengths, contradicting the selected
+eventual premise. One may use the width as an index
+and fix the score orientation separately at each width.
+Apply Theorem 10 in \bitnote. The extra polynomial
+factor and the $\exp(-\Omega(n))$ remainder in that
+theorem permit any fixed exponent strictly between
+zero and $\delta$. The insertion loss and the separate
+compiled path length are absorbed by increasing the
+physical width polynomially, as in \main. The graph
+does not occur in the compiler. Its size occurs in
+the security reduction.
+\end{proof}
+
+\paragraph{Sizes.}
+The public instance has $\binom L2$ edges of
+$O(M\log d)=\poly(\log L)$ bits. The hypothesis
+is a constant-success lower bound for polynomial
+circuits in the length of this instance. This is a
+substantially larger budget than $\poly(n)$. To
+make the graph polynomial in $n$ one could ask for
+hardness at every polynomial vertex count. That
+yields negligible edge advantage, which alone does
+not pay the chosen-word loss $d^l$ at a growing
+inserted length $l$.
+
+\newpage
+\section{Converse and a sharper recovery implication}
+Write $a(s)$ for the maximum absolute $a(f)$ over
+size-$s$ tests on one edge. A graph test can be
+analyzed by replacing observations with independent
+null edges one at a time, keeping latent labels
+fixed. Each term costs at most $a(s')$ since
+$\E_{P_b} f-\E_P f=b\,a(f)$. Fixing the other labels,
+observations and random coins as advice costs only
+polynomial size in $L,n$. Thus at an enlarged budget
+$s'=s+\poly(L,n)$,
+\begin{align*}
+ \text{detection gap}&\le \binom L2 a(s'),\\
+ \text{exact recovery probability}
+       &\le 2^{1-L}+\binom L2 a(s').
+\end{align*}
+The second estimate uses latent labels for checking
+success during the comparison. They are independent
+of the observations at the null end.
+
+\paragraph{One unknown vertex.}
+Give away all labels except the first one and measure
+the accuracy of the recovered relative sign between
+vertices one and two. Exact recovery with probability
+$2/3$ implies success at least $2/3$ for this task.
+Under replacement of just the first star by iid null
+observations that success is $1/2$. This gives the
+sharper implication $a(s')\ge1/(6(L-1))$.
+
+\begin{proposition}\label{prop:equiv}
+The following existence statements, with freedom to
+choose fixed positive exponents below one, are equivalent.
+\begin{enumerate}
+\item Some $\delta$ satisfies the recovery premise.
+\item Some $\delta$ satisfies the detection premise.
+\item Some $\rho,\gamma$ satisfy
+$a(2^{n^\rho})\le2^{-n^\gamma}$ eventually.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Either premise gives the third statement by taking
+$\rho,\gamma<\delta$ in Theorem~\ref{th:security}.
+For the reverse use any $\delta<\min(\rho,\gamma)$
+and the two hybrid bounds. Every fixed polynomial
+in $L$ then fits the stated budget.
+\end{proof}
+
+\newpage
+\section{A one-edge criterion for computational recovery}
+The elementary converse loses a power of the correlation.
+One can localize the question more precisely. For any
+real-valued feature $g$ on a single edge let
+\[
+  \Delta(g)=\tfrac12(\E_{P_+}g-\E_{P_-}g),\qquad
+  \mathcal I(g)=\frac{\Delta(g)^2}{\Var_P(g)} ,
+\]
+using zero for a zero denominator. This is squared
+correlation with the random hidden color. In particular
+$0\le\mathcal I(g)\le1$. Outputs may be finite rationals of
+bit length polynomial in $L,n$.
+
+\begin{theorem}\label{th:feature}
+If a size-$s$ circuit recovers all signs up to a global
+flip with probability at least $2/3$, there is a
+deterministic single-edge feature of size
+$\poly(L,n,s)$ with $\mathcal I(g)\ge c/L$ for an
+absolute $c>0$.
+\end{theorem}
+
+\begin{proof}
+Make the first vertex the only unknown sign as on the
+previous page. Fix all other signs, all observations
+outside its star, and all private coins to preserve
+average success at least $2/3$ over that sign and its
+star. For $r=L-1$, the resulting Boolean circuit $D$
+has acceptance difference at least $1/3$ between
+two product laws with factors $P_{s_i}$ and $P_{-s_i}$,
+where $s_i$ are the fixed other signs. Orient acceptance
+towards the positive first sign.
+
+Write $\Delta=(P_+-P_-)/2$ for the signed measure
+and set
+\[
+ \nu_i(t)=P+t s_i\Delta,\qquad
+        F(t)=\E_{\otimes_i\nu_i(t)}D,\qquad -1\le t\le1 .
+\]
+This polynomial satisfies $F(1)-F(-1)\ge1/3$.
+For each interior $t$ let $g_i$ be the conditional
+mean of $D$ with just input $i$ fixed, integrating
+the other inputs at $t$. Differentiation gives
+$F'(t)=\sum_i s_i\Delta(g_i)$.
+
+\newpage
+The centered first-coordinate conditional means of
+distinct coordinates are pairwise orthogonal under
+the product law. Each is the projection onto the
+corresponding centered one-variable subspace. Thus
+\[
+  \sum_i\Var_{\nu_i(t)}(g_i)\le\Var(D)\le1/4,\qquad
+  \sum_i\Var_P(g_i)\le 1/(4(1-|t|)).
+\]
+The second step uses $\nu_i(t)\ge(1-|t|)P$ and
+minimizes squared error over constants.
+
+We must implement conditional means, potentially
+very small, by an actual feature. For any $t,i$,
+let $\widehat g_i$ average $L^3$ independent
+completions of all other inputs, as a function of its
+one remaining argument. For each fixed completion
+list it is a deterministic circuit of size
+$\poly(L,n,s)$. No representation of $t$ is needed
+in that circuit. It simply hardwires the sampled
+strings. For $R$ the supremum of $\mathcal I$ over
+this enlarged budget,
+\[
+ \begin{split}
+ |\Delta(g_i)|
+  &\le\E|\Delta(\widehat g_i)|
+        \le\sqrt{R\,\E\Var_P(\widehat g_i)}\\
+  &\le\sqrt{R(\Var_P(g_i)+1/(4L^3))}.
+ \end{split}
+\]
+Indeed the error is centered at every fixed argument
+and its squared mean is at most $1/(4L^3)$.
+Cauchy--Schwarz over the coordinates now gives
+\[
+ |F'(t)|\le \sqrt{Rr}
+      \left(\frac1{2\sqrt{1-|t|}}+
+                    \frac{\sqrt r}{2L^{3/2}}\right).
+\]
+Its integral over the interval is at most
+$3\sqrt{Rr}$. Therefore $R\ge1/(81r)$ as claimed.
+The argument controls rare high-value features as
+well as balanced binary features. It has no oracle
+for a likelihood ratio.
+\end{proof}
+
+\newpage
+\section{When is recovery possible with unlimited computation?}
+The latent signs have no independent verification key.
+To justify a computational problem, one should establish
+that the planted data carry information. The Boolean
+compilation theorem supplies a useful answer.
+
+\paragraph{Dependency.}
+Use the conditional path theorem for Boolean circuits
+in \main. For a common description size $S$, bounded
+fan-in and common layout, the compilation uses $O(S+1)$
+active wires and a common length $l=O((S+1)^3)$,
+allowing idle wires. For any equivalent circuits there
+is a sequence of at most $2^S h(S,l)$ legal edits between
+their compiled words for a fixed polynomial $h$.
+Different functions have different readouts. We take
+this as a project dependency, without a new proof of
+the compiler here.
+
+Let $\beta^{\rm TV}_t$ denote the statistical marked gap
+at time $t$ in \main. Use the polynomial $t_*$ of
+Theorem 10 in \bitnote. The quantitative reduction
+there also applies to unrestricted endpoint tests,
+since it uses only simulated steps, linear combinations
+and norm bounds. In particular for some polynomial $p$
+and absolute $c>0$,
+\begin{equation}\label{eq:tv}
+           \beta^{\rm TV}_{t_*}\le p(n)a_*+e^{-cn}.
+\end{equation}
+This direction requires no computational hardness.
+
+\paragraph{Chosen insertion.}
+Insert the length-$l$ word at a uniformly chosen
+location in an iid $M$-letter host, keeping the other
+letters as left and right pads. Release the location,
+the two pads and the result of $t_*$ attempts. By
+the exact chosen-edge theorem in \main, the distance
+of the releases of two equivalent compiled words is
+at most
+\begin{equation}\label{eq:insert}
+     2^S h(S,l)d^l\,\frac{w}{M-l+1}\,
+                         \beta^{\rm TV}_{t_*}.
+\end{equation}
+Indeed each edge can be embedded by testing for the
+two prescribed interior words at the alignment fixed
+by the mark. The forced-redraw contributions cancel.
+Then telescope along the path.
+
+\newpage
+\begin{theorem}\label{th:wc}
+Assume the compilation dependency of page 11.
+Fix any rational $0<\eta<1$.
+\begin{enumerate}
+\item If $\NP\ne\coNP$ then $a_*>2^{-n^\eta}$
+at infinitely many even widths.
+\item If circuit unsatisfiability has no sound
+polynomial-time nondeterministic verifier complete
+on all inputs of infinitely many lengths, the bound
+holds at every sufficiently large even width.
+\end{enumerate}
+For $\eta<\delta$, on these widths the graph admits
+exact recovery with probability at least $1-L^{-2}$
+and detection with advantage at least $1-2L^{-2}$,
+both with unlimited computation.
+\end{theorem}
+\begin{proof}
+Fix a rational $0<\alpha<\eta/3$. For large $n$ we
+can compile all Boolean circuits of description bound
+$S\le\lfloor n^\alpha\rfloor$ with $l\le M$ by padding.
+The base-two logarithm of the factor multiplying
+$\beta^{\rm TV}$ in \eqref{eq:insert} is
+$O(n^{3\alpha}\log n)=o(n^\eta)$. Whenever
+$a_*\le2^{-n^\eta}$, equations \eqref{eq:tv} and
+\eqref{eq:insert} therefore give distance strictly
+below one for every such equivalent pair.
+
+Take a standard binary circuit encoding in which
+the number of gates and used input wires is bounded
+by the input length, renumbering unused wires away.
+Increase the common compiler bound by a fixed constant
+factor if needed. On unsatisfiability instances of
+length $s$ a verifier guesses an even $n$ polynomially
+bounded in $s$, with $s\le\lfloor n^\alpha\rfloor$.
+It guesses two releases with a common output, one for
+the compiled input circuit and one for the matching
+zero circuit. It verifies the layouts, pads, common
+location and two full sequences of legal redraws of
+length $t_*(n)$. This is polynomial in $s$ when the
+guessed width is at most $(s+2)^{C_\alpha}$ for a fixed
+$C_\alpha>2/\alpha$.
+
+\newpage
+Common output implies equality of the two padded
+permutations since every change preserves the
+product. Cancel the common pads and use correctness
+of readout. Thus this verifier is sound at every
+allowed width. Conversely when the distance is below
+one, the finite supports intersect and the required
+certificate exists.
+
+If $a_*\le2^{-n^\eta}$ eventually, for every large $s$
+choose the least even $n\ge(s+1)^{1/\alpha}$. This
+works at every large length. Finitely many small
+lengths can be hardwired, giving circuit unsatisfiability
+in $\NP$, hence $\NP=\coNP$. If the small bound holds
+only infinitely often, take $s=\lfloor n^\alpha\rfloor$
+for each such $n$, giving infinitely many complete
+lengths for the same sound verifier. This proves the
+two assertions with their distinct quantifiers.
+
+Finally $L\,a_*^2>2^{\lfloor n^\delta\rfloor-2n^\eta}$
+on the indicated widths. This dominates $C\log L$
+for $\eta<\delta$. Apply Theorem~\ref{th:forward}
+with an unrestricted best edge test.
+\end{proof}
+
+\paragraph{How large is the unconditional signal?}
+There is a universal upper bound. Let
+$S_T=T^{-1}\sum_{j=1}^T\chi(I_j)$. Under the ordinary
+walk the signs are independent fair signs before
+conditioning. Hence for any Boolean $f$,
+\[
+   |a(f)|=|\E[(f-\E f)S_T]|
+                  \le\sqrt{\Var(f)/T}\le1/(2\sqrt T).
+\]
+There is no claim of an inverse polynomial lower
+bound. Theorem~\ref{th:wc} supplies enough for the
+larger graph and only under its explicit hypotheses.
+In particular $\NP\ne\coNP$ would make the regime
+information-rich infinitely often. It says nothing
+here about the complexity of the optimal feature.
+
+\newpage
+\section{Interpretation and limitations}
+\paragraph{A standard object with an explicit edge channel.}
+This candidate gives a constant-success search formulation,
+and a constant-gap decision formulation. The public input
+is one graph and the search target is an entire binary
+partition. The individual labels are unrelated to the
+wire names. No special choice of compiled challenge is
+in the graph generator. The within-class and between-class
+channels have short public sampling algorithms.
+
+\paragraph{Why a generic weighted graph theorem cannot suffice.}
+If a table of optimal binary edge decisions were supplied,
+page 4 would give a direct polynomial-size recovery
+procedure in the graph size when the signal is large
+enough. The visible alphabet of edge values consists
+of pairs of length-$M$ words. A table over it has
+$d^{2M}$ entries, superpolynomial in $L$. A small
+circuit for a good feature is the substantive issue.
+The model does not inherit a hardness conjecture by
+calling it a stochastic block model.
+
+\paragraph{Distinctions in the reductions.}
+The implications between search, detection and edge
+prediction use only probability and finite circuits.
+The quantitative implication for B uses the
+hidden-attempt reduction. Only the implication to
+iO and the separation argument use the Boolean
+compiler. In particular, proving the recovery
+threshold without computational restrictions does
+not supply a worst-case-to-average-case reduction
+for the cost of recovery.
+
+\paragraph{Further quantitative question.}
+The one-vertex converse gives a $c/L$ lower bound on
+the squared correlation of an efficiently represented
+feature. Recovery by bounded test scores needs order
+$\log L/L$ in the squared raw advantage. Understanding
+whether one-edge correlation characterizes the two
+computational tasks more precisely would help isolate
+what must be established about the Toffoli distributions.
+
+\paragraph{Sources and scope.}
+The weighted observation model is motivated by
+\href{https://arxiv.org/abs/1509.06418}{Jog and Loh,
+Information-theoretic bounds for exact recovery in
+weighted stochastic block models using the Renyi
+divergence}. Our graph calculations above are
+self-contained. The chosen-edge reduction and the
+conditional path theorem are in \main. The binary
+reduction uses pages 21--25 of \bitnote.
+\end{document}

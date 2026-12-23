@@ -1,0 +1,736 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Distance between equivalent circuits}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\direct}{\href{../20261220-172938-additive-transport-bounds/proof.pdf\#page=10}{Proposition 7 of the direct 3-CNF construction}}
+\newcommand{\intervals}{\href{../20261221-191204-witness-information/proof.pdf}{the interval note}}
+\newcommand{\TZ}{\href{https://arxiv.org/pdf/2304.14700\#page=17}{Tzameret and Zhang, Definitions 3.11--3.12}}
+\newcommand{\tzstretch}{\href{https://arxiv.org/pdf/2304.14700\#page=20}{Tzameret and Zhang, Theorem 4.2}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\yes}{\mathsf{YES}}
+{\color{ink}\huge\bfseries How many local rewrites are needed?\par}
+{\large From average-case distance between compact circuits to the original Assumption B\par}
+\medskip
+
+\section{Main result}
+The observer receives two words of length $2M$
+on the same $n$ wires. Ask just this question,
+\[
+  \boxed{\quad\text{Can one word be changed into
+  the other in at most $2T$ legal edits?}\quad}
+\]
+Every edit is a four-gate replacement at the same
+product. All positions are allowed. A sample is
+scored by the true answer, even outside the intended
+near and far cases.
+
+\begin{theorem}\label{th:main}
+For the uniform sampler on pages 3 and 10, suppose
+that for some fixed positive rational $\rho$ and
+some $\gamma>0$, all polynomial-size nonuniform
+classical circuits eventually have success at most
+$1/2+2^{-n^\gamma}$. Then the original B of \main\
+holds at $T=M^3$.
+
+Conversely, assuming Rudich's demi-bit conjecture and
+\direct, B implies this average-case distance bound
+for suitable exponents. Under those two additional
+inputs, with probability $1-2^{-n^{\Omega(1)}}$
+the words are connected and hence equivalent, with
+distance either at most $2T$ or greater than
+$2T n^c$ for any prescribed fixed $c>0$. In fact the far bound can be taken as $2^{n^\theta}$ for some $\theta>0$.
+\end{theorem}
+
+The forward implication requires neither the demi-bit
+conjecture nor a long-path theorem. The converse
+uses demi-bits to make the \emph{distances} separate.
+The computational claim that the two cases are hard
+to tell apart remains open. This distinction is the
+main point of the construction.
+
+\newpage
+\section{Conventions}
+For even $n\ge26$ use the alphabet of
+$d=n\binom{n-1}{2}$ ordinary Toffolis with two
+positive unordered controls different from the
+target, rightmost gate first. Set
+\[
+           M=2n^4+5,\qquad w=M-3,\qquad T=M^3.
+\]
+At a start $i\in[w]$ the kernel $R_i$ redraws
+a nonwrapping window of four consecutive gates
+uniformly among all ordered quadruples of the same
+product on every physical input, including self.
+The usual kernel on $M$ slots is
+\[
+           K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_i R_i .
+\]
+Each attempt uses private fresh randomness.
+
+The marked gap $\beta_T(s)$ is the largest absolute
+acceptance difference at size $s$ between
+\[
+      (X,I,K^T(X))\quad\text{and}\quad
+      (X,I,K^T(R_I X)).
+\]
+Here $X$ is iid uniform over length-$M$ words,
+$I$ is independently uniform on $[w]$ and the
+initial forced update has no lazy coin.
+
+\paragraph{The independent decision criterion.}
+For two words of the same length $l\ge4$, define
+$\dist_l$ as the fewest legal edits at that length,
+or $+\infty$ in different components. Each legal
+edit changes one four-slot window at equal product.
+For the decision instances $l=2M$ and the allowed
+starts are $1,\ldots,2M-3$, including those whose
+windows cross position $M$. The cost counts edits,
+without charging for holds. The decision belongs
+to $\NP$: a certificate lists at most $2T$ edits,
+each checkable by evaluating products on at most
+24 active wires. The two words are the entire
+input. No trajectory, mark or answer label is
+given separately.
+
+All size bounds are for nonuniform classical
+circuits. An exponent below one may always be
+decreased to absorb polynomial factors.
+
+\newpage
+\section{Two independent releases given the starts}\label{sec:sample}
+Choose a pair of prefixes $(W_0,W_1)$ of common
+length $4\le l\le M-n$ independently of the remaining
+coins. The lengths can depend on the pair. For the
+forward implication \emph{any} such source works.
+Page~\pageref{sec:generator} gives a particular uniform one.
+
+\begin{enumerate}
+\item Choose an iid uniform word $Q$ of length $M-l$
+and an independent iid uniform word $X$ of length $M$.
+Let $I(Q)$ be one plus the integer encoded by the
+\emph{last} $n$ gates of $Q$ in base $d$, reduced
+modulo $w$. Use lexicographic gate indices starting at zero.
+\item Draw a fair private bit $b$ and run two independent
+walks with private coins, conditional on the starts,
+\[
+ Z\sim K^T(W_b Q),\qquad
+ Y\sim
+ \begin{cases}
+ K^T(X)& b=0,\\
+ K^T(R_{I(Q)}X)& b=1.
+ \end{cases}
+\]
+\item Release just
+\[
+                  A=W_0Q X,\qquad C=Z Y .
+\]
+Score a binary answer by the truth of
+$\dist_{2M}(A,C)\le 2T$.
+\end{enumerate}
+The splitting position $M$ is public. In particular
+the mark is readable, even without knowing $l$.
+
+Write $e(s)$ for the maximum success minus $1/2$
+at size $s$ for this decision, and
+\[
+ \lambda_*=\Pr[b=1,\ \dist_{2M}(A,C)\le2T],
+ \qquad \eps_I=\TV(\mathcal L(I(Q)),U_{[w]})\le w/d^n.
+\]
+The last estimate follows by counting residues of
+$d^n$ successive integers. The bit $b$ helps sample
+examples. It is not the definition of the label.
+
+\newpage
+\section{Forward reduction with no distance premise}
+\begin{proposition}\label{prop:forward}
+For every pair source, with $s'=\poly(n,s)$,
+\begin{equation}\label{eq:forward}
+                  \beta_T(s)\le4e(s')+2\eps_I .
+\end{equation}
+\end{proposition}
+\begin{proof}
+When $b=0$, perform the two realized walks in
+sequence on the corresponding halves. This uses
+at most $2T$ legal edits, hence this case is always
+$\yes$. Consequently the constant $\yes$ predictor
+has excess $\lambda_*$.
+
+Orient an optimal marked test to predict $b$.
+On a perfectly uniform mark its success would be
+$1/2+\beta_T(s)/2$. Read $X,Y,I(Q)$ from the two
+input words. The mark is independent of $X$ and
+$b$ and its deviation from uniform costs at most
+$\eps_I$. Answer $\yes$ on prediction zero.
+This loses at most $\lambda_*$ against the actual
+label. Therefore
+\[
+   e(s')\ \ge\ \max\{\lambda_*,
+           \ \beta_T(s)/2-\eps_I-\lambda_*\}.
+\]
+Adding the two underlying inequalities proves
+\eqref{eq:forward}.
+\end{proof}
+
+\paragraph{Exact and fixed-tape sampling.}
+The experiment uses expected polynomial time by
+rejection sampling. For a strict polynomial bound,
+use $n^2$ independent trials of the minimum bit
+length for every uniform draw with a legal default
+on failure. Enumerate at most $d^4$ words for a
+conditional window. The total error in any success
+probability is at most $\eta=\poly(n)2^{-n^2}$.
+For finite-tape $e$, add $4\eta$ on the right of
+\eqref{eq:forward}. This assumes the pair source is
+exact or has the same error bound. Our explicit
+source uses fixed independent uniform bits.
+
+\newpage
+\section{What would make the pairs far?}\label{sec:far}
+Fix a real bound $F\ge2T$. Call a prefix pair good if
+it has both properties below.
+\begin{enumerate}
+\item The words $W_0,W_1$ are connected at length $l$.
+\item For every suffix $H$ of length $2M-l$ on the
+physical wires, even allowing edits throughout the word,
+\begin{equation}\label{eq:far}
+          \dist_{2M}(W_0H,W_1H)>F+2T+1 .
+\end{equation}
+\end{enumerate}
+Write $p_{\rm bad}$ for the probability of failure.
+A useful choice is $F=2T n^c$ for any fixed $c>0$.
+We will obtain even $F=2^{n^{\theta}}$ for a small
+constant $\theta>0$.
+
+\begin{lemma}\label{lem:gap}
+On every good pair the two released words are
+connected and have the same product. The label is
+$\yes$ when $b=0$ and their distance exceeds $F$
+when $b=1$. In particular $\lambda_*\le p_{\rm bad}/2$.
+\end{lemma}
+\begin{proof}
+A path changing the prefix can be extended with
+any unchanged suffix. When $b=1$ the realized
+walks witness
+\[
+    \dist_{2M}(W_1QX,C)\le2T+1 .
+\]
+If a path of length at most $F$ from $A$ to $C$
+exists, reverse the displayed path to contradict
+\eqref{eq:far} with $H=QX$. The first branch was
+handled on page 4. All edits preserve product.
+\end{proof}
+No part of this proof restricts the decision
+verifier to the cuts used by the sampler. Even
+the common suffix may be modified and later restored.
+
+\newpage
+\section{The cost of changing a short prefix}
+\begin{lemma}\label{lem:prefix}
+Take fixed connected words $W_0,W_1$ of length
+$l$ and a path of length $L$ between them at that
+length. For any size-$s$ test on $(Q,Z)$, its
+acceptance gap between the two choices of $W_b$
+is at most
+\begin{equation}\label{eq:change}
+                       2w d^l L\,\beta_T(s')
+\end{equation}
+where $s'=\poly(n,s)$, independent of $L$.
+\end{lemma}
+\begin{proof}
+For adjacent prefixes $U,V$ with edit at $i$,
+build a marked test that accepts only if the
+initial word begins with $U$, the mark equals $i$,
+and the given test accepts the remaining suffix
+and the released word. This conditioning event has
+probability $d^{-l}/w$. The signed difference
+between ordinary and forced acceptance is
+\[
+      (d^{-l}/w)(a_U-f),
+\]
+where $a_U$ is acceptance after an ordinary release
+from $UQ$ and $f$ that after a forced release.
+The test with $V$ in place of $U$ has signed
+difference $(d^{-l}/w)(a_V-f)$. The forced
+distributions coincide because they average over
+the same window fiber for each fixed $Q$.
+Subtract and sum the resulting bound over edges.
+Each test needs only one edge in advice.
+\end{proof}
+
+A shortest simple path has $L<d^l$. For $l\le n^\tau$
+with $\tau<\gamma$, we have
+$\log_2(2wd^{2l})=o(n^\gamma)$, so even this
+coarse length estimate suffices. For arbitrary
+long prefixes, this inference is unavailable.
+
+
+\newpage
+\section{Converse for any good pair source}\label{sec:converse}
+\begin{proposition}\label{prop:converse}
+If $l\le l_*$, then for $s'=\poly(n,s)$ we have
+\begin{equation}\label{eq:reverse}
+ e(s)\ \le\ \frac{p_{\rm bad}}2+
+             \frac{w+2wd^{2l_*}}2\beta_T(s').
+\end{equation}
+The same bound for the fixed-tape version has an
+additional $\eta$ on the right.
+\end{proposition}
+\begin{proof}
+Fix a good pair. Predicting the actual answer is
+precisely predicting the hidden bit, up to convention.
+A Boolean predictor has excess at most half the
+absolute acceptance gap between the branches.
+
+First change the source of $Z$ from $W_0Q$ to
+$W_1Q$, keeping $Y$ ordinary. Fix $(X,Y)$ in
+advice, independently of $(Q,Z)$. The predictor
+now acts on $(Q,Z)$, and Lemma~\ref{lem:prefix}
+bounds the gap by $2wd^{2l_*}\beta_T(s')$.
+
+Next change the source of $Y$. Fix $(Q,Z)$ in
+advice. For the indicated mark $i=I(Q)$, the test
+on $(X,Y)$ has gap at most $w\beta_T(s')$ by
+accepting only when the independent uniform mark
+of the original experiment equals $i$. Averaging
+over $(Q,Z)$ is legitimate since those variables
+have the same law in these last two experiments.
+
+Sum the gaps, divide by two, and average. The
+conditional excess on a bad pair is at most $1/2$.
+\end{proof}
+For instance, a single efficiently specifiable
+connected pair satisfying \eqref{eq:far} would
+suffice with $p_{\rm bad}=0$. A short public
+description does not imply a short rewrite path.
+
+\newpage
+\section{Which outside conjecture supplies the distance?}
+Use Rudich's demi-bit conjecture as stated in
+\TZ. A family $g_t:\bin^t\to\bin^{t+1}$ of
+polynomial-size circuits exists with the following
+property for some $a>0$ and all large $t$. Whenever
+a nondeterministic circuit $D$ of size at most
+$2^{t^a}$ rejects every point of $\im g_t$ on
+every guessed witness,
+\begin{equation}\label{eq:demi}
+             \Pr_{u\sim U_{t+1}}[D(u)=1]\le2^{-t^a}.
+\end{equation}
+Here acceptance means existence of an accepting
+witness. We decreased the exponent to avoid equality
+in the threshold convention. No uniform way of
+constructing $g_t$ is presumed.
+
+\begin{lemma}\label{lem:stretch}
+Let $k$ and $h$ be polynomially bounded in $t$.
+If a nondeterministic predicate $D$ on $k$ blocks
+of $t+1$ bits and an $h$-bit tail vanishes on
+\[
+            (\im g_t)^k\times\bin^h,
+\]
+its uniform acceptance probability is at most
+$k2^{-t^a}$, provided the size of $D$ plus the
+circuits for the $k$ blocks and wiring fits in
+$2^{t^a}$.
+\end{lemma}
+\begin{proof}
+For each suffix, let $p_i$ indicate that some seeds
+for the first $i$ blocks give acceptance with that
+suffix. We have $p_k=0$. Fix blocks after $i$
+and the tail. If $p_i=0$, then $p_{i-1}$ as a
+function of block $i$ rejects the whole image.
+It is a nondeterministic circuit within budget by
+guessing all earlier seeds and the witness of $D$.
+If $p_i=1$ use the trivial upper bound one.
+Hence $\E p_{i-1}\le \E p_i+2^{-t^a}$. Sum.
+\end{proof}
+This is the existential-prefix argument of
+\tzstretch, specialized here with a free tail.
+
+\newpage
+\section{A sparse NP set independent of the generator}
+For an integer $r$ define a fixed language
+$\mathcal R$ as follows. A string $z\in\bin^r$
+belongs if there exist
+\begin{itemize}
+\item an integer $1\le t\le \lfloor r^{1/4}\rfloor$
+and the description, of at most $\lfloor\sqrt r\rfloor$
+bits, of a Boolean circuit $G$ from $t$ to $t+1$ bits,
+\item a list of $k=\lfloor r/(t+1)\rfloor$ seeds
+such that the concatenated outputs of $G$ agree
+with the first $k(t+1)$ bits of $z$.
+\end{itemize}
+Fix once and for all a conventional explicit encoding
+of fan-in-two Boolean circuits with a list of output
+indices. Malformed descriptions are rejected. The
+remaining bits of $z$ are free.
+
+For each choice of $t,G$, the fraction covered is
+at most $2^{-k}$. Thus for uniform $z$
+\begin{equation}\label{eq:sparse}
+  \Pr[z\in\mathcal R]\le
+  r^{1/4}2^{\sqrt r+1-\lfloor r/(1+r^{1/4})\rfloor}
+               \le 2^{-\Omega(r^{3/4})}.
+\end{equation}
+The relation has a fixed polynomial-time verifier.
+Compile it uniformly into a 3-CNF $\Phi_z$ of
+description length $S\le O((r+1)^u)$ for a fixed
+$u\ge1$. Use one variable per gate of a Boolean
+verifier, impose its truth table by clauses, fix
+the input bits by unit clauses, and require the
+accepting output. Repeat literals for short clauses.
+Then $\Phi_z$ is satisfiable exactly on $\mathcal R$.
+
+For the proof only, take $t=\lfloor r^\alpha\rfloor$
+for a sufficiently small constant $0<\alpha<1/4$.
+Since the demi-bit descriptions are polynomial in
+$t$, the choice can ensure their lengths are at
+most $\sqrt r$. Every tuple of true generator images,
+with arbitrary final tail, then belongs to $\mathcal R$.
+
+\newpage
+\section{Uniform sampler for short prefixes}\label{sec:generator}
+Fix a small positive rational $\rho$ and take
+$r=\lfloor n^\rho\rfloor$. Draw $z\sim U_r$ and
+form $\Phi_z$ as on the preceding page. Apply
+\direct\ to get $W_0,W_1$. The precise input we
+use from that argument is the following.
+
+\begin{quote}
+In polynomial time, from a 3-CNF of description
+length $S$, construct two positive Toffoli words
+of common length $l=O((S+1)^3)$, $l\ge4$, on
+$O((S+1)^2)$ wires. Unsatisfiability implies a
+four-slot path at length $l$. Satisfiability
+implies unequal permutations.
+\end{quote}
+Use the first physical wires for these words.
+Additional wires preserve inequality as well as
+every step of a path. This project input is stated
+separately for review. In particular we need no
+bound on how long its unsatisfiable-case paths are.
+
+For $3u\rho<\tau<1$, eventually all wires fit and
+$l\le n^\tau\le M-n$. Use a fixed pair of identical
+four-gate words if either resource limit fails at
+small widths. The sampler uses no advice about
+$g_t$, its size, $a$ or $\alpha$. Its parameter
+$\rho$ can be chosen arbitrarily small.
+
+\begin{proposition}\label{prop:good}
+Assume the demi-bit conjecture and the quoted
+3-CNF construction. For this sampler there are
+$\theta,\kappa>0$ such that at all sufficiently
+large even widths,
+\[
+   \Pr[\text{pair is bad for } F=2^{n^\theta}]
+                         \le 2^{-n^\kappa}.
+\]
+\end{proposition}
+The proof uses the universal relation to avoid
+placing a conjecturally hard circuit in the sampler.
+A good pair stays far on \emph{every} common suffix.
+
+\newpage
+\section{Proof of the distance bound}
+\begin{proof}[Proof of Proposition~\ref{prop:good}]
+With the parameters of pages 8--10, choose a
+rational $0<\theta<\rho\alpha a$. Let $D_n(z)$
+be the nondeterministic predicate asserting the
+existence of a suffix $H$ of length $2M-l$ and
+a path in the full length-$2M$ graph from
+$W_0H$ to $W_1H$ of length at most
+\[
+               2^{\lceil n^\theta\rceil}+2T+1.
+\]
+Compute the prefixes deterministically from $z$.
+A certificate gives all intermediate words,
+allowing repetitions for padding. Consecutive
+words must coincide or differ only in a legal
+window. The size of this check, including the
+prefix computation, is at most
+$\poly(n)2^{O(n^\theta)}$. Here $n$ and $k$ are
+polynomial in $t$ and $t^a=\Theta(n^{\rho\alpha a})$.
+Thus even with the overhead of Lemma~\ref{lem:stretch}
+the size is below $2^{t^a}$ at large widths.
+
+If $z\in\mathcal R$, the compiled words have unequal
+permutations. Right cancellation in the permutation
+group preserves inequality on every common suffix.
+Consequently $D_n$ vanishes on $\mathcal R$.
+In particular it vanishes on the product of true
+generator ranges with arbitrary tail. By
+Lemma~\ref{lem:stretch},
+\[
+           \Pr[D_n(U_r)=1]\le k 2^{-t^a}.
+\]
+Outside this event and $\mathcal R$, the words are
+connected and satisfy \eqref{eq:far}. Hence the
+failure probability is at most
+\[
+              2^{-\Omega(r^{3/4})}+k2^{-t^a}.
+\]
+Any positive $\kappa<\min(3\rho/4,\rho\alpha a)$
+works eventually.
+\end{proof}
+The predicate at the larger threshold has
+stretched-exponential size. Only the original
+threshold $2T$ is used for the polynomial-size
+verification problem on page 2.
+
+
+\newpage
+\section{The implications and their limits}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+The sufficient direction follows from
+Proposition~\ref{prop:forward} after decreasing
+the exponent. For the other direction, take B
+with exponent $\gamma_B$. Choose a positive
+rational $\rho$ and a $\tau$ with
+$3u\rho<\tau<\gamma_B$. Apply
+Propositions~\ref{prop:converse} and~\ref{prop:good}
+with $l_*\le n^\tau$. Since
+$\log_2(2wd^{2l_*})=o(n^{\gamma_B})$,
+any smaller positive exponent than
+$\min(\gamma_B,\kappa)$ suffices eventually.
+Lemma~\ref{lem:gap} gives the distance statement.
+\end{proof}
+
+\paragraph{Exact equivalence of products on every sample.}
+The public sampler has a small chance of unequal
+products. If one allows a nonuniform sampler,
+at each large width fix a single good pair,
+which exists by Proposition~\ref{prop:good}. This gives
+equivalent, connected inputs every time. Conditioning
+the uniform source on being good costs at most
+$p_{\rm bad}$ in total variation, but there is no
+claimed efficient procedure for that conditioning.
+
+\paragraph{A weaker premise for selected widths.}
+Under $\NP\ne\coNP$ and the quoted construction,
+the argument of \intervals\ gives nonuniform good
+pairs on arbitrarily large polynomial intervals, for
+$F=2Tn^c$ with any fixed integer $c>0$. In the
+verifier there, guess a suffix of length $2M-l$ and
+a path of length at most $F+2T+1$. The proof remains
+polynomial in the formula length. A claim for every
+sufficiently large width needs additional justification.
+
+\paragraph{Route to iO.}
+Apply the separate chosen-edge and Boolean path
+arguments of \main\ after obtaining B. The general
+Boolean path argument is an additional project
+dependency, not used in the distance theorem.
+
+\newpage
+\section{A consequence for the original statistical gap}
+Write $\beta_T^{\exists}$ for the optimum acceptance
+gap of polynomial-size nondeterministic circuits with
+polynomial advice. Hardwire a single good pair. The
+predicate on $(Q,Z)$
+\[
+           \dist_M(W_0Q,Z)\le T
+\]
+always holds for the first prefix and never for
+the second. Indeed a path in both cases would give
+a path of length at most $2T$ between $W_0Q$ and
+$W_1Q$, which extends by any $X$. The predicate
+is checked by guessing the path.
+
+Lemma~\ref{lem:prefix} applies to this test by
+conjoining a deterministic condition with an
+existential predicate. Only signed differences of
+acceptance probabilities are subtracted. There is
+no complement of an existential test. Therefore
+\[
+  \beta_T^{\exists}\ \ge\ (2wd^{2l})^{-1}.
+\]
+Under the two inputs to Proposition~\ref{prop:good},
+for every fixed $0<\xi<1$ we can choose $\rho$
+small enough to conclude that at every sufficiently
+large even $n$,
+\begin{equation}\label{eq:every}
+           \boxed{\quad\beta_T^{\exists}>2^{-n^\xi}.\quad}
+\end{equation}
+This holds in particular for unrestricted tests.
+The exponents in the distance and probability
+bounds may depend on $\rho$ and $\xi$. There is
+no interchange of an exponent limit and a width
+limit here.
+
+\paragraph{Why this matters.}
+An unconditional proof by statistical convergence at
+the required precision would now conflict with the
+demi-bit conjecture and the quoted 3-CNF construction.
+A proof of B must account for the difference between
+finding an observable efficiently and recognizing it
+with a short certificate.
+
+\newpage
+\section{A simple one-way function from the first half}
+Use the exact finite-tape convention on page 4.
+Define a deterministic map $h_n$ on $n$ independent
+blocks of fair input bits. Each block specifies
+$z$, an independent bit $b$, and all the coins for
+$Q$ and for the walk from $W_bQ$. The block outputs
+\[
+                         (z,Q,Z).
+\]
+Use fixed-length encodings with a length field and
+padding. Ignore unused tape bits. Reserve a fixed
+polynomial number $m_0(n)$ of input bits sufficient
+for both input and output and append output zeros.
+For definiteness use a sufficiently large integer
+power of $n$ fixed once the verifier is chosen.
+This is computable uniformly in polynomial time.
+It has no second half or marked update.
+
+\begin{proposition}\label{prop:owf}
+Under B, the demi-bit conjecture and the quoted
+3-CNF construction, for sufficiently small $\rho$
+this particular map has inversion success at most
+$2^{-n^{\Omega(1)}}$ against every polynomial-size
+nonuniform circuit. Inversion accepts any preimage.
+\end{proposition}
+\begin{proof}
+For good $z$, any preimage has the same $z,Q$.
+Its bit must be correct by the disjoint path balls
+on page 13, even for legal fallback tapes.
+Except with probability $np_{\rm bad}$, inversion
+recovers all $n$ true bits.
+
+In the success test for bit recovery, replace
+the $n$ outputs one by one by outputs formed with
+bit zero, keeping the true bits in the test. For
+good $z$ fix all the other data and apply
+Lemma~\ref{lem:prefix}. A bad $z$ costs at most
+one. After all replacements the bits are independent
+of the observations. Thus for polynomial overhead,
+\[
+  \Pr[\text{invert}]\le 2^{-n}+2np_{\rm bad}
+        +n\big(2wd^{2l_*}\beta_T(s')+2\eta\big).
+\]
+Choose $3u\rho<\tau<\gamma_B$ as before.
+\end{proof}
+At intermediate lengths use the map on the largest
+fitting even width and copy the remaining input.
+The bounded ratio of lengths and fixing independent
+padding in advice preserve the conclusion.
+
+\newpage
+\section{A two-way result with an ordinary one-way function}
+There is also a way to go in the other direction,
+at a larger size budget. Let
+$\beta_T(2^{n^\alpha})\le2^{-n^\alpha}$
+eventually for some $0<\alpha<1$ be called the
+\emph{larger-size bound}. The following uses
+\href{../20261221-191546-clock-inversion/proof.pdf}{the clock inversion note},
+pages 2--7, including its simulation-size accounting.
+
+Choose $0<\delta<1$ rational, take
+$L=n2^{\lfloor n^\delta\rfloor}$, $m=L^8$,
+$R=2^{\lfloor n^{\delta/2}\rfloor}$ and $N=mR^2$.
+Extend $h_n$ of page 14 to $m$ bits by copying the
+remaining bits. For a uniform input of length $N$
+parse an $m$-bit key $x$, a selector of $n$ bits,
+and room for both independent walk tapes and an
+arbitrary array. Return $h_n(x)$ together with
+\begin{itemize}
+\item normally, $R$ independent observations per
+bit $x_i$, each an iid uniform word $X$ paired with
+its release after $(1+x_i)T$ ordinary attempts,
+\item on an all-zero selector, the arbitrary array
+read directly from the input.
+\end{itemize}
+Pad with zeros. This is formula (for the two
+encodings) on page 6 of the linked note with the
+specified base map. The exceptional representation
+lets any valid base preimage reproduce the array.
+The map is deterministic with all coins in its input.
+Apply the intermediate-length convention there.
+
+\begin{proposition}\label{prop:large}
+Ordinary weak one-wayness of this explicit function
+for some $(\rho,\delta)$ implies the larger-size
+bound, hence B. Conversely, under the demi-bit
+conjecture and the quoted 3-CNF construction the
+larger-size bound implies strong one-wayness for
+suitable $(\rho,\delta)$.
+\end{proposition}
+
+\newpage
+\begin{proof}
+The forward implication follows from pages 3--6 of
+the clock inversion note. Its bound at each size
+polynomial in $m$ is
+$\beta_T(s)\le \poly(n) R^{-1/4}+O(2^{-n})$,
+so every fixed $0<\alpha'<\delta/2$ works for
+the larger-size bound.
+
+Conversely, take $3u\rho<\tau<\alpha$ and
+$0<\delta<\min(\alpha,\kappa)$. The proof on
+page 14 still applies to every size polynomial in
+$m$, including all polynomial overhead. Copying
+extra key bits gives the inverter only independent
+padding, which can be fixed. The displayed inversion
+bound there is negligible in $m$, since
+$\log_2 m=O(n^\delta)$.
+The last hybrid of page 7 of the linked note
+removes the observations at cost at most
+\[
+          mR\big(T\beta_T(s')/4+\eta\big).
+\]
+Indeed, each bit-specific law is replaced by the
+fair mixture of the two lags, and the difference
+of the lags telescopes in $T$ ordinary attempts.
+The exceptional selector costs at most $2^{-n}$.
+All terms are negligible in $m$, hence in $N$.
+\end{proof}
+
+\paragraph{An alternative using only ordinary walks.}
+Equation~\eqref{eq:every} also supplies the previously
+missing all-width statistical input for the base
+function using binary matrices on pages 8--9 of
+the clock inversion note. That alternative avoids
+using a 3-CNF verifier in the function itself.
+It still uses the two extra inputs in this proof
+of the converse.
+
+\paragraph{What remains open.}
+Hardness of deciding the distance on the page 3
+sampler is sufficient at the original size. The
+sampler deliberately correlates an additional local
+update with the choice of prefix. An assumption
+about arbitrary distance instances does not imply
+hardness on this distribution. Likewise, one-wayness
+of the page 14 map alone does not establish that it
+stays one-way after the extra observations on page 15.
+\end{document}

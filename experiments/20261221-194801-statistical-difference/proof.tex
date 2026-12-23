@@ -1,0 +1,725 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Statistical Difference between future walk laws}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\newcommand{\secB}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\distance}{\href{../20261221-192529-paired-reachability/proof.pdf}{the distance note}}
+\newcommand{\middlepaper}{\href{../20261221-194133-middle-snapshot/proof.pdf}{the three-snapshot note}}
+\newcommand{\sv}{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=13}{Sahai and Vadhan, Section 3.1 and Theorem 3.1}}
+\newcommand{\stat}{\mathsf{SD}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Id}{\mathrm{Id}}
+{\color{ink}\huge\bfseries Statistical Difference between future walk laws\par}
+{\large An average-case question at the original circuit size\par}
+\medskip
+\section{Main result}
+An observer receives descriptions of two sampling
+circuits. Each selects an index, starts at a listed
+Toffoli word and performs further ordinary local
+updates. Is the total variation distance between
+the output laws less than $1/3$ or greater than
+$2/3$?
+
+\begin{theorem}\label{th:main}
+For the uniform distribution of descriptions on
+pages 3--4, suppose that, for some choice of
+the prefix parameter and some $\gamma>0$, all
+polynomial-size circuits eventually have success
+at most $1/2+2^{-n^\gamma}$ conditional on the
+true Statistical Difference promise. Then the
+original Assumption B of \secB\ holds.
+
+Conversely, assuming Rudich's demi-bit conjecture
+and the project's direct 3-CNF path construction,
+B implies this average-case bound for a suitable
+prefix parameter. The same two additional inputs
+alone give the promise and near balance with error
+$\exp(-\Omega(n^2))$.
+\end{theorem}
+
+The sufficient direction needs no assumption on
+distances between hard prefixes. It uses a random
+observation time and an entropy bound valid from
+an arbitrary starting word. The converse uses one
+geometric property of prefix pairs.
+
+Statistical Difference is a standard complete
+promise problem for statistical zero knowledge.
+The unresolved claim concerns this particular
+distribution of descriptions. Worst-case completeness
+does not give the needed average-case lower bound.
+
+\newpage
+\section{What is public and what is scored?}
+For two circuits $D_0,D_1$ on independent uniform
+bit tapes, use the convention of \sv,
+\[
+ \stat_{\rm YES}:\ \TV(D_0,D_1)>2/3,\qquad
+ \stat_{\rm NO}:\ \TV(D_0,D_1)<1/3.
+\]
+Write $\TV(\mu,\nu)=\frac12\sum_x|\mu(x)-\nu(x)|$.
+A test sees both complete descriptions, hence can
+generate its own samples. Its success is scored
+conditional on the instance satisfying either strict
+inequality. It is never required to recognize the
+promise. Let $e(s)$ be the optimal success over
+$1/2$ at size $s$. All tests are classical and
+nonuniform. We use the completeness theorem only
+to identify the standard problem.
+
+\paragraph{The walk.}
+Use even $n\ge26$ and the $d=n\binom{n-1}{2}$
+ordinary Toffoli gates with two positive unordered
+controls distinct from the target. Rightmost acts
+first. Set
+\[
+  M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+  K=\tfrac12\Id+\tfrac1{2w}\sum_{i=1}^w R_i,\quad
+  P=K^T.
+\]
+Here $R_i$ uniformly redraws a nonwrapping window
+of four gates at the same product on all physical
+states, including self. Every attempt has private
+fresh coins. The iid uniform word law $\pi$ is
+reversible.
+
+Let $\beta_T(s)$ be the maximum size-$s$ absolute
+acceptance gap on $(X,I,Y)$ with $X\sim\pi$,
+$I$ independent uniform on $[w]$ and $Y$ from
+$P(X)$ or $P(R_I X)$. B requires
+$\beta_T(s)\le2^{-n^\gamma}$ eventually at each
+polynomial size for some $0<\gamma<1$.
+Every new size in the main theorem is polynomial
+in $n$ and the old size.
+
+\newpage
+\section{The distribution of descriptions}\label{sec:draw}
+Use powers of two
+\[
+ L=2^{\lceil\log_2(1024M\lceil\log_2 d\rceil)\rceil},
+ \qquad k=2^{\lceil\log_2(n^2)\rceil}.
+\]
+Choose a single fair bit $b$. Conditional on $b$,
+generate $k$ rows independently. A row is
+$(j,A,B,C)$ with $j$ uniform in $\{0,\ldots,L-1\}$.
+\begin{enumerate}
+\item For $j>0$, draw length-$l$ prefixes $U,V$
+independently of $j$ from the pair source specified
+below, and an independent iid suffix $Q$ of length
+$M-l$. Set $S_0=UQ$, $S_1=VQ$.
+For $j=0$ use empty prefixes and set
+$S_0=S_1=Q\sim\pi$.
+\item Draw $A\sim P^j(S_0)$. For the other two
+words use the following rule, with fresh coins
+for every displayed draw,
+\[
+\begin{array}{c|c|c}
+       &B&C\\\hline
+ b=0   &P(A)&P(A)\\
+ b=1   &P^{j+1}(S_1)&P(B).
+\end{array}
+\]
+In the second line the path for $B$ is independent
+of that for $A$ given the starts and $j$.
+\end{enumerate}
+The boundary $j=0$ is deliberate. It embeds the
+two ordinary three-snapshot laws without a mark.
+All other rows are used to separate the future
+sampling distributions.
+
+\paragraph{Prefix source.}
+For a specific uniform choice take the generator
+on pages 9--10 of \distance\ with a fixed small
+positive rational exponent $\rho$. Its public
+construction is summarized on page 11 here.
+The forward argument also works with any source
+of short pairs independent of $j>0$.
+There is no use of a secret hard circuit.
+
+\newpage
+\section{What the two public circuits do}
+Hardwire exactly the same sampled table into both
+descriptions. Choose a uniform row $a\in[k]$ and
+read $(j,A,B,C)$ at that row.
+\[
+ \begin{array}{ll}
+ D_0: & \text{emit }(a,Y),\quad Y\sim P^{L-j}(A),\\[2pt]
+ D_1: & \text{choose }W\text{ uniformly from }B,C
+             \text{ and emit }(a,Y),\\
+      &\hspace{87pt}Y\sim P^{L-j-1}(W).
+ \end{array}
+\]
+For exponent zero return the initial word.
+Both descriptions have fixed wiring with an explicit
+table of constants, so the table is readable. There
+are no constants giving $b$, the private generation
+tapes, or the prefixes separately. This encoding
+prevents an unintended syntactic dependence on the
+branch beyond the sampled table.
+
+Write $d_a$ for the TV distance between the two
+conditional word laws given row $a$. Reporting
+the index makes the following identity exact,
+\begin{equation}\label{eq:tv}
+              \TV(D_0,D_1)=\frac1k\sum_{a=1}^k d_a .
+\end{equation}
+
+\paragraph{Finite binary samplers.}
+For every uniform draw of range $u>1$ take the first
+legal outcome in $n^2$ independent trials of
+$\lceil\log_2u\rceil$ bits and use the least legal
+value as fallback. Singletons need no coins.
+Reserve fixed space per attempt and ignore unused
+bits. Enumerate at most $d^4$ words, checking
+permutations on at most 24 active wires. The size
+is polynomial in $n$. The error in any single row
+generation, or any continuation law, is bounded
+by $\eta=\poly(n)2^{-n^2}$ in TV. The choices of
+$j,a,b$ and the choice between $B,C$ are exact.
+All fallbacks are valid edits. Equation~\eqref{eq:tv}
+also holds for the actual finite samplers.
+
+\newpage
+\section{A random cut gives close future laws}
+\begin{lemma}\label{lem:entropy}
+Let $X_0,\dots,X_L$ be a trajectory for $P$ on
+a finite set $\mathcal X$, from any initial law.
+Then
+\[
+ \frac1L\sum_{j=0}^{L-1}\E\TV\left(
+       P^{L-j}(X_j), P^{L-j-1}(X_{j+1})\right)
+       \le \sqrt{\frac{\ln|\mathcal X|}{2L}} .
+\]
+\end{lemma}
+\begin{proof}
+Use entropy in nats. The expected relative
+entropy of the second law from the first is
+$I(X_{j+1};X_L\mid X_j)$ by the Markov property.
+It equals
+\[
+            H(X_L\mid X_j)-H(X_L\mid X_{j+1}).
+\]
+The sum telescopes to $H(X_L\mid X_0)\le\ln|\mathcal X|$.
+Apply Pinsker's inequality and Jensen's inequality.
+\end{proof}
+Apply this to each of $B,C$ on branch zero.
+For positive $j$ use the same initial distribution
+for all cuts, namely the law of $UQ$. Including
+$j=0$ with this start only increases the sum of
+nonnegative distances. Charge the actual boundary
+row separately by $1/L$. Convexity for the mixture
+on page 4 and the finite tape error give
+\[
+      \E[d_a\mid b=0]\le
+      1/L+\sqrt{M\ln d/(2L)}+3\eta < 1/16
+\]
+eventually. By independence of the rows and the
+bounded-sum inequality,
+\begin{equation}\label{eq:near}
+ \Pr[\,\TV(D_0,D_1)\ge1/3\mid b=0\,]
+     \le \exp(-2k(1/3-1/16)^2)\le \exp(-k/8).
+\end{equation}
+This holds without any assertion about mixing or
+about the shape of the connected components.
+
+
+\newpage
+\section{Scoring by the actual promise}
+Here is a general observation used for this
+particular distribution. The private bit is fair.
+Let $c,f,g$ denote the unconditional masses of
+close, far and gap instances. Let
+$\epsilon_0=\Pr[b=0,\ \text{not close}]$.
+By \eqref{eq:near}, $\epsilon_0\le e^{-k/8}/2$.
+In particular $c+f>0$.
+Put $u=\Pr[b=1,\ \text{close}]$ and
+$v=\Pr[b=1,\ \text{gap}]$.
+
+The constant close answer has conditional success
+$c/(c+f)$. Therefore
+\[
+  2u+v-2\epsilon_0\le c-f
+            \le 2e(s)(c+f)\le 2e(s).
+\]
+The lower bound uses $c=1/2-\epsilon_0+u$
+and $f\le1/2-u-v+\epsilon_0$.
+
+Any size-$s$ test predicting $b$ with excess $a$
+can be read as predicting close for zero and far
+for one. Its unconditioned success mass on promised
+inputs is at least $1/2+a-\epsilon_0-u-v$.
+That mass is at most $(c+f)(1/2+e(s'))$. Hence,
+with the constant and the given test in budget,
+\begin{equation}\label{eq:conditional}
+             a\ \le\ 3e(s')+3\epsilon_0.
+\end{equation}
+This reasoning also controls the unpromised mass
+without asking any algorithm to identify it.
+
+\paragraph{Why the asymmetry helps.}
+There is a direct proof that branch zero gives close
+samplers on almost all draws. There need not be a
+corresponding proof for branch one to obtain the
+sufficient implication. If too much of that branch
+misses the far threshold, constant prediction already
+does well conditional on the true promise.
+
+\newpage
+\section{Returning to B without a long-proof hypothesis}
+For $j=0$ the two exact triple laws are
+\[
+ A\sim\pi,\quad B\sim P(A),\qquad C\sim
+ \begin{cases}
+ P(A)&b=0,\\
+ P(B)&b=1.
+ \end{cases}
+\]
+They are the two possible middle positions in
+\middlepaper. If $\Delta(s)$ is the optimal
+size-$s$ gap between these laws, equation (8)
+there gives
+\[
+                        \beta_T(s)^2\le32\Delta(s').
+\]
+The key facts are symmetry and a common component
+of mass at least $1/8$ for two roots separated by a
+single window update. Two fresh simulations from
+the observed candidates give the square comparison.
+
+Read the first row of the public table and apply an
+oriented optimal test when $j=0$. Otherwise guess
+a fair bit. This predicts $b$ with excess at least
+$(\Delta(s')/2-\eta)/L$, since $j=0$ has probability
+$1/L$. The fair guess can be fixed in advice.
+By \eqref{eq:conditional}, with polynomial overhead,
+\begin{equation}\label{eq:forward}
+        \boxed{\quad\beta_T(s)^2\le
+           192L(e(s'')+\epsilon_0)+64\eta.\quad}
+\end{equation}
+This proves the sufficient implication of
+Theorem~\ref{th:main} after decreasing the exponent.
+
+\paragraph{A second question on the identical table.}
+Ask whether \emph{every} row admits a path of at most
+$T$ four-gate edits from $A$ to $B$ at length $M$.
+This is in $\mathsf{NP}$ by listing the edits.
+On branch zero the answer is always yes. Let $e_N$
+be the optimum excess over $1/2$ against the true
+decision on all inputs. Constant yes bounds
+$\Pr[b=1,\text{yes}]$ by $e_N$. Thus every
+branch predictor has excess at most $2e_N$ and
+\[
+                 \beta_T(s)^2\le128L e_N(s'')+64\eta .
+\]
+
+\newpage
+\section{Separation on the far branch}
+For the converse assume that the pair source used
+at $j>0$ has the following two properties. The
+first is needed for computational comparison. The
+second is used only to establish separation.
+\begin{enumerate}
+\item With probability at least $1-\zeta$, the
+prefixes are connected at their length $4\le l\le l_*$
+by four-slot edits. We require
+$\zeta\le2^{-n^{\Omega(1)}}$.
+\item With probability at least $15/16$ over the
+prefixes and the suffix $Q$, the two full starting
+words satisfy
+\begin{equation}\label{eq:dist}
+          \dist_M(UQ,VQ)>(2L+1)T.
+\end{equation}
+Here distance is the minimum number of legal edits
+at length $M$, infinite in different components.
+\end{enumerate}
+The probabilities can be taken for exact draws,
+with an extra $\eta$ for a finite row.
+
+On branch one and event \eqref{eq:dist},
+every continuation from $A$ in $D_0$ has a path of
+length at most $LT$ from $UQ$. Every continuation
+in $D_1$ has a path of length at most $(L+1)T$
+from $VQ$, including the case through $C$.
+The two supports must be disjoint, so $d_a=1$.
+The row also violates the short-path decision on
+page 7. Otherwise the route from $UQ$ to $A$,
+then to $B$ and back to $VQ$ would cost at most
+$(2j+2)T\le2LT$.
+
+The fraction of such rows has expectation at least
+$(1-1/L)(15/16-\eta)>7/8$ at large widths.
+The probability that at most $2/3$ are such rows
+is at most $\exp(-k/16)$ by independence and the
+bounded-sum inequality. Except for this error,
+the public laws are far and the short-path answer
+is no. In particular only a constant lower bound
+on the frequency of long proofs was needed.
+
+\newpage
+\section{Comparing the public rows under B}
+\begin{lemma}\label{lem:hybrid}
+For the table on pages 3--4 the gap between
+branches is bounded at polynomial overhead by
+\begin{equation}\label{eq:hybrid}
+ k\left[\zeta+2\eta+
+   (2LTd^{l_*}+2wd^{2l_*})\beta_T(s')\right].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Replace rows individually, fixing the other rows in
+advice. Work with exact distributions except for
+$2\eta$. Fix the time and, if positive, a connected
+pair of prefixes. Charge a disconnected pair by its
+probability. At the boundary the three-snapshot
+comparison costs at most $T\beta_T(s')$.
+
+For positive $j$ first generate on branch zero the
+whole path of $(j+1)T$ attempts from $UQ$ through
+$A$ to $B$. Move the source for $C$ from $A$ to
+$B$ along this path. This costs $Td^l\beta_T(s')$.
+To see the factor, start the sampled path instead
+at stationarity and accept only when the initial
+word starts with $U$. The event has probability
+$d^{-l}$. Conditional on a nonholding edge, simulate
+its past backwards and its future forwards. Comparing
+the releases from the two ends via a third uniform
+redraw costs $2\beta_T(s')$, offset by the lazy
+coin. The prefix check is on the simulated path.
+Removing that check by conditioning costs $d^l$.
+
+Next, along the sampled path from $UQ$ to $A$,
+move the source of the $T$-step release $B$ from
+$A$ back to $UQ$. Regenerate $C$ from $B$ on both
+sides of each comparison. The same argument costs
+$jTd^l\beta_T(s')$. Now the paths for $A$ and $B$
+use independent coins given $UQ$, but the latter
+path is still only $T$ attempts long.
+
+\newpage
+Increase the lag for $B$ from $T$ to $(j+1)T$ in
+$jT$ steps. Each increase costs at most
+$d^l\beta_T(s')/2$. Indeed, given a marked root
+and its release, check the root prefix $U$, use
+the root to generate $A$, and extend the given
+release by the current excess lag to produce $B$.
+Generate $C$ from $B$. Ignoring the independent
+mark and mixing the forced update equally with
+a hold gives exactly one extra attempt. Condition
+on the prefix as before. Together the changes so
+far cost at most $2LTd^l\beta_T(s')$.
+
+Now $A$ and $B$ are drawn independently given the
+starting word. Change only the start for $B$ from
+$UQ$ to $VQ$. The cost is at most
+$2wd^{2l}\beta_T(s')$ by Lemma 4 of \distance.
+The test for that lemma sees $Q$ and a release.
+It can generate $A$ from $UQ$, extend the release
+by $jT$ steps, and draw $C$ from $B$. All these
+simulations admit fixed coins by averaging.
+This proves \eqref{eq:hybrid}.
+\end{proof}
+
+\paragraph{Consequences.}
+For B with exponent $\gamma_B$ take
+$l_*\le n^\tau$ with $\tau<\gamma_B$.
+The bound \eqref{eq:hybrid} is stretched-exponentially
+small. On pages 5 and 8 both actual decisions
+agree with the branch, up to convention, except
+with probability $\exp(-\Omega(n^2))$. The SD
+promise also fails with at most this probability.
+Consequently conditioning on that promise changes
+success by at most this error. The optimal branch
+excess is at most half the gap in \eqref{eq:hybrid}.
+Both decision excesses satisfy the required bound.
+
+
+\newpage
+\section{A uniform sampler independent of a conjectured generator}
+Here is the concrete prefix choice used in
+Theorem~\ref{th:main}. Draw a uniform string $z$ of
+length $r=\lfloor n^\rho\rfloor$. Form a 3-CNF
+expressing the following statement about $z$.
+\begin{quote}
+For some $1\le t\le r^{1/4}$, a single Boolean
+circuit of description length at most $\sqrt r$ maps
+$t$ bits to $t+1$ bits. Every complete consecutive
+block in the partition of $z$ into $(t+1)$-bit
+pieces has a preimage under that circuit.
+\end{quote}
+Take the explicit verifier and standard gate clauses
+as on page 9 of \distance. Use the resulting
+formula in
+\href{../20261220-172938-additive-transport-bounds/proof.pdf\#page=10}{Proposition 7 of the direct 3-CNF construction}
+for the pair $U,V$. For sufficiently small $\rho$
+the physical wire bound holds and $l_*\le n^\tau$
+with $\tau$ arbitrarily small. Use identical fixed
+four-gate words if the resources fail at small widths.
+
+\begin{proof}[Completion of Theorem~\ref{th:main}]
+The forward implication is \eqref{eq:forward}.
+For the converse, Proposition 7 of \distance\
+under the two stated inputs gives connected prefixes
+and distance greater than $2^{n^\theta}$ for some
+$\theta>0$ with failure $2^{-n^{\Omega(1)}}$.
+That distance is at length $2M$ on every common
+suffix. Any path at length $M$ could be extended
+unchanged with another $M$ gates. Thus it gives
+both conditions on page 8. Choose
+$\tau<\gamma_B$ and apply pages 8--10.
+The probability of disagreement with the branch
+and the promise failure have the stronger scale
+$\exp(-\Omega(n^2))$ by the independent rows.
+\end{proof}
+A single good pair hardwired at each width works
+as a nonuniform variant without any assumption about
+sampling such pairs.
+
+\newpage
+\section{How far can the external premise be weakened?}
+Only a constant frequency of long proofs is needed.
+In the preceding construction a superpolynomial
+version of demi-hardness suffices. Here is the
+exact hypothesis. There are polynomial-size
+$g_t:\{0,1\}^t\to\{0,1\}^{t+1}$ such that, for
+each fixed $c>0$ and all sufficiently large $t$,
+any nondeterministic circuit of size at most $t^c$
+rejecting every image point has uniform acceptance
+at most $t^{-c}$. No stretched-exponential
+security level is required in this hypothesis.
+Compare the original definition in
+\href{https://arxiv.org/pdf/2304.14700\#page=17}{Tzameret and Zhang, Definitions 3.11--3.12}.
+
+For each choice of circuit and $t$ the range
+condition covers at most a $2^{-\lfloor r/(t+1)\rfloor}$
+fraction of strings. Even with all descriptions
+the formula is satisfiable with probability at most
+$2^{-\Omega(r^{3/4})}$, giving the required
+connectivity rate. Choose $t=\lfloor r^\lambda\rfloor$
+for $\lambda>0$ small enough that the conjectured
+description fits. The predicate asserting a suffix
+and a path of length at most $(2L+1)T$ in
+\eqref{eq:dist} has nondeterministic size polynomial
+in $n$, hence in $t$. It rejects all tuples of
+true generator outputs because a satisfiable formula
+gives unequal products, even after common padding.
+
+By the product argument of Lemma 6 of \distance,
+its uniform acceptance is at most
+$\lfloor r/(t+1)\rfloor t^{-c}$, choosing $c$
+large enough to cover the verifier and the generated
+blocks. Choose it also large enough that this bound
+is below $1/16$. This proves both properties of
+page 8 with the weaker hypothesis. Polynomial
+quantities here may depend on the fixed $\rho$.
+
+The premise is still about nondeterministic
+one-sided tests. It establishes the geometry of the
+example, without proving the ordinary prediction
+bound.
+
+\newpage
+\section{Alternative input from random 3-CNF}
+There is a second, particularly simple uniform
+source. For $r=\lfloor n^\rho\rfloor\ge3$ take
+$8r$ independent clauses, each with a uniform
+three-element set of distinct variables out of
+$r$ and independent fair signs. Take their
+conjunction $\Phi$ and use the same direct 3-CNF
+construction. Fix an increasing order within a
+clause. No conditioning on unsatisfiability occurs.
+
+\paragraph{Additional conjecture for this source.}
+For each fixed $a>0$, at every sufficiently large
+$r$, at most $1/32$ of these formulas admit
+an Extended Frege refutation of size at most $r^a$.
+This is an explicit proof-complexity hypothesis
+for this note. We do not infer it from difficulty
+of finding proofs algorithmically. Use a fixed
+classical Frege calculus with the fresh extension
+rule $y\leftrightarrow F$ on an earlier formula
+or previously available variables, as described in
+\href{https://courses.cs.washington.edu/courses/cse599s/20au/notes/Proof_Complexity_Notes.pdf\#page=18}{CSE 599S, Extended Frege proofs}.
+Size counts total encoded symbols. A refutation
+derives a contradiction from the clauses.
+
+\begin{proposition}\label{prop:EF}
+With this additional conjecture and the direct
+3-CNF construction, Theorem~\ref{th:main} also
+holds for the random formula source in place of
+the universal range source.
+\end{proposition}
+Indeed
+\[
+  \Pr[\Phi\text{ satisfiable}]
+      \le 2^r(7/8)^{8r}=\exp(-\Omega(r))
+\]
+by a union bound over assignments. This supplies
+the first condition of page 8. Description length
+is $O(r\log r)$, so a sufficiently small $\rho$
+gives the wire and prefix bounds. A short padded
+path implies a polynomial-size Extended Frege
+refutation by the following direct argument.
+That supplies the second condition. The forward
+direction remains unconditional.
+
+\newpage
+\section{Why a short path gives a short refutation}
+\begin{lemma}\label{lem:ef}
+For the specific direct construction, a path of
+length $h$ at word length $M$ between $UQ,VQ$
+gives an Extended Frege refutation of $\Phi$ of
+size $\poly(|\Phi|,n,M,h)$.
+\end{lemma}
+\begin{proof}
+Use extension variables for intermediate wire
+values. One gate evaluation is one bounded Boolean
+calculation: a target is toggled by the conjunction
+of its controls. Equal values on its three inputs
+give equal output values by a fixed propositional
+derivation. Untouched wires retain their values.
+Every pair of equal four-slot replacements has a
+constant-size local equivalence proof over at most
+24 input values. There are finitely many local
+variable patterns up to renaming. Frege completeness
+gives fixed derivations of their truth-table
+identities. Substitution here is simply instantiating
+these constant templates with wire variables.
+
+Start a symbolic execution on inputs
+$Q^{-1}(z)$, with $z$ a tuple to be specified.
+For each adjacent pair along the path propagate
+equalities through the common gates up to the edit,
+apply that local equivalence proof, and continue
+through the remaining gates. Chain the equalities.
+Cancel $QQ^{-1}$ by the involution template for
+each reverse gate pair. This proves equality of the
+two original prefix outputs on $z$, with only
+polynomially many lines. No substitution of a
+large circuit for an unbounded-size proof variable
+is needed.
+
+In the construction on pages 10--11 of the direct
+note, one prefix is the padded empty word and the
+other the padded balanced product word. Each padding
+pair cancels, and its possible five-gate buffer is
+a bounded identity. Let $z$ set the selector and
+the source register to one and the destination to
+zero. Use the propositional variables of $\Phi$ on
+the base assignment wires, and arbitrary fixed bits
+on the remaining wires.
+
+\newpage
+For precision, a product subtree from register $i$
+to register $j$ adds $a x_i$ to $x_j$ while restoring
+every other wire, with $a$ the conjunction of its
+atom values. Prove this for each actual occurrence,
+including reversed occurrences, naming the
+coefficients by extension variables. Bounded atoms
+are constant-size circuits. At an internal node the
+two toggles of the destination have sum
+\[
+          b(x_h\oplus a x_i)\oplus b x_h=ab x_i
+\]
+for the two child coefficients $a,b$ and intermediate
+wire $h$. This is a fixed constant-size propositional
+identity. The child statements and unchanged base
+wires suffice to instantiate it. Reversing the
+commutator gives the same toggle by the reversed
+constant template. The number of occurrences is
+bounded by the size of the written word tree.
+
+At selector one the clause atom is the truth value
+of its clause. Its value is one under that clause
+as hypothesis. All remaining selector factors also
+equal one. Propagating conjunctions proves that the
+destination of the product word equals one, whereas
+the empty word leaves it zero. This contradicts
+the previously proved equality. Every symbolic
+gate, coefficient and local equality was named
+or proved with polynomial total encoding length.
+\end{proof}
+
+Since $n$ is polynomial in $r$ for fixed $\rho$,
+the refutation in Lemma~\ref{lem:ef} for
+$h\le(2L+1)T$ has size at most $r^a$ for some
+fixed $a$. Even the existence of one common suffix
+with such a path therefore occurs on at most
+$1/32$ of the random formulas under the stated
+conjecture. This completes the verification for
+Proposition~\ref{prop:EF} with room for finite draws.
+
+This argument relies on the explicit product-word
+semantics of that construction. A black-box
+reduction preserving satisfiability would not by
+itself provide a small Frege derivation.
+
+
+\newpage
+\section{What assumption would be enough?}
+The shortest formulation using random formulas is
+the following.
+\begin{quote}
+For some sufficiently small fixed rational $\rho>0$
+and some $\gamma>0$, given the two sampler
+descriptions of pages 3--4 with the random formula
+source on page 13, every polynomial-size nonuniform
+classical circuit has success at most
+$1/2+2^{-n^\gamma}$ on the actual Statistical
+Difference promise for all sufficiently large even
+$n$.
+\end{quote}
+This implies the desired B by page 7 alone. The
+corresponding claim for the short-path decision on
+the same input table also suffices.
+
+\paragraph{Independent pieces of the argument.}
+The entropy bound certifies the close side for
+every source. For the other side, an average-case
+Extended Frege size lower bound certifies that a
+constant fraction of prefixes have large distance.
+A superpolynomial one-sided generator hypothesis
+serves the same role for a different source.
+Neither lower bound has been used to prove
+computational indistinguishability of the table.
+
+\paragraph{Scope of the reduction.}
+The boundary row deliberately exposes a randomly
+located instance of the unmarked middle-position
+problem. This explains the direction toward B
+and limits what can be inferred from general
+completeness results. Standard hardness of a
+different distribution of Statistical Difference
+instances, or simply of finding refutations, would
+need a separate reduction.
+
+All the size losses in this note are polynomial
+in the physical width and the test size. The
+exponent can decrease. Once B is obtained, the
+route to iO still uses the separate chosen-edge
+comparison and Boolean path argument in \secB.
+\end{document}

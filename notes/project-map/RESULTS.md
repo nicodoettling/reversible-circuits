@@ -2017,6 +2017,24 @@ Guarded codes implement bounded logical edits by paths of four-slot Toffoli chan
 - Logical dependencies: None at this map's granularity.
 - Regressions / disagreements: All 9,701 logical words through length five on 2 to 4 points. Three 128-bit runs of 128 attempts used 155, 224 and 189 exceptions. No earlier target is resolved by changing the observation model.
 
+<a id="alt-stationary-equivalence"></a>
+## ALT-STATIONARY-EQUIVALENCE: Recognizing the middle snapshot and deciding circuit equivalence
+
+Assumption B is equivalent at stretched-exponential precision to hiding the middle of three shuffled snapshots. Hardness of deciding actual equivalence on the specified balanced pairs suffices for B. The reverse argument uses B at two widths.
+
+- Effective status: **conditional**; source: Comparison bounds proved in the manuscript, converse conditional, computational hardness open
+- Mapping depth: statement-and-verdict-traced. Read the manuscript and local source arguments. Replayed 105 finite records for the middle, path and equivalence comparisons.
+- Model: stationary-toffoli; parameters: Same even widths and T=M^3 as B. With polynomial size overhead, beta^2 <= 96 e_mid, e_mid <= 2T beta/3 and beta <= 512 e_eq + exp(-Omega(n)). Excess is above 1/3 and 1/2 respectively.
+- Guards: Each comparison reveals complete lists. The oracle estimate allows only forward and inverse queries to the second circuit. A hardness premise about arbitrary worst-case pairs does not establish the needed average-case bound here.
+- Assumptions: The inequalities use the specified laws alone. The conditional converse needs B, the direct 3-CNF path construction and almost-everywhere nondeterministic hardness of unsatisfiability.
+- Remaining obligation: Prove either full-description hardness premise independently. Review the reductions and path arguments.
+- Limitations: No security proof for exposed descriptions. The generator variant retains the outer application of B.
+- Version / verdict binding: December 21 manuscript integration and finite replay. Author arguments pending independent review. The record covers the reductions without assuming their hardness premises are true.
+- Evidence: [sr-section](../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex), [sr-evidence](../../papers/transposition_identity_samplers/sections/stationary_evidence.tex)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Finite checks include ties, contact probabilities, equal-pair extraction and all-state word semantics. The search consequence already assumes B. Replacing almost-everywhere hardness by NP differing from coNP in the converse gives only intervals of widths.
+
 ## Imported Literature
 
 These are inherited source translations, not a fresh literature audit.

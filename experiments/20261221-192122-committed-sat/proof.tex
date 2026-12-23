@@ -1,0 +1,408 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}An average-case SAT problem at the original width}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\ubit}{\href{../20261221-190306-unmarked-bit/proof.pdf}{the unmarked-bit note}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\Ftwo}{\mathbb F_2}
+{\color{ink}\huge\bfseries An average-case SAT formulation of B\par}
+{\large Polynomial size in width, a nearly fair decision label and a fixed public formula generator\par}
+\medskip
+
+\section{Main claim}
+We give a uniformly samplable family of ordinary
+3-CNF instances. Its answer is actual satisfiability.
+The probability of YES is within exponentially
+small error of $1/2$. Every formula is scored.
+The public wiring can be fixed at each width with
+only the signs of some unit clauses varying.
+
+\begin{theorem}\label{th:main}
+Suppose for some $0<\gamma<1$ every polynomial-size
+nonuniform classical circuit decides the formulas
+on pages 2--3 with probability at most
+$1/2+2^{-n^\gamma}$ at every sufficiently large
+even width $n$. Then the manuscript's Assumption B
+holds at $T=M^3$.
+
+Conversely, assuming existence of a polynomial-time
+doubling pseudorandom generator with
+stretched-exponentially small advantage at polynomial
+size, B implies this decision bound with a possibly
+different positive exponent.
+\end{theorem}
+
+The sufficient hypothesis needs no premise on the
+expansion used in the formula. Its public algorithm
+is fixed on page 6, independently of any secure
+generator. The reverse implication uses the indicated
+quantitative generator assumption. Ordinary negligible
+advantage need not supply that precision.
+
+\paragraph{Intuition.}
+A full walk tape determines both endpoint words
+and a particular hidden sign. We give a public
+string that almost always binds the tape and can
+be opened by exhibiting it and an extra seed.
+Satisfiability asks if it can be opened with a
+positive sign and the given endpoints. The only
+purpose of a computational assumption on the
+extra string is to justify the reverse implication.
+The bit hiding supplied by the walk remains its
+own open problem.
+
+\newpage
+\section{A fixed function of uniform coins}
+Use even $n\ge26$. With the rightmost gate acting
+first, use $d=n\binom{n-1}{2}$ ordinary Toffolis
+with two distinct positive controls different from
+the target. Set $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Start with an iid uniform word $X$ and run $T$
+ordinary attempts. Choose a uniform start $I_j$
+in $[w]$ even on holds. With a fair sign $L_j$,
+hold on $+1$ and on $-1$ redraw those four
+nonwrapping letters uniformly at the old product,
+including self. Let $Y$ be the final word.
+
+Let $J$ be a uniform private zero-based attempt
+index. Set $p=\lceil\log_2w\rceil$. Use the
+zero-based lexicographic rank of the first five
+distinct targets in $X$, in order of appearance,
+modulo $2^p$ and written as $p$ bits $s(X)$.
+Use zero if there are fewer than five targets.
+Define
+\[
+  W=(X,Y),\qquad
+  B={\bf1}\left\{(-1)^J L_J
+    (-1)^{\langle s(X),\overline{I_J-1}\rangle}=+1\right\}.
+\]
+The inner product is binary. $B$ is fair, since
+the selected lazy coin is fair independently of
+the time, root and starts. Its optimal prediction
+excess from $W$ at size $s$ is $a_n(s)$.
+By Theorem 1 of \ubit, the stretched-exponential
+bound on $a_n(\poly(n))$ is equivalent to B of
+\main\ up to changing exponents.
+
+For a fixed uniform $D$-bit tape $U$ implement
+the pair and label by $W(U),B(U)$. Use $n^2$
+rejection trials of $\lceil\log_2r\rceil$ bits per
+draw of range $r>1$, with fixed legal fallback,
+reserved maximum lengths and deterministic singleton
+draws. Enumerate at most $d^4$ ordered words and
+compare products on at most 24 wires. Use any
+fixed lexicographic conventions. Then $D=\poly(n)$,
+and the joint variation error is
+$\eta=\poly(n)2^{-n^2}$. The finite sign is also
+exactly fair by independence of the lazy coins.
+
+\newpage
+\section{The distribution on ordinary 3-CNF}
+Let $b=D+3n$ and fix a polynomial-time public map
+$G_n:\bin^n\to\bin^b$. Page 6 gives a uniform
+choice. Independently sample $U$, an $n$-bit
+uniform seed $S$, and a uniform binary $b$-by-$D$
+Toeplitz matrix $H$, using one independent fair
+bit for every diagonal. Compute
+\[
+                     y=W(U),\qquad C=HU+G_n(S)
+                                  \quad\text{over }\Ftwo .
+\]
+Publish an encoding of the following question,
+\begin{equation}\label{eq:formula}
+  \exists\,u\in\bin^D,\ z\in\bin^n:\quad
+  \begin{cases}
+       W(u)=y,\\
+       Hu+G_n(z)=C,\\
+       B(u)=1 .
+  \end{cases}
+\end{equation}
+This is a linear form of the binding argument in
+\href{https://www.wisdom.weizmann.ac.il/~naor/PAPERS/bit.pdf\#page=5}{Naor's
+bit commitment, Section 3}. We prove the needed
+vector version including the Toeplitz choice.
+
+Use deterministic fan-in-two Boolean circuits.
+Keep $y$, the diagonals of $H$, and $C$ in
+public input slots fixed by unit clauses. Exclude
+each invalid local gate assignment by a clause,
+and require acceptance. This gives a 3-CNF with
+clauses of width at most three. Repeat literals
+for padding if desired. Each $(u,z)$ has a unique
+gate extension when valid. A reader can recover
+the exact three public strings just by reading
+the slots. The formula generation is polynomial
+in $n$ and uses only uniform random bits. The
+hidden sign is computed by the verifier from
+the proposed execution tape, with no supplied
+claim about the answer.
+
+\paragraph{Scope.}
+The distribution has strong structure, including
+the public circuit implementing the walk. It is
+not the independently chosen clause distribution
+of random 3-SAT. All solutions, if any, are tested
+against the complete ordered words and the same
+random linear constraint.
+
+\newpage
+\section{Binding and the label}
+\begin{lemma}\label{lem:bind}
+Except with probability at most $2^{-n}$ over $H$,
+for every $C$ the equation $Hu+G_n(z)=C$ has at
+most one possible tape $u$. This holds for every
+fixed map $G_n$ of the indicated lengths.
+\end{lemma}
+\begin{proof}
+For each nonzero binary difference $v$ of length
+$D$, $Hv$ is uniform over $\bin^b$. To see this,
+number rows and columns from zero and write
+$H_{ij}=t_{i-j}$. Let $j_0$ be the smallest index
+with $v_{j_0}=1$. In increasing row order the
+equation $(Hv)_i$ has a fresh leading variable
+$t_{i-j_0}$, plus terms with smaller subscripts.
+Exposing variables in increasing subscript order
+proves joint uniformity.
+
+Two openings with different tapes require
+$Hv=G_n(z)+G_n(z')$ for some nonzero $v$ and
+two seeds. The union bound costs at most
+\[
+              (2^D-1)2^{2n}2^{-b}<2^{-n}.
+\]
+\end{proof}
+The planted pair $(U,S)$ satisfies the first two
+equations of \eqref{eq:formula}. If $B(U)=1$ the
+instance is always satisfiable. If $B(U)=0$ and
+$H$ binds the tape, the instance is unsatisfiable.
+Thus for the actual answer $V$,
+\begin{equation}\label{eq:label}
+       \Pr[V\ne B(U)]\le2^{-n},\qquad
+                  1/2\le\Pr[V=1]\le1/2+2^{-n}.
+\end{equation}
+This does not require checking whether $H$ binds
+or rejecting any samples in the generator. If
+$G_n$ is injective the full solution is unique on
+the good YES draws. For a general $G_n$ the tape
+can be unique while multiple seed openings exist.
+No injectivity hypothesis is used.
+
+\newpage
+\section{Prediction and decision}
+Let $q_n(s)$ be the maximum success excess over
+$1/2$ on the ordinary decision task. Write
+$\eps_G(s)$ for the maximal Boolean gap between
+$G_n$ on a uniform seed and a uniform $b$-bit
+string. With polynomial overhead $s'=p(n,s)$,
+\begin{align}
+  a_n(s)&\le q_n(s')+2^{-n}+\eta,\label{eq:fwd}\\
+  q_n(s)&\le a_n(s')+2^{-n}+\eta+\eps_G(s').
+                                                   \label{eq:rev}
+\end{align}
+
+\begin{proof}
+For \eqref{eq:fwd} recover $y$ from the formula
+and use the endpoint predictor, oriented to
+maximize success. Apply the finite tape error
+and \eqref{eq:label}.
+
+For \eqref{eq:rev} take any decision circuit
+and score it instead against $B(U)$. By
+\eqref{eq:label} this costs at most $2^{-n}$.
+In the generation of $C$, replace $G_n(S)$
+by an independent uniform vector. This costs
+at most $\eps_G(s')$ in the probability of being
+correct about $B(U)$. Indeed a reduction samples
+$U,H$, computes $B(U)$ and $W(U)$, embeds its
+challenge in $C$, creates the public formula and
+checks the circuit's answer against $B(U)$. It
+does not need to decide satisfiability. Coins can
+be fixed by averaging.
+
+In the last experiment $C$ is independent uniform
+even given $U,H$. An endpoint predictor can now
+generate the other public fields independently
+and call the decision circuit. Fixing those extra
+coins and adding the finite sampler error proves
+the second bound.
+\end{proof}
+
+The order of these steps matters. In the simulated
+experiment the public commitment may have no
+opening. We never replace the planted label by
+the actual satisfiability of the \emph{simulated}
+formula. The conjecture scores actual satisfiability
+only on the original generated instances.
+
+\newpage
+\section{Fixing the expansion without choosing a primitive}
+A quantitative doubling generator means a uniform
+polynomial-time map on $t$ bits outputting $2t$
+bits, for which the gap against every polynomial-size
+nonuniform test is eventually at most $2^{-t^\sigma}$
+for some fixed $\sigma>0$. We need existence only
+in the reverse direction. The following construction
+of $G$ is independent of its identity.
+
+Fix an efficient enumeration of pairs consisting of
+a deterministic program and a positive integer $d$,
+containing each pair at a finite index. For example,
+enumerate binary strings in length-lexicographic
+order, parsing a unary $d$ followed by a delimiter
+and a standard Turing machine description. Use a
+fixed zero-output convention for invalid strings.
+Set $a=\lfloor\sqrt n\rfloor$. Assign a disjoint
+$a$-bit block of the $n$ seed bits to each of the
+first $a$ descriptions, ignoring any remaining bits.
+
+For a valid pair take $t=\lfloor a^{1/d}\rfloor$.
+Use the block's first $t$ bits as the initial
+state. Run the program on the current $t$-bit
+state for at most $a$ simulated steps. Interpret
+a $2t$-bit output as the next state and one
+$t$-bit block of stream. Use all zeros for a
+malformed output or timeout. Repeat for
+$\lceil b/t\rceil$ rounds and truncate the emitted
+stream to $b$ bits. Let $G_n$ be the bitwise XOR
+of all the streams. Simulating the bounded programs,
+computing the integer roots and emitting all
+streams take polynomial time in $n$. An invalid
+description contributes zero.
+
+\paragraph{Why one suitable program is enough.}
+For a correct doubling generator, choose a fixed
+$d$ larger than its running-time exponent.
+Its program pair is eventually included and runs
+within the budget since $t^d\le a$. For that
+fixed pair, $t=\Theta(n^{1/(2d)})$. The opposite
+inequality $n=\poly(t)$ ensures that our polynomial
+circuit budgets and the stretch length $b$ remain
+polynomial in the generator's own parameter.
+
+\newpage
+\begin{lemma}\label{lem:universal}
+If a quantitative doubling generator exists, then
+the fixed $G_n$ on page 6 has stretched-exponentially
+small advantage against all polynomial-size tests.
+\end{lemma}
+\begin{proof}
+For the correct program replace the first round's
+two outputs by independent uniform $t$-bit strings,
+then the second round's outputs, and so on. Before
+each replacement the incoming state is uniform
+independently of all previous emitted blocks. The
+first state was uniform by construction. A test of
+a single replacement can sample the earlier output
+blocks independently, take the pair in question
+as its challenge and run all later rounds. Its size
+is polynomial in $t$, and its coins can be fixed.
+The sum of the gaps is at most
+\[
+           \lceil b/t\rceil\,2^{-t^\sigma}
+                             \le2^{-n^{\sigma'}}
+\]
+for some smaller fixed $\sigma'>0$, reducing the
+original $\sigma$ below one if necessary.
+Nonuniformity permits a different worst round and
+width at each $t$. If several widths have the same
+$t$, the largest relevant test still has size
+polynomial in $t$.
+
+The other streams have independent seeds. Their
+XOR can be sampled and added to the challenge,
+or fixed as advice. A uniform replacement for
+the correct stream makes the whole XOR uniform.
+Thus the same upper bound applies to $G_n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use \eqref{eq:fwd} and the forward direction of
+Theorem 1 of \ubit. For the converse use that
+theorem in the other direction, \eqref{eq:rev}
+and Lemma~\ref{lem:universal}. All additive errors
+are absorbed by decreasing the exponent. The
+sizes are polynomial in $n$ throughout. A literal
+fixed layout can include unused variables and
+public unit slots even for constants. The problem
+is indexed by width and the layout has length
+between $n$ and a fixed polynomial in $n$.
+\end{proof}
+
+\newpage
+\section{Meaning of the assumption}
+\paragraph{What is independent of the walk premise?}
+The binding estimate of Lemma~\ref{lem:bind} and
+the simulation cost of \eqref{eq:rev} use no
+assumption about the walk. The former is purely
+statistical. The latter is a single reduction
+to ordinary pseudorandomness of the expansion.
+Under the quantitative generator hypothesis,
+whatever an efficient solver can learn about
+the planted decision label can also be learned
+from the two public words to within the stated
+error. The generator alone does not hide the
+word pair's dependence on its own execution.
+
+\paragraph{Where to seek a lower bound.}
+It is sufficient to show that the public formulas
+in \eqref{eq:formula} obey the
+stretched-exponential upper bound of the
+specified kind. For clarity the target inequality,
+for some $0<\gamma<1$ and every fixed polynomial
+$s$, is
+\[
+          \Pr[D(\text{formula})=\SAT(\text{formula})]
+                                   \le1/2+2^{-n^\gamma}.
+\]
+It concerns one explicit samplable ensemble and
+actual YES or NO, without conditioning on a rare
+event. No worst-case NP-hardness theorem supplied
+here implies this average-case claim.
+
+\paragraph{Relation to the other routes.}
+The \href{../20261221-184453-hashed-satisfiability/proof.pdf}{hash
+threshold formulation} asks for inverse polynomial
+failure on much longer instances. The
+\href{../20261221-184922-balanced-isolation/proof.pdf}{isolation
+formulation} retains polynomial size but scores
+a conditional promise. The present construction
+retains polynomial size and a total decision label.
+Its converse adds the quantitative generator
+hypothesis. None of these positive reductions
+requires the Boolean compiler. That theorem and
+the chosen-edge comparison of \main\ are additional
+dependencies for an implication from B to iO.
+
+\paragraph{Source.}
+See \href{https://www.wisdom.weizmann.ac.il/~naor/PAPERS/bit.pdf\#page=5}{Moni
+Naor, \emph{Bit Commitment Using Pseudo-Randomness},
+Section 3 and Theorem 3.1} for the original
+single-bit method. The long-message linear map
+and security accounting above are proved directly.
+\end{document}

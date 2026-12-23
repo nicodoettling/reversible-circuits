@@ -1,0 +1,856 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Hidden equal pairs in the native walk}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\counts}{\href{../20261221-131819-exact-gate-counts/proof.pdf}{the exact count note}}
+\newcommand{\old}{\href{../20261220-201327-boolean-agreement/proof.pdf}{the Boolean agreement note}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Cov}{\operatorname{Cov}}
+{\color{ink}\huge\bfseries Hidden equal pairs in a stationary Toffoli walk\par}
+{\large An erasure bound for every quadratic count score chosen by the public root\par}
+\medskip
+
+\status{Result}
+The public circuit may choose \emph{any} bounded quadratic
+function of the terminal histogram of all gates. For all
+these scores the final disjoint redraws erase an
+$\Omega(n^{-31/4})$ fraction of the variation left after the
+root, up to exponentially small additive error. The earlier
+quadratic result in \counts\ obtains the larger fraction
+$n^{-6}$ with restrictions on the matrix. Here we remove
+the rank and diagonal hypotheses, at the price of a smaller
+fraction. The new exponent is still below the critical
+exponent eight in the sufficient argument at a later time.
+
+\section{Why look further back?}
+An equal adjacent pair in a final redraw has a freely
+resampled common gate. There are order $n$ such pairs.
+A quadratic score sees most of their effect through a
+linear coefficient depending on all the other counts.
+This coefficient might be small at the observed counts.
+The terms involving two newly sampled pairs alone give
+a bound with an exponent too large for the security argument.
+
+We prove there are also $\Omega(n^{5/4})$ usable pairs whose
+copies are now \emph{separated}. Run the stationary process
+backwards. Between disjoint gates the updates just shuffle
+positions. If two equal letters meet at a redraw, their
+product contribution disappears. Varying their common name
+does not change anything beyond this meeting, including
+the public root. We find many such meetings by counting
+inversions of a random permutation. These extra choices
+force variation in the linear coefficient.
+
+\status{Open}
+The proof applies to quadratic scores at one time. General
+continuations of a test can leave this class, so the result
+alone does not establish Assumption B or obfuscation.
+
+\newpage
+\section{Setting and main theorem}
+For even $n\ge26$ use the $d=n\binom{n-1}{2}$ ordinary Toffoli
+gates with two unordered positive controls distinct from the
+target. Products act rightmost first. Let
+\[
+ M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+ K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{j=1}^w R_j .
+\]
+Each $R_j$ samples uniformly among ordered quadruples of the
+same product at slots $j,\ldots,j+3$, including self.
+There is no wraparound. Start at the iid uniform public
+root $Z$ and run $t$ steps to $U$. A schedule records the
+holds and locations, including redraws giving no change.
+Each fixed schedule preserves the iid uniform law.
+
+A last center is a location where a redraw is followed by
+no redraw touching those four slots. Keep $Z$, the schedule,
+all letters outside these disjoint windows and each of
+their products as $\PP$. Conditional on $\PP$, the
+representatives are independent uniform on their fibers.
+Indeed those redraws can be commuted to the end of the
+schedule. Put
+\[
+ W_t=\E\Var(f\mid Z),\qquad J_t=\E\Var(f\mid\PP),\qquad
+ X=N(U)-(M/d)\mathbf1,\quad P=I-\mathbf1\mathbf1^\top/d
+\]
+where $N$ counts all gate names in the word.
+
+\begin{theorem}\label{th:quadratic}
+Put $s=\lfloor\sqrt n/10^6\rfloor$. For all sufficiently
+large even $n$ and $sw\le t\le T$, take any score
+\[
+       f(Z,U)=c_Z+a_Z^\top X+X^\top A_Z X\in[0,1] .
+\]
+The root may choose all coefficients arbitrarily. With
+absolute positive constants $c_1,c_2$,
+\[
+                 J_t\ \ge\ c_1 n^{-31/4} W_t-e^{-c_2 n}.       \tag{1}
+\]
+\end{theorem}
+Assume $Pa_Z=a_Z$ and $PA_ZP=A_Z=A_Z^\top$ without loss.
+The large numerical divisor in $s$ only simplifies disjointness
+estimates. No claim concerns small widths where $s=0$.
+
+\newpage
+\section{What the last adjacent pairs give}
+Take the first and last adjacent pair in each last center.
+Disclose whether each pair agrees and disclose both letters
+on disagreement. Add these data to $\PP$ to obtain $\DD$.
+Let $S$ count the equal pairs in these designated positions
+and let $r=\E[X\mid\DD]$. Each of their common names,
+conditional on $\DD$, is independently uniform on the
+alphabet. Replacing both copies by any other identical pair
+leaves the product unchanged. Consequently
+\[
+        X=r+2\sum_{j=1}^S P e_{G_j},\qquad
+        r=X-2\sum_{j=1}^S P e_{G_j},                         \tag{2}
+\]
+where $G_j$ are the names in the actual endpoint and $e_i$
+is the $i$th coordinate vector.
+
+Suppress the root index and write
+\[
+ g(r)=a+2Ar+2P\diag A,\qquad
+       m=\E[f\mid\DD],\qquad V_{\DD}=\Var(f\mid\DD).
+\]
+Here $\diag A$ is a vector. The elementary moment calculation
+of equation (9) in \counts\ gives
+\[
+ \begin{split}
+ m&=c+a^\top r+r^\top A r+4S\tr(A)/d ,\\
+ V_{\DD}&=\frac{4S}{d}\|g(r)\|^2+
+             \frac{64\binom S2}{d^2}\|A\|_{\mathrm F}^2.
+ \end{split}\tag{3}
+\]
+Indeed for $v_j=P e_{G_j}$, the centered score equals
+$2\sum_j v_j^\top g(r)+8\sum_{j<k}v_j^\top A v_k$.
+The terms are orthogonal by independence and centering.
+Use $\E v_jv_j^\top=P/d$. In particular
+\[
+         J_t\ge V:=\E V_{\DD},\qquad
+         W_t=V+\tfrac12\E(m-m')^2 ,                            \tag{4}
+\]
+where a prime denotes a conditionally independent copy
+given $Z$. We need an estimate using the first term of
+$V_{\DD}$ even for an arbitrary matrix $A_Z$.
+
+\newpage
+\section{A second source of conditional variance}
+\begin{lemma}\label{lem:noise}
+Under the conditions of Theorem~\ref{th:quadratic}, on an
+extension of the probability space there are data $\HH$
+determining $Z$ and $S$ and an $\HH$-measurable event $E$
+of probability at least $1-e^{-\Omega(n)}$ such that
+\[
+           \Cov(r\mid\HH)\succeq c\,\frac{M\sqrt{s}}{d^2}P
+           \qquad\text{on }E .                              \tag{5}
+\]
+The bound holds simultaneously in all directions with an
+absolute $c>0$.
+\end{lemma}
+
+The data $\HH$ do not include all of $\DD$. The covariance
+in (5) measures the variation of the \emph{conditional mean}
+of the counts in (2). The names we will hide have separated
+positions and hence are not among the $S$ pairs.
+
+\subsection*{Reverse sampling}
+Sample $U$ iid uniform independently of the entire schedule,
+and run the labeled redraws in reverse order to obtain $Z$.
+This has exactly the desired joint law. For each fixed
+schedule this follows by symmetry of each labeled transition
+and the uniform root probability.
+
+Use independent random permutations of four slots at every
+redraw as a reference process on distinct position labels.
+For the actual reverse process, use that reference permutation
+when all four gates have pairwise disjoint sets of wires.
+Otherwise use an independent uniform rank in the ordered
+fiber of their product. Ranks can be generated by independent
+uniform integers modulo the fiber size, using a common range
+of size $(d^4)!$ and a fixed ordering for each product.
+
+\paragraph{Why a shuffle is exact.}
+The product of four wire-disjoint gates involves twelve
+essential wires. Each target changes for some input, and
+each control has an effect on an output other than itself.
+Every representation by four gates must therefore use
+all twelve wires, and has exactly twelve incidences, so
+those gates too are wire-disjoint. Comparing the changed
+target coordinates and their quadratic toggles recovers
+the same gates. All $4!$ orders are equally possible.
+
+\newpage
+\subsection*{Independent regions within the reverse schedule}
+Partition the slots into intervals of length $B=8192s$,
+discarding the last incomplete one. In the first $sw$ reverse
+attempts call a redraw internal to an interval if all four
+of its slots belong to it. Its number $m_I$ of internal
+redraws has mean $s(B-3)/2$. With probability at least
+$1-e^{-\Omega(n)}$ every count satisfies
+\[
+                        sB/4\le m_I\le sB .                  \tag{6}
+\]
+Indeed each marginal is binomial, $sB=\Theta(n)$ and there
+are only polynomially many intervals. Condition on the
+counts. The ordered lists of internal starts in different
+intervals are now independent, each iid uniform on $B-3$
+starts inside its interval. This follows by first choosing
+which interval, if any, received each attempt. Conditional
+on those choices the internal lists have the stated laws
+and these depend only on the counts.
+
+Fix one interval, numbering its slots from 1 to $B$.
+Consider only its internal list and the associated reference
+permutations. Call it short if there is no sequence of
+$k=128s$ updates, in increasing order of execution, whose
+successive four-slot windows intersect. For any count in (6),
+the probability of failing this condition is bounded by
+\[
+        \binom{m_I}{k}\left(\frac7{B-3}\right)^{k-1}
+            \le B\left(\frac{14es}{k}\right)^k
+            \le e^{-\Omega(s)} .                             \tag{7}
+\]
+After the first specified start at most seven choices for
+each next start give intersection. We use (7) for positive
+success probability per interval, without requiring that
+all intervals be short.
+
+A path of a reference position label visits fewer than $k$
+updates in a short list. Thus each displacement in absolute
+value is at most $3k$ at any time. More generally, dependence
+of a slot on earlier internal updates can travel at most
+$3k$ along a chain of overlapping windows. A window crossing
+an interval boundary can influence only its outermost three
+slots directly.
+
+\newpage
+\subsection*{Many meetings in the reference shuffles}
+Let $C$ be the central quarter of the interval and $D$
+its middle half. Count inversions of the final permutation
+of the internal list for which both initial positions are
+in $D$ and are nonadjacent. Write $L_I$ for this count on
+a short list and zero otherwise.
+
+\begin{lemma}\label{lem:inv}
+For every count in (6),
+$\E[L_I\mid m_I]\ge c B\sqrt{s}$ eventually, with an absolute
+$c>0$.
+\end{lemma}
+\begin{proof}
+Track one label starting in $C$. Until it comes within three
+slots of a boundary its displacement has iid increments in
+the following sense. At each step it adds zero except with
+probability $4/(B-3)$, when it adds $J-I$ for independent
+uniform $I,J$ in $\{0,1,2,3\}$. Every interior position has
+four possible incident windows with equally likely offsets
+and the reference permutation is fresh. Couple this walk to
+iid increments extended beyond a possible exit. On a short
+list it never exits and the two displacements agree.
+
+For the unrestricted sum $Y$ of these $m_I$ increments the
+second moment is $10m_I/(B-3)\ge 2s$, since
+$\E(J-I)^2=5/2$. The fourth moment is $O(s^2)$ by expanding
+the independent centered sum and using that each increment's
+fourth moment is at most nine times its second. The inequality
+$\E Y^2\le s+\sqrt{\E Y^4\Pr(|Y|\ge\sqrt s)}$
+gives a constant positive lower bound on this probability.
+Subtract (7) for failure of shortness.
+
+A label moving by at least $\sqrt{s}$ has reversed order
+with at least $\sqrt{s}$ other labels. On a short list all
+these partners started within $6k$ of it, hence in $D$
+because $6k<B/8$. Excluding adjacent partners loses at
+most two. Sum the resulting expectations over $C$, counting
+each inversion at most twice. This proves the lemma.
+\end{proof}
+An inverted pair necessarily visited a common window.
+A permutation of consecutive positions cannot reverse
+their order without containing both.
+
+\newpage
+\subsection*{Selecting separated terminal pairs}
+Select an interval when its initial reverse word (the
+corresponding part of $U$) has exactly one repeated pair,
+the positions of this pair form one of the $L_I$ inversions,
+and all its distinct gate instances have pairwise disjoint
+sets of wires. Here the two equal letters count as a single
+instance for disjointness. All other letters appear once.
+There is at most one selection per interval. Hide the common
+letter in each selected interval and retain its two positions.
+Let $\mathcal A_I$ be the set of all gate names disjoint
+from the other $B-2$ letters in that interval.
+
+For any two fixed gate names $a,b$ (possibly equal), the
+conditional probability given the internal reference list
+and permutations that this interval is selected and
+$a,b\in\mathcal A_I$ is at least $L_I/(2d)$. Indeed for
+one proposed pair its letters coincide with probability
+$1/d$. Given equality the remaining $B-1$ instances,
+including the common name, are iid. The probability of
+an intersection among distinct instances or between either
+of the two fixed names and any of the other $B-2$ letters
+is at most
+\[
+             \frac9n\left(\binom{B-1}{2}+2(B-2)\right)<1/2
+\]
+eventually, by the choice of $s$. These qualifying events
+are disjoint over proposed pairs.
+
+By Lemma~\ref{lem:inv}, conditionally on the counts in (6),
+the probability per interval is at least $cB\sqrt{s}/d$.
+The trials across intervals are independent under this
+conditioning. Thus, except with probability
+$e^{-\Omega(n)}$, simultaneously for all $a,b$,
+\[
+     \#\{I:\ I\text{ selected and }a,b\in\mathcal A_I\}
+                      \ge c'\,M\sqrt{s}/d.                    \tag{8}
+\]
+Indeed the mean for each pair is at least a constant times
+$M\sqrt{s}/d=\Theta(n^{5/4})$. Apply the binomial lower-tail
+bound for independent indicators, a union bound over $d^2$
+pairs and the failure probability in (6). The event in
+(8) is the event $E$ in Lemma~\ref{lem:noise}.
+
+\newpage
+\subsection*{Why the public root is fixed}
+Retain as $\HH$ the entire schedule, all reference
+permutations and all independent rank tapes, the selected
+positions and the word $U$ off those positions. Conditioned
+on this information, the hidden names are independent
+uniform choices from their sets $\mathcal A_I$.
+Indeed all combinations of these choices preserve the
+selection rule and have identical iid endpoint mass. The
+rule uses only the reference process and the endpoint.
+We verify that $\HH$ already determines the original root.
+
+\paragraph{Isolation up to the meeting.}
+Fix one selected interval and first follow its two reference
+labels until their first common update. Both start in the
+middle half. They travel at most $3k$ in either direction.
+All slots of any internal window touching their paths are
+therefore at distance at least $B/4-3k-3$ from an edge.
+No boundary update can be in the history of these windows
+within the $sw$ attempts. Such dependence would require
+a chain of internal updates covering distance at least
+$B/4-3k-6>3k$, contrary to shortness. In particular a
+boundary update cannot touch either path.
+
+Before the first common reference update, every internal
+update in the ancestry of these paths has four wire-disjoint
+letters and hence uses its reference shuffle. To see this,
+trace the inputs of the path windows back to the initial
+reverse word, including all inputs of every intervening
+update needed. The preceding distance bound keeps this
+history internal. In chronological order its inputs are
+shuffled copies of the original labels up to the first
+possible failure. Such a failure would have to contain both
+copies of the unique repeat, since every other pair of
+instances is disjoint. This would already be a common
+reference update, a contradiction.
+
+\paragraph{Elimination.}
+At the first common update the two equal letters commute
+with the other two gates and cancel. The tuple is not
+wire-disjoint, so its replacement uses the independent
+rank tape and a product that does not involve the common
+name. The two varying copies have disappeared. All later
+inputs and the public root remain fixed under this variation.
+This argument holds for each selected interval with all
+other choices fixed, hence for simultaneous variation.
+
+\newpage
+\begin{proof}[Conclusion of Lemma~\ref{lem:noise}]
+The designated adjacent equal pairs of (2) do not involve
+any hidden name, because the two selected positions are
+nonadjacent, strictly interior, and different in name from
+every other position of their interval. Their neighbors
+are visible and disjoint from every allowed hidden name.
+Therefore $\HH$ determines $S$, the names of all $S$ pairs
+and their total contribution in (2). In particular $r$
+is a fixed vector plus twice the sum of the coordinate
+vectors of the hidden names.
+
+For any $u\in\mathbb R^d$, conditional independence gives
+\[
+ \begin{split}
+ \Var(u^\top r\mid\HH)
+   &=4\sum_{I\ {\rm selected}}
+           \frac{1}{2|\mathcal A_I|^2}
+                   \sum_{a,b\in\mathcal A_I}(u_a-u_b)^2\\
+   &\ge\frac{2c'M\sqrt{s}}{d^3}
+                   \sum_{a,b}(u_a-u_b)^2
+    =\frac{4c'M\sqrt{s}}{d^2}\|Pu\|^2
+                         \qquad\text{on }E ,
+ \end{split}
+\]
+by (8) and $|\mathcal A_I|\le d$. This proves (5).
+\end{proof}
+
+\paragraph{Consequences beyond quadratic scores.}
+The same calculation applies to $X$ in place of $r$.
+For example for any choice of centered unit vector $u_Z$
+made from the public root, on all but $e^{-\Omega(n)}$ of
+the roots,
+\[
+           \Var(u_Z^\top X\mid Z)
+                       \ \ge\ c'' M\sqrt{s}/d^2 .
+\]
+Indeed $\Pr(E\mid Z)\ge1/2$ except on an exponentially
+small set of roots, and total variance applies since $Z$
+is known from $\HH$. The conditional matrix inequality
+holds simultaneously for every direction on each such
+root. This conclusion requires no restriction on the
+complexity of selecting the direction.
+
+\newpage
+\section{Finishing the quadratic comparison}
+We use the following concentration facts at the iid marginal,
+without assuming concentration given each particular root:
+\[
+      S\in[M/(5d),M/d],\qquad \|r\|^2\le2M                   \tag{9}
+\]
+except with probability $e^{-\Omega(n)}$.
+
+\paragraph{Number of adjacent pairs.}
+For each of the $w$ starts, in the final $w$ attempts let
+$h\in[4,7]$ be the number of starts intersecting its window.
+The chance that the last overlapping redraw in these attempts
+is there equals $(1-(1-h/(2w))^w)/h$, at least
+$(1-e^{-2})/7$. Changing one attempt affects at most 14
+indicators. The bounded differences inequality gives at least
+$0.11M$ last centers except with probability $e^{-\Omega(M)}$.
+There are at most $M/4$. Given the schedule, $U$ is iid and
+each of the two designated pairs per center agrees independently
+with probability $1/d$. Binomial tails and $M/d=\Theta(n)$
+prove the bounds on $S$.
+
+\paragraph{Centered counts.}
+Let $\mu=M/d$. Outside an event of mass $e^{-\Omega(n)}$
+every $|X_i|\le2\mu$, by binomial tails and a union bound.
+The expectation of $\sum_i\min(|X_i|,2\mu)^2$ is at most
+$M$ by the iid count variances. Changing one letter changes
+the sum by at most $8\mu$. The probability of exceeding
+$3M/2$ is at most
+$\exp(-2(M/2)^2/(64M\mu^2))=e^{-\Omega(n^2)}$.
+Thus $\|X\|^2\le3M/2$ with the asserted exponential
+accuracy. The conditional probability of failure given
+$\DD$ also has an exponentially small bound outside a set
+of exponentially small mass, by Markov's inequality at
+the square root of the original bound. Use
+$\|X\|\le2M$ always and conditional Jensen for $r$.
+This proves (9).
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{th:quadratic}]
+Let $F$ be $E$ intersected with the bounds on $S$ in (9).
+This event is measurable given $\HH$. On $F$, equation (5)
+and $AP=A$ imply
+\[
+  \E[\|g(r)\|^2\mid\HH]\ \ge\ 4\tr(A\Cov(r\mid\HH)A^\top)
+               \ \ge\ c\,\frac{M\sqrt{s}}{d^2}\|A\|_{\rm F}^2 .
+\]
+This is where knowing the entire root from $\HH$ is needed.
+Use (3), dropping the nonnegative second term, to get
+\[
+ \begin{split}
+ \E[\mathbf1_F\|g(r)\|^2]&\le C(d^2/M)V,\\
+ \E[\mathbf1_F\|A\|_{\rm F}^2]&\le C\frac{d^4}{M^2\sqrt{s}}V .
+ \end{split}                                                    \tag{10}
+\]
+In particular, we have not conditioned on a bound on $r$
+when using its conditional covariance.
+
+Let $G=F\cap\{\|r\|^2\le2M\}$. In (4) omit the event where
+$G$ or its conditionally independent copy $G'$ fails at
+cost $e^{-\Omega(n)}$, since $m,m'\in[0,1]$. On the remaining
+event,
+\[
+ \begin{split}
+ m-m'={}&\tfrac12(g(r)+g(r'))^\top(r-r')\\
+        &-2(P\diag A)^\top(r-r')+4(S-S')\tr(A)/d .
+ \end{split}
+\]
+Here $\|r-r'\|^2\le8M$,
+$\|P\diag A\|\le\|A\|_{\rm F}$,
+$|\tr(A)|\le\sqrt d\|A\|_{\rm F}$ and
+$|S-S'|\le M/d$. Since $M^2/d^3=O(M)$, squaring gives
+\[
+       (m-m')^2\le C M
+        \left(\|g(r)\|^2+\|g(r')\|^2+\|A\|_{\rm F}^2\right).
+\]
+
+\newpage
+Insert (10) into (4) and use $V\le J_t$ to obtain
+\[
+  W_t\le C\left(1+d^2+\frac{d^4}{M\sqrt{s}}\right)J_t
+                + e^{-\Omega(n)}.
+\]
+Since $d=\Theta(n^3)$, $M=\Theta(n^4)$ and
+$\sqrt{s}=\Theta(n^{1/4})$, the exponent is
+$12-4-1/4=31/4$. Rearranging proves (1).
+\end{proof}
+
+\section{Why this exponent is useful}
+Assumption B compares the laws of $(X_0,I,Y)$ with
+$X_0$ iid uniform and $I$ independent uniform on $[w]$.
+In the first law run $T$ ordinary attempts from $X_0$ to $Y$.
+In the second, first force a redraw at $I$, then run $T$
+attempts. A polynomial-size nonuniform classical test receives
+the full words and mark. The desired bound is a gap at most
+$2^{-n^\gamma}$ for some fixed $0<\gamma<1$.
+
+\begin{proposition}[Sufficient exponent]\label{prop:amp}
+Let $0<\lambda<1$, $p<8-\lambda$, and
+$a=\lfloor T/n^\lambda\rfloor$. Suppose at $t=a$, for
+\emph{all} polynomial-size randomized score means eventually,
+\[
+                 J_t\ge c n^{-p} W_t-2^{-n^\beta}
+\]
+for fixed $c,\beta>0$. Then Assumption B follows. For
+$p=31/4$ one may take $\lambda=1/8$.
+\end{proposition}
+
+This extends the parameter choice in Theorem 12 of
+\old. The scores may use exact independent uniform integers
+on a range of size $(d^4)!$ and fair bits. Polynomially many
+walk attempts are therefore available as exact continuations.
+One may also replace these draws by bounded rejection with
+exponentially small error. Crucially, Theorem~\ref{th:quadratic}
+covers a restricted class of scores in this premise.
+
+\newpage
+\begin{proof}[Proof of Proposition~\ref{prop:amp}]
+Take a further step $Y$ from $U$ at time $a$. Set
+$A=\E\Var(Kf(U)\mid Z)$ and $B=\E\Var(f(Y)\mid Z,U)$,
+suppressing $Z$ in the score. Independently resampling one
+last representative at a time counts every nonconstant
+squared coefficient at least once in a product basis
+conditional on $\PP$. Dropping the location restrictions gives
+\[
+  2J_a\le\sum_i\E(f(U)-f(R_i U))^2
+       =2w\E(f(U)-f(Y))^2\le4wB.
+\]
+Here $R_i U$ denotes a fresh redraw. The last inequality uses
+the hold probability, which bounds the square of the mean
+change by half its second moment. The same fact and a
+squared triangle inequality give $A\le2W_a+2B$.
+The premise implies $A\le Q B+\xi$ with
+$Q=4wn^p/c+2=o(a)$ and $\xi=2n^p 2^{-n^\beta}/c$.
+
+Along an honest path of length $N=T+1$ with mark $I$, for
+test $h_{X_0,I}$ write $d_i$ for the mean squared increment
+of the martingale $(K^{N-i}h_{X_0,I})(X_i)$. Its increments
+are orthogonal and $\sum d_i\le1/4$. For each
+$0\le j\le N-a-1$ start at $Z=X_j$. Fix the mark and the
+reverse coins generating $X_0$ from $Z$, then use the score
+$K^{N-j-a-1}h_{X_0,I}$. It is admissible. Averaging over
+this advice and using reversibility yields
+\[
+              \sum_{l=1}^a d_{j+l}\le Q d_{j+a+1}+\xi .
+\]
+All advice and times are covered eventually since a violating
+choice at infinitely many widths could be hardwired in a
+single nonuniform family.
+
+Start with $\{a+1\}$ and use consecutive blocks of
+$\lfloor a/2\rfloor$ increments thereafter. Each new
+increment sees the preceding block in its previous $a$ slots.
+Thus each preceding mass is at most half the next plus
+$\xi$ eventually, by averaging. There are $\Theta(n^\lambda)$
+blocks, giving $d_{a+1}\le2^{-\Omega(n^\lambda)}+2\xi$
+and $d_1\le Qd_{a+1}+\xi$.
+
+\newpage
+Condition on $X_0=x$ and $I=i$, and put $h=K^T h_{x,i}$.
+The hold branch and the nonhold branch at $i$ contribute
+at least
+\[
+    \tfrac12(h(x)-Kh(x))^2+
+       \tfrac1{2w}(R_i h(x)-Kh(x))^2
+       \ge\frac{(h(x)-R_i h(x))^2}{2(w+1)}
+\]
+to the conditional first-increment variance. By Jensen
+the squared gap is at most $2(w+1)d_1$, as required.
+\end{proof}
+
+\section{Direct security for sums of all gate counts}
+The hidden pairs give another conclusion that requires no
+assumption about continuations. It concerns a restricted
+observation of the terminal word. For an odd integer $q\ge3$
+and $l\ge1$ let $C$ assign a column $C_x\in(\mathbb Z/q)^l$
+to each of the $d$ gate names. Observe
+\[
+           F_C(U)=\sum_{x} C_x N_x(U)\pmod q .
+\]
+This sums over \emph{all} positions, so reordering any gates
+leaves the observation unchanged. Assume that for each
+nonzero $u\in(\mathbb Z/q)^l$,
+\[
+   \frac1{d^2}\#\{(x,y):\langle u,C_x-C_y\rangle
+                                \ne0\bmod q\}\ge\Delta>0 .     \tag{11}
+\]
+
+\begin{theorem}\label{th:mod}
+Take $sw\le t\le T$. Given the public root and any
+information preceding this walk, choose any $C$ satisfying
+(11). In total variation the joint law of this public
+information and $F_C(U)$ differs from that with an independent
+uniform replacement by at most
+\[
+             e^{-\Omega(n)}+
+               \tfrac12 q^{l/2}
+                    \exp\left(-c\,\frac{\Delta n^{5/4}}{q^2}\right)
+              =:\epsilon_n .                                \tag{12}
+\]
+The root has iid marginal, and the walk uses fresh coins
+conditional on the root. The preceding information may
+include a mark and coins for choosing $C$.
+\end{theorem}
+
+\newpage
+\begin{proof}
+Use $\HH$ from Lemma~\ref{lem:noise}, adjoining the preceding
+information by its conditional distribution given the root.
+This leaves the conditional hidden-name laws unchanged.
+In particular $C$ is now fixed. For nonzero $u$ consider
+the character with frequency $u$. Up to a phase of modulus
+one its conditional expectation is the product over selected
+intervals of
+\[
+       z_I=\frac1{|\mathcal A_I|}\sum_{x\in\mathcal A_I}
+               \exp\big(2\pi i\,2\langle u,C_x\rangle/q\big).
+\]
+The factor two occurs because the hidden name appears twice.
+Since $q$ is odd, inequality of residues persists after
+doubling. By expanding the squared modulus,
+\[
+ 1-|z_I|^2
+   \ge\frac{8}{q^2d^2}
+        \#\{(x,y)\in\mathcal A_I^2:
+                     \langle u,C_x-C_y\rangle\ne0\bmod q\},
+\]
+using $1-\cos(2\pi/q)=2\sin^2(\pi/q)\ge8/q^2$.
+Sum over the intervals and use (8) and (11).
+On $E$ the conditional character modulus is at most
+\[
+            \prod_I |z_I|\le
+           \exp\big(-c\Delta n^{5/4}/q^2\big)=:\rho .         \tag{13}
+\]
+For a law on $Q=q^l$ residues, the sum of squared deviations
+from $1/Q$ equals $1/Q$ times the sum of squared nontrivial
+character means, by orthogonality. Cauchy--Schwarz gives
+total variation at most $\sqrt Q\,\rho/2$. Integrate over
+$\HH$ and charge $E^c$ by its probability.
+\end{proof}
+
+\paragraph{Direct comparison.}
+In the honest branch start at $X_0$ and in the extra branch
+at the word just after $R_I$. Both have iid marginal.
+Include the original word, the mark and the choice of $C$
+as preceding information in both cases. The ideal common
+law is identical. Thus any processing of $(X_0,I,F_C(Y))$
+has gap at most $2\epsilon_n$, even for unbounded tests.
+This does not require the quadratic theorem.
+
+\newpage
+\subsection*{Examples and size of the observation}
+For one coordinate take any subset of exactly half the gates
+chosen using the public word, and count its occurrences modulo
+$q$. Then $\Delta=1/2$. For any fixed $0<\eta<5/8$ and
+odd $3\le q\le n^{5/8-\eta}$ this gives
+$e^{-\Omega(n^{\min(1,2\eta)})}$ error. A subset of $k\le d/2$
+gates also works with $\Delta\ge k/d$. The exponent then
+scales as $k n^{-7/4}/q^2$. No guarantee for a single
+gate follows from this estimate.
+
+For fixed odd prime $q$ we can take $l$ a sufficiently small
+positive constant times $n^{5/4}$. Indeed there exist matrices
+$C$ with (11) for $\Delta=1/3$. For independent uniform
+columns, for a fixed nonzero $u$ the $d$ residues are iid
+uniform in the field. The probability that any one residue
+occurs more than $2d/3$ times is at most $q e^{-\Omega(d)}$
+by binomial tails. Even after summing over $q^l-1$ nonzero
+$u$ this goes to zero. If all frequencies satisfy this
+bound, the sum of squared residue proportions is at most
+$2/3$, as required. Such a matrix has polynomial size and
+can be fixed as advice. Permuting its columns as a function
+of the public input preserves (11).
+
+\paragraph{A stronger failure bound.}
+For use below, the event $E$ in (8) actually fails with
+probability at most $e^{-c_0 n^{5/4}}$. It suffices that
+half of the $m=\lfloor M/B\rfloor$ intervals satisfy (6).
+Otherwise some subset of $\lceil m/4\rceil$ intervals is
+simultaneously above its upper limits or simultaneously
+below its lower limits. For a fixed subset the total number
+of internal hits is binomial of mean
+$\lceil m/4\rceil s(B-3)/2$. Either tail costs
+$e^{-\Omega(sM)}$. A factor $2^{m+1}$ for the choice of
+subset and tail is harmless. Condition on all counts and
+use only the good intervals in the proof of (8).
+Their independent lower-tail bound remains
+$e^{-\Omega(n^{5/4})}$ even after the gate-pair union bound.
+
+\newpage
+\section{A relative version of the two-block inequality}
+Let $b=M^2$ and take $Z\sim\pi$, $V\sim K^b(Z,\cdot)$ and
+$Y\sim K^b(V,\cdot)$. At fixed root $z$ let
+\[
+  A_z=\Var(\E[f_z(Y)\mid V,Z=z]\mid Z=z),\qquad
+  B_z=\E[\Var(f_z(Y)\mid V,Z=z)\mid Z=z].
+\]
+The two-block equation (1) on page 2 of the
+\href{../20261220-194943-relative-variance/proof.pdf}{relative variance note}
+asks for comparison of the averages of $A_z$ and $B_z$
+on a specified set of roots, with coefficient $1-n^{-3}$.
+
+\begin{theorem}\label{th:two}
+There is a set $\mathcal G_*$ of root probability
+$1-e^{-\Omega(n^{5/4})}$ or larger that works simultaneously
+for all choices of $q,l,C$ as above. Write $Q=q^l$ and
+\[
+   \omega=Q\big(\rho+e^{-c_0 n^{5/4}/2}\big),
+\]
+with $\rho$ from (13) and $c_0$ from page 16. For every
+$z\in\mathcal G_*$, any $C=C(z)$ satisfying (11), and any
+real function $h_z$ on the $Q$ values, put
+$f_z(Y)=h_z(F_C(Y))$. Whenever $\omega\le1/2$,
+\[
+                    A_z\le 2\omega (A_z+B_z).                 \tag{14}
+\]
+In particular, when $\omega\le1/8$ we have
+$A_z\le B_z/3$, irrespective of how small the variance is.
+For arbitrary roots and $[0,1]$ scores this yields
+\[
+ \E[\mathbf1_{\mathcal G}(Z)A_Z]\le
+ \tfrac13\E[\mathbf1_{\mathcal G}(Z)B_Z]+e^{-\Omega(n^{5/4})}
+\]
+for \emph{any} root set $\mathcal G$ when $\omega\le1/8$
+uniformly. This includes the original set defined by at
+least $n$ equal pairs.
+\end{theorem}
+
+\newpage
+\begin{proof}
+Apply the reverse construction to the second block, whose
+starting word $V$ is iid. Include the preceding word $Z$
+in $\HH$. The conditional hidden names still have the same
+law. In particular $\HH$ determines both $Z$ and $V$.
+Take $\mathcal G_*$ to be the roots at which the conditional
+failure probability of $E$ given $Z$ is at most
+$\tau=e^{-c_0 n^{5/4}/2}$. Its complement has mass at most
+$\tau$ by Markov's inequality. This set does not use any
+modulus or observation.
+
+Fix a root in $\mathcal G_*$. Subtract the uniform mean
+of $h_z$ and denote its uniform second moment by $D$.
+If $D=0$, the conclusion is immediate. Otherwise on $E$,
+Fourier inversion of (13) bounds each conditional residue
+probability within $\rho$ of $1/Q$. Thus the conditional
+law dominates $1-Q\rho$ times the uniform law. Its variance
+is at least $(1-Q\rho)D$, by minimizing squared error over
+constants. Its mean has absolute value at most
+$\rho\sum_x|h_z(x)|\le Q\rho\sqrt D$. On failure the
+squared mean is at most $\max_x |h_z(x)|^2\le QD$.
+Consequently
+\[
+  \begin{split}
+    A_z+B_z&\ge(1-\tau)(1-Q\rho)D\ge(1-\omega)D ,\\
+    A_z&\le\E[(\E[f_z(Y)\mid\HH])^2\mid Z=z]
+                 \le((Q\rho)^2+Q\tau)D\le\omega D .
+  \end{split}
+\]
+The second inequality uses conditional Jensen and the fact
+that $\HH$ includes $V$. This proves (14). On the exceptional
+roots, $A_z\le1/4$ for bounded scores, which gives the final
+averaged statement.
+\end{proof}
+
+\paragraph{Exact and additive claims.}
+The pointwise version uses a new set of typical roots.
+We have not shown that it contains the earlier retained set.
+Only the additive conclusion holds here for that entire
+set. The estimates on pages 14--18 concern modular sums
+of whole-word counts, whereas (1) on page 2 concerns real
+quadratic functions of the exact counts.
+
+\newpage
+\section{Checks and scope of the claims}
+The \href{check.py}{finite checker} and
+\href{results.jsonl}{records} cover the following controls.
+All calculations except the complex character evaluations
+use integers or exact rationals.
+
+\begin{center}
+\begin{tabular}{@{}p{.28\linewidth}p{.65\linewidth}@{}}
+\toprule
+Control & Checks\\
+\midrule
+Product identities &
+196,608 evaluations on twelve wires, including every shuffle
+of four wire-disjoint gates and a repeated gate in all
+positions in a four-letter product.\\[4pt]
+Reference crossings &
+5,184 two-update trajectories on six positions. All 12,384
+inverted nonadjacent pairs meet. For each of three possible
+names the exterior and product at first meeting agree.\\[4pt]
+Motion &
+4,320 interior one-step shuffles on three interval sizes.
+Verified second and fourth moments through seven steps.\\[4pt]
+Covariance and characters &
+625 directions on four symbols with four overlapping allowed
+sets and 81 assignments. Conditional Fourier products checked
+to $10^{-12}$ for moduli 3, 5, 7 and 9.\\[4pt]
+Relative estimate &
+540 exact tests of the variance comparison for a discrete
+mixture with rare failure and nearly uniform good rows.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Dependencies.}
+The stationary reversal, conditional independence, moment
+estimates and amplification argument are proved above.
+The earlier notes supply the formulation and motivation.
+No unproved global mixing property or complexity assumption
+is used for Theorems~\ref{th:quadratic}, \ref{th:mod}
+and~\ref{th:two}. These are author proofs pending review.
+
+\paragraph{First missing step for full exposure.}
+At $a=\lfloor T/n^{1/8}\rfloor$, prove the premise of
+Proposition~\ref{prop:amp} for unrestricted efficient score
+means with any $p<63/8$. The exponent $31/4$ would suffice.
+The available conditional choices act on particular repeated
+names. Arbitrary functions can also depend on the remaining
+letters and their ordering. The results here give no general
+estimate of the conditional variation in that information.
+\end{document}

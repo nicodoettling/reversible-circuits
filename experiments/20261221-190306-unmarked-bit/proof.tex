@@ -1,0 +1,585 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}An unmarked bit at the original horizon}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Section 53}}
+\newcommand{\bnote}{\href{../20261221-145212-hidden-attempt/proof.pdf}{the earlier hidden-attempt note}}
+\newcommand{\leak}{\href{../20261221-185727-one-way-leakage/proof.pdf}{the one-wayness note}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\good}{\mathcal G}
+\newcommand{\fair}{\{-1,+1\}}
+{\color{ink}\huge\bfseries One fair bit at exactly the marked horizon\par}
+{\large An equivalence for Assumption B using an ordinary stationary trajectory\par}
+\medskip
+
+\section{Main result}
+Start with the manuscript's uniform word. Run the
+ordinary lazy walk for exactly $T=M^3$ attempts.
+Give the observer just the two ordered endpoint words.
+Pick one attempt uniformly and privately. The bit
+to predict is the product of three signs,
+\begin{enumerate}
+\item the sign of the lazy coin at that attempt,
+\item the parity sign of the attempt number,
+\item a binary inner-product sign of the chosen
+window index with a string read from the initial word.
+\end{enumerate}
+There is no public mark. The walk is unchanged.
+Both full word descriptions remain visible.
+
+\begin{theorem}\label{th:main}
+For this bit, spelled out on page 2, the
+stretched-exponential prediction bound at polynomial
+size is equivalent to Assumption B at its original
+horizon. Both implications use polynomial overhead
+and loss, plus exponentially small additive error.
+They also hold for unrestricted tests.
+\end{theorem}
+
+Two properties drive the proof. A random permutation
+of the wire names lets a test separate all candidate
+starts using orthogonality of binary characters.
+Alternating signs over an odd number of attempts then
+cancel the interior terms in an operator identity.
+The reverse implication uses the laziness already
+present in the walk.
+
+This changes the hidden bit from the one in
+\bnote. The claim concerns exactly the bit specified
+here. It is not a same-time theorem for the earlier
+eight-periodic color by itself.
+
+\newpage
+\section{Exact experiment}
+Take even $n\ge26$. The alphabet consists of
+$d=n\binom{n-1}{2}$ ordinary Toffolis with two
+positive unordered controls different from the
+target. The rightmost gate acts first. Let
+\[
+  M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+  K=\tfrac12\Id+\tfrac1{2w}\sum_{i=1}^w R_i .
+\]
+Here $R_i$ uniformly redraws the four nonwrapping
+slots starting at $i$ among ordered quadruples of
+the same product, including self. Each $R_i$ is
+a symmetric projection on words. Let $\pi$ be the
+iid uniform word law. Run $X\sim\pi$ to $Y$ by
+$T$ ordinary attempts. At time $j=0,\ldots,T-1$
+draw $I_j$ uniformly in $[w]$ even on holds. Write
+$L_j=+1$ for a hold and $L_j=-1$ for a redraw.
+A redraw reproducing the current letters still has
+sign $-1$.
+
+Set $p=\lceil\log_2 w\rceil$, $H=2^p$. Read the
+first five distinct \emph{targets} of $X$ in order
+of first appearance. If present, let $s(X)$ be the
+zero-based lexicographic rank of this ordered tuple
+among the $(n)_5$ possibilities, reduced modulo $H$.
+Otherwise set $s(X)=0$. Write $\bar i$ for the
+$p$-bit encoding of $i-1$, and denote the $p$ bits
+of $s$ by the same letter. Put
+$\chi_s(i)=(-1)^{\langle s,\bar i\rangle}$, over
+the binary field.
+
+Draw $J$ independently uniformly in
+$\{0,\ldots,T-1\}$. Define the single sign
+\begin{equation}\label{eq:bit}
+             B=(-1)^J L_J\,\chi_{s(X)}(I_J).
+\end{equation}
+It is fair even given $X,J,I_J$. Define
+$a_T(s)$ as the maximal absolute excess over $1/2$
+for predicting $B$ from $(X,Y)$ by a size-$s$
+nonuniform classical circuit. The argument $s$ as
+a size bound is separate from the selector $s(X)$.
+
+\newpage
+\section{Operators and testing conventions}
+Write $D_i=\Id-R_i$. For a matrix $A$ on words
+and a real test $f$, put
+\[
+          [A,f]=\sum_{x,y}\pi(x)A(x,y) f(x,y).
+\]
+Use row kernels. The marked gap $\beta_T(s)$ is
+the largest absolute difference of acceptance
+probabilities between $(X,I,Y)$ with
+$Y\sim K^T(X)$ and the same experiment with
+$Y\sim K^T(R_I X)$. Here $I$ is independently
+uniform on $[w]$. Thus for a Boolean test family
+$f_i(x,y)=f(x,i,y)$ its signed gap is
+\[
+                   \frac1w\sum_i[D_iK^T,f_i].
+\]
+Write $\|A\|_s$ for the supremum of $|[A,f]|$
+over Boolean size-$s$ endpoint tests. For every $i$,
+\begin{equation}\label{eq:fixed}
+             \|D_i K^T\|_s\le w\beta_T(s+O(\log w)).
+\end{equation}
+Just accept only at that mark. We will also use
+the reverse bound by the largest fixed-mark gap.
+
+\paragraph{Signed simulation.}
+For a symmetric stationary Markov kernel $P$ that
+can be sampled efficiently, pre-multiplication by
+$P$ is tested by simulating $P$ on the first input
+word and post-multiplication on the second.
+This follows by interchanging the two arguments
+of $P$ in the uniform pairing. Reverse the order
+of factors on the first word as dictated by
+matrix multiplication. For a signed sum of such
+kernels, the triangle bound costs the sum of
+absolute coefficients. In particular $D_i$ costs
+at most two. The kernel
+\[
+              \Id-K=\tfrac12\Id-\tfrac1{2w}\sum_i R_i
+\]
+costs at most one. Repeated applications cost at
+most one in the same bound, using polynomially
+many steps for polynomial powers. Each random
+choice can be fixed in a nonuniform test by
+averaging. Exact finite redraws are available by
+enumerating at most $d^4$ quadruples, comparing
+products on at most 24 wires and using a common
+multiple of all possible fiber sizes.
+
+\newpage
+\subsection*{The signed insertion}
+Define
+\begin{equation}\label{eq:Ui}
+      U_i=\frac1T\sum_{j=0}^{T-1}
+                    (-1)^j K^j D_i K^{T-1-j},
+                   \qquad
+      u_T(s)=\max_i\|U_i\|_s .
+\end{equation}
+For a sign predictor $g(x,y)$ its signed excess
+is
+\begin{equation}\label{eq:excess}
+ \frac12\E[B g(X,Y)]
+           =\frac1{4w}\sum_i [U_i,\chi_{s(X)}(i) g].
+\end{equation}
+Indeed, given the time and the start, averaging
+the signed lazy coin times its transition gives
+$(\Id-R_i)/2$. The remaining attempts give the
+two ordinary powers of $K$. The selector multiplies
+a test at the original root. It has not been moved
+through any transition.
+
+Every $U_i$ has zero row sum and maximum absolute
+row sum at most two. The sign test on the right
+of \eqref{eq:excess} is twice an indicator minus
+one, so
+\begin{equation}\label{eq:upperA}
+                       a_T(s)\le u_T(s')/2
+\end{equation}
+with polynomial overhead for computing the selector
+and sign.
+
+\paragraph{Root exception.}
+Let $\good$ consist of words with at least five
+distinct targets, and $\bad=\good^c$. Given the
+iid word law the targets are independent and uniform,
+so
+\begin{equation}\label{eq:bad}
+              \pi(\bad)\le \binom n4(4/n)^M
+                           =:\epsilon_0 .
+\end{equation}
+For $x\in\good$ a uniform relabeling $\sigma$ of
+all wire names takes the ordered five targets
+uniformly over the $(n)_5$ tuples. Wire relabeling
+preserves the alphabet, window products up to
+conjugation, class sizes, the root law and the whole
+trajectory law. It preserves all window \emph{positions}
+and lazy coins. These facts allow the next step
+without any assumption of independence between
+the selector and the final word.
+
+\newpage
+\section{Separating every mark with one bit}
+\begin{lemma}\label{lem:select}
+For polynomial overhead $s'=s+\poly(n,T)$,
+\[
+                     u_T(s)\le4w a_T(s')+\epsilon_0.
+\]
+\end{lemma}
+\begin{proof}
+Put $N=(n)_5$, $N'=H\lfloor N/H\rfloor$ and
+$q=N'/N$. Here $N\ge H$ for $n\ge26$ by
+$H<2w$ and the elementary product bound on $N$.
+Thus $q\ge1/2$. For a fixed $x\in\good$ retain
+a relabeling $\sigma$ only when the full tuple
+rank in $\sigma x$ is below $N'$. This has
+probability $q$. Given retention, the selector
+$s(\sigma x)$ is uniform on the $H$ sign rows.
+For any $i,r\in[w]$,
+\[
+    H^{-1}\sum_{s=0}^{H-1}\chi_s(i)\chi_s(r)
+                             ={\bf1}_{i=r}.
+\]
+For distinct indices pair the rows by toggling
+a bit at which their index encodings differ.
+
+Fix $r$ and a Boolean endpoint test $f$. Given
+a challenge $(x',y')$, a predictor with fixed
+parameter $\sigma$ undoes $\sigma$ on both words,
+giving $(x,y)$. If $x\in\good$ and the full rank
+in $x'$ is below $N'$, output
+$\chi_{s(x')}(r)(2f(x,y)-1)$. Otherwise output
+an independent fair sign. Average over $\sigma$.
+By invariance we may first sample the original
+trajectory and then relabel it by $\sigma$.
+Equation~\eqref{eq:excess} and orthogonality give
+signed excess exactly
+\[
+             \frac q{4w}[U_r,{\bf1}_{\good}(2f-1)]
+                         =\frac q{2w}[U_r,{\bf1}_{\good} f].
+\]
+The optimum absolute excess bounds this average
+since $\sigma$ and the fallback coin can be fixed.
+The removed roots cost at most $\pi(\bad)$ for
+a Boolean test by zero row sums and absolute row
+sum at most two. This proves the claim.
+\end{proof}
+
+\newpage
+\section{Alternation recovers the first update}
+\begin{lemma}\label{lem:anti}
+At the odd horizon $T$, for each fixed $i$,
+\[
+ S_i:=T(U_iK+KU_i)=D_iK^T+K^T D_i,\qquad
+            D_iK^T=D_i S_i-\tfrac12 D_i S_i D_i.
+\]
+\end{lemma}
+\begin{proof}
+Expand $U_iK$ and $KU_i$. Successive intermediate
+terms appear twice with opposite signs. The two
+end terms have the same sign since $T$ is odd.
+For the second identity use $D_i^2=D_i$,
+\[
+     D_i S_i=D_i K^T+D_i K^T D_i,\qquad
+     D_i S_i D_i=2 D_i K^T D_i.
+\]
+\end{proof}
+
+By page 3, testing $S_i$ costs at most $2T u_T$
+with a step of overhead. The second identity costs
+at most $2+4/2=4$ additional multiplicative loss.
+Thus Lemma~\ref{lem:select} gives
+\begin{equation}\label{eq:fwd}
+        \boxed{\quad \beta_T(s)
+         \le 32wT a_T(s')+8T\epsilon_0.\quad}
+\end{equation}
+Only polynomial overhead is needed. This is the
+sufficient implication for the manuscript's
+\emph{original} value $T=M^3$.
+
+\paragraph{Boundary cases.}
+At $T=1$, $U_i=D_i$ and both identities hold.
+At even $T$ the boundary terms instead give
+$D_iK^T-K^TD_i$, which need not determine the
+desired matrix. For example if $K$ commutes with
+$D_i$, the difference vanishes. We make no such
+even-time assertion. A redraw that leaves the
+word unchanged has the negative sign in
+\eqref{eq:bit}. Using the indicator of an actual
+change would not give $D_i/2$ on page 4.
+
+\newpage
+\section{The converse at the same horizon}
+We bound the insertion $U_i$ using only tests of
+the two boundary terms. Define a linear operator
+on matrices,
+\[
+       \mathcal A(Z)=\tfrac12\big((\Id-K)Z+
+                                             Z(\Id-K)\big).
+\]
+Its powers have signed simulation cost at most one
+by page 3. Because
+$(\mathrm{Id}-\mathcal A)(U_i)=S_i/(2T)$, at
+every positive integer $r$ the exact finite identity
+is
+\begin{equation}\label{eq:series}
+       U_i=\frac1{2T}\sum_{a=0}^{r-1}\mathcal A^a(S_i)
+                              +\mathcal A^r(U_i).
+\end{equation}
+The first term costs at most $rw\beta_T(s')/T$ in
+a Boolean endpoint test. Indeed the two summands
+of $S_i$ are transposes, tested by exchanging
+endpoints because $\pi$ is uniform. Apply
+\eqref{eq:fixed} and the signed simulation bound.
+There is no inverse of a Markov step in the reduction.
+
+\paragraph{Lazy smoothing.}
+Write $\|P\|_\infty=\max_x\sum_y |P(x,y)|$. This
+norm is submultiplicative. For integers $b\ge1$
+and $t\ge b$,
+\begin{equation}\label{eq:smooth}
+      \|(\Id-K)^b K^t\|_\infty
+                               \le (2\sqrt{b/t})^b.
+\end{equation}
+To see this write $K=(\Id+P)/2$ for the ordinary
+nonlazy Markov kernel $P$. The sum of absolute
+coefficients of $(\Id-K)K^u$ in powers of $P$
+is the maximum mass of a fair binomial with $u$
+trials. In fact they are half the consecutive
+differences of its unimodal mass function including
+the two endpoints. The maximum is at most
+$\sqrt{2/(u+1)}$. For $u=2v$ use
+$\binom{2v}{v}4^{-v}\le1/\sqrt{v+1}$ by induction,
+and for $u=2v+1$ use the same bound as at $2v$.
+Split $t$ among $b$ factors as evenly as possible
+and use submultiplicativity to get \eqref{eq:smooth}.
+
+\newpage
+\subsection*{Controlling the finite remainder}
+Take $r=n$ in \eqref{eq:series}. Left and right
+multiplication commute, so on a term
+$K^jD_iK^{T-1-j}$ the operator $\mathcal A^r$
+averages matrices of the form
+\[
+   (\Id-K)^b K^j D_i K^{T-1-j}(\Id-K)^{r-b},
+                   \qquad b\sim{\rm Bin}(r,1/2).
+\]
+At least one ordinary exponent is at least
+$(T-1)/2$. The number of differences assigned
+to that side is binomial with mean $r/2$.
+The probability it is below $r/4$ is at most
+$e^{-r/8}$. On this event bound the norm by two
+using $\|\Id-K\|_\infty\le1$ and
+$\|D_i\|_\infty\le2$. On the complementary event
+apply \eqref{eq:smooth} to that longer side.
+The number of differences there is at most $r$,
+and $2\sqrt{2r/(T-1)}<1$ in the stated regime.
+After averaging over $j$, the alternating signs
+cost nothing in this upper bound. Thus
+\begin{equation}\label{eq:rem}
+     \|\mathcal A^n(U_i)\|_\infty\le
+       2e^{-n/8}+2(2\sqrt{2n/(T-1)})^{n/4}
+                       =:\epsilon_1 .
+\end{equation}
+
+\begin{proof}[Conclusion of Theorem~\ref{th:main}]
+The norm on the left bounds every Boolean endpoint
+test. From \eqref{eq:series} and \eqref{eq:upperA},
+\begin{equation}\label{eq:rev}
+        \boxed{\quad a_T(s)\le
+             \frac{nw}{2T}\beta_T(s')+\epsilon_1/2 .\quad}
+\end{equation}
+Combine with \eqref{eq:fwd}. The additive errors are
+exponentially small in $n$. Polynomial factors can
+be absorbed by reducing any positive exponent below
+one. The proof uses only a polynomial number of
+simulated steps per test, averaging, symmetry and
+finite matrix identities. Dropping all size bounds
+gives the statistical version as well.
+\end{proof}
+
+\newpage
+\section{An inversion assumption for the original B}
+The channel needed in \leak\ can be replaced
+throughout by \eqref{eq:bit}. To sample the two
+public words conditional on a prescribed $B$, draw
+the iid root, time and starts ordinarily. At time
+$J$ set the lazy sign to
+\[
+             L_J=B\,(-1)^J\chi_{s(X)}(I_J).
+\]
+Use fresh ordinary choices otherwise, including an
+independent uniform redraw if the sign is negative.
+This gives the exact conditioned law because before
+conditioning $L_J$ is an independent fair sign.
+There is no need to identify a mark in the output.
+Code $+1$ by zero and $-1$ by one. With $n^2$
+trials per bounded integer draw and fixed legal
+fallbacks, the polynomial-size Boolean sampler has
+conditional variation error $\eta=\poly(n)2^{-n^2}$.
+
+\paragraph{One sufficient hypothesis.}
+Fix rational $0<\delta<1$, $L=n2^{\lfloor n^\delta\rfloor}$
+and $m=L^8$. For a uniform $m$-bit key $x$ give
+the observer $h_n(x)$ and $L$ observations per bit,
+all independent conditional on $x$, drawn as just
+described with the corresponding code bit $x_i$.
+Suppose for one uniformly polynomial-time $h_n$
+and one $c>0$ every nonuniform circuit of polynomial
+size in $L$ fails to produce \emph{any} preimage of
+$h_n(x)$ with probability at least $L^{-c}$ at
+all large even widths.
+
+Then the row threshold argument of Theorem 2 of
+\leak\ and \eqref{eq:fwd} give
+\[
+ \beta_T(s)\ \le\ 32 wT
+   \left(\eta+\sqrt{(8+c)\ln L/(2L)}\right)
+                            +8T\epsilon_0
+\]
+eventually for every polynomial $s$ in $L$. This
+is the original B at $T=M^3$, with any smaller
+positive exponent than $\delta$. The display needs
+no compiler theorem. An iO consequence additionally
+uses the chosen-edge and Boolean path results
+in \main.
+
+\newpage
+\subsection*{The reverse relation, including the size issue}
+For the bit of this note the following statements
+are equivalent, assuming at least one ordinary
+weak one-way function against nonuniform polynomial
+size exists.
+\begin{enumerate}
+\item For some $0<\alpha<1$ and all sufficiently
+large even $n$,
+$\beta_T(2^{n^\alpha})\le2^{-n^\alpha}$.
+\item The sufficient preimage hypothesis on page 9
+holds for some rational $\delta$ and some $h_n$.
+\end{enumerate}
+The second implies the first with smaller exponent
+without any prior existence assumption. From the
+first, \eqref{eq:rev} gives the stronger binary
+hypothesis with a smaller exponent. The test
+overhead on pages 3--8 is polynomial in $n,T$
+in addition to one evaluation of the supplied test.
+Now use Theorem 4 of \leak\ at a sufficiently
+small $\delta$. It gives the desired preservation
+for \emph{every} weakly one-way base function at the
+indexed lengths, including the assumed one.
+
+The ordinary deterministic function of equation (5)
+in that note implements exactly this inversion
+assumption, with the new conditional sampler.
+The alternative input encoding permits any key
+preimage to reproduce an output without reconstructing
+the sampling tapes. The two reductions between the
+game and ordinary weak one-wayness apply unchanged.
+
+\paragraph{A fully specified base function.}
+One may take equation (7) of \leak\ with the
+new channel. The forward implication still needs
+only weak one-wayness of the combined function.
+For its converse the statistical condition is now
+on the unrestricted advantage for \eqref{eq:bit}.
+If the unrestricted marked gap exceeds
+$2^{-n^\xi}$ on a set of widths, \eqref{eq:fwd}
+gives this condition there for every slightly
+larger exponent below $\delta$. Under the
+project's Boolean compiler and $\mathsf{NP}\ne
+\mathsf{coNP}$ the support-intersection argument on
+pages 11--13 of the
+\href{../20261221-182901-planted-recovery/proof.pdf}{planted-recovery
+note} applies directly with $T$ in place of its
+longer horizon, giving infinitely many such widths.
+The stronger almost-everywhere input there is
+required for the corresponding eventual conclusion.
+
+\newpage
+\section{Other single-bit choices}
+\paragraph{First attempt.}
+Use $T+1$ ordinary attempts and set
+$B=L_0\chi_{s(X)}(I_0)$. The insertion $U_i$ on
+page 4 becomes exactly $D_iK^T$. All calculations
+through Lemma~\ref{lem:select} therefore apply
+without the alternating identity. If $a_{\rm first}$
+is the prediction excess, the estimates include
+$\beta_T\le4w a_{\rm first}+\epsilon_0$ and
+$a_{\rm first}\le w\beta_T/2$ with the same
+size convention. The main construction has the
+additional properties of using exactly $T$ attempts
+and a uniform secret time.
+
+\paragraph{An option using just the earlier phase label.}
+Let $C'$ be the balanced four-way label of page 3
+of \bnote. Recall its construction. Take two
+distinct attempt numbers uniformly. Use the start
+modulo four at the earlier time, with residues
+$1,2$ moved by two modulo four with independent
+probability $1/(2(k+1))$, where $w=4k+2$.
+The resulting $C'$ is uniform. Encode it by two bits.
+
+Order the three wires of the first gate by their
+numerical names. Use the position of its target in
+this order to select one of the three nonzero
+binary two-vectors $v(X)$ by a fixed bijection.
+Consider the sign $(-1)^{\langle v(X),C'\rangle}$.
+It is fair conditional on $X$. Call its optimal
+prediction excess $a_{\rm phase}$.
+
+Let $e_T$ be optimal excess over $1/4$ on the
+four-way task. Then
+\[
+        e_T\le \tfrac32 a_{\rm phase},
+           \qquad a_{\rm phase}\le 2 e_T
+\]
+with polynomial overhead. To see the first bound,
+given a four-way predictor $g$, relabel wires
+uniformly and undo the permutation before running
+$g$. Predict the selected character of $g$. For
+each original root the selector on the relabeled
+word is uniform over the three nonzero vectors.
+
+\newpage
+The relabeling does not change $C'$. Thus the
+predicted sign is right with probability one on
+a correct four-way guess and with probability
+$1/3$ on an incorrect guess. The signed excess
+is $(2/3)(\Pr[g=C']-1/4)$. Fixing the relabeling
+by averaging gives the asserted
+$e_T\le(3/2)a_{\rm phase}$. Conversely, given a
+sign predictor, choose uniformly among the two
+labels with the predicted sign and fix the extra
+coin by averaging. This proves the other inequality.
+
+The earlier phase theorem therefore also provides
+a sufficient binary question at the original time.
+It uses a different time law and the balancing
+coin. The alternating construction of this note
+gives both directions at that time directly.
+
+\section{What has and has not been reduced}
+\begin{itemize}
+\item Equations~\eqref{eq:fwd} and \eqref{eq:rev}
+are comparison theorems at the same horizon.
+They do not require a circuit lower bound. Only
+the new sign, including all three factors on
+page 2, is used in their proofs.
+\item The single-bit law can be sampled efficiently
+with the sign prescribed. Its conditional output
+is a pair of words, with no public selector other
+than what can be computed from the first word.
+The ability to evaluate the public selector is
+used by the reduction.
+\item The independent leakage assumption on page 9
+suffices for the precise manuscript statement.
+The converse on page 10 needs stretched-exponential
+size in width. It does not show that ordinary
+polynomial-size B implies that stronger premise.
+\item The main open obligation is independent
+evidence for the preimage lower bound with the
+specified observations, or a proof of the signed
+correlation bound \eqref{eq:excess} for all
+polynomial-size tests. Neither is proved by the
+operator identities.
+\end{itemize}
+\end{document}

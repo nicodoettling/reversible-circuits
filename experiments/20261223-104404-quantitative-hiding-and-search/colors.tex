@@ -1,0 +1,537 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A common terminal for partial observations}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\B}{\mathsf B}
+\newcommand{\Hon}{\operatorname{Hon}}
+\newcommand{\Ans}[2]{\href[page=#1]{answer.pdf}{#2}}
+\newcommand{\Path}[2]{\href[page=#1]{bridge.pdf}{#2}}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\indc}{\mathcal C}
+\begin{document}
+{\LARGE\bfseries\color{ink} A common terminal for partial observations\par}
+{\large An unconditional result for two complete histories at the native scale\par}
+
+\status{Example}
+Start two independent walks of $2M^2$ attempts from
+the same iid positive-Toffoli list. A prover sees both
+full histories and supplies a single circuit. A verifier
+sees one selected history, including all its coins,
+and can query the supplied circuit as follows.
+\begin{quote}
+At a position of its choice, does the gate target a
+wire in the first half of the register? Choose the next
+position using the full history and the answers so far.
+\end{quote}
+Allow any fixed number below $\tfrac12\log_2 n$ by
+a constant factor. The query strategy is known to the
+prover, which must answer before the choice of history.
+
+\begin{theorem}\label{main}
+There is a polynomial-time prover such that the selected
+history and its entire answer transcript have total
+variation at most $2^{-n^\gamma}$ from the same
+observation of an honest $M^2$-step continuation,
+for some $\gamma>0$. Except with this probability,
+the prover also supplies valid $M^2$-step paths from
+\emph{both} histories to its answer.
+The conclusion holds separately for each choice of
+the selected history. A more general color version
+is on page 2.
+\end{theorem}
+
+All walks use the actual four-slot Toffoli kernel.
+No hardness or mixing hypothesis enters. The answer
+has the correct permutation, so any evaluations of
+that permutation are allowed as well.
+
+\status{Limit for B}
+The \Ans{1}{common-answer theorem} would give B at
+$T=M^3$ for the unrestricted acceptance condition.
+Here access to the terminal description is limited.
+In particular the test for the unrestricted reduction
+can still use every slot.
+
+\newpage
+\section{Exact observation model}
+Use even $n\ge26$ and all $d=n\binom{n-1}{2}$
+positive Toffolis with distinct wires and unordered
+controls. Products act rightmost first on all states.
+Set $M=2n^4+5$, $w=M-3$ and $b=M^2$.
+The kernel $K$ holds with probability $1/2$,
+otherwise redraws a uniform nonwrapping window of four
+uniformly at its product, including self. Use iid uniform
+letters $\pi$ for the initial word $X$. Draw independent
+histories $H_i$ of $2b$ attempts given $X$, ending at
+$U_i$, $i=1,2$. They include every state, hold coin,
+location and uniform redraw rank as in \Ans{2}{the game}.
+An honest answer on side $i$ has law $K^b(U_i)$.
+
+Fix $0<\alpha<1$. Before sampling, fix a partition of
+the gate alphabet at each slot into publicly computable
+colors. They can differ across slots. A history specifies
+a deterministic query tree of depth at most
+$\lceil\log_2 n\rceil$, each query asking for the color
+at a slot. The tree and choice of next slot using previous
+answers are computable in polynomial time. Any subsequent
+processing may use private randomness. For a history $H$
+write $D_H(y)$ for the transcript. Require that every
+nonempty cell
+\[
+        \{y:(D_{H_1}(y),D_{H_2}(y))=(z_1,z_2)\}
+\]
+has iid mass at least $n^{-1+\alpha}$. This is a
+condition on the possible trees, independently of any
+terminal probabilities for the walk.
+
+It suffices that each individual leaf have mass at
+least $n^{-(1-\alpha)/2}$. Repeated slots require
+the same color or give an empty intersection, so the
+mass of a nonempty intersection is at least the product.
+The binary example has equal color masses on even
+widths. For a common nonadaptive set of slots the
+weaker pair condition alone can allow twice the depth.
+
+\newpage
+\section{The probability estimate at a fixed lag}
+A rectangle specifies colors at $k\le2\lceil\log_2 n\rceil$
+distinct slots, with all other slots free. Write $p$ for
+its iid mass. There are at most $\exp(O((\ln n)^2))$
+such rectangles since $d,M$ are polynomial.
+
+\begin{theorem}\label{rect}
+Fix the partitions on page 2. At any fixed polynomially
+bounded integer $t\ge M^2/100$, for an iid word $W$,
+except with probability $\exp(-\Omega(n^{\alpha/100}))$,
+simultaneously for all such rectangles $R$ with
+$p=\pi(R)\ge n^{-1+\alpha}$,
+\[
+           |K^t(W,R)-p|\le p/10 .
+\]
+This holds simultaneously at any polynomial number
+of such times.
+\end{theorem}
+
+We first prove this for a separate averaging operation
+$A$ applied to an iid word. Partition into contiguous
+blocks of length $L=\lfloor n^{1-\alpha/2}\rfloor$,
+merging the final short remainder into the preceding
+block. In a block of length $l\in[L,2L]$, join
+positions whose gates share a wire. Keep the ordered
+gate list of every connected component and draw a
+uniform interleaving of those lists. Use independent
+draws between blocks. This operation is conditional
+expectation for $\pi$ at the retained records. Indeed
+the component lists have disjoint wire sets, and
+interleavings are in bijection with the compatible
+gate words. In particular $A$ is a projection preserving
+$\pi$ and the product.
+
+\paragraph{The point of the estimate.}
+Every observed color has iid mass at least $n^{-1+\alpha}$,
+since the joint mass is this large. In a typical block
+even the rarest such color appears many times. Most
+of those occurrences are singletons of the component
+graph. We need relative control also for colors whose
+gate labels have biased wire usage.
+\newpage
+\section{Control components containing marked colors}
+Fix one block and mark gates in any one color class
+of mass $p_0\ge n^{-1+\alpha}$. Set
+$\delta=n^{-\alpha/10}$ and $D=n^{\alpha/20}$.
+Except with probability $\exp(-\Omega(n^{\alpha/20}))$,
+the following hold.
+\begin{enumerate}
+\item The number of marked gates is
+$(1\pm\delta)p_0l$.
+\item The union of nonsingleton components containing
+at least one marked gate has at most $\delta p_0l$
+vertices.
+\item Every component has size at most $D$.
+\end{enumerate}
+
+The first estimate is the binomial tail bound, since
+$p_0l\ge n^{\alpha/2}/2$. For the second, take a
+spanning tree in each component in the specified union,
+rooted at a marked vertex. If there are $v$ vertices
+in $q$ components then $q\le v/2$. For each fixed
+rooted forest, reveal roots first, then the remaining
+labels parent before child. Each child has probability
+at most $9/n$ of using a wire of the parent regardless
+of that parent's label. This gives a union bound
+\begin{align*}
+ \binom lv\binom vq v^{v-q}p_0^q(9/n)^{v-q}
+ &\le \left(\frac{C p_0 l}{v}\right)^q
+                    \left(\frac{C l}{n}\right)^{v-q}.
+\end{align*}
+An absolute constant $C$ absorbs the binomial
+estimates. For $v\ge\delta p_0 l$ the bound is at
+most $(C' n^{-\alpha/5})^v$ since $q\le v/2$.
+Sum over sizes and root counts. The third assertion
+follows by counting any tree of size $\lfloor D\rfloor+1$
+inside a larger component, with one unrestricted
+root. The same calculation gives at most
+$Cl(Cl/n)^{\lfloor D\rfloor}$.
+
+Union bounds over all blocks, slots and relevant
+color classes cost only a polynomial factor.
+\newpage
+\section{Relative probabilities for an interleaving}
+In one block let $k'$ specified positions require
+colors of masses $p_1,\ldots,p_{k'}$. The alphabets
+at distinct positions may be colored differently.
+A uniform interleaving is obtained by shuffling
+distinct tokens, one per occurrence, and then
+reading the next gate from the list of the component
+named by each token. Write $c_j$ for the size of
+the component of occurrence $j$.
+
+For a lower bound use distinct singleton occurrences
+of the required colors. At the $i$th choice at
+least $(1-2\delta)p_i l-k'$ remain, by page 4.
+Each such assignment has probability $1/(l)_{k'}$,
+where $(l)_{k'}$ is the falling factorial. The events
+are disjoint. For an upper bound, a prescribed gate
+occurrence $j$ at a slot requires a token from its
+component. For each assignment the probability is
+at most $\prod c_j/(l)_{k'}$ over its occurrences,
+including when they repeat a component. Moreover
+\[
+  \sum_{j\text{ of color }i} c_j
+          \le(1+\delta+D\delta)p_i l .
+\]
+This follows from the count of marked vertices in
+nonsingleton components and the maximum component size.
+We may sum the upper bound even over repeated choices.
+
+Consequently the block probability is between
+\[
+ \prod_{i=1}^{k'}p_i
+     \left(1-2\delta-\frac{k'}{p_i l}\right)
+   \quad\text{and}\quad
+        \frac{l^{k'}}{(l)_{k'}}\prod_{i=1}^{k'}
+                          p_i(1+\delta+D\delta).
+\]
+Here each parenthesis in the lower product is
+inside that product. Multiplying the independent
+block probabilities, the total relative error is
+$o(1)$ uniformly, since $k=O(\ln n)$ and each
+$p_i l\ge n^{\alpha/2}/2$. In particular, off a
+single set of $\pi$ mass at most
+$\exp(-\Omega(n^{\alpha/20}))$, every relevant
+rectangle satisfies
+\[
+                    |A\ind_R-p|\le p/100 .
+\]
+\newpage
+\section{Entropy cost of retaining the order}
+Let $W\sim\pi$ and $Z\sim K(W)$. For any real
+function $h$ on words,
+\begin{equation}\label{poincare}
+      \|(\Id-A)h\|_{2,\pi}^2\le
+           Q\E(h(W)-h(Z))^2,\qquad Q=200wL^2 .
+\end{equation}
+We give a direct proof. Condition on the component
+lists, use variance tensorization over blocks and
+lift a single block to a uniform permutation of
+$l$ distinct tokens. Reveal tokens from the left.
+At position $i$, the conditional variance of the
+next conditional expectation is at most
+\[
+          \frac1{2(l-i+1)}
+             \sum_{j=i}^l \E(h-h^{(ij)})^2
+\]
+after averaging over the prefix. Indeed couple
+two uniform choices for the token at $i$ by completing
+the first permutation and swapping with an independent
+uniform remaining position $j$, including $i$.
+The new completion is uniform conditional on its
+token, so conditional Jensen applies. The superscript
+denotes that transposition on the lifted permutation.
+
+A swap $(ij)$ uses at most $2l$ adjacent swaps,
+each edge at most twice. Every intermediate permutation
+is uniform before averaging. By Cauchy--Schwarz,
+summing the reveal bounds gives at most $2l^2$
+times the sum of expected squared adjacent changes.
+Equal component tokens give no change. Distinct
+components swap two disjoint gates.
+
+Assign the adjacent pair at global position $i$
+to the four-slot window starting at $\min(i,w)$.
+The original and swapped lists have the same proposal
+law there, since their products in the window agree.
+Insert a draw from this common law between the two
+values of $h$. By $(a+b)^2\le2a^2+2b^2$ and invariance
+of the fiber under the swap, its squared change costs
+at most four times the expected proposal change.
+Each window is charged at most three times and has
+probability $1/(2w)$ in $K$. With $l\le2L$ this gives
+\eqref{poincare}, since $2\cdot4\cdot4\cdot3\cdot2=192$.
+
+\newpage
+\section{Average over a short interval}
+Let $\lambda$ be $\pi$ conditioned on any set of
+probability $q\ge e^{-B}$, with $B=n^{\alpha/100}$.
+Write $r_s=d(\lambda K^s)/d\pi$ and
+$H_s=\E_\pi r_s\ln r_s$. Then $0\le H_s\le B$
+and
+\[
+    \E(\sqrt{r_s(W)}-\sqrt{r_s(Z)})^2
+                          \le 6(H_s-H_{s+1}).
+\]
+Indeed $r_{s+1}=Kr_s$. At $Z=z$ compare its
+stationary preceding row $K(z,\cdot)$ with the row
+tilted by $r_s(W)/r_{s+1}(z)$. The expected divergence
+of the tilted row from the original, under
+$r_{s+1}\pi$, is $H_s-H_{s+1}$ by expansion.
+It dominates
+$\E(\sqrt{r_s(W)}-\sqrt{r_{s+1}(Z)})^2$ under the
+original stationary edge. Keep the half hold and
+use the squared triangle inequality as on
+\Path{3}{page 3 of the path estimate} to obtain the
+factor six. Zero densities use their limiting convention.
+
+For $f=\ind_R$, let $p_s=\lambda K^s f$.
+Use an independent interleaving $W'$ from $A(W)$.
+The change between $p_s$ and $\lambda K^s A f$
+is at most
+\[
+ \E|r_s(W)-r_s(W')|
+         \le 2\sqrt{2}\|(\Id-A)\sqrt{r_s}\|_{2,\pi}
+         \le\sqrt{48Q(H_s-H_{s+1})}.
+\]
+The first inequality on the right factors a difference
+of squares. Let $J=\lfloor t n^{-\alpha/4}\rfloor$.
+By page 5 and $r_s\le e^B$, averaging yields
+\[
+ \left|\frac1J\sum_{s=t}^{t+J-1}p_s-p\right|
+ \le p/100+e^{B-\Omega(n^{\alpha/20})}
+                     +\sqrt{48QB/J}\ \le\ p/50.
+\]
+Indeed $Q=O(n^{6-\alpha})$, $J=\Omega(n^{8-\alpha/4})$
+and $p\ge n^{-1+\alpha}$. This estimate is uniform
+over all such conditioning sets.
+
+\newpage
+\section{Return to the single requested time}
+To relate the probabilities in the interval use the
+\Path{4}{two entropy estimate} with one change. The
+event concerns the last state alone. Thus we do
+\emph{not} retain the first state as a label. The
+initial density $r_0$ is bounded above by $e^B$.
+For $p_s>0$, put $u_s=\ln(1/p_s)$. We obtain
+\begin{equation}\label{time}
+             s|p_s-p_{s-1}|
+                 \le12 p_s\sqrt{u_s(B+u_s)} .
+\end{equation}
+Indeed, use the same path proof with the forward
+densities $r_j$ in place of the labeled densities.
+The reverse log ratios now telescope to
+$\ln(r_0(X_0)/r_s(X_s))$. Under the tilt $f(X_s)/p_s$,
+their expected sum is at most $B+u_s$ by Jensen,
+since the tilted expectation of $1/r_s(X_s)$ is
+at most $1/p_s$. The forward cost is at most $u_s$.
+All the one-step estimates are unchanged.
+
+For $s\ge t$ in the interval and $p_s\ge e^{-B}$,
+the relative difference in \eqref{time} is at most
+$18B/t$. When $p_s< e^{-B}$ the final hold gives
+$p_{s-1}\le2e^{-B}$. By iteration in either direction
+all probabilities $p_s,p_{s'}$ in the interval satisfy
+\[
+                 p_s\le e^{36BJ/t}\max(p_{s'},2e^{-B}).
+\]
+Here $BJ/t=o(1)$ and $e^{-B}=o(p)$.
+Since their average is between $0.98p$ and $1.02p$,
+for all sufficiently large $n$ each is between
+$0.95p$ and $1.05p$.
+
+Apply this to $\pi$ conditioned first on the set
+$K^t(W,R)>1.1p$ and then on the set
+$K^t(W,R)<0.9p$. Each set must have mass below
+$e^{-B}$. The rectangle and time union bounds now
+prove Theorem~\ref{rect}. No time-hiding assumption
+has been used.
+\newpage
+\section{Choose a single pair of transcripts}
+Fix both histories for now. Partition the terminal
+words into the cells of their joint transcript.
+Each nonempty cell $R$ is a rectangle as on page 3.
+On the cells use the probability vectors
+\[
+  q_i(R)=K^b(U_i,R),\qquad m(R)=K^{3b}(X,R),\qquad
+                   h(R)=K^{\lfloor b/64\rfloor}(X,R).
+\]
+The three states $X,U_1,U_2$ each have marginal
+$\pi$. They need not be independent for the union
+bound in Theorem~\ref{rect}. Thus except with
+stretched-exponentially small probability each of
+the four vectors has entries within $10\%$ of
+the corresponding iid mass. In particular
+\begin{equation}\label{signed}
+     r=q_1+q_2-m,\qquad
+          \sum_R r(R)=1,\qquad r(R)\ge0.7\pi(R)
+\end{equation}
+on that event. In all cases the signed vector has
+absolute mass at most three.
+
+\paragraph{Exact cancellation before exceptions.}
+For a transcript $z$ of side one, project the signed
+vector onto the corresponding one-sided event $A_z$.
+This gives
+\[
+   K^b(U_1,A_z)+K^b(U_2,A_z)-K^{3b}(X,A_z).
+\]
+Given $H_1$, $A_z$ is fixed, even though side two's
+choice of positions varied with $H_2$. Conditional
+independence and $K^{2b}K^b=K^{3b}$ cancel the last
+two terms in expectation. The remaining term is
+exactly the honest law given the whole selected
+history. The same holds on the other side.
+
+One can therefore sample \eqref{signed} whenever
+it is nonnegative, using any fallback on exceptions.
+The change in either observed distribution is
+stretched exponentially small by the absolute mass
+bound. This already proves the statistical comparison
+at the level of existence. We give an efficient
+procedure without computing any exact walk probabilities.
+
+\newpage
+\section{Sampling with fresh trials}
+For each of $q_1,q_2,m$, use $n^5$ independent
+simulations of the indicated ordinary trajectory
+and record the two transcripts. Form the signed
+combination of empirical frequencies
+$\widehat r=\widehat q_1+\widehat q_2-\widehat m$.
+If any value is negative, declare failure. Otherwise
+draw one label pair from this distribution. Cells
+never seen have weight zero and require no enumeration.
+
+Conditional on the histories the empirical signed
+vector has expectation exactly $r$. On the good
+histories of page 9, each cell has $\pi(R)\ge1/n$.
+For any one of the three frequency vectors the
+probability of a coordinate error greater than
+$1/(10n)$ is at most $2e^{-\Omega(n^3)}$ per cell
+by the binomial tail inequality. There are at most
+$n$ nonempty cells. Thus negativity costs only
+$e^{-\Omega(n^3)}$ on good histories. On other histories
+use the uniform absolute mass bound of three on the
+empirical signed vector. This is why polynomial
+sampling suffices at the final stretched precision.
+Replacing a signed distribution by a single point
+estimate at a small deterministic error would not by
+itself have given this conclusion.
+
+\paragraph{Realize the chosen transcripts.}
+Simulate up to $n^3$ independent walks of
+$\lfloor b/64\rfloor$ attempts from $X$ and take
+the first one giving the chosen pair. On good histories
+the success probability per trial is at least $0.9/n$.
+Failure costs at most $e^{-\Omega(n^2)}$. By the
+\Ans{6}{null-attempt estimate}, each of the two supplied
+prefixes has at most $63b/64$ actual changes except
+with stretched-exponentially small probability.
+Reverse just those changes, fill with holds and use
+the selected trajectory from $X$. This supplies two
+valid continuations of length $b$ with the same answer.
+
+On any failure one may send $X$ with the feasibility
+failure flagged. All output words still compute the
+correct permutation. Strict polynomial finite draws
+cost $2^{-\Omega(n^2)}$ in total using the rank
+procedure of \Ans{4}{the common-answer proof}.
+This completes the proof of Theorem~\ref{main}.
+
+\newpage
+\section{Meaning for the computational assumption}
+\paragraph{What is unconditional.}
+With $b=M^2$ the optimization condition of the
+\Ans{1}{common-answer game} holds even with a
+polynomial prover for every verifier that reads the
+terminal through the prescribed decision tree.
+The history can be processed arbitrarily to select
+the tree within the stated resources. Queries can
+depend on earlier answers. Each selected transcript
+is protected in total variation, so even unrestricted
+postprocessing of that transcript and the selected
+history preserves the bound.
+
+The declared partitions must be fixed in advance.
+The rule for the queries must be available to the
+prover, which chooses one actual terminal before the
+verifier picks a side. Random postprocessing is free.
+Private randomness that changes the requested tree
+after commitment is outside this conclusion unless
+the prover can handle a common refinement satisfying
+the same requirement. The projection of the two
+observations jointly need not match independently
+generated honest continuations.
+
+\paragraph{Why this stops short of B.}
+One gate with its exact controls and target has
+iid probability $1/d$, which already falls below the
+mass guarantee. More importantly the unrestricted
+reduction uses
+\[
+                f(x,y)=\Pr[D(x,I,K^{s}(y))=1]
+\]
+with other simulation data fixed. The continuation
+can read all of $y$ even if $D$ looks at only one
+part of its terminal observation. We have no closure
+under this operation. The theorem supplies an
+unconditional common-answer result for a class of
+verifiers, without a claim that the original marked
+experiment is statistically secure.
+
+\paragraph{Checks and dependencies.}
+The \href{check_colors.py}{finite script} enumerates
+interleavings, compares adjacent swaps with reveal
+variances, checks cancellation for history-dependent
+observations, and tests the exponent margins. The
+proof uses the relative time estimate with the
+unlabeled variation on page 8, and the null-attempt
+count on page 10. All arguments are for independent
+review.
+\end{document}

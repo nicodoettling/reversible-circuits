@@ -1,0 +1,632 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}The original equivalence experiment}
+\fancyhead[R]{\small\color{ink}Research note \quad 22 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+{\LARGE\bfseries\color{ink} What must be added to B for equivalence?\par}
+{\large An exact characterization for the original smaller-walk experiment\par}
+
+\status{Main theorem}
+Let $\mathsf E$ be the average-case equivalence hypothesis
+of \href{../../papers/transposition_identity_samplers/sections/stationary_evidence.tex}
+{the main note}, with its original inner formula asserting the
+existence of a short path between two stationary endpoints.
+Use a single positive stretched-exponential exponent for each
+assumption, valid for every polynomial circuit size. Subject to
+the stated project word and comparison lemmas,
+\[
+ \boxed{\qquad \mathsf E\quad\Longleftrightarrow\quad
+                 \mathsf B\ \land\ \mathsf{EFID}_{\rm str} .\qquad}
+\]
+The extra assumption asks for \emph{some} pair of efficient
+classical samplers. Their outputs must have inverse-polynomial
+statistical separation and stretched-exponentially small
+computational gap. They need no circuit interpretation, proof
+system, path property, witness algorithm, or exact disjointness.
+Even nonuniform samplers suffice for this direction.
+
+\paragraph{Which experiment is being characterized?}
+The decision is whether two full reversible circuits implement
+the same permutation. In the actual negative sampler a small
+ordinary walk supplies a satisfiable formula about the existence
+of a path. We leave that generator unchanged. The two auxiliary
+samplers appear only in the security proof, one level further
+inside. This differs from replacing the actual formula by a
+generator range question.
+
+\paragraph{Why the reverse implication works.}
+First convert the abstract samplers into nearly opposite truth
+values of a short Boolean formula without incurring an inverse-gap
+size loss. At a smaller width $t$, use B to obtain a distribution
+looking like the ordinary walk but having no short path with
+overwhelming probability. Use that comparison \emph{inside}
+the original formula. B at the outer width now hides a connected
+identity prefix. The previous worst-case proof used a long
+distance to supply the inner comparison. Here unequal products
+already exclude every path.
+
+\status{Limit}
+The theorem does not prove B. It specifies the extra computational
+content of $\mathsf E$ given B. Ordinary negligible security of a
+generic primitive need not give the quantitative premise.
+\newpage
+\section{Definitions and inputs}
+Use even widths $n\ge26$. The alphabet consists of $d=n\binom{n-1}2$
+positive Toffolis on distinct wires with unordered controls.
+Products act rightmost first on all states. Put $M=2n^4+5$,
+$w=M-3$, $T=M^3$. $R_i$ redraws a nonwrapping window of four
+uniformly at its product, including self. The ordinary pair
+$\mu_n$ has $X$ iid uniform and $Y$ after $T$ attempts from $X$
+with kernel $K=\tfrac12\mathrm{Id}+(2w)^{-1}\sum_i R_i$.
+The B gap $\beta_n$ compares $(X,I,Y)$ with an extra $R_I$
+before the attempts versus none, for independent uniform public $I$.
+
+\paragraph{The exact equivalence assumption $\mathsf E$.}
+With equal priors return the ordinary pair or perform these steps.
+\begin{enumerate}
+\item From the first two bits $v_1,v_2$ of $X(1^n)$ choose all
+starts $i$ with $i-1\equiv 2v_1+v_2\bmod 4$. Redraw these disjoint
+windows. From the resulting word remove the first $l/2$ equal
+pairs in the fixed scan $(1,2),(3,4),\ldots$, leaving a tail $Q$.
+\item Independently draw $(x,y)$ from $\mu_t$ at even
+$t=2\lfloor n^\rho/2\rfloor$. Use the paper's fixed 3-CNF
+checking a path of at most $T_t$ edits from $x$ to $y$, with
+unit clauses on $t$ fresh bits fixing an independent private
+pattern. Use its direct word $V$ of length $l=2(S(t)+1)^4$,
+where $S(t)$ is the fixed formula size bound.
+\item Return $X$ and the word after $T$ attempts from $VQ$.
+On insufficient pairs or resources change the first letter
+of the refreshed word to its cyclic successor before walking
+instead.
+\end{enumerate}
+Only the two full words are published. The first law has equal
+products and the second unequal products. The sampled small walk
+supplies a satisfying assignment, so the direct word is nonidentity.
+Let $e_n(s)$ be the best equal-prior decision success minus $1/2$.
+The hypothesis asks for sufficiently small fixed rational $\rho>0$
+and a fixed positive exponent bounding $e_n(n^c)$ as on page 3.
+We adopt the paper's uniform layouts and effective choice of scale.
+
+\newpage
+\paragraph{Precision.}
+Every computational gap in a stretched-exponential assumption must
+be at most $2^{-u^\gamma}$ for some fixed $\gamma>0$ and every size
+$u^c$ eventually at every even index $u$. Exponents may decrease
+from one conclusion to the next. Tests are classical nonuniform
+Boolean circuits with advice chosen before sampling. The gap
+is absolute difference in acceptance, twice the equal-prior
+success excess. Restriction to even indices is immaterial for
+the abstract sampler assumption, by adjacent padding.
+
+\begin{definition}[A quantitative classical pair]
+At index $u$ let $P_u,Q_u$ be outputs of polynomial-size circuits
+on independent fair tapes, of common polynomial output length.
+Write $\delta_u(s)$ for the computational gap at size $s$.
+$\mathsf{EFID}_{\rm str}$ asserts the existence of these samplers
+and constants $a\ge1,\eta>0$ such that
+\[
+  \TV(P_u,Q_u)\ge u^{-a},\qquad
+  \delta_u(u^c)\le 2^{-u^\eta}
+\]
+for every fixed $c$ and all sufficiently large even $u$.
+\end{definition}
+
+The term EFID refers to the classical pair described by
+\href{https://drops.dagstuhl.de/storage/00lipics/lipics-vol251-itcs2023/LIPIcs.ITCS.2023.24/LIPIcs.ITCS.2023.24.pdf\#page=3}
+{Brakerski, Canetti and Qian, ITCS 2023, p.~24:3}.
+We specify our own rate and size convention. The proof uses
+no external equivalence theorem about these pairs.
+
+\paragraph{Project dependencies.}
+We use two proved comparisons from the
+\href[page=6]{../20261221-200020-circuit-equivalence/proof.pdf}
+{earlier equivalence note, pp.~6--9}, as author arguments.
+The selected-window erasure bound gives
+$\beta_n(s)\le512e_n(s')+e^{-\Omega(n)}$.
+For any fixed connected identity prefix $V$ of even length
+$l\le n^\alpha$ with fixed $\alpha<1$, the second sampler on
+page 2 using that prefix has gap from $\mu_n$ bounded by
+\begin{equation}\label{eq:cost}
+ H(n,l)\beta_n(s')+e^{-n/4},
+ \qquad H(n,l)=2^{O(l\log n)}.
+\end{equation}
+The latter uses a simple path of length at most $d^l$ with one
+edge at a time in advice. We also use \direct{}, Proposition 7,
+for connectivity of the direct word of each unsatisfiable formula
+at its prescribed even length. That word argument is pending
+independent review. All size increases here are polynomial.
+\newpage
+\section{An elementary conversion to formulas}
+
+\begin{lemma}[From separation to opposite truth values]\label{lem:sat}
+Two samplers as on page 3 give two polynomial-size samplers of
+3-CNFs with the same layout. In one law the formula is satisfiable
+except with probability $e^{-\Omega(u)}$. In the other it is
+unsatisfiable except with the same bound. Their computational
+gap is at most $k\delta_u(s')$, with $k$ polynomial in $u$ and
+$s'=\poly(u,s)$. There is no inverse computational gap in $s'$.
+The samplers here may use nonuniform advice.
+\end{lemma}
+
+\begin{proof}
+Drop the index. Pad the two tapes to the same $m$ bits including
+two unused bits, and order the laws so that $H(P)\le H(Q)$
+in bits. The choice is one advice bit. Write $\Delta=u^{-a}$,
+$\lambda=\Delta^2/8$, and
+\[
+  k=\left\lceil 256(m+1)^2u\Delta^{-4}\right\rceil,\quad
+  \theta=m-H(P)\ge2,\qquad j=\lfloor k(\theta-2\lambda)\rfloor .
+\]
+The only entropy-dependent number needed is the integer $j$,
+which fits in $O(\log(km))$ bits. For $R=P,Q$ put
+$N_R(z)=2^{mk}R^k(z)$, counting all tapes for the ordered
+$k$-tuple $z$. On $z\sim R^k$, $\log_2N_R(z)$ is a sum of $k$
+independent variables in $[0,m]$ with mean per term $m-H(R)$.
+The bounded-sum tail inequality therefore gives
+\begin{align*}
+ \Pr_{P^k}[\log_2 N_P<k(\theta-\lambda)]&\le e^{-8u},\\
+ \Pr_{Q^k}[\log_2 N_Q>k(\theta+\lambda)]&\le e^{-8u}.
+\end{align*}
+The lower entropy choice ensures the direction of the second bound.
+
+For $A=\sum_z\sqrt{P(z)Q(z)}$ on one draw, factor the difference
+of probabilities into a sum and difference of square roots.
+Cauchy--Schwarz gives $\TV(P,Q)\le\sqrt{1-A^2}$.
+Thus $A^k\le e^{-k\Delta^2/2}$. Under $Q^k$ the expectation
+of $\sqrt{P^k(z)/Q^k(z)}$ is $A^k$, with the ratio taken only
+on the support of $Q^k$.
+
+\newpage
+Consequently
+\[
+ \Pr_{Q^k}\left[P^k(z)>2^{-4\lambda k}Q^k(z)\right]
+   \le 2^{2\lambda k}A^k\le e^{-k\Delta^2/4}.
+\]
+Combining the estimates, with the stated small exceptions,
+\begin{equation}\label{eq:counts}
+  z\gets P^k:\quad N_P(z)\ge 2^{j+\lambda k},
+  \qquad
+  z\gets Q^k:\quad N_P(z)\le 2^{j+1-\lambda k}.
+\end{equation}
+The zero multiplicity case is included. This calculation needs
+no algorithm for evaluating any multiplicity or entropy.
+
+Draw a fresh uniform binary matrix $H$ with $j$ rows and $mk$
+columns and a uniform $j$-bit vector $b$. On a supplied tuple $z$
+form a Boolean formula for the following polynomial-time check,
+writing $S_P$ for the circuit of the first sampler.
+\[
+      \exists r=(r_1,\ldots,r_k):\quad
+      \bigwedge_{a=1}^k S_P(r_a)=z_a,\qquad Hr=b\ \text{over }\F .
+\]
+Use fresh Boolean variables for each binary gate value and
+truth-table clauses, repeating literals for clauses of size less
+than three. Fix the data by unit clauses. Both laws use this
+same map with the same choice of $P$.
+
+For fixed $z$ the number of successful tapes has mean
+$N_P(z)2^{-j}$. Distinct tapes give pairwise independent success
+indicators, since the nonzero difference maps uniformly and
+the offset is uniform. The variance is at most the mean.
+In the first case of \eqref{eq:counts} the probability of zero is
+at most $2^{-\lambda k}$ by the variance bound. In the second
+case the probability of any success is at most $2^{1-\lambda k}$
+by the mean. This gives both truth guarantees. A hybrid that
+changes one of the $k$ outputs at a time gives the claimed cost.
+All other data in a hybrid are independent simulations, or circuit
+advice, of polynomial size.
+\end{proof}
+
+There is no claim of efficient witness generation for these
+formulas. The next step only uses their semantics, their sample
+laws, and the direct word construction on unsatisfiable formulas.
+\newpage
+\section{Returning to the original experiment}
+
+\begin{theorem}[The quantitative equivalence]\label{th:eq}
+Under the project inputs on page 3, the equivalence on page 1
+holds. In particular the implication from right to left uses
+neither an almost-everywhere UNSAT lower bound nor a distant pair.
+\end{theorem}
+\begin{proof}
+Suppose $\mathsf E$ holds. The erasure estimate on page 3 gives B.
+For the two samplers take the two branches defining $\mathsf E$.
+Their supports are disjoint by equality of the products, so their
+statistical distance is one. Their gap is $2e_n$. These are
+polynomial-size circuits on fair tapes using bounded rejection
+with legal defaults. Replacing ideal choices changes probabilities
+by $\poly(n)2^{-\Omega(t^2)}$ at most, including the inner samples.
+The labels remain exact and a smaller exponent absorbs these errors.
+
+Conversely suppose B and $\mathsf{EFID}_{\rm str}$ hold.
+Use width $t$ and index $u=2\lfloor t^\sigma/2\rfloor$ with small
+fixed rational $\sigma>0$. Apply Lemma~\ref{lem:sat} at $u$.
+At width $t$ form the second branch on page 2 with the direct
+word of the first formula law, in place of its usual formula.
+Call the resulting distribution $\omega_t$. For the analysis
+apply the same construction to the second formula law as well.
+Use fixed polynomial bounds to choose a common even prefix
+length $l_t$ and width reserve for the direct paths.
+We can use $l_t\le t^\alpha$ for fixed $0<\alpha<\min(1,\gamma_B)$
+by making $\sigma$ small.
+
+The law $\omega_t$ has unequal products except with probability
+$e^{-\Omega(u)}$, since the formula is satisfiable apart from
+that exception and the fallback always changes the product.
+The other formula law produces a connected identity prefix
+except with that same error. Apply \eqref{eq:cost} after fixing
+each such prefix, and then compare the formula laws. Thus
+\begin{equation}\label{eq:small}
+ \gap_s(\mu_t,\omega_t)\le
+ H(t,l_t)\beta_t(s')+e^{-t/4}
+              + k\delta_u(s')+e^{-\Omega(u)} .
+\end{equation}
+This intermediate comparison is all that will be needed. It
+has no impact on the implemented sampler.
+\newpage
+For the actual width $n$ keep the prescribed
+$t=2\lfloor n^\rho/2\rfloor$. Compare the two ways of generating
+the small pair \emph{in the path formula} for the outer second
+branch. Originally it has law $\mu_t$. In the proof only replace
+it by $\omega_t$. This costs at most \eqref{eq:small}, since
+sampling everything else is efficient. Whenever the small pair
+has different products, a path of length at most $T_t$ is
+impossible. The same fixed path formula, including its extra
+private pattern, is therefore unsatisfiable. Its direct word is
+connected to equal pairs. Apply \eqref{eq:cost} at width $n$.
+Combining gives
+\[
+\begin{split}
+ 2e_n(s)\ \le\ &H(n,l)\beta_n(s')+H(t,l_t)\beta_t(s')
+                  +k\delta_u(s')\\
+                &{}+e^{-n/4}+e^{-t/4}+e^{-\Omega(u)} .
+\end{split}
+\]
+All tests are scored by acceptance throughout the comparison.
+Only the two original distributions are used to interpret the
+answer as the probability of correct classification.
+
+Choose $\rho$ sufficiently small that $l\le n^\alpha$.
+All sizes $s'$ are polynomial in $u$ for fixed original polynomial
+size, since $n,t,u$ are polynomially related.
+Both logarithms of $H$ are little-oh of the corresponding powers
+in B. For instance any constant positive exponent below
+$\min(\rho\gamma_B,\rho\sigma\eta,\rho\sigma)$ works after
+decreasing it to absorb finite-draw errors. Thus the original
+hypothesis $\mathsf E$ holds at its required rate.
+\end{proof}
+
+\paragraph{Exact meaning of the converse.}
+Even if the initial samplers or the length choices in the proof
+require advice, the final experiment can use fixed rational
+$\rho$ and the paper's uniform layouts. The comparison laws are
+discarded. We may therefore take either uniform or nonuniform
+samplers in the extra premise. If one allows a noncomputable
+scale choice in the \emph{initial} formulation of $\mathsf E$,
+the forward proof gives nonuniform samplers, and the reverse
+proof returns an effectively scaled instance of $\mathsf E$.
+This also explains why no algorithm for selecting the entropy
+threshold is needed.
+
+\newpage
+\section{Consequences and remaining assumptions}
+
+\paragraph{One comparison at the small width suffices.}
+Suppose one already has an arbitrary distribution computationally
+close to $\mu_t$ whose probability of admitting a path of at most
+$T_t$ is stretched-exponentially small. It may be inefficient.
+Then page 7 alone proves $\mathsf E$ from B. The comparison can
+use distant connected words or different products. Even one-sided
+recognition hardness would need an extra argument at this precision,
+since the rounding in the minimax proof of
+\href[page=24]{transfer.pdf}{Theorem 18} can enlarge circuit size
+by a polynomial in the inverse error.
+
+\paragraph{Some sufficient sources of the extra premise.}
+Any efficiently generated pair with disjoint supports and the
+required computational gap suffices. This includes a quantitative
+passively secure one-bit encryption with disjoint openings on
+every key used, observing the public key and ciphertext together.
+An efficient generator with at least one extra bit and the stated
+rate also suffices, by comparing its output to uniform. The image
+has uniform mass at most $1/2$. In this case the range formula
+already has a short description and the conversion on pages 4--5
+is unnecessary. An efficient hard decision problem about nearby
+versus distant words, with any samplable positive distribution
+and exact opposite labels, is another sufficient source.
+None of these sources provides B by itself.
+
+\paragraph{What the equivalence says about ordinary search.}
+On the positive law of $\mathsf E$, any prover followed by a
+sound polynomial-time verifier of equal products has acceptance
+at most $2e_n(s')$. The verifier always rejects the other branch.
+This includes the search for any path of length at most $T$,
+which yields a preimage of $F$ under the direct finite encoding
+of \href[page=2]{consequences.pdf}{the one-wayness note}.
+The converse from ordinary proof search to $\mathsf E$ remains open.
+
+\paragraph{Connection to iO.}
+The route from $\mathsf E$ to B uses only the paper's erasure
+bound. The further Boolean obfuscation conclusion requires the
+separate compiler path theorem of \secB{}. The stretched-exponential
+rate is needed in the present proof to offset the exponential
+comparison costs. No step above derives this rate from a
+generic one-way function with negligible success.
+\newpage
+\section{An exact conditional answer for ordinary one-wayness}
+
+Let $\mathsf E_{\rm neg}$ refer to the \emph{same} decision
+experiment as $\mathsf E$, asking only for negligible excess
+at polynomial size. The scale $\rho$ is still a fixed positive
+rational, chosen sufficiently small. In this section B itself
+retains its original stretched-exponential precision.
+
+\begin{corollary}[Search to decision with B]\label{cor:negl}
+Given B, the project word inputs of page 3 and the
+one-way-function to generator theorem specified on page 2 of
+\href[page=2]{consequences.pdf}{the one-wayness note},
+the following claims are equivalent against nonuniform classical
+polynomial-size circuits.
+\begin{enumerate}
+\item Some strong one-way function exists.
+\item The particular ordinary endpoint map $F$ is strongly one-way.
+\item $\mathsf E_{\rm neg}$ holds.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+The implication $3\Rightarrow2$ is the verifier argument on
+page 8. The implication $2\Rightarrow1$ is immediate with the
+finite encoding and length padding on page 2 of the cited note.
+Neither needs B.
+
+For $1\Rightarrow3$, a generator with at least one extra bit and
+negligible gap supplies two efficient samplers with statistical
+distance at least $1/2$. Apply the proof of Theorem~\ref{th:eq}.
+The gap from changing these two samplers is multiplied only by
+the polynomial $k$, and is added to the other errors. The two
+exponential factors $H$ multiply only B gaps. Consequently all
+terms on page 7 are negligible at polynomial size. The same
+experiment as in the main note works, with the original
+smaller-walk path formula.
+\end{proof}
+
+\status{Which direction is open?}
+Under B, strong ordinary search hardness supplies the missing
+primitive for \emph{negligible} equivalence advantage. Without
+B this deduction has no control of the two prefix comparisons.
+Also, even with B, this proof does not upgrade ordinary one-wayness
+to the quantitative $\mathsf E$. For that conclusion the extra
+hard-pair assumption in Theorem~\ref{th:eq} has the explicit
+stronger rate. The label in both versions here is genuine
+inequivalence versus equality. A particular choice of a distant
+\emph{equivalent} distribution requires its own argument.
+\newpage
+\section{How far apart must equivalent circuits be?}
+
+The original sufficient condition used a distance greater than
+$4T$ under every common suffix. For the implication from B to
+$\mathsf E$ we can use much less. Write $D=d^M$ and set
+\[
+           R=\left\lceil\sqrt{T\ln D}\right\rceil
+               =\left\lceil M^2\sqrt{\ln d}\right\rceil .
+\]
+
+\begin{lemma}[Radius from every starting word]\label{lem:radius}
+For every deterministic starting word $x$ of length $M$,
+\[
+  \Pr_{Y\gets K^T(x,\cdot)}[\dist_M(x,Y)>R]\le 2D^{-1/2}.
+\]
+\end{lemma}
+\begin{proof}
+This is the polynomial method behind the Varopoulos--Carne
+bound. See \href{https://www.stat.berkeley.edu/~aldous/206-SNET/Papers/lyons_peres.pdf\#page=492}
+{Lyons and Peres, 2013 draft, Section 13.2, Theorem 13.4}
+for the classical pointwise estimate. Here we give a self-contained
+finite version using laziness and a row norm.
+
+Write $P=2K-\mathrm{Id}$. It is a symmetric stochastic matrix
+of spectral norm at most one. Let $C_j(\cos\theta)=\cos(j\theta)$
+be the degree-$j$ Chebyshev polynomial, given by $C_0=1$, $C_1=x$
+and $C_{j+1}=2x C_j-C_{j-1}$. For a sum $S$ of $2T$ independent
+fair signs divided by two, $\E \cos(S\theta)=\cos^{2T}(\theta/2)$.
+Diagonalizing $P$ therefore gives
+\[
+       K^T=\E C_{|S|}(P).
+\]
+Each matrix in this average has norm at most one. For $|S|\le R$
+its $x$ row vanishes off the ball of radius $R$, since a monomial
+of degree $j$ can use at most $j$ edits. The rest of the average
+has norm at most $\Pr(|S|>R)\le 2e^{-R^2/T}$, by the fair-sign
+tail bound. Restricted to the complement of the ball, the Euclidean
+norm of the row is at most that quantity. Cauchy--Schwarz turns
+it into mass at most $2\sqrt{D}e^{-R^2/T}\le2/\sqrt D$.
+\end{proof}
+
+The proof supplies no efficient algorithm to find the shorter
+path. In particular it does not change the search budget or
+the path formula in $\mathsf E$.
+
+\newpage
+\begin{theorem}[A weaker distance premise]\label{th:smallfar}
+Assume B with exponent $\gamma>0$ and the inputs of Theorem 3.
+Suppose at every sufficiently large even width there are length-$l$
+words $U,V$ connected at that length, with $l\log n=o(n^\gamma)$.
+For a uniform suffix $Q$ to length $M$ suppose
+\[
+          \Pr_Q[\dist_M(UQ,VQ)>2R]\ \ge\ n^{-a}
+\]
+for a fixed $a>0$. Then $\mathsf E$ follows. The prefixes can
+be chosen by advice, and may both be identities.
+\end{theorem}
+\begin{proof}
+Consider two auxiliary samplers publishing
+\[
+                 (Q,K^T(UQ)),\qquad (Q,K^T(VQ)).
+\]
+For each good $Q$ the two radius-$R$ balls are disjoint.
+The first ball has mass at least $1-2/\sqrt D$ in the first
+law and at most $2/\sqrt D$ in the second. Averaging over the
+common visible suffix gives statistical distance at least
+$n^{-a}(1-4/\sqrt D)$. The statistical test may be inefficient.
+
+Take a simple path between $U,V$ at length $l$ of at most
+$d^l$ edits. For an edge $A,A'$ at index $i$, apply a given
+test only when the B mark is $i$ and the root begins with $A$.
+The cost in probability is $d^{-l}/w$. The rest of the root
+is precisely the uniform $Q$. Repeat with $A'$ in place of $A$.
+Under the forced redraw these two expectations coincide since
+the two quadruples have the same product for every $Q$.
+Subtract the two signed B gaps. The difference for one edge
+is at most $2wd^l\beta_n(s')$. Thus the total gap is bounded by
+\[
+                      2w d^{2l}\beta_n(s').
+\]
+The circuit needs just one edge hardwired at a time. This
+is the fixed-prefix argument of
+\href[page=8]{../20261221-195504-stationary-proof-search/proof.pdf}
+{the earlier proof-search note, Lemma 5}.
+The length assumption absorbs the factor at stretched-exponential
+precision. Finite-tape rounding as on page 6 costs a negligible
+stretched-exponential term and preserves inverse-polynomial
+separation. Apply Theorem 3 to this auxiliary pair.
+\end{proof}
+
+This uses only the frequency of good suffixes. The stronger
+all-suffix property in the original question has a simple
+sufficient condition on a single padded pair.
+
+\newpage
+\section{Removing both contexts at additive cost}
+
+\begin{lemma}[One fixed padding]\label{lem:padding}
+Let $U,V$ have common length $l\le M$, $s=M-l$ and let $P$
+be $s$ copies of a fixed equal pair $gg$. Use the same alphabet
+and wires. Then, for any lists $A,B$ of combined length $s$,
+\[
+  \dist_{2M-l}(UP,VP)
+    \le \dist_M(AUB,AVB) + M(M+1).
+\]
+This needs only $M\ge4$. For a suffix alone the additive term
+can be replaced by $s(s+1)$.
+\end{lemma}
+\begin{proof}
+Let $a=|A|$, $b=|B|$. Slide the first $a$ pairs left across $U$
+using $xgg\leftrightarrow ggx$. This costs $al$ steps. From
+$k$ equal pairs one can make $QQ^{-1}$ for any prescribed
+$k$ letters $Q$ in $k(k+1)/2$ steps or fewer. Recolor the
+$i$th pair to the $i$th letter of $Q$ twice, then slide that
+pair left over the reversed copy of the preceding $i-1$ letters.
+Apply this construction to the left list with $Q=A^{-1}$ and
+to the right list with $Q=B$. The word is now
+\[
+                    A^{-1}\ (A U B)\ B^{-1}.
+\]
+Apply every given edit to the middle $M$ slots \emph{once},
+retaining the inverse lists. Undo the setup around $V$.
+All the shorter moves extend to four slots by retaining neighbors.
+The total added cost is at most
+\[
+ 2al+a(a+1)+b(b+1)\le 2sl+s(s+1)
+                  = M(M+1)-l(l+1).
+\]
+For a suffix take $a=0$. Empty lists cause no change.
+\end{proof}
+
+\status{Single-instance criterion}
+Under the length and connectivity hypotheses of Theorem
+\ref{th:smallfar}, it suffices to find just one pair per width with
+\[
+                  \dist_{2M-l}(UP,VP)>2R+M(M+1).
+\]
+This gives separation under \emph{every} common two-sided context
+at length $M$. For the original $4T$ distance goal replace $2R$
+by $4T$ in this test. The criterion does not establish a lower
+bound on that single instance. It avoids paying a factor of $M$
+per step as in a generic conversion from variable-length edits.
+\newpage
+\section{An explicit decision with equal products}
+
+Theorem~\ref{th:smallfar} gives the original equivalence decision,
+where one branch changes the product. For the requested decision
+where both products agree, one can also keep the exact ordinary
+near law and give an efficient far sampler under a stronger distance
+premise. We spell out the two thresholds.
+
+Assume B with exponent $\gamma$. Take $U$ a list of equal pairs,
+$V$ connected to it at even length $l$, with $l\le n^\alpha$ for
+fixed $0<\alpha<\min(1,\gamma)$ at all large even widths. They
+may be advice. Put $s=M-l$ and $H=(l/2)(M+1)$. Use $P$ of
+Lemma~\ref{lem:padding} and write
+\[
+           L=\dist_{2M-l}(UP,VP)-s(s+1)-H .
+\]
+Draw $X$ iid uniform. Slide the first $l/2$ equal pairs in
+the disjoint scan to the front and recolor them to give $UQ$.
+On insufficient pairs set $X=UQ$ with a fresh uniform tail.
+Walk from $VQ$ for $T$ attempts to obtain $Y$. Release $(X,Y)$.
+The two words always have equal products and are connected.
+Their law has stretched-exponential computational gap from $\mu$.
+Indeed use the descriptor argument of
+\href[page=8]{../20261221-195504-stationary-proof-search/proof.pdf}
+{Lemma 5 of the previous note}, omitting the preliminary redraw
+and charging the default separately. The bound is
+$2^{O(l\log n)}\beta_n(s')+e^{-n/4}$. It needs no formula compiler.
+
+\paragraph{A smaller distance with rare errors.}
+If $L>3R$, the near and far distances are respectively $\le R$
+and $>2R$ except with probability at most $2/\sqrt D$ per branch.
+Indeed the far distance is at least $L-\dist_M(VQ,Y)$ by
+Lemma~\ref{lem:padding}. Apply Lemma~\ref{lem:radius} at both
+starts. The near sampler knows a $T$-step proof, possibly longer
+than $R$. These probabilities use ideal finite draws.
+
+\paragraph{The original thresholds with exact labels.}
+For $b=\lceil T/2+\sqrt{Tn}\rceil$, assume $L>2T+b$.
+On the far branch replace every nonhold after the first $b$ by
+a hold. This changes its law by at most $e^{-2n}$ by the binomial
+tail bound. Now the far distance always exceeds $2T$ and the
+ordinary near distance is at most $T$. Legal forced defaults
+retain these labels for bounded fair tapes. A verified path
+finder with budget $T$ accepts no far sample. Its ordinary success
+is at most the computational gap with polynomial verification
+overhead. This implication uses B, independently of any proposed
+implication from search alone.
+\end{document}

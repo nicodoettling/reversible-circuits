@@ -1,0 +1,623 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Security from local couplings}
+\fancyhead[R]{\small\color{ink}Research note \quad 20 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\main}{\href{../../papers/transposition_identity_samplers/main.pdf\#page=197}{Section 53 of the main note}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\Rel}{\mathsf{Release}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\J}{\mathcal J_8}
+\newcommand{\NPC}{\mathsf{NP}}
+\newcommand{\coNPC}{\mathsf{coNP}}
+\newcommand{\coRP}{\mathsf{coRP}}
+\newcommand{\set}[1]{\{#1\}}
+{\color{ink}\huge\bfseries Can a local coupling justify hiding?\par}
+{\large Eight-gate identities, average-case security and the role of coNP\par}
+\medskip
+\status{Main proposal}
+It would suffice to contract a weighted distribution of local differences
+by an inverse polynomial in each block of the walk. The coupling can use
+different pseudorandom distributions of instructions for different pairs.
+Only the actual walk with fresh, independent coins is published. We give
+an explicit inequality sufficient for this argument. We prove
+statistical mixing for compact controlled layers and for two
+noncommuting individual Toffolis (Theorem~\ref{th:twogate}).
+The computational construction for the full alphabet is open.
+
+\section{Two average-case experiments}
+Use $n$ physical wires and $d=n\binom{n-1}{2}$ ordinary Toffolis
+with distinct wires and unordered positive controls. Products act
+rightmost first on every state. At length $M\ge 8$ let $R_i$ replace
+the nonwrapping window starting at $i$ by a uniformly chosen ordered
+quadruple of its product, including itself. The walk is
+\[
+ K=\tfrac12\mathrm{Id}+\tfrac1{2(M-3)}\sum_{i=1}^{M-3}R_i .
+\]
+Each redraw is symmetric on the word space. The stationary input in B
+is an iid uniform word, with no identity conditioning. Use even
+$n\ge26$, $M=2n^4+5$ and $T=M^3$ unless otherwise stated.
+All advantages are absolute differences of acceptance probabilities
+for classical polynomial-size nonuniform tests. Advice is fixed before
+sampling. The tests see full words. There is no noise.
+
+\status{B}
+Sample an iid length-$M$ word $X$ and a uniform independent index $I$.
+The two distributions are $(X,I,K^T(X))$ and
+$(X,I,K^T(R_I X))$. The open assumption in \main\ is a gap bounded
+by $2^{-n^\gamma}$ for some fixed $0<\gamma<1$.
+
+\status{Eight-gate comparison}
+Let $\J$ consist of all length-eight identity words, $c=|\J|$.
+Choose $H_0,H_1$ independently and uniformly from $\J$. Choose $I$
+uniformly among $1,\ldots,M-7$ and independent iid uniform pads
+$P,Q$ of lengths $I-1,M-I-7$. Compare the two laws, for $b=0,1$, of
+\[
+                (I,P,Q,H_0,H_1,\ K^T(PH_bQ)).
+\]
+Write $\eps_8$ for the gap bound. Ties are retained. The best
+success probability for guessing a fair $b$ is $1/2+\eps_8/2$
+when $\eps_8$ denotes the optimal gap. Enumeration is polynomial in
+$n$ because the block length is constant. In particular $c\le d^7$
+since at most one final gate completes a given seven-letter list.
+
+\newpage
+\section{What the average-case guarantee would buy}
+For $8\le m\le M$ use the compiler of \main. Choose a uniform insertion
+start $J\in\{1,\ldots,L\}$, $L=M-m+1$, and iid pads $A,B$ of lengths
+$J-1,L-J$. On input $W$ of length $m$ publish the cuts and the entire
+executable word
+\[
+             \Rel(W)=A^{-1}\,K^T(AWB)\,B^{-1}.
+\]
+It computes $W$ for every choice of coins.
+\begin{theorem}[Conditioning a random identity]\label{th:loss}
+If two words differ only in one eight-slot identity block then the
+gap on their releases is at most
+\[
+            \boxed{\quad c\,d^{m-8}\frac{M-7}{M-m+1}\,\eps_8 .\quad} \tag{1}
+\]
+Here and below the source game permits polynomial overhead in test size.
+\end{theorem}
+\begin{proof}
+Write the two words as $U h V,U h' V$, with $h,h'\in\J$ distinct.
+In the comparison game impose $J=I-|U|\in[1,L]$, $P=A U$ and
+$Q=V B$. The probability is $p=L d^{-(m-8)}/(M-7)$, and the
+conditional law of $J,A,B$ is the padding law. The index specifies
+one occurrence even with repeated substrings.
+
+For any release acceptance function $D$, reconstruct the public
+release from these pads and the received final word. On the above
+event use $D$ when $H_0=h$ and $1-D$ when $H_0=h'$, and assign
+zero elsewhere. In world one the independent $H_1$ gives the same
+law under both conditions. Its two signed terms cancel the
+corresponding constant from the complement in world zero. The
+resulting signed gap is $p/c$ times the original one.
+This uses only one of the two identity probabilities.
+\end{proof}
+
+\status{Four-gate paths}
+Let $W$ have length $s\ge4$ and append $G=g^8$ for any fixed letter
+$g$, setting $m=s+8$. Move $G$ across a letter $a$ by
+$Ga\to a^8a=aa^8\to aG$. If $U,V$ have length four and the same
+product, then
+\[
+                    U G\ \to\ U U^{-1}V\ \to\ G V
+\]
+uses two substitutions of an eight-letter identity. Bring $G$ just
+after $U$ and return it to the end after changing the block. Each
+native edit costs at most $4s+10$ substitutions, including slides.
+For $\ell$ edits the release gap is at most
+\[
+        \ell(4s+10)c\,d^s\frac{M-7}{M-s-7}\,\eps_8 .           \tag{2}
+\]
+A path edge of maximal gap fits in nonuniform advice. There is no
+requirement that the compiler find an equivalence path.
+
+\newpage
+\section{A sufficient condition for the two games}
+A coupling is a joint draw of two runs with prescribed individual
+laws. If their final words agree, every test on those words agrees.
+A path between the outputs also suffices if the amount of work passed
+on to the next comparison is small. This is the intuition of
+\href{https://www.math.cmu.edu/~af1p/Teaching/Markov_Chain_Mixing/Papers/Pathcouple.pdf}
+{Bubley and Dyer's path coupling}. We give a separate proof with
+average edge counts and computational errors.
+
+Write either game as a public datum $C$ and two starting words
+$x_0,x_1$. For B sample the extra redraw in advance and include
+$x_1$ in an enlarged public datum. Dropping it gives exactly B.
+In the eight-gate game both starts are already determined by $C$.
+The released component under choice $b$ is $K^T(x_b)$.
+
+Take $T=r\tau$ and an efficient block simulation $F(x,u)$ of
+$\tau$ steps on a fixed-length uniform random tape $u$. Its error
+from $K^\tau(x)$ in TV is at most $\omega$ per start. For Toffolis
+use a fixed allotment of $n^2$ rejection draws per finite choice.
+Keep the old window on exhaustion. This gives
+$\omega\le\poly(n)2^{-n^2}$ and preserves products exactly.
+Write $\widehat K$ for the resulting block kernel.
+
+Let $E$ be a set of directed pairs of words of equal product. Think of
+these as elementary differences. A path is a list of such pairs with
+successive endpoints matching. Its length can be zero. Count an edge
+$f$ with its multiplicity $N_f$ on the path.
+
+\begin{enumerate}
+\item Choose nonnegative weights $w_f$ of total mass $W$.
+Route the initial pair $(x_0,x_1)$ by paths so that
+$\E N_f\le w_f$ for every $f$. The expectation includes $C$.
+\item For every $e=(x,y)\in E$ of positive weight give a pair of
+random next words $(U_e,V_e)$. Individually their laws are within
+computational gap $\delta$ of $\widehat K(x),\widehat K(y)$.
+The tests allowed here include an efficient continuation for up to
+$r-1$ further blocks and the final test with fixed public data.
+\item On success route $(U_e,V_e)$ by an $E$-path. On failure count
+no traversals. Suppose for some $0<\eta\le1$ that
+\[
+ \sum_e w_e\,\E N_f(e)\le(1-\eta)w_f\quad(\text{every } f),
+ \qquad
+ \sum_e w_e\,\Pr[\text{failure at }e]\le\xi .                  \tag{3}
+\]
+\end{enumerate}
+The first inequality is about each edge's expected use, with the
+input pair drawn by weight. An estimate of the mean total path
+length alone does not give it. Couplings and routing certificates
+may be existential. The marginal comparison must hold uniformly
+over the pairs with the indicated test resources.
+
+\newpage
+\begin{theorem}[Computational comparison by paths]\label{th:coupling}
+Under the three conditions above, the gap for the public game is
+bounded by
+\[
+      \boxed{\quad W(1-\eta)^r+\frac{2W\delta+\xi}{\eta}
+                         +2r\omega .\quad}                       \tag{4}
+\]
+\end{theorem}
+\begin{proof}
+Fix a size bound on the final tests. For an edge $e=(x,y)$ let
+$u_j(e)$ be the supremum of the absolute acceptance gap between
+$\widehat K^j(x)$ and $\widehat K^j(y)$ for such a test. Allow the
+public data as hardwired constants. Put $D_j=\sum_e w_e u_j(e)$,
+so $D_0\le W$. The initial routing and the triangle inequality bound
+the public game for $\widehat K^r$ by $D_r$. The supremum per edge
+lets the public data and the final test vary with the particular
+initial pair.
+
+For $u_{j+1}(e)$ substitute the two coupled marginals in the first
+block, with the remaining $j$ true capped blocks in the test. This
+costs at most $2\delta$. Randomness for the continuation can be
+averaged over fixed coins. On successful routing, telescope the
+remaining acceptance function along the path. On failure pay one.
+For every final test, and hence for the supremum,
+\[
+ u_{j+1}(e)\le 2\delta+\Pr[\text{failure at }e]
+                              +\sum_f \E N_f(e)\,u_j(f).
+\]
+Weight by $w_e$ and use (3) to obtain
+$D_{j+1}\le(1-\eta)D_j+2W\delta+\xi$. Summing the geometric series
+gives (4) after adding $r\omega$ per world. No sequence of coupled
+runs is exposed or used as the real compiler.
+\end{proof}
+
+\status{A concrete parameter target}
+Take $\tau=M$ and $r=M^2$. For B use the law of the oriented
+nontrivial redraw pairs as weights, leaving out the self pairs.
+The initial routing uses at most one edge, so $W\le1$. It would
+suffice to obtain $\eta\ge 1/M$, no failed routes, and
+$\delta\le 2^{-n^\alpha}$ for a fixed $0<\alpha<1$. Then
+\[
+                  \Adv_{\rm B}\le e^{-M}+2M2^{-n^\alpha}+2M^2\omega .
+\]
+This implies B for any fixed $0<\gamma<\alpha$ eventually.
+For the eight-gate game we can instead use the law of its own
+oriented starting pairs as weights. In either case larger edge sets
+and polynomial total weight are allowed. A small contraction
+suffices, but the accumulated marginal and failure errors still
+need high precision.
+
+\newpage
+\section{Separating a cryptographic premise from a counting problem}
+\status{Sufficient construction, open}
+Fix a pseudorandom generator $G$ taking a uniform seed $z$ to a
+block tape. Assume gap $\delta$ from uniform tapes against the test
+size in Theorem~\ref{th:coupling}, including the following polynomial
+overhead. This assumption concerns the generator alone. It does not
+grant any property of its use in a Toffoli walk.
+
+For $e=(x,y)$ let $\rho_{e,0},\rho_{e,1}$ be polynomial-size
+permutations of the block-tape space and let $\pi_e$ be any
+permutation of the seed space. Consider
+\[
+ \begin{split}
+ U_e &= F(x,\rho_{e,0}(G(z))),\\
+ V_e &= F(y,\rho_{e,1}(G(\pi_e(z)))) .
+ \end{split}                                                     \tag{5}
+\]
+Each marginal has the required bound. Indeed $\pi_e(z)$ is uniform
+and each $\rho$ takes a uniform tape to a uniform tape. Apply the
+generator guarantee separately through each fixed recoding and
+simulation. Nonuniformity permits the recoding for one pair as advice,
+with a common polynomial size bound. The joint law only enters (3).
+No guarantee for two related generator seeds is used.
+
+\paragraph{The first missing lemma.}
+For a specific independently justified $G$, construct recodings
+and paths in (5) with the loads in (3) for individual Toffolis.
+For a fixed pair, a seed bijection is a perfect matching of two
+copies of the seed set. A convex combination of matchings also
+has uniform seed marginals. Thus one can try to prove the load
+inequalities by combinatorial counting. The required sets can be
+exponentially large. A search or a proof for a fixed size would leave
+the asymptotic lemma open. Generic pseudorandomness does not supply
+these matchings.
+
+\paragraph{Why dependence on the pair matters.}
+Suppose instead the marginal at each word is the same efficient
+distribution for every edge incident to it, at either end. The
+distributions then define one new kernel. Apply the proof of (4)
+to this kernel itself with zero substitution error and unrestricted
+tests. The result is a statistical bound on the corresponding new
+game. If the bound suffices for (2) with the Boolean compiler, the
+common-output argument on page~\pageref{sec:complexity} applies to
+that new sampler. Its coins and exact functionality must be efficiently
+verifiable. Thus a single global change of the tape law brings back
+the statistical barrier. A permutation of seeds alone leaves that
+global marginal unchanged. Pair-dependent tape laws are one way to
+avoid assuming this particular consistency. Their existence with
+the desired parameters is unproved.
+
+\newpage
+\section{An exact control with overlapping windows}
+\status{Proved for a separate alphabet}
+Let the alphabet be the entire coset $aH$ in a finite group with
+$H$ normal, $d=|H|$. Use the same four-slot walk at length $M\ge4$
+and put $w=M-3$. The starting word in B is iid uniform over this
+alphabet. For the eight-slot experiment take $M\ge8$ and assume
+that eight-letter identities exist.
+
+Write $p_0=1$, $p_j=x_1\cdots x_j\in a^j H$ for the prefixes.
+The map to $(p_1,\ldots,p_M)$ is a bijection onto the Cartesian
+product of these cosets. Indeed $x_j=p_{j-1}^{-1}p_j$ lies in $aH$
+by normality. The prefixes are therefore independent uniform
+variables. Conditioning on $p_M$ leaves all earlier coordinates
+independent. Given the two boundary prefixes of a four-slot window
+at $i$, the redraw amounts to refreshing the three coordinates
+$p_i,p_{i+1},p_{i+2}$ independently. There are exactly $d^3$ choices.
+
+\begin{proposition}[Coverage]
+For any fixed two starts agreeing off a single same-product interval
+of length $b$, the distance in TV after $T$ steps is at most
+\[
+           \min\{1,(b-1)e^{-T/(2w)}\}.
+\]
+Thus the full public games have respective upper bounds
+$3 e^{-T/(2w)}$ and $7 e^{-T/(2w)}$.
+\end{proposition}
+\begin{proof}
+Use common lazy coins, starts and fresh prefix values for both words.
+A differing prefix agrees forever once it is refreshed. Writing
+$c_j$ for the number of window starts covering the interior coordinate
+$j$, the uncovered probability is $(1-c_j/(2w))^T$.
+Each $1\le j<M$ has $c_j\ge1$. At most $b-1$ prefixes differ
+initially. Sum over them and then average over the public data.
+\end{proof}
+
+\paragraph{Exact verification of (3) for B.}
+For each $1\le j<M$ take the law of an iid prefix vector paired
+with a copy differing only by an independent refresh at $j$.
+Sum these laws, omitting all loops. The total weight is
+$W=(M-1)(1-1/d)$. Route the initial redraw in increasing order of
+its three internal indices. Each intermediate vector is uniform.
+Each oriented edge at $j$ gets initial load $c_j/w$ times its weight.
+For one coupled step a refresh covering $j$ erases the difference.
+Every other step preserves the oriented edge distribution at $j$,
+since the other prefix coordinates are independent uniform and
+shared. Each edge thus gets next load precisely
+$(1-c_j/(2w))w_e$. For exact draws take $\eta=1/(2w)$,
+$\xi=\delta=\omega=0$. For $d=1$ all gaps are zero without edges.
+
+\newpage
+\subsection*{Two realizations of the control}
+\status{Transpositions}
+On $S_3$ all three odd permutations are transpositions, so the
+alphabet is the odd coset of $A_3$. The $S_2$ alphabet is a
+singleton. On $S_4$ the six transpositions yield twelve distinct
+two-letter products. A whole coset of a normal subgroup of size
+six would yield six. The independent-prefix argument has a precise
+scope even in the transposition setting.
+
+\status{Compact layers}
+Take two positive control bits $s,t$ and $k\ge1$ target bits $z$.
+For each mask $v\in\{0,1\}^k$ use a single layer
+\[
+               L_v(s,t,z)=(s,t,z\oplus (st)v).
+\]
+Composition corresponds to xor of masks. Include the zero mask.
+This alphabet is a group and each layer expands to at most $k$
+ordinary Toffolis. All states, including states with inactive
+controls, have the indicated action. A four-layer redraw samples
+three new independent masks and solves for the fourth by xor,
+using $O(k)$ bit operations besides the choice of window. The
+coverage bound is independent of the number $2^k$ of masks.
+The unit of length and the unit of resampling are layers. Expanding
+a layer changes those units. The argument gives no corresponding
+bound for the single-Toffoli walk or for general Boolean compilation.
+
+\subsection*{Exact checks of the counting identities}
+The \href{check.py}{checker} uses literal permutations on points or
+on four-bit states. It compares all four-letter fibers with the
+prefix rule and enumerates the initial and next oriented loads in (3)
+including the endpoint coordinate. The table gives the largest
+one-step load divided by the original weight. All equalities are
+checked over integers or rational numbers.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Alphabet & $M$ & Words & Directed edges & Max.\ ratio\\
+\midrule
+$S_3$ transpositions & 4 & 81 & 486 & $1/2$\\
+                     & 5 & 243 & 1,944 & $3/4$\\
+                     & 6 & 729 & 7,290 & $5/6$\\
+Two-target layers & 4 & 256 & 2,304 & $1/2$\\
+                  & 5 & 1,024 & 12,288 & $3/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The \href{results.jsonl}{records} include the singleton checks at
+$M=4,5$ and identity counts for lengths zero through six on
+$S_2,S_3,S_4$. Odd lengths have empty transposition identity
+fibers. The iid games still make sense at odd lengths. These checks
+validate the control calculation only.
+
+\newpage
+\section{Two noncommuting individual Toffolis}
+\status{Proved for a restricted alphabet}
+Take any three distinct wires $s,x,y$, allow any number of idle
+wires and use exactly
+\[
+           a=T(s,y\to x),\qquad b=T(s,x\to y).
+\]
+Here the controls overlap the targets of the other gate.
+Products and updates are as on page 1, with $M\ge4$.
+Write $w=M-3$ and let $\pi_g$ be uniform on length-$M$ words
+over $\{a,b\}$ with product $g$, for attainable $g$.
+
+\begin{theorem}[Four-slot walk on two gates]\label{th:twogate}
+If $u,v$ have product $g$, then
+\[
+  \TV(K^T(u),K^T(v))\le D(u,v)\, e^{-T/(5w)},\qquad
+  \TV(K^T(u),\pi_g)\le (M+1)e^{-T/(5w)}.
+\]
+Here $D$ is a weighted Hamming distance of prefixes defined below.
+The full public games B and the eight-slot comparison thus have
+gaps at most $6e^{-T/(5w)}$ and $14e^{-T/(5w)}$ respectively
+when defined. The bound holds even for prescribed edits.
+\end{theorem}
+
+\paragraph{Prefix colors.}
+Both letters fix $s=0$ and the state $(s,x,y)=(1,0,0)$.
+On the other three states at $s=1$ the letters are two different
+transpositions sharing a point. Hence they generate a copy of
+$S_3$ and the missing transposition is $c=aba$. Label the three
+even elements with the colors $0,1,2$ starting with the identity.
+Give the odd element $h c$ the color of $h$ for each even $h$.
+From a prefix $p$ one may go to $pa$ or $pb$. These have the
+other two colors since $pc$ is the unique excluded element of
+opposite parity. Parity is fixed by the position.
+
+Words of product $g$ are therefore in bijection with proper
+three-colorings of the path $0,\ldots,M$ with the two prescribed end
+colors. The four-slot redraw at $i$ resamples the three colors
+$i,i+1,i+2$ uniformly conditional on colors at $i-1,i+3$.
+For context, \href{https://arxiv.org/abs/math/0603323}{Dyer,
+Goldberg and Jerrum} study related colorings with single-site
+updates. We analyze this three-site update directly.
+
+\paragraph{Distance.}
+Give sites $1,M-1$ weight two and all other interior sites weight
+one. Define $D$ as the sum of weights over differing interior colors.
+The endpoints agree. Thus $D\le M+1$, and $D\le 2(q-1)$ for an
+edit on $q$ letters. For identity conditioning, only even lengths
+are possible. At length zero the identity word is unique and at
+length two the words are $aa,bb$. The four-slot theorem starts at
+length four.
+
+\newpage
+\subsection*{Proof of Theorem~\ref{th:twogate}}
+\paragraph{A coupling table for all boundary data.}
+First change just the left boundary from 0 to 1. The right boundary
+$r$ stays fixed. A string of three digits lists the interior colors.
+The entries in the table are joint masses in units of $1/30$ on the
+left and $1/5$ on the right.
+\begin{center}
+\begin{tabular}{lrlr}
+\toprule
+$r=0$ & Units & $r=2$ & Units\\
+\midrule
+$201\to201,\ 202\to202,\ 212\to212$ & 5 each
+    & $201\to201,\ 210\to210$ & 1 each\\
+$121\to021,\ 102\to012$ & 5 each
+    & $101\to010$ & 1\\
+$101\to012,\ 101\to021$ & 1 each
+    & $120\to020$ & 1\\
+$101\to201,\ 101\to202,\ 101\to212$ & 1 each
+    & $121\to021$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The row and column sums are uniform on the allowed triples, six
+when the endpoints agree and five otherwise. For $r=1$ swap
+colors 0 and 1 and reverse each arrow of the $r=0$ table.
+The three mismatch probabilities from near to far are
+$(1/2,4/15,1/10)$ for $r=0,1$ and $(3/5,1/5,1/5)$ for $r=2$.
+They sum to at most one, with at most $1/5$ at the far site.
+
+Relabeling and spatial reflection cover either changed boundary.
+For two changes couple through the intermediate boundary pair,
+drawing the two outer triples conditionally independently given
+the shared middle triple. Its law agrees on the two sides.
+Hamming costs add as upper bounds. For a changed boundary, the
+near and middle refreshed sites always have weight one since
+an endpoint cannot differ. Thus the new expected distance in the
+window is at most $6/5$ per differing boundary, allowing the far
+site to have weight two.
+
+\paragraph{One step.}
+Synchronize the lazy coin and the window. For a differing site $j$
+of weight $v_j$, let $h_j$ count windows refreshing it and $b_j$
+count windows using it as a boundary. Summing the distance decrease
+over all window choices gives at least
+$\sum_{j\text{ differing}} (h_j v_j-6b_j/5)$.
+At $j=1,M-1$ we have $h_j=1$, $b_j\le1$ and $v_j=2$.
+Elsewhere $v_j=1$, and $h_j\ge1,2,3$ for $b_j=0,1,2$
+respectively. Thus each summand is at least $2v_j/5$.
+Dividing by $2w$ gives contraction by a factor at most $1-1/(5w)$.
+Iterate and bound the probability of unequal words by the expected
+distance. Average the second start over $\pi_g$, stationary by
+symmetry, to get the second bound. The two game bounds follow
+by conditioning on their public data. \hfill$\square$
+
+\status{Scope}
+These two gates generate a six-element group regardless of width.
+The proof uses dependent prefixes but does not cover the full
+alphabet. The checker verifies all 81 comparisons of boundary pairs
+and the finite weight inequalities for $4\le M\le12$. It also
+checks the transformations in (2) and (6) on all 86 eight-letter
+identities here and all 2,187 for the three transpositions on $S_3$.
+
+\newpage
+\section{The complexity implications and their direction}\label{sec:complexity}
+\paragraph{From B to the eight-letter game.}
+With the same walk and polynomial test overhead,
+\[
+       \eps_8\ \le\ 22d^8\frac{M-3}{M-7}\Adv_{\rm B}.             \tag{6}
+\]
+To see this, write an eight-letter identity as $U V$ with four
+letters per half. Change $U$ into the literal inverse of $V$ in
+one redraw. In $V^{-1}V$ recolor the central equal pair to $gg$
+and move it right past the three remaining letters of $V$.
+Repeat on the remaining inverse pairs, parking each pair just
+before the previous ones. Recoloring a pair and moving $gga$ to
+$agg$ preserve products. A two- or three-slot change can be
+extended to a four-slot edit by leaving adjacent letters unchanged.
+Thus at most $1+4+3+2+1=11$ edits suffice to reach $g^8$.
+Reverse a second path to connect any two identities. Apply
+Theorem~53.4 of \main\ with $m=8$ to each edge. For fixed
+$H_0,H_1$ the public exterior and final word are recoverable from
+a release with the cut. Average the resulting bound over both
+identities. This argument also works for unrestricted tests.
+
+\paragraph{The conditional iO implication.}
+Take as a dependency Theorem~53.6 of the main note, whose full
+Boolean compilation proof is outside this check. It gives a common
+layout, exact readout and all-state paths of at most
+$2^k h(S,s)$ edits for equivalent functions, with $h\ge1$ a fixed
+polynomial. Here $S$ bounds input count $k$, outputs and gates
+together, and $s=\Theta((S+1)^3)$ with a sufficiently large
+constant. Append the eight-letter buffer. If
+$\eps_8\le2^{-n^\gamma}$, choose even $n$ fitting the layout,
+$M\ge s+8$ and
+\[
+ n^\gamma\ge s\log_2 d+k+
+   \log_2\big((4s+10)c\,h(S,s)(M-7)\big)+\lambda+2.
+\]
+A sufficiently large constant times $(S+\lambda+2)^p$ rounded up
+to even works for fixed $p\gamma>4$. By (2) the gap is at most
+$2^{-\lambda-2}$ for ideal draws, up to negligible additional cost
+for capped draws. Use valid fallback pads and cuts. All published
+circuits have exact functionality for every tape. This is a
+conditional construction of indistinguishability obfuscation (iO).
+
+\paragraph{The coNP connection.}
+If the same precision holds for unrestricted tests, take $\lambda=S+1$.
+Equivalent circuits have output TV distance below one, hence there
+is a common output. Two polynomial-length random tapes producing
+that output certify equivalence. Exact readout prevents unequal
+functions from sharing an output. Comparing to zero puts circuit
+unsatisfiability in $\NPC$, giving $\NPC=\coNPC$. Finitely many
+small sizes may be hardwired. Computational indistinguishability
+does not entail support overlap. This argument gives no implication
+from $\NPC\ne\coNPC$ to B.
+
+\newpage
+\subsection*{A genuine average-case consequence}
+There is a useful implication going in the other direction, from
+the proposed security guarantee to an average-case hardness property.
+We specialize the argument in
+\href{https://www.wisdom.weizmann.ac.il/~naor/PAPERS/iO_NPvsBPP.pdf\#page=23}
+{Komargodski, Moran, Naor, Pass, Rosen and Yogev, \emph{One-Way
+Functions and (Im)perfect Obfuscation}, Observation 2.1 and Appendix A,
+Lemma A.1}. Here perfect correctness means that every random tape
+computes the intended function.
+
+Use a common layout for all 3CNF inputs of encoding length $a$,
+including enough input wires for every possible variable, with
+unused wires ignored. Let $Z_a$ be the zero function in the same
+layout. Choose $S=\poly(a)$ large enough for the encoding, with
+$S\ge a$ and $\lambda=S+1$. Denote the capped obfuscator by
+$\mathcal O_a$ and set
+\[
+                 f_a(r)=\mathcal O_a(Z_a;r)
+\]
+for a uniformly drawn fixed-length tape $r$ of polynomial size.
+The index $1^a$ is public and the output includes the cuts.
+
+\begin{proposition}[Conditional consequence]
+Assume the conditional iO conclusion above. If $\NPC\ne\coNPC$,
+then for every uniform probabilistic polynomial-time algorithm
+and every positive polynomial $p\ge1$, its probability of returning
+any valid preimage of $f_a(r)$ is below $1/p(a)$ for infinitely
+many lengths $a$. Under the separate premise
+$3\mathsf{SAT}\notin\mathsf{io\text{-}coRP}$ this probability is
+negligible, giving a one-way family. Here infinitely-often
+$\coRP$ requires correctness on every input at each of infinitely
+many lengths.
+\end{proposition}
+\begin{proof}
+A proposed preimage can be checked in polynomial time by verifying
+the tape length and reevaluating $f_a$. On any sufficiently large
+length where the success probability is at least $1/p(a)$, the
+probability of a verified preimage for the obfuscation of any
+unsatisfiable formula is at least $1/(2p(a))$ by iO. The guarantee
+is uniform over all such formulas by nonuniform security. For a
+satisfiable formula the probability is zero by exact correctness.
+
+Consequently $O(p(a))$ independent trials give a one-sided decision
+procedure for satisfiability on those lengths. Accept unless a
+verified preimage occurs. Satisfiable formulas are always accepted
+and each unsatisfiable formula is rejected with probability at
+least $1/2$. Handle malformed encodings separately. Eventual success
+at all large lengths gives $3\mathsf{SAT}\in\coRP$ by hardwiring
+the finite exceptions. As $\coRP\subseteq\coNPC$ this would imply
+$\NPC=\coNPC$. Infinitely many successful lengths already contradict
+the infinitely-often premise.
+\end{proof}
+
+\status{Open}
+This implication is a consequence of security. Deriving (3) for
+individual Toffolis from an independent assumption would instead
+give positive grounds for security. The two directions are distinct.
+\end{document}

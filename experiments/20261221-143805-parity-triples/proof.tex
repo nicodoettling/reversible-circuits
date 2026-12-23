@@ -1,0 +1,814 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Parity of all gate counts}
+\fancyhead[R]{\small\color{ink}Research note \quad 21 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathsf{F}}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\pairnote}{\href{../20261221-143057-diffusive-hidden-pairs/proof.pdf}{the diffusive pair note}}
+\newcommand{\counts}{\href{../20261221-131819-exact-gate-counts/proof.pdf}{the exact count note}}
+\newcommand{\Gap}{\mathcal Q}
+\newcommand{\bin}{\mathbb F_2}
+{\color{ink}\huge\bfseries Parity of all gate counts\par}
+{\large How meeting triples hide binary sums from the entire original word\par}
+\medskip
+
+\status{Proved}
+For a fixed balanced subset of the ordinary positive
+Toffoli gates, count all of its occurrences in the
+terminal word modulo two. This bit is statistically
+close to a fair coin even given the full iid original
+word and schedule. The error is $\exp(-\Omega(n/\log n))$.
+The conclusion holds jointly for order $n/\log n$
+suitably separated binary sums. A bounded family of
+choices may depend on the public data.
+
+\section{Why three positions help}
+The conditional pairs in \pairnote\ contribute twice
+their common name, hence zero to every binary sum.
+We instead use two representations of a three-gate
+product, taken from page 4 of \counts,
+\[
+                         ABA=A'CA' .
+\]
+They contribute $B$ and $C$ respectively modulo two.
+The outer letters of a representation can be far apart
+in the terminal word. Following all three marked letters
+backwards, their order is forced until one window
+contains them all. That window forgets which of the
+two representations was present.
+
+There are two quantitative issues. First, all three
+positions must meet. Their two gaps evolve on a
+two-dimensional grid. A flow on that grid bounds
+repeated contacts and gives a logarithmic loss.
+Second, the background letters can change during the
+approach. A maximal inequality conditional on the
+position trajectory controls all visits of the four
+specified wires, even on trajectories with a meeting.
+
+\paragraph{Scope.}
+The observer can process the permitted sums arbitrarily.
+We also give a conditional result for even moduli.
+The unrestricted ordered terminal word and arbitrary
+root-dependent parity masks remain open.
+
+\newpage
+\section{Statement}
+Use even $n\ge26$ and all $d=n\binom{n-1}{2}$ ordinary
+Toffolis on distinct wires with positive unordered
+controls. Products act rightmost first. Let
+\[
+  M=2n^4+5,\quad w=M-3,\quad T=M^3,\qquad
+  K=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+At $R_i$ replace the ordered quadruple at slots $i$ to
+$i+3$ uniformly at fixed product, including self. There
+is no wrap. From iid uniform $Z$ run $t$ fresh attempts
+to obtain $U$. The schedule records holds and redraw
+locations. Preceding data $D$ can have any joint law
+with $Z$. Write $N=N(U)$ for the integer gate counts.
+
+For an $l$-row binary matrix $C$ indexed by the $d$ gate
+names, call it separated by $\Delta$ if for each
+$u\in\bin^l\setminus\{0\}$,
+\begin{equation}\label{eq:sep}
+   \Pr_{a,b}\big[\langle u,C_a+C_b\rangle=1\big]\ge\Delta
+\end{equation}
+for two independent uniform gate names $a,b$.
+
+\begin{theorem}\label{th:main}
+There are absolute $\alpha,c>0$ such that for all large
+even $n$, $s=\lfloor\alpha n^2\rfloor$ and $sw\le t\le T$
+the following holds. Fix a finite family $\mathcal C$
+of $l$-row matrices separated by $\Delta>0$.
+Choose $C\in\mathcal C$ using $Z,D$ and the schedule.
+Replacing $CN\bmod2$ by independent uniform bits,
+jointly with these public data and the choice, costs at
+most
+\begin{equation}\label{eq:err}
+   e^{-c n^4}
+    +|\mathcal C|(2^l-1)\exp(-c\Delta n/\log n)
+\end{equation}
+in total variation. In particular for fixed $\Delta>0$
+one can take $l$ and $\log|\mathcal C|$ up to sufficiently
+small positive constants times $n/\log n$.
+\end{theorem}
+All logarithms in asymptotic bounds are natural. The
+family is specified in advance. The selection rule can
+use additional independent coins.
+
+\newpage
+\section{Products giving a binary choice}
+Write $T(x,i;j)$ for the toggle of $j$ controlled by
+$x,i$. For an ordered tuple of distinct wires $x,i,j,k$
+use either row of
+\[
+\begin{array}{c|cccc}
+ & B & C_* & A & A'\\ \hline
+ 1 &T(x,j;k)&T(x,i;k)&T(x,i;j)&T(x,j;i)\\
+ 2 &T(x,i;j)&T(x,i;k)&T(x,j;k)&T(x,k;j)
+\end{array}
+\]
+In each case
+\[
+                  ABA=BC_*=A'C_*A' .
+\]
+In the first row substituting the toggle of $j$ adds
+$x^2 i=xi$ to the toggle of $k$. In the second the
+intermediate toggle of $j$ has this effect on the
+final toggle of $k$. Interchanging $i,j$ in row one
+or $j,k$ in row two gives the reverse identity since
+$B,C_*$ commute.
+
+Call $A,B,A$ in this order a pattern. Its row and tuple
+are unique. The common control is $x$, and exactly one
+of the two targets feeds a control of the other gate.
+The direction identifies the row. The displayed switch
+is a fixed-point-free involution on the $2(n)_4$
+patterns, where $(n)_4=n(n-1)(n-2)(n-3)$. For three
+fixed positions in an iid word the probability of a
+pattern is
+\[
+                    p_* = 2(n)_4/d^3=\Theta(n^{-5}).
+\]
+
+\paragraph{Which binary sums does it affect?}
+For a binary function $\phi$ on gates let $\Delta_\phi$
+be the probability of different values at independent
+uniform gates. In a uniform pattern the probability that
+$\phi(B)\ne\phi(C_*)$ is at least $\Delta_\phi/12$.
+Indeed join two independent gates, with randomly ordered
+controls, by first changing one wire at a time to a
+uniform fresh ordered triple disjoint from both, then
+to the destination. Each of six steps is uniform on
+directed neighbors of its type by wire symmetry.
+These are exactly the two rows. A union bound gives
+$\Delta_\phi\le6\max(p_1,p_2)\le12(p_1+p_2)/2$ for the
+row probabilities $p_i$.
+
+\newpage
+\section{Local law up to the first meeting}
+\begin{lemma}\label{lem:local}
+Suppose marks in word order are $A,B,A$ or their
+switched pattern. A window containing just one mark
+allows uniform insertion of that mark and an independent
+uniform redraw of the remaining triple if the latter
+uses at least eight wires and avoids the four specified
+pattern wires. A window containing exactly two marks
+allows a uniform pair of positions for them, in their
+existing order, and a uniform ordering of the other
+two gates if those gates are wire-disjoint from each
+other and avoid the pattern wires.
+\end{lemma}
+\begin{proof}
+The first claim is Lemma 2 and its insertion consequence
+in \pairnote. In the second case the two marks must be
+consecutive in the pattern. Their product in either
+order, together with the other gates, changes exactly
+four target coordinates. Thus any four-gate realization
+uses each of those targets exactly once. At the moment
+a control is read it is either its input bit or its
+known final output bit.
+
+Each required toggle depends on one of three independent
+groups of inputs, namely the four pattern wires or one
+of the disjoint auxiliary triples. A bit from a different
+group cannot be a control, since it is nonconstant on
+that group and would need to equal one whenever the
+required toggle is one. Consequently the two auxiliary
+gates are individually forced.
+
+On renaming wires the marked gates are $a=T(x,i;j)$
+and $b=T(x,j;k)$ in some order. The toggle of $j$
+is $xi$, hence its controls must be $x,i$. In
+particular $k$ cannot participate as it remains free
+when $x=i=1$. The toggle of $k$ is $xj$ or $xj+xi$.
+It requires the wire $j$, the only available control
+depending on its input bit. The other control must be
+$x$, since the toggle can occur when $i=0$. Reading $j$
+before or after its toggle gives different functions,
+so the relative order is forced. All interleavings
+with the two auxiliary letters now work equally.
+\end{proof}
+When all three marks occur in one window and its other
+letter avoids their wires, the product is the same
+under the switch. The redraw can use a common rank.
+
+\newpage
+\section{The trajectory of three positions}
+Sample $U$ iid independently of the schedule and run
+the schedule backwards, which is exact by symmetry.
+Use the first $sw$ reverse attempts, and intervals of
+length $L=8192s$ dropping a remainder. An internal
+redraw lies wholly inside its interval. Given the counts
+of internal redraws, the internal lists are independent
+across intervals, with iid uniform starts among $L-3$
+locations within each. As on page 4 of \pairnote,
+except with probability $\exp(-\Omega(n^4))$ all counts
+$m$ satisfy
+\begin{equation}\label{eq:m}
+                         sL/4\le m\le sL.
+\end{equation}
+For each such count a list is short with probability
+at least $1-\exp(-\Omega(s))$. This means no chain
+of $128s$ chronologically increasing windows each
+intersecting the preceding one. Indeed the expected
+number of chains is at most
+$\binom{m}{128s}(7/(L-3))^{128s-1}$. On short lists
+all histories of windows touching the middle half stay
+inside the interval.
+
+Partition that half into bands of size $h=\lceil H\sqrt
+s\rceil$ dropping leftovers, for a large fixed $H$.
+Fix one band $I$. A reference trajectory starts at
+three uniformly chosen distinct slots there. At each
+internal redraw apply a fresh uniform permutation of
+the four positions to the \emph{set} of marked slots.
+Equivalently the new marked positions inside the window
+form a uniform subset of the old cardinality. The three
+gate names will be assigned in their original order.
+For motion estimates one may carry three individual
+labels along the permutations regardless of order.
+
+A meeting is a start containing all three positions,
+evaluated before its permutation. An exit occurs when
+a marked slot leaves $I$. We need a meeting before exit
+with $O(\sqrt s)$ earlier windows hitting two marks.
+A naive count of meetings would count the same trajectory
+repeatedly. We control this multiplicity by a bound for
+the two gaps.
+
+\newpage
+\section{An elementary return estimate}
+While the positions remain in $I$, record the positive
+gaps $(a,b)$ in increasing order of position. Define a
+kernel $\Gap$ on all pairs of positive integers by using
+positions $0,a,a+b$ on the integer line. Each start
+touching them has mass $1/(L-3)$ with a uniform
+permutation of the window. All remaining mass holds.
+This kernel is symmetric for counting measure. Each
+nontrivial transition has a reverse of the same weight:
+translate the new leftmost slot to zero, translate the
+start accordingly and invert its permutation. This
+correspondence reverses itself.
+
+Let $\mathcal E(f)=\langle f,(I-\Gap)f\rangle$ for
+counting measure. Every positive coordinate edge is
+realized by swapping the outer position one step
+outwards and fixing everything else. Thus
+\begin{equation}\label{eq:dir}
+ \sum_{x\sim y}(f(x)-f(y))^2\le24(L-3)\mathcal E(f)
+\end{equation}
+where the sum uses each grid edge once.
+
+\begin{lemma}\label{lem:green}
+Uniformly in $x,y$ and in \eqref{eq:m},
+\[
+                \sum_{j=0}^{m}\Gap^j(x,y)
+                          \le C L\log(s+2).
+\]
+\end{lemma}
+\begin{proof}
+From $x$ use the northeast triangular grid to depth
+$R=\lceil\sqrt s\rceil$. At level $r$, average $f$
+over the $r+1$ points $x+(i,r-i)$ to obtain $\mu_r$.
+One can send the uniform probability at that level to
+uniform probability at the next level. From $i$ increase
+the first coordinate with probability $(i+1)/(r+2)$,
+otherwise increase the second. The mass of any edge
+is at most $1/(r+1)$ and the sum of all such masses is
+one. Hence
+\[
+ |\mu_r-\mu_{r+1}|^2\le
+ \frac1{r+1}\sum_{e:\,r\to r+1}|\nabla_e f|^2 .
+\]
+This construction stays in the positive quadrant
+including when both initial gaps are one.
+
+\newpage
+Summing the differences and using Cauchy--Schwarz
+gives for all $k\le R$
+\[
+ |f(x)-\mu_k|^2
+  \le C\log(R+2)\sum_{z\sim z'}(f(z)-f(z'))^2.
+\]
+Average with weights proportional to $k+1$. The mean
+on the entire triangle has squared magnitude at most
+$2\|f\|_2^2/R^2$. By \eqref{eq:dir},
+\[
+  |f(x)|^2\le C\left(s^{-1}\|f\|_2^2+
+                         L\log(s+2)\mathcal E(f)\right).
+\]
+Put $\theta=1-1/m$ and
+$G=(I-\theta\Gap)^{-1}=\sum_{j\ge0}\theta^j\Gap^j$.
+The series converges on $\ell^2$ since the symmetric
+Markov operator is a contraction. By $m\le sL$ and
+$\theta\ge1/2$ the last display gives
+\[
+    |f(x)|^2\le CL\log(s+2)
+                   \langle f,(I-\theta\Gap)f\rangle.
+\]
+For $f=G\mathbf1_x$ we obtain $G(x,x)\le CL\log(s+2)$.
+The operator $G$ is positive definite, giving the same
+bound for all entries by Cauchy--Schwarz. Finally all
+transition probabilities are nonnegative and
+$\theta^m\ge1/4$. This proves the claim.
+\end{proof}
+
+\paragraph{Counting future meetings.}
+Only three gap pairs allow a meeting, namely
+$(1,1),(1,2),(2,1)$. The conditional probability of
+a meeting from one of those gaps is at most $2/(L-3)$.
+Up to exit the gap path is a stopped version of the
+infinite-line kernel. Dropping the stopping constraint
+can only increase the sum of visit probabilities.
+Lemma~\ref{lem:green} therefore bounds the expected
+number of meetings before exit in at most $m$ steps
+from any initial configuration in $I$ by $C\log(s+2)$.
+We next prove a lower bound while controlling the
+numbers of earlier single and double hits.
+
+\newpage
+\section{Meeting with controlled earlier hits}
+\begin{lemma}\label{lem:hit}
+Under \eqref{eq:m}, for sufficiently large fixed $H$ and
+an absolute $C_0$, the probability of a meeting by step
+$m$ before exit, with at most $C_0\sqrt s$ earlier
+two-mark hits, is at least $c/\log(s+2)$.
+\end{lemma}
+\begin{proof}
+Start for a moment at any configuration in the central
+half of $I$. Follow individual labels until the first
+exit or the horizon, including the exit step. Each
+label is a martingale with conditional displacement
+variance at most $10/(L-3)$ per step. Hence the chance
+of exit is at most $C s/h^2$ by the second moments
+of the three stopped displacements.
+
+For two particular labels, the absolute value of
+their signed difference is a submartingale. When
+they are within distance three, a common window has
+probability at least $1/(L-3)$. Conditional on a common
+window, the sign reverses with probability $1/2$ and
+the separation after reversal is at least one.
+The drift of the absolute difference is therefore
+at least $1/(L-3)$ on these close states. Indeed use
+$|d'|=\operatorname{sign}(d)d'+
+2|d'|\mathbf1_{\{dd'<0\}}$ and the martingale property
+of the signed difference. A common window has
+probability at most $3/(L-3)$. Summing the drift, the
+expected number of common hits of these labels is
+at most three times the expected increase in absolute
+difference. This is $O(\sqrt s)$ by the endpoint
+second moments. Sum over the three pairs, counting
+triple hits as well.
+
+Fix $H$ and then $C_0$ large enough that with probability
+at least $1/2$ there is no exit and at most $C_0\sqrt s$
+hits involving at least two marks, for any duration up
+to $m$ from each such central configuration.
+
+\newpage
+Return to the uniform start in $I$. Let $J$ count those
+times $j=1,\ldots,m$ at which all marks lie in the
+chosen window, this window is in the central half of $I$,
+and the preceding trajectory has no exit and at most
+$C_0\sqrt s$ hits involving at least two marks.
+
+For a prescribed central meeting configuration just
+before step $j$, reverse the first $j-1$ permutations.
+The weight of paths starting uniformly in $I$ and
+ending there with the required prefix restrictions is
+at least $1/(2\binom h3)$. Indeed all paths satisfying
+the reversed restrictions end inside $I$ and the
+number of marks in each updated window is unchanged
+by its permutation. Inversion preserves every start
+and permutation probability. There are $\Omega(h)$
+central window choices and four configurations within
+each. The chosen window has probability $1/(L-3)$ at
+step $j$. Thus
+\[
+           \E J\ge c\frac{m}{Lh^2}\ge c_H>0.
+\]
+At the first counted time, the expected number of
+later meetings before exit is at most $C\log(s+2)$ by
+the preceding return bound, regardless of the positions
+after this permutation. Conditioning on that first
+counted time gives
+\[
+             \E J\le\Pr(J>0)(1+C\log(s+2)).
+\]
+If $J>0$ the first meeting, possibly earlier than the
+first counted time, also has the required two-mark
+bound and occurs before exit. This proves the lemma.
+\end{proof}
+
+\paragraph{Additional restrictions on the list.}
+We may also impose that the list is short, that at most
+$C_1s$ windows touch any of the marks up to the meeting,
+and at most $C_1sh$ windows in the list touch the
+$2h$-neighborhood of $I$. Indeed at each step those
+two hitting probabilities are bounded respectively by
+$12/(L-3)$ and $(5h+6)/(L-3)$. Coupling to binomials
+by fresh uniform draws gives exponentially small upper
+tails for sufficiently large $C_1$. These restrictions
+leave probability at least $c'/\log(s+2)$.
+
+\newpage
+\section{The occupied background conditional on a path}
+Fix the starts and marked position trajectory of the
+previous page, up to the first meeting. Remove the
+three marks. Initially fill the other slots in the
+interval iid uniformly. Before the meeting, at every
+window with $r=0,1,2$ marks delete the holes, redraw
+the ordered $4-r$ remaining letters uniformly at fixed
+product and insert holes at the indicated new positions.
+The reference redraws use independent ranks. Given
+the trajectory the occupied word in order has fixed
+length $L-3$. Each update is a projection onto a
+product fiber in that word. In particular every time
+marginal is iid. These observations concern the
+reference process even if the local conditions for the
+actual walk later fail.
+
+\begin{lemma}\label{lem:max}
+Let $V_0,\ldots,V_m$ start uniform and use a fixed list
+of uniform redraws on cells of possibly different
+partitions of a finite space. For any common real
+function $F$,
+\[
+ \E\max_{j\le m}|F(V_j)|^2
+  \le C\left(\E F(V_0)^2+
+         \sum_{j=1}^m\E(F(V_j)-F(V_{j-1}))^2\right).
+\]
+\end{lemma}
+\begin{proof}
+Let $P_j$ be the cell average of step $j$. Use the
+forward martingale with differences
+$F(V_j)-P_jF(V_{j-1})$. The reversed path uses the
+reversed projections, by symmetry and uniformity.
+Its martingale differences in reverse order are
+$F(V_{j-1})-P_jF(V_j)$. Since
+$P_jF(V_j)=P_jF(V_{j-1})$ pathwise, the difference
+of the two corresponding increments is exactly
+$F(V_j)-F(V_{j-1})$. Sum from $1$ to $k$. The maximum
+of $|F(V_k)|$ is bounded by $|F(V_0)|$ plus the forward
+martingale maximum in absolute value plus twice the
+reverse one. Each terminal martingale second moment is
+bounded by the sum in the display by conditional least
+squares. The $L^2$ martingale maximal bound on page 7
+of \pairnote\ finishes the proof.
+\end{proof}
+
+\newpage
+\subsection*{Avoiding the pattern wires}
+Fix a wire $v$ and index the $L-3$ occupied letters in
+order after the three holes are deleted. Give weight
+one to indices within distance six of $I$, tapering
+linearly to zero over $h$ further indices on each side.
+Call $F$ the sum of these weights on letters using $v$.
+The function is the same at every time. Each physical
+slot differs from its occupied index by at most three,
+so $F\ge1$ if a letter within distance three of $I$
+uses $v$.
+
+As in \pairnote, with the position path fixed,
+\[
+ \E F(V_0)^2\le C(h/n+h^2/n^2),\qquad
+ \E(F(V_j)-F(V_{j-1}))^2
+       \le C(1/(h^2n)+1/n^3)
+\]
+for each relevant update. In detail the multiset
+preserving case changes the sum by at most $12/h$
+and requires a letter using $v$, at cost at most
+$12/n$. Otherwise the redraw has at least two repeated
+wire incidences by Lemma 2 in that note, at cost
+$O(n^{-2})$ for iid letters. Conditional on such a
+change the union of input and output wires is symmetric
+and has size at most $24$, supplying the extra factor
+$24/n$. Only windows touching the $2h$-neighborhood
+can contribute for large $h$. Lemma~\ref{lem:max}
+and the bound of $C_1sh$ such windows give probability
+at most
+\[
+  C\left(h/n+h^2/n^2+s/(hn)+sh/n^3\right)
+\]
+of any visit through the instant preceding the meeting.
+
+Sum this over the four pattern wires. The probability
+of some one-mark triple using fewer than eight wires
+is at most $C s/n^2$. The probability at a two-mark
+hit of the other gates sharing any wire, summed over
+such hits, is at most $C\sqrt s/n$. Choose $\alpha$
+small with $H,C_0,C_1$ fixed. The combined cost is
+then at most $1/4$. These bounds hold conditional on
+each retained position path. This order of conditioning
+avoids multiplying the losses by $\log s$.
+
+\newpage
+\section{Choosing the triples without bias}
+A proposal is any three slots in increasing order
+in a single band. In each interval require exactly
+one proposal whose letters in $U$ form a pattern.
+Use it as a candidate. Require also that the switch
+at these positions leaves it the unique pattern.
+For a fixed proposal conditioned on any particular
+pattern the other letters are iid. The probability
+of another pattern under either choice at the
+prescribed positions is at most
+\begin{equation}\label{eq:other}
+            C\left(Lh^2/n^5+h^2/n^5+h/n^2\right)=o(1).
+\end{equation}
+Indeed disjoint proposals cost $p_*$ each. With one
+specified letter there are $O(n)$ possible completions
+among $d^2$ ordered pairs of letters. This follows
+by inspection of the table, since one gate specifies
+three of four wires up to bounded choices. With two
+fixed letters there are at most $O(n)$ remaining
+choices among $d$ gates. The counts of the three types
+of proposals are respectively $O(Lh^2),O(h^2),O(h)$.
+The estimate is uniform in the permitted position path,
+which is independent of the other initial letters
+when testing a particular proposal.
+
+\paragraph{Selection test.}
+Use the reference trajectory from the candidate
+positions with independent uniform permutations at
+each step. Require the restrictions ending on page 9,
+including a meeting before exit. In the reference
+background require all the local regularity and wire
+avoidance tests on page 11. Select the triple when
+these and both uniqueness tests hold. The switch
+preserves the set of four wires and the unordered pair
+of representations. All requirements are invariant
+under it.
+
+\paragraph{Probability for one binary function.}
+Fix any $\phi$ on gates with $\Delta_\phi\ge\Delta$.
+In each band sum over its $\binom h3$ placements.
+Conditional on a pattern at a placement, the gate
+tuple is uniform on the patterns, independently of
+the other letters and motion tapes. The lower bound
+of Lemma~\ref{lem:hit} with the extra restrictions is
+averaged over placements. For every retained path
+and pattern, the background and uniqueness tests
+pass with probability at least $1/2$ by the union bound.
+
+\newpage
+At least $\Delta/12$ of the patterns switch the value
+of $\phi$ on the middle gate. Successful placements
+are disjoint events in the interval by uniqueness.
+Consequently the probability of selecting a triple
+that switches this binary sum is at least
+\[
+ \left\lfloor\frac{L}{2h}\right\rfloor\binom h3
+       \cdot p_*\,\frac{\Delta}{12}\,
+                    \frac{c}{2\log(s+2)}
+                  \ \ge\ \frac{c'\Delta}{n\log n}.
+\]
+This holds given any counts satisfying \eqref{eq:m}.
+The selections factor over $\lfloor M/L\rfloor=\Theta(n^2)$
+intervals under that conditioning. The probability of
+no selected switch for $\phi$ is therefore at most
+$\exp(-c''\Delta n/\log n)$. The same order of exponent
+bounds the probability of fewer than
+$c'''\Delta n/\log n$ such choices by a binomial tail.
+
+\section{Returning to the genuine walk}
+In reverse time initialize live marks using the
+initially unique candidate in each interval. Do this
+before testing its future trajectory. For an internal
+window hitting one or two live marks, check the
+corresponding conditions in Lemma~\ref{lem:local}.
+When these hold, choose the new positions by the
+reference permutation and assign the marks in their
+previous order. Use the reference product redraw on
+the occupied letters. With two marks the disjoint
+remaining gates have exactly the two orders as
+representatives. The law is exactly uniform by that
+lemma. Retire the marks after an exit, actually
+performing the update.
+
+On any local failure use an ordinary four-letter
+redraw and retire the marks. At a meeting always
+use an ordinary four-letter redraw ordered only by
+the product and retire the marks. All other windows
+use ordinary redraws. Use separate independent rank
+seeds for each possible arity and the same seeds
+as in the internal reference computation. A uniform
+integer modulo $(d^4)!$ supplies each rank. Every
+sampling choice is exact conditional on the past,
+the schedule and the initial reverse word. No
+successful future is assumed by this simulation.
+
+\newpage
+\begin{proof}[Conclusion of Theorem~\ref{th:main}]
+For every selected triple, shortness keeps all histories
+of windows touching the band internal through the
+meeting. Before it the marked positions coincide with
+the reference positions and every other letter in these
+histories agrees with its reference value. This follows
+by induction, since the wire avoidance and regularity
+conditions justify each use of Lemma~\ref{lem:local}.
+It holds for either representation. Before the meeting
+the words can differ only at the marks. At the meeting
+the fourth letter avoids the four specified wires.
+The common product and common rank eliminate every
+difference. Thus the original root $Z$ is unchanged
+under each switch, and hence under any combination.
+
+Retain as $\HH$ the reverse tapes, schedule, selected
+positions, unordered pair of representations at each
+selection, and all other letters of $U$. The selection
+tests in a given interval only depend on the internal
+list and its own initial data and tapes. They are
+unchanged by any of these switches. All completions
+are now exactly the independent choices between two
+representations at each selection. By the iid terminal
+law their masses are equal. The root is fixed as just
+proved. Include $D$ by its conditional law given $Z$.
+
+For a fixed matrix, a selected switch changes $CN$
+by the binary vector $C_B+C_{C_*}$. Apply page 13 to
+$\phi(a)=\langle u,C_a\rangle$ and sum over all nonzero
+$u$ and matrices, adding the exceptional count event
+only once. Except on the probability in \eqref{eq:err},
+for every matrix the switch vectors span $\bin^l$,
+since no nonzero functional annihilates them all.
+This event is known from $\HH$. The conditional output
+of any chosen matrix is then an affine surjection of
+independent fair bits, hence exactly uniform.
+This proves the total variation bound.
+\end{proof}
+
+\paragraph{Example.}
+A count of any fixed subset of $k\le d/2$ gates has
+$\Delta_\phi=2k(d-k)/d^2\ge k/d$. Thus the bound has
+exponent at least $ck/(n^2\log n)$, which grows as a
+positive power when $k\ge n^{2+\eta}$ for fixed $\eta>0$.
+
+\newpage
+\section{Consequences for full-root observations}
+\paragraph{Many output bits.}
+Choose $l$ a sufficiently small positive constant times
+$n/\log n$, rounded down, and use independent fair binary
+columns. For each nonzero $u$ the projected bits are iid
+fair, so outside probability $2e^{-\Omega(d)}$ their
+empirical proportion lies in $[1/3,2/3]$. A union bound
+over $2^l-1$ frequencies gives matrices separated by
+$4/9$. They can be fixed in advance as polynomial advice.
+The idealization error is $e^{-\Omega(n/\log n)}$.
+
+\paragraph{The marked comparison.}
+In Assumption B the observer sees an iid word $X$ and
+an independent uniform window $i$, and receives the
+terminal word after $T$ ordinary attempts from $X$ or
+after a forced redraw at $i$ followed by $T$ attempts.
+Use $(X,i)$ as preceding data and the word entering the
+ordinary attempts as $Z$, which has iid marginal in
+either branch. Allow the schedule of those ordinary
+attempts as well. If the same matrix rule uses the
+common public information in both branches, each
+resulting observation is within \eqref{eq:err} of the
+same ideal joint law. Any subsequent processing has
+gap at most twice that bound, even with no computational
+restriction.
+
+\paragraph{The relative variance question.}
+For two blocks of length $M^2$, put $V$ at the midpoint,
+$Z$ at the original root and $Y$ at the end. Apply the
+conditional uniformity proof to the second block, giving
+$Z$ as preceding information. Its good event has failure
+probability $\epsilon$ bounded by \eqref{eq:err}. For
+a family and $l$ fixed as above, all roots outside mass
+$\sqrt\epsilon$ have conditional failure probability
+at most $\sqrt\epsilon$. For these roots any score
+$f_z(Y)=h_z(C(z)N(Y)\bmod2)$ satisfies
+\[
+ \Var(\E[f_z(Y)\mid V,Z=z]\mid Z=z)
+       \le 2^{l+1}\sqrt\epsilon\,
+                         \Var(f_z(Y)\mid Z=z)
+\]
+provided $\sqrt\epsilon\le1/2$. This includes arbitrarily
+small variances.
+
+\newpage
+\begin{proof}[Proof of the relative bound]
+The data $\HH$ for the second block include $V$ and
+can include $Z$. Subtract the uniform mean of $h_z$
+and let $D_z$ be its uniform second moment. On success
+the conditional mean is zero and the conditional
+variance is $D_z$. On failure the squared mean is at
+most $2^lD_z$. Thus the left side is at most
+$2^l\sqrt\epsilon D_z$ by conditional Jensen, and the
+total variance is at least $(1-\sqrt\epsilon)D_z$.
+\end{proof}
+Taking the constant in $l$ small makes the factor
+exponentially small in $n/\log n$. This gives the
+relative estimate in equation (1) on page 2 of
+\href{../20261220-194943-relative-variance/proof.pdf}{the relative variance note}
+for this class, with an exceptional-root allowance.
+It applies to arbitrary postprocessing of the bits.
+
+\section{Lifting to even moduli}
+Use any even modulus $q=2r$, $r\ge2$, and a matrix
+$C$ with $l$ rows over $\mathbb Z/q$. Suppose the
+reduction modulo two is selected from the fixed family
+in Theorem~\ref{th:main}. Let the matrix be chosen from
+the public data before observing the terminal counts.
+For each nonzero $u\in(\mathbb Z/r)^l$ assume
+\[
+   \Pr_{a,b}[\langle u,C_a-C_b\rangle\ne0\bmod r]
+                                              \ge\Delta'.
+\]
+\begin{theorem}\label{th:even}
+For $t$ in the common range of the two decomposition
+theorems, the cost of replacing $CN\bmod q$ by
+independent uniform residues is at most \eqref{eq:err}
+plus
+\[
+        e^{-c_0 n^2}+
+        \tfrac12 r^{l/2}\exp(-c_1\Delta' n^2/r^2)
+\]
+for absolute $c_0,c_1>0$. This applies to every
+choice of lifts of the binary columns satisfying the
+displayed separation, including choices determined by
+the full root. Only the binary reductions need the
+family restriction.
+\end{theorem}
+
+\newpage
+\begin{proof}
+Use first Theorem 1 of \pairnote. Its data determine
+the \emph{whole parity vector} $N\bmod2$, since each
+hidden name contributes twice. Write $p$ for the
+coordinatewise canonical binary representative of
+$CN\bmod2$. Conditional on the pair data and preceding
+information,
+\[
+                 (CN-p)/2\pmod r
+\]
+is a fixed shift plus the sum of the columns modulo $r$
+at the independent hidden names. The division is
+well-defined on even residues modulo $2r$. For a
+nonzero frequency the squared-modulus deficit of each
+factor is at least $8/(r^2d^2)$ times the number of
+ordered allowed pairs with differing projections.
+Summing by simultaneous coverage gives the character
+bound $\exp(-c_1\Delta' n^2/r^2)$, as in Theorem 6
+of \pairnote. No oddness is needed after division.
+Orthogonality and Cauchy--Schwarz give the claimed
+additional error for replacing these higher digits
+by uniform residues, jointly with the entire parity
+vector and public data.
+
+Now discard the pair data and all unused parities.
+Theorem~\ref{th:main} replaces $p$ by uniform bits.
+Combining these with the independent higher digits
+gives uniform residues modulo $2r$.
+\end{proof}
+
+\paragraph{Powers of two.}
+When $q$ is a power of two, separation modulo two
+already implies the same separation modulo $r$.
+Divide a nonzero frequency by the highest common
+power of two in its coordinates. The resulting binary
+reduction is nonzero and a projected difference odd
+after this division was nonzero modulo $r$ originally.
+Thus for $l=\lfloor c n/\log n\rfloor$ with small $c$,
+fixed positive separation and $q\le\sqrt n$ a power
+of two, the joint error remains $e^{-\Omega(n/\log n)}$.
+Even one fixed balanced count modulo a power of two
+up to $n^{1-\eta}$ has stretched-exponential error for
+any fixed $0<\eta<1$.
+
+\paragraph{Remaining problem.}
+The two reductions use different conditional
+decompositions. They do not prove either that one
+can reveal both sets of auxiliary data at once or
+that all binary masks may be chosen after seeing
+the root.
+\end{document}

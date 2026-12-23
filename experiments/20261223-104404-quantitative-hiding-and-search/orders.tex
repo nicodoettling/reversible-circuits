@@ -1,0 +1,594 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}How many order bits survive full disclosure?}
+\fancyhead[R]{\small\color{ink}Research note \quad 23 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\B}{\mathsf B}
+\newcommand{\llog}{\log_2}
+\newcommand{\loc}[2]{\href[page=#1]{locality.pdf}{#2}}
+\newcommand{\swap}[2]{\href[page=#1]{swap.pdf}{#2}}
+\newcommand{\trace}[2]{\href[page=#1]{trace.pdf}{#2}}
+\newcommand{\calv}{\mathcal V}
+\begin{document}
+{\LARGE\bfseries\color{ink} How many order bits survive full disclosure?\par}
+{\large Near-optimal list bounds for the original compact walk\par}
+
+\status{The observation}
+Draw an iid word $X$ on the positive Toffolis. Give
+the full endpoint $Y$ after the ordinary $T=M^3$ attempts.
+Even disclose the schedule $S$ of holds and proposal
+locations, but keep the redraws private. Also give
+a record $C$ of $X$ that determines every ordered
+wire list in each length-$n$ block, together with
+additional order data specified on page 2.
+
+\begin{theorem}\label{top}
+For constants $c,C_0>0$, set
+\[
+  \epsilon=\exp(-c n^2/(\ln n)^5),\qquad
+  k=\left\lfloor M(\llog n-C_0)\right\rfloor .
+\]
+At sufficiently large even $n$ there is a sublaw
+$\nu\le\mathcal L(X,C,S,Y)$ of mass at least
+$1-\epsilon$ such that
+\[
+                 \sum_{c',s,y}\max_x \nu(x,c',s,y)\le 2^{-k}.
+\]
+Thus any list of $L$ guesses based on $C,S,Y$,
+even with unlimited computation, finds the original
+word with probability at most $\epsilon+L2^{-k}$.
+\end{theorem}
+
+This improves the per-gate loss of order $\llog\llog n$
+in the \href{entropy.pdf}{earlier smooth entropy theorem}
+to a constant under the present observation.
+It also reveals the schedule. Given just the global
+wire lists, at most $(n/3)^M$ orders are possible.
+So the leading term and order of the necessary additive
+loss here are sharp.
+
+\status{Connection to B}
+Without the schedule, hiding a specific string of
+almost $M\llog n$ order bits given its remaining
+description is equivalent to B. The theorem proves
+that exact recovery is rare and that a public hash
+of almost that length is secure statistically.
+The original string's computational security is open.
+
+\newpage
+\section{An explicit conditional product of permutations}
+For even $n\ge26$ use the $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls.
+Products act rightmost first on all states. Take
+$M=2n^4+5$, $w=M-3$, $T=M^3$. Each ordinary attempt
+holds with probability $1/2$, otherwise redraws a
+uniform nonwrapping window of length four uniformly
+at its product, including self. The stationary input
+is iid uniform. The schedule contains no redraw values.
+
+Fix an offset and cut the line into intervals of
+length $n$, with possibly shorter end intervals.
+One may reserve the first two slots of each block
+of size at least two for a separate rule. In a reserved
+pair, record the unordered pair if the gates are wire
+disjoint and the true order otherwise. The remaining
+part of each block uses the following rule.
+\begin{enumerate}
+\item Split the interval recursively into two nearly
+equal pieces, stopping at singletons. Consider a
+letter isolated in an interval if no other letter
+of the interval uses any of its wires.
+\item Assign each slot to the largest interval on
+its branch in which it is isolated. The singleton
+always works. Record the set of assigned slots at
+every node, and the unordered set of their letters.
+\item In a node of length $l$ with fewer than
+$l/(\ln n)^2$ assigned slots record their order too.
+One may use $\lceil\llog n\rceil^2$ in place of
+$(\ln n)^2$ throughout to have a purely integer rule.
+\end{enumerate}
+Call this record $C$. Use the integer rule for
+the algorithmic statement. Each group left unordered
+consists of distinct, mutually disjoint letters.
+They may even cross every other gate of their node.
+Thus any permutation within the assigned slots
+preserves the word's product and every wire list
+in the block. The reserved pair is treated as
+a separate interval. Short end blocks cost at most
+$2n\llog n$ bits in the main estimate.
+\newpage
+\begin{lemma}\label{fiber}
+Given $C$, the original orders in the unrevealed
+groups are independent uniform permutations.
+\end{lemma}
+\begin{proof}
+Permute one group at a node $A$. Each moved gate is
+still isolated there. Whether that gate was isolated
+in any ancestor is unchanged because that ancestor
+contains the same multiset. The same holds for
+unmoved gates outside the node. Inside the node every
+other gate is disjoint from all moved gates, so
+isolation in any descendant is unchanged for these
+other gates. Hence all assignments are unchanged.
+This proves invariance of the record under the full
+product of permutations. The record leaves no other
+choices and all original words are equiprobable.
+\end{proof}
+
+Let $N(C)$ be the product of the factorials of hidden
+group sizes. It is the exact number of orders.
+\begin{lemma}\label{many}
+Except with probability $\exp(-\Omega(n^3/\ln^2 n))$,
+\[
+               \ln N(C)\ge M\ln n-O(M).
+\]
+\end{lemma}
+\begin{proof}
+In one full block let $s$ be the length of the
+recursively split portion, either $n$ or $n-2$.
+For any of its slots the assignment depth $D$ starting
+at zero obeys $\Pr[D>j]\le 9\cdot 2^{-j}$. Indeed
+there are at most $\lceil s/2^j\rceil-1$ other slots
+in the containing interval and each independently
+intersects the given gate with probability at most
+$9/n$. Thus $\E D\le18$.
+
+For group counts $k_A$ before the cutoff, write
+$p_A=k_A/s$. The factorial bound gives
+\[
+              \sum_A\ln(k_A!)\ge s\ln s-s-sH(p).
+\]
+The binary path of a node with a stop symbol can
+be described by a prefix code of length $2j+1$ at
+depth $j$, using one continuation bit and a branch bit
+per edge, then a stop bit. Thus
+$sH(p)\le(\ln2)\sum_{\rm slots}(2D+1)$ by the
+entropy inequality for a prefix code.
+\newpage
+The groups below the cutoff lose at most
+$O(s/\ln n)$ slots in the block by summing their
+thresholds over at most $1+\lceil\llog n\rceil$
+levels. This costs $O(s)$ nats. The two reserved
+positions cost at most $O(\ln n)$ as well.
+Hence the expected loss per full block from $n\ln n$
+is $O(n)$. The losses are independent across blocks
+and each lies in $[0,n\ln n]$. The bounded independent
+sum inequality gives the stated failure probability
+for an extra loss $M$. The two end pieces cost $o(M)$.
+\end{proof}
+
+\section{An entropy inequality for a uniform permutation}
+For a real function $f$ put
+$\operatorname{Ent}(f^2)=\E f^2\ln(f^2/\E f^2)$
+with value zero for $f=0$ identically.
+For a uniform permutation on $k\ge2$ objects let
+$X^{ij}$ exchange the objects at positions $i,j$.
+Then
+\begin{equation}\label{eq:perm}
+ \operatorname{Ent}(f^2)
+      \le \frac{2(2+\ln k)}{k}
+               \sum_{i<j}\E(f(X)-f(X^{ij}))^2 .
+\end{equation}
+\begin{proof}
+Expose the positions in any order. The telescoping
+of the entropy of the conditional expectations of
+$f^2$ gives one term per exposure, averaged over
+the earlier values. Suppose $r$ positions remain,
+with next position $i$. For a possible occupant $a$
+there let $g_a$ be the square root of the conditional
+mean of $f^2$. The new term is the entropy of $g_a^2$
+over the $r$ equiprobable occupants. By the
+\trace{8}{elementary entropy bound} it is at most
+$2(2+\ln r)\Var_a(g_a)$.
+
+Couple the completions at $a,b$ by swapping the
+positions of these two occupants. The squared
+difference of the two norms is at most the mean
+squared difference of $f$ under this coupling.
+Averaging $b$ uniformly amounts to choosing a
+uniform remaining position $j$, including $i$.
+\newpage
+Since variance is half the mean squared difference,
+the resulting bound after averaging past values is
+\[
+           \frac{2+\ln r}{r}
+                  \sum_{j\text{ remaining}}\E(f(X)-f(X^{ij}))^2.
+\]
+At $r=1$ the term is zero. Now average over uniform
+orders of exposure. A fixed unordered pair is involved
+at stage $r$ with probability $2(r-1)/(k(k-1))$.
+Summing gives at most $2(2+\ln k)/k$ as required.
+\end{proof}
+
+\section{Information after revealing crossings}
+We use two proved ingredients of the
+\loc{3}{locality argument}. Let $I$ be an interval of
+length $L\ge4$ consisting of whole blocks. At a fixed
+count $j$ of independent uniform nonholding proposals
+in the full line, reveal the final word, schedule and
+the entire old and new quadruples of every proposal
+meeting both $I$ and its complement. Call the result
+$\calv_I^j$. Given $X_I=x$, let $P_x$ denote its law,
+averaging over the iid exterior. Write $F(x)=\sqrt{P_x}$
+coordinatewise and let $R_i$ be a compulsory redraw
+at an internal window. The
+\loc{4}{mean information calculation} gives
+\[
+ D_i^I=\E_x D_{\rm KL}(P_x\Vert \E_{v\sim R_i(x)}P_v),
+ \qquad
+ \sum_{i\text{ internal}} D_i^I
+                   \le (wL/(j+1)+96)\ln d .
+\]
+This bound concerns the unconditioned initial word.
+The internal first redraw in its derivation is
+private, with its index fixed. It is independent of
+the particular record used below.
+
+For the deterministic adjacent swap $s_p$ if disjoint,
+identity otherwise, choose a containing internal
+window $i(p)$, capping at the last internal start.
+Put $A_p=\E_x\|F(x)-F(s_p x)\|^2$. Both lists have
+the same mixture in $D_{i(p)}^I$ and the swap preserves
+the iid law. By the squared triangle inequality through
+the square root of that mixture and the KL bound on
+squared root distance,
+\[
+           A_p\le4D_{i(p)}^I,\qquad
+           \sum_{p\text{ in }I} A_p\le12\sum_i D_i^I .
+\]
+\newpage
+\begin{lemma}\label{local}
+With $C_I$ the record on $I$,
+\[
+ I(X_I;\calv_I^j\mid C_I)
+       \le O(n^2\ln^3 n)(wL/(j+1)+96)\ln d .
+\]
+\end{lemma}
+\begin{proof}
+Given $C_I$, expand the information one group at a
+time. By Lemma~\ref{fiber} one may additionally reveal
+the other groups' orders for each term. For each
+observation value apply \eqref{eq:perm} to its square
+root probability as a function of one group,
+then sum over all observation values. The entropy
+on the left sums to that group's conditional information.
+
+For a node of length $l$ and active group size $k$
+the coefficient in \eqref{eq:perm} is at most
+$O(\ln^3 n/l)$ by the cutoff. The reserved pair
+satisfies the same estimate with $l=2$. Ignore groups
+of size zero or one. For each pair of possible slots
+$i<j'$ in the node, the exchange of two isolated gates
+can be executed in at most $2l$ adjacent swaps.
+Move the first to the second slot, then the second
+back to the first. Each step is allowed and each
+position is traversed at most twice. This path
+depends on the two slots alone.
+
+Bounds on the intermediate words need care. First
+average the nonnegative squared differences back over
+the true iid word, retaining the indicator that both
+slots belong to the group. On this event the word
+at every intermediate point is a fixed permutation of
+the original slots. On other inputs still apply that
+same permutation to define the intermediate word.
+Dropping the indicator now bounds each step by $A_p$,
+since the permuted iid word is iid. No invariance
+of the \emph{conditional} law along the path is assumed.
+
+Cauchy--Schwarz along this path costs at most
+$4l\sum_{p\text{ in node}}A_p$ per pair. Multiplying
+by the coefficient and at most $l^2$ pairs gives
+$O(l^2\ln^3 n)$ times this local sum. At any one
+position the squared node lengths along its branch
+sum to $O(n^2)$ by halving. Apply page 5.
+\end{proof}
+\newpage
+\section{One subdivision suffices for the tail}
+Set $L_*=\lceil n^2(\ln n)^4\rceil$. Subdivide the
+full line of length $M$ into intervals $I_j$ of whole
+blocks with lengths in $[L_*,3L_*]$ for all large
+$n$. One may stop each interval upon reaching $L_*$
+and merge any short last one. Give each four-slot
+start an independent rate-one Poisson clock. Inspect
+the observation at time $t=10^{-6}L_*$.
+Conditional on the total count, the ordered starts
+are iid uniform. The absolute times may be dropped.
+
+For each interval write $\calv_j$ for the observation
+on page 5 at this count, and
+\[
+           Z_j=\ln\frac{\Pr[X_{I_j}\mid C_{I_j},\calv_j]}
+                              {\Pr[X_{I_j}\mid C_{I_j}]} .
+\]
+The Poisson mean is $wt$ and the mean of one over
+one plus the count is at most $1/(wt)$. Thus
+Lemma~\ref{local} gives
+\[
+       \E (Z_j)_+\le \E Z_j+1=O(n^2\ln^4 n)=O(L_*),
+       \qquad (Z_j)_+\le 3L_*\ln d .
+\]
+The first inequality uses $\Pr[Z_j<-u]\le e^{-u}$,
+by reversing a probability ratio. The deterministic
+bound follows from the uniform input on each record.
+For the enhanced observation giving \emph{all} crossings
+of all the intervals, the global log ratio is
+$\sum_j Z_j$. Indeed the initial priors given the
+records factor. After fixing the crossing words the
+internal path weights multiply and can be normalized
+separately, by the \loc{3}{exact separation lemma}.
+This argument applies because each record concerns
+only complete blocks of its own interval.
+
+\paragraph{Finite propagation.}
+The \loc{6}{localization proof} applies at these lengths
+without iteration. Enlarge each interval by
+$\lfloor L_*/8\rfloor$ slots on either side, clipping
+at the ends. Fail locally if a chain of
+$p=\lfloor L_*/100\rfloor$ time-ordered overlapping
+rings in this enlarged region ends at its interval.
+A union bound for any failure is at most
+\[
+            4M(7et/p)^p=e^{-\Omega(L_*)}.
+\]
+\newpage
+On success the local terminal and crossing data are
+computed from this region alone. An outside influence
+would require such a chain since $3p+7<L_*/8-1$
+eventually. The local posterior also only needs
+these data, the interval record and the internal
+and crossing schedule. Set $V_j=0$ on local failure
+and $V_j=(Z_j)_+$ otherwise. The $V_j$ within
+each parity of $j$ are independent, since their
+enlarged regions are disjoint. They agree jointly
+with the desired positive parts outside the union
+of failures. There is no conditioning of the
+independence claim on that union.
+
+Each parity has mean sum $O(M)$ and at most $M/L_*$
+terms of range $3L_*\ln d$. By the independent sum
+bound, for a sufficiently large absolute $D$,
+\[
+    \Pr[\textstyle\sum_j Z_j>D M]
+       \le e^{-\Omega(L_*)}
+           +2\exp(-\Omega(M/(L_*\ln^2 d)))
+       =\exp(-\Omega(n^2/\ln^6 n)).
+\]
+To obtain the slightly stronger exponent on page 1,
+put $b=3L_*\ln d$. By convexity on $[0,b]$,
+$\E e^{V_j/b}\le1+(e-1)\E V_j/b$.
+Multiply within each parity and take a sufficiently
+large $D$ again. The tail per parity for exceeding
+$DM/2$ is at most $\exp(-\Omega(M/b))$.
+The resulting bound is
+\begin{equation}\label{tail}
+ \Pr[\textstyle\sum_j Z_j>D M]
+                       \le\exp(-\Omega(n^2/\ln^5 n)).
+\end{equation}
+\paragraph{Conversion to the actual schedule.}
+Generate a full independent lazy schedule of hold
+indicators for $T$ attempts. Except with probability
+$e^{-\Omega(T)}$ it has room for the Poisson count
+of proposals, of mean $wt=o(T)$. Use the observed
+Poisson starts as the first nonhold locations and
+append fresh uniform starts for the rest. Continue
+from the reported state with fresh redraws.
+Generate any disclosed hold locations independently.
+On overflow use an ordinary fresh run and exclude
+that event from the sublaw. This gives the exact
+ordinary law by conditioning on the counts.
+
+\newpage
+\begin{proof}[Conclusion of Theorem~\ref{top}]
+Write $V$ for the enhanced Poisson observation.
+Keep only the good records of Lemma~\ref{many},
+the event in which $\sum_j Z_j\le DM$, and no
+overflow. The total discarded mass is at most the
+stated $\epsilon$ with a suitably small constant.
+Before continuation, on that retained set,
+\[
+   \Pr[X=x\mid C,V]\le e^{DM}/N(C)
+                   \le \exp(-M\ln n+O(M)).
+\]
+These are probabilities under the original law,
+without renormalization on the good set.
+Take $C_0$ large enough and multiply by the marginal
+probability of $C,V$. Independent schedule randomness
+and any postprocessing based on $C,V$ preserve the
+bound on the sum of maxima. In particular use the
+continuation on page 8. This proves the claimed
+sublaw inequality and hence the list bound.
+\end{proof}
+
+\paragraph{A public hash.}
+Using independent public uniform binary matrices
+on a fixed-length binary encoding of $X$, one can
+extract $k-\lceil n^2/(\ln n)^5\rceil$ bits with
+total variation $\exp(-\Omega(n^2/\ln^5 n))$ from
+uniform jointly with the matrix, $C,S,Y$.
+For clarity, on the sublaw the weighted conditional
+collision probability is at most the sum of maxima.
+A pair of distinct inputs collides under $b'$ matrix
+rows with probability $2^{-b'}$. Cauchy--Schwarz
+after subtracting the uniform mass in each fiber
+therefore bounds variation by
+$\tfrac12\sqrt{2^{b'-k}}$. Restore the discarded
+mass at cost at most $\epsilon$. The same proof
+applies to any injective encoding given $C$, including
+the within-record permutation rank.
+
+\paragraph{What is public.}
+Dropping part of the side information cannot increase
+the optimal list success. In particular the bound holds
+given $Y$ and the ordinary wire lists, globally or by
+the specified blocks. The latter determine the multiset
+and ordered product of each such block by the linear
+extension argument. No estimate here reveals the
+individual redraw choices, which would change the
+problem.
+
+\newpage
+\section{An explicit binary string equivalent to B}
+For this section do \emph{not} disclose the schedule.
+Choose the block offset uniformly from the $n$ choices
+and give it publicly. Reserve the first pair of each
+block when available, including incomplete blocks.
+Use the original iid $X$ and its terminal $Y$.
+Write the hidden orders of $X$ as a mixed-radix
+rank $R$ in $[0,N(C)-1]$. Rank each permutation
+lexicographically against the sorted names. Put all
+unrevealed reserved pairs in the least significant
+binary positions. The rank and its inverse are
+computable in polynomial time by factorial arithmetic.
+Uniformity of $R$ given $C$ follows from Lemma~\ref{fiber}.
+
+Fix an absolute integer $A$ sufficiently large. Use
+\[
+  b=M(\lfloor\llog n\rfloor-A),\qquad
+       H=\lfloor R/2^b\rfloor,\quad U=R\bmod 2^b .
+\]
+Ignore small $n$ with $b<1$. On a record with
+$N(C)<2^{b+M}$ or when $H$ specifies an incomplete
+last group of ranks, output a common failure flag
+in both arms. Otherwise compare
+\[
+           (C,H,Y,U)\qquad\text{and}\qquad
+                      (C,H,Y,U_{\rm fresh}).
+\]
+Here $U_{\rm fresh}$ is uniform on $b$ bits independent
+of all other data. Failure has probability
+$\exp(-\Omega(n^3/\ln^2 n))+2^{-M}$ at most, by
+Lemma~\ref{many} and the uniform conditional rank.
+The formula for $b$ can be used with an explicit
+large fixed $A$, for example $10^4$, by the bounds
+on depths, cutoffs and end blocks on pages 3--4.
+
+\begin{theorem}\label{binary}
+Hiding this string at stretched-exponential precision
+against polynomial-size nonuniform circuits is equivalent
+to B at the original time. The comparison works separately
+for classical tests and quantum tests on classical data.
+\end{theorem}
+\newpage
+\begin{proof}
+Suppose B holds. By the \trace{4}{interleaving theorem},
+given the block wire records we can replace the displayed
+$X$ by a fresh uniform compatible list with computationally
+hidden change. That theorem applied to a fixed partition
+allows the incomplete end pieces as well. The resulting
+displayed list is independent of $Y$ given the block
+wire records. Compute $C$ from the displayed list.
+Since it determines those records, its hidden ranks are
+uniform given $C,Y$. On a complete group they have
+uniform low bits given also $H$. Thus apply the replacement
+on each side and use exact equality in between.
+
+Conversely, flip the rank bit belonging to any specified
+reserved pair of disjoint gates when it exists and the
+experiment succeeds. It is among the low $b$ bits
+since the number of reserved pairs is at most $M/2$
+and $b\ge M$ eventually. In the fresh arm this operation
+preserves the law. In the true arm, converting the whole
+rank back to a word implements the allowed swap there,
+leaving the other orders unchanged. The incomplete-group
+exception has already been charged. Thus the original
+stationary pair is indistinguishable from the one
+with this disjoint swap on its displayed first word.
+For a desired start take the offset putting a cut just
+before it, at cost at most $n$. In the last partial
+block the pair still fits. Restrict its letters to the
+two fixed disjoint gates of the \swap{1}{swap theorem},
+at cost $d^2$. This gives B.
+\end{proof}
+
+\paragraph{Statistical comparison on the same string.}
+Even with the schedule known, exact guessing of $U$
+given $C,H,S,Y$ on successful records has probability
+at most $\epsilon+2^{-b+O(M)}$. Indeed there are at
+most $1+(n/3)^M 2^{-b}=2^{O(M)}$ possible high
+parts at each record. Disclosing them costs this factor
+in the sum of maxima. At fixed $C,H$ the low bits
+specify the entire word. Apply Theorem~\ref{top}.
+An independent public matrix still extracts $b-O(M)$
+statistically uniform bits to the error rate on page 9.
+No conclusion for the full unmodified low bits follows
+from this extraction.
+\newpage
+\section{What changed relative to the earlier entropy bound}
+\begin{itemize}
+\item The initial record has a direct interpretation as
+a permutation of disjoint gates. Its rank is available
+without counting general linear extensions.
+\item The loss from the upper bound $M\llog n$ is only
+$O(M)$ bits. The exceptional probability
+$\exp(-\Omega(n^2/\ln^5 n))$ is smaller than
+$2^{-n^\gamma}$ for each fixed $0<\gamma<2$, eventually.
+Constants are asymptotic and can be large.
+\item All listed statistical estimates permit the
+schedule. The security equivalence on page 10 does
+not. These two interfaces should not be interchanged.
+\item The sublaw bound controls guessing and public
+hashing. It does not assert that a specified low-order
+bit has small bias after $Y$ is observed. In particular
+one can lose a single prescribed bit while retaining
+almost every bit of conditional min-entropy.
+\end{itemize}
+
+\paragraph{Dependencies and finite checks.}
+The unconditional theorem uses the internal-window
+information estimate, separation across fully revealed
+crossings and finite propagation from the
+\loc{3}{locality note}. The new entropy comparison for a
+uniform permutation and the cost of the disjoint swaps
+are on pages 4--6. The information estimate for the
+full wire lists from the \trace{9}{interleaving theorem}
+is complementary. Theorem~\ref{binary} additionally uses
+the \swap{1}{disjoint swap reduction} through the
+fixed-square lemma. The manuscript's Boolean path
+theorem is needed only for a later implication to iO.
+
+The companion \href{orders.jsonl}{finite checks}
+enumerate records with repeated and intersecting letters,
+verify that arbitrary independent order choices give
+the predicted fiber, test factorial ranking and a
+complete or incomplete last group, and check the
+uniform permutation inequality at small sizes.
+No asymptotic claim follows from those checks alone.
+\end{document}
