@@ -1,0 +1,516 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One step and Assumption B}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\pb}[2]{\href[page=#1]{public.pdf}{#2}}
+\newcommand{\repp}[2]{\href[page=#1]{retraction.pdf}{#2}}
+\newcommand{\ip}[2]{\href[page=#1]{interpolation.pdf}{#2}}
+\newcommand{\rob}[2]{\href[page=#1]{robust.pdf}{#2}}
+\newcommand{\mr}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{#1}}
+\newcommand{\rec}{\mathcal R}
+\newcommand{\B}{\mathsf B}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\WW}{\mathsf W^C}
+\newcommand{\AC}{\mathsf A^C}
+\newcommand{\distc}{\mathcal D}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\io}{\mathsf{iO}}
+\newcommand{\ro}{\mathrm{r.o.}}
+\newcommand{\Qbox}[1]{\begin{center}\fcolorbox{accent}{white}{\parbox{.91\linewidth}{#1}}\end{center}}
+\setlength{\fboxsep}{7pt}
+\begin{document}
+{\LARGE\bfseries\color{ink}How hard is hiding one local rewrite?\par}
+{\large What is hard in the worst case, and what would imply security?\par}
+\medskip
+\status{Bottom line}
+The security of the original walk remains open.
+The most useful progress is a worst-case lower bound
+that would imply it, together with a converse under a
+qualitative complexity assumption. Both use a single
+representation of the actual walk.
+
+\Qbox{\textbf{The experiment.} Draw each Toffoli gate independently and uniformly.
+Copy the word at three times on the same trajectory.
+\[
+           0\quad\xrightarrow{\ 1\ \mathrm{attempt}\ }\quad
+           1\quad\xrightarrow{\ T\ \mathrm{attempts}\ }\quad 1+T
+\]
+Apply a fixed deterministic rule $C_n$ to each copy.
+Swap the first two outputs with probability one half.
+Which of those two outputs came from time one?}
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=7pt]
+\item \textbf{The order bit.} B holds exactly when every
+polynomial-size predictor has success at most
+$1/2+2^{-n^\gamma}$ for some common $\gamma>0$
+eventually at each polynomial budget. The rule keeps
+every wire's gate list and at most one extra bit.
+\repp{1}{The proof} needs no independent refilling
+of the running walk.
+
+\item \textbf{The worst-case posterior.} Given one
+supported triple, deciding which answer is more likely
+is \repp{11}{PP-complete}. The hard examples are rare.
+This fact alone gives no average security.
+
+\item \textbf{A different worst-case question.}
+Given a single longer Toffoli word, decide which
+of two families contains a program reachable by a
+short rewrite path.
+Both answers have short certificates. A specific
+\pb{17}{lower bound for these sets} gives B.
+Under the project's compiler results and
+$\coNP\not\subseteq\ro\NP$, it is also necessary.
+\end{enumerate}
+
+\paragraph{Why the worst-case question changes.}
+A typical predictor could ignore every triple used
+in a worst-case counting reduction. In the word
+problem, a public choice of the sampler's coins
+forces the same predictor to have a useful average
+on every allowed word for that choice. This change
+of quantifiers is the key step toward B.
+
+\paragraph{The simplest formulation.}
+Page 8 gives a \href{boolean.pdf}{Boolean circuit question}
+with just one specified sampler. It has the same implications
+and requires no compiler in the direction toward B.
+
+\paragraph{Reading route.}
+Pages 2--3 cover the experiment and PP result.
+Pages 4--7 explain the reductions and Boolean obfuscation.
+The \href{report.md}{claim ledger} includes reproducible
+checks. The proofs are for independent review.
+\newpage
+\section{The assumption and the representative}
+Let $n\ge26$ be even. A letter $T(i,j\to k)$ flips
+bit $k$ when bits $i,j$ are both one, on three distinct
+wires with unordered controls. Use rightmost-first products,
+$d=n\binom{n-1}{2}$ letters, $M=2n^4+5$ slots and
+$T=M^3$ attempts. The start $X$ is uniform over all
+$d^M$ words. There is no conditioning on its product.
+
+Write $R_i$ for uniformly replacing slots $i$ through
+$i+3$ by a quadruple with the same product, including
+the original one. With $w=M-3$,
+\[
+ K=\tfrac12 I+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+Let $I_0$ be a uniform independent mark in $[1,w]$.
+\Qbox{\textbf{Assumption B.} The two complete reports
+\[
+  (X,I_0,K^T(X))
+       \quad\text{and}\quad
+  (X,I_0,K^T(R_{I_0}X))
+\]
+have absolute acceptance gap at most $2^{-n^\gamma}$
+for some fixed $\gamma>0$, eventually at every even
+width for each polynomial circuit budget.}
+All randomness is fresh. Use nonuniform classical
+circuits, or separately quantum circuits on the same
+classical data with clean workspace. Exponents can
+decrease between reductions.
+
+\paragraph{Why one step?}
+Conditional on their shared window exterior and product,
+a pair of words before and after a redraw is exchangeable.
+The distant output may say which word was used to start
+the last $T$ steps. With the full lists this gives a
+\href[page=3]{sre.pdf}{direct comparison to B}.
+
+\paragraph{What can be discarded?}
+The record $\rec(x)$ keeps the ordered list of full
+gate names on every wire. If $p,q$ touch disjoint wires,
+$pq$ and $qp$ give identical records. A move of this
+kind can change which gates are consecutive at the
+next step. On ties a \repp{3}{correction formula}
+recovers the missing term using one extra bit.
+The \repp{7}{deterministic rule} uses the ranks of
+wire names to select that calculation. The bit
+chooses the least or greatest compatible word.
+The map fixes its own outputs and preserves the
+product on every state. It is constant on each of
+at most two parts of a record class. Removing that
+last distinction is open.
+
+\paragraph{How often is the bit needed?}
+A \repp{14}{sparse version} only allows a second representative
+on a fraction at most $2^{-\lceil\log_2 n\rceil^2}+1/n!$
+of iid words. This is smaller than every inverse polynomial.
+The proof can divide a bound on the acceptance gap by
+the nominal selection probability while retaining stretched precision.
+It cannot afford to ignore the selected trials altogether.
+\newpage
+\section{The difference between deciding and predicting}
+Write $Z$ for the triple of displayed representatives
+and $B_*$ for the hidden indicator that the first
+entry came from time one. Define
+$\theta(z)=\Pr[B_*=1\mid Z=z]$ on supported triples.
+For a predictor whose probability of answering one
+is $p(z)$, its success excess is exactly
+\[
+        \Pr[\text{correct}]-\tfrac12
+               =\E_Z\big[(2p(Z)-1)(\theta(Z)-1/2)\big].
+\]
+The conditional probability at one specified $z$
+and this average correlation have different quantifiers.
+
+\paragraph{Proved worst-case result.}
+The decision $\theta(z)>1/2$ is PP-complete by
+a polynomial-time many-one reduction. PP is the
+class defined by accepting with probability strictly
+above one half in polynomial time, with no required
+inverse-polynomial gap. For any fixed $\gamma>0$
+the hard triples can be promised to have
+$|\theta(z)-1/2|\ge 2^{-n^\gamma}$, with both orders
+possible. The same classification holds for the
+raw wire records alone.
+
+\paragraph{How the comparison works.}
+The \href{single.pdf}{counting construction} encodes
+whether a Boolean circuit accepts more than half of
+all inputs in the sign of a difference of two ratios
+of linear-extension counts. The
+\href[page=3]{majority.pdf}{two-probe construction}
+uses two gates free to move in a long partly ordered
+list. At time $T$ the leading term that changes sign
+when the probes are exchanged compares exactly those
+ratios. The other terms are bounded separately.
+
+In the uninterrupted walk the law of the middle
+word inside a specified record has an extra weight,
+the probability of reaching the other near record.
+The \repp{12}{weighted comparison} pairs the two
+weight vectors by the probe exchange. Every positive
+weight in the first fiber contributes with the same
+sign to the leading coefficient. This preserves the
+answer even when the weights are very unequal.
+
+\paragraph{Why this stops short.}
+The construction fixes a long suffix of gate names.
+An iid root has that suffix with probability
+$d^{-\text{suffix length}}$. A predictor may do
+poorly on every constructed instance and still have
+a useful average correlation. The next argument
+starts with the average gap itself.
+\newpage
+\section{A worst-case decision that would suffice}
+Define two samplers with a common polynomial number
+$t$ of coin bits. The programs always print three
+length-$M$ words. Apply $C_n$ to each output.
+\begin{description}
+\item[Type 0.] Draw $x$ iid, $x'\gets K(x)$ and
+$y\gets K^T(x)$ independently given $x$. Print
+them in that order. This puts the middle first.
+\item[Type 1.] Use the \pb{3}{specified unequal continuation}
+in place of $y$ and randomly exchange $x,x'$.
+It uses a smaller walk to generate a satisfiable
+path predicate. A compiled copy times the inverse
+compilation of zero replaces equal gate pairs in $x$.
+This changes the product. A fallback changes one
+gate if the insertion fails. Run the usual $T$ attempts.
+The third product always differs from both others.
+The law is exactly symmetric in the first two.
+\end{description}
+Denote the circuits by $D_i$ and their fair-tape laws
+by $\distc_i$. Use legal binary sampling with total
+error at most $2^{-n^2}$. The complexity result on
+page 3 uses the ideal distribution.
+
+Choose $k=\lfloor n^\alpha\rfloor$ with small fixed
+$\alpha>0$. A public circuit $F$ and a smaller private
+circuit $h$ both map $k$ control bits to $t$ bits.
+The two types of deterministic programs are
+\[
+              r\ \longmapsto\ D_i(F(r)\oplus h(r)).
+\]
+Let $\mathcal L_i(n,F)$ be the set of positive-Toffoli
+words $Z'$ within $2M_N^3$ four-slot rewrites of
+one of the compiled, padded programs of type $i$.
+Use physical width $N=n^e$ for a large fixed integer $e$.
+For length-$m$ compilations the submitted word has
+$2M_N-m$ letters, with $M_N=2N^4+5$.
+Use description budgets $n^a$ for $h$ and
+$n^{a+10}(t+n+1)^6$ for $F$, with
+\pb{4}{all parameters fixed first}.
+One may restrict $F$ to a \pb{19}{finite-field polynomial}.
+
+\Qbox{\textbf{Proposed lower bound $\WW$.}
+For some fixed admissible parameters and $\eta>0$,
+at each polynomial budget eventually for every even $n$,
+each public $F$ and each solver of that size have
+at least one promised word on which the solver's
+success is below $1/2+2^{-n^\eta}$.
+The solver receives $(1^n,F,Z')$.}
+
+These are disjoint NP sets. A witness is $h$ and the
+rewrite path. The path preserves the permutation.
+Running the word with even the zero control makes
+the semantic alternatives incompatible. On the promise,
+there are certificates for both answers.
+The lower bound must apply even when the solver
+chooses $F$ before receiving the word.
+\newpage
+\section{How an average gap would solve every word}
+Let $\tau$ exchange the first two outputs. Fix any
+efficient test $f$, writing its acceptance probability
+also as $f$, and orient its order gap to be positive.
+Put
+\[
+  g=\E_{\distc_0}[f(v)-f(\tau v)] .
+\]
+This is twice the success excess of the corresponding
+order predictor. Symmetry gives exactly zero for the
+same expression on type one.
+
+\paragraph{One public choice for all private masks.}
+The \pb{6}{limited-independence calculation} supplies
+one allowed $F$ for this $f$. For every allowed $h$,
+both labels and $q=f,f\circ\tau$, simultaneously,
+\[
+ \left|\E_{r} q(D_i(F(r)\oplus h(r)))
+                         -\E_{\distc_i} q\right|\le 2^{-k/4}.
+\]
+Briefly, a random polynomial over a binary field
+gives independent uniform tapes at any sufficiently
+small set of distinct controls. Their high even
+moment gives failure probability smaller than the
+reciprocal of the number of mask descriptions.
+The choice may depend on $f$. The test does not
+have to construct $F$ uniformly.
+
+\paragraph{The solver.}
+Evaluate $Z'$ once on a random control. Apply the
+following score to the resulting triple $v$. With
+a fair bit $b$ call the test once on $\tau^b v$,
+obtaining $U\in\{0,1\}$. Then
+\[
+                 \E[(-1)^b(2U-1)\mid v]=f(v)-f(\tau v).
+\]
+With probability $1/2$ use this sign, with probability
+$1/4$ use the opposite sign on an independent fresh
+type zero triple, and otherwise draw a fair sign.
+Answer zero for positive. The subtraction centers
+the two cases without learning the size of the gap.
+On every promised word this gives
+\[
+              \Pr[\text{correct}]\ \ge\
+                     \tfrac12+g/8-2^{-k/4}/2 .
+\]
+This proves $\WW\Rightarrow\B$ using the order
+equivalence. The solver knows no witness. The proof
+uses correctness of the word implementation and the
+earlier record comparison. It has no need for the
+security of an obfuscator.
+\newpage
+\section{What the reverse implication costs}
+Let $\HH$ be the \pb{3}{worst-case circuit SAT premise}.
+For some fixed $\kappa>0$, at each polynomial budget
+and every sufficiently large $s$, no solver achieves
+success at least $1/2+2^{-s^\kappa}$ on every circuit
+of description and input length at most $s$. Let $\AC$ mean that one uniform polynomial-time
+sampler given $(1^n,F,i)$ always prints a word in the
+specified set and hides $i$ to stretched precision,
+uniformly over $F$.
+
+\Qbox{\textbf{\pb{17}{Conditional equivalences}.}
+With the project's path and release results, allowing
+the fixed parameters to change,
+\[
+       \boxed{\quad \WW\iff \B\land\HH\iff\AC .\quad}
+\]
+The two orders of the original type zero triple
+are hidden exactly under B. Comparing type zero
+to the specified type one also requires $\HH$.}
+
+\paragraph{Why SAT appears.}
+Given a word, evaluate its program on the zero
+control. SAT on a disagreement input for the first
+and last circuits decides the label. This gives
+$\WW\Rightarrow\HH$ by padding. For the other direction
+the \href[page=5]{compiler.pdf}{two-width comparison}
+uses B at two physical sizes. Inserting a compiled
+zero predicate preserves the distribution computationally.
+Inserting a satisfiable predicate changes the product
+on every tape. A path predicate at the larger size
+switches these cases. A gap on the two samplers would
+solve every SAT instance at a smaller polynomial scale.
+To hide the full programs, the \pb{8}{converse proof}
+builds private masks by hashing and uses obfuscation
+derived from B to switch one control at a time.
+The small $k$ lets the stretched bound pay for all
+$2^k$ switches. Support alone gives $\AC\Rightarrow\WW$.
+
+\paragraph{A qualitative alternative.}
+The \rob{3}{common-output theorem} gives
+$\B\land\neg\HH\Rightarrow\coNP\subseteq\ro\NP$.
+Here one NP verifier for each language works on all
+inputs on intervals $[m,m^k]$ for arbitrarily large
+$k$. Its witness is two release tapes with the same
+output. If such tapes did not exist, a single SAT
+question would decide from which release an output
+came. Thus under $\coNP\not\subseteq\ro\NP$, one can
+delete $\HH$ in the box. This auxiliary separation
+is stronger than $\NP\ne\coNP$.
+\newpage
+\section{Where a proof of security is still needed}
+\paragraph{Connection to iO.}
+For equivalent circuits on $k_0$ bits of common
+description bound $S$, the
+\mr{project Boolean path theorem} gives positive-Toffoli
+words of common length $m=O((S+1)^3)$ joined by
+at most $2^{k_0}h(S,m)$ edits for a fixed polynomial $h$.
+At physical width $n$ pad each compiled word with
+random gates on both sides. Run the ordinary walk and
+attach the inverse pads in the prescribed order.
+The test gap on the resulting releases is bounded,
+before rounding, by the B gap at polynomial overhead
+times
+\[
+                      2^{k_0}h(S,m)\ d^m
+                            \frac{M-3}{M-m+1}.
+\]
+Choosing $n$ a sufficiently large polynomial of $S$
+and the security parameter absorbs this cost.
+Thus the route from B to Boolean indistinguishability
+obfuscation needs the path proof and its quantitative
+release guarantee. The classical conclusion uses
+classical B. Both the path proof and the new reductions
+remain subject to independent review.
+
+\paragraph{An approach via proof complexity.}
+Use the two explicit \ip{5}{certificate verifiers}
+for $\WW$. A short extended resolution proof rules
+out the two witnesses simultaneously. An interpolant
+separates the possible shared inputs without seeing
+those witnesses. The necessary lower bound concerns
+these particular formulas and the success margin on
+page 4. For one common implementation there is already
+a \href[page=4]{depth.pdf}{parity reduction} ruling out
+polynomial-size randomized fixed-depth AND, OR, NOT
+separators. It leaves unrestricted polynomial circuits
+open. A general failure of feasible interpolation,
+hardness of finding a path, or PP-completeness alone
+does not close the gap.
+
+\paragraph{The next reduction to try.}
+Set the public polynomial on page 8 to zero.
+\href[page=14]{boolean.pdf}{The resulting problem}
+is exactly deciding whether two representatives
+come from words joined by at most $T$ edits or
+disagree on an input. An endpoint pair $p,q$ maps
+to the constant circuit printing $(p,p,q)$.
+Can its hardness be transferred to the prescribed
+public polynomial of page 8? There a positive program
+must print \href[page=16]{boolean.pdf}{at least
+$2^k/(2n^{a+1}-1)$ distinct initial records}.
+Even varying the order within a fixed record cannot
+make the constant construction work.
+
+\status{Status}
+No independent standard assumption has been shown
+to imply B. The results locate the unproved implication
+and supply explicit worst-case problems on which to
+work.
+\newpage
+\section{The simplest hypothesis to work on}
+The \href{boolean.pdf}{Boolean version} has one specified
+sampler $D=D_0$, the middle-first order of page 1.
+There is no prescribed generator in the other case.
+A public polynomial $F$ maps each $k$-bit control $r$
+to a $t$-bit tape $(u,b)$, with one final bit $b$.
+As on page 5 we may choose $F$ before receiving the input.
+The input is a Boolean circuit $U$ that satisfies one
+of the following identities for \emph{all} controls.
+Here $\tau$ swaps the first two outputs.
+\Qbox{\textbf{Which explanation fits $U$?}
+\begin{align*}
+ \text{Case 0}\qquad &U(r)=D(F(r)\oplus h(r)),\\
+ \text{Case 1}\qquad &U(r)=\tau^b V(r,u).
+\end{align*}
+The private circuits $h,V$ have descriptions of length
+at most $n^a$. In case 1 the first and last words of
+$U(0^k)$ must disagree on some state. The solver sees
+$F,U$ and neither private circuit.}
+
+\paragraph{The exact lower bound.}
+Use the \href[page=2]{boolean.pdf}{fixed polynomial bounds}
+for $F,U$ and $k=\lfloor n^\alpha\rfloor$ with $0<\alpha<1$.
+For some such parameters and $\eta>0$, at each polynomial
+budget eventually for every even $n$, require
+\[
+  \forall F\quad \forall\text{ solvers }L
+       \quad\exists\text{ promised }U\qquad
+  \Pr[L(1^n,F,U)\text{ correct}]<\tfrac12+2^{-n^\eta}.
+\]
+Each answer has a short certificate under the promise.
+At the zero control, supply a path between the first
+and last words in case 0 or a disagreement input in
+case 1. The identities themselves can also be required
+to have short formal proofs, giving
+\href[page=5]{boolean.pdf}{two disjoint NP sets}.
+
+\paragraph{Why this suffices.}
+For a fresh uniform tape, at each fixed $r$ the score
+$f(v)-f(\tau v)$ has mean $g$ in case 0 and zero in
+case 1 by the independent last bit. For a fixed $F$ that
+bit can be predictable from $r$. The moment argument
+chooses one $F$ for which both means over $r$ are accurate
+to $2^{-k/4}$ for every allowed $h,V$ simultaneously.
+Using the signed score from page 5 gives success at least
+\[
+                 \tfrac12+g/8-2^{-k/4}/4
+\]
+on \emph{every} promised input at that $F$. Thus the
+lower bound implies B directly. The
+\href[page=8]{boolean.pdf}{converse} uses the compiler
+and $\HH$ as on page 6. The open task is to reduce an
+independent hard problem to these two identities with
+the public quantifier and precision intact.
+
+\paragraph{One fixed choice also suffices.}
+\href[page=10]{boolean.pdf}{Theorem 4} allows a single
+prescribed list of coefficients per width. The list
+can be fixed once at random, with probability one over
+the sequence, or chosen by a deterministic space bound.
+It is public advice. Finding a polynomial-time rule
+that also works here remains open.
+\end{document}

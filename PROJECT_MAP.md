@@ -2,7 +2,7 @@
 
 # Research Project Map
 
-Documentary consolidation: 2026-12-21 (Europe/Berlin).
+Documentary consolidation: 2026-12-24 (Europe/Berlin).
 
 **Question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
 
@@ -166,6 +166,7 @@ Documentary consolidation: 2026-12-21 (Europe/Berlin).
 - Broad polynomial local statistical overlap for canonical compact circuits would imply NP=coNP. Computational hiding remains open; exact frozen raw pairs are repaired by square padding, and canonical finite tests retain short-time leakage. [ALT-COMPACT-OVERLAP-BARRIER](notes/project-map/OBSTRUCTIONS.md#alt-compact-overlap-barrier)
 - [Section 53](papers/transposition_identity_samplers/sections/stationary_rewrites.tex) reduces chosen edits with public padding to assumption B. Its Boolean iO consequence is conditional. The separate compact simulation preserves the finite logical law. [Review scope](notes/project-map/integration-2026-12-19-stationary-rewrites.md). [ALT-STATIONARY-B](notes/project-map/RESULTS.md#alt-stationary-b)
 - [Sections 53.11–53.13](papers/transposition_identity_samplers/sections/stationary_evidence.tex) give an equivalent three-snapshot game and a sufficient average-case circuit equivalence premise for B. The converse already uses B. [Review scope](notes/project-map/integration-2026-12-21-stationary-evidence.md). [ALT-STATIONARY-EQUIVALENCE](notes/project-map/RESULTS.md#alt-stationary-equivalence)
+- [Sections 53.14–53.17](papers/transposition_identity_samplers/sections/stationary_order.tex) reduce B to a worst-case program lower bound. [Question 53.34](papers/transposition_identity_samplers/main.pdf#page=227) asks for a transfer from short paths versus disagreement. [Guide](experiments/20261224-112407-canonical-step-complexity/guide.pdf) · [Review scope](notes/project-map/integration-2026-12-24-stationary-order.md). [ALT-STATIONARY-ORDER](notes/project-map/RESULTS.md#alt-stationary-order)
 
 ## Read Next
 

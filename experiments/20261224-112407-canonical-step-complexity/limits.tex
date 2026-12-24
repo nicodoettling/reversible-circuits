@@ -1,0 +1,454 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Which outputs can stay close to the given input?}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\perm}{\operatorname{perm}}
+\newcommand{\sr}[2]{\href[page=#1]{second.pdf}{#2}}
+\newcommand{\mr}[2]{\href[page=#1]{moments.pdf}{#2}}
+\newcommand{\cp}[2]{\href[page=#1]{companion.pdf}{#2}}
+\newcommand{\rt}[2]{\href[page=#1]{roots.pdf}{#2}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Rel}{\mathcal R}
+\newcommand{\mass}{\mathfrak m}
+\begin{document}
+{\LARGE\bfseries\color{ink}Which outputs can stay close to the given input?\par}
+{\large Two obstacles to statistical simulation and how to avoid them\par}
+
+\status{First obstacle}
+Consider the \sr{1}{original proposal to generate one more
+marked observation with the same label}. A new trial
+must have a fresh permutation. We prove that an iid word
+at the original length has product min-entropy
+$\Omega(n^2\log n)$, using only two-bit inputs and a
+block count. Moving within a rewrite component, changing
+wire names or multiplying by a short mask cannot suffice.
+Under the proof-length premise the obstruction also
+applies to the weaker tests that retain only generated
+outputs.
+
+\status{Second obstacle}
+One might require both new trials to lie in the same
+connected component as the supplied observation, with
+initial words otherwise uniform in that component.
+This removes the product issue. Under the same
+proof-length premise, a method whose two independent
+outputs on a given input always stay within polynomial
+rewrite distance of each other still cannot meet
+the two-output condition. We prove that a certain
+amount of statistical label information lies outside
+\emph{every} such ball in almost every component.
+
+\status{A way past both support obstacles}
+The \cp{1}{two nearby starting words} have the same
+permutation. For fixed starting words all possible
+outputs there are already within polynomial rewrite
+distance of one another. The input pair is also
+within polynomial distance of each output.
+The support obstructions in this note therefore do not
+apply to that sampling proposal. Its separate
+\cp{8}{short-message lower bound} still does.
+
+These results address specific proof mechanisms. They
+give no efficient test of the original hidden label.
+
+\newpage
+\section{Setup}
+Use even $n\ge26$ and the $d=n\binom{n-1}{2}$
+positive Toffolis with distinct target and unordered
+distinct controls. Products act rightmost first on
+all inputs. Use independent uniform letters $\pi$
+at length $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Let $R_i$ replace the four letters starting at $i$
+uniformly among words at the given product, including
+self. Use $K=I/2+\sum_{i=1}^{w}R_i/(2w)$.
+There is no wraparound.
+
+The two marked laws $P_1,P_0$ are those of $(X,i,Y)$
+for uniform independent $X\sim\pi$ and $i\in[w]$,
+with terminal respectively from $K^T(X,\cdot)$ and
+$(R_iK^T)(X,\cdot)$. Write
+\[
+      \omega=(P_1+P_0)/2,\quad
+      \nu=(P_1-P_0)/2,\quad
+      s=\|\nu\|_1=\TV(P_1,P_0).
+\]
+The product of an observation is that of its initial
+word. In the actual experiments it agrees with the
+terminal product. For an input word $x$ use $\perm(x)$.
+
+The joint simulation target is
+$(P_1\otimes P_1+P_0\otimes P_0)/2$. The
+\mr{3}{two-output estimates} instead use
+$\mu=\omega$ or $\mu=P_0$, $\xi=\sum_v\nu(v)^2/\mu(v)$
+with zero at a zero denominator, and a centered output
+operation $U_v$. In particular, they require
+\begin{equation}\label{test}
+  \left\|\xi C-a^2\nu\otimes\nu\right\|_1\le 2^{-n^\tau},
+     \qquad C=\E_{v\sim\mu} U_v\otimes U_v ,
+\end{equation}
+where $\tau>0$ is fixed, $0<a\le1$ and
+$\log_2(1/a)\le n^b$ eventually for every $b>0$.
+Here $\xi\le d^8$. In the global centering version,
+$U_v=S(v)-\E_\mu S$ for an output kernel $S$.
+We also treat the difference $U_v=S_1(v)-S_2(v)$
+of two probability kernels.
+
+\newpage
+\section{Many different permutations from iid gates}\label{entropy}
+\begin{theorem}\label{min}
+For an absolute $c>0$ and all sufficiently large $n$,
+\[
+          p_*=\max_\sigma\Pr_{X\sim\pi}[\perm(X)=\sigma]
+                     \le 2^{-c n^2\log_2 n}.
+\]
+\end{theorem}
+\begin{proof}
+Put $N=\binom n2$ and $m=\lfloor N/32\rfloor$.
+Within a block of $m$ gates let $C_j$ be the two
+controls of gate $j$ and $H_j$ its three-wire support.
+Call $j$ isolated if $C_i\not\subseteq H_j$ for
+every $i\ne j$ in the block.
+
+For such a gate start with exactly $C_j$ set to one.
+No other gate can fire before $j$, the gate itself
+fires, and no other gate can fire afterwards.
+The result of the block on this input is exactly
+$H_j$. Therefore a specified block permutation
+and the list of control pairs determine the target
+at every specified isolated index. This implication
+requires no rigidity statement about nonisolated
+indices.
+
+Let $B$ count the ordered pairs $(i,j)$ with $i\ne j$
+and $C_i\subseteq H_j$. Each indicator has mean
+$p=3/N$. Any two distinct such indicators involving
+only one common gate are independent. Indeed conditional
+on the entire common gate each has constant probability
+$p$, whether the common gate supplies a fixed control
+or a fixed triple. Disjoint pairs are also independent.
+Only the reversed pair can contribute extra covariance.
+Consequently
+\[
+           \E B=m(m-1)p\le 3m/32,\qquad
+           \Var B\le 2m(m-1)p .
+\]
+A block with at least $m/2$ isolated indices is called
+good. The chance a block is not good is $O(1/m)$
+by Chebyshev, since every nonisolated index contributes
+at least one to $B$.
+
+\newpage
+Conditional on all control pairs, the targets are
+independent uniform choices among $n-2$ possibilities
+each. For a fixed desired permutation, union bound
+over a subset of $\lceil m/2\rceil$ isolated indices.
+For every control list, the chance that the block is
+good \emph{and} has this permutation is at most
+\[
+                       2^m(n-2)^{-m/2}.
+\]
+There is no conditioning of the target distribution
+on the block being good in this bound.
+
+Take $L=\lfloor M/m\rfloor$ disjoint full blocks.
+For each block separately, fixing everything outside
+determines at most one required permutation of the
+block for a specified product of the whole word.
+Thus
+\[
+           p_*\le (O(1/m))^L + L\,2^m(n-2)^{-m/2}.
+\]
+Both $m$ and $L$ are of order $n^2$. This proves
+the theorem.
+\end{proof}
+
+\paragraph{Independent products in the first proposal.}
+Suppose for every supplied observation the product
+of the generated observation must lie in a list of
+at most $B_0$ possibilities determined by the input,
+except with average probability $\epsilon$.
+The target conditional on either hidden label has
+a fresh independent product with the same law.
+Thus the joint variation error is at least
+\[
+                        1-\epsilon-B_0p_* .
+\]
+Even a list depending on the entire input is covered
+by this statement. In particular ordinary rewrites,
+reinterleaving a word at its wire record, wire
+permutations, inversion, and multiplying on either
+side by masks totaling $o(n^2)$ further gates do
+not suffice. Allowing all wire permutations and
+all such masks still gives at most
+$2^{o(n^2\log n)}$ possibilities for each input.
+This conclusion requires no computational assumptions.
+
+\newpage
+\section{A support test using only generated outputs}
+Let $\nu^+$ denote the positive part of $\nu$, of
+total mass $s/2$. Suppose a relation $E$ between pairs
+of possible outputs satisfies
+\[
+                 \mass=(\nu^+\otimes\nu^+)(E^c)>0 .
+\]
+Consider first global centering. If two independent
+executions of $S$ on the same input sampled from
+$\mu$ fail $E$ with probability at most $\epsilon$,
+then
+\begin{equation}\label{lower}
+               \|\xi C-a^2\nu\otimes\nu\|_1
+                      \ge a^2\mass-\xi\epsilon .
+\end{equation}
+Indeed restrict to $E^c$ and outputs both having
+positive $\nu$. There $C$ is the law of the two
+executions minus the product of their marginal laws,
+so its signed mass is at most $\epsilon$.
+This proves \eqref{lower} by summing.
+For a difference of two probability kernels it suffices
+that the two same-kernel pair laws each fail $E$ with
+probability at most $\epsilon$. Expanding the tensor
+gives the same bound with $2\xi\epsilon$, since the
+two cross terms are subtracted.
+
+\paragraph{Application to products.}
+Suppose every output product is related to the input
+product by a fixed relation of forward degree at most
+$B_0$ and reverse degree at most $B_1$.
+Let $E$ require that the two output products admit
+a common related input product. Given the first output,
+at most $B_0 B_1$ products qualify for the second.
+The positive measure $\nu^+$ is dominated by $P_1/2$.
+Thus
+\[
+             \mass\ge \frac{s}{2}
+                        \left(\frac{s}{2}-B_0B_1p_*/2\right).
+\]
+If one execution violates the product rule with
+probability at most $\epsilon'$, take
+$\epsilon=2\epsilon'$. Under the
+\sr{8}{proof-length premise and word lemmas},
+$s\ge2^{-n^b}$ eventually for every $b>0$.
+Hence \eqref{test} is impossible when
+$B_0B_1\le2^{o(n^2\log n)}$ and $\epsilon'$ is
+stretched-exponentially small. The wire permutations,
+inversion and short masks on page 4 obey this
+two-sided degree restriction as each specified
+transformation of permutations is bijective.
+
+\newpage
+\section{Inside one connected component}\label{component}
+Use the graph of all legal four-slot substitutions.
+Let $\C$ be the connected component of a uniform initial
+word. Conditional on it, the word is uniform within
+$\C$ and both branches stay there. This is the component
+distribution used in this section. Write $\dist$ for
+unweighted graph distance. The following statement
+uses no separation assumption on circuits.
+
+\begin{theorem}\label{far}
+Assume the first \rt{4}{proof-length premise} and
+the project extraction and prefix constructions.
+Let $R(n)$ be any fixed polynomial with nonnegative
+integer values. Except for components of total
+initial mass $e^{-\Omega(n)}$, for every center $z$
+in the component the conditional experiment has
+\[
+ \frac{1}{|\C|w}
+ \sum_{\substack{x\in\C,\ i\in[w]\\\dist(x,z)>R(n)}}
+  \TV\bigl(K^T(x,\cdot), (R_iK^T)(x,\cdot)\bigr)
+                          \ \ge\ 2^{-n^b}
+\]
+for each fixed $b>0$ and all sufficiently large even
+$n$. Equivalently, at least this much of the
+conditional $|\nu|$ measure lies outside every ball
+of that radius in the starting coordinate.
+\end{theorem}
+
+\begin{proof}
+Call a component rich if at least half its words have
+at least $n/2$ aligned equal doublets. The binomial
+calculation on \rt{10}{page 10 of the fixed-root note}
+and Markov's inequality give the exceptional mass.
+This definition of richness works for all $R,b$.
+
+Take any sufficiently small fixed $\epsilon_0>0$
+and a hard contradiction of length at most
+$k=\lfloor n^{\epsilon_0}\rfloor$. Use a fixed
+trivially satisfiable system as the second conjunct
+of the \href[page=4]{native.pdf}{prefix construction},
+with a polynomial budget in $k$. We get
+$W_0,\ldots,W_m$ of a common even length $\ell$
+with $W_0$ cancelling pairs, $\ell\le k^{D_1}$ and
+$m\le 2^{O(k)}k^{D_1}$ for fixed $D_1$. Every
+edge uses a specified window internal to the prefix.
+Choose $\epsilon_0$ so that $\ell\le n$ and
+$\log_2(mM^\ell d^\ell)=o(n^b)$.
+\newpage
+Choose the refutation lower-bound exponent at length
+$k$ high enough to forbid
+\[
+           \dist(W_0 Z,W_m Z)\ \le\ 2R(n)+4T+4
+\]
+for \emph{every} common suffix $Z$ filling the
+remaining slots. Such a short path would have a
+refutation of size polynomial in $n$ by extraction,
+contradicting the first premise. The exponent is
+fixed after $\epsilon_0$ and $R$.
+
+For each eligible word of a rich component delete
+its first $\ell/2$ aligned equal doublets, making
+a suffix $Z$. Since equal pairs can be moved and
+renamed by legal edits, $W_0 Z$ belongs to the
+same component. So do all $W_i Z$. At most
+$B=M^\ell d^\ell$ original words give the same $Z$,
+by recording the deleted positions and names.
+There are therefore at least $|\C|/(2B)$ different
+suffixes in this construction.
+
+Fix a center $z$ and such a suffix. At least one of
+the endpoints is farther than $R(n)+2T+2$ from $z$.
+From that endpoint follow the given path, reversing
+it if necessary, until the distance from that
+endpoint first reaches $2T+1$. Every visited
+word is still farther than $R(n)$ from $z$.
+The two extremities of the selected subpath have
+disjoint $T$-step supports. Otherwise a shared
+terminal would give a $2T$-step path.
+Writing
+\[
+ d(x,i)=\TV(K^T(x,\cdot),(R_iK^T)(x,\cdot)),
+\]
+the sum of $d(x,i)+d(x',i)$ over the successive
+edges $(x,x')$ on this subpath is at least one.
+Indeed $R_iK^T$ has the identical row for both
+endpoints at the edited window, so these two terms
+bound the distance of the unforced rows from above.
+Now apply the triangle inequality along the subpath.
+
+\newpage
+Sum this inequality over the distinct suffixes.
+For each fixed prefix index $i$ the map
+$Z\mapsto W_i Z$ is injective. For each of the
+$m$ edges its two endpoint terms can therefore
+count any marked observation at most twice, even
+with the subpath selected differently for each $Z$.
+Consequently the expression in Theorem~\ref{far}
+is at least
+\[
+                            1/(4Bmw).
+\]
+Our choices give the stated bound. This uses a
+possibly very long path in an existence argument.
+There is no efficient procedure here to recognize
+the location of the separated mass.
+\end{proof}
+
+\paragraph{Consequences for a conditional sampling proposal.}
+Apply the earlier support test entirely within a rich
+component. In each moment, draw the initial word uniformly
+from the component. Let
+$E$ require the two output initial words to be within
+distance $R(n)$. For a fixed starting word and mark,
+the positive and negative masses of the signed label
+difference are equal, since both label laws have the
+same marginal at that word and mark. Thus at least
+$2^{-n^b}/2$ of the positive mass lies outside the
+ball around any given first output by
+Theorem~\ref{far}. In particular
+\[
+                    \mass\ge 2^{-2n^b}/4.
+\]
+If two independent outputs on the same input are
+always within polynomial distance of each other,
+or fail that requirement with only stretched-exponentially
+small probability, \eqref{lower} excludes
+\eqref{test}. Choose $b$ below the exponents of the
+errors. This includes operations obtained by making
+only polynomially many legal substitutions starting
+at the supplied observation, since its two words
+are themselves within $T+1$ steps.
+
+The argument applies uniformly in rich components
+with the stated parameter bounds. Conditioning on
+a \emph{fixed starting word} instead of the entire
+connected component is a different experiment.
+
+\newpage
+\section{Why two nearby starting words help}
+For comparison use the \cp{1}{nearby starting words}
+$x$ and $u=\operatorname{front}(x)$ of the later proposal. The
+supplied pair $z,z'$ arises from $u$ after $T$ and
+$T+1$ attempts. The required output $y$ comes from
+$x$ after $T$ or $T+1$ steps. With the convention
+$u=x$ on insufficient repeats, these words satisfy
+\[
+  \perm(z)=\perm(z')=\perm(y)=\perm(x),\qquad
+  \max\{\dist(z,y),\dist(z',y)\}\le qM+2T+2.
+\]
+For each fixed $x,i$, even two independent outputs
+of the true experiment are at distance at most
+$2T+2$ from one another. Hence a restriction to this
+product or this polynomial distance does not create
+any conflict with the support of the target law.
+The signal in the nearby-word proposal is conditional
+on $x,i$. The earlier obstructions average over many
+possible starts inside each output law.
+
+\paragraph{A remaining constraint.}
+The \cp{8}{short-message theorem} asks a different
+question. Even with this nearby support, the dependence
+of the generated output on the supplied pair cannot
+be conveyed by a small number of efficiently generated
+bits, under the two proof-complexity premises.
+This still leaves operations using the whole pair.
+
+\paragraph{Status of the hypotheses.}
+The product bound and the first joint simulation
+obstruction are unconditional. The product obstruction
+for the output moments and the distance obstruction
+in a connected component use the proof-length premise
+and the listed project dependencies. Neither obstruction
+requires the proposed conditional sampler to exist.
+All exponential lower bounds used with a free parameter
+$b>0$ are statements for \emph{each fixed} $b$, with
+the threshold width permitted to depend on $b$.
+\end{document}

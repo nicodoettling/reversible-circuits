@@ -1,0 +1,537 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Short proofs for the original one-step law}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\pb}[2]{\href[page=#1]{public.pdf}{#2}}
+\newcommand{\cp}[2]{\href[page=#1]{compiler.pdf}{#2}}
+\newcommand{\old}[2]{\href[page=#1]{../20261222-125453-distance-search-and-decision/proof.pdf}{#2}}
+\newcommand{\pud}{\href{https://users.math.cas.cz/~pudlak/can.pdf\#page=5}{Pudl\'ak, Section 2.2, p.~5}}
+\newcommand{\B}{\mathsf B}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\WW}{\mathsf W}
+\newcommand{\D}{\mathcal D}
+\newcommand{\LC}{\mathsf{LC}}
+\newcommand{\ER}{\mathsf{ER}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A proof-complexity formulation of one step\par}
+{\large Short refutations, interpolation and the role of the sampling law\par}
+
+Two people make conflicting claims about a pair of reversible
+circuits. One supplies a sequence of local rewrites connecting
+them. The other supplies an input on which they disagree.
+A short formal proof rules out the simultaneous claims.
+An interpolant must decide which person could be right from
+the two circuits alone. It sees neither witness.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+\textbf{Result for review.} Under the project compiler and
+path results the following statements are equivalent, with
+polynomial size bounds and positive constants allowed to change.
+\begin{enumerate}
+\item Original B and a small-bias SAT lower bound $\HH$.
+\item On a specified distribution of \emph{ordinary pairs of
+words}, only a stretched-small excess over chance is possible
+in this interpolation task.
+\item For every public circuit in the \pb{4}{word problem},
+a certain explicit polynomial-size refutation has no
+polynomial-size separator even with a stretched-small bias
+on every promised input.
+\end{enumerate}
+The proofs can be written as extended resolution refutations.
+There is also a version of item 2 with exactly the original
+one-step triple on its positive side.}}
+\end{center}
+
+Item 2 uses an easy-to-sample joint law with known labels.
+Item 3 is a worst-case lower bound, with two stronger
+verifiers enclosing the simple claims above. All proof
+families are explicit. The implications toward B require
+no hypothesis about obfuscation security. The implication
+from item 1 to item 3 uses the project's release theorem.
+
+\paragraph{Limit.}
+An arbitrary hard instance for a proof system's canonical
+pair need not have this form. In particular a general lower
+bound for feasible interpolation does not by itself give B.
+\newpage
+\section{The proof task}
+For CNFs $A(x,u),B'(x,v)$ with disjoint $u,v$ and
+unsatisfiable conjunction, define
+\[
+ P_0=\{x:\exists u\, A(x,u)\},\qquad
+ P_1=\{x:\exists v\, B'(x,v)\}.
+\]
+An interpolant, up to convention, maps $P_i$ to $i$.
+No condition is imposed outside their union.
+The usual feasible interpolation question is whether
+a small separator can be efficiently extracted from a
+refutation of $A\land B'$. Here a lower bound even
+rules out the \emph{existence} of small separators with
+a specified success margin. This implies failure of
+efficient extraction in the ordinary deterministic sense.
+
+For the terminology of the \emph{interpolation pair}
+and \emph{canonical pair} see \pud. The input of the
+former has two formulas in disjoint variables and a
+refutation of their conjunction. The common variables
+above will then have been assigned. The canonical pair
+distinguishes satisfiability from having a refutation
+within a supplied unary budget. We give both reductions
+directly on page 6.
+
+\paragraph{Proof system.}
+Use the project's \old{2}{local Boolean deductions}
+with extension variables. Start with clauses of width
+at most three. A fresh variable may be defined by a
+Boolean function of at most two available bits. Each
+inference is a truth-table consequence of at most 128
+earlier constraints with at most 128 bits in total,
+including its conclusion. End with false.
+All constants are independent of the problem size.
+
+These refutations give polynomial-size extended resolution
+($\ER$) refutations. Encode a constraint by one clause
+per falsifying assignment on its arguments. Fresh binary
+gates have the usual constant-size defining clauses,
+using AND and negation if desired. Derive each consequent
+clause by branching on the remaining variables of that
+inference, weakening a violated premise clause at each
+leaf and resolving the other variables away.
+There are at most $2^{128}$ leaves per clause.
+Weakening can be dropped by keeping a subclause of each
+derived line, skipping a resolution whenever the pivot
+has disappeared from either premise. With a fixed gate
+basis and conventional declaration of fresh extension
+variables all these translations have polynomial cost.
+
+\paragraph{Size and probability.}
+Use nonuniform polynomial-size classical or quantum
+tests of classical inputs separately. The bias is
+success probability minus $1/2$. Stretched small means
+at most $2^{-n^\gamma}$ for some fixed positive $\gamma$
+eventually at each polynomial budget at all even $n$.
+\newpage
+\section{A short proof that two witnesses cannot coexist}
+For $n\ge 3$, $m\ge 4$, $t\ge0$, let $x$ describe two
+positive-Toffoli words $L,R$ of length $m$ on $n$ wires.
+Use distinct wires, unordered controls and rightmost-first
+products. An edit replaces four consecutive slots by any
+four with the same product. The common variables are just
+the descriptions. Use a fixed-width encoding.
+\begin{description}
+\item[$A(x,u)$] Check a path of $t$ edits from $L$ to $R$,
+allowing holds. Include all intermediate descriptions.
+\item[$B'(x,v)$] On a state $z$ check $L(z)\ne R(z)$.
+Include the state and the evaluation records.
+\end{description}
+Check syntax on both sides. Encode each private verification
+by fan-in-two Boolean gates with separate variables for
+gate values and an asserted accepting output. A gate equation
+has clauses of width at most three. No proof certificate
+or evaluator variable has to be shared.
+
+\begin{theorem}\label{ref}
+There is a uniform algorithm on $1^n,1^m,1^t$ generating
+these CNFs and a refutation of their conjunction of size
+and construction time polynomial in $n,m,t+1$.
+\end{theorem}
+\begin{proof}
+Use a path verifier that includes the following checks.
+For each step allow a selector for each index and ordered
+pair of four-slot blocks with matching product. Enumerate
+all choices, including equal blocks. There are at most
+$m[n\binom{n-1}{2}]^8$. A truth table on at most
+24 wires decides legality. Assert a binary OR of selectors.
+For every selector assert that when set, the corresponding
+blocks are present and all slots outside agree.
+These checks can be guarded bit equalities or checks
+against constants. This form permits multiple true selectors
+with identical effect and does not enlarge the projection.
+
+For each intermediate word introduce variables in the
+\emph{proof} for its evaluation on the other witness's $z$.
+These are acyclic binary gate extensions. A universal step
+computes its result on each wire by explicit selection
+among all named gates, with a default on invalid syntax.
+Each named-gate branch uses unchanged bits or one AND
+and an XOR. The definitions can use conjunctions of
+slot bits for selection and binary OR trees. Use identical
+circuits for the two endpoint evaluations on the negative
+side. Equality of named copies is propagated gate by gate
+from equality of their inputs.
+\newpage
+Fix one step and guard all intermediate comparisons by one
+of its selectors $c$. Entering from the right, the input
+states are equal. Through the common suffix they remain
+equal under $c$, since the slot descriptions agree under
+$c$. To propagate one gate of the universal circuit, combine
+the two definitions and the two guarded equalities of
+inputs. The result is a guarded equality of outputs.
+This uses a bounded number of variables, regardless of
+the total length of a slot description.
+
+At the changed block, branch on the values of the
+at most 24 affected wires entering one side. Under $c$
+and that setting the other side has identical inputs.
+Selection of each named gate is now fixed by its known
+slot bits. On each affected wire propagate the fixed
+values through the four named gates on each side.
+An unaffected wire is copied. The selected blocks agree
+on all affected output wires by the verified finite
+product identity. Use implications guarded by the
+selector and the assigned bits as truth-table constraints,
+then combine the two values of each assigned bit to
+remove the guard's dependence on those bits.
+Each such inference mentions at most the selector,
+24 input bits and a constant number of gate values,
+well within 128. For example, an unselected AND branch
+is zero given its false selection bit even if its data
+are unknown. Thus the comparison never branches on all
+$n$ input wires.
+
+Propagate equality through the remaining common prefix.
+For each output bit combine guarded equalities up the
+binary OR tree of selectors, then use the asserted root.
+This gives equality without the guard. Repeat at each step
+and chain the resulting equalities on $z$. The endpoint
+disagreement OR is false, a contradiction. For $t=0$
+the verifier asserts equality of the endpoints directly.
+All derivations have polynomial length, including
+the explicit enumeration and case splits of bounded size.
+\end{proof}
+
+\paragraph{Where extensions enter.}
+An intermediate state depends on \emph{both} private
+witnesses. Putting such states in the common input would
+give the separator extra information. They occur only as
+fresh variables in the refutation. This is the reason
+for using extensions. No corresponding claim for plain
+resolution or bounded-depth Frege is being made.
+\newpage
+\section{The same problem on compiled words}
+At each allowed $(n,F)$ use the exact sets
+$\mathcal L_i(n,F)$ of \pb{4}{the public theorem}.
+The program represented by a word $Z$ prints three
+length-$M$ words on every control. The type zero template
+uses a stationary root, one ordinary neighbor and a
+$T$-step continuation from the root, with legal defaults
+on all binary tapes. The type one template has its
+last permutation different from its first two everywhere.
+A certificate of membership consists of the mask $h$
+and a short path to the specified padded template.
+All input and proof size bounds here are polynomial
+in $n$, at fixed choices of parameters.
+
+Build two CNFs on common variables $Z$. In each include
+the corresponding full certificate verifier.
+Also include a private evaluation of $Z$ at the zero
+control, with the public initialization and readout.
+For the resulting first and last words include
+$A$ from page 3 for type zero and $B'$ for type one,
+with $m=M,t=T$. All variables except $Z$ are private
+on the respective sides.
+
+\begin{theorem}\label{compiler}
+The projected sets are exactly $\mathcal L_0(n,F)$ and
+$\mathcal L_1(n,F)$. Their conjunction has a uniformly
+constructible polynomial-size refutation. These claims
+use only correctness and support, with no hiding premise.
+\end{theorem}
+\begin{proof}
+Every correct certificate fixes the same readout as
+the template on that control. A positive readout has an
+actual $T$-step path, and a negative readout has a
+disagreement state. Hence the additional clauses admit
+witnesses on each corresponding member. The original
+verifiers enforce the reverse inclusions.
+
+In the proof, propagate equality through the two copies
+of the zero-control evaluation, gate by gate.
+This identifies the endpoint variables of the two
+smaller verifiers. Repeat the proof of Theorem~\ref{ref}
+using these equalities at the endpoints. None of the
+other membership clauses needs to be used in that proof.
+\end{proof}
+
+Thus the exact worst-case interpolation lower bound for
+these CNFs, with the \pb{5}{quantifiers of $\WW$},
+is $\WW$. A solver may depend on the displayed proof,
+which is a polynomial-size constant at each $(n,F)$.
+Under the project inputs, the \pb{5}{public theorem}
+equates this condition with $\B\land\HH$.
+\newpage
+\section{What happens to standard pairs?}
+\paragraph{Interpolation pair.}
+Given the common string, assign its bits in the formulas
+and refutation. The two sides have disjoint variables.
+The proof of pages 3--5 can equivalently be generated
+with those bits as constants from the start. Thus we
+have a polynomial map to the interpolation pair of
+$\ER$. The corresponding formula is satisfiable on
+its own side of the promise.
+
+\paragraph{Canonical pair.}
+Keep only the disagreement formula for the simpler
+problem. For the compiled version use the entire
+type one verifier. After the common input is assigned,
+it is satisfiable on side one. On side zero, fix the
+private variables of the other verifier to any satisfying
+assignment. The same derivation now refutes the retained
+formula alone. To see the size bound directly, replace
+assigned bits by constants everywhere in the local
+derivation. Their satisfied initial clauses become true.
+A restricted extension gate is a function of at most
+two still available bits. Each inference remains a local
+consequence. Translate to $\ER$ as on page 2.
+Pad with a unary upper bound for the size of this proof.
+The map needs no witness. The assignment is used only
+to prove existence of a short refutation.
+
+\paragraph{Keeping all the input information.}
+For either reduction, include the original common bits
+as a public string recoverable from the formula.
+For example include one fresh private unit clause per bit
+with the sign of that bit at a fixed position, using
+different variables on the two sides. Do this after
+assigning the common string. This changes neither
+satisfiability nor the refutation. With fixed public
+parameters the resulting restriction of the pair
+therefore gives exactly the same decision task.
+The public circuit $F$ can likewise be encoded.
+In each direction the transformations cost polynomial
+time. Hardness on this restriction implies hardness
+on the full pair. The converse is not established.
+
+\paragraph{A consequence of a lower bound.}
+If $\WW$ holds, even the single sequence $F=0$ gives
+explicit polynomial-size refutations with no polynomial-size
+deterministic interpolants at all sufficiently large
+even $n$. The same follows for the unrestricted formulas
+of pages 3--4 by evaluating the compiled word first.
+This particular consequence is weaker than $\WW$.
+The \emph{forward} implication to B uses hardness also
+at a choice of $F$ that can depend on the predictor.
+\newpage
+\section{An explicit distribution for the simple proof}
+For even $n\ge26$ take $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Let $\pi$ be iid uniform on $M$ positive-Toffoli gates.
+Let $R_i$ replace the block at $1\le i\le w$ by a
+uniform four-letter representative of the same product,
+including self. Put $K=\tfrac12\id+\tfrac1{2w}\sum_i R_i$
+and $P=K^T$. Draw $X\sim\pi$. Use the following laws on
+the common variables $X,Y$ of Theorem~\ref{ref}.
+\begin{description}
+\item[Side 0, $\mu$.] Draw $Y\gets P(X)$. This is
+exactly the usual unmarked stationary pair.
+\item[Side 1, $\lambda$.] Use the preliminary redraw
+below to obtain $D$ from $X$. Draw $Y$ by the
+\cp{4}{unequal sampler of the two-width proof} with
+root $D$. Return $X,Y$, omitting $D$.
+\end{description}
+In particular the latter sampler uses a small ordinary
+pair to generate a satisfiable path predicate, inserts
+its guarded computation times the inverse computation
+of zero in place of equal pairs of $D$, and runs $P$.
+It has a legal different-product fallback on every tape.
+Hence a path witness exists on side zero and a disagreement
+witness on side one. No certificate needs to be given.
+Take ideal draws or binary draws to total error $2^{-n^2}$
+with legal defaults. We prove bounds for the ideal laws first.
+
+\paragraph{Preliminary redraw.}
+Color the wires $0,1,2,3$ with class sizes differing
+by at most one. Inspect the target colors of the gates
+in slots $1,5,9$ of $X$. Use the strict majority color
+$a(X)$ or zero if none. For $a=0,1,2,3$ define
+\[
+ S_a=\{i\in[1,w]: i-1\equiv a\pmod4\},\qquad
+ H_a=\prod_{i\in S_a}R_i .
+\]
+Apply $H_{a(X)}$ once. Each product consists of
+disjoint independent redraws. The color is computed
+once before these redraws. It need not survive them.
+
+\paragraph{Relation to the original pair conjecture.}
+This changes the negative sampler of the
+\href{../../papers/transposition_identity_samplers/sections/stationary_evidence.tex}{manuscript}.
+It replaces the color obtained by evaluating $X(1^n)$
+with three local observations, and uses the Boolean
+compiler at both widths. The positive law is unchanged.
+\newpage
+\begin{theorem}\label{avg}
+Under the project path and compiler inputs,
+\[
+ \boxed{\quad\exists\,\rho>0:\ \mu\simeq\lambda
+                 \quad\Longleftrightarrow\quad\B\land\HH .\quad}
+\]
+Here $\rho$ is the fixed rational exponent of the smaller
+width. The SAT premise $\HH$ is exactly that on
+\pb{3}{page 3 of the public proof}. Equivalently, on
+a fair choice of these two sides, every efficient
+decision has at most stretched-small excess success.
+\end{theorem}
+
+\begin{proof}[From B and SAT hardness to hiding]
+At sufficiently small fixed $\rho$ the
+\cp{5}{two-width comparison} gives hiding of the
+ordinary and unequal continuations at an iid root.
+Transfer this comparison to the root $D$ while keeping
+$X$ visible. For each of the four fixed colors use
+an iid root $D$ in the comparison. Sample $X\gets H_a(D)$
+and retain the test only when $a(X)=a$.
+Since $H_a$ is reversible for $\pi$, these four
+unnormalized expectations sum to the desired comparison.
+No conditioning on a rare selection is necessary.
+
+It remains to compare $P(D)$ to $P(X)$ in the
+joint experiment. For each $a$ telescope the redraws
+in $H_a$ one at a time, keeping the filter $a(X)=a$.
+For a given step $R_i$, use the root of B as the
+current state, require the mark to be $i$, and generate
+the old $X$ by running the preceding redraws in reverse.
+Use the supplied terminal and this $X$ in the test
+when the filter holds. Each unnormalized difference
+therefore costs at most $w$ times the B gap at polynomial
+overhead. There are $w$ differences over all four
+colors. This proves hiding.
+\end{proof}
+
+\paragraph{Why keep the original input?}
+The decision is made on $X,Y$. The randomized root
+$D$ is never revealed. The proof uses reversibility
+for each \emph{fixed} schedule. It does not assert
+that the state-dependent preliminary procedure
+preserves the iid law.
+\newpage
+\begin{proof}[From hiding to B and SAT hardness]
+For a marked test $f$, let its signed gap between ordinary
+and forced B be $\beta_f$. On input $(X,Y)$ choose a
+uniform independent mark $i$ and uniform wire permutation
+$\sigma$. Let $a=(i-1)\bmod 4$. At most one pilot slot
+among $1,5,9$ meets the marked window. Take the first
+two pilots outside it. Let $E$ be the event that
+both their targets in $X$ have color $a$. If $r$ wires
+have that color, put
+\[
+ q=\begin{cases}
+ r/n &\text{if the two targets are equal},\\
+ r(r-1)/(n(n-1)) &\text{otherwise}.
+ \end{cases}
+\]
+This is at least $c=1/64$ for $n\ge26$. With
+$X'\gets R_i(X)$ independently of $Y$, give score
+\[
+ \ind_E\frac{c}{q}
+   \bigl[f(\sigma^{-1}X,i,\sigma^{-1}Y)
+          -f(\sigma^{-1}X',i,\sigma^{-1}Y)\bigr].
+\]
+Wire renaming acts on the entire descriptions.
+A score in $[-1,1]$ is converted to a test by adding
+one and dividing by two. One random term and one call
+to $f$ suffice, by using its output bit or its complement.
+All rational weights can use binary rounding.
+
+On $\lambda$, fix $i$ and the exterior and product
+of that window in $X$. The event and $q$ are fixed.
+When $E$ holds, both pilots force color $a$ for every
+representative. The preliminary redraw erases the entire
+choice within that window. Thus $X,X'$ are exchangeable
+even given $Y$ and the expected score is zero.
+
+On $\mu$, change coordinates to $\sigma^{-1}X$ and
+rename $X',Y$ likewise. The renamed experiment is
+independent of $\sigma$. Reapplying the random names
+makes $E$ occur with probability exactly $q$. Thus the
+expected score is $c\beta_f$, using reversibility of
+$R_i$ in the second term. If the best pair acceptance
+gap is $\Delta$, then $|\beta_f|\le128\Delta$ at
+polynomial overhead, up to binary sampling error.
+This gives B. A SAT solver decides disagreement of
+two words by a polynomial-size circuit description.
+The \cp{6}{size rescaling argument} gives $\HH$.
+\end{proof}
+\newpage
+\section{One word, or one genuine step}
+\paragraph{One identity word.}
+Map $(X,Y)$ to $Y^{-1}X$ by reversing the list for $Y$.
+Use all $2M$ positions and a fixed midpoint.
+The map is invertible. Compare this word to $M$ copies
+of a specified equal pair. On side zero a path of
+length at most $T+O(M^2)$ first changes $X$ to $Y$.
+Then repeatedly slide the central equal pair to the
+outside and recolor it. Each slide across a letter
+and each change of color is legal in a four-slot
+window by retaining neighboring slots. On side one
+the product is nonidentity. Applying Theorem~\ref{ref}
+with the other endpoint fixed gives the same average
+decision bound. This is a particular law of identity
+words, without a claim of uniformity on that set.
+
+\paragraph{One actual step.}
+Alternatively use the \pb{2}{two triple samplers}
+$\D_0,\D_1$ on $x,x',y$. Put $x'$ among the common
+variables, and let both verifiers use only $x,y$
+for the two opposing claims. If desired include a
+syntax check on $x'$ and a check of its one-step
+relation to $x$ on each side. The same refutation
+works. The positive law consists exactly of an iid
+root, one ordinary step and a separate ordinary
+$T$-step continuation from the root, up to binary
+rounding. The negative law is symmetric in $x,x'$.
+The \pb{3}{two-width comparison} gives hiding from
+$\B\land\HH$. Conversely symmetry and the
+\href[page=3]{sre.pdf}{one-step identity} give B by
+triangle inequality. The same SAT comparison gives
+$\HH$. This proves the triple assertion on page 1.
+
+\paragraph{What remains open.}
+On pages 3--4 the formula is simple and the
+required lower bound concerns a specified distribution
+of its common variables. On page 5 the lower bound is
+worst case and the formulas restrict the possible
+words. Replacing those formulas with just the elementary
+path and disagreement checks changes the problem.
+No implication to B is known from worst-case hardness
+of that larger problem alone. Producing a separator
+from a short refutation and finding a short refutation
+are different tasks.
+\end{document}

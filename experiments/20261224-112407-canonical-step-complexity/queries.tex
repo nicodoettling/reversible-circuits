@@ -1,0 +1,270 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Query cost of a worst-case reduction}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\adv}{\operatorname{Adv}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Query cost of a worst-case reduction\par}
+{\large An obstruction for a black-box proof at stretched precision\par}
+
+\status{What this tests}
+Can one turn \emph{any} order predictor just over the target
+advantage into a bounded-error solver for every instance of a
+hard language, using polynomially many oracle calls?
+The answer depends on the ratio between the available
+statistical advantage and the required advantage. When that
+ratio is large there is a simple quantitative obstruction.
+
+\begin{theorem}\label{main}
+Fix one width in the ordinary three-record experiment on
+page 2. Let $B_*$ be the optimal unrestricted prediction
+excess, and let every observation have probability at most
+$\tau$. Take $0<\epsilon\le B_*/4$ with
+$\tau\le\epsilon^2/100$.
+
+Suppose a procedure making at most $q$ oracle queries decides
+a language on a specified input length with probability at
+least $2/3$ on each input, for \emph{every} deterministic
+prediction table with excess at least $\epsilon$.
+The procedure is fixed before the table is chosen. Then either
+there is a bounded-error solver on that length with no table,
+using the original computation and polynomial simulation
+overhead, or
+\[
+  q=\Omega((B_*/\epsilon)^2)\quad\text{for classical queries},
+  \qquad
+  q=\Omega(B_*/\epsilon)\quad\text{for coherent queries}.
+\]
+The coherent conclusion allows nonuniform classical descriptions.
+\end{theorem}
+
+\status{Scope}
+This constrains the type of reduction, independently of
+whether Assumption B is true. It does not cover a construction
+using the code of an efficient predictor or one needing only
+a tiny probability of producing a verifiable witness. It
+also permits a reduction paying for the reciprocal advantage.
+No conclusion about all reductions from NP is intended.
+
+\newpage
+\section{The law and a nearly unbiased table}
+Take all $d=n\binom{n-1}{2}$ ordinary positive Toffolis with
+unordered controls and distinct wires, even $n\ge26$. Use
+$M=2n^4+5$, $T=M^3$, products acting rightmost first and iid
+uniform initial letters. An ordinary attempt $K$ holds with
+probability $1/2$ and otherwise chooses a uniform nonwrapping
+window of length four, redrawing uniformly at the old product
+including self. Form the original and remote wire records
+at times zero and $T$. Independently given the original
+record choose a uniform compatible list and make one
+ordinary attempt for the other near record. Show the two
+near records in random order followed by the remote record.
+
+Write $p(v)$ for the observation law and $\Theta(v)$ for
+the posterior of original order. Give table answers in
+$\{-1,1\}$ with one denoting original order. Put
+\[
+   w(v)=p(v)(\Theta(v)-1/2),\qquad
+   B_*=\sum_v |w(v)|,\qquad
+   \adv(f)=\sum_v w(v)f(v).
+\]
+Unsupported inputs have weight zero. Use a fixed polynomial
+query length including all legal encodings, or a padded
+union of legal and invalid encodings.
+
+A complete record has at most $(n/3)^M$ compatible lists.
+The minimal available items at each stage of the wire order
+are pairwise disjoint, and the next item can be chosen only
+among these. Repetitions are ordered on every wire they
+share. The first displayed record is the record of a uniform
+word by stationarity. Consequently
+\[
+             \max_v p(v)\ \le\ \tau_n=(n/(3d))^M.
+\]
+For $\epsilon=2^{-n^\gamma}$, $0<\gamma<4$, one has
+$\tau_n\le \epsilon^2/100$ for all large widths.
+
+Fix any deterministic sign table $b$ with excess $B>0$.
+In Theorem~\ref{main} take the optimal signs. Put
+$\rho=2\epsilon/B$ assuming $B\ge4\epsilon$. Choose
+independently at each query address $v$ a random sign of
+mean $\rho b(v)$. The expected excess of the resulting
+deterministic table is $2\epsilon$. Its variance is at most
+$\sum_v w(v)^2\le\tau/4$. Thus with probability at least
+$399/400$ the table has excess at least $\epsilon$.
+The same concentration uses only pairwise independence.
+
+\newpage
+\section{Classical adaptive queries}
+For a fixed problem input let $P_\rho$ be the probability
+of a correct answer averaged over these tables and all
+algorithmic coins. By hypothesis $P_\rho\ge(399/400)(2/3)$.
+Compare with $P_0$ for an independent fair table. Repeated
+queries reveal the same answer and incur no additional cost.
+
+Under the fair-table experiment, the likelihood ratio of the
+partially exposed transcript is multiplied by
+$1+\rho b(v)f(v)$ when a new address is read. Conditional
+on the past this multiplier has mean one and second moment
+$1+\rho^2$. Internal coins have the same probabilities in
+both experiments. The full likelihood ratio has second
+moment at most $(1+\rho^2)^q$. Cauchy--Schwarz gives
+\[
+                |P_\rho-P_0|
+              \le \tfrac12\sqrt{(1+\rho^2)^q-1}.
+\]
+If $q\rho^2\le1/100$, the right side is below $0.051$.
+Thus the fair-table procedure has a constant advantage
+over chance on every input. It can be simulated by assigning
+fresh fair bits to first queries and keeping a list of the
+at most $q$ answers. A constant number of independent
+repetitions suffices for bounded error.
+
+\section{Coherent queries to the same table}
+Use an ordinary reversible Boolean oracle for the signs.
+For fixed input, the probability of a correct answer is a
+real multilinear polynomial in the table signs of degree
+at most $2q$. Indeed each oracle matrix entry is affine
+in a table sign. Each query increases amplitude degree by
+at most one. Taking squared absolute values doubles this
+bound and reducing $f(v)^2=1$ gives multilinearity. Random
+coins or intermediate measurements can be retained in
+additional registers or averaged.
+
+For the product distribution with means $t b(v)$ the
+expected probability $P_t$ is therefore a polynomial of
+degree at most $d_0=2q$ bounded between zero and one on
+$[-1,1]$. On $[-1/2,1/2]$ its derivative is bounded by
+$8d_0$. Here is a short proof to make the linear dependence
+on $q$ explicit.
+\newpage
+For $d_0\ge1$ put
+$Q(z)=z^{d_0}P_{(z+z^{-1})/2}$, a polynomial of degree
+at most $2d_0$. On $|z|=1$ its absolute value is at most one.
+Inside the disk the same bound holds. Outside, apply that
+argument to $z^{2d_0}Q(1/z)$ to obtain $|Q(z)|\le |z|^{2d_0}$.
+The derivative bound from the Cauchy integral on radius
+$1/(2d_0)$ about each point of the unit circle is $2e d_0$.
+Differentiate $P_{\cos\theta}=e^{-i d_0\theta}Q(e^{i\theta})$.
+When $|\cos\theta|\le1/2$ this gives
+\[
+       |P'_{\cos\theta}|\le
+           (1+2e)d_0/|\sin\theta|\le8d_0.
+\]
+In this formula the prime is the derivative with respect
+to the real argument of $P$. The constant case is immediate.
+
+Consequently $|P_\rho-P_0|\le16q\rho$. If $q\rho\le1/320$,
+the fair table again suffices for bounded error. Its average
+can be simulated exactly using $2q$-wise independent unbiased
+signs because of the degree bound. On $l$-bit addresses
+use a uniformly random polynomial over $\mathbb F_{2^l}$ of
+degree less than $2q$ and read one fixed coordinate bit of
+the value. The Vandermonde determinant on distinct addresses
+gives the claimed independence. For $q=0$ no table is needed.
+A field basis and multiplication constants can be fixed in
+the nonuniform description. Evaluation, bit extraction and
+reversible cleanup have polynomial cost in $q,l$. The
+random coefficients are sampled once for each independent
+run, retaining coherence within the run. This proves
+Theorem~\ref{main}.
+\hfill$\square$
+
+\paragraph{If only efficient tables are in the promise.}
+Suppose a deterministic classical circuit $b$ already
+achieves excess $B\ge4\epsilon$. The same conclusion holds
+with $B$ in place of $B_*$ when the admissible size permits
+$b$ plus a polynomial-size evaluation of a limited independence
+mask. To see this, round $2\epsilon/B$ upward to a dyadic
+$t\in[2\epsilon/B,3\epsilon/B]$ with polynomially many bits
+for the precision in question. Use $\max(2,2q)$-wise
+independent uniform strings at the addresses, comparing to
+a cutoff to get signs of mean $t$. Multiply them by $b$.
+\newpage
+The field construction works with a larger field if needed
+for the output length. The earlier variance and transcript
+proofs, or the quantum polynomial proof, only require these
+marginals. The derivative estimate on $[-1/2,1/2]$ can be
+used with $B\ge6\epsilon$ or by increasing the constant for
+$|t|\le3/4$. This is conditional on having such a circuit
+$b$. The unrestricted theorem by itself says nothing about
+the existence of one.
+
+\section{What the unmodified distribution buys}
+There is a conditional application of the unrestricted
+statement. It uses two author dependencies.
+\begin{enumerate}
+\item The \href{../20261223-104404-quantitative-hiding-and-search/whole.pdf}
+{whole-record transfer} in its statistical specialization.
+Its comparison inequalities also hold when testing against
+all bounded functions. Conditional sampling can then use
+unlimited computation.
+\item The \href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}
+{manuscript path and common-release argument}. Statistical
+Assumption B at stretched precision would imply
+$\mathsf{NP}=\mathsf{coNP}$.
+\end{enumerate}
+Under these inputs and $\mathsf{NP}\ne\mathsf{coNP}$, for
+every fixed $\eta>0$ infinitely many even widths satisfy
+$B_*>2^{-n^\eta}$. Otherwise the first input gives statistical
+B and the second gives the collapse. In particular with any
+$0<\eta<\gamma<1$ and $\epsilon=2^{-n^\gamma}$, on infinitely
+many widths the unrestricted-table reduction needs
+\[
+  \Omega\big(2^{2(n^\gamma-n^\eta)}\big)
+  \quad\text{or}\quad
+  \Omega\big(2^{n^\gamma-n^\eta}\big)
+\]
+queries in the respective models, unless the decision task
+can already be solved with the stated simulation resources
+on those lengths. This conclusion needs hardness on the
+lengths in question. An infinitely-often decision lower
+bound alone need not line up with them.
+
+\status{Implication for proof design}
+A polynomial-size reduction required to turn an arbitrary
+weak predictor into bounded-error worst-case decision is
+too demanding in that regime. A reduction with low success
+for an independently verifiable task, a reduction paying for
+amplification, or a proof using additional structure of an
+efficient predictor is outside this obstruction.
+\end{document}

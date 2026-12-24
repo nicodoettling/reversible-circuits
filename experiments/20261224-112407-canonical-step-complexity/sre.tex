@@ -1,0 +1,898 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Statistical randomized encodings and Assumption B}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\srep}{\mathsf{SRE}}
+\newcommand{\szk}{\mathsf{SZK}}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\un}{\mathsf U}
+\newcommand{\rec}{\mathcal R}
+\newcommand{\AI}[2]{\href{https://www.cse.iitm.ac.in/~shwetaag/papers/SRE.pdf\#page=#1}{#2}}
+\newcommand{\AR}[2]{\href{https://eprint.iacr.org/2016/519.pdf\#page=#1}{#2}}
+\newcommand{\wh}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/whole.pdf}{#2}}
+\newcommand{\thd}[2]{\href[page=#1]{third.pdf}{#2}}
+\newcommand{\Hist}{\mathcal H}
+\newcommand{\RefLaw}{\mathcal D}
+\newcommand{\Prog}{\mathsf{Program}}
+\newcommand{\Law}{\mathcal L}
+\begin{document}
+{\LARGE\bfseries\color{ink}Statistical randomized encodings and B\par}
+{\large A worst-case problem with two fixed simulators\par}
+
+\status{The question}
+You are given the complete description of a
+randomized program with \textbf{no data input}.
+It prints three wire records. It samples to high
+accuracy one of two distributions.
+\begin{enumerate}
+\item Produce the ordinary one-step experiment,
+showing the two near records in their original
+order and a remote record from the first one.
+\item Produce the very same experiment and
+reverse the first two outputs.
+\end{enumerate}
+Which distribution does the program implement?
+You may read its code and choose its random tapes.
+The answer concerns the distribution on fair tapes.
+A second version works directly with full words.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{For review.} At the explicit relation of
+input size to width on page~\pageref{scale}, this
+promise problem admits a uniform statistical
+randomized encoding ($\srep$). An almost-everywhere
+worst-case lower bound against polynomial-size
+circuits with ordinary bounded error would imply
+\textbf{original B}, hence Boolean iO subject to
+the separate project compiler results.}}
+\end{center}
+
+This formulation has no supplied special address,
+no public advice list and no promise about replies
+to chosen inputs. The decision program may generate
+the entire triple by any means. The reduction
+uses ordinary independent executions of the program.
+
+\paragraph{The price.}
+The description length $m$ can be stretched
+exponential in the circuit width $n$. Polynomial
+size in $m$ is a much stronger resource than
+polynomial size in $n$. We give the exact trade
+and a separate small-bias statement at natural
+lengths. The lower bound is unproved. Having a
+hard problem somewhere in $\srep$ does not give
+the required bound for these two simulators.
+
+\newpage
+\section{The underlying distributions}
+Take all $d=n\binom{n-1}{2}$ ordinary positive
+Toffolis on three distinct wires, with unordered
+controls. Use even $n\ge26$,
+$M=2n^4+5$, $w=M-3$, $T=M^3$, iid uniform
+letters $\pi$ and products acting rightmost first.
+Let $R_i$ resample uniformly the nonwrapping
+window of length four beginning at $i$, preserving
+the entire product, including self. Use
+\[
+           K=\tfrac12 I_{\rm op}+\tfrac1{2w}
+                         \sum_{i=1}^{w}R_i .
+\]
+This walk is symmetric and stationary for $\pi$.
+
+B compares $(X,I,Y)$ with $X\sim\pi$, independent
+uniform mark $I$, and $Y$ from $K^T(X,\cdot)$
+or $(R_IK^T)(X,\cdot)$. It asks for some
+$\gamma>0$ such that at every nonuniform
+polynomial size, eventually at all even widths
+the acceptance gap is at most $2^{-n^\gamma}$.
+Use either randomized classical circuits or
+quantum circuits on classical strings with clean
+workspace, with a fixed basis and no quantum advice.
+
+\paragraph{Full word pair of simulators.}
+Take a stationary trajectory $Z_0,\dots,Z_H$
+of any prescribed positive polynomial spacing
+$H$, in particular $H=1$ or $H=T$. Give
+\begin{equation}\label{full}
+       (Z_0,Z_1,Y),\qquad
+                  Y\sim K^T(Z_{\ell H},\cdot)
+\end{equation}
+on side $\ell$. The fresh continuation is
+independent given its start. At $H=1$ the first
+two words simply exchange roles. At $H=T$ the
+second law continues the first step for $2T-1$
+further attempts. Revealing the whole $H$-step
+trajectory in place of its first edge is optional.
+
+\paragraph{Record pair of simulators.}
+Use $H=1$. Put $A_i=\rec(Z_i)$, listing full
+gate names in order on every wire. Fill the
+record $A_\ell$ by a uniformly compatible word,
+continue it independently for $T$ attempts and
+report the resulting record with $(A_0,A_1)$
+in front. The two simulators are the two
+conditional laws given the display bit in the
+\wh{1}{one-step direction theorem}. They can
+sample to error $2^{-n^2}$ in polynomial size
+by the \href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{uniform filling algorithm} and binary rounding.
+
+\newpage
+\section{A direct connection to the original mark}
+For either pair denote the laws by $\RefLaw_0,\RefLaw_1$.
+For any test the absolute difference of acceptance
+probabilities is its gap. The \wh{1}{one-step theorem}
+identifies B with a stretched-exponential bound
+on efficient gaps for the record pair, allowing
+the exponent to decrease. Here is a separate
+elementary proof for full words.
+
+\begin{lemma}\label{fullproof}
+A full B test with gap $\eps$ gives a test of
+\eqref{full} with gap $\eps/2$ for every $H$.
+Conversely a test of the two simulator outputs
+with gap $g$ gives a B test with gap at least
+$g/H$. These bounds use ideal coins. There can
+be an additive $2^{-n^2}$ loss at polynomial size.
+\end{lemma}
+\begin{proof}
+Think of the first edge backwards, from
+$Z_1$ to $Z_0$. Reverse stationarity gives the
+same update law. Recover its hidden mark $I$
+and fair hold or redraw bit $U$ by sampling
+their conditional law given the two words.
+At mark $i$ the two weights are proportional
+to $\ind_{\{Z_1=Z_0\}}$ and $R_i(Z_1,Z_0)$.
+Keep a random mark on holds. Nonzero redraw
+probabilities are inverses of classes of at
+most $d^4$ alternatives. All weights can be
+found by enumerating four-gate words and
+comparing on at most 24 affected wires.
+
+Run the oriented test on $(Z_1,I,Y)$, guessing
+$U=0$ on acceptance. Use correctness of that
+guess as the simulator test. On side zero this
+is exactly the mixture of the original B branches.
+The probability of correctness is $1/2+\eps/2$.
+On side one, given $Z_1$, the future and $Y$
+are independent of $I,U$. Hence correctness has
+probability $1/2$. This works without observing
+the trajectory after the first step.
+
+\newpage
+For the converse reveal all $H$ steps for
+the reduction. Change the launch point of $Y$
+one step at a time. At each edge there is no
+change on a hold. On an update at mark $i$,
+conditional on the exterior and product, both
+words are independent uniform realizations.
+Insert a hybrid using a third such independent
+realization to start the $T$-step continuation.
+
+Each of the two differences on the update
+branch is witnessed by a B test. Given the
+original input word and mark, use that word as
+one endpoint of the edge and draw the other
+endpoint freshly. Complete the past backwards
+and future forwards by ordinary independent
+steps from the respective endpoints. The B
+terminal is either from the designated endpoint
+or from an independent realization drawn at the
+mark. In the two reductions designate respectively
+the earlier and later endpoint. The hybrid
+using the third realization has the same law
+in both. For some edge and choice, the absolute
+conditional difference is at least $g/H$ by
+the hold weight $1/2$ and the triangle inequality.
+These choices can be hardwired.
+
+Polynomially many modular choices, including
+the conditional weights of the first half, can
+have total error below $2^{-n^2}$ by using
+polynomially many bits per draw. This works
+for a classical or a quantum test of classical
+data. No sampling conditioned on a long trajectory's
+two endpoints occurs.
+\end{proof}
+
+\paragraph{Why use more than one edge?}
+At $H=T$, either simulator can also be generated
+from one stationary run of length $2T$ by
+reversibility. Give the first $T$ steps and
+the last word, or the last $T$ steps in their
+forward order and the initial word, ordering
+the two cases according to \eqref{full}.
+Only the first edge of the displayed segment
+need be retained. At $H=1$ the same comparison
+uses exactly the original ordinary duration in
+both arms. Both versions use full exposure.
+No unmarked time-hiding premise is needed.
+\newpage
+\section{The worst-case problem}\label{scale}
+Fix either pair of simulators from page 2,
+and an integer $j\ge2$. For width $n$ use a
+description length
+\[
+           m_n=n\,2^{\lceil n^{1/j}\rceil}.
+\]
+It is strictly increasing on even widths. Work
+at lengths $m=m_n$ only and take the empty
+promise at other lengths. The width is recovered
+from $m$ in polynomial time by integer arithmetic.
+In particular $n=\Theta((\log m)^j)$.
+
+An input is the description of a classical
+randomized sampling circuit $C$, with total length
+$m$ in a fixed binary format allowing trailing
+padding. Use a list of fan-in two gates in
+topological order, at most $m$ coins and prescribed
+output slots. Use an unambiguous fixed-length
+encoding of the observations, padding the
+per-wire lists with a reserved symbol. Let $W_C$
+be the output law on fresh fair bits, allowing
+arbitrary strings of the specified output length.
+
+\begin{definition}\label{problem}
+Write $d_n=\TV(\RefLaw_0,\RefLaw_1)$ and
+$\delta_n=2^{-n}$. A length is eligible when
+$d_n\ge1/m$. On eligible lengths the promise
+$\Prog$ is
+\[
+                \boxed{\quad\TV(W_C,\RefLaw_\ell)\le\delta_n.
+                       \quad}
+\]
+Decide $\ell$. Elsewhere use the empty promise.
+The solver need not test eligibility. Ignore
+finitely many small lengths to have $2\delta_n<1/m$.
+\end{definition}
+
+The cases are disjoint by the triangle inequality.
+At eligible large lengths both occur since
+each of the two reference samplers uses size
+polynomial in $n$ for accuracy $2^{-n^2}$.
+Both references are fixed before the input
+circuit is supplied. They do not depend on
+its contents. The input may be any program
+satisfying the promise.
+
+\paragraph{Roles of the two errors.}
+The tolerance $\delta_n$ makes closeness negligible
+in $m$. The lower bound $1/m$ on separation makes
+it possible to amplify statistical correctness
+within polynomial time in $m$. Eligibility is
+removed from the implication to B below.
+
+\newpage
+\section{Statistical randomized encodings}
+We use the promise version of
+\AI{7}{Agrawal, Ishai, Khurana and Paskin-Cherniavsky,
+Definitions 1 and 2}, also
+\AR{11}{Applebaum and Raykov, Definition 2}.
+An efficient randomized encoder on a promised
+input must send a string from which an unrestricted
+decoder can recover the answer with negligible
+error. The distribution of that string must be
+simulatable to negligible variation by a polynomial-
+time algorithm given just the answer and length.
+In particular both input classes have a fixed
+simulator. There is no requirement on off-promise
+inputs. We include the length in the encoding.
+
+\begin{theorem}\label{class}
+$\Prog$ admits a uniform statistical randomized
+encoding. Its decoding rule can be chosen in
+$\pp$. The promise also belongs to $\szk$.
+\end{theorem}
+\begin{proof}
+Put $q=m^3$. Output $q$ independent evaluations
+of $C$, together with the length. The simulator
+given $\ell$ takes $q$ independent draws from
+the corresponding known simulator at accuracy
+$2^{-n^2}$ per draw. The privacy error is at most
+\[
+         q(\delta_n+2^{-n^2})=m^{-\omega(1)}
+\]
+by the product hybrid bound and $j\ge2$.
+All sizes are polynomial in $m$. At lengths
+outside the sequence use any fixed output format
+and simulation. Fixed lengths of randomness can
+be obtained by padding.
+
+For correctness, choose a set separating the
+two ideal laws by $d_n$. On $q$ ideal samples,
+threshold its empirical frequency halfway
+between the two means. By Hoeffding, each error
+is at most $\exp(-q d_n^2/2)\le e^{-m/2}$.
+This argument only proves existence of a
+decoder. One uniform rule is to take the larger
+likelihood of the two \emph{implemented} product
+simulators. It minimizes the sum of errors for
+these two laws by choosing the larger mass at
+each point. Its error on either side under $W_C$
+on independent trials is at most
+\[
+       2e^{-m/2}+2q2^{-n^2}+q(\delta_n+2^{-n^2}).
+\]
+
+\newpage
+Those implemented simulators run on a fixed
+polynomial number of fair bits. Pad the two
+coin counts to agree. Comparing their likelihoods
+means comparing the two counts of tapes that
+print the received string. Strict comparison is
+in $\pp$ by choosing a branch fairly and
+complementing the equality test on one branch.
+One can break ties consistently.
+
+For the $\szk$ assertion, output circuits for
+$q$ independent executions of $C$ and of the
+implemented side-zero simulator. On side zero
+the distance is at most the privacy error.
+On side one it is at least
+$1-2e^{-m/2}-q(\delta_n+2^{-n^2})$ by the
+frequency test above. The thresholds $1/3,2/3$
+hold eventually. Apply
+\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=13}
+{Sahai and Vadhan, Theorem 3.1} on Statistical
+Difference. This gives a direct uniform reduction.
+Neither reduction checks the promise.
+\end{proof}
+
+\paragraph{The quantifier behind this classification.}
+For two arbitrary \emph{fixed} efficient simulator
+families, inverse-polynomial distance at eligible
+lengths and negligible error imply exactly the
+same encoding result. Conversely, for an arbitrary
+problem in $\srep$, at lengths with both answers,
+hardwire the instance into its encoder to get
+a sampling program. The program's output is
+negligibly close to the simulator for its answer.
+The two simulator distributions are then at
+distance $1-\operatorname{negl}$, by correctness
+and privacy on both answers. Thus every such
+problem has a program description formulation
+for \emph{some} pair of fixed simulators, indexed
+by the original length.
+
+This observation allows arbitrary negligible
+privacy errors in the converse. It proves
+neither the precise $2^{-n}$ tolerance nor
+that the Toffoli distributions can serve as
+the simulators for that problem. It is a
+description of the class, with an explicit
+restriction still to be justified.
+
+\newpage
+\section{A bounded-error lower bound sufficient for B}
+\begin{theorem}\label{main}
+Fix one of the pairs on page 2. Suppose for
+some $j\ge2$ and some $\xi>0$, at every sufficiently
+large eligible $m=m_n$ no nonuniform circuit of
+size $m^{2+\xi}$ succeeds with probability
+at least $2/3$ on every promised program of that
+length. Then original Assumption B holds.
+For the full-word version this works with
+every fixed $0<\gamma<1/j$ in B. For records
+we use the \wh{1}{previous equivalence}, which
+can decrease the exponent.
+\end{theorem}
+
+\begin{proof}
+We first prove a gap bound on the two simulators
+at width $n$, at every polynomial size in $n$,
+for any fixed $0<\gamma'<1/j$. At ineligible
+widths even the unrestricted gap is below
+$1/m\le2^{-n^{1/j}}$. Suppose a fixed polynomial
+size has tests at arbitrarily large eligible
+widths with simulator gap
+$g>2^{-n^{\gamma'}}$.
+
+Choose the orientation of a test and advise a
+dyadic midpoint of its two ideal acceptance
+means to accuracy below $g/16$. This requires
+only $O(n^{\gamma'}+1)$ advice bits. For each
+promised program, use a fresh execution on
+uniform coins as the test input. The test
+mean is within $\delta_n$ of the corresponding
+simulator mean. Its distance from the advised
+threshold is therefore at least $g/4$ on
+the correct side eventually.
+
+Repeat independently
+$\lceil 100\cdot 2^{2\lceil n^{\gamma'}\rceil}\rceil$
+times and threshold the empirical mean. By
+Hoeffding the answer is correct with probability
+above $2/3$ on \emph{every} promised input.
+The tests act on classical samples and can
+use independent quantum runs with clean
+workspace. No advice depends on the program.
+\newpage
+A universal evaluation of one listed program
+uses $O(m^2\log m)$ Boolean gates. At each of
+at most $m$ steps select each input by comparing
+its binary address against all earlier indices.
+Coin inputs are treated in the same way. Read
+the prescribed output slots similarly. The
+classical evaluation can also be implemented
+reversibly with polynomial workspace and constant
+overhead per Boolean operation using a basis
+including Toffoli, CNOT and NOT. For a usual
+quantum basis with efficient approximations,
+approximation to inverse polynomial total error
+costs at most a polylogarithmic factor in this
+estimate. Equivalently fix the circuit model
+with exact classical gates throughout.
+
+The number of repetitions is $m^{o(1)}$, the
+size of the test is $m^{o(1)}$, and the total size
+is at most $m^{2+o(1)}$. This contradicts the
+hypothesis. This size estimate is for evaluation
+of the given program, not the $m^3$-sample
+encoding used for the class upper bound.
+
+For words, use Lemma~\ref{fullproof} and any
+intermediate exponent $\gamma<\gamma'<1/j$
+to absorb constants and binary accuracy. For
+records the simulator test gap is twice the
+optimal excess over guessing on a fair trial.
+Apply the \wh{1}{one-step implication}. This
+proves the theorem.
+\end{proof}
+
+\paragraph{If only ordinary noncontainment is assumed.}
+For classical circuits, a bounded-error decision
+procedure can be amplified and its coins fixed
+simultaneously for all $m$-bit inputs using a
+union bound, at polynomial cost. Thus
+$\Prog\notin\mathsf{P/poly}$ would exclude
+bounded-error polynomial-size solvers at
+infinitely many lengths. It need not give
+the almost-everywhere bound in the theorem.
+For example it implies along an infinite sequence
+of widths a simultaneous stretched gap bound
+against every fixed polynomial-size simulator
+test. Indeed take lengths lacking deterministic
+circuits of size $m^5$. The preceding solver,
+amplified with $O(m)$ repetitions and fixed
+coins, fits this size eventually for every
+fixed polynomial test budget. There is no
+claim that this sequence is dense or effectively
+recognizable.
+\newpage
+\section{Natural width and an independent route}
+\paragraph{Without length expansion.}
+Suppose instead the description bound is $n^a$
+and the acceptance gap required of a worst-case
+solver is just $2^{-n^\sigma}$ above one half,
+for fixed $a>0$ and $0<\sigma<1$. Use error
+$\delta_n=2^{-n}$ and eligible widths with
+$d_n\ge2^{-\lceil n^\sigma\rceil}$. At any
+large eligible width a test of the two simulator
+laws with acceptance gap $g$ gives success
+\[
+                        1/2+g/2-\delta_n
+\]
+on \emph{every} promised code by executing it
+once and using the oriented test. Thus a lower
+bound against polynomial-size small-bias solvers
+at all such large widths gives B. But this
+eligibility alone does not permit the uniform
+polynomial-size encoding argument at natural
+lengths. When $d_n$ is inverse polynomial it does,
+by polynomially many repetitions.
+
+\paragraph{The distinction from an implication in reverse.}
+Under B, one sample from the two fixed simulators
+at natural width is computationally indistinguishable
+at a stretched scale. A polynomial number of
+independent samples at that width is covered
+by hybrids. A worst-case solver receives
+\emph{code} and can choose tapes, so this
+indistinguishability alone gives no reduction
+from a solver to a simulator test. Also,
+polynomial size at $m_n$ is much larger.
+Neither converse follows here.
+
+\paragraph{An independent sufficient condition.}
+Suppose some other decision problem has an
+efficient statistical randomized encoding on
+inputs of length polynomial in $n$.
+Write $S_0,S_1$ for its two simulator laws and
+assume privacy at most $2^{-n^\beta}$, with
+$0<\beta<1$. Suppose no circuit of size
+$2^{n^\beta}$ succeeds with probability $2/3$
+on all its promised inputs at each large width.
+Use matching algorithms in the classical or
+quantum setting. Which extra mathematical
+statement would give B?
+
+\newpage
+\begin{proposition}\label{route}
+Suppose a single polynomial-size randomized
+channel $L$ on the encoding outputs at each
+width, independent of the source input, satisfies
+\[
+ \left\| L(S_0)-L(S_1)-
+              \tau(\RefLaw_0-\RefLaw_1)\right\|_{\TV}
+                \le2^{-n^\beta},\qquad \tau\ge1/\poly(n),
+\]
+where the norm is half the sum of absolute masses.
+Then the source lower bound and privacy above
+imply original B.
+\end{proposition}
+\begin{proof}
+A test separating $\RefLaw_0,\RefLaw_1$ by $g$ separates
+the two simulated outputs after the channel by
+at least $\tau g-2^{-n^\beta}$. In fact a
+$[0,1]$-valued score integrates against a
+zero-mass signed law to absolute value at most
+its variation norm. The true encoding of any
+input gives a test mean within $2^{-n^\beta}$
+of its own side after applying $L$. For
+$g>2^{-n^{\beta/2}}$, take a dyadic threshold
+near the midpoint as on page 8. Independent
+repetition gives bounded error on every input
+at size $2^{O(n^{\beta/2})}\poly(n)$, which is
+forbidden. The simulator bound implies B by
+page 3 or the record theorem.
+\end{proof}
+
+This is an output transformation for two
+independent fixed samplers. A variation guarantee
+for the two \emph{individual} outputs would
+suffice, but an arbitrary common law cancels
+in this signed version. The proposition is
+a way to use information about other statistically
+randomized encodings. It still requires a
+specific transformation. No such efficient
+channel is proved for an independent hard pair.
+
+\paragraph{A stronger eligibility cutoff.}
+In Definition~\ref{problem} we can instead use
+\[
+        d_n\ge 2^{-\lceil\, n^{1/j}/\lceil\log_2 n\rceil\,\rceil}
+                        =m^{-o(1)} .
+\]
+This is eventually stronger than $1/m$ but
+weaker than $2^{-n^{\gamma'}}$ for each
+$\gamma'<1/j$. Thus both class membership
+and Theorem~\ref{main} hold with the same
+parameters for this version too.
+\newpage
+\section{Why two arbitrary fixed simulators do not settle this}
+We now strengthen the \href{oracle.pdf}{classical
+oracle comparison}. Here the independent hard
+language itself admits a \emph{perfect} randomized
+encoding. There is only one pair of simulators
+per length, independent of the language input.
+
+\begin{theorem}\label{oracle}
+There exists a classical oracle with the following
+simultaneous properties.
+\begin{enumerate}
+\item Some language on $n$ bits admits a uniform
+perfect randomized encoding in the sense of
+\AR{11}{Applebaum and Raykov, Definition 2 and
+the perfect encoding clause}. At every large
+length, every nonuniform classical oracle circuit
+of size $2^{\lfloor n/20\rfloor}$ or smaller
+has success at most $1/2+2^{-\lceil n/20\rceil}$
+on a uniform input.
+\item The prescribed $\Prog$ problems for
+the walk above are solvable on all promised
+programs by bounded-error polynomial-size
+classical oracle circuits. At the stronger
+cutoff on page 11 the size can be $m^{2+o(1)}$.
+Even the input programs can use oracle gates.
+\end{enumerate}
+\end{theorem}
+
+A proof of the required lower bound for these
+program problems from general hardness of
+$\srep$ that worked relative to every classical
+oracle could therefore not suffice. This does
+not rule out a reduction using additional
+structure of an independent source. It gives
+no ordinary polynomial-time algorithm.
+
+\paragraph{Model.}
+Ordinary circuits have fan-in two. Oracle
+addresses specify a type, dimensions, arguments
+and a bit index. Permit dummy end padding, and
+charge all address wires and gates. In the lower
+bound we can give a whole table entry at once.
+A circuit of size at most $S$ has at most
+$2^{O(S^2\log S)}$ possible descriptions, using
+even a generous list of up to $S$ inputs per
+gate. Nonuniform choices may depend on the
+completed oracle.
+
+\newpage
+\paragraph{Oracle tables.}
+Include the fixed, oracle-independent statistical
+comparison tables for the two reference laws on
+page 2. At each observation report which true
+likelihood is greater, with a fixed rule for ties.
+These tables concern fixed walks. They need no
+access to the input programs or random tables.
+
+Independently for each $n$ let $N=2^n$ and
+choose the following tables.
+\begin{enumerate}
+\item Let $G$ be a uniformly random bijection
+from $\{0,1\}\times\bin^n$ to $\bin^{n+1}$.
+The oracle gives its forward values.
+\item For every $x\in\bin^n$ choose a fresh
+fair bit $b_x$ and an independent uniform
+permutation $\pi_x$ of $\bin^n$. The oracle gives
+\[
+                        F(x,r)=G(b_x,\pi_x(r)).
+\]
+It does not give $\pi_x$ or $b_x$ separately.
+\end{enumerate}
+The language has membership bit $b_x$. The
+encoder uses $F(x,r)$ with uniform $r$.
+The simulators use $G(b,r)$ with uniform $r$.
+They use exactly $n$ coins and their supports
+partition the strings of length $n+1$. Correctness
+is perfect by exhaustive comparison to both
+simulator ranges. The distributional identities
+are exact for every fixed choice of the oracle.
+
+\paragraph{The dependence to be controlled.}
+Different indices use the very same two ranges.
+Revealing the whole row of $F$ at each queried
+index could reveal an entire range to the
+conditioning argument. Instead we keep track
+of only the entries queried. We give the
+deferred sampling details because independence
+of the rows as output tables would be false.
+
+For the analysis record the full $G$ entries
+revealed by direct queries or by calls to $F$.
+Record also the labels and partial permutation
+values used in the latter calls. These additional
+facts are for conditioning only. After any such
+adaptive transcript the remaining values of $G$
+are a uniform completion of the partial bijection,
+and untouched indices have independent untouched
+labels and permutations. This follows step by
+step by drawing the needed partial values on
+demand. At the end of one trial we can reveal its
+input label for conditioning as well.
+
+\newpage
+\begin{lemma}\label{fresh}
+Suppose $a$ entries of $G$ have been revealed
+and $x$ is an untouched index. For a test with
+at most $S$ new queries, with $a+3S<N/2$,
+its conditional chance of giving the correct
+label of $x$ is at most
+\[
+                \frac12+\frac{2Sa}{N}
+                            +\frac{4S^2}{N-a-3S}.
+\]
+\end{lemma}
+\begin{proof}
+Compare two executions on this input with
+labels zero and one. For each label, the first
+$S$ distinct queried tapes on row $x$, in
+order of first use, may be assigned the first
+$S$ positions of an independent uniform random
+ordering of that side's domain. This is
+deferred sampling of the unused permutation,
+even for adaptively chosen tapes. Replace
+those positions by a uniform ordered list of $S$
+\emph{unexposed} positions on that side.
+The cost in variation is at most $Sa/N$
+per world by a union bound.
+
+Under these replacements, couple the two
+lists by assigning the same $S$ fresh distinct
+uniform output strings in order to the two
+hypothetical rows. In either world, conditioned
+on its own list, this is a uniform completion
+of $G$ when the remaining entries are filled
+uniformly from the other unused names. Each
+of these $S$ outputs has a reserved input
+position in the appropriate world. They may
+all be drawn before the test starts.
+
+For a new query outside row $x$, generate any
+needed permutation indices in common and answer
+identically unless the requested $G$ position
+is reserved in either world. A new unreserved
+position can be assigned a fresh common uniform
+output from outside the $S$ reserved values.
+A repeated query uses the stored answer.
+\newpage
+Until an encounter with a reserved position,
+given the common transcript, including the
+exposed nonreserved positions, the still hidden
+lists are uniform among positions avoiding these
+exposures. This follows by induction. The
+outputs at $x$ are assigned in order independently
+of the positions, while each negative encounter
+only removes one candidate and gives a uniformly
+chosen unused output. An indirect query through
+a different row picks its position using that
+row's permutation, independently of the
+reserved positions conditional on its own
+exposed data. Thus each additional query hits
+a reservation in either world with probability
+at most $2S/(N-a-3S)$. Use the union bound
+over $S$ queries. On a hit one may complete
+each world using its own conditional law.
+This coupling and the two list replacements
+give the displayed loose bound even without
+using the factor of two from variation to
+guessing bias.
+\end{proof}
+
+\paragraph{Simultaneous nonuniform bound.}
+Fix all unrelated oracle data and one deterministic
+size-$S$ circuit, with
+\[
+       S=2^{\lfloor n/20\rfloor},\quad
+       d_*=2^{-\lceil n/20\rceil},\quad
+       p=2^{\lfloor n/2\rfloor}.
+\]
+Run that same circuit on $p$ independent uniform
+inputs. Use the exposures above, including the
+correct labels for past trials. The next input
+has already been touched with probability at
+most $p(S+1)/N$. Also $a\le p S$.
+By Lemma~\ref{fresh}, conditional on every
+previous transcript the next success has
+probability at most
+\[
+   \frac12+\frac{p(S+1)}N+\frac{2pS^2}N+
+               \frac{4S^2}{N-pS-3S}
+                    \le \frac12+d_*/4
+\]
+eventually. Iterating conditional exponential
+moments gives the ordinary Bernoulli upper
+tail bound, so the empirical success exceeds
+$1/2+d_*/2$ with probability at most
+$\exp(-\Omega(p d_*^2))$.
+
+\newpage
+But given any \emph{fully fixed} oracle on
+which the circuit's true success exceeds
+$1/2+d_*$, the trials are independent and
+the same empirical event occurs with probability
+at least $1/2$ by Hoeffding. The chance of
+such an oracle for this circuit is therefore
+at most $2\exp(-\Omega(p d_*^2))$.
+Since $p d_*^2=2^{(2/5)n+O(1)}$, the bounds
+remain summable after a union over all circuit
+descriptions. Almost every resulting oracle
+has the asserted eventual guarantee. Fixing
+ordinary coins extends the average bound to
+randomized circuits.
+
+\paragraph{The fixed walk programs.}
+On promised programs, execute the program and
+apply the fixed optimal comparison table.
+On the two possible reference laws its means
+differ by $d_n$. Its actual mean is within
+$\delta_n$ of the corresponding one. Give the
+solver the midpoint to accuracy $1/(16m)$
+as nonuniform advice, or use reference simulations
+to estimate it. On eligible widths
+$O(1/d_n^2)$ repetitions suffice, with the
+repetition count rounded up using the respective
+eligibility cutoff. At the stronger cutoff this
+is $m^{o(1)}$.
+
+An interpreter for a length-$m$ oracle program
+can still have size $O(m^2\log m)$. Use an
+instruction per oracle argument bit, appending
+its value to a register of length $m$ by
+shifting, and an instruction to query that
+register and clear it. Encode queries with a
+delimiter and dummy padding, so the register
+in reverse order of loading can be used as
+a fixed-size oracle address. Allow one padded
+oracle query per instruction, selecting its
+answer only on a query instruction. The whole
+register is updated in linear cost at each
+instruction. Ordinary source-wire selection
+has the same cost as on page 9.
+This proves the upper bound even for programs
+using the oracle and completes
+Theorem~\ref{oracle}. \hfill$\square$
+
+\newpage
+\section{Interpretation}
+There are three separate problems.
+\begin{enumerate}
+\item A test of \textbf{one sample} from the
+two prescribed simulators is the original
+prediction question up to the proved reductions.
+\item A solver on the \textbf{program description}
+must decide the side on every promised
+description. It gets much more access. A lower
+bound for this stronger solver suffices by
+Theorem~\ref{main}. This is a fixed problem in
+the familiar class $\srep$.
+\item The existence of \textbf{some hard problem}
+in $\srep$ gives two simulators for that problem.
+Theorem~\ref{oracle} explains a difficulty with
+using only that abstract property. The missing
+step is to connect the two source distributions
+to the two specific distributions of the walk.
+\end{enumerate}
+
+\paragraph{What the oracle does and does not imply.}
+It rules out a generic classical relativizing proof
+of the lower bound against all polynomial-size
+solvers on these fixed program promises, even
+starting with a hard language admitting a
+perfect encoding. At the stronger cutoff it
+also handles the fixed size exponent of
+Theorem~\ref{main}. The weaker $1/m$ cutoff
+gave polynomial cost without this last size claim.
+
+If at infinitely many widths original B has
+statistical gap larger than $2^{-n^\gamma}$
+for every required exponent in the sense that
+no one exponent bounds all large widths, add
+the optimal B table to the fixed part as in
+the \href[page=9]{oracle.pdf}{earlier comparison}.
+The statistical obstruction then becomes a
+classical oracle obstruction to B itself.
+The separate \href[page=8]{second.pdf}{project
+proof-length hypothesis} would give such a
+statistical obstruction. It is not needed for
+either statement of Theorem~\ref{oracle}.
+
+\paragraph{Open problem.}
+Find a hard statistical randomized encoding
+whose two simulators can be transformed into
+the required signed difference, or otherwise
+justify the specific program lower bound.
+There is no established implication from
+ordinary independent cryptographic assumptions
+to B here. The path from B to Boolean iO uses
+the separate project path and compiler arguments.
+\end{document}

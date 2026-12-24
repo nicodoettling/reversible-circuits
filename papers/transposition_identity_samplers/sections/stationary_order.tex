@@ -1,0 +1,579 @@
+\subsection{One actual step and one order bit}
+\label{subsec:sr-order}
+
+We seek a worst-case lower bound that would explain why the random
+experiment in B is hard. There are two candidates. The first is a
+decision about a single pair of circuits. The second asks which
+of two sampling rules a short program implements. Our results put
+the gap between them,
+\[
+ \underbrace{\mathsf W_0}_{\text{short paths vs.\ disagreement}}
+ \ \overset{?}{\Longrightarrow}\
+ \underbrace{\mathsf W_\star}_{\text{program lower bound}}
+ \ \Longrightarrow\ \mathrm{B}
+ \ \overset{\text{Boolean paths}}{\Longrightarrow}\ \mathrm{iO}.
+\]
+The middle arrow uses a predictor for one order bit to solve the
+program problem on every promised input. We first explain that bit.
+
+How much of a trajectory must one expose to recover the question in B?
+Use the \emph{same} stationary walk as in \eqref{eq:sr-kernel} at even
+$n\ge26$, with $M=2n^4+5$, $T=M^3$ and iid uniform initial gates.
+Products act rightmost first. Take three copies along one run,
+\[
+           X_0 \xrightarrow{\ K_M\ } X_1
+                 \xrightarrow{\ K_M^T\ } X_{1+T}.
+\]
+Apply a public deterministic rule $C$ separately to each copy.
+Exchange the first two outputs with probability $1/2$. Which of
+them came from time one? Score the hidden slot even on ties.
+The first two outputs alone have exchangeable law. It is the
+correlation with the last output that can reveal their order.
+
+Write $K=K_M$, $P=K^T$ and let $\tau$ swap the first two slots.
+Reversibility gives a convenient description of the law with the
+middle word first,
+\begin{equation}\label{eq:sr-triple}
+ \mathcal D_C=\mathcal L\big(C(X),C(X'),C(Y)\big),\qquad
+ X\ \text{iid uniform},\quad X'\gets K(X),\quad Y\gets P(X),
+\end{equation}
+where the two draws are independent given $X$. The other law is
+$\tau\mathcal D_C$. The excess over $1/2$ of the best order
+predictor is half the best absolute acceptance gap. We keep the
+classical nonuniform model and the quantifiers of
+Assumption~\ref{ass:sr-b}. A \emph{stretched} bound means
+$2^{-n^\gamma}$ for some fixed $\gamma>0$, eventually at every
+polynomial size budget. The exponent may decrease in a reduction.
+
+\begin{proposition}[Full words]\label{prop:sr-order}
+Let $g_C(s)$ be the optimal order gap at size $s$. With polynomial
+size overhead $s'=\poly(n,s)$, for ideal finite draws,
+\[
+       \tfrac12\beta_n(s)\le g_{\mathrm{Id}}(s'),
+       \qquad g_{\mathrm{Id}}(s)\le\beta_n(s').
+\]
+Thus hiding the order of the full words is equivalent to B.
+\end{proposition}
+\begin{proof}
+Given the two near words, recover a random explanation of their
+edge. At each mark $i$ the relative weights of hold and redraw
+are $\mathbf1_{\{X=X'\}}$ and $R_i(X,X')$, respectively.
+These weights are symmetric and computable by enumerating the
+$d^4$ possible quadruples. Use the first displayed word, the
+recovered mark and the terminal as input to a B predictor. Accept
+if its answer matches the recovered hold or redraw bit.
+When the first word is the middle one, the prediction is independent
+of a fair bit given that word and the mark. When the second is the
+middle one, this is precisely the B experiment, including redraws
+that do nothing. The two success probabilities differ by half
+the original B gap.
+
+Conversely, on a hold the orders give identical triples. On a
+redraw, condition on the exterior, location and four-gate product.
+The two representatives are independent uniform draws. Insert a
+third independent representative as the start of the remote leg.
+Comparing either original start to this third one costs at most
+$\beta_n(s')$ by simulating the other near word from the marked
+input. Both comparisons use the same intermediate law. The factor
+two cancels the redraw probability $1/2$. Random coins in an
+average-gap comparison can be fixed by averaging. Binary simulation
+can alternatively have total error at most $2^{-n^2}$.
+\end{proof}
+
+\paragraph{What a wire record forgets.}
+The record $\mathcal R(x)$ gives, on each wire, the ordered list
+of full gate names touching it. It does not specify a global clock.
+For example two consecutive gates on disjoint triples of wires can
+be interchanged without changing any list. Identify each occurrence
+of a repeated name by its occurrence number. The lists impose a
+partial order on these occurrences. Compatible words are exactly
+its linear extensions. To transform one extension into another,
+move the next required occurrence left through the current prefix
+of unmatched occurrences. Every crossed occurrence is incomparable
+and therefore disjoint. This takes at most $\binom M2$ legal swaps
+and preserves the permutation on every state. Greedily taking the
+least or greatest available gate gives the two lexicographic extremes.
+
+The record can still lose information relevant to the next step.
+An interchange of disjoint gates can change which gates are together
+in a window. Even at stationarity, conditioning on a near record
+and its successor may bias the hidden interleaving.
+
+\begin{proposition}[One extra bit per record]\label{prop:sr-representative}
+Using the whole-record comparison and the short-seed estimate
+specified below, there is a uniform polynomial-time rule $C_n$ with
+\[
+   \mathcal R(C_n(x))=\mathcal R(x),\qquad C_n(C_n(x))=C_n(x)
+\]
+for which hiding the order in \eqref{eq:sr-triple} is equivalent
+to B. Each record has at most two outputs, its two extremes.
+For this spacing only the first displayed word's extra bit on
+a tie of the near records is needed. A variant permits the second
+extreme only on records of iid mass at most
+$2^{-\lceil\log_2 n\rceil^2}+1/n!$.
+\end{proposition}
+\begin{proof}
+We give the reduction and identify the inputs to it. Write $J$ for
+uniform filling at a fixed record and $S$ for the kernel that rejects
+exactly those proposals of $K$ changing the record. Put
+\[
+ H=2^{\lceil\log_2(n^{32})\rceil},\qquad
+ A=H^{-1}\sum_{j=0}^{H-1}S^j,\qquad
+ q_z(x)=\Pr_{v\gets K(x)}[\mathcal R(v)=z].
+\]
+The \href[page=3]{../../experiments/20261224-112407-canonical-step-complexity/ties.pdf}
+{restricted walk estimate} gives
+$\max_x\TV(S^H(x,\cdot),J(x,\cdot))\le2^{-n^2}$ eventually.
+It uses only mixing within a record by adjacent disjoint swaps.
+The \href[page=7]{../../experiments/20261223-104404-quantitative-hiding-and-search/whole.pdf}
+{whole-record comparison} identifies B with order hiding after
+drawing the near neighbor from an \emph{independent uniform filling}
+of the middle record. We use this modified experiment only in the proof.
+
+For a test $f$ on records write $a=\mathcal R(X)$, $c=\mathcal R(Y)$,
+$h(a,z,c)=f(a,z,c)-f(z,a,c)$. The signed order gaps without and
+with that independent filling are
+\[
+ g_0=\mathbb E\sum_z q_z(X)h(a,z,c),\qquad
+ g_1=\mathbb E\sum_z (Jq_z)(X)h(a,z,c).
+\]
+Choose a uniform slot on a public polynomial list of $L$ candidates
+containing every possible next record. One can enumerate the old
+and new quadruples and the cut counts on at most 24 affected wires.
+Pad the list and score only the first copy of each valid candidate.
+On ties of the near records, give a bit of mean $(Aq_z)(u)$ for
+the first displayed word $u$ and the selected candidate $z$.
+Score the bit times $h(a,z,c)$, with zero off ties. If $g_b$ is the
+difference of mean scores between the two orders, then
+\[
+ Lg_b=\mathbb E\sum_z h(a,z,c)((I-S)Aq_z)(X)
+     =H^{-1}\mathbb E\sum_z h(a,z,c)((I-S^H)q_z)(X).
+\]
+Indeed the accepted proposals give exactly the difference of the
+two bit means, and a rejected proposal contributes zero.
+The row estimate applied to the bounded sum gives
+\begin{equation}\label{eq:sr-tie}
+             |g_1-g_0+LH g_b|\le 2^{1-n^2}.
+\end{equation}
+
+To make the bit deterministic, sort the wires by their first $n$
+control or target roles. Missing or tied profiles have probability
+$e^{-\Omega(n)}$ under the iid law. On success, normalize the names
+by that sort. Conditional on the normalized trajectory the rank
+of the original naming is uniform among $n!$ choices by symmetry.
+On a near tie both words use the same sort. The
+\href[page=4]{../../experiments/20261224-112407-canonical-step-complexity/retraction.pdf}
+{short-seed estimate} implements the bit with
+$O((n^{1/3}+\log n)\log n)$ seed bits and mean absolute error
+at most $2^{-\lceil n^{1/3}\rceil}$ over uniform words in each record.
+It approximates the mean, without having to sample the whole
+conditional trajectory. Use the rank to select the slot and seed
+by interval subdivision. In the reduction rename the normalized
+triple uniformly afresh before calling $f$. Rounding costs at most
+the number of seed and slot choices divided by $n!$. To bound the
+mean error, drop the tie indicator and use the iid marginal of
+the first word separately in each order.
+
+On good profiles return the extreme indicated by the bit, fixing
+inputs already at either extreme. The latter exception has probability
+$e^{-\Omega(M)}$ since each of $\lfloor M/2\rfloor$ independent pairs
+has a constant chance of admitting a disjoint swap in either prescribed
+direction. With failed profiles use the least word throughout the
+record. Thus one
+can recover the bit to the required accuracy and the rule is
+idempotent. Equation~\eqref{eq:sr-tie} proves the difficult direction.
+The other follows by postprocessing Proposition~\ref{prop:sr-order}.
+
+For the \href[page=14]{../../experiments/20261224-112407-canonical-step-complexity/retraction.pdf}
+{sparse variant}, use just the first fraction
+$p=2^{-\lceil\log_2 n\rceil^2}$ of ranks, rescaled to the full
+interval. Outside that range always return the least word. The
+signed score is multiplied by $p$ up to the preceding errors.
+Dividing by $p$ preserves stretched bounds. This is a comparison
+of expectations and requires no waiting for a rare trial.
+\end{proof}
+
+The map refines the wire record. Whether the three raw records
+alone suffice at these exact times is open. The sparse variant
+is negligibly close to reporting raw records at ordinary
+inverse-polynomial precision. That error can exceed the stretched
+bound required in \eqref{eq:sr-security}.
+
+\subsection{Which worst-case decision could imply security?}
+\label{subsec:sr-program}
+
+\paragraph{The posterior at a single observation.}
+For a supported displayed triple $v$ let $\theta(v)$ be the
+conditional probability that the first entry came from time one.
+A predictor that answers first with probability $p(v)$ has excess
+success exactly
+\[
+        \mathbb E_v (2p(v)-1)(\theta(v)-1/2).
+\]
+There are two distinct complexity questions here. One asks for
+the sign of $\theta(v)-1/2$ at a specified $v$. The other asks
+for a nontrivial value of this expectation under the actual walk.
+
+For the ideal walk, the
+\href[page=11]{../../experiments/20261224-112407-canonical-step-complexity/retraction.pdf}
+{posterior comparison} gives an author proof of $\mathsf{PP}$-completeness
+of the first decision for the representatives and also for raw records.
+Accept strictly above $1/2$ and reject ties and unsupported inputs.
+Membership follows by counting the two orders on a common denominator.
+Each attempt can use denominator $2(M-3)(d^4)!$ of polynomial bit
+length. A strict comparison of the two resulting integer counts is
+a majority decision. The
+\href{../../experiments/20261224-112407-canonical-step-complexity/single.pdf}
+{many-one reduction} encodes a majority circuit in a comparison of
+two ratios of linear-extension counts. The
+\href[page=12]{../../experiments/20261224-112407-canonical-step-complexity/majority.pdf}
+{walk construction} turns the sign into a preference between the
+two orders. In the uninterrupted walk each middle word has an extra
+weight, its probability of reaching the other near record. Exchanging
+two distinguished gates pairs those weights, and the leading
+antisymmetric term has constant sign across the first fiber.
+Both orientations have positive mass and the reduction can ensure
+$|\theta(v)-1/2|\ge 2^{-n^\gamma}$ for any fixed $\gamma>0$.
+These counting arguments await independent review. The constructed
+instances prescribe a long suffix. An iid root has that suffix with
+probability $d^{-\text{suffix length}}$. Their worst-case hardness
+gives no lower bound for average prediction.
+
+\paragraph{A circuit with two possible explanations.}
+We instead ask for a decision on an ordinary Boolean circuit $U$.
+The point of its controls is to let a solver sample one output of
+\emph{any} promised circuit. We will choose public coins so that a
+test with an average order gap then works on \emph{every} such $U$.
+
+Use either full words $C=\mathrm{Id}$ or the fixed representative
+of Proposition~\ref{prop:sr-representative}. Let $D$ be a
+deterministic circuit implementing \eqref{eq:sr-triple} on a tape
+of $t=n^b$ bits, with a sufficiently large integer $b$. Write
+$\mathcal D$ for its fair-tape law. Use total variation error at
+most $2^{-n^2}$ and preserve the support. For example, split
+$n^3$ independent bits per elementary draw into consecutive
+intervals of as equal sizes as possible, then pad the tape.
+Every legal choice has positive mass at large widths.
+
+Fix rational $0<\alpha<1$, $k=\lfloor n^\alpha\rfloor$, an integer
+$a>b+2$ and a sufficiently large fixed integer $A$. Put $m_0=2n^{a+1}$.
+The public data specify a polynomial of degree less than $m_0$ over
+a binary field of degree the least power of two at least $\max(k,t)$.
+Use a fixed \href[page=5]{../../experiments/20261224-112407-canonical-step-complexity/retraction.pdf}
+{tower basis}. Evaluate on the zero-padded control $r\in\bits^k$
+and keep the first $t$ bits, writing $F(r)=(u,b_*)$ with one last
+bit $b_*$. The list of coefficients includes leading zeros.
+
+\begin{definition}[Boolean promise]\label{def:sr-program}
+Given $1^n,F$ and a circuit $U$ of description length at most
+$n^A$, decide which identity holds for \emph{every} $r$.
+\begin{align*}
+ \text{Case 0}\quad &U(r)=D(F(r)\oplus h(r)),\\
+ \text{Case 1}\quad &U(r)=\tau^{b_*}V(r,u).
+\end{align*}
+The private Boolean circuits $h$ or $V$ have descriptions of length
+at most $n^a$. They may depend on $F$ and are withheld. In case 1
+the triple $U(0^k)$ must consist of valid words whose first and
+last entries disagree on some state. Outputs have fixed lengths.
+At other controls extend any test arbitrarily to malformed strings.
+\end{definition}
+
+The label is well defined. At control zero, case 0 admits a path
+from the first word to the last of at most $T+2\binom M2$ edits,
+including conversion to representatives. In case 1 a disagreement
+input witnesses the answer. Thus the decision belongs to both
+promise $\mathsf{NP}$ and promise $\mathsf{coNP}$. The witnesses
+certify the answers under the promise. Certifying the identities
+themselves by short extended resolution proofs gives a
+\href[page=5]{../../experiments/20261224-112407-canonical-step-complexity/boolean.pdf}
+{restriction to two disjoint NP sets}.
+
+\begin{assumption}[Worst-case program bound $\mathsf W$]\label{ass:sr-program}
+For some fixed admissible parameters and $\eta>0$, for each
+integer $j\ge1$ and all sufficiently large even $n$,
+\[
+ \boxed{\quad
+ \forall F\quad \forall L,\ |L|\le n^j\quad
+ \exists\ \text{promised }U\qquad
+ \Pr[L(1^n,F,U)\text{ correct}]<\tfrac12+2^{-n^\eta}.
+ \quad}
+\]
+The solver is a randomized nonuniform circuit. Only its coins are
+random in this probability. The public choice may be hardwired
+before the solver receives $U$.
+\end{assumption}
+
+\begin{theorem}[From an average gap to a worst-case solver]\label{thm:sr-program}
+The bound $\mathsf W$ implies B. For full words this direction
+requires only Proposition~\ref{prop:sr-order}. For the representatives
+it uses Proposition~\ref{prop:sr-representative}. Neither implication
+uses security of an obfuscator.
+\end{theorem}
+\begin{proof}
+Orient an order test $f$ so that for $q(v)=f(v)-f(\tau v)$
+we have $g=\mathbb E_{\mathcal D}q\ge0$. Use mean acceptance for
+a randomized test. At a fixed control replace $F(r)$ temporarily
+by a fresh fair tape. In case 0 the mask is a fixed translation,
+so the mean of $q$ is $g$. In case 1 the last bit is independent
+of $V(r,u)$ and the mean is zero by antisymmetry. These are
+calculations for a fresh tape. At a fixed $F$ the last bit is
+determined by $r$.
+
+Choose coefficients uniformly. By polynomial interpolation any
+$m_0$ evaluations at distinct controls give independent uniform
+tapes. For one fixed private circuit let $Z_r$ be the corresponding
+score centered at its fresh-tape mean. Then $|Z_r|\le2$.
+Put $R=2^k$ and $\delta=R^{-1/4}$. In the $m_0$th power of
+$\sum_r Z_r$ all terms having an index occurring once have zero
+expectation. The others use at most $m_0/2$ indices. Listing those
+indices with padding and then their positions bounds their number
+by $R^{m_0/2}m_0^{m_0}$. Markov's inequality and a union bound give
+\begin{equation}\label{eq:sr-list}
+ \Pr_F\!\left[\exists h\text{ or }V:
+      \left|R^{-1}\sum_r Z_r\right|>\delta\right]
+ \le 2^{n^a+2}(2m_0/R^{1/4})^{m_0}<2^{-n^a}
+\end{equation}
+eventually. One public choice therefore works even for private
+circuits chosen after the list is known. There is no union bound
+over $U$.
+
+For that choice evaluate $U$ on one uniform control. A sign of
+mean $q(v)$ uses a fair bit $B'$ and one test bit $J'$ on
+$\tau^{B'}v$, returning $(-1)^{B'}(2J'-1)$. With probability
+$1/2$ use this sign on $U(r)$, with probability $1/4$ use the
+opposite sign on a fresh $\mathcal D$ sample, and otherwise
+use a fair sign. Answer case 0 for positive. The mean is within
+$\delta/2$ of $g/4$ or $-g/4$, respectively. On every promised
+input at this $F$,
+\begin{equation}\label{eq:sr-solver}
+       \Pr[\text{correct}]\ge \tfrac12+g/8-2^{-k/4}/4 .
+\end{equation}
+This needs no estimate of $g$. A gap exceeding $2^{-n^\zeta}$
+infinitely often at any one polynomial budget, for fixed
+$0<\zeta<\min(\alpha,\eta)$, would contradict $\mathsf W$.
+Rounding the sampler changes the gap by at most $2^{1-n^2}$.
+The order comparison proves the claim.
+\end{proof}
+
+A more conventional sufficient lower bound rules out success
+$2/3$ on every instance at size $2^{n^\xi}$ for some $\xi>0$
+at each public choice. Majority of $O(2^{2n^\eta})$ independent
+trials contradicts it for $0<\eta<\xi$ if $\mathsf W$ fails at
+that margin. A polynomial-size bounded-error lower bound alone
+would only exclude inverse-polynomial gaps by this argument.
+
+\subsection{One prescribed public list and the missing transfer}
+\label{subsec:sr-fixed}
+
+The order of quantifiers in Assumption~\ref{ass:sr-program} matters.
+Hardness for an unspecified difficult coefficient list would allow
+a predictor to work on every other list. There is nevertheless a
+single sequence of public lists that suffices. Here is a rule
+independent of the walk.
+
+Fix a deterministic universal binary interpreter with read-only
+program and length input, write-only output, and polynomial space
+overhead for each fixed algorithm. Allow a fixed program prefix
+followed by data. For list length $\ell$ let $c_\ell$ be the
+lexicographically first $\ell$-bit string that no program shorter
+than $\ell$ prints and halts on, given $\ell$, within
+$\ell^{\lceil\log_2\ell\rceil}$ work bits. There are fewer programs
+than strings. Bounded simulation with a configuration counter
+computes this choice, stopping also on excessive output. This
+particular rule cannot run in polynomial time, since its own code
+would then fit both bounds eventually. Supply the list as public
+advice, which is of polynomial length. Write $\mathsf W_\star$ for
+Assumption~\ref{ass:sr-program} restricted to that list at each
+width, and $\mathsf W_0$ for the restriction to the zero polynomial.
+
+\begin{corollary}[One list suffices]\label{cor:sr-fixed}
+$\mathsf W_\star$ implies B. The implication also holds almost surely
+if a uniform list is drawn once per width and the sequence is fixed
+before any instances are supplied.
+\end{corollary}
+\begin{proof}
+At a fixed order-test budget $n^j$, choose the lexicographically
+first test of maximum oriented gap. Enumerating all tests and
+summing over the tapes of $D$ selects it in polynomial space for
+this fixed $j$. For that test membership in the exceptional set
+of \eqref{eq:sr-list} is decidable in polynomial space by enumerating
+private descriptions and controls. One may round $\delta$ up to
+$2^{-\lfloor k/4\rfloor}$ for dyadic comparisons. If $c_\ell$ were
+exceptional, its index among exceptional lists would take only
+$\ell-n^a$ bits. Including $n$ and the fixed decoder costs
+$O(\log n)$ more bits. The decoder's polynomial space fits the
+stated budget eventually, a contradiction. This argument works
+for any fixed polynomial-space choice of a test. It suffices to
+preserve the maximizing test at each budget. Only the proof
+enumerates tests, while the solver uses one as nonuniform advice.
+
+For random lists the probability of any failure at $n\ge N$
+is at most $\sum_{n\ge N}2^{-n^a}$ for each budget. Let $N$ grow
+and take a countable union over budgets and formats. Applying
+\eqref{eq:sr-solver} proves both claims.
+\end{proof}
+
+\paragraph{The zero list has an elementary meaning.}
+For two length-$M$ words $p,q$, promise exactly one of
+\begin{align*}
+ &\exists x,y:\ C(x)=p,\ C(y)=q,\quad
+          x\text{ reaches }y\text{ in at most }T\text{ edits},\\
+ &\exists z\in\bits^n:\ p(z)\ne q(z).
+\end{align*}
+For full words these are short paths versus disagreement.
+Both sets are in $\mathsf{NP}$ and they are disjoint. A path
+certifies equality, though equality need not give a short path.
+
+\begin{proposition}[Endpoint decision]\label{prop:sr-zero}
+At $F=0$ the Boolean promise and the endpoint decision reduce to
+each other at the same width and success probability. At any $F$
+the Boolean promise still reduces to the endpoint decision.
+Consequently $\mathsf W_\star\Rightarrow\mathsf W_0$.
+\end{proposition}
+\begin{proof}
+Keep the first and last words of $U(0^k)$. In case 0 the tape
+witnesses the first alternative and in case 1 we have the second.
+Conversely at $F=0$ output the constant circuit $(p,p,q)$. For a
+disagreement choose $V$ constant. For the other case start at
+$x$, hold on the near step and follow the path to $y$ with extra
+holds on the remote leg. Some tape realizes this by support.
+The private mask prints that tape. The reduction only copies $p,q$,
+without needing the path or the tape.
+\end{proof}
+
+\begin{proposition}[How many initial records are necessary?]
+\label{prop:sr-many-records}
+At the prescribed list, for all sufficiently large widths, a case 0
+program must display at least $2^k/(m_0-1)$ distinct first wire
+records as $r$ varies. This holds without a security hypothesis.
+\end{proposition}
+\begin{proof}
+In a wire record a possible first gate must head all three of its
+lists. Distinct possibilities are disjoint. After any legal prefix
+the same argument applies, so there are at most
+$\lfloor n/3\rfloor^M$ fillings. Since $C$ preserves records, the
+mass of any first record under the binary sampler is at most
+$(n/(3d))^M+2^{-n^2}\le 2^{1-n^2}$ eventually.
+At $m_0$ distinct controls, for a fixed private mask and random
+coefficients, the tapes are independent. Condition on the first
+record. The probability that all the others agree with it, summed
+over masks and ordered choices of controls, is at most
+\[
+           2^{n^a+1+km_0+(1-n^2)(m_0-1)}<2^{-n^a}.
+\]
+Existence of such a collision is decidable in polynomial space
+by enumeration. The same index argument as in
+Corollary~\ref{cor:sr-fixed} excludes it for $c_\ell$.
+Thus each record accounts for at most $m_0-1$ controls.
+\end{proof}
+
+\begin{question}[Transferring worst-case hardness]\label{q:sr-transfer}
+Does $\mathsf W_0$ imply $\mathsf W_\star$? In particular, can
+one transform endpoint instances into programs at the prescribed
+list, preserving their labels with polynomial overhead and sufficient
+success margin?
+\end{question}
+A positive answer would turn a worst-case lower bound for short
+paths versus disagreement into B. Even allowing every interleaving
+of a fixed record cannot meet Proposition~\ref{prop:sr-many-records}.
+The obstruction concerns this construction. The general implication
+is open.
+
+\subsection{What the reverse direction costs}
+\label{subsec:sr-return}
+
+The worst-case program question can be calibrated against B.
+Let $\mathsf H$ assert that for some $\kappa>0$, at each polynomial
+budget and every sufficiently large bound $s$, no randomized
+nonuniform circuit decides circuit satisfiability with success
+at least $1/2+2^{-s^\kappa}$ on \emph{every} padded input of
+description length and input arity at most $s$.
+
+\paragraph{Conditional comparison.}
+With the Boolean paths and quantitative release of
+Theorems~\ref{thm:sr-boolean} and~\ref{thm:sr-io}, and allowing
+fixed parameters to change, the
+\href[page=5]{../../experiments/20261224-112407-canonical-step-complexity/boolean.pdf}
+{program comparison} gives
+\[
+  \boxed{\quad \mathsf W\ \Longleftrightarrow\
+          \mathsf W_\star\ \Longleftrightarrow\
+          (\mathrm{B}\ \land\ \mathsf H).\quad}
+\]
+For the forward implication to $\mathsf H$, on control zero
+form a circuit testing disagreement of the first and last outputs
+on its input state. Satisfiability decides the case. Its size fits
+$n^D$ for a fixed integer $D$. Given an arbitrarily large SAT
+bound $s$, take $n=2\lfloor s^{1/D}/2\rfloor$. A solver violating
+$\mathsf H$ for $\kappa<\eta/D$ infinitely often would violate
+$\mathsf W_\star$. Corollary~\ref{cor:sr-fixed} supplies B.
+
+Here is the structure of the longer converse. The
+\href[page=5]{../../experiments/20261224-112407-canonical-step-complexity/compiler.pdf}
+{two-width argument} first produces a different-permutation
+sampler. At smaller width draw ordinary endpoints. Compile the
+predicate verifying a short path between them together with a
+pattern test, and multiply by the inverse compilation of zero.
+Insert this word by deleting equal pairs as in
+\eqref{eq:sr-prefix-cost}, with a change of one gate on failure.
+The predicate is satisfiable on every sampled pair, so the resulting
+terminal differs in product. To compare the laws, use the same
+insertion at the smaller width with an arbitrary SAT instance.
+A satisfiable instance gives unequal inner products and hence an
+identically zero outer path predicate. An unsatisfiable instance
+gives the ordinary inner law up to the B comparison. A gap between
+the two outer laws would therefore decide SAT with small bias.
+This uses B at both widths. The sampler here differs from the
+balanced distribution of Section~\ref{subsec:sr-equivalence}.
+
+Generate the near word as usual and add a final fair swap to the
+unequal sampler. The swap on the equal side is hidden by the order
+comparison. The two samplers now have disjoint supports and
+computationally hidden labels under $\mathrm B\land\mathsf H$.
+The \href[page=8]{../../experiments/20261224-112407-canonical-step-complexity/public.pdf}
+{mask and program argument} derives a generator by hashing these
+samplers. A binary tree of generator calls supplies a small private
+mask. Changing the sampler at one control uses the sibling keys
+on its path to evaluate all other controls. Obfuscation obtained
+from B hides the equivalent changes of implementation. At the
+exceptional control one can replace the mask value by fresh coins,
+change the sampler, and reverse the mask replacement. Taking
+$\alpha$ sufficiently small absorbs the cost of $2^k$ such changes.
+If the mask has last bit $h_1(r)$, the unequal program can apply
+that swap internally and leave the final swap by $b_*$ to the
+public rule. This gives hard distributions supported on the two
+promised cases for each $F$. This converse already uses the
+obfuscator. Theorem~\ref{thm:sr-program} does not.
+
+\paragraph{When can one omit the SAT premise?}
+The \href[page=3]{../../experiments/20261224-112407-canonical-step-complexity/robust.pdf}
+{common-output argument} shows that, under the same compiler inputs,
+$\mathrm B\land\neg\mathsf H$ implies
+$\mathsf{coNP}\subseteq\mathrm{r.o.}\mathsf{NP}$. Here a single NP
+verifier for each language is correct on all inputs at every length
+in intervals $[m,m^j]$ for arbitrarily large $m$ and each fixed $j$.
+Indeed a SAT query asks whether a given output can be a release
+of the first circuit. If an equivalent second circuit has disjoint
+release support, small SAT bias gives a release gap. Padding makes
+this apply across the intervals. More precisely, for a release at scale
+$t$ with gap $2^{-t^\theta}$, let $t^D$ bound the SAT query size.
+For each fixed $j$, take $\kappa<\theta/(2jD)$ and a violating SAT
+bound $s$. For $m=\lfloor s^{1/(2jD)}\rfloor$ and $t\in[m,m^j]$,
+we have $t^D\le s$, $s\le(2t)^{2jD}$ and $s^\kappa=o(t^\theta)$.
+The padded solver fits polynomial size in $t$, and its bias exceeds
+the release bound. Thus equivalent circuits there
+have a common output, and two tapes giving it certify equivalence
+by exact correctness. Comparing a witness verifier with zero
+gives the claimed containment.
+
+Consequently, under the additional separation
+$\mathsf{coNP}\not\subseteq\mathrm{r.o.}\mathsf{NP}$, stronger than
+$\mathsf{NP}\ne\mathsf{coNP}$, the conditional comparison identifies
+$\mathsf W_\star$ with B alone. Neither this separation nor
+$\mathsf H$ alone is known to imply B. The route to iO still needs
+an independent lower bound and the compiler paths. The
+\href{../../experiments/20261224-112407-canonical-step-complexity/guide.pdf}
+{proof guide} and
+\href{../../experiments/20261224-112407-canonical-step-complexity/report.md}
+{claim ledger} identify the auxiliary author proofs and finite
+checks. Independent mathematical review remains pending.

@@ -1,0 +1,517 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One last step and one first step}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Pair}{\mathcal A}
+\newcommand{\rt}[2]{\href[page=#1]{roots.pdf}{#2}}
+\newcommand{\prev}[2]{\href[page=#1]{second.pdf}{#2}}
+\newcommand{\Sort}{\operatorname{front}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\dd}{\mathcal D}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\adv}{\operatorname{Adv}}
+\newcommand{\egap}{\operatorname{gap}}
+\begin{document}
+{\LARGE\bfseries\color{ink}One last step and one first step\par}
+{\large A sufficient sampling question for Assumption B\par}
+
+\status{Two starting words}
+Choose the original iid circuit $x$ and its uniform mark $i$.
+Move the first $q$ aligned equal pairs in $x$ to the
+front to get $u$. This only changes the positions of
+cancelling pairs. The two words have the same gates
+and compute the same permutation.
+
+\status{One private fair bit $b$}
+Generate two independent trials given $(x,i,b)$.
+\begin{enumerate}
+\item From $u$, run the ordinary walk for $T$ attempts
+to obtain $z$. Make \textbf{one more ordinary attempt}
+to obtain $z'$. Show the ordered pair $v=(z,z')$
+if $b=1$ and $v=(z',z)$ if $b=0$.
+\item From $x$, run the ordinary walk for $T$ attempts
+to obtain $y$. Only if $b=0$, force a redraw of window
+$i$ \textbf{before} those attempts.
+\end{enumerate}
+The second trial is exactly B. All the displayed words
+are complete and compute the same permutation.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.89\linewidth}{
+Given $x,i$ and the supplied pair $v$, can we generate
+just $y$ with the right joint distribution? No walk
+history, private bit, or additional copy of the input
+is supplied. The pair $v$ must be retained exactly.}}
+\end{center}
+
+\begin{theorem}\label{top}
+Under the \rt{4}{two worst-case proof hypotheses and project
+dependencies}, a polynomial-size sampler with the
+accuracy on page~\pageref{sampling} implies Assumption B.
+A weaker estimate involving two generated outputs suffices.
+\end{theorem}
+
+\status{Open step}
+We do not know this sampler for the actual walk.
+The \hyperref[small]{short-message theorem} rules out
+implementations that use the pair only to select one
+of a short list of options, including sending a proposed
+bit and then running a fresh walk. The positive implication
+does not by itself establish security.
+
+\newpage
+\section{Exact experiment and required accuracy}\label{sampling}
+Use even $n\ge26$ and all $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls.
+Products act rightmost first on all states. Take the
+iid uniform law $\pi$ on $M=2n^4+5$ gates. Write
+$w=M-3$, $T=M^3$ and
+\[
+  K=\tfrac12 I+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+Here $R_i$ redraws four consecutive gates uniformly
+at their product, including self. There is no wraparound.
+
+Choose constants $0<\alpha<1/10$ and $\tau>2\alpha$.
+Use $q=\lfloor n^\alpha\rfloor$. The \rt{10}{sorting map}
+$u=\Sort(x)$ moves the first $q$ equal doublets
+among slots $(1,2),(3,4),\ldots$ to the front, preserving
+their order and all remaining letters in order. If
+there are too few, use $u=x$. The exceptional mass
+is $e^{-\Omega(n)}$. This is computable by at most
+$qM$ legal slides.
+
+Let $\mathcal L$ be the true joint law of $(x,i,v,y)$
+on page 1. Its public input marginal is easy to sample.
+The \textbf{sampling premise} is the existence of
+nonuniform polynomial-size randomized circuits $S$
+with
+\begin{equation}\label{tv}
+   \TV\bigl(\mathcal L,\,
+         \mathcal L_{x,i,v}\,S(y\mid x,i,v)\bigr)
+             \le 2^{-n^\tau}
+\end{equation}
+at all sufficiently large even widths. The second law
+keeps its first three entries unchanged. Marginalizing
+out $v$ in this requirement would make it trivial.
+No security against tests is part of the premise.
+
+The conclusion B compares the two laws of $(x,i,y)$,
+respectively with and without a forced redraw.
+For one fixed $\gamma>0$ the absolute gap of every
+nonuniform polynomial-size test must be at most
+$2^{-n^\gamma}$ eventually at all even widths.
+The theorem applies to classical or quantum circuits
+on the displayed classical words, using the corresponding
+separation premise. Quantum circuits use a fixed finite
+gate set and clean ancillas.
+
+\newpage
+\section{Why the two trials fit together}
+For fixed $x,i$, write $p(z)=K^T(u,z)$.
+The chronological pair has law $p(z)K(z,z')$.
+By symmetry of $K$, the displayed pair has law
+\[
+   \omega(z,z')=\tfrac12(p(z)+p(z'))K(z,z'),\qquad
+   \theta(z,z')=\Pr[b=1\mid x,i,v]=\frac{p(z)}{p(z)+p(z')}.
+\]
+These definitions of $\omega,\theta$ are local to the
+present note. Use the formula only on support.
+Ties have posterior $1/2$. Enumerating all choices
+in the last attempt only gives $K(z,z')$. This factor
+cancels from the posterior.
+
+Write $P_1=K^T(x,\cdot)$, $P_0=(R_iK^T)(x,\cdot)$.
+The ideal output given the pair is
+\begin{equation}\label{ideal}
+         S_*(v)=\theta(v)P_1+(1-\theta(v))P_0.
+\end{equation}
+For a test $f$ of the second trial let
+$a_j=P_j f$ and $\Delta=a_1-a_0$. Suppress $x,i$
+in $f$ as they are fixed here. Then
+\[
+             S_*(v) f=a_0+\Delta\theta(v).
+\]
+Consequently a weak advantage on the second trial
+makes the mean response to a correct sample informative
+about the local order on the first. The proof has to
+use this at many rare inputs. Two features of
+\eqref{tv} are essential: the exponentially small
+\emph{mean} sampling error pays for the rare inputs,
+and the precision needed in the numerical response
+only scales as an inverse polynomial in the number
+of queries, times the weak test gap.
+
+\paragraph{Exact sampling with postselection.}
+One can always make an independent pair from $u$
+including its random order bit, keep it only upon
+exact equality with $v$, and use the accepted bit for
+the second trial. The acceptance probability is
+$\omega(v)$, with no polynomial lower bound here.
+This describes the conditional law exactly. Efficient
+simulation after observing the pair remains the problem.
+
+\newpage
+\section{A weaker statistical condition}\label{two}
+Let $v^*$ denote the pair in reverse order. Define
+\[
+  h(v)=2\theta(v)-1,\qquad \nu=(P_1-P_0)/2,\qquad
+  U_v=\tfrac12(S(v)-S(v^*)).
+\]
+For an exact conditional sampler $U_v=h(v)\nu$.
+In general consider the following signed measure on
+\emph{two outputs}:
+\[
+         B_{x,i}=\E_{v\sim\omega}
+              (U_v-h(v)\nu)\otimes(U_v-h(v)\nu).
+\]
+The weaker premise requires only
+\begin{equation}\label{weak}
+        \E_{x,i}\|B_{x,i}\|_1\le 2^{-n^\tau},
+       \qquad \|\rho\|_1=\sum|\rho|.
+\end{equation}
+This matrix is positive semidefinite. For any one
+bounded test $0\le f\le1$ it gives
+\[
+       \E_\omega\bigl(U_v f-\tfrac12\Delta h(v)\bigr)^2
+            = B_{x,i}(f,f)\le \|B_{x,i}\|_1.
+\]
+Only the antisymmetric part of the output matters.
+
+\paragraph{Which distributions must be compared?}
+Write $C=\E_\omega U_v\otimes U_v$, $A=\E_\omega h(v)U_v$
+and $\xi=\E_\omega h^2$. Then
+\[
+          B_{x,i}=C-A\otimes\nu-\nu\otimes A
+                               +\xi\nu\otimes\nu .
+\]
+The terms in $C$ use two independent executions on the
+same pair or on opposite orders. Also $A$ is just the
+mean $U_v$ on a chronological pair since $U$ is odd.
+The only coefficient needing unknown probabilities is
+\[
+        \xi=\tfrac12\sum_{z,z'}K(z,z')
+                    \frac{(p(z)-p(z'))^2}{p(z)+p(z')},
+\]
+with zero at a zero denominator. This is a scalar
+property of the ordinary walk. It need not be supplied
+to the procedure or computed in the proof. Neither
+\eqref{weak} nor its definition quantifies over tests.
+
+\newpage
+\paragraph{Comparison to joint simulation.}
+For $e(v)=\TV(S(v),S_*(v))$ the residual satisfies
+$\|U_v-h(v)\nu\|_1\le e(v)+e(v^*)\le2$. Thus
+$\|B_{x,i}\|_1\le 4\E_\omega e$ by exchange symmetry
+and the tensor triangle inequality. Condition~\eqref{tv}
+implies~\eqref{weak} after decreasing $\tau$ slightly,
+still keeping $\tau>2\alpha$.
+No lower bound on $\xi$ is required. The
+\href[page=8]{moments.pdf}{orthogonal-vector example}
+illustrates how retaining a whole input can be much
+more restrictive than comparing generated outputs.
+
+\section{A fixed starting word and the last ordinary edge}
+Use the constants and proof hypotheses of the
+\rt{5}{fixed starting word theorem}. For clarity,
+its first premise supplies superpolynomial local
+refutation lower bounds at every sufficiently large
+size. Its second excludes size-$2^{r^\lambda}$ separation
+between satisfiable systems and those with local
+refutations of size at most $r$ at every large
+budget $r$. Put
+\[
+ l=\lceil n^{2\alpha}\rceil,\quad G=2^{-l},\quad
+ \eta=n^{-60}.
+\]
+Take $D$ as in that proof, $D/A_0<\alpha/2$ and
+\[
+ r=\lfloor n^{1/A_0}\rfloor,\quad
+ k=\lfloor r^{\lambda/4}\rfloor,\quad
+ L=\lceil 2^k r^{D+1}\rceil,\qquad
+ \gamma=\lambda/(8A_0).
+\]
+By the \rt{10}{positive-semidefinite return estimate},
+except for iid $x$ of mass at most $G^{1/2}$ the
+word $u$ starts with $q$ equal doublets and has
+$K^T(u,\Pair)\ge G$, where $\Pair$ is the set of
+all words with that prefix property. We make the
+following extension to the order of the last attempt.
+
+\begin{lemma}\label{last}
+At every such $u$ and all sufficiently large widths,
+no ideal score with mean absolute error at most $G^{100}$
+for $\theta$ under $\omega$ admits estimation on each
+input within $\eta/(10^5L)$ and failure at most
+$1/(1000L)$ at cost $2^{O(k+n^\gamma)}\poly(n)$.
+\end{lemma}
+
+\newpage
+\begin{proof}
+Use the \rt{6}{prefix list and first-drop bounds}.
+For a promised Boolean system $C$, there are at most
+$L$ adjacent substitutions connecting words
+$z_0,z_1,\ldots,z_m$. Draw $z_0$ from $p$ conditioned
+on $\Pair$. Except with probability $o(1)$,
+$p(z_0)\ge 2^{-n^6}$. The system with a short proof
+has $p(z_i)\ge Gp(z_0)$ throughout the list. In the
+satisfiable case $p(z_m)=0$. This uses the independent
+long contradiction in the prefix construction.
+Until the first drop below $G^2 p(z_0)$, including
+the edge making the drop, both adjacent probabilities
+are positive and within a factor $3/\kappa$ of one
+another, where $\kappa=1/(2wd^4)$.
+
+At a relevant edge $(z_i,z_{i+1})$ the observed pair
+has probability at least $\kappa p(z_i)/2$ under
+$\omega$. The law of this query from $z_0$ on the
+relevant event has at most $d^{2q}$ preimages and each
+costs at most $p(z_i)/G^3$. Hence it is dominated by
+$G^{-5}\omega$. This is the only density change needed
+from the \rt{8}{marked proof}. A union bound over
+$2^{r+1}L$ possible query slots gives one fixed $z_0$
+as advice on which all relevant ideal answers have
+error at most $G^{30}$, simultaneously for every $C$.
+
+Clip the numerical estimates to $[\eta,1-\eta]$.
+With probability at least $1-1/1000$ all relevant
+queries for the given $C$ have error below
+$2\eta/(10^5L)$. At these queries
+\[
+        \log_2\frac{1-\theta(z_i,z_{i+1})}
+                        {\theta(z_i,z_{i+1})}
+                    =\log_2\frac{p(z_{i+1})}{p(z_i)} .
+\]
+Use the \rt{9}{running threshold} $-3l/2$.
+The log-odds derivative costs at most $4/\eta$,
+so the accumulated error including rounding is
+less than $1/10$. The resulting separator has size
+$2^{O(k+n^\gamma)}\poly(n)<2^{r^\lambda}$.
+The circuit may depend on $u$ and any additional
+polynomial-length advice, in accordance with the
+nonuniform separation hypothesis.
+\end{proof}
+\newpage
+\section{From the output condition to B}
+\begin{proof}[Proof of Theorem~\ref{top}]
+Assume~\eqref{weak}, which covers both versions by
+the comparison above. Suppose at arbitrarily large
+widths a test $f$ for B has gap above $2^{-n^\gamma}$.
+A set of $(x,i)$ of probability at least
+$2^{-n^\gamma}/2$ has $|\Delta|\ge2^{-n^\gamma}/2$.
+The chance that the starting word condition in
+Lemma~\ref{last} fails is at most $G^{1/2}$.
+By Markov's inequality, $\|B_{x,i}\|_1\le G^{300}$
+except on a set of probability at most
+$G^{-300}2^{-n^\tau}$.
+Since $\gamma<2\alpha<\tau$, we may fix a single
+$x,i$ with the large gap and both good properties.
+
+With this choice take the ideal score
+\[
+           b_*(v)=\clip_{[0,1]}\left(
+                           \tfrac12+\frac{U_v f}{\Delta}
+                                     \right) .
+\]
+By the mean-square estimate on page~\pageref{two}
+and Cauchy--Schwarz,
+\[
+           \E_\omega |b_*-\theta|
+                \le G^{150}/|\Delta|\le G^{100} .
+\]
+To implement it at the precision required by
+Lemma~\ref{last}, draw independent samples from
+$S(v)$ and $S(v^*)$, and average half the difference
+of the two test bits. For $\delta=\eta/(10^5L)$
+a sample count
+\[
+                 O((\delta|\Delta|)^{-2}\ln(2000L))
+\]
+gives the required numerical precision and failure
+probability by Hoeffding, leaving room for rounding.
+Advise $1/\Delta$ to absolute error $\delta/10$.
+The bit length is polynomial and the cost is
+$2^{O(k+n^\gamma)}\poly(n)$. Independent invocations
+on the classical input suffice for quantum circuits.
+
+This contradicts Lemma~\ref{last}. Thus the same
+positive exponent $\gamma$ works for all polynomial
+test budgets, with the required eventual bound.
+\end{proof}
+
+Together with the manuscript's Boolean path and compiler
+theorems, the implication would yield Boolean iO.
+The open statistical condition is needed before
+drawing that conclusion.
+
+\newpage
+\section{Why guessing a bit first is insufficient}\label{small}
+For each $x,i$ let
+$s(x,i)=\TV(P_1,P_0)$ without any computational bound.
+The following result tests a broad class of constructions.
+
+\begin{theorem}\label{comm}
+Assume the same proof premises. No operation satisfying
+\eqref{weak}, or consequently \eqref{tv}, can have
+the following implementation at all large widths.
+Given public $x,i$ and polynomially many public random
+bits, a polynomial-size circuit sees $v$ and sends at
+most $n^\gamma$ classical bits. The output is generated
+from this message, $x,i$ and the public coins, with
+arbitrary additional private randomness. The output
+rule need not be efficient.
+\end{theorem}
+
+The exponent $\gamma=\lambda/(8A_0)$ is that of the
+preceding proof. The result also applies if there is
+an efficient way to compute a short index into a
+list of possible output laws depending on the public
+coins. The message producer can have its own private
+coins. Additional fixed polynomial overhead in the
+preparation of its input is harmless.
+
+\paragraph{Statistical size of the original signal.}
+For each $\zeta>0$ the proof premises give
+\begin{equation}\label{stat}
+                \E_{x,i}s(x,i)\ge2^{-n^\zeta}
+\end{equation}
+at all sufficiently large widths. Indeed the left
+hand side is the total variation in B. For the fair
+bit, the mean absolute error of the constant posterior
+estimate $1/2$ is exactly half that variation.
+Use the \rt{12}{iid consequence of the fixed starting
+word theorem} with a separate sufficiently small
+prefix exponent. This does not assume computational
+hiding. A direct argument with only the proof-length
+premise is also given on \prev{8}{page 8 of the
+first sampling note}.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{comm}]
+Take $\zeta=\gamma/2$ in \eqref{stat}. Exactly as in
+the proof of the positive implication, choose $x,i$
+with $s=s(x,i)\ge 2^{-n^\zeta}/2$, adequate $u$,
+and $\|B_{x,i}\|_1\le G^{300}$. Let $f_*$ be a
+test of unrestricted complexity attaining
+this variation, for example the indicator of
+$P_1(y)>P_0(y)$. The ideal clipped score of page 7
+with $f_*,\Delta=s$ has mean error at most $G^{100}$.
+To invoke Lemma~\ref{last}, it remains to implement
+the numerical part of the proof without evaluating $f_*$.
+
+For public coins $r'$ and message $m$, let $b(r',m)$
+be the expectation of $f_*$ on the output given those
+values, with $x,i$ fixed. The receiver has no other
+dependence on $v$, so this table suffices on any
+specified list of public tapes. Put
+$\delta=\eta/(10^5L)$ and $\rho=\delta s/100$.
+There exists a list of
+\[
+             O\bigl(\rho^{-2}(1+ M\log d)\bigr)
+\]
+public tapes such that averaging over this list, with
+the sender's private randomness still averaged,
+approximates the true $S(v) f_*$ within $\rho$
+\emph{simultaneously} on all $v$. Indeed take iid tapes
+and apply Hoeffding over at most $d^{2M}$ inputs.
+Each summand is the expected table value for one
+public tape on the specified input. This also covers
+$v^*$. A power of two list length is allowed.
+
+Store the tapes and all their tables with entries
+rounded to within $\rho$. The total description
+length is $2^{O(k+n^\gamma)}\poly(n)$, since each
+tape has at most $2^{n^\gamma+1}$ messages. Ordinary
+Boolean circuits of that order of size can implement
+table lookup even by scanning every entry. The table
+is nonuniform advice chosen before the worst-case
+constraint system is supplied.
+
+\newpage
+On the supplied pair choose a uniform stored tape,
+run the sender and return the indicated table value.
+Its expectation differs from $S(v) f_*$ by at most
+$2\rho$. Average independent repetitions on both
+orders to further accuracy $\rho$, with failure at
+most $1/(1000L)$, at cost
+$O(\rho^{-2}\ln(4000L))$ times the table and
+sender cost. The total is still
+$2^{O(k+n^\gamma)}\poly(n)$.
+After division by $s$ the errors are below $\delta$,
+including advice and rounding for $1/s$. This gives
+the forbidden implementation of Lemma~\ref{last}.
+\end{proof}
+
+\paragraph{Concrete consequences.}
+Sending a single proposed order bit to a fresh independent
+walk cannot do the job. The same applies to a position,
+a gate name or polynomially many choices encoded by
+$O(\log n)$ bits. A proposal that uses shared randomness
+to prepare an entire fresh tape and changes a bounded
+number of entries on the basis of $v$ also fails
+when an efficient sender can specify those changes
+with short indices and values. The conclusion concerns
+representations by an efficient short message. It is
+not a lower bound on mutual information. The ideal
+joint law itself uses only one hidden bit.
+
+\paragraph{What remains open.}
+The two trials start at nearby words and all outputs
+are in the very same physical permutation and local
+rewrite component. One could try an operation which
+uses the full supplied pair throughout the construction
+of a new terminal. It need only have the required
+antisymmetric mean-square property. Simple reuse of
+a visible bit does not suffice. The theorem does not
+give such an operation, nor does it rule out general
+polynomial-size circuits.
+
+\paragraph{Dependence on the assumptions.}
+The \prev{10}{sources for the separation premise} include
+injective one-way functions with short proofs of
+injectivity and suitable quantitative security. The
+independent lower bound on refutation lengths and
+project proof constructions are still required.
+Current evidence gives a conditional route to B and
+a limitation on possible realizations of the extra
+step. It does not derive B from a familiar primitive
+alone.
+\end{document}

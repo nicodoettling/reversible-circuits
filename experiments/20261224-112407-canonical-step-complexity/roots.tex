@@ -1,0 +1,641 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Hard forecasts from one fixed starting circuit}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\nat}[2]{\href[page=#1]{native.pdf}{#2}}
+\newcommand{\prev}[2]{\href[page=#1]{second.pdf}{#2}}
+\newcommand{\ordr}[2]{\href[page=#1]{orders.pdf}{#2}}
+\newcommand{\perm}{\operatorname{perm}}
+\newcommand{\Pair}{\mathcal A}
+\newcommand{\cond}{\mathcal D}
+\newcommand{\calC}{\mathcal C}
+\newcommand{\ellr}{s}
+\newcommand{\Sort}{\operatorname{front}}
+\newcommand{\rowp}{p}
+\newcommand{\join}{\mathcal J}
+\begin{document}
+{\LARGE\bfseries\color{ink}Hard forecasts from one fixed starting circuit\par}
+{\large A worst-case reduction inside the original marked experiment\par}
+
+\status{The question}
+Fix a long starting word of positive Toffolis. Apply the
+ordinary four-slot walk for exactly $T=M^3$ attempts.
+Reveal the entire final word except for one window.
+Supply the product of that window. How hard is it to
+estimate the probability of each possible completion?
+
+\begin{theorem}[Informal]\label{informal}
+Assume the project's word construction and the two
+worst-case proof-complexity hypotheses on page~\pageref{prem}.
+Take a small fixed $\alpha>0$ and $q=\lfloor n^\alpha\rfloor$.
+In a typical iid word, move the first $q$ equal doublets
+to the front. From almost every such fixed word, even
+with arbitrary polynomial-size advice specific to that
+word, very accurate average forecasts are impossible.
+This includes the probability of a single gate if earlier
+gates of the window are visible.
+\end{theorem}
+
+Each doublet is an aligned pair of consecutive slots.
+A doublet $gg$ computes the identity. The rearranged
+circuit has the same gate counts, permutation and rewrite
+component. Its distribution is different from the iid
+law. The distinction matters.
+
+\paragraph{Exact consequence for the iid experiment.}
+The \hyperref[split]{decomposition on page~\pageref{split}}
+writes the original experiment as a mixture of experiments
+with \textbf{only two possible starting circuits} each,
+apart from a stated exceptional set. One is obtained
+from the other by the move above. Hardness of accurate
+posterior estimates holds inside almost every such
+two-word experiment, even if both words are known.
+The original observations, priors and time are retained
+in the mixture.
+
+\status{Remaining question}
+The effect on a weak predictor is still open.
+A procedure can fail on the rare rearranged word
+and still gain an advantage on the other one.
+The result gives a worst-case source of estimation
+hardness within a fixed physical permutation.
+
+\newpage
+\section{An ordinary trajectory, read in reverse}
+For even $n\ge26$ let $d=n\binom{n-1}{2}$ and use all
+positive Toffolis with distinct target and two unordered
+distinct controls. Products act rightmost first on all
+physical states. Use
+\[
+  M=2n^4+5,\quad w=M-3,\quad T=M^3,\quad
+  K=\tfrac12 I+\tfrac1{2w}\sum_{j=1}^w R_j .
+\]
+Here $R_j$ replaces the four slots at $j$ uniformly at
+their product, including self. There is no wraparound.
+Write $\pi$ for the iid uniform word law. Each $R_j$ is
+a symmetric projection. Thus $K$ is symmetric, positive
+semidefinite and stationary for $\pi$. Every positive
+transition is at least $\kappa=1/(2wd^4)$.
+
+\paragraph{Original marked experiment.}
+Draw $X\sim\pi$ and a uniform independent mark $j$.
+Give $(X,j,Y)$, where the law of $Y$ in label one
+is $K^T(X,\cdot)$, and in label zero is
+$(R_j K^T)(X,\cdot)$. Assumption B requires an absolute
+acceptance gap of at most $2^{-n^\gamma}$ at some
+common exponent $\gamma>0$ for every nonuniform
+polynomial-size test eventually at all even widths.
+Here and below one may work with classical circuits,
+or quantum circuits on classical data with a fixed
+finite gate set and clean ancillas, using the
+corresponding hardness premise.
+
+\paragraph{Equivalent sampling order.}
+Take $Y\sim\pi$ in both labels. Starting from this $Y$,
+generate $X$ by $K^T$, and only for label zero apply
+$R_j$ at the \emph{end}. This gives exactly the same two
+laws because $(R_jK^T)^\top=K^T R_j$. We call $Y$
+the starting word in this order. A fixed starting word
+$y$ specifies one row
+\[
+        p(x)=K^T(y,x),\qquad d_j(x)=(pR_j)(x).
+\]
+With fair labels the probability of label one given
+the observations is $\theta_j(x)=p(x)/(p(x)+d_j(x))$.
+Conditioning $Y$ on any event preserves this posterior
+as long as $Y$ is still supplied.
+
+\newpage
+\section{The numerical tasks}\label{tasks}
+For a full final word $x$ and a mark $j$, let $F$
+consist of the exterior of the window, its product and
+the mark. Use $\mathcal B(F)$ for the set of possible
+full words with these data and $m_F=|\mathcal B(F)|$.
+There are at most $d^4$ possibilities. Enumeration
+and product comparison are polynomial in $n$ since
+each comparison involves a bounded number of wires.
+
+In an ordinary trajectory with no forced step, the
+law of the missing quadruple given $F$ is
+\[
+  \beta_F(x)=\frac{p(x)}{\sum_{z\in\mathcal B(F)}p(z)}
+             =\frac{p(x)}{m_Fd_j(x)}.
+\]
+We measure error on the following tasks. All expectations
+include execution randomness.
+\begin{enumerate}
+\item \textbf{Marked bit.} Take the fair mixture of both
+labels and ask for $\theta_j(x)$ given the whole triple.
+Use mean absolute error. The same lower bound holds
+if error is measured solely on the ordinary branch.
+The function to estimate is still the fair posterior.
+\item \textbf{Missing quadruple.} Draw $x$ by the ordinary
+walk, take a uniform mark and supply $F$. Ask for the
+distribution $\beta_F$, with mean total variation error.
+A scalar variant asks for $\beta_F(x)$ on the sampled
+full word, with mean absolute error.
+\item \textbf{One gate.} In the preceding task take
+$h\in\{1,2,3,4\}$ uniformly and additionally disclose the
+first $h-1$ letters of the missing quadruple in list order.
+Ask for the conditional distribution of the $h$th letter
+with mean total variation error. One may instead ask
+for the probability assigned to the actual $h$th letter,
+including that letter in the input, with mean absolute error.
+\end{enumerate}
+
+We only use queries on the relevant support. An estimate
+is given with polynomially many bits, with probability
+scores clipped to $[0,1]$. For a fixed $F$ a uniform
+redraw predicts each completion with probability $1/m_F$.
+Predicting better than that baseline and estimating the
+actual distribution very accurately are distinct objectives.
+
+\newpage
+\section{Inputs to the reduction}\label{prem}
+The \nat{3}{local Boolean proof system} uses input constraints
+of arity at most four. Each step may define a fresh bit by
+a Boolean function of at most two available bits, or add a
+logical consequence using at most $128$ earlier constraints
+and at most $128$ variables altogether. Derived constraints
+may have arity up to $128$. A refutation ends with false.
+Size counts explicit descriptions, constraints and variables.
+
+\paragraph{Two source hypotheses.}
+Assume the following statements.
+\begin{enumerate}
+\item For every fixed $b$, at every sufficiently large
+integer $k$ there is an unsatisfiable constraint system
+$J$ of length at most $k$ with no such refutation
+of size at most $k^b$.
+\item For a fixed $0<\lambda<1$ and every sufficiently
+large budget $r$, no circuit of size at most $2^{r^\lambda}$
+can decide, with success at least $2/3$ at every
+promised input, which of these cases holds for a system
+$C$ of length at most $r$:
+\begin{align*}
+ \mathcal Y_r &: \text{ a refutation of size at most }r,\\
+ \mathcal N_r &: \text{ a satisfying assignment}.
+\end{align*}
+\end{enumerate}
+The latter is an inseparability premise for a disjoint
+NP pair. The \prev{10}{three alternative sources} concern
+only that premise. The proof-length quantifier in the
+first premise is stronger than $\NP\ne\coNP$.
+
+\paragraph{Project dependencies for review.}
+Use the \nat{4}{guarded prefix lemma} and its listed
+word and extraction dependencies. At fixed $J,C$
+it produces a path of prefixes of even length $\ell$
+from cancelling pairs to a guarded test of $J\land C$.
+The path is constructed by traversing a binary decision
+tree for $J$. When $C\in\mathcal Y_r$, every intermediate
+prefix has a short path back to the first one.
+When $C\in\mathcal N_r$, a short path from the last
+prefix back to the first after \emph{any} common suffix
+would refute $J$ with polynomial overhead. No claim
+here bypasses those dependencies.
+
+\newpage
+\section{A fixed starting word theorem}\label{fixed}
+Set $0<\alpha<1/10$, $q=\lfloor n^\alpha\rfloor$,
+$u=\lceil n^{2\alpha}\rceil$, and $G=2^{-u}$.
+Say $x\in\Pair$ when the first $q$ aligned doublets
+$(x_1,x_2),\ldots,(x_{2q-1},x_{2q})$ are each equal
+pairs. The names can vary between pairs.
+Thus $\pi(\Pair)=d^{-q}$. The following result has
+an explicit adequacy condition on the starting circuit.
+
+\begin{theorem}\label{rootthm}
+Use the assumptions on page~\pageref{prem}.
+For every fixed polynomial size budget, at all
+sufficiently large even widths, for \emph{every} word
+$y$ with
+\[
+                         K^T(y,\Pair)\ \ge G ,
+\]
+no circuit in the budget achieves mean error at most
+$G^{100}$ on any of the tasks on page~\pageref{tasks}
+for the fixed starting word $y$. Its entire description
+and advice may depend arbitrarily on $y$.
+\end{theorem}
+
+\paragraph{Why the one row is enough.}
+An accuracy guarantee on this row allows selection of
+one ending word with enough cancelling pairs to carry
+the whole worst-case reduction. The suffix of that word
+can be fixed as advice \emph{before} seeing the worst-case
+constraint system. The same is true of the names of the
+pairs. We will use the lower bound on $K^T(y,\Pair)$
+to pay for this selection. The proof uses no ability
+to recognize favorable starting words or to compute
+a path conditioned on its endpoints.
+
+\paragraph{The scales.}
+Let $D$ be a large integer bounding the polynomial
+costs in the \nat{4}{prefix lemma}. Choose an integer
+$A_0$ with $D/A_0<\alpha/2$. Take
+\[
+ r=\lfloor n^{1/A_0}\rfloor,\quad
+ k=\lfloor r^{\lambda/4}\rfloor,\quad
+ L=\lceil 2^k r^{D+1}\rceil .
+\]
+In particular $\log_2 L=o(u)$ and $r=o(u)$.
+By the lemma, any path of at most $2T$ connecting
+the two extreme words on $\mathcal N_r$ would give
+a refutation of $J$ of size at most $n^{D'}$ for
+some fixed $D'$. Use $b>8A_0D'/\lambda$ to choose $J$.
+
+\newpage
+\section{One list of query words for each input}\label{queries}
+For a provisional choice of $x^0\in\Pair$, its first $2q$
+letters consist of cancelling pairs. For each promised
+$C$, use the length $\ell\le r^D$ of its prefix lemma
+and keep the suffix after the first $\ell$ letters fixed.
+The inequality $\ell\le 2q$ holds for large $n$. If
+necessary first rename the initial $\ell/2$ pairs to
+the names in the lemma. Such renamings are legal inside
+a four-slot block. We take $\ell\ge4$, adding a bounded
+amount of pair padding in the lemma if needed.
+
+We obtain full words $x^0,x^1,\ldots,x^m$ with $m\le L$
+and $x^i$ and $x^{i+1}$ differing only by a legal
+substitution in window $j_i$. Skip identical words or
+retain the indicated window. Each transformation
+$x^0\mapsto x^i$ for a fixed $C,i$ changes at most the
+initial $2q$ letters. In particular any image has at
+most $d^{2q}$ preimages. The list is computable at cost
+$2^k\poly(n)$ and does not use a witness for $C$.
+One can fix the schedule of initial renamings by
+including trivial renamings when unnecessary.
+\begin{itemize}
+\item On $\mathcal Y_r$, every $x^i$ is within
+$H\le r^D$ edits of $x^0$ by the separate short cuts,
+enlarging $D$ once for renaming. These paths need not
+be known.
+\item On $\mathcal N_r$, $x^0,x^m$ have no path of
+length at most $2T$. An alleged path would contradict
+the choice of $J$. The prefix renaming adds only
+polynomial overhead in the extraction.
+\end{itemize}
+Use the notation $p_i=K^T(y,x^i)$.
+We will need $p_0\ge2^{-n^6}$. For a random $x^0$
+drawn from $p$ conditioned on $\Pair$, the chance of
+violating this bound is at most
+\[
+                       d^M\,2^{-n^6}/G=o(1).
+\]
+This follows simply by summing the small atoms.
+In particular $y$ need not be sampled in the reduction.
+
+\newpage
+\section{The first drop in likelihood}\label{cross}
+Uniformly over states $a,z$ and integers $0\le h\le H+1$,
+\begin{equation}\label{lag}
+       K^T(a,z)\le2K^{T-h}(a,z)+e^{-\Omega(n^8)} .
+\end{equation}
+Indeed expand $K=(I+P)/2$ for the average compulsory
+redraw $P$. The number of $P$ steps in $T$ attempts is
+binomial. Outside $|j-T/2|\le n^{10}$ its mass is
+$e^{-\Omega(n^8)}$. Inside, the ratio of the two weights is
+\[
+ \frac{2^{-T}\binom Tj}{2^{-(T-h)}\binom{T-h}j}
+     =\prod_{a'=0}^{h-1}\frac{T-a'}{2(T-j-a')}
+     \le \exp\bigl(O(h(n^{10}+h)/T)\bigr)<2
+\]
+for all large $n$. This proves \eqref{lag}.
+
+On $\mathcal Y_r$, following a path of at most $H$
+steps at the end of the walk yields, for all $i$,
+\[
+                 p_i\ge \kappa^H p_0/3 \ge G p_0 .
+\]
+Here the log loss is $O(H\log n)=o(u)$. On $\mathcal N_r$,
+$p_m=0$, since otherwise the two supported trajectories
+through $y$ would give the forbidden path.
+Hence it suffices to tell whether, starting at ratio one,
+$p_i/p_0$ ever falls below $G^2$.
+
+\paragraph{A local bound including the crossing edge.}
+Whenever $p_i/p_0\ge G^2$, every $z\in\mathcal B(F_i)$
+at the marked window $j_i$ satisfies
+\[
+              \kappa p_i/3\le p(z)\le 3p_i/\kappa .
+\]
+For the lower bound use \eqref{lag} at $x^i$ with $h=1$
+and finish at $z$. For the upper bound use it at $z$
+and finish at $x^i$. Both additive errors are negligible
+relative to $G^2 2^{-n^6}$. Thus for both queried words
+the marked posterior and its complement are at least
+$\eta=n^{-60}$ for large $n$. For example $d_j(x)$
+is at most $3p_i/\kappa$, and at least $p(x)/d^4$.
+Using the sharper $p(z)\ge\kappa p_i/3$ gives a floor
+of order $\kappa^2$, sufficient here.
+\newpage
+\section{One choice of advice works for all inputs}\label{advice}
+Call a query relevant when $p_0\ge2^{-n^6}$ and
+$p_i/p_0\ge G^2$. Both $x=x^i$ and $x=x^{i+1}$
+will be queried at the \emph{same} mark $j_i$.
+Take $x^0$ from $p$ conditioned on $\Pair$. For each
+fixed $C,i$ and one of these two query slots, its law
+restricted to relevance, without renormalizing, is
+dominated by
+\[
+           \frac{3w d^{2q}}{\kappa G^3} \cdot
+                 \frac{p(x)}{w}
+           \ \le\ G^{-5}\frac{p(x)}{w} .
+\]
+Indeed each preimage has mass at most $p_0/G$ and
+on relevance $p(x)\ge\kappa G^2p_0/3$. The bound
+counts preimages and pays for the chosen mark. The
+ordinary law $p(x)/w$ itself is dominated by twice
+the marked mixture law.
+
+Suppose first there is a marked posterior estimator of
+the asserted accuracy. For each query, the chance over
+$x^0$ that it is relevant and the estimator has mean
+execution error above $G^{30}$ at this input is at
+most $2G^{65}$. Take a union bound over the two
+queries, at most $L$ steps, and at most $2^{r+1}$
+descriptions of $C$. The total is $o(1)$.
+Combined with the small-atom bound this gives a
+\emph{single} choice of $x^0$ with $p_0\ge2^{-n^6}$
+such that every relevant query has the stated accuracy,
+on every promised input. Fix that $x^0$ as advice.
+
+For a fixed $C$, Markov's inequality and another union
+bound show that all relevant answers have absolute error
+at most $G^{10}$ with execution probability at least
+$1-2L G^{20}$. This use of advice is the reason for
+specifying nonuniform hardness. It avoids any need
+to sample a rare suffix or compute posterior probabilities
+while constructing the reduction.
+
+\newpage
+\section{Reading the ratios}\label{ratios}
+With $\theta_i=\theta_{j_i}(x^i)$ and
+$\theta'_i=\theta_{j_i}(x^{i+1})$, use the identity
+\[
+        \log_2\frac{p_{i+1}}{p_i}
+       =\log_2\frac{1-\theta_i}{\theta_i}
+                 -\log_2\frac{1-\theta'_i}{\theta'_i}.
+\]
+It holds at every relevant step since the forced
+likelihood is common. Clip answers to $[\eta,1-\eta]$.
+The log odds are $4/\eta$-Lipschitz there. The cumulative
+error through all relevant steps up to the first drop
+is therefore at most $8LG^{10}/\eta=o(1)$, plus $o(1)$
+using polynomial-bit arithmetic. Stop when the running
+sum falls below $-3u/2$. This never happens on the
+short-proof branch and happens by the first crossing of
+$G^2$ on the other. The algorithm can stop earlier
+on that branch. No estimates are needed after the crossing.
+
+For the other tasks, $\beta_{F_i}(x)$ at either query is
+at least $\kappa^2/(9d^4)>\eta$. Its ratio for the two
+words directly gives $p_{i+1}/p_i$. A full distribution
+estimated in total variation controls any individual
+coordinate. For one gate use the product of the four
+successive conditional probabilities of the actual
+letters. The chain rule recovers $\beta$, and the
+absolute errors add for clipped scores. The density
+bound on page~\pageref{advice} applies after taking a
+function of the word and mark. For the one-gate
+question include a factor four for fixing the slot
+and sum over the four queries. All fixed constants
+are absorbed by the same union bounds. Logarithms
+after clipping to $[\eta,1]$ cost at most $2/\eta$
+per unit of error.
+
+The resulting separator is of size $2^{O(k)}\poly(n)$,
+less than $2^{r^\lambda}$, with success above $2/3$
+on each promised input for large $n$. This proves
+Theorem~\ref{rootthm}. \hfill$\square$
+
+\newpage
+\section{How to obtain adequate starting words}\label{psd}
+Define $a(y)=K^T(y,\Pair)$. For any $0<t<1$ we have
+\begin{equation}\label{psdineq}
+             \pi\bigl(\{y\in\Pair:a(y)<t\}\bigr)\le t.
+\end{equation}
+Indeed, writing $B$ for that set and using the iid
+inner product, positivity gives
+\[
+       \pi(B)^2\le
+       \langle\ind_B,K^T\ind_B\rangle_\pi
+           \le\langle\ind_B,K^T\ind_{\Pair}\rangle_\pi
+           \le t\pi(B).
+\]
+The lower bound follows by subtracting the constant
+part of $\ind_B$. This argument works even for
+reducible walks. It is not a mixing assertion.
+
+There are $m_*=\lfloor M/2\rfloor$ aligned doublets.
+Under $\pi$ the number of equal ones is binomial
+with mean $m_*/d\sim2n$. The event of fewer than
+$q$ equal ones thus has probability $e^{-\Omega(n)}$.
+When there are enough pairs, define $\Sort(y)$ by
+moving the first $q$ equal doublets to the beginning,
+in order, leaving all remaining gates in their
+original order. This is achieved by at most $qM$
+slides of a square across a letter, using
+$ggc\leftrightarrow cgg$ padded to four slots.
+It preserves the permutation on every input.
+
+The sorted word belongs to $\Pair$. It has at most
+$\binom{m_*}{q}$ preimages since one need only record
+the old positions of the $q$ moved doublets. Hence
+\[
+  \Pr_{Y\sim\pi}\bigl[
+    \Sort(Y)\text{ undefined or }a(\Sort(Y))<G\bigr]
+       \le e^{-\Omega(n)}+\binom{m_*}{q}G
+       \le G^{1/2}
+\]
+for large $n$. Similarly a uniform random member of
+$\Pair$ fails the return condition with probability
+at most $d^qG$. These are two different distributions
+on the same prefix event.
+
+\newpage
+\section{Two possible words with exactly the original law}\label{split}
+For every $y$ with at least $q$ equal doublets use
+$D(y)=\Sort(y)$ as a canonical record. If there are
+too few doublets, use a separate record storing $y$
+and an exception flag. Let $u_0$ be a nonexceptional
+record. Remove its first $q$ doublets and let $l$ be
+the number of remaining doublets before the first
+equal doublet, or the whole remaining doublet count
+if there is none. Its fiber has exactly
+\[
+                          N=\binom{l+q}{q}
+\]
+members. Choose positions for the $q$ ordered equal
+doublets among the first $l+q$ doublets, retaining
+all other doublets in order and the leftover letter
+unchanged. The selected positions are recovered as
+the first $q$ equal doublets of the result, so the
+description is injective even with repeated names.
+This proves the formula and gives a polynomial-time
+uniform sampler by ordinary binomial unranking.
+
+\paragraph{Exact sampling decomposition.}
+Draw a record with its actual iid probability, for
+example by sorting a fresh iid word. For $N>1$ draw
+a single $v$ uniformly among its $N-1$ members
+different from $u_0$. Fix this pair of possibilities.
+Now take
+\[
+                  Y=
+ \begin{cases}
+     u_0 &\text{with probability }1/N,\\
+     v   &\text{with probability }1-1/N .
+ \end{cases}
+\]
+For $N=1$ always use $u_0$. Handle the flagged exception
+by retaining the stored word. Finally generate the
+ordinary or forced observation from $Y$ as on page 2.
+Marginalizing out the record and pair gives exactly the
+original iid law in both labels. The probability of
+each individual member given the record is $1/N$.
+
+One may reveal the pair as additional information:
+the label is independent of it given the observed
+starting word and the rest of the observation. Therefore
+the marked posterior is unchanged. The two words even
+have the same ordered list of nonselected doublets and
+the same ordered list of selected doublets. The weight
+$1/N$ can be very small. Replacing it by $1/2$ generally
+changes the experiment.
+
+\newpage
+\section{Consequences and limits}
+\begin{corollary}\label{fiberhard}
+Under the premises of Theorem~\ref{rootthm}, for
+all sufficiently large even $n$ and each fixed polynomial
+budget, except on a set of record draws of mass
+at most $G^{1/2}$, all the following tests of numerical
+accuracy fail. At the record itself, at its entire
+uniform fiber with $Y$ given, and at \emph{every}
+two-word choice above that record with its stated
+weights and $Y$ given, the mean error on any task of
+page~\pageref{tasks} must exceed $G^{101}$.
+The circuit may depend on the record or on the pair.
+\end{corollary}
+\begin{proof}
+Except as quantified on page~\pageref{psd}, the record
+itself meets the return condition. It has weight $1/N$
+in each of the indicated laws, and $1/N\ge G$ eventually.
+An error bound $G^{101}$ would give $G^{100}$ there
+by restriction, with only polynomial cost.
+\end{proof}
+
+\paragraph{Accuracy under the original distribution.}
+Taking $\alpha$ sufficiently small rules out mean error
+$2^{-n^\gamma}$ for every fixed $\gamma>0$ under the
+original law. Each choice of $\alpha$ defines a
+corresponding record. The original game itself is
+independent of $\alpha$. The construction only uses
+the record in the proof.
+
+\paragraph{A common exponent for numerical repetition.}
+Let $\gamma_0=\lambda/(8A_0)$. In the proof of
+Theorem~\ref{rootthm} it also suffices to have an
+\emph{ideal} posterior score of average error at most
+$G^{100}$ that is numerically estimable to additive
+$\eta/(10^5L)$ with probability at least $1-1/(1000L)$
+per query at cost $2^{O(k+n^{\gamma_0})}\poly(n)$.
+Substitute this guarantee on page~\pageref{ratios},
+adding at most $8/10^5$ to the log error for the
+marked task and $1/500$ to its failure probability.
+The separation budget still holds. In particular
+this statement does not require estimating a sample
+mean to accuracy $G^{100}$.
+
+\newpage
+\paragraph{Which inputs carry the lower bound?}
+The proof of Corollary~\ref{fiberhard} pays for the
+sorted word. It gives no lower bound for each fixed
+unsorted word. An estimator could fail only on an
+exceptional subset of the conditional observations.
+The reduction is strong enough for very small mean
+error because that error bound is even smaller than
+the probability cost of the selected inputs.
+
+\paragraph{What a weak advantage would mean.}
+For a test $f$, the difference between its mean under
+labels one and zero is
+\[
+       \E_{Y,F}\sum_{x\in\mathcal B(F)}
+       \bigl(\beta_F(x)-1/m_F\bigr) f(x,j,Y).
+\]
+The law of the frame and $Y$ agrees in both labels.
+A useful value of this scalar can arise without an
+accurate estimate of the vector $\beta_F$. The proof
+does not bound it. The next question is whether such
+a test on an unsorted word could help forecast at
+its sorted partner, which is an ordinary walk from
+a nearby representative of the same permutation.
+
+\paragraph{Other length hypotheses.}
+The fixed-root proof also works on the synchronized
+infinite subsequence under route I of
+\nat{3}{the earlier theorem}. Given a sufficiently long
+hard $J$ at length $k$, use a fixed integer
+$a_0>2/\lambda$, $r=k^{a_0}$ and the next even width
+of order $r^{A_0}$. Choose the refutation exponent
+large enough for the resulting $n^{D'}$.
+For route II there use $r=\lfloor 2^{b_0 k}\rfloor$
+for sufficiently small $b_0>0$ and the same polynomial
+width in $r$. The path count is then polynomial in $r$.
+Its size, the number of inputs in the union bound,
+and the refutation budget meet the same estimates.
+This gives the fixed-root and two-word estimation
+lower bounds on selected widths with polynomial-size
+inseparability. The separate assertion on numerical
+repetition for subexponential circuits uses the
+first, quantitative, separation premise.
+
+\paragraph{Status.}
+All implications use the indicated project constructions
+and assumptions. The positivity bound and the exact
+two-word decomposition themselves are unconditional.
+Neither a polynomial mixing statement nor an independent
+security proof for B is claimed.
+\end{document}

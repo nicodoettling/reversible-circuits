@@ -1,0 +1,362 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A direct compiler from the canonical order game}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\adv}{\operatorname{Adv}}
+\newcommand{\release}{\mathsf{Release}}
+\newcommand{\pathsrc}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{manuscript path theorem}}
+\newcommand{\prev}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/persistent.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A direct compiler from the canonical order game\par}
+{\large Resampling once before the ordinary walk\par}
+
+\status{Author result for independent review}
+The order game can serve as the security assumption in its
+own right. Modify the published circuit by choosing a uniform
+compatible list after padding the input. This step permits
+a direct security proof from the game. It removes the need
+to transfer the game back to the full marked comparison first.
+
+\begin{theorem}\label{top}
+Let $W_0,W_1$ be two positive-Toffoli words of length
+$4\le m\le M$ differing by one legal four-slot rewrite.
+In the canonical release of page 2, any test of acceptance
+gap $g$ on the two releases yields an order predictor with
+excess at least
+\[
+             \frac{M-m+1}{2(M-3)\,c\,d^m}\,g-\epsilon ,
+\]
+where $d=n\binom{n-1}{2}$ and $c\le d^4$ is the number of
+four-letter realizations of the changed window product.
+The reduction uses one ordinary displayed triple at the
+original duration. It has polynomial overhead in $n$ and
+$\log(1/\epsilon)$, with the two words and edit position
+available as advice. For unrestricted tests take $\epsilon=0$.
+\end{theorem}
+
+\status{Consequences}
+The security of the order game at stretched precision
+implies Boolean iO conditional on the \pathsrc. The same
+calculation gives a lower bound on the \emph{unrestricted}
+optimal prediction advantage in the original game if short
+certificates of circuit unsatisfiability are impossible.
+A lower bound on that optimum does not imply a computational
+upper bound.
+
+\newpage
+\section{Two experiments}
+Use ordinary positive Toffolis on even $n\ge26$ wires with
+unordered controls and three distinct wires. Products act
+rightmost first. Fix $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+The ordinary kernel $K$ holds with probability $1/2$.
+Otherwise it chooses a uniform nonwrapping window of length
+four and redraws uniformly among all ordered four-letter
+realizations of its product, including self. The full
+record $\rec$ keeps the ordered gate names touching each wire.
+Its fiber $F_a$ is the set of compatible words. Adjacent
+swaps of disjoint gates connect the fiber and preserve its
+permutation.
+
+\paragraph{Order prediction.}
+Draw a uniform word $Z$, then $Z'$ by one ordinary attempt.
+Independently given $\rec(Z)$ choose $X$ uniformly in
+$F_{\rec(Z)}$, then $Y\sim K^T(X,\cdot)$. Display
+$\rec(Z),\rec(Z')$ in a uniformly chosen order followed
+by $\rec(Y)$. Guess whether they were displayed in the original
+order. Keep all ties. Reversing the roles of the initial
+draws $X,Z$ gives exactly the
+\href{../20261223-104404-quantitative-hiding-and-search/whole.pdf}
+{earlier whole-record game} by conditional independence.
+
+\paragraph{Canonical release.}
+Write $L=M-m+1$. Choose a uniform $J\in[1,L]$ and two
+independent iid pads $P,Q$ of lengths $J-1,L-J$. Put
+\[
+  a=\rec(PWQ),\qquad X\sim\mathrm{Unif}(F_a),\qquad
+  Y\sim K^T(X,\cdot).
+\]
+Publish
+\[
+                        \release(W)=(J,P,Q,\rec(Y)).
+\]
+To evaluate, choose a fixed compatible representative $Y_0$
+of the terminal record by any fixed topological order.
+Read the word $P^{-1}Y_0 Q^{-1}$, using reversed lists
+for inverses. This computes the permutation of $W$ on every
+physical input with exact correctness. The release is
+equivalent to publishing that readout with its cuts
+and a canonical terminal list.
+
+Compared with the manuscript release the two changes are
+the initial resampling within a record and the use of a
+canonical terminal representative. Both preserve the
+computed permutation.
+\newpage
+\section{Reconstructing the proposal}
+For any feasible ordered pair $a,b$ of near records use
+the conditional distribution of the finer transition. This
+includes the hold flag, the proposed start if present, and
+the two entire lists. For a held word the weight is $1/2$.
+For any particular nonhold proposal with window product
+class of size $c_0$ it is $1/(2w c_0)$. Restrict these
+weights to transitions between the indicated records
+and normalize. The common initial factor $d^{-M}$ cancels.
+
+These weights are preserved on reversing the edge, including
+the proposal start. Further, conditional on the generating
+order and these records, the finer transition is independent
+of the remote record. Thus filling the transition in the
+\emph{displayed} order has the correct distribution under
+both hypotheses, even in the presence of the remote record.
+
+\paragraph{Sampling precision.}
+The \prev{7}{conditional edge sampler} proves that these
+weights can be sampled within $e^{-\Omega(n^2)}$ in total
+variation at polynomial cost. For general accuracy replace
+the tail parameter $n^2$ in its estimates by a sufficiently
+large multiple of $n^2+\log(1/\epsilon)$. Its enumeration
+preserves the proposed start as the position of a contracted
+four-slot event. The weighted choice over partial orders is
+included in that proof. Uniform sampling of just one of the
+two records followed by a fresh unconditioned attempt would
+give a different law.
+
+A brief description explains where the computational cost
+enters. A proposal is specified by its old and new quadruples
+and the cuts on the at most 24 wires they touch. The other
+events are unchanged. Collapsing the proposal to one event
+meeting every touched wire gives a poset of allowed lists.
+Its count multiplied by the proposal weight is the correct
+mass of this case. All cases can be enumerated in polynomial
+time. The \prev{8}{weighted selection argument} uses fresh
+estimates in an acceptance step to achieve exponentially
+small sampling error, even though its preliminary numerical
+count estimates have only constant relative accuracy.
+\newpage
+\section{An exact test on one triple}
+Take the edit at relative start $j\in[1,m-3]$ and assume
+$W_0\ne W_1$. Let the acceptance probabilities of the
+test $D$ on the two ideal releases be $p_0,p_1$. Fix its
+sign so $p_0-p_1=g\ge0$. Use the following predictor.
+\begin{enumerate}
+\item Reconstruct the finer transition in displayed order.
+If it is a hold, return a fair bit. Otherwise let $i$ be its
+start and put $J=i-j+1$. If $J\notin[1,L]$, return a fair bit.
+\item Check whether the two lists have the form
+$P W_0 Q,P W_1 Q$ or their reversal with these cuts. On
+no match return a fair bit. On a match, run $D$ on
+$(J,P,Q,\rec(Y))$.
+\item If $D$ accepts, predict that the list containing
+$W_0$ at the designated position was the generating endpoint.
+Otherwise predict that the list with $W_1$ was that endpoint.
+\end{enumerate}
+For a specific chronological direction $W_0\to W_1$ the
+unconditional match probability, before the independent
+display coin, is
+\[
+                        a=\frac{L}{2w c\,d^m}.
+\]
+Indeed each possible $J$ requires a particular word in $m$
+slots, a nonhold proposal at one index and one of the $c$
+redraws. Different values of $J$ have different proposed
+starts. The reverse match has the same probability. Given
+either directed match the cuts and pads have exactly the
+release law. The remote representative was drawn independently
+given the generating record, just as in the release.
+Consequently the success probability is
+\[
+             (1-2a)/2+a p_0+a(1-p_1)=1/2+a g .
+\]
+This derivation does not condition on the displayed order
+being informative. In particular it remains correct for
+transitions between identical records. In that case the
+two conditional remote distributions coincide for the same
+pads. Sampling the hidden transition with error $\epsilon$
+changes success by at most $\epsilon$. Equal prescribed
+words give $g=0$. This proves Theorem~\ref{top}.
+\hfill$\square$
+\newpage
+\section{Boolean obfuscation}
+Let $\beta_{\rec}(n)$ bound the prediction excess of a given
+size class in this game. Fix a bound $S$ on the Boolean format,
+including the input count $k$, gate count and output count.
+Assume a uniform Boolean encoder using the following parameters:
+\begin{itemize}
+\item fixed length $m=m(S)$ and a polynomial number of physical
+wires with common initialization and readout,
+\item different full-state permutations for unequal Boolean
+functions,
+\item a path of at most $H=2^k h(S,m)$ legal four-slot edits
+between the encodings of any equivalent pair, for a polynomial
+$h\ge1$ independent of the two circuits.
+\end{itemize}
+These are the project path inputs. The
+\pathsrc{} gives a polynomial length. The
+\href{../20261223-104404-quantitative-hiding-and-search/linear.pdf}
+{later linear-length theorem}, with its stated dependencies,
+gives $m=O(S+1)$ and linear width. We keep the lengths explicit
+so that either can be used.
+
+For a fixed Boolean test on ideal releases, the acceptance
+gap of equivalent circuits is at most
+\begin{equation}\label{loss}
+        H\,\frac{2w\,d^{m+4}}{L}
+                         \big(\beta_{\rec}(n)+\epsilon\big).
+\end{equation}
+Indeed, telescope along the prescribed path. The test for
+the largest single-edge change uses only that edge as advice,
+with polynomial overhead for the reconstruction of page 3.
+No path search enters either the release or the reduction.
+
+For ordinary security assume a common $\gamma>0$ such that
+every polynomial-size nonuniform order predictor eventually
+has excess at most $2^{-n^\gamma}$. Reduce $\gamma$ if
+necessary to a positive rational at most one. Choose a large
+enough polynomial even width with the layout available and
+\[
+  n^\gamma\ge (m+4)\log_2 d+k+
+                \log_2(2w h(S,m))+\lambda+5.
+\]
+We may take $\epsilon\le2^{-n^2}$ and a separate total
+variation allowance at most $2^{-n^2}$ for each actual release.
+All of these sizes are polynomial in $S+\lambda$ and $n$.
+The bound \eqref{loss} and the two release errors are then
+at most $2^{-\lambda}$ for sufficiently large parameters.
+\newpage
+The initial draw of a compatible list is efficient to
+the stated accuracy by the
+\href[page=8]{majority.pdf}{adjacent extension estimate}.
+Use a fixed fallback valid extension in any exceptional
+branch. Likewise each finite rational draw can use capped
+rejection with a legal fallback. A union bound over
+polynomially many choices gives the indicated precision,
+and every sampled word still has the prescribed permutation.
+This proves the conditional Boolean iO claim in the
+nonuniform model, separately for classical or quantum
+tests of these classical strings. The security input is
+only the one-step canonical prediction bound and the
+structural path input stated above.
+
+\section{An unconditional inequality for proof lengths}
+Consider the following certificate system for unsatisfiability
+at Boolean format $S$. Use the Boolean encoder for the input
+verifier and for the constant zero circuit in the same format.
+Guess a common release, including a complete valid history
+of both ideal runs. In each run check the initial wire record
+of the compatible list and every equal-product window, and
+check the final record and public pads. The certificate is
+checked in time polynomial in $S+n$ because $M,T$ are
+polynomial, window products can be compared on the union of
+at most 24 affected wires, and all comparisons are exact.
+It requires no numerical approximation to any probability.
+
+No satisfiable circuit has such a certificate. Indeed the
+same public release evaluates both circuits with the common
+readout. Conversely, if an unsatisfiable circuit lacks a
+certificate, the two ideal release supports are disjoint.
+Let $B_*(n)=\E|\Theta-1/2|$ denote the unrestricted optimal
+excess in the true iid game. Applying \eqref{loss} to an
+unrestricted support test gives
+\begin{equation}\label{lower}
+      \boxed{\quad B_*(n)\ge
+        \frac{M-m+1}{2(M-3)\,d^{m+4}\,2^k h(S,m)}.\quad}
+\end{equation}
+Here $\epsilon=0$ and the only structural dependencies are
+the encoder and the given path between the two particular
+encodings. There is no statistical comparison of the whole
+game with a word-level version in this argument.
+
+\paragraph{Qualitative consequence.}
+If the encoder applies to all circuits and $B_*$ is
+stretched-exponentially small eventually, choose a polynomial
+width as before. Every sufficiently large unsatisfiable
+input now has a certificate. Handle finitely many others
+separately. This implies $\mathsf{NP}=\mathsf{coNP}$.
+\newpage
+\section{A quantitative consequence at every large width}
+Here is an explicit conditional lower bound, including the
+quantifiers on the worst-case premise.
+
+\begin{proposition}\label{quantitative}
+Suppose for some fixed $0<\kappa\le1$ and integer $d_0\ge1$,
+at every sufficiently large $k$ no nondeterministic circuit
+of size $2^{k^\kappa}$ recognizes unsatisfiability on all
+$k$-input Boolean verifiers of size at most $k^{d_0}$.
+Assume the linear-length encoder above. Then for some
+constant $C$ and every sufficiently large even width,
+\[
+            B_*(n)\ \ge\ 2^{-C(\log_2 n)^{1+d_0/\kappa}}.
+\]
+\end{proposition}
+\begin{proof}
+The verification just described has nondeterministic circuit
+size at most $(n+S)^c$ with a fixed constant $c$, enlarged
+if needed to include the encoder. Choose
+\[
+    k=\left\lceil((2c+4)\log_2 n)^{1/\kappa}\right\rceil
+       \qquad\text{and}\qquad S=O(k^{d_0})
+\]
+with a public maximum format. Use $m=O(S+1)$ with the
+required path property. The layout fits for all sufficiently
+large widths and $m\le M/2$. This gives one sound
+nondeterministic circuit on the entire promised format of
+size less than $2^{k^\kappa}$. By the premise it misses at
+least one unsatisfiable verifier, yielding \eqref{lower}.
+Taking binary logarithms proves the bound, since $d\le n^3$.
+\end{proof}
+
+With a path bound at length $O(S^a)$ the same argument gives
+exponent $1+a d_0/\kappa$ instead. For $d_0=\kappa=1$ the
+linear version gives a bound of the form
+$2^{-C\log^2 n}$. The nondeterministic lower bound is an
+independent conjecture. A deterministic SAT lower bound
+alone does not give it.
+
+\status{Interpretation}
+At this scale an unrestricted predictor has much more
+advantage than the security target $2^{-n^\gamma}$ for
+every positive $\gamma$. A proof of computational hiding
+under these premises must account for the difference between
+what the distribution reveals and what is efficiently usable.
+The lower bound does not imply the existence of an efficient
+predictor, nor establish the conjectured computational gap.
+\end{document}

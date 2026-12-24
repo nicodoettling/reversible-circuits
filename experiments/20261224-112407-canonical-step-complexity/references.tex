@@ -1,0 +1,599 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Which statistical comparison would suffice?}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\sel}[2]{\href[page=#1]{selector.pdf}{#2}}
+\newcommand{\fr}[2]{\href[page=#1]{fixedrecords.pdf}{#2}}
+\newcommand{\sn}[2]{\href[page=#1]{signed.pdf}{#2}}
+\newcommand{\sv}[2]{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=#1}{#2}}
+\newcommand{\gv}[2]{\href{https://www.wisdom.weizmann.ac.il/~oded/PSX/gv2.pdf\#page=#1}{#2}}
+\newcommand{\gsv}[2]{\href{https://www.wisdom.weizmann.ac.il/~oded/PSX/gsv.pdf\#page=#1}{#2}}
+\newcommand{\szk}{\mathsf{SZK}}
+\newcommand{\niszk}{\mathsf{NISZK}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\Ent}{\mathsf H}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\rec}{\mathcal R}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\sm}{\mathsf{SD}}
+\newcommand{\ed}{\mathsf{ED}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Which statistical comparison would suffice?\par}
+{\large Complete problems, fixed references and one missing transformation\par}
+
+\status{The first distinction}
+Given three sampling circuits, decide which of
+the first two output laws the third approximates.
+For arbitrary references this is complete for
+statistical zero knowledge. The hardness proof can
+even require near-perfect agreement with the correct
+reference and near-disjointness of the references.
+
+For the \sel{3}{Toffoli decision}, the references
+are prescribed by the walk, and the same sampler
+has to work at almost every address. We prove that
+one can relax the second requirement considerably.
+At a given address suppose $P,Q$ are the reference
+laws and $U,V$ are produced by the input circuits.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+For every probability table $h$ with
+$Ph-Qh\ge .9$, does $Uh-Vh$ have the same
+specified sign, with magnitude at least $1/n$?
+Here $Ph$ is the expectation, and the table can
+be computationally unbounded.}}
+\end{center}
+
+This can hold even when both generated laws put
+almost all their mass outside both reference
+supports. We give an exact criterion with no
+tables, using a single signed difference. With
+a supplied pair of sufficiently separated
+references, the decision is still in $\szk$.
+The key is a reduction to Entropy Difference
+that works even for small inverse-polynomial gaps.
+
+\status{Implication for B}
+A quantitative lower bound for this weaker
+simulation requirement at the Toffoli addresses
+suffices for the original B. General $\szk$
+hardness would suffice if we could implement
+the transformation on page~\pageref{map}.
+We have not proved that transformation.
+
+\newpage
+\section{Arbitrary reference circuits}
+A sampler uses independent fair input bits and
+has a fixed classical output length common to the
+compared laws. For laws $P,Q$ write
+$\TV(P,Q)=\frac12\sum_y|P(y)-Q(y)|$.
+The overlap $\ov(P,Q)=1-\TV(P,Q)$ is the mass
+of their pointwise minimum.
+
+\begin{theorem}\label{general}
+Given sampling circuits for $P,Q,W$ with
+$\TV(P,Q)\ge .9$ and $W$ within $.1$ in
+variation of one of them, decide which one.
+This is $\szk$-complete under deterministic
+polynomial-time many-one reductions. In the
+hardness direction the two errors can be made
+at most $2^{-t}$ for any polynomially bounded
+precision parameter $t\ge4$ in the source length.
+\end{theorem}
+\begin{proof}
+Compare $W$ with $P$ by Statistical Difference.
+The distances are at most $.1$ or at least $.8$.
+For hardness use the following results of
+Sahai and Vadhan.
+\begin{itemize}
+\item \sv{13}{Theorem 3.1} gives completeness for
+Statistical Difference with thresholds $1/3,2/3$.
+\item \sv{25}{Corollary 4.4} gives closure of
+$\szk$ under complement.
+\item \sv{14}{Lemma 3.3} polarizes a promised pair
+to variation below $2^{-t}$ or above $1-2^{-t}$
+with polynomial cost in the input length and $t$.
+\end{itemize}
+Thus for any $\szk$ language or promise problem,
+reduce its two orientations to two pairs of laws
+$(A_0,A_1)$ and $(B_0,B_1)$, then polarize.
+For label zero the first pair is far and the
+second close. For label one the second pair is
+far and the first close. Put
+\[
+ P=A_0\otimes B_0,\qquad
+ Q=A_1\otimes B_1,\qquad
+ W=A_0\otimes B_1 .
+\]
+The references are far by projecting onto the
+far coordinate. For label zero $W$ agrees with
+$P$ up to the distance of the $B$ pair.
+For label one $W$ agrees with $Q$ up to the
+distance of the $A$ pair.
+\end{proof}
+
+\newpage
+\paragraph{The quantifier that changes.}
+These sampling circuits work even if one demands
+that the third sampler take an address and meet
+the same guarantee simultaneously on every
+address, as long as all three samplers may be
+designed from the source input. They may just
+ignore the address. They may also all append
+the same independently generated address-dependent
+noise. This does not alter any of the comparisons.
+
+The proof loses its force when the first two
+samplers are prescribed before the hard input.
+In the product construction even the parts shared
+by $W$ and one of the references can depend on
+that input. One cannot replace them by fixed
+walk laws by the triangle inequality.
+
+\section{A comparison that permits common contamination}
+Let $0<\rho,\tau\le1/4$ have polynomially bounded
+reciprocals. Use rational values with efficient
+descriptions, for example $.1$ and $1/n$. Define
+$\delta=P-Q$, $\sigma=U-V$ on a common alphabet.
+For a real table $f$ write $\delta f=Pf-Qf$.
+For a zero-mass signed measure use the norm
+$\norm{\mu}_{\TV}=\tfrac12\sum_y|\mu(y)|$.
+
+\begin{definition}\label{robust}
+Given $P,Q,U,V$ with $\TV(P,Q)\ge1-\rho/16$,
+decide $\ell\in\{0,1\}$ under the promise
+\[
+ \forall h:\mathcal Y\to[0,1],\quad
+ \delta h\ge1-\rho\quad\Longrightarrow\quad
+                    (-1)^\ell\sigma h\ge\tau .
+\]
+Here $\mathcal Y$ is the common finite alphabet.
+The answer is unique since some table meets
+the antecedent.
+\end{definition}
+
+For example, $U=(1-\xi)R+\xi P$ and
+$V=(1-\xi)R+\xi Q$ work for label zero
+when $\xi\ge\tau/(1-\rho)$. $R$ may have
+disjoint support from both references. Swapping
+$U,V$ supplies the other answer. Only a
+small part of the output need depend on the
+chosen reference.
+
+\newpage
+\begin{proposition}\label{sign}
+For $\TV(P,Q)>1-\rho$, the promise for label
+$\ell$ is equivalent to existence of $t\ge0$
+with
+\[
+          \norm{t\delta-(-1)^\ell\sigma}_{\TV}
+                                  \le t(1-\rho)-\tau .
+\]
+If $\TV(P,Q)\ge1-\rho/16$, any such $t$
+satisfies
+\[
+                  \tau/(1-\rho)\le t\le16/(15\rho).
+\]
+\end{proposition}
+\begin{proof}
+Write $\sigma'=(-1)^\ell\sigma$. Minimize
+$\sigma'h$ over $0\le h\le1$ with
+$\delta h\ge1-\rho$. The finite linear program
+is feasible and bounded. Its dual, using
+multiplier $t\ge0$ for the last inequality, is
+\[
+       \max_{t\ge0}
+       \left\{t(1-\rho)-
+                    \norm{t\delta-\sigma'}_{\TV}\right\}.
+\]
+Indeed minimizing $(\sigma'-t\delta)h$ over
+the box sums the negative entries. Strong
+duality proves the equivalence. The lower bound
+on $t$ follows by nonnegativity. For the upper
+bound use $\norm{\sigma'}_{\TV}\le1$ and the
+reverse triangle inequality.
+\end{proof}
+
+\paragraph{What the criterion says.}
+One signed direction must decrease the variation
+norm of the reference difference by a prescribed
+amount after rescaling. This is a fixed-map version
+of the \sn{4}{earlier approximation condition}.
+That note can select different maps for different
+distributions on decision inputs. In particular
+the current test can be applied to \emph{one}
+given pair $U,V$ and arbitrary statistical tables
+simultaneously. The earlier order of quantifiers
+does not automatically provide such a pair.
+
+\begin{theorem}\label{complete}
+Definition~\ref{robust} gives an $\szk$-complete
+problem for arbitrary sampling circuits and
+inverse-polynomial parameters as above.
+\end{theorem}
+
+\newpage
+\section{How to recognize the sign by entropy}
+We prove membership first. Fix a positive dyadic
+$\lambda$ in $[\rho/8,\rho/4]$. Set
+\[
+ D=P+Q+\lambda(U+V),\qquad
+ h(y)=\tfrac12+\frac{\delta(y)}{2D(y)},
+\]
+using zero for a zero-over-zero ratio. This
+particular table can depend on both generated
+laws. We will not evaluate it computationally.
+Its denominators protect against arbitrary
+mass where the references are tiny or vanish.
+
+\begin{lemma}
+The table has values in $[0,1]$ and satisfies
+$\delta h\ge1-\rho$.
+\end{lemma}
+\begin{proof}
+Write $B=P+Q$. Then
+\[
+ \tfrac12\sum_y\frac{\delta(y)^2}{B(y)}
+       =1-\sum_y\frac{2P(y)Q(y)}{B(y)}
+       \ge1-2\ov(P,Q).
+\]
+Replacing $B$ by $D$ decreases the left side by
+at most $\tfrac12\sum_y(D(y)-B(y))=\lambda$,
+since $\delta^2\le B^2\le BD$. The resulting
+sum is $\delta h$. The assumed overlap is at
+most $\rho/16$. This proves the claim.
+\end{proof}
+
+Choose a dyadic $c$ with
+$\lambda\tau/32\le c\le\lambda\tau/16$.
+Define two laws on a letter $y$ and a bit $b$,
+indexed by $\xi\in\{-1,+1\}$,
+\[
+ W_\xi(y,b)=
+    \frac{D(y)+(-1)^b c(\delta(y)+\xi\lambda\sigma(y))}
+                                    {4(1+\lambda)} .
+\]
+Generate the first pair of sources with probability
+$1/(1+\lambda)$, and the other pair otherwise.
+Within either pair select a fair side with sign
+$+1$ for $P,U$ and $-1$ for $Q,V$. Sample its
+output. Toss a bit with conditional mean of
+$(-1)^b$ equal to $c$ times that sign, multiplied
+also by $\xi$ in the second pair. This realizes
+the formula, using only the supplied circuits.
+
+\newpage
+Both laws have the same first marginal
+$D/(2(1+\lambda))$. Thus their entropy difference
+comes entirely from their last bits.
+Write $h_2$ for binary entropy in bits. For
+$|x|\le1/2$ we have
+\[
+  1-h_2((1+x)/2)=x^2/(2\ln 2)+r(x),
+                         \qquad 0\le r(x)\le 2x^4 .
+\]
+Indeed the power series has coefficient
+$1/((2j)(2j-1)\ln2)$ on $x^{2j}$ for $j\ge1$
+by integrating the series of
+$\ln((1+x)/(1-x))/(2\ln2)$. The geometric
+tail gives the stated bound. Applying this
+to $x=c(\delta+\xi\lambda\sigma)/D$ yields
+\begin{align*}
+ \Ent(W_-)-\Ent(W_+)
+    &=\frac{c^2\lambda}{(1+\lambda)\ln2}
+              \sum_y\frac{\delta(y)\sigma(y)}{D(y)}
+                                                  +e\\
+    &=\frac{2c^2\lambda}{(1+\lambda)\ln2}\,\sigma h+e,
+                          \qquad |e|\le4c^4 .
+\end{align*}
+The named table need not be computed to generate
+either circuit.
+
+By the promise, the sign is positive for label
+zero and negative for label one. The magnitude
+is at least $c^2\lambda\tau$. Indeed
+$\lambda\le1/16$, so the leading coefficient
+is at least $2c^2\lambda$, and
+$4c^4\le c^2\lambda\tau/2$.
+To implement the one rational mixture on binary
+coins, round to total variation error $v$ with
+$h_2(v)+v(m+1)< c^2\lambda\tau/8$, where $m$
+is output length before the bit. This takes
+polynomial size. The entropy estimate follows
+by coupling with a disagreement bit and then
+encoding a word of length $m+1$ on a disagreement.
+
+Take $\lceil4/(c^2\lambda\tau)\rceil$ independent
+copies in each circuit. Their entropy difference
+has magnitude greater than one with the prescribed
+sign, the thresholds of Entropy Difference.
+\newpage
+\begin{proof}[Conclusion of Theorem~\ref{complete}]
+The preceding calculation gives the many-one
+reduction to Entropy Difference, with entropy
+in bits as in \gv{2}{Goldreich and Vadhan,
+Definition 1.1}. Its Theorem 1.3 gives an
+honest-verifier statistical zero-knowledge proof,
+and \gsv{1}{Goldreich, Sahai and Vadhan,
+Theorem 2} gives the transformation to general
+verifiers. These transformations concern the
+promised inputs. No proof of the promise itself
+is required. This proves membership.
+
+For hardness use the same pairs of sources as in
+Theorem~\ref{general} and take
+\[
+  P=A_0\otimes B_0,\quad Q=A_1\otimes B_1,\qquad
+  U=A_0\otimes B_1,\quad V=A_1\otimes B_0 .
+\]
+Choose the polarized error $\epsilon_*$ below
+$\rho/16$. For answer zero $U,V$ are within
+$\epsilon_*$ of $P,Q$, respectively. For answer
+one they are within $\epsilon_*$ of $Q,P$.
+The signed score in the correct direction is at
+least $1-\rho-2\epsilon_*>\tau$ for every
+allowed $h$. This proves hardness.
+\end{proof}
+
+\paragraph{Why both calculations are useful.}
+The product of two complementary comparisons
+explains where general $\szk$ hardness can enter.
+The entropy calculation explains why allowing a
+small probability of useful output among largely
+arbitrary common outputs remains in the same class.
+It requires that a fixed pair of circuits work
+against all qualifying tests. If the choice of
+circuits were allowed to depend on the table,
+the table constructed with $D$ on page 5 might
+itself change whenever the choice changed.
+
+\paragraph{A restriction on the other route.}
+If general Statistical Difference reduced by a
+uniform polynomial-time many-one transformation
+to the \fr{10}{augmented high-accuracy decision}
+of the earlier note, then $\szk=\niszk$.
+Indeed every $\szk$ promise would reduce to a
+problem already in $\niszk$. The reverse class
+inclusion follows from the usual public random
+string interpretation and the verifier
+transformation above. The statement concerns
+a uniform many-one reduction to that specific
+augmented problem. It is not a separation theorem.
+
+\newpage
+\section{A sufficient transformation for the Toffoli walk}
+\label{map}
+Take even $n\ge26$, all positive Toffolis with
+distinct wires and unordered controls, and
+$M=2n^4+5$ iid uniform letters acting rightmost
+first. An attempt $K$ holds with probability
+one half, otherwise redrawing uniformly at the
+full product of a uniform nonwrapping window
+of four, including self. Use $b=M^2$.
+An address $z=(u,v)$ consists of the endpoints
+of an ordinary stationary walk of $2nb$ attempts.
+Set $P=K^b(u,\cdot)$ and $Q=K^b(v,\cdot)$.
+
+For an independent source promise problem on
+input $x$ of length polynomial in $n$, suppose
+we have a polynomial-size circuit, uniform or
+with advice per width, taking $(x,z)$ and fresh
+bits to generate either of two laws $U_{x,z}$
+and $V_{x,z}$. It has no access to the answer.
+For some $\beta>0$ require on every promised
+input of answer $\ell$, except on address
+probability at most $2^{-n^\beta}$,
+\begin{equation}\label{mapreq}
+     Ph-Qh\ge .9
+       \quad\Longrightarrow\quad
+     (-1)^\ell(U_{x,z}h-V_{x,z}h)\ge1/n
+             \quad\text{for all }0\le h\le1 .
+\end{equation}
+This statement is vacuous at addresses where
+no such $h$ exists. The exceptional set can
+depend on $x$.
+
+\begin{theorem}\label{tof}
+If \eqref{mapreq} holds and the independent
+source has no nonuniform $2^{n^\sigma}$-size
+solver with success $2/3$ on every promised
+input for some $\sigma>0$ at all large widths,
+then original Assumption B follows. This works
+for classical tests and also quantum tests on
+classical data with matching source hardness.
+\end{theorem}
+
+One can also take as source the worst-case
+decision on such descriptions of two laws and
+supply one sufficiently separated address satisfying
+the clause. At this address Theorem~\ref{complete}
+puts the decision inside $\szk$ with a small
+adjustment for binary samplers described below.
+
+\newpage
+\begin{proof}
+B presents the iid word, a uniform mark and
+the endpoint of $T=M^3$ attempts, with or
+without a forced redraw at that mark first.
+Suppose a polynomial-size test has gap at
+least $\eps=2^{-\lceil n^\gamma\rceil}$ with
+$0<\gamma<\min(1,\beta,\sigma)$ at arbitrarily
+large widths. Use the
+\sel{5}{random cut experiments and estimates}.
+At a successful cut they produce an address
+and a score whose two means differ in absolute
+value by $\Delta>0$ with
+\[
+  \Delta^2 > (n/2)V+\xi/2,\qquad
+  \xi=\eps^2/(128(M-3)n),
+\]
+where $V$ is the sum of the two variances.
+Such a cut is found with high constant probability
+in time polynomial in $n,1/\eps$. Use the
+\sel{7}{same search}, independent of $x$.
+For any fixed promised $x$, a union bound over
+all sampled addresses excludes exceptions to
+\eqref{mapreq} with probability tending to one.
+We do not condition the addresses on passing
+the search before taking this union bound.
+
+Let $h$ output one on the side of the midpoint
+of the estimated means corresponding to $P$,
+using an estimated score at a fresh word.
+The \sel{8}{threshold calculation} shows
+$Ph-Qh\ge .9$ for large widths by choosing
+numerical failure probabilities below $.01$
+and using $32/n$ for each reference error.
+The table is the acceptance probability of
+this procedure conditional on the fixed search
+results. It is the same table in both experiments.
+Therefore \eqref{mapreq} supplies the correct
+sign with gap at least $1/n$. Estimate the
+two probabilities to precision $1/(4n)$ with
+independent calls. This only multiplies the cost
+by a polynomial. All binary simulation errors
+can be made smaller than $1/(100n)$ per final
+score or absorbed in the search as on page 8
+of the earlier proof. The correct answer is
+returned with probability above $2/3$ on each
+input. The cost $2^{O(n^\gamma)}\poly(n)$ is
+forbidden by the independent premise.
+\end{proof}
+
+\newpage
+\paragraph{Membership of the walk-specific description problem.}
+At the supplied address require
+$\TV(P,Q)\ge1-.1/64$ and \eqref{mapreq}.
+The ordinary reference laws can each be sampled
+to variation error below $.001$ in polynomial
+size by the \href[page=2]{tapes.pdf}{binary
+walk}. Apply Theorem~\ref{complete} to these
+binary samplers with $\rho=.08$ and $\tau=1/n$.
+Indeed the distance is at least
+$1-.1/64-.002>1-.08/16$, and a table with
+difference at least $.92$ on the binary
+references has difference above $.9$ on the
+true ones. The generated pair $U,V$ itself is
+given by binary circuits. Thus the restriction
+has a uniform reduction to Entropy Difference.
+
+\paragraph{A version on records.}
+Set $b=n^{11},k=\lfloor n^{1/4}\rfloor$ and
+$h_0=b/2$. For the input address take two
+stationary wire records at separation $(2k+1)b$.
+For each reference, fill that record uniformly,
+take $h_0$ attempts, and keep the new record.
+Use these laws in \eqref{mapreq}.
+Then the same positive implication holds under
+the \href{interleavings.pdf}{fixed-time
+interleaving estimate} and the project uniform
+filling algorithm, as explained below.
+
+Conditional on the chosen pair of words, take
+the extra short walks of
+\sel{16}{the two-record construction}.
+On a record reply let the table first fill
+its record uniformly and then use the same
+score threshold as before. After averaging
+over the two extra short walks, the sum of the
+two reference error probabilities can be made
+below $.001$ outside a stretched-exponentially
+small set of starting word pairs. Indeed the
+interleaving errors tend to zero there and
+$32/k$ tends to zero as well. Choose a sufficiently
+small fixed numerical tolerance, for example
+$.0001$ per side. The table can be fixed after
+the main search, before sampling the extra
+record pair. Only one such pair is needed.
+
+\newpage
+By Markov's inequality, with conditional
+probability at least $.99$ over that pair the
+sum of the two error probabilities is at most
+$.1$. On these record pairs the antecedent in
+\eqref{mapreq} holds. Generate the extra pairs
+independently for every search candidate without
+consulting them in the selection. The marginal
+record-pair law at each candidate is the one
+stated above. Thus, for fixed $x$, a union bound
+excludes the exceptional set in \eqref{mapreq}
+for these candidates. On the chosen record pair,
+use fresh samples of the two generated laws
+to estimate the resulting sign. The same size
+calculation applies at a sufficiently small
+fixed exponent. No direction advantage on
+different pairs needs to be averaged with
+possibly opposite signs.
+
+\section{The remaining gap}
+An explicit independent source for the open
+transformation is the following problem. Given
+two pairs of sampling circuits, exactly one pair
+has distance above $1-2^{-n}$ and the other
+below $2^{-n}$. Decide which is far.
+The cited completeness, complement and
+polarization results show that it is
+$\szk$-complete with polynomial size parameters.
+The product calculation on page 2 solves the
+transformation requirement when the references
+can be chosen from the four input circuits.
+
+For the walk the references instead have to be
+the \emph{given} $P,Q$. Even with the relaxed
+criterion, we would have to move the signed
+comparison on the four independent sampling
+circuits to these two prescribed laws.
+Proposition~\ref{sign} gives a precise test
+for a proposed construction. The two generated
+laws may have nearly arbitrary common mass.
+The reference laws and their addresses cannot
+be changed depending on which source pair is far.
+That is the unproved part of the reduction.
+
+\status{Status}
+This gives a complete source, a sufficient
+transformation, and an upper bound on the
+corresponding decision. It does not establish
+hardness of the Toffoli restriction or imply
+that statistical zero knowledge by itself
+suffices for obfuscation.
+\end{document}

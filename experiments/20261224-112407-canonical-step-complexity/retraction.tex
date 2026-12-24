@@ -1,0 +1,813 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One deterministic representative per word}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\canon}{C_n}
+\newcommand{\tied}[2]{\href[page=#1]{ties.pdf}{#2}}
+\newcommand{\traj}[2]{\href[page=#1]{trajectory.pdf}{#2}}
+\newcommand{\old}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/whole.pdf}{#2}}
+\newcommand{\cast}[2]{\href[page=#1]{sre.pdf}{#2}}
+\newcommand{\op}{2\to2}
+\newcommand{\bb}{\mathsf B}
+\newcommand{\ur}{\mathsf U}
+\begin{document}
+{\LARGE\bfseries\color{ink}A single representation for an uninterrupted walk\par}
+{\large One deterministic rule for all three snapshots\par}
+
+Start an ordinary Toffoli walk from an iid word.
+Keep three snapshots without replacing or reordering
+anything in the running walk. On a copy of each snapshot
+apply the same deterministic map $\canon$. Flip a fair
+coin to decide whether to exchange the first two outputs.
+Can one tell which came first?
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+\textbf{Theorem for review.} There is an explicit uniform
+polynomial-time $\canon$ such that hiding the coin is
+equivalent to original Assumption B for times
+\[
+                        \boxed{\quad 0,\ 1,\ 1+T.\quad}
+\]
+The same map works at $0,T,2T$. Each output is a word
+on the original wires with the original length and product.
+For every $x$,
+\[
+       \rec(\canon(x))=\rec(x),\qquad \canon(\canon(x))=\canon(x).
+\]
+For each whole wire record there are at most two outputs,
+its lexicographically least and greatest interleavings.}}
+\end{center}
+
+\paragraph{What is extra?}
+One bit. The choice of interleaving is allowed to depend
+on the actual word. This map is a canonical representative
+of a \emph{refinement} of the usual wire record. It does
+not identify every pair differing by a disjoint swap.
+Whether the raw records alone suffice at these exact
+times is still open.
+
+\paragraph{What is removed?}
+There is no setup string, private hint, new sample of
+the middle word, extra timing field or random operation
+performed by the observer's encoding. Even on a tie
+the rule on each individual word stays the same.
+The worst-case posterior decision for this very game
+is $\mathsf{PP}$-complete, as shown on pages 11--13.
+For the short spacing only the extra bit of the first
+displayed word is needed, and only on a tie of the
+two records. The observer may discard all the other
+extra bits. \hyperlink{page.14}{Page 14} allows
+even that bit to be retained only on a negligible
+fraction of iid words. No security premise about a separate
+generator is used.
+\newpage
+\section{Setup and the single bit that matters}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls,
+rightmost-first products, $M=2n^4+5$, $w=M-3$,
+$T=M^3$ and iid uniform law $\pi$ on the $M$ slots.
+One $K$ attempt holds with probability $1/2$, otherwise
+redraws a uniform nonwrapping window of length four
+uniformly at its full product, including self. The
+complete record $\rec(x)$ lists all gate names in order
+on each wire. Write $J$ for uniform filling within
+each record.
+
+Assumption B compares the initial word, a uniform mark
+and the entire terminal word after $T$ attempts with or
+without a compulsory extra redraw at that mark at the
+start. Hiding means absolute acceptance gap at most
+$2^{-n^\gamma}$ for some fixed $\gamma>0$ eventually
+at every polynomial circuit budget. Use nonuniform
+classical or quantum circuits on classical data separately,
+with fixed finite basis and clean workspace. Exponents
+may decrease. A fair guess has excess success equal
+to half the acceptance gap with the correct orientation.
+
+\paragraph{The earlier correction.}
+By reversibility we may take $x\sim\pi$ as the middle
+word and $x'\gets K(x),y\gets K^T(x)$ independently
+given $x$. Chronological order is $(x',x,y)$. Write
+$a=\rec(x),b=\rec(x'),c=\rec(y)$. On a tie $a=b$
+the following question about the first displayed word
+$u$ suffices in addition to the three records.
+Let $S$ accept the moves of $K$ preserving the record,
+rejecting all other moves, and put
+\[
+ H=2^{\lceil\log_2 n^{32}\rceil},\qquad
+ A=H^{-1}\sum_{j=0}^{H-1}S^j,\qquad
+ q_z(u)=\Pr_{v\gets K(u)}[\rec(v)=z].
+\]
+Choose a uniform slot on a fixed polynomial list of
+possible neighboring records of $a$. Reveal its index
+and one bit with mean $(Aq_z)(u)$, for the selected
+record $z$. No information is required off ties.
+This is the public-slot version of the
+\tied{3}{tie theorem}, rounding $H$ up to a power of
+two. We recall the exact reason on page 3.
+\newpage
+Include all possible neighbor records in the list,
+padding with invalid entries to a power of two $L$.
+One can enumerate the two quadruples and the old
+cut counts on their at most 24 affected wires, applying
+deletions and insertions at those cuts. Invalid entries
+give a zero answer. Repetitions are permitted. An
+explicit unchanged entry covers holds. For a test $f$
+of three records set
+$h(a,z,c)=f(a,z,c)-f(z,a,c)$.
+The signed order gaps starting with $x$ rather than
+$x'$ in the raw and independently refilled trials are
+\[
+ \begin{split}
+   g_0&=\E_{x,y}\sum_z q_z(x) h(a,z,c),\\
+   g_1&=\E_{x,y}\sum_z (Jq_z)(x) h(a,z,c).
+ \end{split}
+\]
+The latter trial uses an independent filling at the
+middle record before the one-step leg. Its hiding
+is equivalent to B by the \old{7}{whole-record theorem}.
+
+On a tie give the returned bit times $h(a,z,c)$
+as a signed score, keeping only the first slot of
+each valid candidate. Give zero on other trials.
+Let $g_b$ be its difference in the two orders.
+Summing over the proposal $x'$ gives
+\[
+ Lg_b=\E_{x,y}\sum_z h(a,z,c)((I-S)Aq_z)(x)
+     =H^{-1}\E_{x,y}\sum_z h(a,z,c)((I-S^H)q_z)(x).
+\]
+Rejected moves contribute zero.
+By the \tied{3}{internal mixing estimate},
+$\max_u\TV(S^H(u,\cdot),J(u,\cdot))\le2^{-n^2}$.
+It remains valid on rounding the time up by contraction.
+The entire summed score has absolute value at most one
+before applying this row comparison. Therefore
+\[
+                 |g_1-g_0+LH g_b|\le 2^{1-n^2}.
+\]
+This derivation allows any ordering of the list fixed
+by the record. A bounded signed score can always be
+scaled to an acceptance probability.
+
+\paragraph{Needed precision.}
+To simulate the score it suffices to approximate
+$(Aq_z)(u)$ in \emph{average absolute error over a
+uniform word in each record}, to stretched-small error.
+Indeed $x,x'$ are both uniform marginally. We can
+drop the tie indicator in each absolute error bound.
+We never condition the error estimate on a particular
+terminal word.
+\newpage
+\section{Very short seeds for this calculation}
+A random internal trajectory of $H$ attempts could
+consume many more bits than the available randomness
+in the physical names. The following construction
+approximates just the required mean.
+
+\begin{lemma}\label{coins}
+Set $r=\lceil n^{1/3}\rceil$. There is a uniform
+polynomial-time deterministic bit $B(u,z;s)$ with
+a seed of $O((r+\log n)\log n)$ bits such that for
+every record $a$ and fixed candidate $z$,
+\[
+ \E_{u\sim J(a)}
+ \left|\E_s B(u,z;s)-(Aq_z)(u)\right|\le 2^{-r}
+\]
+for all sufficiently large $n$. Here $J(a)$ denotes
+uniform filling and $s$ is uniform and independent.
+\end{lemma}
+\paragraph{First step.}
+On a fixed record, $S$ can be sampled as a mixture
+of permutations. Choose a hold or a window. With
+that window and exterior fixed, order the $m$ quadruples
+of the given product lexicographically, numbered
+from zero. Use a uniform $j$ in $[0,m-1]$ to replace
+index $i$ by $j-i\bmod m$. This is an involution.
+Reject when the record changes. Rejection preserves
+the involution property since the two directions
+are both rejected. For each fixed seed this rule
+acts simultaneously on all exterior and product classes.
+
+With $\epsilon=2^{-4r}/H^2$, round each uniform index
+by multiplying a dyadic fraction by the desired length
+and taking the floor. Use independent fractions with
+enough bits for the sum of errors to be at most
+$\epsilon$, uniformly in the length. This takes
+$O(r+\log n)$ bits since $m\le d^4$.
+For the averaged permutation matrix $P_0$ it gives
+$\|P_0-S\|_{\op}\le 2\epsilon$ on uniform measure in
+any record. The absolute row sums of the difference
+are bounded by $2\epsilon$, and so are the column
+sums by symmetry. Use the same binary precision when
+taking an ordinary final step to test for $z$.
+That mean is within $\epsilon$ pointwise of $q_z$.
+
+\paragraph{Why reflections?}
+A cyclic shift would sample correctly before rejection,
+but rejecting only one end of a longer cycle need
+not preserve uniformity. A reflected pair is always
+accepted or rejected together.
+\newpage
+\subsection{Squaring with few new bits}
+We use the idea of
+\href{https://scholar.harvard.edu/files/salil/files/random2005.pdf}{Rozenman and Vadhan, Derandomized Squaring of Graphs}.
+Here is the operator estimate in the form needed.
+Suppose $U_s$ is a family of permutation operators
+indexed by $\ell$ bits and $P=\E_s U_s$.
+Take a distribution $D$ of $\ell$-bit masks for
+which every nonconstant parity has absolute expectation
+at most $\epsilon$. Use a uniform $s$ and independent
+$m\sim D$. Then
+\[
+      \left\|\E_{s,m}U_s U_{s\oplus m}-P^2\right\|_{\op}
+                                   \le\epsilon .
+\]
+Indeed the mask walk on seeds, after subtracting
+the uniform projection, is diagonal in the parity
+basis with norm at most $\epsilon$. Apply it to
+the seed-indexed vectors $U_s g$ and take the
+inner product with $U_s^* f$ in the joint uniform
+space. Their norms are exactly $\|g\|_2$ and $\|f\|_2$.
+The inner product gives the claimed difference.
+This argument needs no reversibility of $P$.
+
+\paragraph{An explicit mask.}
+Use the two-field-element construction of Alon,
+Goldreich, H{\aa}stad and Peralta, also presented in
+\href{https://homes.cs.washington.edu/~anuprao/pubs/CSE599sExtremal/lecture12.pdf\#page=1}
+{Rao's Lecture 12, Section 1.2}. In a binary field of
+size $2^b\ge\ell/\epsilon$ draw uniform independent
+$u,v$. Let the $i$th bit be a fixed nonzero binary
+linear functional of $uv^i$, $0\le i<\ell$. For
+any nonzero mask of coefficients the resulting
+polynomial in $v$ is nonzero and has at most
+$\ell-1$ roots. Away from the roots, uniform $u$
+makes its projected bit fair. This proves the bound.
+
+For an explicit field, take $b$ a power of two, the
+least one meeting the bound. Starting with $\F$ and
+trace-one $a=1$, adjoin a root $z$ of $Z^2+Z+a$,
+then use $az$ as the new trace-one element.
+The image of $x^2+x$ has zero trace and half the
+field size, so the polynomial is irreducible.
+The relative trace of $z$ is one, giving the new
+trace assertion by composition. Recursive pair
+arithmetic takes polynomial time in $b$.
+\newpage
+\begin{proof}[Completion of Lemma~\ref{coins}]
+At level zero use the seeded permutation from page 4.
+At each succeeding level use two copies of the previous
+program with seeds $s,s\oplus m$ generated as on
+page 5. Their composition is again a permutation
+for every fixed seed. If $P_j$ is its average and
+$e_j=\|P_j-S^{2^j}\|_{\op}$ then
+\[
+             e_0\le 2\epsilon,\qquad
+             e_{j+1}\le\epsilon+2e_j,\qquad
+             e_j\le 3\cdot 2^j\epsilon .
+\]
+This follows by the operator estimate and the fact
+that all the averages are contractions.
+
+Choose $h$ uniformly in $[0,H-1]$. To implement an
+approximation to $S^h$, follow the binary expansion
+of $h$. At the top recursion with $2^j$ positions,
+if $h<2^{j-1}$ use a program for $h$ steps on the
+left and identity on the right. Otherwise use the
+full first half and the remaining number of steps
+on the right. Use the same correlated seeds for
+the two children, ignoring unused positions.
+The operator estimate holds equally for two different
+families of permutations by putting the first adjoint
+on $f$ and the second on $g$.
+Induction over the tree of depth $\log_2 H$ now gives
+error at most $3H\epsilon$ for \emph{each} fixed $h$,
+including $h=0$. One may think of padding the last
+$H-h$ leaf programs by identities.
+
+The seed length starts at $O(r+\log n)$ and increases
+by $O(r+\log n+\log\ell)$ at each level, where $\ell$
+is the previous length. In particular it remains
+$O((r+\log n)\log n)$. The complete run evaluates
+$H$ leaves and polynomially many bit operations per
+node. Use separate bits for $h$ and the final ordinary
+step. Applied to $q_z$, of norm at most one, the
+averaged operator approximation gives $L^2$ error
+at most $3H\epsilon+\epsilon\le2^{-r}$. Cauchy--Schwarz
+gives the claimed mean absolute error.
+\end{proof}
+
+\paragraph{Scope of the approximation.}
+This result is uniform over individual record classes,
+including singletons. It makes no claim that the
+distribution of the actual simulated endpoint given
+a particular starting word is close in variation
+to a long random walk.
+\newpage
+\section{Reading randomness from wire names}
+For a word $u$ inspect the first $n$ target or control
+roles on each wire, a binary string. If a string is
+missing or two coincide, use zero as the auxiliary
+bit. Otherwise sort by these strings. Normalize wire
+names in the word and record to their ranks, and
+let $U$ be the lexicographic rank, from zero, of
+the original names in this sorted order.
+It is computable by the factorial number system.
+
+\paragraph{Two properties of this rule.}
+The \traj{13}{role-string calculation} gives failure
+probability $e^{-\Omega(n)}$ at any iid snapshot.
+Indeed each wire has expected count $3M/n$. For
+two wires the chance of joint appearance in one
+slot given appearance of the first is $2/(n-1)$.
+Except with exponentially small probability, at
+least half of its first $n$ appearances avoid the
+other. Their independent roles match prescribed
+ones with probability at most $(2/3)^{n/2}$.
+A union bound suffices.
+
+On success the normalized trajectory is independent
+of uniform $U\in[0,n!-1]$ in either display order.
+This follows from invariance of the full law under
+wire permutations. For every normalized realization
+there is precisely one relabeling with each possible
+rank. The rule only uses the particular snapshot
+specified, and one normalizes the entire trajectory
+by that snapshot for the argument. Different snapshots
+need not give independent ranks.
+
+\paragraph{One common rule.}
+Reserve a first bit for choosing one of two branches.
+In branch zero choose an index uniformly on the list
+of page 3 for the normalized record. Run
+Lemma~\ref{coins} on the normalized word for the
+selected candidate using the remaining bits.
+In branch one use the parity on page 9 below.
+Use the rank fraction $U/n!$ to sample this single
+joint seed by interval subdivision. In branch zero
+use consecutive dyadic subdivisions. For branch one
+use the indicated finite choices, splitting each interval
+into equal parts as needed. The total number of leaves
+is $2^{O(\sqrt n\log n)}$. The resulting law has
+variation at most this number divided by $n!$ from
+the prescribed one. Arithmetic uses polynomially many
+bits. Let $b(u)$ denote the output in the selected
+branch. For the one-step theorem alone one may use
+only branch zero.
+\newpage
+\section{Why this works for the one-step question}
+First give $\rec(u),b(u)$ on every snapshot.
+Ignore all bits except that of the first displayed
+word on ties of the two near records. Hiding this
+report implies hiding the raw records, so $g_0$
+is stretched small.
+
+For the score on page 3, discard ties with failed
+profiles or with branch one selected. In the remaining
+ties normalize by the common near record, infer the
+list slot from the physical wire names, and use the
+displayed bit. Apply a fresh simultaneous uniform
+renaming when supplying the three inputs to the
+original test $f$, including the chosen record.
+The earlier selection and bit remain unchanged.
+Use the list in its normalized order to discard
+duplicates. Factors of two for branch selection
+are harmless.
+
+To verify this calculation, temporarily replace
+the rank seed by the ideal independent bits in the
+normalized coordinates. The error for bounded scores
+is at most twice the variation on page 7.
+On a good tie the order is either $(x,x',y)$ or
+$(x',x,y)$. In both cases the normalizing permutation
+is determined by their common record.
+After the fresh relabeling, the law of the words is
+restored on this event. The list slot is uniform.
+For the bit, the intended probability $(Aq_z)(u)$
+is equivariant under relabeling because both
+$S$ and $K$ commute with renaming. The seeded
+approximations themselves need not be equivariant.
+
+For a fixed near record and slot take the absolute
+error between the approximate and intended means
+in normalized coordinates. It is a nonnegative function
+of the first displayed word alone. Drop the tie
+indicator and the bounded test multiplier before
+averaging. In each display order this word has
+iid marginal. Given its record it is uniform in
+the record's fiber, which normalization maps
+bijectively to the normalized fiber. Lemma~\ref{coins}
+therefore bounds the mean error by $2^{-r}$.
+This argument works separately in each order and
+needs no independence between the two displayed bits.
+
+Consequently hiding of the deterministic report implies
+that $g_b$ on page 3 is stretched small. The factor
+$LH$ is polynomial. The correction formula and
+\old{7}{refilled theorem} give B. Conversely B hides
+the full-word order by the \cast{3}{single-step
+comparison}. Applying a common deterministic map
+preserves that bound.
+\newpage
+\section{The second branch for equal spacings}
+This branch permits the very same map at $0,T,2T$.
+Here are the exact instructions from the
+\traj{12}{terminal parity rule}. Work in normalized
+names. Index all occurrences by the lexicographically
+first compatible word, taking the least gate currently
+at the front of all three of its wire lists and removing
+those entries together. Equal names have a fixed
+occurrence order. Let $v_i$ be the index of the actual
+gate at position $i$, encoded in
+$L_0=\lceil\log_2(M+1)\rceil$ bits.
+
+Choose $k$ uniformly from zero to $\lfloor\sqrt n\rfloor$.
+Choose $k$ independent uniform window positions and,
+for each, 24 independent uniform wire ranks, all with
+replacement. At each chosen position concatenate
+\begin{itemize}
+\item the four gate occurrence indices in that window,
+\item for each of the 24 ranks, the number of earlier
+appearances on that wire strictly before that window,
+also in $L_0$ bits.
+\end{itemize}
+Output the inner product modulo two of this concatenation
+with a uniform $28kL_0$-bit mask. For $k=0$ output zero.
+These choices have the leaf count asserted on page 7.
+
+\begin{proof}[Proof for the long spacing]
+Keep only the last snapshot's bit. Test only when
+its role strings succeed and branch one is selected.
+Use its rank to recover the seed. In normalized
+coordinates these choices implement the seed experiment
+of the \traj{14}{parity reduction}, up to the error
+on page 7 and a constant loss from branch selection.
+In particular, after a fresh relabeling the chosen
+parity is still that for the indicated normalized
+positions and wire ranks. The original proof uses
+exponentially many signed terms only for
+$k\le n^\epsilon$ with $\epsilon$ strictly below
+the available security exponent. The additional
+$e^{-\Omega(n)}$ error is absorbed there.
+That reduction gives B. The reverse implication
+follows by applying the same deterministic encoding
+to the \href[page=3]{three.pdf}{full snapshots}.
+\end{proof}
+\paragraph{Independence of the two arguments.}
+One proof reads the near bit only on ties, the other
+reads only the last bit. Neither conditions on
+the branch choices of unused snapshots.
+\newpage
+\section{Encoding the bit by a representative}
+For record $a$ let $u_-(a),u_+(a)$ be its lexicographically
+first and last compatible words, using the fixed
+physical gate order. They are computable greedily as
+on page 9, choosing the least or greatest available
+gate at each step. The set of compatible words is
+the set of linear extensions of the order constraints
+from the individual wires. Every such extension has
+the same product, since adjacent incomparable events
+touch disjoint wires. If the role profiles of $a=\rec(x)$ fail the test
+on page 7, always set $\canon(x)=u_-(a)$.
+Otherwise set
+\[
+ \canon(x)=\begin{cases}
+ x,& x\in\{u_-(a),u_+(a)\},\\
+ u_-(a),& b(x)=0\text{ and }x\text{ is not an extreme},\\
+ u_+(a),& b(x)=1\text{ and }x\text{ is not an extreme}.
+ \end{cases}
+\]
+This fixes every singleton fiber. The output has the
+same length, record and product, and another application
+cannot change it.
+
+\begin{lemma}
+For an iid word $x$ the probability of being either
+extreme is $e^{-\Omega(M)}$.
+\end{lemma}
+\begin{proof}
+Consider disjoint pairs of consecutive slots. In each,
+the two gates have disjoint wire sets with probability
+$p=\binom{n-3}3/\binom n3$, bounded below by a
+positive constant for $n\ge26$. With probability $p/2$
+such a pair is in descending order. It can be swapped
+to get a strictly smaller compatible word. Independence
+between pairs bounds the chance of being the least
+word by $(1-p/2)^{\lfloor M/2\rfloor}$. Ascending
+pairs give the analogous bound for the greatest word.
+\end{proof}
+From the output one recovers the record and the bit
+by checking the chosen extreme, with an arbitrary
+tie convention. When the profiles fail, the prescribed bit is zero.
+Any error is confined to the event in the lemma.
+Each snapshot is iid marginally.
+Thus for three outputs the sum of errors is still
+exponentially small in $M$. The converse from B
+also follows directly by deterministic postprocessing.
+This proves the claim on page 1.
+
+\paragraph{The open boundary.}
+The choice of extreme need not be a natural local
+statistic. Making it the same throughout each original
+wire-record class would return to the unsolved
+raw-record problem. The explicit construction shows
+precisely how much additional information is sufficient.
+\newpage
+\section{Worst-case complexity of this very observation}
+Take any positive polynomially bounded, polynomial-time
+computable first duration $s$, in particular $s=1$ or $T$.
+Run the ordinary walk at $0,s,s+T$. Display either the
+three raw records or the three representative words.
+Accept if the posterior probability that the \emph{first}
+displayed word is the middle one exceeds $1/2$. Reject
+unsupported inputs and exact ties. With the opposite
+label convention, exchange the two near inputs on
+all instances in the reduction.
+
+\begin{theorem}\label{pp}
+This language is $\mathsf{PP}$-complete under deterministic
+polynomial-time many-one reductions. For each fixed
+$\gamma>0$ the hard supported instances can satisfy the
+promise
+\[
+             \big|\Pr[\text{first is middle}\mid
+                   \text{observation}]-1/2\big|\ge 2^{-n^\gamma}.
+\]
+Both display orders have positive probability there.
+The same assertions hold with raw records alone.
+\end{theorem}
+\begin{proof}
+Membership uses the \href[page=7]{step.pdf}{common
+denominator argument}. Multiply every step probability
+by $2w$ times a common multiple of $1,\ldots,d^4$.
+A factorial suffices, of polynomial bit length.
+An integer weight is realized by guessing a binary
+index below it. The two order likelihoods after
+scaling are counts of polynomial-time witness relations,
+because either observation is deterministic polynomial
+time. Complementing the second acceptance bit in
+a balanced choice compares the two counts by strict
+majority. Descriptions outside the format are rejected.
+
+For hardness use the \href{single.pdf}{single majority
+construction} and the \href[page=3]{majority.pdf}{two
+probes in a mobile segment}. Here are the inputs from
+those arguments and the change required for an actual
+uninterrupted walk. Two partially ordered sets $P,Q$
+of equal size $p$ have distinguished maximal elements
+$z,w'$. For $e$ the number of linear extensions, the
+two ratios
+\[
+        r(P)=\frac{e(P)}{e(P-z)},\qquad
+        r(Q)=\frac{e(Q)}{e(Q-w')}
+\]
+are unequal. The sign of $r(P)-r(Q)$ gives the
+answer of an arbitrary input majority circuit.
+\newpage
+The mobile component $\Omega$ contains two free
+distinguished gates called probes. Exchanging their
+names defines an involution $\tau$ commuting with
+$K$ restricted to the component. Three records
+have fibers $D_0,D_1,D_2$ entirely in $\Omega$.
+The \href[page=11]{majority.pdf}{near and remote
+record construction} gives
+\[
+       D_1=\tau D_0,\qquad
+       \text{some $u\in D_0,v\in D_1$ have $K(u,v)>0$.}
+\]
+Every word in $D_0$ puts the first probe before
+the second. The selected width uses far more wires
+than occur in the component. Indeed each data item
+uses a bounded number, the collector chain uses
+$O(p)$ and the cyclic padding uses boundedly many
+additional wires. Thus for every word with one of
+these records, the role test fails and our rule
+returns the least representative. Observing this
+representative has exactly the same fiber as observing
+the record, since the map preserves records.
+
+Let $\ell$ be the mobile length, $B_*$ the
+\href[page=12]{majority.pdf}{component size bound},
+$\psi$ the antisymmetric probe eigenfunction and
+$\alpha>0$ its eigenvalue. The inputs needed below are
+\[
+ \begin{split}
+ \min_{D_0}\psi&\ge\ell^{-17},\qquad
+ \|\psi\|_2^2\le B_*,\\
+ |\langle\ind_{D_2},\psi\rangle|&\ge\ell^{-17},\qquad
+ \operatorname{sign}\langle\ind_{D_2},\psi\rangle
+           =\operatorname{sign}(r(P)-r(Q)).
+ \end{split}
+\]
+Use counting inner products. On the antisymmetric
+subspace perpendicular to $\psi$, $K^T$ has norm
+at most $\alpha^T\exp(-2^{-55} M^2/\ell^2)$
+by \href[page=8]{majority.pdf}{the spectral comparison}.
+These statements concern the ordinary word kernel.
+
+\paragraph{The necessary change.}
+Middle words are weighted by their chance of reaching
+the other near record. Put
+\[
+ W=\sum_{u\in D_0,v\in D_1}K^s(u,v),\qquad
+ p_i(u)=\ind_{D_i}(u)\frac{K^s(u,D_{1-i})}{W},
+                       \quad i=0,1 .
+\]
+Holds and a positive edge give $W>0$ for every $s\ge1$.
+Symmetry makes both $p_i$ probability vectors.
+\newpage
+Commutation with the probe exchange gives
+$p_1(\tau u)=p_0(u)$. Consequently $f=p_0-p_1$
+is antisymmetric with
+\[
+       \|f\|_2\le\sqrt 2,\qquad
+       \langle f,\psi\rangle
+          =2\sum_{u\in D_0}p_0(u)\psi(u)
+                                        \ge 2\ell^{-17}.
+\]
+There is no requirement that $p_i$ be uniform.
+Given that the two near records are as specified,
+the terminal probabilities under the two hypotheses
+are $t_i=\langle p_i,K^T\ind_{D_2}\rangle$.
+Indeed, conditional on the middle word, the two
+legs are independent by reversibility. The common
+near mass $W/d^M$ cancels. Both $t_i$ are positive
+by the \href[page=12]{majority.pdf}{extension path bound}.
+
+The signed difference $t_0-t_1$ has the leading term
+\[
+             \alpha^T\frac{\langle f,\psi\rangle
+                        \langle\psi,\ind_{D_2}\rangle}
+                        {\|\psi\|_2^2}
+\]
+of magnitude at least $2\alpha^T\ell^{-34}/B_*$.
+By the spectral comparison and $B_*\ge 2$ the error
+is at most
+\[
+       \alpha^T B_* \exp(-2^{-55}M^2/\ell^2)
+                              <\alpha^T\ell^{-34}/B_*
+\]
+with the same parameters as the
+\href[page=12]{majority.pdf}{original sign proof}.
+The sign is therefore correct. The posterior margin
+is $|t_0-t_1|/(2(t_0+t_1))\ge
+\alpha^T\ell^{-34}/(4B_*)$, stronger than the
+\href[page=18]{majority.pdf}{required precision}.
+This completes the reduction.
+\end{proof}
+
+\paragraph{What this settles.}
+The security equivalence for $s=1$ and the worst-case
+classification now refer to exactly the same deterministic
+representation and the same law. In particular there is
+no independent refill in the latter proof either.
+The hard triples still require a long prescribed suffix
+and occur with extremely small probability. No step
+here converts a small correlation on typical observations
+into a decision procedure on the constructed triples.
+For general $s$ this section proves only the complexity
+classification. At $s=0$ the two near observations coincide
+and the posterior is always $1/2$.
+\newpage
+\section{Using the extra bit on a negligible fraction of words}
+Let $L_n(x)=u_-(\rec(x))$ be the deterministic
+representative of the raw record. Put
+\[
+      d_n=\lceil \log_2 n\rceil^2,\qquad
+      p_n=2^{-d_n}.
+\]
+Define a second, sparser map $\widehat C_n$.
+For missing or tied role profiles, or if the
+rank fraction $U/n!$ is at least $p_n$, return
+$L_n(x)$. Otherwise run pages 7--10 using
+$U/(p_n n!)$ in place of $U/n!$. The exception
+for an input already at an extreme is used only
+inside that selected range. Membership in the range
+is known from the raw record.
+
+\begin{corollary}
+The equivalences and worst-case classification on
+pages 1 and 11 hold for $\widehat C_n$ as well.
+For each display order, the three output lists under
+$\widehat C_n$ and under $L_n$ have statistical
+distance at most $3(p_n+1/n!)$. The additional
+conditional Shannon entropy in bits of all three
+lists given their raw records is bounded by the
+same expression.
+\end{corollary}
+\begin{proof}
+Couple by the same trajectory. For each snapshot,
+uniformity of the rank conditional on good profiles
+makes selection probability at most $p_n+1/n!$.
+The bound follows by a union bound. Given all three
+records, each selected snapshot carries at most
+one extra bit and the selected positions are known.
+Take expectations for the entropy assertion.
+Idempotence holds since the selector is constant
+on each record. The hard instances on page 12
+have failed profiles and do not change.
+
+For the converse to B, in the short spacing test
+of page 8 read a bit only when the common near
+record is selected. For the long spacing use the
+same restriction on the terminal record instead.
+No other choice is conditioned upon. With $D_n$
+seed leaves from page 7, each leaf of ideal mass
+$q$ now contributes $p_n q$ up to $1/n!$ in absolute
+error. The remaining interval denotes no observation.
+Thus the signed scores before rescaling are multiplied
+by $p_n$ up to $O(D_n/n!)$ and the earlier errors.
+\newpage
+After dividing the expectation inequality by $p_n$,
+the cost is $2^{d_n}$. For every fixed $\gamma>0$,
+\[
+           2^{d_n}2^{-n^\gamma}
+                     \le 2^{-n^\gamma/2}
+\]
+eventually. The seed error, profile failure and
+extreme exceptions remain stretched small as well.
+This is a loss in an inequality of expectations.
+The test can output a fair bit when the selector is
+inactive. It need not wait for a rare trial or spend
+superpolynomial time. The direction from B uses the
+same deterministic postprocessing as before.
+\end{proof}
+
+\paragraph{How close can one go?}
+The proof permits any polynomial-time computable
+nonnegative integer $d_n=n^{o(1)}$ in the same rule.
+With $d_n/\log n\to\infty$ the additional information
+is negligible at every inverse-polynomial scale.
+Even conditional on an entire normalized trajectory
+at a good snapshot, the rank selecting the observed
+branch is uniform. Thus sparse selection does not
+discard a special family of normalized trajectories.
+
+\paragraph{A useful boundary between security notions.}
+Let $\Delta_{\rm raw}$ and $\Delta_{\rm sparse}$ be
+optimal order gaps for tests using the two respective
+formats. A sparse observation always determines its
+raw records. In the other direction a raw observer
+can print the least representatives. The preceding
+coupling therefore gives
+\[
+ \Delta_{\rm raw}\le\Delta_{\rm sparse},\qquad
+ \Delta_{\rm sparse}\le\Delta_{\rm raw}+6(p_n+1/n!)
+\]
+with polynomial changes of circuit size.
+Consequently these two experiments have equivalent
+security at the usual negligible precision.
+For the stretched bound the second inequality
+is insufficient. Conversely, deriving B from the
+sparse experiment divides by $p_n$, which need
+not preserve ordinary negligibility. Combining
+those two statements does not prove equivalence of
+the raw experiment to B at either precision.
+
+\paragraph{Consistency with the worst-case reduction.}
+The \href[page=17]{public.pdf}{canonical word theorem}
+applies with $\widehat C_n$ throughout. Product
+preservation, short conversion by disjoint swaps and
+order equivalence are the only required inputs
+from the representation. All three are unchanged.
+\end{document}

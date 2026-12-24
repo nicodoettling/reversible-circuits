@@ -1,0 +1,555 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One public address at a time}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\sel}[2]{\href[page=#1]{selector.pdf}{#2}}
+\newcommand{\eqn}[2]{\href[page=#1]{../20261222-125453-distance-search-and-decision/equivalence.pdf}{#2}}
+\newcommand{\EF}{\mathsf{EFID}_{\rm str}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Gen}{\mathsf{C}}
+\newcommand{\bad}{\mathcal E}
+\newcommand{\good}{\mathcal A}
+\newcommand{\adv}{\operatorname{adv}}
+\begin{document}
+{\LARGE\bfseries\color{ink}One public address at a time\par}
+{\large What the worst-case lower bound would give beyond B\par}
+
+\status{The question}
+Suppose no small circuit solves the
+\sel{3}{worst-case sampler problem}. What would
+that say about a \emph{single} pair of ordinary
+starting words and a single sample? There is a
+useful consequence even if every pair can use
+its own test with its own advice.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{For almost every pair}, after seeing both
+starts we could give the observer a different test
+circuit for this very pair. Its acceptance gap on
+one fresh endpoint from the two starts would still
+be at most $.21$. This uses the worst-case lower
+bound at stretched-exponential size.}}
+\end{center}
+
+Two consequences follow.
+\begin{enumerate}
+\item This constant upper bound by itself is enough
+for the original B. There is also a weaker
+worst-case formulation using only nonadaptive
+sampling access, allowing an arbitrary table of
+reply laws. We give a direct comparison using
+minimax.
+\item At widths with sufficiently many statistically
+separated pairs we obtain an efficiently samplable,
+statistically far, computationally indistinguishable
+pair by elementary amplification. We can start
+with just \emph{one fixed pair} of words chosen
+as advice at that width. The samplers can be
+nonuniform.
+\end{enumerate}
+
+The pointwise constant bound is a stronger demand
+than a bound on a single test fixed before sampling
+the pair. We know no converse from B. All
+computational lower bounds in this note are
+hypotheses or their consequences.
+
+\newpage
+\section{Setup}
+Use even $n\ge26$, $d=n\binom{n-1}{2}$ ordinary
+positive Toffolis with distinct wires and unordered
+controls. Words in $\W$ have $M=2n^4+5$ letters,
+acting rightmost first. Let $\pi$ be iid uniform.
+An attempt $K$ holds with probability $1/2$ and
+otherwise chooses a uniform nonwrapping window
+of length four and redraws uniformly at its full
+product including self. Put $b=M^2$ and
+\[
+  \lambda(u,v)=\pi(u)K^{2nb}(u,v),\qquad
+  P_z=K^b(u,\cdot),\quad Q_z=K^b(v,\cdot)
+                            \quad (z=(u,v)).
+\]
+Write $\adv_s(P,Q)=\max_D|PD-QD|$ for acceptance
+gap on one word with circuit size at most $s$.
+Use nonuniform classical or quantum circuits on
+classical data with a fixed gate basis and fresh
+workspace. Advice can depend on the pair.
+
+B asks for a stretched-exponentially small test
+gap at every polynomial size on $(X,I,Y)$ with
+$X\sim\pi$, $I$ a uniform independent window and
+$Y$ from $T=M^3$ attempts, with or without a prior
+forced redraw at $I$. Throughout, stretched
+exponents are fixed, positive and common to all
+polynomial test bounds.
+
+\paragraph{Worst-case premise.}
+For some integer $a>0$, $0<\beta<1$, $\sigma>0$
+and $\eta=2^{-\lceil n^\beta\rceil}$, suppose
+no circuit of size at most $2^{n^\sigma}$ solves
+the \sel{3}{flagged problem} with success at least
+$2/3$ on every promised input at that width.
+Input sampler circuits have description and coin
+lengths at most $n^a$. At all but $\eta$ fraction
+of addresses they answer within $.1$ in variation
+of the appropriate $P_z$ or $Q_z$, for a single
+label common to the addresses. They must also be
+correct at one given address with reference
+distance at least $.9$. The solver sees the
+entire code and this address.
+
+\newpage
+\section{How a short list converts to worst-case decision}
+\begin{theorem}\label{list}
+At every sufficiently large width satisfying
+the worst-case premise, for any fixed
+$0<\sigma'<\sigma$ and $s=2^{n^{\sigma'}}$,
+\begin{equation}\label{typical}
+  \Pr_{z\sim\lambda}\big[\adv_s(P_z,Q_z)>.21\big]
+                                              <100\eta .
+\end{equation}
+The same implication holds for the unflagged
+problem at eligible widths.
+\end{theorem}
+\begin{proof}
+Suppose the displayed event has mass at least
+$100\eta$. Choose a list of independent addresses
+conditional on that event. For each fixed promised
+circuit description the chance its guarantee fails
+at such an address is at most $.01$. By Hoeffding
+and a union bound over the at most $2^{n^a+1}$
+descriptions, a fixed list of $O(n^a+1)$ addresses
+has at most $.05$ fraction exceptions for
+\emph{each} promised description. Take a power
+of two list length. We need not locate the list
+efficiently.
+
+For each listed address take a test witnessing the
+event, oriented so $P_z$ has higher acceptance.
+Advise the test and a dyadic threshold within
+$.001$ of the midpoint of the two acceptance
+means. At each correct address the test run on
+the given sampler's answer has mean separated
+from the threshold in the right direction by
+at least $.21/2-.1-.001=.004$. Repeating with
+fresh samples and test coins a large constant
+number of times gives error below $.01$ there.
+
+Choose a uniform list entry and use this procedure.
+The probability of success exceeds $.95\cdot
+.99>2/3$ on each input. A circuit can run all
+the listed tests and select the chosen answer.
+It has size $\poly(n)(s+1)<2^{n^\sigma}$.
+It ignores the supplied address if present,
+contradicting the premise.
+\end{proof}
+
+The proof uses the bounded description length to
+get one list valid for all input circuits. An
+unrestricted table might corrupt the entire list.
+
+\newpage
+\section{Two implications of a constant bound}
+\paragraph{B follows immediately.}
+If \eqref{typical} holds eventually for some
+$\sigma'>0$, B follows. Indeed a B test with
+gap $\eps=2^{-\lceil n^\gamma\rceil}$ or more
+gives the \sel{5}{score experiments}, where
+$0<\gamma<\min(\sigma',\beta)$ is sufficiently
+small. With probability at least
+$p=\eps^2/(128(M-3)nM)>100\eta$ one has
+\[
+     \Delta^2 > (n/2)V+\xi,\qquad
+                  \xi=\eps^2/(128(M-3)n).
+\]
+Here $\Delta$ is the difference of the two means
+of a score $f$ on $P_z,Q_z$, and $V$ the sum of
+the two variances. On each such history, advise
+the history, midpoint and direction to a test on
+one word. Estimate $f$ by repeated suffixes and
+test calls. The \sel{8}{same threshold comparison}
+makes each side's error at most $32/n+.02$ at
+cost $2^{O(n^\gamma)}\poly(n)$. This contradicts
+\eqref{typical}. Any fixed gap bound less than
+one in place of $.21$ suffices by reducing the
+fixed numerical errors.
+
+\paragraph{A less restrictive adversarial model for the sampler.}
+At an eligible width as on \sel{9}{page 9 of the
+decision note}, allow the unknown sampler to be
+an arbitrary table $z\mapsto C_z$ of laws with
+one fixed label. Except on $\lambda$ mass at
+most $100\eta$, each reply law must be within
+$.11$ of the correct $P_z$ or $Q_z$. There is
+no supplied address. For large widths the two
+sides are disjoint by eligibility.
+
+Allow a solver to request polynomially or even
+stretched-exponentially many samples at classical
+addresses chosen in a single batch independently
+of the responses. Each response uses fresh private
+randomness. The solver gets no access to the code
+of a sampler. In the quantum case the addresses
+are classical and we specify ordinary classical
+randomness to choose the batch, followed by
+quantum computation with clean workspace.
+
+\newpage
+\begin{theorem}\label{table}
+Under \eqref{typical}, at eligible large widths no
+solver of size $2^{n^\kappa}$ for any fixed
+$0<\kappa<\sigma'$ answers correctly with
+probability at least $2/3$ on every such table.
+The size bound includes the query count and
+the lengths of classical inputs read.
+Conversely hardness of this table problem at some
+such size on all large eligible widths implies B.
+\end{theorem}
+The converse is the \sel{4}{decision theorem} with
+$.11$ in place of $.1$ and $100\eta$ in place of
+$\eta$. All the numerical bounds are still valid
+at a sufficiently small exponent. At ineligible
+widths use the \sel{9}{statistical alternative}.
+
+Here is the minimax calculation for the forward
+direction. It also quantifies the difference
+between a constant bound and negligible
+indistinguishability after changing the reply laws.
+
+\begin{lemma}\label{trim}
+Let $P,Q$ be laws on a finite alphabet of word
+length $m$ in bits. Fix $0<\delta<1/2$ and
+$0<e<1$. If all tests of size
+$\poly(m,s,1/e)$, with the polynomial in the
+proof below, have gap at most $2\delta$, there
+exist probability laws $P',Q'$ satisfying
+\[
+       \TV(P,P'),\TV(Q,Q')\le\delta,\qquad
+                            \adv_s(P',Q')\le e .
+\]
+They need not be efficiently samplable.
+\end{lemma}
+\begin{proof}
+Close the size-$s$ test set under complement,
+allowing one extra gate. Maximize the signed gap
+over the resulting tests, and minimize over both
+variation balls. Both balls are compact polytopes.
+By finite minimax it suffices to bound the minimum
+for any fixed convex combination $f$ of test
+acceptance means. Indeed, the minimization side
+can use the vertices of each polytope and take
+their barycenter.
+\newpage
+Move $\delta$ mass from the highest values of $f$
+under $P$ to an alphabet point of minimum value,
+splitting the last atom as needed. For $Q$ move
+$\delta$ from the lowest to the maximum. These
+are allowed changes. For
+$\min f\le t<\max f$, let $A_t=\{f>t\}$.
+The new tail probabilities are
+\[
+  \max(0,P(A_t)-\delta),\qquad
+  \min(1,Q(A_t)+\delta).
+\]
+Outside that interval the new difference is zero.
+Thus the signed difference of new expectations
+is at most
+\[
+       \int_0^1\big(P(A_t)-Q(A_t)-2\delta\big)_+\,dt .
+\]
+This bound also holds when $f$ is constant.
+
+Choose $N=\lceil 4/e^2\rceil$ independent tests
+from the mixture and use fresh runs on a specified
+word $y$. Let $\widehat f$ be the average of their
+binary replies. At each $y$ the expected absolute
+difference from $f(y)$ is at most $1/(2\sqrt N)$.
+Consequently one fixed list of tests has
+\[
+    \sum_y (P+Q)(y)\E|\widehat f(y)-f(y)|\le e .
+\]
+The remaining expectation is over the actual
+test runs. Let $D_t(y)$ be the acceptance mean
+for $\widehat f(y)>t$. Each such test is implementable
+with size $O(N(s+m+\log^2(2N)))$ up to fixed
+basis overhead, since only the integer threshold
+is needed. Hence $(P-Q)D_t\le2\delta$.
+The integral above is bounded by
+\[
+   \sum_y(P+Q)(y)\int_0^1
+             |\ind_{A_t}(y)-D_t(y)|\,dt
+     =\sum_y(P+Q)(y)\E|\widehat f(y)-f(y)|\le e .
+\]
+The equality follows by integrating the difference
+of two threshold indicators with one value fixed.
+This proves the lemma.
+\end{proof}
+
+\newpage
+\begin{proof}[Forward implication of Theorem~\ref{table}]
+Take $\kappa<\kappa'<\sigma'$ and
+$e=2^{-\lceil n^{\kappa'}\rceil}$. At every
+address satisfying the pointwise bound in
+\eqref{typical}, apply Lemma~\ref{trim} with
+$\delta=.11$ and test size $s$ a fixed polynomial
+in $n,2^{n^\kappa}$ large enough for a solver
+with other answers hardwired. The size increase
+in the lemma fits below $2^{n^{\sigma'}}$.
+At the exceptional addresses choose identical
+arbitrary laws on both sides. The resulting two
+tables are valid for their respective labels.
+
+Fix the solver's classical batch and its initial
+coins. Change the joint replies one at a time
+from the first table to the second. At any
+position, fix every other reply. The absolute
+change in acceptance probability is then at
+most $e$ by the construction, since all other
+replies are independent of this one and can be
+advised to the remaining test. Integrating gives
+the same bound per position. The total gap is
+at most $2^{n^\kappa}e<1/3$. This is incompatible
+with correctness at least $2/3$ on each table.
+\end{proof}
+
+\paragraph{Limitations.}
+This proof allows no adaptive choice of the next
+address based on samples already received.
+It makes no claim that the two tables have small
+descriptions. At one fixed address they can also
+assign real probability masses requiring many bits.
+The positive implication to B needs only a
+solver making nonadaptive requests for ordinary
+samples. The comparison therefore places the
+worst-case table problem between the constant
+pointwise condition and B, with specified changes
+in the constants.
+
+\paragraph{An additional scale.}
+The table argument used one pair of reply laws at
+a time and therefore cannot be used directly to
+produce efficient samplers. For efficient sampling
+we return to the original rows. The next argument
+uses a single statistically separated pair at an
+eligible width and a different amplification.
+
+\newpage
+\section{From one fixed pair to efficient samplers}
+\begin{theorem}\label{efi}
+Suppose \eqref{typical} at every large width and
+$\lambda(\mathcal A)\ge2^{-\lceil n^{\beta/2}\rceil}$,
+where $\mathcal A=\{z:\TV(P_z,Q_z)\ge .9\}$.
+Then there are two nonuniform polynomial-size
+classical samplers with statistical distance
+$1-2^{-\Omega(n)}$ and computational gap at most
+$2^{-n^\gamma}$ at size $2^{n^\gamma}$ for some
+fixed $\gamma>0$. The computational conclusion
+uses the test model of \eqref{typical}.
+\end{theorem}
+\begin{proof}
+At each width choose an address in $\mathcal A$
+satisfying the constant bound. It exists since
+the separated mass exceeds $100\eta$ eventually.
+Hardwire these two words. Let $P,Q$ now denote
+their \emph{binary tape} endpoint laws, each
+within $b(M-3+d^4)2^{-n^2}$ of its ordinary law
+by the \href[page=2]{tapes.pdf}{modular
+implementation}. Thus
+\[
+       \TV(P,Q)\ge .89,\qquad
+                   \adv_{2^{n^{\sigma'}}}(P,Q)\le .22
+\]
+for all large widths. These samplers are efficient.
+Every word from either sampler has the same
+permutation because the two chosen starts are
+connected and the binary simulation makes only
+legal edits. The two distributions may overlap.
+
+\paragraph{Parity.}
+Given two samplers $U,V$, their parity pair
+of length $t$ first chooses a uniform vector
+of $t$ bits of fixed parity $j$, by computing
+the last bit. Generate one independent sample
+from $U$ or $V$ at each bit. Denote the two
+product-mixture laws by $U_t,V_t$. Then
+\[
+        U_t-V_t=2^{1-t}(U-V)^{\otimes t},
+            \qquad \TV(U_t,V_t)=\TV(U,V)^t .
+\]
+For computational separation we will use a
+multiplicative estimate with an additive
+stretched-exponentially small rounding error.
+
+\newpage
+\paragraph{The computational estimate.}
+Fix a size $s_0$, let $d_t=\adv_{s_0}(U_t,V_t)$,
+and assume a bound $a$ on $\adv_S(U,V)$, with
+$S$ large enough for the simulations below.
+Fix any $t\ge2$ and a test $D$ of size $s_0$
+on the tuple. Define
+\[
+     g(x)=\E_{Y\sim U_{t-1}}D(x,Y)
+                       -\E_{Y\sim V_{t-1}}D(x,Y).
+\]
+Use the usual circuit convention that fixing
+input bits as constants does not increase size.
+Then $|g(x)|\le d_{t-1}$.
+The gap of $D$ is $\tfrac12|(U-V)g|$.
+
+For a dyadic error $e>0$ choose an advised
+dyadic $h\in[d_{t-1}+e,d_{t-1}+2e]$ on an
+$e$-mesh. Approximate $g$ by the difference
+$\widehat g$ of two empirical acceptance means
+using $O(e^{-2})$ fresh pairs of trials to give
+$\E|\widehat g-g|\le e$ pointwise. Clip this
+difference to $[-h,h]$. Accept with probability
+$1/2+\operatorname{clip}(\widehat g)/(2h)$
+rounded within $e$. Its expectation differs
+from $1/2+g/(2h)$ by at most $e/(2h)+e$.
+Apply the base gap bound to this test. For
+$e<.1$,
+\begin{equation}\label{power}
+         d_t\le ah+e+2he\le a d_{t-1}+6e .
+\end{equation}
+This holds if $S$ dominates the polynomial in
+$s_0,t,1/e$ and the sizes of the two samplers
+for this single simulation. No repeated loss of
+circuit size over $t$ is necessary. The bound
+$d_{t-1}$ concerns only restrictions of the
+original size-$s_0$ tests. Iteration with
+$a\le1/2$ gives $d_t\le a^t+12e$.
+
+\newpage
+\paragraph{Two amplifications.}
+First take $U=P,V=Q$ and
+$t=\lceil\log_2 n\rceil$. Use
+\eqref{power} with $a=.22$. The statistical
+distance of this parity pair is at least
+$.89^t$, and its computational gap is at most
+$.22^t+12e$. Now give $n$ independent copies
+of the entire parity tuple, all with the same
+parity $j$. A hybrid incurs a factor $n$ in
+computational gap. Indeed other copies can be
+fixed as input constants. The statistical
+distance is at least
+\[
+       1-2\exp(-n\cdot .89^{2t}/2).
+\]
+This follows by taking a subset witnessing the
+variation of a single parity tuple and thresholding
+the empirical frequency at the midpoint. Since
+$\log_2(.89)>-1/4$ and $\log_2(.22)<-2$,
+we obtain a new pair with statistical distance
+$1-\exp(-\Omega(n^{1/2}))$ and computational
+gap below $1/4$ eventually for the errors below.
+
+Apply the parity operation of length $n$ to
+the new pair. Its statistical distance is at least
+$1-\exp(-\Omega(n^{1/2}))$, and its computational
+gap is at most $4^{-n}+12e$.
+Finally repeat independently $n$ times with
+the same label. The same frequency test gives
+distance at least $1-2^{-\Omega(n)}$ and the
+computational gap increases by at most $n$.
+All numbers of samples are polynomial in $n$.
+
+\paragraph{Size bookkeeping.}
+Take $0<c<\min(1,\sigma')$. Use
+$e=2^{-\lceil n^{c/2}\rceil}$ at both stages.
+The first parity estimate holds simultaneously
+at size $2^{n^c}$ since its one-step cost fits
+the original bound. The second parity estimate
+then holds at size $2^{n^{c/2}}$. Taking
+$0<\gamma<c/2$ absorbs the final factors at
+the claimed size and precision. This proves
+Theorem~\ref{efi}.
+\end{proof}
+\newpage
+\section{Consequences and dependencies}
+\paragraph{One full worst-case premise.}
+Assume the worst-case lower bound for the
+\emph{unflagged} problem at every sufficiently
+large even width, with empty promises counted
+as easy. This one hypothesis includes eligibility
+at those widths. By Theorems~\ref{list} and
+\ref{efi} it implies both B and $\EF$.
+The same conclusion holds for the flagged problem
+if we additionally know the separated mass
+hypothesis in Theorem~\ref{efi}. The
+\href[page=5]{difference.pdf}{earlier conditional
+lower bound} supplies that mass using the
+project's proof-length premise. For the implication
+to B alone there is no need to know the separated
+mass at all.
+
+\paragraph{Connection to the original equivalence problem.}
+For classical circuits the project
+\eqn{1}{equivalence theorem} states that B and
+$\EF$ together give the proposed average-case
+hardness of deciding equality of two complete
+reversible words under the specific project
+distribution. It allows
+\eqn{3}{nonuniform samplers}. Thus under its
+word-construction and path dependencies, the
+single unflagged lower bound just stated also
+implies this equivalence hypothesis. Separately,
+the \href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}
+{project compiler and Boolean path theorem}
+use B to obtain Boolean iO. The amplitude or
+strength of any bound needed in these deductions
+is supplied here in the classical test model.
+
+\paragraph{What has not been proved.}
+No unconditional hardness of the samplers,
+the table problem, the code problem or B follows.
+The reverse implication from B to the worst-case
+code problem is unknown. The ability to answer
+a table query gives no automatic procedure for
+constructing a small circuit with all the table's
+conditional laws. The selected separated address
+need not be efficiently findable. Hardness of
+unrestricted Statistical Difference has not been
+reduced to the specific promise on the code.
+\end{document}

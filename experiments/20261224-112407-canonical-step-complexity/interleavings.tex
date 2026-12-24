@@ -1,0 +1,434 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Uniform interleavings at a fixed time}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\co}[2]{\href[page=#1]{cover.pdf}{#2}}
+\newcommand{\ta}[2]{\href[page=#1]{tapes.pdf}{#2}}
+\newcommand{\cu}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/curvature.pdf}{#2}}
+\newcommand{\tr}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}{#2}}
+\newcommand{\Ent}{\mathcal H}
+\newcommand{\en}{\mathcal I}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\sizew}{D}
+\newcommand{\dd}{\mathcal E}
+\newcommand{\ph}{\Phi}
+\newcommand{\err}{\operatorname{err}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Uniform interleavings at a fixed time\par}
+{\large A statistical theorem for ordinary starts, and a route to B\par}
+
+\status{Result for review}
+At the original time $M^3$ nearly every starting word
+has the following property. Generate the full endpoint,
+retain its wire record, then fill in the missing order
+uniformly. The endpoint law has changed by at most
+$n^{-1+\delta}$ in variation for any fixed $\delta>0$.
+The fraction of exceptional starts is
+stretched-exponentially small. The bound is on the
+endpoint law at that fixed start, averaged over its
+possible terminal records.
+
+\begin{theorem}\label{top}
+Let $J$ be uniform resampling at the entire wire record.
+For any $\delta>0$ there is $c>0$ such that at every
+fixed positive integer time $t$,
+\begin{equation}\label{main}
+  \Pr_{x\sim\pi}\left[
+    \TV\big(K^t(x,\cdot),(K^t J)(x,\cdot)\big)
+                   > \frac{n^{5+\delta}}{\sqrt t}
+                     +e^{-n^c}\right]\le e^{-n^c}
+\end{equation}
+for all sufficiently large even $n$. This uses the
+project's \cu{1}{wire-order variance theorem}.
+\end{theorem}
+
+A union bound permits polynomially many prescribed
+times. We can also impose the conclusion on every
+one-step neighbor of most initial words. The theorem
+does not say that the distribution of wire records
+is close to uniform on a product class.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{Consequence.}
+The \co{1}{constant-error map question} can be asked
+using only terminal wire records. At the slightly
+longer comparison block on page~\pageref{apply},
+the same worst-case hardness premise and a positive
+answer would give B at its \emph{original} $T$,
+with full public circuits.}}
+\end{center}
+The inverse-polynomial error above is adequate because
+it is used in a constant-accuracy decision threshold.
+It is much too large to substitute directly for the
+required prediction gap in B.
+
+\newpage
+\section{Setup}
+Take even $n\ge26$, all $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls,
+and rightmost-first action. Let $M=2n^4+5$,
+$w=M-3$ and $D=d^M$. The law $\pi$ on $M$ slots
+is iid uniform. The ordinary kernel is
+\[
+  K=\tfrac12 I+\tfrac1{2w}\sum_{i=1}^{w} R_i
+\]
+where $R_i$ redraws a nonwrapping window of length
+four uniformly at its full product including self.
+All kernels act on functions on the left and on
+probability rows on the right. The kernel $K$ is
+symmetric. The record $\rec(x)$ consists of the
+list of complete gate names on each wire, in order
+and without positions in the global list.
+
+The operator $J$ averages a function under uniform
+resampling from the compatible lists at the record.
+For the uniform measure it is an orthogonal projection.
+After resampling a probability law $\nu$ by $J$,
+the new density relative to $\pi$ is $J(d\nu/d\pi)$.
+One may implement $J$ in polynomial size with error
+$e^{-\Omega(n^2)}$ using the
+\tr{3}{linear extension sampler}.
+
+For any law $\nu$ define its entropy $\Ent(\nu)$ in
+nats, the density $r=d\nu/d\pi$, and the energy
+\[
+        \en(\nu)=\sum_{y,z}\pi(y)K(y,z)
+                     \left(\sqrt{r(y)}-\sqrt{r(z)}\right)^2 .
+\]
+Our proof has three steps.
+\begin{enumerate}
+\item Convert the energy of a row to the cost of
+resampling its record, with an error averaged on
+any large enough starting set.
+\item Bound how much a tilted initial distribution can
+change in one late step using only its entropy deficit.
+\item Average the remaining row energies over cut
+times on the way to \emph{one fixed terminal time}.
+The second step controls the cost of the moving
+initial distribution.
+\end{enumerate}
+
+\newpage
+\section{From row energy to conditional variation}
+For a probability law $\nu$, put $h=\sqrt{d\nu/d\pi}$.
+The projection $J$ gives
+\[
+        \TV(\nu,\nu J)^2\le2\|(I-J)h\|_\pi^2 .
+\]
+Indeed draw two independent words at a common
+record under the stationary record law. Half the
+expected absolute difference of $h^2$ dominates the
+variation by Jensen. The mean square difference of
+$h$ is twice the displayed squared norm. The mean
+square sum is at most four, giving the assertion by
+Cauchy--Schwarz.
+
+\begin{lemma}\label{average}
+Fix $0<\xi<1/10$ and put $Q=n^{6+9\xi}$.
+Let $\nu_x=K^j(x,\cdot)$ at any common time $j$,
+and let the start distribution $\lambda$ be bounded
+by $B\pi$ pointwise. Then
+\[
+ \E_{x\sim\lambda}\TV(\nu_x,\nu_x J)^2\le
+  2Q\E_{x\sim\lambda}\en(\nu_x)+B e^{-n^{\xi/50}} .
+\]
+\end{lemma}
+\begin{proof}
+The scalar inequality needed for a real function $f$
+on words is
+\begin{equation}\label{curv}
+ \|(I-J)f\|_\pi^2
+  \le Q\E_{\pi,K}(f(y)-f(z))^2
+                      +\|f\|_\infty^2 e^{-n^{\xi/40}} .
+\end{equation}
+Apply the \cu{1}{two-word variance theorem} on
+$\pi\otimes\pi$ with a function of its second argument.
+The first-coordinate contribution to its Dirichlet
+form is zero and the remaining coefficient is $Q/2$.
+We use the weaker bound above.
+
+For independent fair signs $\epsilon_x$ take
+\[
+ f(y)=\sum_x \epsilon_x\sqrt{\lambda(x)}
+                             \sqrt{D\nu_x(y)} .
+\]
+Expectations of both quadratic expressions in
+\eqref{curv} are the desired weighted sums for
+the square roots of the row densities. This avoids
+any assumptions about the size of an individual row
+entry relative to $\pi$.
+
+\newpage
+For fixed $y$ the sum of squared coefficients is
+at most $B$ by $\lambda\le B\pi$ and stationarity.
+The exponential moment of the signed sum thus gives
+\[
+  \Pr[\|f\|_\infty>s]\le 2D e^{-s^2/(2B)},\qquad
+  \E\|f\|_\infty^2\le 2B(1+\ln(2D)).
+\]
+Average \eqref{curv}, use the variation inequality and
+absorb the polynomial factor into the exponent.
+\end{proof}
+
+\section{Two entropy facts for any symmetric lazy kernel}
+The next argument needs only symmetry and a hold
+probability at least $1/2$ on a finite state space.
+Write $\pi$ for the uniform distribution there.
+
+\begin{lemma}\label{entropy}
+For every law $\nu$ we have
+$\en(\nu)\le 2(\Ent(\nu K)-\Ent(\nu))$.
+\end{lemma}
+\begin{proof}
+Write $r=d\nu/d\pi$. The entropy difference is
+\[
+  \E_{y\sim\pi,z\sim K(y)}
+          r(z)\ln\frac{r(z)}{(Kr)(y)} .
+\]
+The expectation of $(Kr)(y)-r(z)$ vanishes. Using
+$a\ln(a/b)-a+b\ge(\sqrt a-\sqrt b)^2$ gives the
+lower bound
+\[
+     \E_y\Var_{z\sim K(y)}\sqrt{r(z)} .
+\]
+The inequality follows by continuity at zero, with
+zero contribution from a row of mean zero. In the
+two-copy formula for the last variance keep pairs
+in which exactly one draw equals $y$ and use
+$K(y,y)\ge1/2$. This gives at least $\en(\nu)/2$.
+\end{proof}
+
+\begin{lemma}\label{shift}
+For $\lambda_s=\lambda_0 K^s$ and
+$A=\ln D-\Ent(\lambda_0)$,
+\[
+              \TV(\lambda_{s+1},\lambda_s)
+                         \le\frac{\sqrt A}{s+1}.
+\]
+\end{lemma}
+Here $D$ is the number of states. Taking $\lambda_0$
+uniform on a set of $\pi$ mass $p$ gives $A=\ln(1/p)$.
+
+\newpage
+\begin{proof}
+Fix $f$ in $[0,1]$. At every cut $0\le i\le s$ put
+$g_i=K^{s-i}f$ and let $r_i$ be the density of
+$\lambda_i$ relative to $\pi$. By reversibility
+\[
+  \lambda_s f-\lambda_{s+1}f
+   = \tfrac12\E_{\pi,K}
+        (r_i(y)-r_i(z))(g_i(y)-g_i(z)).
+\]
+Factor the first difference into the sum and
+difference of its square roots. The absolute value
+is at most
+\[
+ \sqrt{\en(\lambda_i)
+            \E_{y\sim\lambda_i,z\sim K(y)}
+                           (g_i(y)-g_i(z))^2}
+         \le\sqrt{2\en(\lambda_i)d_{i+1}} ,
+\]
+where $d_{i+1}=\E_{y\sim\lambda_i}
+\Var_{z\sim K(y)}g_i(z)$. The first step uses
+$(\sqrt{r_i(y)}+\sqrt{r_i(z)})^2\le2(r_i(y)+r_i(z))$
+and symmetry. The second uses the same hold
+comparison as Lemma~\ref{entropy}.
+
+On a path of $s+1$ steps from $\lambda_0$, the $d_i$
+are the squared increments in the martingale of
+the terminal $f$. Their sum is at most $1/4$.
+By Lemma~\ref{entropy} the sum of the energies is
+at most $2A$. Sum over the $s+1$ cuts and apply
+Cauchy--Schwarz. This proves the claimed bound
+for every $f$ and hence in variation.
+\end{proof}
+
+\section{A moving distribution of starting points}
+For each $x$ put $h_j(x)=\Ent(K^j(x,\cdot))$ and
+$e_j(x)=\TV(K^j(x,\cdot),K^j(x,\cdot)J)$.
+Both $e_j$ and its square at time $t$ are bounded
+above by applying $K^s$ to the corresponding function
+at $t-s$, for every $0\le s\le t$. This follows
+by writing the row as a mixture and using convexity.
+There is no assertion that $K$ commutes with $J$.
+\newpage
+\begin{proof}[Proof of Theorem~\ref{top}]
+Take $\xi<\min(1/10,\delta/20)$ positive, and choose
+$0<c<\xi/100$. Suppose a violating set has mass
+$p\ge e^{-n^c}$. Take $\lambda_0$ uniform on that
+set and $\lambda_s=\lambda_0 K^s$. Then $\lambda_s\le
+\pi/p$ and $A=\ln(1/p)\le n^c$.
+We need only $t\ge8$, since otherwise the threshold
+exceeds one. For each integer cut
+$s$ between $a=\lceil t/4\rceil$ and
+$b_*=\lfloor t/2\rfloor$, we have
+\[
+  \lambda_0 e_t^2\le\lambda_s e_{t-s}^2\le
+  4Q\lambda_s(h_{t-s+1}-h_{t-s})+p^{-1}e^{-n^{\xi/50}} .
+\]
+This uses convexity and Lemmas~\ref{average}
+and~\ref{entropy}.
+
+The sum of the entropy increments has the exact form
+\[
+\begin{aligned}
+ \sum_{s=a}^{b_*}\lambda_s(h_{t-s+1}-h_{t-s})
+   ={}& \lambda_a h_{t-a+1}-\lambda_{b_*}h_{t-b_*}\\
+      &+\sum_{s=a+1}^{b_*}
+                       (\lambda_s-\lambda_{s-1})h_{t-s+1}.
+\end{aligned}
+\]
+Every entropy lies in $[0,\ln D]$. By
+Lemma~\ref{shift} the sum is at most
+$(1+2\sqrt A)\ln D$. Averaging over the at least
+$t/8$ cuts gives
+\[
+     \lambda_0 e_t^2\le
+      \frac{32Q(1+2\sqrt A)\ln D}{t}
+                   +p^{-1}e^{-n^{\xi/50}} .
+\]
+Since $\ln D=M\ln d=O(n^4\ln n)$ and
+$9\xi+c/2<2\delta$, the right side is strictly
+below the square of the claimed threshold for
+all large widths. This contradicts the choice of
+the violating set.
+\end{proof}
+A word has at most $1+wd^4$ neighbors including itself.
+The graph is undirected. By uniformity the probability
+of even one exceptional neighbor is bounded by the
+same polynomial times the exceptional fraction.
+
+\newpage
+\section{A map with just one terminal record}\label{apply}
+Use the independent worst-case hypothesis of the
+\co{2}{constant-error map theorem}. In particular
+the independent problem is hard on every sufficiently
+large input budget against size $2^{n^\sigma}$ for
+some fixed $\sigma>0$. Use the corresponding classical
+or quantum decision hypothesis on classical data.
+This time set
+\[
+  b=n^{11},\quad k=\lfloor n^{1/4}\rfloor,\quad
+  r=\lfloor M^3/b\rfloor,\qquad
+                  \lambda(u,v)=\pi(u)K^{2kb}(u,v).
+\]
+Fix a pair $u,v$ and write $u_0=u,u_1=v$,
+$P_i=K^b(u_i,\cdot)$, with $\widehat P_i$ its
+pushforward to the wire record. These are comparison
+parameters. The B duration is still $T=M^3$.
+
+\begin{theorem}\label{applythm}
+Suppose for some $\tau>0$, outside $\lambda$ mass
+at most $2^{-n^\tau}$, each fixed pair admits
+a polynomial-size randomized map $\Phi_{u,v}$ from
+promised inputs $C$ to a single complete wire record
+such that for $i=0,1$
+\[
+        C\in L_i(n),\quad\widehat P_i(A)\ge .9
+          \quad\Longrightarrow\quad
+                    \Pr[\Phi_{u,v}(C)\in A]\ge .6 .
+\]
+The condition holds at all sufficiently large widths
+with a common polynomial bound. The set $A$ is arbitrary
+and is not given to the map. Then the independent
+hypothesis and the project variance theorem imply B.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{top} at time $b$ with
+$\delta=1/10$. Each endpoint in the pair is marginally
+uniform. After increasing the small exceptional fraction
+we may take $\TV(P_i,P_i J)<.01$ for both $i$.
+The new exception is stretched-exponentially small.
+Extend a map output to a word using a uniform
+interleaving; invalid reports may be assigned any
+fallback word. For a set $B$ of words of $P_i$
+probability at least $.995$, the probability of its
+complement under $P_i J$ is at most $.015$.
+
+\newpage
+At least $.9$ of the $\widehat P_i$ mass therefore
+lies on records giving $B$ probability at least $.85$
+under a uniform interleaving. The map hits those
+records with probability at least $.6$. Thus its
+filled output hits $B$ with probability at least
+$.51$ up to the exponentially small sampling error.
+One can equivalently use the slightly smaller error
+$.005$ for the variation of $P_i$ to $P_i J$,
+which gives more slack. The filled map meets the
+\co{9}{relaxed thresholds} with $a=.005$ and
+$c=.009$ for large widths.
+
+For explicit constants, on a score at each word,
+take the interval of $16$ standard deviations around
+its row mean. Its mass is at least $1-1/256>.995$.
+If the two intervals are apart by more than
+$4e$, $e=2^{-\lceil n^\alpha\rceil}$ with
+$0<\alpha<\min(1,\sigma)$, an estimate of the
+score from repeated independent calls to error
+$e$ with failure at most $.002$ distinguishes the
+label with success above $.506$ on every promised
+input. Independent repetition contradicts the
+hypothesis. As in the \co{3}{local inequality},
+\[
+      (m_u-m_v)^2\le
+            768(s_u^2+s_v^2)+48 e^2 .
+\]
+Use the \co{5}{growth argument} with coefficient
+768. Since $k$ eventually exceeds twice this
+constant and $r\sim8n$, the first variance is
+stretched-exponentially small. Leave $T-rb+1$
+private attempts after the final block to read
+the first marked step as in the \co{6}{original
+mark calculation}. This proves B.
+\end{proof}
+
+\paragraph{Scope.}
+The map need produce no gate timing information.
+The pair $u,v$ is still chosen as full words,
+and the map can use separate advice for each such
+pair. Its existence remains open. This statement
+does not identify the projected chain with iterating
+a single record transition. All remote distributions
+arise by taking the ordinary walk for the prescribed
+length and then keeping its final record.
+\end{document}

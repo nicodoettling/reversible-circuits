@@ -1,0 +1,1159 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One canonical step and Assumption B}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\PB}{\mathsf{PostBPP}}
+\newcommand{\BB}{\mathsf{BPP}}
+\newcommand{\cp}{\#\mathsf P}
+\newcommand{\readp}[3]{\href[page=#2]{#1.pdf}{#3}}
+\begin{document}
+{\LARGE\bfseries\color{ink}One canonical step and Assumption B\par}
+{\large What is hard, what can be sampled, and what remains open\par}
+
+\status{Main result for mathematical review}
+Given a legal triple of wire records, deciding which order
+is more likely is $\pp$-complete in the worst case.
+One can transform a Boolean circuit $C$ into a \emph{single}
+triple for which the displayed order is more likely exactly
+when a strict majority of inputs make $C$ accept. The
+\readp{single}{1}{reduction} uses the given walk, the ordinary
+duration and threshold $1/2$. For any fixed $\gamma>0$ the
+instances can have posterior margin at least $2^{-n^\gamma}$.
+The asymptotic construction requires very large polynomial
+increases in width.
+
+\section*{The game}
+At even $n\ge26$ use $M=2n^4+5$ independent uniform
+positive Toffolis with distinct wires and unordered controls.
+Products act rightmost first. An ordinary attempt $K$ holds
+with probability $1/2$, otherwise resampling a uniform
+nonwrapping four-slot window uniformly at its old product,
+including self. Let $T=M^3$. The record $\rec$ keeps every
+wire's ordered sequence of full gate names.
+
+\begin{enumerate}
+\item Choose an iid word $X$ and run $T$ ordinary attempts
+from it to get $Y$. Write $A=\rec(X)$, $C'=\rec(Y)$.
+\item Independently given $A$, choose a uniform compatible
+word $Z$, apply one ordinary attempt, and let $B$ be the
+new record.
+\item Display $(A,B,C')$ or $(B,A,C')$ by a fair coin.
+Guess whether the order is the original one.
+\end{enumerate}
+
+Let $P_T(a,c)$ denote the probability of arriving at record
+$c$ after $T$ attempts from a uniform representative of $a$.
+The near edge alone is exchangeable. Its factor cancels in
+the posterior at the observed triple $v=(a,b,c)$:
+\[
+      \boxed{\quad\Theta(v)=
+           \frac{P_T(a,c)}{P_T(a,c)+P_T(b,c)}.\quad}
+\]
+The \href{../20261223-104404-quantitative-hiding-and-search/whole.pdf}
+{earlier direction theorem} connects the actual prediction
+advantage in this game to Assumption B.
+
+\newpage
+\section*{Why enumeration of one step can leave a difficult decision}
+The compatible words at a record are the linear extensions
+of a partial order. Uniform sampling is efficient to
+exponentially small error. Distinguishing two nearly equal
+counts can require much finer information than an ordinary
+sample supplies.
+
+For example, even put the remote observation only one attempt
+away. The \readp{short}{5}{four-gate construction} gives two
+near records with representatives differing within one window.
+In a small example they allow 41 and 35 data orders respectively.
+The same interleaving factor accounts for the padding in both.
+Exactly the same unnormalized mass of proposals reaches the
+specified remote record from either side. Consequently
+\[
+        \Theta_1=\frac{1/41}{1/41+1/35}
+                  =\frac{35}{76}.
+\]
+The observer knows the allowed moves in this example. The
+likelihoods still depend on how many hidden interleavings
+each record represents.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Worst-case question & Margin $1/\poly(n)$ & Margin $2^{-n^\gamma}$\\
+\midrule
+Order of two items in one record & In $\BB$ & $\pp$-complete\\
+Direction with bounded positive lag & In $\BB$ & $\pp$-complete\\
+Direction with lag $M^3$ & In $\PB$ & $\pp$-complete\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\BB$ allows ordinary bounded-error randomization.
+$\PB$ additionally permits conditioning on a possibly
+very rare success event. $\pp$ asks for the sign of a
+majority gap, however small. The hardness claims are by
+deterministic polynomial-time many-one reductions. See the
+\readp{short}{7}{bounded-lag algorithm} and
+\readp{short}{2}{postselection argument}.
+
+At the original $T$ the lower bound uses
+\readp{majority}{3}{two freely moving gates}. Their positions
+give the leading contribution to the difference between
+the two likelihoods. A spectral estimate bounds all the
+remaining contributions. A special remote record makes the
+leading sign compare two ratios of extension counts.
+\readp{single}{8}{Combining systems on separate controls}
+implements enough arithmetic on these ratios to encode
+the accepting count of any Boolean circuit.
+
+\newpage
+\section*{What the computational results give}
+For an observation distribution $\mu$, let $d(v)$ be the
+mean of a predictor's answer written as a sign, $+1$ for
+chronological order. Its excess success over $1/2$ and the
+unrestricted optimum are
+\[
+       \E_\mu d(V)(\Theta(V)-1/2),\qquad
+       \E_\mu|\Theta(V)-1/2|.
+\]
+A predictor with a small average advantage need not give
+the better answer on all specified instances.
+
+\status{Conditional on a secure pseudorandom generator}
+The \readp{transfer}{1}{transfer theorem} gives an efficient
+sampler of supported triples. With the original conditional
+probability $\Theta$ for their labels, no efficient observer
+can recover a significant fraction of the available advantage.
+The proof also works for quantum observers with the corresponding
+security premise. It compares two probabilities of producing
+a uniformly chosen output string. \readp{transfer}{7}{Controlling
+the magnitude} as well as the sign of the odds is essential.
+
+\status{Conditional on a worst-case SAT lower bound}
+The \readp{transfer}{12}{minimax argument} gives another law
+with stretched-exponentially small relative advantage.
+It uses verifiers with either no solution or one solution.
+This law need not be efficiently samplable.
+
+\status{Open for the original law}
+Both laws above are concentrated on very unusual records.
+Their absolute statistical advantages are small. The present
+comparison instances require a specific suffix of length
+$M-\ell$, with $\ell\ll M$. Its probability under the
+original iid root is $d^{-(M-\ell)}$, where
+$d=n\binom{n-1}{2}$. An average predictor could ignore
+the entire constructed family.
+
+The \readp{average}{1}{randomized-report theorem} gives
+a different worst-case to average-case result for very
+accurate posterior estimation. It retains the marginal of
+the original triple and changes the joint observation by
+adding random tables. It requires accurate conditional
+estimation on most reports.
+
+\status{Consequence for iO}
+The \href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}
+{project compiler} uses Assumption B at stretched-exponential
+precision and the Boolean path argument. The worst-case
+classification above supplies neither the required average
+security bound nor an unconditional obfuscation result.
+
+\newpage
+\section*{A search assumption gives hardness under the actual input law}
+\status{Conditional, for review}
+Start with the exact same iid walk at $T$. Give someone
+both full words $X,Y$. Assume that polynomial-size circuits
+can find \emph{any} sequence of at most $n^{260}$ valid
+four-slot substitutions joining them only with negligible
+probability. The generator itself knows a proof of length
+at most $T$. Asking for hardness even with this larger
+proof budget is a substantive extra premise.
+
+The \readp{flow}{1}{three-record search reduction} now gives,
+at a growing number of lags $1\le t<T$, two conclusions:
+\begin{itemize}
+\item On the actual iid observation law at $t$, estimating
+$\Theta_t$ to mean absolute error $n^{-280}$ is hard.
+\item One can select a common set of observations having
+inverse-polynomial mass under each order. Draw a fair
+order and condition that order's observations on this set.
+The posterior in the new experiment is bounded away from
+$1/2$ by an inverse polynomial at every retained point,
+yet every efficient prediction advantage is negligible.
+\end{itemize}
+
+Here is the key idea. Given two records $a,c$ and an estimated
+remaining time $t$, propose a neighbor $b$ by the usual move
+on a fresh compatible word. Accept with probability
+\[
+  \frac12(1-\Theta_t(a,b,c))=
+  \frac12\frac{P_t(b,c)}{P_t(a,c)+P_t(b,c)} .
+\]
+This preserves the joint law of records at distance $t$.
+The \readp{flow}{5}{smoothing lemma} proves something more.
+If the input has distance $t+1$, polynomially many such
+steps get close to the distance-$t$ law, up to a summable
+exception. The actual first transition of a walk transports
+one law to the other. Its probabilities bound the error
+of this simulation. The argument works even if the record
+process has memory. Repeating down to zero would join the two
+records. Keeping the proposed substitutions gives a proof.
+
+\status{Where the argument stops}
+The hard lags may all be earlier than $T$. The selected set
+can be inefficient to recognize. Separate normalization
+under each order can move the posterior threshold. The
+first conclusion has no conditioning but needs an accurate
+estimate. None of these conclusions gives a bound on all
+predictors at the single required lag.
+
+\newpage
+\section*{Worst case, average case and the compiler}
+\status{Three different success criteria}
+Let $G$ denote prediction excess above chance and let
+$G_*$ be its maximum without a computation bound.
+\begin{center}
+\begin{tabular}{@{}p{.31\linewidth}p{.61\linewidth}@{}}
+\toprule
+Criterion & What is known in these notes\\
+\midrule
+Worst-case sign of $\Theta_T-1/2$ &
+A \readp{single}{1}{many-one reduction} from every
+problem in $\pp$.\\[5pt]
+Small regret $G_*-G$ on average &
+A \readp{ordinary}{1}{reduction under the iid law}
+for short lags. At $T$ a
+\readp{common}{1}{modified display} gives a conditional
+hardness result.\\[5pt]
+Small $G$ for every efficient predictor &
+The condition needed for the original game.
+The \readp{flow}{1}{search argument} provides such a
+conclusion on a subset at selected lags.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the short-lag reduction, a small prescribed prefix
+has large enough iid probability to matter at the target
+accuracy. The sign of the desired decision is the same
+for \emph{every} continuation. At full time the modified
+display in the second row orders two proposed local updates
+using a comparison in a separate interval. Its connection
+to B concerns prediction excess. The hardness of attaining
+near-optimal success in this display can come from the way
+the pair is presented.
+
+\status{How one honest move suffices for obfuscation}
+The \readp{release}{1}{direct compiler} surrounds a circuit
+word by independent uniform pads and takes a fresh word
+with the same wire record. It runs the walk for $T$ steps
+and releases the final record with the pads and location.
+A tester separating the releases for two inputs differing
+by one prescribed edit would yield an order predictor.
+The reduction \readp{release}{4}{recovers the hidden edit}
+conditional on the visible near records and keeps a suitably
+oriented occurrence of the desired change. This can cost
+a factor exponential in the short embedded word length.
+That cost explains why the conjecture calls for a
+stretched-exponential bound on the advantage. Together
+with the project path theorem this suffices for Boolean
+iO. The computational premise remains open.
+
+\newpage
+\section*{A connection with proof search}
+\status{An independent lower bound, with two qualifications}
+Imagine a predictor that gives almost the best possible
+answers, even just on observations whose order probability
+differs from $1/2$ by at least $n^{-24}$. How small can
+the success lost on those observations be?
+For the following experiment there is a reduction from
+a standard proof-search problem.
+
+Use an ordinary iid trajectory of $T$ attempts. Choose a
+uniform time on that trajectory and keep it hidden. Take
+the actual record at that time, a random neighbor from
+a fresh representative, and the final record. As on
+page 1 hide which of the two near records came first.
+Use either full words, a canonical form under permuting wire
+names, or the \readp{smallblocks}{1}{lists on each wire
+within fixed-size blocks}. The initial record is the one
+at the hidden cut. The remote dynamics are always ordinary.
+
+\begin{center}
+\begin{tabular}{@{}p{.86\linewidth}@{}}
+\toprule
+Suppose the lost success on high-margin observations
+is at most $2^{-n^\gamma}$, for some fixed $\gamma>0$.\\
+\midrule
+The \readp{proofsearch}{3}{reduction} would find checkable
+proofs whenever short Extended Frege proofs exist. It
+also gives weak automation of bounded-depth threshold
+Frege under the project guarded word theorem.\\
+\midrule
+For uniform algorithms the published
+\href{https://arxiv.org/pdf/2402.10351\#page=10}
+{Arteche--Carenini--Gray Theorem 4.1}
+excludes the latter consequence under the quantum LWE
+assumption specified there. Nonuniform lower bounds
+require their own premise.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The \readp{proofsearch}{8}{reduction} asks just which of
+two neighboring records has the higher likelihood. A
+short proof encoded into a prefix guarantees a legal
+path to the target. Near a typical target, a path
+counting argument ensures that some next move at least
+doubles its likelihood. The guesses guide a procedure
+that actually finds a path. Fixing the target prefix
+costs little enough probability for the assumed
+average accuracy to cover adaptive queries.
+
+A short fixed lag also works at the stated precision.
+The two qualifications for B are the different lag
+law and the success criterion. The argument requires
+accurate choices on almost all high-margin inputs.
+
+\newpage
+\section*{What is hard at one hidden cut?}
+\status{Two independent approaches}
+The proof-search result uses only likelihood comparisons.
+A separate \readp{cuttime}{1}{path recovery theorem} uses
+estimates of the actual order probability to inverse
+polynomial accuracy. Its hypothesis concerns finding
+any proof on ordinary iid endpoints. It applies to
+\emph{whole} wire records, without block boundaries.
+
+To see why one posterior suffices in the latter theorem,
+take the actual records at every step of the original
+trajectory and keep the last record as reference.
+For analysis, add up the transition probabilities over
+all possible times. At every intermediate pair, inflow
+cancels outflow. The surviving difference is exactly
+the desired transport from endpoints at time $T$ to
+equal records. The \readp{cuttime}{6}{expected hitting
+estimate} uses this transport together with the
+posterior acceptance rule on page 4. It needs no global
+mixing bound. The stronger \readp{cuttime}{8}{directed
+version} for full words finds a path within the original
+budget $T$ with inverse polynomial probability.
+
+\status{What about prediction above chance?}
+For full words, renaming orbits or wire lists within
+bounded blocks, suppose that nonuniform circuits cannot
+find short local refutations with the
+\readp{dense}{2}{specified worst-case guarantee} at any
+sufficiently large proof budget. Under the guarded word
+and extraction arguments, the \readp{dense}{1}{event theorem}
+selects a set of hidden-cut observations on which:
+\begin{itemize}
+\item the chronological coin stays fair and the
+pointwise order probability is unchanged,
+\item at each observation the better answer earns
+an advantage of at least $n^{-24}$,
+\item every efficient predictor has negligible advantage
+on the selected distribution.
+\end{itemize}
+Its probability can be taken at least $2^{-n^{o(1)}}$.
+It can still be rare and membership can be inefficient.
+We have no bound on the contribution of the complement.
+Also, giving the original $T$-step experiment a very
+small extra chance of a hidden cut could be enough
+to explain these conclusions. The actual initial
+time requires a separate proof.
+
+\newpage
+\section*{Back to the original B, with exactly $T$ attempts}
+\status{Main average-case result for review}
+At the \emph{actual} duration $T$, for both marked B and
+its three-record order formulation, a sufficiently accurate
+posterior estimator would solve a worst-case decision problem
+about Boolean proofs. This time the reduction uses the
+original iid law throughout.
+
+\paragraph{The independent hypotheses.}
+Fix the local propositional proof system with extensions
+on \readp{native}{3}{page 3 of the theorem}. Given a
+constraint system $C$ of length at most $r$ with budget
+$r$, the promise is that $C$ has a refutation of size
+at most $r$ or that it has a satisfying assignment.
+These alternatives are disjoint and each has a short
+verifiable certificate. Either of the following sets of
+hypotheses suffices:
+\begin{enumerate}
+\item $\NP\ne\coNP$ and no circuit of size $2^{r^\lambda}$
+for some fixed $\lambda>0$ separates the promises, at
+every sufficiently large $r$.
+\item Some unsatisfiable systems on $k$ variables require
+refutations larger than $2^{a k}$ at infinitely many $k$,
+for fixed $a>0$, and every polynomial circuit budget
+fails to separate the promises at every sufficiently
+large $r$.
+\end{enumerate}
+The reduction uses the project's guarded word construction,
+splitting identities and extraction of a refutation from
+a path. These are author proofs to review. The computational
+premises above are independent assumptions. In particular
+the nonuniform inseparability premise has not been derived
+from $\NP\ne\coNP$ or the cited uniform theorem on page 6.
+
+\paragraph{What follows.}
+For each fixed $\gamma>0$ a polynomial-size family cannot
+achieve mean absolute error $2^{-n^\gamma}$ on the
+\readp{native}{1}{actual posterior of the order bit} at all
+sufficiently large even widths. The same holds for
+\readp{orders}{4}{the original marked bit}. This is
+also a decision result: give two independent examples,
+one from each label, in random order. Asking which one
+has the first label is equivalent to the original
+prediction game up to a factor two in excess above chance.
+The \readp{orders}{1}{two-example theorem} rules out
+regret $2^{-n^\gamma}$ in that decision problem.
+
+\newpage
+\section*{How the exact-time reduction works}
+\status{A prefix with two possible behaviors}
+Take a separate small contradiction $J$ requiring a very
+long refutation. The \readp{native}{4}{construction}
+lists neighboring prefix words $W_0,\ldots,W_m$,
+starting with cancelling pairs and ending with a
+guarded test of $J\land C$. Its steps are known by
+scanning the assignments of $J$. On one promise, the
+short proof of $C$ gives a short path to $W_0$ for
+\emph{each} intermediate prefix. Those shortcuts need
+not be supplied. On the other promise, a common
+terminal record at $T$ for the first and last prefixes
+would give a short refutation of $J$.
+
+Append the same iid suffix $Z$ to every prefix. Run
+one actual walk from $W_0 Z$ and keep its final record
+$c$. Write $p_i$ for the probability of getting $c$
+from a uniformly interleaved representative at
+$\rec(W_iZ)$. At the query consisting of two successive
+records and $c$, the original order probability $\theta_i$
+satisfies
+\[
+           \frac{1-\theta_i}{\theta_i}=\frac{p_{i+1}}{p_i}.
+\]
+Multiplying these numbers tracks $p_i/p_0$. With short
+proofs this ratio stays above a specified floor with
+high probability. With a satisfying assignment it ends
+at zero. The test stops at the first severe drop.
+The \readp{native}{10}{density bound} shows the assumed
+average accuracy would cover every query needed up
+to that drop, including the last one. This is how
+the reduction avoids assuming accuracy on impossible
+observations.
+
+\status{What we can say about advantage over chance}
+The \readp{orders}{11}{event theorem} gives a hard
+subset of actual observations at $T$ under the same
+assumptions. In the second regime it gives inverse
+polynomial statistical advantage on the subset and
+negligible efficient advantage. For a single example
+the two labels are normalized separately, which can
+shift the posterior. For two honest examples the
+original posterior is unchanged. The set may be rare
+and hard to recognize.
+
+\status{Remaining gap for iO}
+A predictor could still profit on other inputs. What
+the compiler needs is a bound on every efficient
+predictor over \emph{all} iid examples. The lower
+bound on accurate estimation alone leaves that open.
+\newpage
+\section*{What would imply Assumption B itself?}
+\status{A sufficient condition for the original game}
+Write $P_1$ for the law of $(X,j,Y)$ after $T$ ordinary
+attempts, and $P_0$ when we first force a uniform
+product-preserving redraw at the marked window $j$.
+The input $X$ is iid and $j$ is an independent uniform mark.
+Put $\omega=(P_1+P_0)/2$.
+
+Sample a fair label, then independently make two trials
+using this label. Give the first observation $V$ alone
+to a sampler. It must keep that observation and supply
+\emph{one} more observation $S(V)$. The target is
+\[
+  \TV\left(\mathcal L(V,S(V)),\
+       \tfrac12(P_1\otimes P_1+P_0\otimes P_0)\right)
+                \le 2^{-n^\tau}
+\]
+for some constant $\tau>0$. This is a statistical sampling
+question without any computational test in its definition.
+It is open for the given walk.
+
+\status{Why this would control weak predictors}
+Let $\theta(v)$ be the chance of label one given $v$.
+A perfect conditional sample has law
+$\theta(v)P_1+(1-\theta(v))P_0$.
+Suppose a test accepts ordinary observations with means
+$a_1,a_0$ under the two labels. Then its acceptance on
+the second observation, given the first, has mean
+\[
+                   a_0+(a_1-a_0)\theta(v).
+\]
+Any useful gap gives a way to measure the posterior.
+The \readp{second}{4}{quantitative proof} shows that
+the required repetitions fit the worst-case circuit
+budget even when the gap is stretched-exponentially small.
+The sampler has to be statistically accurate on the rare
+queries of the reduction. Each numerical posterior
+estimate needs far fewer bits of precision.
+
+\status{Precise implication}
+Assume the project's proof constructions, the first route
+on page 8 strengthened to superpolynomial refutation
+lower bounds at every sufficiently large size, and the
+sampling condition above for polynomial-size circuits.
+Then \readp{second}{1}{B holds} at every sufficiently
+large even width, with a single exponent for every
+polynomial test. Together with the manuscript's compiler
+and path theorems this would give Boolean iO.
+Independent resampling has error exactly
+$\TV(P_1,P_0)^2/2$. This gives inverse-polynomial accuracy
+unconditionally. It fails the required rate under
+the refutation premise.
+\newpage
+\section*{Can we keep the two original experiments?}
+\status{Yes for the joint law, with an open sampling step}
+The \readp{matched}{1}{new coupling} connects a single
+wire-record order trial with the original marked observation.
+All words have the same physical permutation. This avoids
+having to map evidence about one permutation to a new one.
+
+\begin{enumerate}
+\item Choose an iid word $x$ and an independent uniform mark
+$i$. Read off successive disjoint pairs, keeping the final
+singleton. Make a list of the pairs $gg$ and a second list
+of the unequal pairs. Uniformly interleave the lists, keeping
+their internal orders. Append the singleton.
+\item Let $c$ be the record of this new word. Generate the
+three-record trial on page 1 conditional on remote record $c$.
+By reversibility one may run $T$ ordinary attempts from a
+uniform representative of $c$ to get the true near record.
+Generate the other record by the single ordinary attempt.
+Use a private fair bit to decide their displayed order $a,b$.
+\item Use that bit again. If the order was reversed,
+force a redraw at $i$ in $x$. Then run $T$ ordinary attempts
+with fresh coins to get an output $y$.
+\end{enumerate}
+
+The interleaving gives an iid word because every placement
+of the equal pairs had the same initial probability.
+Those pairs all act as the identity. Thus $(a,b,c)$ is
+an unmodified trial and $(x,i,y)$ an unmodified marked
+trial. Their public data are correlated.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.9\linewidth}{
+\textbf{Open.} Given just $x,i,a,b,c$, can we supply
+$y$ with joint variation error at most $n^{-2048n}$ in
+polynomial size? This plus the same proof hypotheses as
+on page 10 would give B.}}
+\end{center}
+
+\status{Why the cost is high}
+A \readp{matched}{6}{sequence of cancelling pairs touching
+all wires} ensures comparable likelihoods at consecutive
+queries. We must cover the cost of specifying these pairs.
+One additional symmetric \readp{matched}{11}{slot check}
+permits error $2^{-n^\tau}$ instead. Guessing the bit and
+passing the guess to a fresh walk cannot meet either error
+under the proof hypotheses, by a
+\readp{matched}{13}{communication lower bound}.
+
+\newpage
+\section*{A worst-case decision with a larger margin}
+Consider the following promise on a single supported
+triple of ordinary wire records.
+\begin{itemize}
+\item Either the reverse order is impossible.
+\item Or both orders have conditional probability at
+least $n^{-16000}$.
+\end{itemize}
+The \readp{certainty}{1}{support question} has a
+$\mathsf{coNP}$ separator. A witness for possibility
+is a list of representatives and a legal trajectory
+of at most $T$ attempts. A corresponding question
+for the original marked observation asks whether
+the unforced branch is impossible.
+
+\status{Conditional difficulty}
+Under the stronger proof-length regime on page 8
+and the project word constructions, an efficient
+decision procedure on this promise would separate
+the two proof-complexity cases of page 8. The
+\readp{certainty}{8}{reduction} uses advice and
+takes the OR of a polynomial-size list of queries
+on the selected widths. Some queries may lie
+outside the promise. In one case all are promised
+ambiguous. In the other at least one is promised
+impossible. The argument gives no completeness result
+for $\mathsf{coNP}$.
+
+\status{How to read the different lower bounds}
+\begin{center}
+\begin{tabular}{@{}p{.37\linewidth}p{.55\linewidth}@{}}
+\toprule
+What the algorithm must answer & Status\\
+\midrule
+More likely order on a supplied triple &
+Worst-case $\pp$-completeness with a possibly
+very small margin.\\[5pt]
+Impossible order versus both possible at
+inverse-polynomial probability &
+Conditional worst-case hardness in a
+$\mathsf{coNP}$ promise problem.\\[5pt]
+Accurate order probabilities at $T$ under
+the actual iid law &
+Conditional average hardness. The proof uses
+a small part of the law.\\[5pt]
+Getting an advantage that exceeds $2^{-n^\gamma}$ on
+the entire law &
+The target in B. Open. Pages 10 and 11 give
+sufficient statistical conditions.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On actual samples, the chance of an impossible
+orientation is \readp{certainty}{9}{exponentially
+small in $T$}. This last distinction matters even
+when the worst-case question sounds quite similar
+to prediction.
+
+\newpage
+\section*{A smaller precision cost with the same two marginals}
+\status{A second coupling}
+The \readp{balanced}{1}{new result} keeps the fair
+bit, the unmodified three records and the original
+marked observation. Each experiment, including its
+label, has exactly its required distribution. The
+experiments have additional correlations when viewed
+\emph{together}. The sufficient statistical error becomes
+$2^{-n^\tau}$ for any fixed $\tau>0$, with the coupling
+chosen for that exponent.
+
+As on page 11, interleave the two lists of doublets.
+Also let some equal pairs $gg$ choose their names
+afresh between two options. The change preserves the
+permutation and the iid marginal. The display bit is
+independent of both starting words jointly. On a
+rare event, correlate this bit with the lazy coin of
+the near step. The correlation is computed from $x$
+and $c$, without a new report. Averaging over $x$
+at fixed $c$ leaves precisely the fair lazy coin,
+even at a given value of the label.
+
+\status{What this buys}
+Suppose for one pair $a\ne b$ the ordinary likelihood
+ratio is $P_T(b,c)/P_T(a,c)=2^{60}$. Seeing the
+first order is then exceedingly unlikely given this
+pair. If, on a particular starting word, the chances
+of attempting the near step under the two labels are
+in ratio $2^{60}$, the conditional order probability
+becomes exactly $1/2$. This works because distinct
+records require actually attempting the step.
+The \readp{balanced}{7}{selection lemma} provides
+a list of starting words giving all necessary ratios
+at the same $c$, each still useful for the marked test.
+Now polynomial precision in the number of queries
+suffices for each calibrated score.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.9\linewidth}{
+\textbf{Remaining gap for B.}
+Can a polynomial-size circuit given $x,i,a,b,c$
+supply $y$ with this joint statistical accuracy?
+A positive answer, together with the two
+\readp{balanced}{6}{proof hypotheses} and project
+lemmas, would give B. We have no construction.
+Sending a guess to a fresh independent walk is
+\readp{balanced}{13}{insufficient} under the same
+proof hypotheses.}}
+\end{center}
+
+This coupling differs from the one on page 11 even
+though the two marginals are identical. Its rare
+correlation can be ignored in a prediction equivalence,
+but cannot be discarded at the accuracy used in this
+sampling proof.
+\newpage
+\section*{A new route using only constant accuracy}
+\status{The implication I would study first}
+We now have a route to the original B using
+\textbf{one independent hard decision problem} and a
+statistical property of the walk. It does not assume
+any lower bound on lengths of proofs. For the
+independent problem, suppose circuits of size $2^{n^\sigma}$
+for some $\sigma>0$ fail to solve every promised instance
+of size at most $n$ with success $2/3$, at each large
+width. One choice is the problem on page 15.
+
+\begin{enumerate}
+\item Choose an iid word $u$ and reach $v$ by an
+ordinary walk of $2nM^2$ attempts.
+\item Let $P_u,P_v$ be their endpoint laws after
+$M^2$ fresh attempts.
+\item For this fixed pair look for a polynomial-size
+randomized circuit taking an instance $C$ of the hard
+problem to one word. It has neither a label nor a
+witness.
+\end{enumerate}
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+If the correct answer is zero, the output must hit
+every set of probability at least \textbf{90\%} under
+$P_u$ with probability at least \textbf{60\%}.
+If one, use $P_v$. The circuit gets no information
+about the set. It must work on every promised input.}}
+\end{center}
+
+If such a map exists except on a stretched-exponentially
+small fraction of pairs, the
+\readp{cover}{1}{constant-error theorem} gives B at
+$T=M^3$ with its full stretched-exponential advantage
+bound. The map can depend on $u,v$. It can have a
+large variation error. With a change to the comparison
+lengths it need supply
+\readp{interleavings}{7}{only one wire record}.
+
+\status{The gap}
+We have not proved existence of the maps. The
+requirement about sets at a given pair has constant
+slack, but the exceptional fraction of pairs must
+still be very small. A \readp{cover}{10}{graph
+version} allows missing comparisons when the
+remaining comparisons suffice to control variance.
+
+\newpage
+\section*{Why the constant-error condition would work}
+Fix a score $f(y)$ given by an efficient test's
+acceptance probability. If its means under $P_u,P_v$
+are far apart compared with its standard deviations,
+the two laws assign probability above $90\%$ to
+different score intervals. A map as on page 14
+would send the given input to the correct interval
+with probability at least $60\%$. Estimating the
+score on that output and repeating would solve the
+hard problem. Thus the means must be close relative
+to the standard deviations, up to very small error.
+
+Now expose blocks of $M^2$ attempts on an ordinary
+trajectory. Write $d_j$ for how much variance in
+the final prediction is explained by revealing
+block $j$. Two independent continuations of $n$
+blocks from the same point yield exactly the required
+pair $u,v$ after averaging over that point.
+The \readp{cover}{4}{variance argument} then gives
+\[
+           d_{j-n}+\cdots+d_{j-1}
+                           \le 48d_j+\text{small error}.
+\]
+A weighted sum of the preceding $n$ contributions
+must grow with $j$ until it reaches the total variance
+budget. The \readp{cover}{5}{calculation} forces
+$d_1$ to be stretched-exponentially small. A hold
+and a redraw at the public mark in the very first
+attempt compare the two B outputs directly.
+
+\status{Which independent problem?}
+A candidate is \textbf{Statistical Difference}.
+Given two sampling circuits, decide whether the
+variation of their output laws is below $1/3$ or
+above $2/3$. This is complete for statistical zero
+knowledge by
+\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=13}
+{Sahai and Vadhan, Theorem 3.1}.
+
+There is a reason for considering this class.
+At even one pair where the endpoint laws are almost
+disjoint, a classical map meeting the condition on
+page 14 would give a
+\readp{difference}{1}{nonuniform reduction of the
+source to Statistical Difference}. The
+\readp{difference}{5}{separated pairs lemma}
+uses the separate proof-length premise to show
+that such pairs cannot all be exceptions.
+This is a restriction on a source. The implication
+in the desired direction still needs the map.
+
+\newpage
+\section*{A shorter question about proof tapes}
+\status{What a fixed generator would have to do}
+Keep $u,v$ and the ordinary endpoint law $P_v$ from
+page 14. Use a fixed length-doubling pseudorandom
+generator with stretched-exponentially small bias
+against polynomial-size tests. We can now ask for
+a single \emph{permutation of the random bits}.
+It may depend on $u,v$, and must be fixed before
+drawing the seed.
+
+Run the generator, apply the permutation to its output,
+and use the resulting bits as the $M^2$-attempt tape
+from $u$. Let $H$ be the resulting endpoint law.
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{Open.} Can a polynomial-size permutation give
+\[
+          \sum_y \min\{H(y),P_v(y)\}\ \ge\ 4/n
+\]
+except on a stretched-exponentially small fraction
+of pairs $u,v$?}}
+\end{center}
+The \readp{tapes}{1}{tape theorem} proves that a
+positive answer would imply B. Only polynomial-size
+tests of the generator are needed. Uniform bits
+stay uniform under the permutation. Thus both the
+first and second moments of an efficient score on
+$H$ are close to those on $P_u$. A common mass
+of $4/n$ between $H$ and $P_v$ gives the inequality
+on page 15 with coefficient $n/2$ instead of 48.
+This still amplifies because $n/2<n$.
+
+\status{What is proved about the open step}
+For every injective generator, there are
+\readp{tapes}{7}{enough tapes reaching the desired
+outputs} for almost full overlap, if the permutation
+may be arbitrarily large. A typical
+\readp{tapes}{9}{random affine transformation} gives
+almost exactly the ordinary row at $u$ and need not
+help at the separated pairs. So the unresolved part
+is finding small circuits for specially chosen changes
+of tape. The earlier simultaneous transport question
+required a different set of inequalities.
+
+\newpage
+\section*{Returning to the canonical wire records}
+\status{What one can prove about an ordinary walk}
+Let $J$ fill a wire record by a uniform compatible
+word. Fix $\delta>0$. At an iid start $x$,
+\[
+   \TV\big(K^T(x,\cdot),K^T J(x,\cdot)\big)
+                                      \le n^{-1+\delta}
+\]
+except on a stretched-exponentially small fraction
+of starting words. The
+\readp{interleavings}{1}{fixed-time theorem}
+uses the earlier project variance estimate. Its proof
+averages over intermediate cut points while keeping
+the terminal time fixed. This is a statistical
+statement about each retained starting word. The
+error is still much larger than the one in B.
+
+\status{A tape version with only one record}
+Take $\ell=n^{11}, b=3\ell$ and $k=\lfloor n^{1/4}\rfloor$.
+Choose $u,v$ as endpoints of a stationary walk of
+$2kb$ attempts. Use $\ell$ attempts from each.
+From $u$ use the changed generator tape. From $v$
+use ordinary coins. Follow with $s$ more ordinary
+attempts, with $s$ uniform from $\ell$ to $2\ell$.
+Keep $s$ and just the final wire record.
+
+The \readp{recordtapes}{1}{sufficient condition}
+asks for overlap at least $8/k$ between those two
+laws except on a stretched-exponentially small
+fraction of pairs. The permutation of the tape
+must be chosen before $s$. This is an alternative
+to the full-word question on page 16. The duration
+in the conclusion B stays exactly $M^3$.
+The \readp{recordtapes}{6}{fresh continuation proof}
+controls interleavings even after a changed tape,
+using an efficiently checkable part of the variance
+estimate. The inverse-polynomial cost is subtracted
+from the common mass before applying amplification.
+
+\status{Current conclusion}
+The two recent routes isolate statistical properties
+of the walk which would suffice together with
+independent hardness. Neither property has been
+proved for efficient maps. The classification of
+the worst-case decision on page 1 and the average
+estimation lower bound on page 8 concern different
+tasks and cannot fill that gap by themselves.
+\newpage
+\section*{One worst-case assumption sufficient for the original B}
+\status{A concrete decision problem}
+Take two starts $z=(u,v)$ from one stationary
+walk of $2nM^2$ attempts. Call $z$ an address.
+Write $P_0^z$ and $P_1^z$ for the ordinary
+endpoint laws after $M^2$ further attempts from
+$u$ and $v$, respectively.
+
+You are given the complete code of a randomized
+sampling circuit $C$. It takes an address $z$ and
+outputs a word. The promise is that one bit $j$
+works across addresses. For fixed $0<\beta<1$,
+\[
+   \Pr_z\big[\TV(\mathcal L(C(z)),P_j^z)>1/10\big]
+                          \le 2^{-\lceil n^\beta\rceil} .
+\]
+You also receive one address where the two references
+have distance at least $.9$ and the circuit is
+within $.1$ of the correct one. Decide $j$.
+
+The supplied address puts this problem in statistical
+zero knowledge. Compare the sampler there with
+$P_0^z$ using \readp{selector}{3}{Statistical
+Difference}. The additional promise concerns the
+\emph{same code} at other addresses. There is no
+distribution on codes.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{Sufficient assumption.} For some fixed
+polynomial bound on code length and some
+$\beta,\sigma>0$, at each sufficiently large even
+$n$ no circuit of size at most $2^{n^\sigma}$ solves
+this decision on every promised input with success
+at least $2/3$.}}
+\end{center}
+
+The \readp{selector}{4}{reduction} proves that this
+single assumption implies B at $T=M^3$ with stretch
+exponent any $0<\gamma<\min(\sigma,\beta)$.
+It needs neither a map conjecture nor a lower bound
+on refutation lengths. The assumption is specific
+to the walk. It is open whether it follows from
+hardness of general Statistical Difference or any
+other familiar premise.
+
+\newpage
+\section*{How a weak predictor solves every promised circuit}
+Suppose an observer has gap $\eps$ on the ordinary
+B experiment. The solver gets to run that observer
+on inputs of its choice. The only required accuracy
+is its gap under the original B distribution.
+
+\begin{enumerate}
+\item Choose a random block along an ordinary
+trajectory and run two independent continuations
+of $n$ blocks from an earlier point. Their endpoints
+$u,v$ have exactly the address law on page 18.
+\item On a proposed word $y$, let $f(y)$ average
+the observer's answer after a fresh suffix.
+Evaluate the two means $m_0,m_1$ and variances
+$s_0^2,s_1^2$ of this score under $P_0^z,P_1^z$.
+By the \readp{selector}{5}{variance proof}, with
+probability at least $1/\poly(n,1/\eps)$,
+\[
+ (m_0-m_1)^2>
+    (n/2)(s_0^2+s_1^2)+\frac{\eps^2}{128n(M-3)}.
+\]
+Use independent simulations to find such a gap
+with slightly relaxed constants.
+\item At the chosen address ask $C$ for one word.
+Estimate its score. Return the index of the closer
+mean. The means are far apart compared with their
+standard deviations, so the error on a reference
+sample is $O(1/n)$ with suitable precision.
+An actual reply increases this by at most $.1$
+on every address meeting its promise.
+\end{enumerate}
+
+The \readp{selector}{7}{full algorithm} takes time
+polynomial in $n,1/\eps$ and the circuit sizes.
+For any fixed promised code almost all the sampled
+addresses meet its guarantee even after a union
+bound over the whole search. This is why the
+solver can ignore the supplied address. At
+inverse-polynomial gap its cost is polynomial.
+The stretched-exponential size lower bound is
+needed for the much smaller gap used for iO.
+
+\status{One distinction}
+The \readp{single}{1}{PP-complete decision} on
+page 1 fixes one observed triple and asks for its
+better answer. The problem on page 18 fixes one
+\emph{sampler} and asks which distribution it
+usually produces. The second problem supplies an
+implication to average prediction on genuine inputs.
+
+\newpage
+\section*{What the assumption would imply at a single pair}
+\status{A constant criterion}
+Consider a single pair $u,v$ as on page 18.
+Give an observer one fresh endpoint from the two
+reference laws with equal priors. Even allow the
+entire test circuit to be selected after fixing
+$u,v$. The \readp{replies}{3}{list argument}
+shows that the assumption on page 18 forces the
+following condition for any fixed $0<\sigma'<\sigma$.
+Except on address mass $100\cdot2^{-\lceil n^\beta\rceil}$,
+no test of size $2^{n^{\sigma'}}$ has acceptance
+gap above $.21$. That is success at most $.605$.
+This constant bound itself implies B.
+
+Otherwise one could choose a short list of pairs
+with successful observers and advise their tests.
+A union bound over the descriptions of the possible
+input circuits gives one list that works for all.
+Testing samples from $C$ on this list would decide
+its unknown label. This is a proof about nonuniform
+size and requires no procedure for finding the list.
+
+\status{Consequences}
+At widths with enough statistically separated
+pairs, just one such pair supplies
+\readp{replies}{8}{efficient nonuniform samplers}
+with near-unit statistical distance and
+stretched-exponentially small computational gap,
+by parity and repetition. The
+\readp{selector}{9}{version without a supplied
+address} captures the role of this separation.
+There is also a \readp{selector}{13}{version
+returning just a complete wire record}.
+
+\status{What is still needed}
+We have a worst-case lower bound that would suffice
+and a proof of the reduction. We lack a proof of
+that lower bound and a reduction from an established
+independent problem. Pages 14--17 give different
+routes to B if an independent source is available.
+The \readp{signed}{1}{signed comparisons} further
+allow a large arbitrary common part in two generated
+distributions. A specific generator and construction
+are needed there. The \readp{encoding}{1}{encoding
+example} explains why a fixed family of changes
+such as affine permutations cannot work for every
+generator under the separate statistical obstruction.
+\newpage
+\section*{The version I would study first}
+\status{A sampler of one canonical record}
+Let $s=4n^{11}$. For records $a,c$ use $P_s(a,c)$
+from page 1. Fill $a$ uniformly, run $s$ ordinary
+attempts and keep just the resulting wire record.
+Let $\rho$ be the record law of an iid word.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+A circuit receives two records $(a,b)$ drawn as
+the endpoints of a stationary walk of $3s$ attempts.
+Which of the following laws does its reply approximate?
+\[
+       P_s(a,\cdot)\qquad\text{or}\qquad P_s(b,\cdot)
+\]
+The same choice must work on almost every pair.
+The decision input is the full circuit description
+and one separated pair as on page 18.}}
+\end{center}
+
+Use the same $.1$ error, $.9$ separation, and
+$2^{-\lceil n^\beta\rceil}$ exceptional mass.
+The \readp{selector}{18}{three-record theorem}
+shows that a worst-case lower bound as on page 18
+for this problem suffices for original B.
+We do not know that the lower bound holds.
+
+\section*{Why the ratio of three works}
+Take two independent continuations of length
+$5s/4$ from a common stationary word. Their joint
+law is that of an ordinary walk of length $5s/2$.
+Before forming the two public records, continue
+each an additional $s/4$ attempts. The separation
+is now $3s$. Uniformly filling these two records
+only changes the terminal order of those two
+extra walks. The \readp{interleavings}{1}{fixed-time
+estimate} controls that change. Filling the
+answer then lets us compare to the correct
+ordinary word law at $5s/4$.
+
+A \readp{selector}{19}{bounded score} converts
+sufficiently large variation of the two test means
+into at least $.31$ difference of acceptance means.
+This absorbs the $.1$ error and the filling costs.
+The result needs the project's variance and
+linear-extension sampling lemmas.
+
+\newpage
+\section*{Two calls to the predictor, even at very small bias}
+The \readp{twocalls}{1}{two-call theorem} is a
+different option for the \emph{word} problem
+on page 18. Impose a further restriction on the
+given circuit. At address $z$ let $C_z$ be its
+reply law and $P_j^z$ the correct reference.
+Ask for
+\[
+  \E_z\sum_y\max\{C_z(y)-H P_j^z(y),0\}
+                             \le2^{-\lceil n^\beta\rceil}
+\]
+with $H=1.1$, for example. It allows arbitrary
+reweighting up to $H$ apart from the stated
+excess. A worst-case lower bound against
+\emph{polynomial} size, for success at least
+$1/2+2^{-n^\sigma}$ on every promised input,
+would give B. That lower bound is open too.
+
+\status{The calculation}
+From a test with B gap $\eps$ the solver obtains
+success at least
+\[
+        \frac12+\frac{\eps^2}{128n}
+            -\text{stretched-exponentially small error}.
+\]
+It needs one reply from the circuit and two
+nonadaptive calls to the original test. It chooses
+a cut at random with geometric weights. The two
+calls estimate a product of differences of
+acceptance means without estimating either
+difference accurately. The variance from later
+cuts cancels the cost of the allowed reweighting.
+
+On exact reply laws and ideal coins, both test
+inputs individually have the original B mixture
+law. In general one still does, and the other
+is \readp{twocalls}{8}{bounded by a constant
+multiple} up to small excess mass. The two test
+inputs are deliberately correlated.
+
+\status{Which bound would matter?}
+Ordinary polynomial hardness at bounded error
+does not by itself give the small-bias bound
+or the stretched-size lower bound. Either
+quantitative lower bound for its stated
+problem would suffice for the original B and,
+subject to the project path and compiler results,
+the proposed Boolean iO.
+\end{document}

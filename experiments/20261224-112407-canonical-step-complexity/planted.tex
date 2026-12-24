@@ -1,0 +1,728 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Natural-size statistical randomized encodings}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\srep}{\mathsf{SRE}}
+\newcommand{\wh}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/whole.pdf}{#2}}
+\newcommand{\edge}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/persistent.pdf}{#2}}
+\newcommand{\prog}[2]{\href[page=#1]{sre.pdf}{#2}}
+\newcommand{\sr}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{manuscript path theorem}}
+\newcommand{\rec}{\mathcal R}
+\newcommand{\Gain}{\mathsf{Adv}}
+\newcommand{\Gen}{\mathsf C}
+\newcommand{\Sim}{\mathsf{Sim}}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\Jt}{\mathcal D}
+\begin{document}
+{\LARGE\bfseries\color{ink}Statistical encoding at the original width\par}
+{\large From worst-case Boolean proof length to a pair of fixed samplers for B\par}
+
+\status{The goal}
+Can the two distributions in the one-step
+prediction problem be made statistically almost
+disjoint without changing what computational
+assumption is needed to hide them?
+We give a conditional positive answer.
+All program and sample sizes here are polynomial
+in the original width $n$. Page~\pageref{oneformat}
+also gives a version with just one format of
+ordinary three-record observations.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+Assume the project's Boolean path result and
+the nondeterministic time hypothesis on page 3.
+We give two \textbf{uniform} polynomial-time
+samplers whose statistical distance is
+$1-e^{-\Omega(n)}$ and whose computational
+indistinguishability at stretched precision
+is \textbf{equivalent to original B}, using the
+earlier one-step and conditional sampling
+theorems. They are the simulators of a
+worst-case problem with a statistical
+randomized encoding ($\srep$).}}
+\end{center}
+
+\paragraph{The point of planting.}
+An iid word very rarely starts with a prescribed
+short computation. We can decide to put it there.
+The objective is to amplify statistical separation
+while keeping computational hiding. The prefix
+cost is acceptable at the required precision.
+An independent lower bound on nondeterministic
+time forces disjoint terminal supports at
+the ends of one short-description path.
+Taking a random step of a random such path
+gives enough separation to amplify.
+
+\paragraph{What remains open.}
+The time hypothesis gives the statistical
+part. It does not give computational hiding.
+A worst-case lower bound for a specific
+$\srep$ problem would give the latter. We
+do not know how to prove that lower bound from
+the time hypothesis or from general hardness
+somewhere in $\srep$.
+
+\newpage
+\section{One ordinary step and a conditional program}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$
+positive Toffoli gates with unordered controls
+and three distinct wires, and rightmost-first
+products. Set $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Let $\pi$ be the iid uniform word law. The
+ordinary kernel $K$ holds with probability $1/2$.
+Otherwise it chooses a uniform nonwrapping
+window of length four and redraws uniformly
+at its full product including self.
+
+The record $\rec(X)$ gives the ordered lists of
+full gate names on each wire, with no timestamps.
+Write $\rho$ for its marginal and
+\[
+ P_t(a,c)=\Pr[\rec(Y)=c\mid\rec(X)=a],\quad
+     X\sim\pi,\quad Y\sim K^t(X,\cdot).
+\]
+Use the \emph{ordinary edge law}
+$\lambda(a,b)=\rho(a)P_1(a,b)$.
+It is symmetric. The direction problem has two
+laws $\Jt_i$, for $i=0,1$:
+\[
+         z=(z_0,z_1)\sim\lambda,\qquad
+                   y\sim P_T(z_i,\cdot).
+\]
+The three records are shown. On a fair $i$,
+guess it. The \wh{1}{previous theorem} states
+that a stretched-exponential bound on efficient
+prediction excess is equivalent to original B.
+The latter compares $(X,I,Y)$ with and without
+a compulsory initial redraw at the independent
+uniform mark $I$ before the $T$ ordinary attempts.
+Use nonuniform polynomial-size classical circuits
+or quantum circuits on classical strings with clean
+workspace. One exponent must work eventually for
+every fixed polynomial size bound.
+
+Fix $0<\beta<1$ rational and $a>0$ an integer.
+Our decision input is $1^n$ and a classical
+randomized circuit $\Gen$ taking two records.
+Use description and coin lengths at most $n^a$
+and a fixed padded format at each width.
+Its output law $C_z$ is a record, using a fixed
+fallback on malformed outputs. Decide $i$
+under the promise
+\begin{equation}\label{challenge}
+  \E_{z\sim\lambda}\TV(C_z,P_T(z_i,\cdot))
+                   \le\delta,\qquad \delta=2^{-\lceil n^\beta\rceil}.
+\end{equation}
+We will guarantee that the two cases are disjoint.
+
+\newpage
+\section{The independent proof hypothesis}
+Fix a uniform polynomial-time predicate
+$V_k(u,x)$ on $|u|=k$, $|x|=Bk$ for a fixed
+integer $B\ge1$. Use polynomial-size uniform
+Boolean circuits. Define
+\[
+                 L=\{u:\ \forall x,\ V_k(u,x)=0\}.
+\]
+Suppose for some $\alpha>0$ the following holds.
+\begin{quote}
+For each nondeterministic algorithm running
+in time at most $2^{\alpha k}$ eventually and
+accepting only members of $L$, at every sufficiently
+large $k$ at least one member of $L$ of length $k$
+has no accepting computation.
+\end{quote}
+The threshold length can depend on the algorithm.
+This is a strong, almost-everywhere,
+nondeterministic time hypothesis for a language
+with a linear-length witness for its complement.
+The machine may reject some true members. It
+can never accept a nonmember.
+
+\paragraph{Comparison to nondeterministic ETH.}
+One usual formulation concerns nondeterministic
+time for 3-DNF tautology, or equivalently
+3-CNF unsatisfiability, measured in the
+\emph{number of variables}. See
+\href{https://people.csail.mit.edu/virgi/6.s078/papers/nseth.pdf\#page=5}
+{Carmosino et al., discussion of NETH following
+Lemma 4}. Our $k$ bounds both the seed length
+and, up to a constant, the number of witness bits.
+We need every sufficiently large length for the
+eventual conclusion. We do not deduce this
+hypothesis from the usual variant or from
+$\NP\ne\coNP$.
+
+\paragraph{Project dependencies.}
+We use the \sr{} in the following form. For
+each fixed $u$, compile $x\mapsto V_k(u,x)$
+and the zero circuit in the same format.
+The two words have common length $\ell=\poly(k)$
+on $\poly(k)$ wires and unequal permutations if
+the functions differ. If they agree, the
+depth-first construction generates a sequence of
+at most $2^{Bk}\poly(k)$ legal four-slot edits
+between them in $2^{Bk}\poly(k)$ time.
+The explicit path-generation assertion uses
+the construction in that proof. The security
+and class claims below are conditional on this
+project input.
+
+\newpage
+\section{Distant even after any common suffix}
+Take a large enough positive integer $A$ and put
+\[
+         k=A\lceil\log_2 n\rceil,\qquad
+         h=2^{Bk} k^D,\qquad q=(B+1)A+2 ,
+\]
+where $D$ is a fixed integer covering the path
+polynomial. Fix a uniform choice of the compiler,
+using the small wire layout before any embedding
+at width $n$. Eventually $\ell<M$, and all wires
+fit. Denote the two compiled words by $W_0,W_h$.
+
+\begin{lemma}\label{far}
+Under the time hypothesis, for every large $n$
+there is a member $u$ of $L$ at this $k$ such
+that for \emph{every} common suffix $S$ of length
+$M-\ell$, no path of at most
+\[
+                             2T+3M^2
+\]
+edits connects $W_0 S$ to $W_h S$.
+\end{lemma}
+\begin{proof}
+A sound nondeterministic algorithm on $u$ can
+guess an even $n$ with $k=A\lceil\log_2 n\rceil$,
+a suffix and such a path at that width.
+It checks the compiled endpoints and every
+step. A path preserves the full permutation.
+Cancelling the common suffix gives equal prefix
+permutations, which implies $u\in L$.
+There is no need to evaluate the truth table
+or to generate the depth-first path in this check.
+
+The check has time $\poly(k,n)$, since $T$
+and the word length are polynomial in $n$,
+and each four-slot comparison uses at most
+24 wires. For a fixed exponent $C$ it is at
+most $k^C 2^{Ck/A}$ times a constant depending
+on $A$. Take $A>2C/\alpha$. The exponent $C$
+can be fixed before $A$ by using one checking
+procedure with $A$ as an integer parameter.
+The time hypothesis gives an unaccepted member
+at every large $k$, including the chosen ones.
+For this member no allowed width in the bucket
+has a successful path certificate.
+\end{proof}
+
+\newpage
+For such a $u$ and suffix the two terminal
+record laws from $\rec(W_0 S)$ and $\rec(W_h S)$
+have disjoint support. To see it, any two
+words with the same record are connected by
+at most $\binom M2$ adjacent swaps of disjoint
+gates. Label repeated occurrences in per-wire
+order. Move the desired first remaining gate
+left into place, then continue. Every crossed
+gate must be disjoint by its wire order.
+Each swap fits in an allowed window.
+
+A common terminal record would therefore give
+a path consisting of a change to the chosen
+initial interleaving, $T$ attempts, a change
+of terminal interleaving, the other $T$ attempts
+in reverse and a final change of interleaving.
+The bound of Lemma~\ref{far} covers all three
+changes. This contradiction proves disjointness.
+No probability estimates on individual paths
+are needed.
+
+\section{An efficiently chosen rare input pair}
+Here is a distribution $\nu$ of record pairs,
+with optional public side data.
+\begin{enumerate}
+\item Choose a uniform $k$-bit $u$. Determine
+membership in $L$ by exhaustively trying the
+$2^{Bk}$ assignments. On a nonmember take
+an ordinary pair from $\lambda$ and stop.
+\item On a member generate the path on page 3
+and pad it by repeated final positions to precisely
+$h$ steps. Pick $j$ uniformly from $1,\ldots,h$.
+Take a fresh iid suffix $S$ of length $M-\ell$.
+\item Use the record pair
+\[
+        z=\big(\rec(W_{j-1}S),\rec(W_j S)\big).
+\]
+\end{enumerate}
+All generation is polynomial time in $n$.
+One may keep $u,j$ as public side data, marking
+the fallback case, with no need to recognize the
+particular member of Lemma~\ref{far}. Write
+$\nu$ for the marginal on the pair alone. The
+response sampler always gets just the two records.
+\newpage
+\begin{lemma}\label{tilt}
+Let $g(z)=\TV(P_T(z_0,\cdot),P_T(z_1,\cdot))$.
+For all large widths,
+\[
+ \nu\le L_*\lambda,\qquad
+ L_*=2w d^{\ell+4}=2^{\poly(\log n)},\qquad
+                    \E_\nu g\ge n^{-q}.
+\]
+\end{lemma}
+\begin{proof}
+Fix $u,j$ in the member branch and take
+a stationary edge of the word chain. Prescribe
+its first $\ell$ gates to be $W_{j-1}$. On an
+actual change also prescribe a nonhold, the
+given edit window, and the particular new
+quadruple of $W_j$. This event has probability
+at least $d^{-\ell}/(2wd^4)$. On a repeated
+position just require a hold and the prefix.
+Conditional on the event, the remaining suffix
+is iid and unchanged. Projection to records
+gives exactly the corresponding component of
+$\nu$. Average the domination inequalities
+including the fallback.
+
+For the special member of Lemma~\ref{far},
+at any fixed suffix, the sum of $g$ along its
+$h$ edges is at least one by disjointness and
+the triangle inequality. This component of
+the sampling rule has probability at least
+$2^{-k}$. Thus $\E_\nu g\ge 2^{-k}/h\ge n^{-q}$
+by the choices of the parameters.
+\end{proof}
+
+\paragraph{Consequences at the ordinary law.}
+In particular $\E_\lambda g\ge n^{-q}/L_*$.
+This eventually exceeds $2\delta$ for every
+fixed $\beta>0$. Hence \eqref{challenge} has
+disjoint labels. The class of promised inputs
+is nonempty on both sides for large enough
+fixed $a$ by uniform filling and ordinary
+simulation at accuracy $2^{-n^2}$.
+On the original iid pair the statistical lower
+bound just proved can be much smaller than
+inverse polynomial. The amplified lower bound
+is under $\nu$. We will use both laws.
+
+\newpage
+\section{A uniform statistical randomized encoding}
+Let $\Jt_i^\nu$ use the rule on page 5 and a
+fresh response from $P_T(z_i,\cdot)$, including
+$z$ in the output. We may include the public
+side data there as well. Put $p=n^{2q+1}$ and
+form two fixed laws with independent components,
+\begin{equation}\label{sim}
+              \Sim_i=\Jt_i\otimes(\Jt_i^\nu)^{\otimes p}.
+\end{equation}
+All sample and computation sizes are polynomial
+in $n$, with large fixed exponents.
+\begin{theorem}\label{encoding}
+Under the proof and path hypotheses, the
+problem \eqref{challenge} admits a uniform
+statistical randomized encoding with simulators
+\eqref{sim} implemented to negligible statistical
+error. The simulators have distance at least
+$1-e^{-\Omega(n)}$. There is a decoder in
+$\pp$. Both the privacy and decoding errors
+are bounded by $2^{-n^\gamma}$ for some fixed
+$\gamma>0$.
+\end{theorem}
+\begin{proof}
+Use the \prog{6}{definition of $\srep$}.
+For each required pair, run the supplied
+program on it, using fresh coins. Emit the
+pair and response, and the optional side data
+when applicable. Include the input length.
+At the ordinary pair the variation cost is at
+most $\delta$. At each planted pair it is at
+most $L_*\delta$ by Lemma~\ref{tilt}.
+Including the side data does not increase this
+bound since at a given pair the program and
+the reference both use only that pair.
+The overall cost is at most
+\[
+                        (1+pL_*)\delta .
+\]
+This is stretched-exponentially small in $n$.
+Because the code input lengths are polynomial
+in $n$ this is negligible in the decision
+problem's own input length too.
+
+\newpage
+The distance between $\Jt_0^\nu$ and $\Jt_1^\nu$
+is exactly $\E_\nu g$, since the address is
+visible and identically distributed. A most
+separating event exists even if it is inefficient.
+Apply its indicator independently to the $p$
+trials and threshold the mean halfway between
+the two reference values. Each ideal error is
+at most $\exp(-p n^{-2q}/2)=e^{-n/2}$ by
+Hoeffding. The distance in \eqref{sim} is
+therefore at least $1-2e^{-n/2}$.
+
+Uniform compatible filling to variation error
+$2^{-n^2}$ per call uses the
+\href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{earlier linear-extension sampler}. Use binary
+rounding with this same accuracy per discrete
+choice. The added statistical errors are
+$\poly(n)2^{-n^2}$ on the whole transcript.
+As in the \prog{7}{likelihood argument}, the
+optimal comparison of the two implemented
+simulators has error on each side at most
+the sum of the above two ideal errors plus
+implementation losses. It is in $\pp$ by comparing
+counts of binary tapes. The encoding error
+adds at most $(1+pL_*)\delta$ plus implementation
+losses. This proves correctness and privacy,
+and hence the theorem.
+\end{proof}
+
+\paragraph{What is public.}
+A simulator can compute the width from the
+padded length and obtains just the desired
+label in addition. It does not get the sampling
+program. No public list of separated inputs
+or entropy estimate is required. The encoder
+does get the program and it also knows no
+hard member. A decision solver is allowed
+to inspect the entire program. This last fact
+will matter for the direction of the reduction.
+
+\newpage
+\section{Computational security of the very same simulators}
+\begin{theorem}\label{equiv}
+Under the \wh{1}{previous one-step theorem}
+and \edge{7}{conditional edge reconstruction},
+the two efficient simulators just constructed
+are computationally indistinguishable at
+stretched precision if and only if B holds.
+This equivalence itself needs only efficient
+planting with the specified prefix cost. It
+does not require the lower bound on
+nondeterministic time.
+\end{theorem}
+\begin{proof}
+One direction follows by keeping the first
+component of \eqref{sim}. This recovers the
+ordinary one-step trial with negligible error
+at the stated scale. Conversely assume B. Then
+the gap on $\Jt_0,\Jt_1$ is at most
+$2^{-n^\theta}$ eventually at each fixed
+polynomial size for one $\theta>0$.
+
+For a test of $\Jt_0^\nu,\Jt_1^\nu$ fix any
+member and step $u,j$ as advice. At a repeated
+position the ideal laws agree. At a change use
+the prefix and move event in Lemma~\ref{tilt}.
+Take an ordinary test input $(z_0,z_1,y)$.
+Reconstruct the detailed one-step proposal
+conditional on $z_0,z_1$ in the displayed order.
+In the ideal laws, conditional on the record
+pair, this proposal is independent of $y$
+on both sides, since the continuation uses a
+fresh uniform filling. Thus the conditional
+proposal law is exactly the same in both
+branches. Full details include the window
+and the two words. This is the \edge{7}{single
+edge sampler}, not reconstruction of a long path.
+
+If the event occurs, apply the test with the
+fixed optional public information. Otherwise
+return zero. The ordinary signed gap is exactly
+the event probability times the gap at these
+fixed choices, up to $2^{-\Omega(n^2)}$ error.
+The fallback case already has the ordinary
+input law. Since each fixed choice can be
+hardwired, averaging costs at most
+$L_*(2^{-n^\theta}+2^{-\Omega(n^2)})$.
+There is no need to identify the best edge
+efficiently.
+
+\newpage
+A hybrid over the $p+1$ independent factors
+uses the indicated fixed-component test while
+simulating all others independently. It multiplies
+this last bound by at most $p+1$, plus binary
+errors. Since $\log L_*=\poly(\log n)$ the
+result remains stretched-exponentially small
+with some common exponent. A quantum test
+can be used in the same classical sampling
+reduction with fresh workspace. This proves
+the converse.
+\end{proof}
+
+\paragraph{An explicit worst-case to average-case implication.}
+Suppose for some $a,\beta$ and $\sigma>0$
+no nonuniform polynomial-size family can
+achieve success at least $1/2+2^{-n^\sigma}$
+on \emph{every} promised input of
+\eqref{challenge}, at each sufficiently large
+even width. Then B follows, provided the labels
+are disjoint at those widths. This last
+qualification follows from Lemma~\ref{tilt}
+under the proof hypotheses.
+
+In fact if a predictor wins the ordinary trial
+with probability $1/2+g$, sample $z$ from
+$\lambda$ and obtain one response from the
+given conditional program. Reverse $z$ on a
+fair bit, apply the predictor, and undo the
+bit in its answer. With the ideal response this
+succeeds with probability $1/2+g$ on \emph{each}
+fixed label, by symmetry of $\lambda$ and
+the random reversal. The actual probability
+is at least $1/2+g-\delta$ up to binary error.
+For a fixed exponent smaller than $\beta$ and
+$\sigma$, a violation of the prediction bound
+gives a worst-case solver at that same width.
+The ordinary one-step equivalence now gives B.
+
+Alternatively a quantitative test gap on the
+simulators above gives a solver by applying the
+test to the encoding of the given program, using
+a centered test as detailed next. This works
+even when the planted pair law is asymmetric.
+\newpage
+\paragraph{Centering without advice.}
+Orient the test by one bit to have acceptance
+means $a_0\ge a_1$ on the two efficient
+simulators. Evaluate it on the encoding of the
+program and on an independent simulation with
+a fresh fair label. Subtract the second bit
+from the first. Guess zero on a positive
+difference, one on a negative difference and
+fairly at zero. With exact simulation of the
+encoded law the excess on each label is
+$(a_0-a_1)/4$. An error $\epsilon$ in encoding
+privacy costs at most $\epsilon/2$ here, since
+it changes the first mean by at most $\epsilon$.
+The two tests use independent coins or fresh
+quantum runs. Only the orientation of the test
+needs to be chosen.
+
+\paragraph{The distinction from bounded-error hardness.}
+A lower bound against all polynomial-size
+solvers that only excludes success $2/3$
+does not meet the stated small-bias demand.
+Repeating a procedure with exponentially small
+bias would require too many repetitions for
+that implication. The \prog{8}{description
+length trade} gives a separate way to work
+with a bounded-error lower bound at larger
+size. Here the statistical encoding itself
+works at the natural length.
+
+\section{Variants of the proof premise}
+\paragraph{Uniform short list of candidates.}
+The proof only needs an efficient distribution
+on polynomial-size Boolean circuits on $O(k)$
+input bits. It must hit with probability
+$2^{-O(k)}$ a zero function having no short
+path certificate as in Lemma~\ref{far}.
+For a fixed efficiently constructible list of
+at most $2^{O(k)}$ candidates, one hard member
+suffices. The construction tests which are
+zero by exhaustive enumeration. The running
+time can be $2^{O(k)}$, which is polynomial
+in $n$ here. The proof hypothesis on page 3
+is a sufficient way to get this condition,
+not a characterization of it.
+
+\paragraph{Nonuniform sampling.}
+If separate advice per width is allowed in both
+the encoder and simulators, one may simply advise
+a hard zero instance when one is known to exist
+at the required parameters. This version asserts
+the two simulation and correctness properties
+with advice. It is not the uniform $\srep$
+statement of Theorem~\ref{encoding}.
+
+\newpage
+\paragraph{The ordinary variable parameter.}
+Consider all 3-CNF formulas on $k$ variables.
+After removing duplicates there are $O(k^3)$
+possible clauses, so they have polynomial-size
+descriptions. If no nondeterministic algorithm
+decides unsatisfiability in time $2^{\alpha k}$
+for some $\alpha>0$, then at infinitely many
+$k$ some unsatisfiable formula has no short path
+certificate for the width $n=2^{\lceil k/A\rceil}$
+with $A$ sufficiently large. Indeed use precisely
+the sound checking procedure on page 4 with
+that width and the formula as the Boolean
+circuit. Otherwise finitely many missing lengths
+could be handled by a fixed table. All these
+lengths have $k=\Theta(\log n)$, so an advised
+formula still permits generation of the full
+path in polynomial time in $n$.
+
+This gives separation on an infinite sequence
+with advice, or a lower bound $2^{-\poly(\log n)}$
+on the ordinary statistical distance on that
+sequence by the same prefix cost.
+For a uniform conclusion at every sufficiently
+large width, the availability of a sufficiently
+likely hard member matters. Drawing a completely
+arbitrary formula using its whole clause mask
+might give the required member probability only
+$2^{-O(k^3)}$. This need not be inverse polynomial
+in $n$.
+
+\paragraph{Where the independent hypothesis stops.}
+For a hard member the two terminal supports
+at the ends of the path are disjoint. The
+argument that some edge has a large enough
+\emph{statistical} difference uses only the
+triangle inequality. It gives no circuit for
+the likelihood comparison and no lower bound
+on computational prediction either. The
+worst-case small-bias lower bound on
+\eqref{challenge} remains a second, sufficient
+hypothesis for the computational conclusion.
+Conversely B only hides the simulator outputs.
+A solver may inspect the entire program, so
+the program lower bound has not been derived
+from B.
+
+The separate \prog{12}{oracle comparison}
+also explains why generic hardness elsewhere
+in the class of statistical randomized encodings
+does not by itself provide the desired kind
+of relativizing proof. An independent proof
+for the prescribed simulators is still needed.
+\newpage
+\section{One format with no public indication of planting}\label{oneformat}
+There is a version in which \emph{every}
+component has exactly three records, drawn
+independently by the same procedure. One
+such component already has inverse-polynomial
+statistical distance and its computational
+hiding is equivalent to B. The input pair
+distribution has changed. Its support is
+exactly that of the native pair.
+
+Prepend a common gate $T(2,3\mathbin{\to}1)$
+to the two compiled words and to the entire
+path, increasing $\ell$ by one. The argument
+of Lemma~\ref{far} applies again, by cancelling
+that common gate as well as the suffix in the
+soundness check. Keep it throughout every
+planted path. Use the rule on page 5 half the
+time and a fresh ordinary pair otherwise,
+with no indicator of the branch. Keep no side
+data. Given the resulting ordered pair draw the
+response record as before. Denote the two triple
+laws by $B_0',B_1'$.
+
+Their distance is at least $n^{-q}/2$ by
+Lemma~\ref{tilt}, since the common pair marginal
+is visible. The same proof as on page 9 shows
+that B suffices for their computational hiding.
+We show the converse despite not knowing
+the random choice of branch.
+
+\paragraph{An exact test.}
+On the first record $z_0$ of the displayed pair
+look at the first event on wire one. Reject if
+its set of three wires is $\{1,2,3\}$, regardless
+of target. Every genuinely planted triple is
+rejected. If there is no event on wire one,
+reject with probability $q_*=1/\binom{n-1}2$.
+On survival, uniformly relabel the other $n-1$
+wires, consistently on all records. Apply any
+desired test of the ordinary triple.
+
+\newpage
+On an ordinary triple, the subprobability
+law after keeping survivors and relabeling
+is exactly $1-q_*$ times the original law,
+separately under both labels. To verify this,
+condition on an orbit under permutations fixing
+wire one. Each ordinary law is invariant because
+all gate choices and all window classes respect
+wire permutations. Each orbit is therefore
+uniform conditionally. If the first event exists,
+its two other wires are a uniform unordered
+pair on the orbit, so the discarded fraction is
+$q_*$. Otherwise the special coin has the same
+effect. Uniform relabeling restores the uniform
+orbit law from any survivor.
+
+The fraction of ordinary draws in this new
+rule, including the fallback on nonmembers,
+is some $r\in[1/2,1]$ independent of the label.
+An ordinary gap $g$ thus gives gap
+\[
+                            r(1-q_*)g
+\]
+on the mixed triple. No value of $r$ need be
+computed. As elsewhere the ideal discrete choices
+can be approximated to $2^{-n^2}$ total error.
+This proves the reverse implication.
+
+Finally take $4p$ independent such triples at
+one fixed label. The statistical error bound
+by the frequency test is again $e^{-n/2}$ on
+each side. Use the same conditional program
+as before to encode and the same domination
+bound with the extra prefix gate to prove
+privacy. The hybrid and projection arguments
+make computational hiding of the product
+equivalent to that of a single mixed trial.
+
+\paragraph{The distinction.}
+The sampler never has to guess a computationally
+hard Boolean instance. It uses a logarithmic
+parameter and can afford to check every witness.
+The time hypothesis only forces separation of
+the two terminal supports at some planted
+endpoints, by ruling out even one short
+connecting path. The efficient test which would
+make use of the separation is exactly what
+the computational assumption concerns.
+\end{document}

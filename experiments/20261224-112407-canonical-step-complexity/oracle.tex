@@ -1,0 +1,565 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}What a proof must use about the samplers}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\sel}[2]{\href[page=#1]{selector.pdf}{#2}}
+\newcommand{\refn}[2]{\href[page=#1]{references.pdf}{#2}}
+\newcommand{\fr}[2]{\href[page=#1]{fixedrecords.pdf}{#2}}
+\newcommand{\ta}[2]{\href[page=#1]{tapes.pdf}{#2}}
+\newcommand{\Ent}{\mathsf H}
+\newcommand{\szk}{\mathsf{SZK}}
+\newcommand{\niszk}{\mathsf{NISZK}}
+\newcommand{\coniszk}{\mathsf{coNISZK}}
+\newcommand{\Adv}{\operatorname{adv}}
+\newcommand{\Oracle}{\mathcal O}
+\newcommand{\Fixed}{\mathcal F}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Unif}{\mathsf U}
+\begin{document}
+{\LARGE\bfseries\color{ink}What must a proof use about the samplers?\par}
+{\large A limitation of relativizing reductions to the fixed Toffoli walk\par}
+
+\status{Question}
+The unrestricted problem of selecting the closer
+of two reference distributions is
+\refn{2}{complete for statistical zero knowledge}.
+Can one obtain hardness at the \emph{prescribed}
+walk references by an argument that continues
+to work with a common auxiliary oracle?
+
+\begin{theorem}\label{top}
+There is a single classical oracle with the
+following simultaneous properties.
+\begin{enumerate}
+\item Some decision problem with noninteractive
+statistical proofs on both sides is hard even on
+uniform inputs. Nonuniform classical oracle
+circuits of exponential size have at most
+exponentially small advantage. So too a
+restriction of the general reference-selection
+problem is hard.
+\item An efficient injective length-doubling
+generator has exponentially small gap against
+exponential-size nonuniform classical oracle
+circuits.
+\item The \sel{3}{Toffoli sampler decision with
+a supplied pair} is easy, even if the sampler
+description itself can use the oracle.
+The same is true of the \sel{18}{canonical
+version}, the \refn{10}{signed description
+problem} and the \fr{10}{augmented entropy
+version}.
+\end{enumerate}
+\end{theorem}
+
+The third statement uses no lower bound on
+rewrite distances or proof lengths. If the
+separate statistical obstruction to B holds,
+the same oracle can have the first two
+properties while original B fails relative
+to it. We spell out the dependence on that
+extra statement.
+
+\status{Scope}
+This constrains proof techniques. It does
+not supply an ordinary polynomial-time algorithm
+for any of the Toffoli problems. We use a
+hypothetical oracle in classical complexity
+theory. A proof exploiting the internal form
+of ordinary circuits need not survive this change.
+
+\newpage
+\section{The oracle model}
+An oracle is a fixed collection of finite
+tables at all lengths, with disjoint type tags.
+Circuits are nonuniform classical Boolean
+circuits of fan-in two plus oracle gates. Address
+wires and queries count towards size. Use bit
+answers with a specified output coordinate,
+or grant the entire entry in one query.
+The latter only strengthens the lower-bound
+model when ordinary circuit descriptions and
+the number of addressed bits still count.
+The circuits of size $S\ge n$ have at most
+$2^{O(S^2\log S)}$ descriptions, even with
+a generous encoding. For example, list the
+order and types of the gates, each with at
+most $S$ incoming wire numbers of $O(\log S)$
+bits. This bound allows nonuniform choices
+after the oracle is fixed.
+
+\paragraph{The fixed part.}
+First choose any deterministic side information
+$\Fixed$ independently of the random tables to
+be introduced. Include the following tables.
+For a specified pair of prescribed laws $P,Q$
+of the walk and a proposed outcome $y$, give
+the bit
+\[
+                        \ind_{\{P(y)>Q(y)\}} .
+\]
+This covers starts, marks, word and record laws
+at all required lengths. Ties can use either
+bit. In particular allow a table for the two
+unconditional laws in B. These are all finite
+rational probabilities, defined independently
+of every subsequently added oracle. The table
+is just the optimal statistical decision for
+the two simple hypotheses. Its computation
+is \emph{not} charged in an oracle model.
+No implementation by ordinary small circuits
+is asserted.
+
+\paragraph{The two random parts.}
+We append independent tables of two types.
+The first gives a hard decision with exact
+simulation on either correct label. The second
+gives an injective generator. Each lower bound
+is proved conditional on every other table at
+other lengths or of other types. Thus neither
+the other hard task nor arbitrary fixed side
+information interferes with the argument.
+
+\newpage
+\section{A hard decision with two public-coin proofs}
+At each $x\in\bin^n$ choose a fresh independent
+label $b_x$. The table for $x$ provides two
+functions on $2n$ bits with $2n$-bit output.
+On side $b_x$ use a uniform random permutation.
+On the other side choose uniformly a subset
+of $2^n$ possible outputs and a uniform
+balanced map onto that subset. Every element
+of the subset has $2^n$ preimages. Use
+independent choices between sides and between
+indices. The problem is to return $b_x$.
+
+For a proposed label $b$ the common random
+string is a uniform $2n$-bit output. A proof
+is a preimage on side $b$. On the correct side
+the verifier has perfect completeness, and
+choosing a uniform input then evaluating the
+function gives the exact joint law of public
+string and proof. On the wrong side the
+acceptance probability is at most $2^{-n}$
+even with an unlimited prover. This is a
+noninteractive perfect simulation on each
+correct label, using polynomially many bit
+queries. In particular it gives a problem in
+$\niszk^\Oracle\cap\coniszk^\Oracle$.
+
+\paragraph{One fresh index.}
+Let $N=2^n$. Given unrelated fixed data and
+fresh tables for $x$, a procedure making at
+most $q<N$ queries has success at most
+\[
+                       \tfrac12+4q^2/N
+\]
+on the fair label, even with unrestricted
+computation between calls. To see this,
+reply to every new queried input of each
+function with a fresh distinct uniform
+output on that side. Remember repeated
+inputs. For a permutation this is exact.
+For a balanced map, conditional on $j$ distinct
+inputs with distinct outputs, the next new
+input hits one of the same output groups
+with probability $j(N-1)/(N^2-j)$.
+Otherwise its output is uniform over all
+remaining possible output names. The same
+holds for adaptively chosen new inputs by
+symmetry. The two sides are independent and
+the replacement process has no dependence
+on the label. Summing the disagreement
+probabilities gives the stated loose bound.
+
+\newpage
+\section{A single oracle for nonuniform classical circuits}
+For clarity take
+\[
+      S=2^{\lfloor n/20\rfloor},\quad
+      d=2^{-\lceil n/20\rceil},\quad
+      m=2^{\lfloor n/2\rfloor}.
+\]
+Fix a deterministic circuit of size at most
+$S$ and all tables outside the decision type
+at this width. Draw $m$ independent uniform
+inputs and run the same circuit on each.
+For the analysis reveal the \emph{entire}
+two functions and label at any index touched
+during a run, as well as that run's own index,
+after collecting its output.
+
+After fewer than $m$ runs, at most $m(S+1)$
+indices have been exposed. All unexposed indices
+remain independent with their original laws
+even conditional on the past. This is the
+usual delayed sampling argument for independent
+tables. The probability the next index was
+exposed is at most $m(S+1)/N$. Otherwise the
+one-index calculation applies, with all further
+unrelated tables treated as independent coins
+or fixed auxiliary information. Hence the
+conditional success probability is at most
+\[
+       \tfrac12+4S^2/N+m(S+1)/N
+                              \le\tfrac12+d/4
+\]
+at all sufficiently large $n$.
+
+The probability that the empirical success
+exceeds $1/2+d/2$ is at most
+$\exp(-\Omega(md^2))$. For instance, for
+each $0,1$ reply its conditional exponential
+moment at positive argument is bounded by
+that of a Bernoulli variable of mean
+$1/2+d/4$. Iterating gives the independent
+Chernoff upper bound. But conditional on a fully
+fixed oracle where the circuit has true success
+above $1/2+d$, these trials are independent
+with that success probability. The chance
+to exceed the displayed empirical threshold
+then exceeds $1/2$ by Hoeffding. Thus the
+probability of an oracle where this circuit
+succeeds above $1/2+d$ is at most
+$2\exp(-\Omega(md^2))$.
+
+\newpage
+Since $md^2=2^{(2/5)n+O(1)}$, the union over
+$2^{O(S^2\log S)}$ circuits still gives
+summable failure probabilities in $n$.
+Consequently almost every choice of tables
+has the asserted simultaneous eventual bound.
+Conditioning on other tables did not affect
+the estimate, so this also holds for the full
+oracle with all types. Randomized circuits
+do no better because fixing their ordinary
+coins suffices for average success on uniform
+inputs.
+
+\paragraph{The unrestricted statistical comparison.}
+Write $A_0,A_1$ for the two output distributions
+at the given index and $U$ for the uniform law
+on $2n$ bits. Supply three sampling circuits
+\[
+              P=A_0\otimes U,\qquad
+              Q=U\otimes A_1,\qquad W=U\otimes U .
+\]
+If side zero is uniform then $P=W$ and $Q$
+has distance $1-2^{-n}$ from $W$. If side
+one is uniform the roles reverse. Thus the
+general reference problem is hard with
+\emph{exact} agreement and an efficiently
+generated distribution on input descriptions.
+The circuit descriptions can be generated
+from $x$ without the hidden bit using the
+appropriate oracle gates. Polynomial
+translation overhead can be absorbed by
+decreasing the size exponent.
+
+For the \refn{3}{signed version} include
+$U'=U\otimes U$ and $V'=A_0\otimes A_1$.
+These are exactly the two references in one
+order or the other. The signed answer has
+the same hardness. In the first example, the
+two arbitrary references together already
+encode the hard part of the decision.
+The statistical law $W$ supplied for selection
+is uniform regardless of the label. The
+fixed-reference problem does not give the
+reduction such freedom.
+
+\paragraph{Orientation convention.}
+The oracle's decision bit is the index of
+the uniform side. The signed property is
+positive for $U'=P,V'=Q$. Both conventions
+agree on label zero.
+\newpage
+\section{An independent length-doubling generator}
+At each width append a uniform random injection
+$G:\bin^n\to\bin^{2n}$. The oracle supplies its
+forward values. Its evaluation is efficient by
+definition of the model. We give the argument
+for simultaneous pseudorandomness with respect
+to the complete oracle.
+
+Keep $N,S,m,d$ as above. Fix a deterministic
+test of size $S$ and every other table. In
+each of $m$ trials give the test either a fresh
+uniform output or $G(X)$ at uniform $X$,
+by a new fair bit. Reveal entries of $G$ on
+demand and at the end reveal also the input
+of a generated sample and its image for the
+analysis. Conditional on what has been exposed,
+all unseen entries are still a uniform injection
+into the unused range. Write $a\le m(S+1)$ for
+the number of exposed entries at the beginning
+of a trial.
+
+On the generated branch, the probability of
+hitting an old input is $a/N$. Conditional on
+a new input, the challenge is uniform in the
+unused output range, within $a/N^2$ of the
+full uniform law. For a common challenge $y$
+in this unused range compare two experiments
+on the remaining entries.
+\begin{itemize}
+\item In the uniform branch use a fresh residual
+injection. Except with probability at most
+$N/(N^2-a)$ it never uses $y$. Conditional
+on avoiding $y$ it is uniform in that smaller
+range.
+\item In the generated branch choose one
+hidden uniform unused input for the image $y$.
+Sample an injection avoiding $y$ as above and
+overwrite just that hidden entry. This produces
+the required conditional law because a restriction
+of a uniform injection to fewer input positions
+is a uniform injection there.
+\end{itemize}
+The test can reach the hidden position with
+probability at most $S/(N-a)$, by following
+its queries in the experiment without the
+overwrite, independently of the position.
+
+\newpage
+The sum of these discrepancy bounds is
+\[
+           \frac aN+\frac a{N^2}
+               +\frac N{N^2-a}+\frac S{N-a}<d/4
+\]
+eventually. Thus the same exponential moment,
+sampling and circuit union argument as on
+pages 4--5 applies. With probability one over
+the oracle the gap between generated and uniform
+is at most $2d$ at every large width and every
+test of size at most $S$. We count both
+orientations of every test, or exchange the
+meaning of success in the analysis to cover
+negative gaps. Fresh classical test coins are
+again allowed by fixing an optimal choice of
+them. The test only gets the output, with
+the same ordinary oracle access it has on
+both sides.
+
+This proof conditions on the entire collection
+of independent tables, other than the generator
+at this width. The decision lower bound already
+allowed such conditioning in its own argument.
+Almost sure events for the two constructions
+have an almost sure intersection. Choose any
+one oracle in the intersection.
+
+\section{What happens at the fixed references}
+For the walk take even $n\ge26$, all positive
+Toffolis with distinct wires and unordered controls,
+and $M=2n^4+5$ independent uniform letters
+acting rightmost first. An ordinary attempt
+holds with probability one half. Otherwise it
+redraws a uniform nonwrapping window of four
+at its full product uniformly including self.
+A wire record keeps each wire's ordered list
+of full gate names. The prescribed references
+are the ordinary endpoint laws at a fixed
+pair, optionally starting from a uniform
+representative of a record and reporting just
+the final record.
+
+In the \sel{3}{flagged problem} and the
+\sel{18}{canonical version}, the two reference
+laws $P,Q$ at the supplied address have
+distance at least $.9$. The given sampler
+is within $.1$ of one. Use the fixed table
+to implement the optimal statistical decision
+$h$. Compute approximate reference acceptance
+probabilities by sampling, or include their
+rounded values to $.01$ in the fixed part.
+
+\newpage
+The expectations of $h$ under $P$ and $Q$
+differ by at least $.9$. Estimate its mean
+on the given sampler by independent calls.
+The correct reference mean is within $.1$,
+while the other is at least $.8$ away.
+Ordinary constant-error sampling suffices.
+Nothing here requires that the input sampler
+itself avoid oracle queries. For the augmented
+problem with a list, choose a uniform list
+index and orientation, applying the corresponding
+fixed table to the reported record. The distance
+assumption is at least $.9$ at every supplied
+pair. The list average error is smaller than
+$.1$ on promised inputs. The same calculation
+applies after averaging.
+
+In the signed version the supplied address has
+distance at least $1-.1/64$. Its fixed table is
+among the allowed statistical tests. The sign
+of the mean difference on the two given samplers
+has margin at least $1/n$ there by the promise.
+Ordinary polynomially many calls suffice.
+All these procedures use bounded-error classical
+oracle computation. Together with the two
+independent hardness arguments this proves
+Theorem~\ref{top}.
+
+\paragraph{Unflagged decisions.}
+The \sel{10}{list argument} applies when there
+is a sufficient mass of separated addresses
+and descriptions have a fixed polynomial
+length bound. It still applies with the full
+oracle fixed, including for polynomial-size
+descriptions that contain oracle gates.
+The number of possible descriptions remains
+at most exponential in that bound.
+Thus these unflagged decisions are also easy
+at nonuniform polynomial size relative to this
+oracle, with the qualifications on eligible
+widths in their definitions.
+
+\paragraph{Scope of the fixed part.}
+At no point does the fixed part need to give
+information about a probability law defined by
+an arbitrary oracle circuit. It concerns only
+specific oracle-independent tables, fixed
+before the random functions. This distinction
+is how the two situations coexist.
+
+\newpage
+\section{Implications for the route to B}
+\begin{corollary}
+A proof that hardness of general Statistical
+Difference or existence of a generator with
+stretched-exponential security implies hardness
+of the prescribed flagged decision cannot hold
+unchanged relative to every classical oracle,
+even assuming both premises. A similar limitation
+holds for the \refn{8}{signed transformation}
+from the general complementary comparison to
+the fixed walk under the separate occurrence
+hypothesis below.
+\end{corollary}
+\begin{proof}
+For Statistical Difference, comparing the first
+oracle sampler at index $x$ with the uniform
+law gives instances of distance zero or
+$1-2^{-n}$. The hardness argument already
+gives much more than the required size lower
+bound. The flagged decisions are easy in the
+same world.
+
+For a proposed transformation without a supplied
+address, assume the fixed walk has separated
+pairs of mass larger than $2^{-n^\gamma}$ at
+all large widths for any fixed $\gamma>0$, as
+in the conditional
+\href[page=5]{difference.pdf}{occurrence statement}.
+Choose $\gamma$ smaller than the exception
+exponent of the transformation. A polynomial
+list of separated pairs then has, for every
+input $x$, a small fraction of exceptions by
+the same conditional sampling and union bound
+as on page 8. At any good listed pair the
+fixed statistical test supplies the correct
+sign with inverse-polynomial margin.
+Estimate it with sufficient accuracy on a
+uniform list entry. This would solve the hard
+decision on all inputs with polynomial-size
+nonuniform oracle circuits. Use the uniform
+side of the two functions versus uniform
+bits for the two complementary comparisons.
+\end{proof}
+
+\paragraph{B itself.}
+The original B presents the iid word, an
+independent uniform mark, and the final word
+at $T=M^3$ attempts with or without a compulsory
+redraw at the mark first. Suppose its statistical
+variation is not eventually bounded by
+$2^{-n^\gamma}$ for any fixed $\gamma>0$.
+Then B fails relative to this oracle.
+
+\newpage
+Indeed the fixed table for the two B laws attains
+their full statistical gap. This statistical
+hypothesis follows, for example, from the
+project's \href[page=8]{second.pdf}{separate
+lower bound} under the stated proof-length and
+word assumptions, concerning the original
+unrelativized walk. None of those assumptions
+is needed for Theorem~\ref{top} itself.
+
+\paragraph{What remains available.}
+A successful reduction can use structural
+information about the hard source that is
+lost on replacement by arbitrary oracle gates.
+For example, the \ta{3}{tape question} could
+use the internal description of a specific
+generator. Security alone does not constrain
+how an independent table of walk probabilities
+relates to its outputs. The oracle construction
+does not exclude a proof for a particular explicit
+source.
+
+\paragraph{A further distinction.}
+An argument that only promises security against
+classical circuits in the actual model is not
+obliged to serve circuits with extra oracle
+gates. Likewise a proof that changes the walk
+or the references when the auxiliary oracle is
+introduced can escape the comparison above.
+The result addresses precisely the proposed
+use of \emph{independent} oracles with a fixed
+reference family. It asserts no oracle
+separation for quantum algorithms, no
+unconditional statistical lower bound and no
+result against the ordinary Toffoli problem.
+
+\paragraph{Evidence status.}
+The proof above is a direct probabilistic
+construction. Its inputs are finite counting,
+concentration, and the earlier definitions.
+Only the occurrence and final statistical
+consequences use the separate project lower
+bounds. The accompanying checks enumerate
+small table restrictions and verify the
+constants. They do not decide an unrelativized
+complexity hypothesis.
+\end{document}

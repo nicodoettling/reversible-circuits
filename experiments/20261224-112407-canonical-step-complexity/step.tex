@@ -1,0 +1,441 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One step on complete wire records}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\WW}{\mathcal W}
+\newcommand{\rec}{\mathcal R}
+\newcommand{\fp}{\mathsf{FP}}
+\newcommand{\cp}{\#\mathsf P}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\mass}{\mathsf H}
+\begin{document}
+{\LARGE\bfseries\color{ink}One step on complete wire records\par}
+{\large Worst-case counting complexity at the native parameters\par}
+
+\status{Author result for review}
+There are two distinct probabilities in the direction game.
+One is the probability of seeing a particular observation.
+The other is the probability, given that observation, that
+the hidden order was forward. Both involve the same random walk.
+The first already encodes arbitrary counting problems.
+
+\begin{theorem}\label{main}
+At the widths, lengths and updates of page 2 the following
+exact evaluations are $\cp$-hard by polynomial-time
+nonadaptive oracle reductions and belong to $\fp^{\cp}$.
+\begin{enumerate}[label=(\roman*)]
+\item The size of one complete wire record's fiber. This
+integer function is in $\cp$.
+\item The probability of a specified next record after
+one ordinary attempt from a uniform representative of a
+given record. The same holds for any specified positive
+polynomial number of ordinary attempts, including $T=M^3$.
+\item The probability of a single observation in the
+three-record prediction game with its order bit hidden.
+\end{enumerate}
+All queries can be made on positive-probability inputs.
+In (ii) and (iii) two records connected by an adjacent
+swap of commuting gates suffice, together with queries
+on equal records and their one-step neighbors.
+\end{theorem}
+
+\status{Limit}
+The common factor from the near edge cancels in Bayes'
+rule. Exact likelihood of the observation therefore does
+not settle the hardness of the prediction. We prove a
+separate exact-posterior result on a coarsening in
+Section~\ref{sec:posterior}. The prediction advantage on
+average under the original sampling rule remains open.
+
+\newpage
+\section{The experiment}
+For even $n\ge26$ let $\mathcal G_n$ be the set of ordinary
+positive Toffoli gates with unordered controls and distinct
+wires. Use $d=n\binom{n-1}{2}$, $M=2n^4+5$, $w=M-3$,
+$T=M^3$, $\WW=\mathcal G_n^M$, and uniform measure $\pi$
+on $\WW$. A product acts rightmost first. The ordinary
+kernel $K$ holds with probability $1/2$. Otherwise it picks
+a uniform nonwrapping window of length four and redraws its
+ordered contents uniformly at the same product, including self.
+
+The record $\rec(x)$ consists of the ordered full gate names
+on each wire. Write $F_a=\rec^{-1}(a)$, $e_a=|F_a|$ and
+$\rho_a=e_a/d^M$. A record can be given by any valid word
+representing it. Use explicit lists, polynomial in $n$.
+Define
+\[
+ P_t(a,c)=\frac{1}{e_a}\sum_{x\in F_a,\,y\in F_c}K^t(x,y),
+ \qquad Q=P_1,\qquad q_{ab}=\rho_a Q(a,b).
+\]
+Here $P_t$ resamples the interleaving only at the start.
+We do not replace it by $Q^t$.
+
+Take $X\sim\pi$, $Y\sim K^T(X,\cdot)$, and
+$A=\rec(X)$, $C=\rec(Y)$. Independently given $A$, choose
+$Z$ uniformly in $F_A$, perform one ordinary attempt to
+obtain $Z'$ and let $B=\rec(Z')$. Give $(A,B,C)$ or $(B,A,C)$
+by a private fair coin. Ties are retained. The law of this
+observation is
+\begin{equation}\label{law}
+ \mass(a,b,c)=\tfrac12 q_{ab}\big(P_T(a,c)+P_T(b,c)\big).
+\end{equation}
+Indeed, $K$ is symmetric, so $q_{ab}=q_{ba}$, and $B,C$
+are independent given $A$. Assumption B is equivalent, by
+the \href{../20261223-104404-quantitative-hiding-and-search/whole.pdf}
+{earlier author theorem}, to success at most
+$1/2+2^{-n^\gamma}$ in guessing the order for some fixed
+$\gamma>0$ eventually at every nonuniform polynomial size.
+The counting results below use no part of that equivalence.
+
+\newpage
+\section{Encoding a general partial order in three-wire gates}
+We use the $\cp$-completeness of counting linear extensions
+of a height-two partial order, Dittmer and Pak,
+\href{https://arxiv.org/pdf/1802.06312\#page=1}
+{Theorem 1.1}. A linear extension lists every element once,
+in an order respecting all prescribed strict inequalities.
+The following transformation also works at arbitrary height.
+
+Take a poset $P$ on $v\ge1$ vertices. Number them in any
+topological order. For each vertex $u$ make a chain of
+$t$ positions, with $t\ge1$ at least the maximum number of
+incident cover edges. Each cover incident to $u$ gets its
+own position. For a cover $u<v'$ require the assigned
+position of $u$ to come before that of $v'$. The resulting
+order on $N=vt$ positions is acyclic by the numbering.
+We call these the fixed positions. For each vertex also
+prepend a private chain of $s$ extra positions, with no
+further requirements. Let $E_s$ be the number of linear
+extensions of the new order. Write $m_s=N+sv$.
+
+\begin{lemma}\label{pole}
+From $E_s$ for integers $0\le s\le Nv$ one can recover
+the number $e(P)$ of linear extensions of $P$ in polynomial
+time.
+\end{lemma}
+\begin{proof}
+For each extension $\sigma$ of just the fixed positions
+define $b_j$ to be the number of distinct vertex chains
+started among its first $j$ positions. Then
+\begin{equation}\label{interp}
+  G(s)=\frac{(s!)^v}{m_s!}E_s
+     =\sum_{\sigma}\prod_{j=1}^N \frac1{j+s b_j}.
+\end{equation}
+To see this, give every position an independent uniform
+timestamp in $[0,1]$. Each order has probability $1/m_s!$.
+Fix the relative order of the fixed positions with timestamps
+$x_1<\cdots<x_N$. The $s$ extra positions before a chain
+starting at $x_j$ have admissible volume $x_j^s/s!$.
+Integrating the product from $x_1$ up to $x_N$ gives the
+successive denominators in \eqref{interp}.
+\newpage
+Regard the right side as a rational function. At $s=-t$
+a factor can be singular only when $j=t b_j$, which means
+every chain started so far is complete. There are at most
+$v$ such factors. All $v$ occur precisely when the order
+consists of successive complete chains. These orders are
+in bijection with the original extensions of $P$.
+
+On such an order the last denominator of chain $i$ is
+$i(s+t)$, and its other denominators evaluate to
+$1-t,2-t,\ldots,-1$ at $-t$. Thus
+\begin{equation}\label{answer}
+ e(P)=v!\big((-1)^{t-1}(t-1)!\big)^v
+                  \lim_{s\to-t}(s+t)^v G(s).
+\end{equation}
+Use the common denominator
+$D(s)=\prod_{j=1}^{N}\prod_{b=1}^{v}(j+sb)$.
+The product $D G$ is a polynomial of degree at most $Nv$,
+and $D$ has a zero of exact order $v$ at $-t$.
+Interpolate $DG$ from the indicated nonnegative integers,
+then divide its value at $-t$ by that of $D/(s+t)^v$.
+All sizes, factorial bit lengths and rational arithmetic are
+polynomial in the input length. No negative chain is used.
+\end{proof}
+
+\paragraph{Realization.}
+For each vertex use a separate wire $a_u$. Give every
+position in its chain a gate whose first control is $a_u$.
+A cover gets a fresh wire used as second control at its two
+assigned positions. Every unused position and every private
+predecessor gets its own fresh second control. Targets are
+all new, one per position. Take any extension as the word.
+
+All these gates commute as functions because no target is a
+control. The wire orders impose the chain orders and precisely
+the cover requirements described above. Conversely every
+extension is a compatible word. All gates have unique targets.
+The number of compatible words is $E_s$.
+The distinction between two gates sharing a control and two
+gates on disjoint wires is essential here. The former can
+commute and still have a prescribed order in the record.
+
+\newpage
+\section{Padding and a known normalization}
+We need the prescribed length $M$ and a path to a record of
+known size. The following construction gives both. For fixed
+$s$ write $m=m_s$. Add two identical anchor gates per vertex
+\[
+          L_u=R_u=T(a_u,b\to h)
+\]
+with fresh wires $b,h$. Use one further fresh wire $c$
+and a marker $H=T(b,c\to h)$. All gates still commute.
+Choose an even $n\ge26$ large enough for these wires with
+$P_0=M-m-2v\ge m$. A polynomial choice suffices.
+All marker copies and anchors share $b$ and occur in their
+specified order. Repetition never creates an extra labeling
+factor.
+
+For $0\le j\le m$ let $a(j)$ be the record of
+\[
+ H^{P_0-j}\,L_1R_1\,L_2R_2\cdots L_vR_v\,
+                       H^j\,\text{data},
+\]
+using the extension in vertex order for the data.
+Every data gate must follow its vertex's anchors.
+In particular the leading markers are forced before all
+other gates. Remove all markers temporarily. Let $c_k$
+count the legal remaining lists with exactly $k$ data
+gates after the last anchor. Restoring the $j$ markers
+after this last anchor gives
+\[
+             e_{a(j)}=\sum_{k=0}^m c_k\binom{j+k}{k}.
+\]
+The term $c_m=E_s$ counts all extensions with data only
+after the last anchor. Hence the $m$-th forward difference
+of the displayed polynomial at zero equals $E_s$.
+
+Now use a second arrangement of the very same gates:
+\[
+ H^{P_0}\,L_1\,\text{data}_1\,R_1\,
+                L_2\,\text{data}_2\,R_2\cdots
+                L_v\,\text{data}_v\,R_v .
+\]
+Each data chain lies between its two anchors, and the
+anchors are totally ordered. This record has size one.
+Any desired permutation of the gates can be implemented
+by at most $\binom M2$ adjacent swaps. Every swap here
+preserves the product of a containing four-gate window,
+even when the two gates meet.
+\newpage
+\section{Exact edge and observation probabilities}
+Reversibility gives
+\[
+           e_a P_t(a,b)=e_b P_t(b,a).
+\]
+For the path on page 5 each adjacent pair of records has
+both transition probabilities positive at $t=1$ and at
+every $t\ge1$ by holding. Thus exact queries in both
+directions give $e_b/e_a$. All records along the path
+are known before asking any queries. Multiplying along
+the path from size one recovers each $e_{a(j)}$.
+
+\paragraph{Recovering the ratio from hidden-order data.}
+For two distinct consecutive records $a,b$ query only the
+following six probabilities of the actual observation, for
+$c=a,b$:
+\[
+         U_c=\mass(a,a,c),\qquad V_c=\mass(b,b,c),
+                            \qquad W_c=2\mass(a,b,c).
+\]
+In each case \eqref{law} gives
+\[
+       W_c=\alpha U_c+\beta V_c,\qquad
+       \alpha=q_{ab}/q_{aa},\qquad \beta=q_{ab}/q_{bb}.
+\]
+This linear system is nonsingular. Each compulsory redraw
+is an orthogonal projection under $\pi$, so $K$ is at
+least $I/2$ in the positive semidefinite order. Thus $K^T$
+is strictly positive definite. The matrix with entries
+$\rho_i P_T(i,j)$ for $i,j\in\{a,b\}$ is its Gram matrix
+on the two independent fiber indicators, with the
+$\pi$ inner product. The two rows for $U,V$ merely
+multiply those rows by $Q(a,a),Q(b,b)>0$.
+
+By symmetry of the off-diagonal entries we also have
+$U_b/V_a=Q(a,a)/Q(b,b)$. This supplies the remaining factor:
+\[
+               \boxed{\quad\frac{e_b}{e_a}
+                     =\frac{\alpha}{\beta}\frac{U_b}{V_a}.\quad}
+\]
+All six inputs have positive probability, including the
+ties. Consecutive identical records need no queries.
+This reconstruction works without a labeled sample, and
+without counting or enumerating all possible neighbors.
+
+\newpage
+\section{Upper bounds and the posterior}
+For membership, a record's words are polynomial witnesses,
+one per word, and validity is directly checkable. Thus $e_a$
+is a $\cp$ function. Each four-letter product class has a
+polynomially computable size at most $d^4$ by enumeration,
+checking pairs on their at most 24 affected wires.
+A common one-step denominator is
+\[
+                         D=2w(d^4)! .
+\]
+This integer has polynomial bit length. In particular
+one can branch on $\lceil\log_2 D\rceil$ bits per attempt,
+discard codes outside $[0,D)$ and distribute the remaining
+codes exactly among the outcomes, including the half hold.
+Hence $e_a D^t P_t(a,b)$ is a $\cp$ function for every
+polynomial $t$ (also for unary $t$). This proves the claimed
+upper bounds by \eqref{law}. All rational operations in the
+reductions have polynomial bit length, including the
+determinants, since the denominators and the number of
+operations forming each interpolation or product have
+polynomial bounds. This completes Theorem~\ref{main}.
+
+\paragraph{A different numerator.}
+Given a positive-probability observation $(a,b,c)$, the
+posterior of forward order is
+\[
+  \Theta(a,b,c)=\frac{P_T(a,c)}{P_T(a,c)+P_T(b,c)} .
+\]
+The term $q_{ab}$ is gone. For any explicit rational
+threshold $\tau$, testing $\Theta>\tau$ lies in $\pp$ on
+the promise. Cross multiplication compares two nonnegative
+$\cp$ counts, using independent witnesses for products
+and ordinary binary branching to multiply by positive
+integers. To see the majority formulation, pad the
+two witness lengths to be equal with forced zeroes.
+On the first branch accept the first verifier and on the
+other branch accept the complement of the second.
+The acceptance probability exceeds $1/2$ exactly for a
+strictly positive difference. The same proof gives a
+$\pp$ upper bound on a strict probability threshold for
+each task in Theorem~\ref{main}.
+
+Theorem~\ref{main} alone gives no lower bound for
+$\Theta$. The next result makes the observation change
+explicit.
+\newpage
+\section{A posterior with one optional yes-or-no report}\label{sec:posterior}
+Draw the very same experiment, keeping the near two
+records in their random order. With probability $1/2$
+show the full remote record as usual. Otherwise choose a
+uniform public question from the following three possibilities
+and report just its answer:
+\begin{enumerate}
+\item Does the remote record equal the first displayed record?
+\item Does it equal the second?
+\item Does it equal either of them?
+\end{enumerate}
+Disclose which observation mode was chosen. The question
+index is independent of the hidden bit.
+
+\begin{theorem}\label{coarse}
+For this experiment the exact posterior is $\cp$-hard by
+nonadaptive polynomial-time oracle reductions and belongs to
+$\fp^{\cp}$. Hardness only requires the yes-or-no reports on
+two distinct adjacent records. The average optimal efficient
+prediction excess in the modified game lies between half and
+all of the original excess, allowing polynomial overhead.
+\end{theorem}
+\begin{proof}
+The modified game is an efficient postprocessing of the
+original view. Conversely a predictor may use just the
+full-record mode and flip a fair coin otherwise. These
+are the two average-case bounds. For exact arithmetic it
+suffices to replace each $P_T(i,c)$ by the sum over a
+specified event or its complement, again countable.
+
+Use the same path as before. At consecutive distinct
+records $a,b$ let $E$ be one of
+$\{a\},\{b\},\{a,b\}$. Write $x=P_T(a,E)$ and $y=P_T(b,E)$.
+The two posterior queries for this question give
+\[
+   u=\frac{x}{x+y},\qquad v=\frac{1-x}{2-x-y}.
+\]
+For the singleton events all yes and no queries have
+positive probability. For the union the same holds whenever
+a third record is reachable by time $T$. Our construction
+has many such records, as verified below.
+If $x\ne y$, then $u\ne v$ and
+\[
+                 x+y=\frac{1-2v}{u-v},\qquad
+                 x=u(x+y),\quad y=(1-u)(x+y).
+\]
+\newpage
+If $x=y$ both answers are $1/2$. The strict positive
+definiteness argument on page 6 implies that the
+two singleton columns cannot both have equal entries.
+If exactly one has equal entries, the union has
+unequal entries. Subtract the recovered unequal singleton
+column from the union to recover the other. We therefore
+obtain both off-diagonal entries of the remote transition,
+and their ratio gives $e_b/e_a$ by reversibility.
+
+There are at least three distinct records in the commuting
+permutation class. Choose $n$ large enough to have at
+least two marker copies. The relative positions of an
+anchor and the markers on wire $b$ already give three
+possibilities. Adjacent swaps reach any such arrangement
+in at most $\binom M2<T$ attempts from a particular
+representative, and holds fill any remaining time.
+Every representative has positive conditional mass.
+Thus all six posterior queries at each edge are valid.
+\end{proof}
+
+\paragraph{Decision complexity.}
+Rational comparison for the modified posterior is in
+$\pp$. Binary search with polynomially many threshold
+queries recovers the exact rational, since there is a known
+polynomial bound on its bit length. Explicitly, with a
+denominator bound $B$, two distinct reduced fractions
+are separated by at least $1/B^2$. A midpoint approximation
+within $1/(4B^2)$ recovers the unique fraction by continued
+fractions, or the Euclidean algorithm for the simplest
+fraction in the bracket. Thus the rational-threshold
+problem is $\pp$-complete under polynomial-time Turing
+reductions, also for the three exact tasks of Theorem~\ref{main}.
+This does not assert completeness at the single threshold
+$1/2$.
+
+\status{The remaining obstacle}
+The constructed records are structured, the determinants
+can be tiny, and the reductions demand exact rational
+values. In particular they use no claim that the difficult
+instances have appreciable probability. A prediction
+advantage need not supply any of these values, even on
+typical inputs. These are worst-case classifications,
+not a proof of B or a new independent security premise.
+\end{document}

@@ -528,11 +528,11 @@ Records: [S-TWO-ORDER-FOREST](RESULTS.md#s-two-order-forest), [HB-FOREST-SPLICE]
 
 ## stationary-toffoli: Stationary hiding, circuit equivalence and logical point swaps
 
-0 discovered entries. Keep B open. Separate the conditional iO result, the full-description comparisons and the logical simulation. Depth: Section 53, December 19 ledger and selected December 20–21 arguments. Replayed two earlier and three new finite checks.
+0 discovered entries. Keep B open. Separate the conditional iO result, the full-description comparisons and the logical simulation. Depth: Section 53, December 19 ledger and selected December 20–21 arguments. Replayed two earlier and three new finite checks. December 24 adds the one-step reductions and a replay of all 68 checks. Other investigations are indexed only.
 
 Independent review pending. No new cryptographic security certification.
 
-Records: [ALT-STATIONARY-B](RESULTS.md#alt-stationary-b), [ALT-TOFFOLI-IO](RESULTS.md#alt-toffoli-io), [ALT-GUARDED-SWAPS](RESULTS.md#alt-guarded-swaps), [ALT-STATIONARY-EQUIVALENCE](RESULTS.md#alt-stationary-equivalence)
+Records: [ALT-STATIONARY-B](RESULTS.md#alt-stationary-b), [ALT-TOFFOLI-IO](RESULTS.md#alt-toffoli-io), [ALT-GUARDED-SWAPS](RESULTS.md#alt-guarded-swaps), [ALT-STATIONARY-EQUIVALENCE](RESULTS.md#alt-stationary-equivalence), [ALT-STATIONARY-ORDER](RESULTS.md#alt-stationary-order)
 
 ## Unresolved and Reconciled Discrepancies
 
@@ -1296,6 +1296,14 @@ Full files are fingerprinted; listed read scopes may be excerpts only.
 - [sr-logical](../../experiments/20261219-092532-b-padding-lift/logical.py): Replayed logical unranking, compact walk and guarded block emission.
 - [sr-walks](../../experiments/20261219-092532-b-padding-lift/logical.jsonl): Matched all 29 output rows byte for byte.
 - [sr-evidence](../../papers/transposition_identity_samplers/sections/stationary_evidence.tex): Sections 53.11–53.13, both snapshot bounds, balanced equivalence distribution, one-way sufficient condition, restricted access and conditional converse. Author arguments pending independent review.
+- [sr-order](../../papers/transposition_identity_samplers/sections/stationary_order.tex): Sections 53.14–53.17. Checked the full-word bounds, the role of filling, quantifiers, fixed-list argument, record count and converse dependencies.
+- [sr-whole](../../experiments/20261223-104404-quantitative-hiding-and-search/whole.tex): Whole-record experiment and transfer with an independent filling, used as an author input for the representative comparison.
+- [sr-representatives](../../experiments/20261224-112407-canonical-step-complexity/retraction.tex): Tie identity, seed estimate, wire rank, representative, posterior and sparse version. Independent proof review pending.
+- [sr-program](../../experiments/20261224-112407-canonical-step-complexity/boolean.tex): Forward reduction, certified restriction, prescribed sequence, endpoint decision and size of first-record range.
+- [sr-public](../../experiments/20261224-112407-canonical-step-complexity/public.tex): Moment estimate, masks and program switching, versions of the public parameter. Conditional converse.
+- [sr-two-width](../../experiments/20261224-112407-canonical-step-complexity/compiler.tex): Two insertions with the same compiler, using the Boolean path argument and B.
+- [sr-robust](../../experiments/20261224-112407-canonical-step-complexity/robust.tex): Small SAT bias, release support and the robustly-often implication.
+- [sr-order-ledger](../../experiments/20261224-112407-canonical-step-complexity/report.md): Run ledger, proof caveats and reproduction table. The other investigations retain their reported scope.
 
 ## Branch Retrieval
 

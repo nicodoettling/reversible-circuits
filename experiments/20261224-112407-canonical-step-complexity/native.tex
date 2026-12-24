@@ -1,0 +1,661 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}At the original time and on the original records}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\ps}[2]{\href[page=#1]{proofsearch.pdf}{#2}}
+\newcommand{\ord}{\Theta}
+\newcommand{\old}[2]{\href[page=#1]{../20261222-125453-distance-search-and-decision/proof.pdf}{#2}}
+\newcommand{\goal}{\mathsf{Guard}}
+\newcommand{\joint}{\mathcal D}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\clip}{\operatorname{clip}}
+\begin{document}
+{\LARGE\bfseries\color{ink}At the original time and on the original records\par}
+{\large From worst-case separation to average posterior estimation\par}
+
+\status{Main result for independent review}
+We return to the exact three-record order experiment of
+Assumption B. The initial word is iid. The near proposal
+takes one ordinary step on a uniformly interleaved word.
+The terminal is the record of an ordinary walk of exactly
+$T=M^3$ attempts from the original word. Both near records
+and the terminal are complete wire lists without timestamps.
+There is no random cut, early stopping or change of record.
+
+\begin{theorem}\label{top}
+Assume the project's guarded word and local derivation
+results specified on pages \pageref{cube}--\pageref{stack}.
+Use either pair of independent premises on page~\pageref{inputs}.
+For every fixed $\gamma>0$, no nonuniform polynomial-size
+circuit family can estimate the posterior probability of
+the order bit with mean absolute error at most $2^{-n^\gamma}$
+under the \emph{actual iid observation law} at all sufficiently
+large even widths. The conclusion holds for classical or
+quantum circuits under the corresponding separation premise.
+\end{theorem}
+
+One version uses $\NP\ne\coNP$ and quantitative
+inseparability of the canonical pair for a Boolean proof
+system with extensions. The other trades stronger proof
+length lower bounds for polynomial-size inseparability.
+All premises are statements on Boolean proof problems,
+independent of this walk.
+
+\paragraph{Intuition.}
+Build a long sequence of neighboring guarded words. In one
+case every word has a separate short path to the reference.
+In the other case the last word is so far away that its
+terminal law is disjoint from the reference law. The local
+order odds multiply to a likelihood ratio. We test for its
+first substantial drop, while the actual observation law
+still controls all needed estimates.
+
+\status{What this does not prove}
+Predicting the bit with a weak advantage is a different
+task. The theorem concerns highly accurate estimation.
+It leaves the upper bound required by B open.
+
+\newpage
+\section{Experiment and benchmark}
+Take even $n\ge26$, all $d=n\binom{n-1}{2}$ ordinary
+positive Toffolis on distinct wires with unordered controls,
+rightmost-first products on all physical inputs, $M=2n^4+5$,
+$w=M-3$ and $T=M^3$. One attempt of $K$ holds with
+probability $1/2$. Otherwise it draws a uniform nonwrapping
+four-slot window and redraws uniformly among all quadruples
+with its product, including self. Every allowed step has
+probability at least $\kappa=1/(2wd^4)$.
+
+A wire record $\rec(X)$ gives the ordered list of full
+gate names touching each wire. Write $F_a$ for its fiber,
+$\rho_a=|F_a|/d^M$, and
+\[
+ P_t(a,c)=|F_a|^{-1}\sum_{x\in F_a}K^t(x,F_c),
+ \qquad Q=P_1,\qquad P=P_T .
+\]
+From an iid word $X$ run $T$ ordinary attempts to get
+$Y$, with $a=\rec(X)$ and $c=\rec(Y)$. Independently
+given $a$, generate $b$ by choosing a uniform word in
+$F_a$, applying one ordinary attempt and recording the
+result. Display $(a,b,c)$ or $(b,a,c)$ by a fair coin.
+At a displayed triple the law and order posterior are
+\[
+      \omega(a,b,c)=\frac{\rho_a Q(a,b)}2
+                       (P(a,c)+P(b,c)),\quad
+      \ord(a,b,c)=\frac{P(a,c)}{P(a,c)+P(b,c)} .
+\]
+Indeed $\rho_aQ(a,b)=\rho_bQ(b,a)$ by symmetry. There
+is no assumption of Markov behavior on records.
+
+An estimator returns a polynomial-bit number in $[0,1]$.
+Its error is $\E_{v\sim\omega}|\widehat\ord(v)-\ord(v)|$
+including execution randomness. Circuit size is measured
+in $n$, with finite gate sets and clean ancillas for the
+quantum case. All inputs are classical. The result also
+rules out mean squared error this small, with a decrease
+in the fixed exponent by Cauchy--Schwarz. Indeed the
+squared loss in predicting the random bit exceeds the
+best attainable squared loss by precisely this mean
+squared error. Hiding above chance asks about improvement
+over the constant $1/2$ forecast instead.
+
+\newpage
+\section{Independent hypotheses}\label{inputs}
+Use \old{2}{local Boolean deductions with extensions}.
+An input is a conjunction of truth-table constraints
+on at most four variables. A proof may introduce a
+fresh variable defined by a function of at most two
+earlier inputs. It may add a logical consequence of
+earlier constraints where the total number of variables
+involved and the number of premises are bounded by
+a fixed constant, say 128. End a refutation with false.
+Use the explicit description size. The
+\ps{12}{connection with Extended Frege} uses gate
+names for subformulas.
+
+At budget $r$ the \emph{canonical pair} on a system $C$
+of written length at most $r$ has two promises:
+\[
+  \mathcal Y_r:\ \text{a refutation of size at most }r,
+  \qquad
+  \mathcal N_r:\ \text{a satisfying assignment}.
+\]
+Pad the inputs to a common length and make the budget
+public. These are disjoint NP sets. A separator must
+give the correct label with probability at least $2/3$
+on every promised input. The following alternatives
+suffice.
+
+\begin{description}[leftmargin=9mm]
+\item[Route I.] Assume $\NP\ne\coNP$. Also assume
+that for some $\lambda>0$, for every sufficiently
+large $r$ there is no separator of size $2^{r^\lambda}$.
+One can decrease $\lambda$ to be below one.
+\item[Route II.] At infinitely many integers $k$
+there is an unsatisfiable constraint system $J$ on
+at most $k$ variables with description of size
+$k^{O(1)}$ requiring refutations of size above $2^{a k}$
+for some fixed $a>0$. Also assume that for each fixed
+polynomial there is no separator within that budget
+at every sufficiently large $r$.
+\end{description}
+
+In both cases the separation premise is about the
+declared classical or quantum nonuniform circuit class.
+It suffices even to exclude the stated separators on
+the synchronized lengths used below. The premise
+also follows if two ensembles supported respectively
+on the promised sets, at each sufficiently large budget,
+are indistinguishable to gap below $1/3$ at the indicated
+size. This follows by averaging the separator's success.
+The existence of such ensembles is an additional
+hypothesis, not a consequence of $\NP\ne\coNP$.
+\newpage
+\section{One long path with short alternative proofs}\label{cube}
+Take $C$ at budget $r$ and an unsatisfiable constraint
+system $J$ with at most $k\le r$ variables, on a
+disjoint set of inputs. Use fixed padding for both
+systems and a public local proof budget $L$ polynomial
+in $r$, sufficient for listing $C,J$, the additional
+constraints below and a promised refutation of $C$.
+The known description length of $J$ is polynomial in $r$.
+
+\begin{lemma}\label{scan}
+Subject to the word operations specified below,
+one can construct a sequence $W_0,\ldots,W_m$ of
+common length $\ell$ on an available set of wires
+with the following properties. Use a constant $D$
+large enough throughout.
+\begin{enumerate}
+\item $W_0$ consists of cancelling pairs. $W_m$ is
+the guarded word for $J\land C$, with equal-pair
+padding. Every successive pair is identical or differs
+by one legal four-slot substitution internal to the
+prefix. The width, $\ell$ and a short-path bound $H$
+are at most $r^D$, and $m\le 2^k r^D$.
+The construction costs $2^k\poly(r)$ and knows no
+proof of $C$.
+\item On $\mathcal Y_r$, every $W_i$ has a path of at
+most $H$ such edits to $W_0$ at the same width and
+length. This includes all intermediate words.
+\item On $\mathcal N_r$, a path between $W_m Z$
+and $W_0 Z$ for any common suffix $Z$ gives a local
+refutation of $J$ of size polynomial in the width,
+full length, $L$ and the path length.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Dependencies on the project proofs.}
+Use the \old{3}{guarded construction and temporary edits},
+its \old{4}{bounded-atom rebracketing and rerouting},
+the \old{5}{derivation from short refutations}, and
+\old{6}{refutation extraction}. These in turn use
+the word operations of
+\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}
+{the manuscript}, including its balanced product and
+fixed-length conversion proofs. The following argument
+specifies the additional interpolation needed here.
+\newpage
+\begin{proof}
+For bits $x$ of $J$, a partial assignment $\sigma$ to
+the first $j$ of them determines a cube. Use one guarded
+toggle $V_\sigma$ of a common destination register bit:
+\[
+      z_{\rm out}\ \gets\ z_{\rm out}+
+      z_{\rm in}\,s t\,
+      J(x) C(y) \prod_{\nu=1}^L (1+z_\nu)
+                  \prod_{i=1}^{j}\ind_{\{x_i=\sigma_i\}} .
+\]
+All other wires are restored. The selectors $s,t$,
+zero guards $z_\nu$, register bits and Boolean variables
+are on distinct wires. Use the actual balanced bracket
+implementation from the guarded construction, with
+enough selector fillers for all uses. In particular
+$V_\varnothing$ is the guarded word for $J\land C$.
+
+There is a polynomial-cost temporary derivation, of
+polynomial peak length, of
+\begin{equation}\label{split}
+                  V_\sigma\ \longleftrightarrow\
+                         V_{\sigma 0}V_{\sigma 1}.
+\end{equation}
+For details, a selector factor $s$ occurs in the product.
+Expose a spare factor $s$ at the last leaf and split
+$s=(s+x_{j+1})+x_{j+1}$ over $\F$. This uses the
+manuscript split rule with the other factors allowed to
+be bounded atoms. Isolate that leaf by a root cut with
+balanced children, use the free identity
+$[A,BC]=[A,B]B[A,C]B^{-1}$ and reroute the latter
+bracket away from the internal registers of $B$.
+Only the destination is shared, so the conjugator can
+be commuted away and cancelled. Rebalance each child
+word separately. This is precisely where the
+\old{4}{bounded-atom rerouting argument} is used.
+If the two new leaf representatives require the extra
+selector, group the leaf with a remaining $s$ and
+use $s(s+x)=s(1+x)$ and $sx=s\cdot x$ as bounded
+Boolean identities. The factors therefore have the
+required guarded form. The source and destination and
+the guard register names are unchanged across the
+two toggle words. Fresh internal registers can be
+chosen for the temporary manipulation, then restored
+to the fixed choices by rerouting.
+\newpage
+For a complete assignment, evaluate $J$ at that
+assignment. Some constraint is false. Its factor
+together with at most four assignment literals vanishes.
+The bounded local product replacement and cancellation
+of its ancestor brackets reduce this whole leaf word
+to the empty word in polynomial cost. This step uses
+only the known values at a complete assignment.
+
+\paragraph{Traversal and short proofs at every frame.}\label{stack}
+Start at the root and apply \eqref{split} in depth-first
+order, deleting a complete leaf immediately. At most
+$k+1$ pending node words occur at a boundary of these
+operations. Between boundaries only one split or
+leaf deletion is in progress. Thus the peak length
+and width remain polynomial in $r$, and the count of
+temporary edits is at most $2^{k+1}\poly(r)$. Reverse
+the traversal to run from the empty word to the root.
+
+When $C$ has a short refutation, the same local proof
+refutes every pending system by ignoring its other
+constraints. The guarded derivation reduces each
+pending node separately at polynomial cost. The
+conjunction at the node has just the original $J,C$
+constraints and the bounded literal tests. Use the
+common proof budget and the same zero guards throughout.
+For intermediate states of a single operation first
+return to its preceding boundary. This gives
+polynomial-cost shortcuts at polynomial peak length
+for every intermediate state, independent of how many
+nodes the full traversal has.
+
+Choose a common even padded length above all peak
+bounds plus the allowance of the fixed-length
+conversion. Use the same padding convention for the
+traversal and the short paths. Each temporary edit
+gives polynomially many legal four-slot substitutions.
+Within the conversion of a single edit one may first
+return along that conversion to the preceding padded
+temporary state. This proves part 2 also within these
+conversions. At the endpoints all padding consists of
+pairs. Any necessary adjustment of a fixed pair name
+uses local equal-product edits. This gives part 1
+with an enlarged $D$. Finally the cited extraction
+lemma applied with a satisfying assignment of $C$
+gives part 3, since the prefix of the last word
+is the actual guarded implementation. The suffix
+and any additional wires may be used freely in the
+alleged path.
+\end{proof}
+\newpage
+\section{Choosing the two scales}\label{param}
+It suffices to handle fixed rational $0<\gamma<1$ by
+weakening any given rate. Choose a fixed integer $A$
+with $A\gamma>D+4$ and $A>D+4$, and let $n$ be the
+smallest even integer at least $r^A$. In particular
+$M$ has room for the prefix, its wire budget fits and
+$H=o(\sqrt T)$. Any full path of at most
+$2T+2\binom{M}{2}$ edits between the last and first
+words with the same suffix, in the satisfiable case
+of $C$, would by Lemma~\ref{scan} give a local
+refutation of $J$ of size at most $n^{D'}$ for
+a fixed $D'$ independent of $k,r$. Increase $D'$ to
+absorb constants. We choose $J$ so that this is impossible.
+
+\paragraph{Route I.}
+Under $\NP\ne\coNP$ there are unsatisfiable constraint
+systems of length at most $k$ requiring refutations
+larger than $k^b$ for infinitely many $k$, for every
+fixed $b$. Otherwise bounded Boolean unsatisfiability
+would have polynomially verifiable short certificates
+via this sound system. The input class includes 3-CNF.
+Choose a fixed integer $a_0>2/\lambda$ and take
+$r=k^{a_0}$. Choose $b>a_0 A D'+2$.
+The resulting hard systems work at the corresponding
+infinitely many widths. Moreover $2^{O(k)}\poly(n)$
+is smaller than the separator bound $2^{r^\lambda}$
+at all sufficiently large such lengths.
+
+\paragraph{Route II.}
+Choose a small fixed $b_0>0$ with $b_0 A D'<a/2$,
+and take $r=\lfloor2^{b_0 k}\rfloor$ at the hard
+lengths for $J$. Then $2^{ak}>n^{D'}$ eventually,
+and $2^{O(k)}\poly(n)$ is polynomial in $r$.
+The same prefix and path bounds work since the
+description length of $J$ is at most $r$ eventually.
+In both routes $J$ is nonuniform advice, with no
+assumption that a hard contradiction can be generated
+uniformly. The arithmetic constants are chosen in the
+order $D,A,D'$ and then the hard-length parameters.
+
+\newpage
+\section{Seeing the right scales under the iid law}
+Fix $C$, the advice $J$, and the sequence of prefixes.
+Use $Z$ for an iid suffix of length $M-\ell$ and
+$z=\rec(Z)$ for its wire record. Write
+\[
+  a_i(z)=\rec(W_i Z),\qquad
+  \rho'_z=\frac{|F_z|}{d^{M-\ell}},\qquad
+  p_i(z,c)=P(a_i(z),c).
+\]
+Here $F_z$ denotes the shorter fiber. Appending a
+suffix means concatenating the two lists on each
+wire. For fixed $i$, $z\mapsto a_i(z)$ is injective
+since the known prefix lists can be deleted.
+
+\begin{lemma}\label{fiber}
+For all these records,
+\[
+   |F_z|\le |F_{a_i(z)}|\le M^\ell |F_z|,\qquad
+   Q(a_i(z),a_{i+1}(z))\ge M^{-\ell}\kappa .
+\]
+\end{lemma}
+\begin{proof}
+Every representative with the prescribed literal
+prefix and a compatible suffix gives the lower bound.
+Conversely identify the events coming from the prefix
+by their ranks in the wire lists. They are consistently
+identified even for repeated gate names: the occurrence
+number of a fixed gate agrees on all wires it touches.
+Deleting these events in any linear extension leaves
+a representative in $F_z$. Recording the positions of
+the $\ell$ named prefix events in their prescribed
+naming order and the remaining representative recovers
+the whole list. This gives the upper bound. The prescribed
+prefix occurs with conditional probability at least
+$M^{-\ell}$. On it the particular edit, or a hold
+for a repeated state, has probability at least $\kappa$.
+\end{proof}
+
+Define probability distributions on terminal records
+\[
+       B_z(c)=\frac{1}{|F_z|}\sum_{Z'\in F_z}
+                      K^T(W_0 Z',F_c).
+\]
+Write $B_z^-$ for the same law at time $T-H$.
+The actual comparison procedure takes just one
+sample $(z,c)$ of law $\joint(z,c)=\rho'_z B_z(c)$:
+choose an iid suffix and run the walk from $W_0Z$.
+Neither $B_z$ nor a fiber size has to be evaluated.
+
+\newpage
+\section{Two behaviors of the same likelihood sequence}
+Set
+\[
+              u=r^{D+2},\qquad g=2^{-u},\qquad
+              R_i=p_i(z,c)/p_0(z,c).
+\]
+The reference denominator is positive on $\joint$ since
+$p_0\ge M^{-\ell} B_z$. For large $r$ each of
+$d^{-\ell},M^{-\ell},\kappa^H,\kappa$ is at least $g$
+by the choices of parameters. The number of comparisons
+satisfies $(m+1)g=o(1)$.
+
+\begin{lemma}\label{separate}
+With probability $1-o(1)$ under $\joint$,
+\begin{equation}\label{upper}
+          p_i\le g^{-1}B_z,\qquad R_i\le g^{-2}
+                   \quad\text{for all }0\le i\le m .
+\end{equation}
+On the refutable side of $C$, with probability
+$1-o(1)$, every $R_i\ge g^4$. On the satisfiable side,
+$R_m=0$ everywhere on the sampled support.
+\end{lemma}
+\begin{proof}
+For each fixed $z$ and $i$ the expectation of $p_i/B_z$
+under $B_z$ is at most one. Apply Markov's inequality
+and a union bound. This proves \eqref{upper}.
+
+In the refutable case, for each representative with
+the specified $W_i$ prefix follow the short path to
+$W_0$, keeping its suffix. Pad by holds to $H$ attempts.
+The conditional mass of these representatives and the
+probability of this route give, for all $i$ simultaneously,
+\[
+             p_i\ \ge\ M^{-\ell}\kappa^H B_z^-
+                          \ge g^2 B_z^- .
+\]
+A common lower bound suffices even though the number of
+paths can be large. For the half-lazy kernel the
+variation distance between $B_z^-$ and $B_z$ is
+$O(H/\sqrt{T-H})$ uniformly in $z$.
+Indeed sample the number of nonhold proposals first.
+The two binomial laws differ by adding an independent
+$\operatorname{Bin}(H,1/2)$. A unimodal integer law
+changes under a unit shift by its largest atom in
+total variation, here $O(1/\sqrt{T-H})$ by the central
+binomial coefficient bound. Apply the triangle inequality
+and the same conditional kernel.
+\newpage
+Thus $B_z^-\ge B_z/2$ except on a set of $B_z$-mass
+$o(1)$, by the positive-part definition of variation.
+Together with \eqref{upper} this gives
+$R_i\ge g^3/2\ge g^4$ simultaneously.
+
+In the satisfiable case, if $B_z(c)p_m(z,c)>0$,
+some trajectory of length $T$ runs from $W_0 Z'$
+to a word in $F_c$, and another runs from a word
+in $F_{a_m(z)}$ to a word in $F_c$. To join the
+two terminal representatives costs at most
+$\binom M2$ disjoint swaps. A further join may be
+needed at the \emph{initial} record $a_m(z)$
+to reach $W_m Z'$ with the very same suffix.
+It too costs at most $\binom M2$ swaps.
+Thus one gets a legal path of length at most
+$2T+2\binom M2$ and hence a refutation of $J$.
+This contradicts
+the choice of $J$.
+\end{proof}
+
+\section{Paying for a queried triple}
+For each $i<m$ consider the displayed triple
+\[
+                v_i(z,c)=(a_i(z),a_{i+1}(z),c).
+\]
+Its exact odds on the support of the experiment are
+computed from the same posterior as at a random
+observation. In particular whenever $R_i>0$,
+\[
+      \theta_i=\ord(v_i)=\frac{p_i}{p_i+p_{i+1}},
+      \qquad
+      \frac{1-\theta_i}{\theta_i}=\frac{R_{i+1}}{R_i}.
+\]
+Suppose $R_i\ge g^5$. Then
+$p_i\ge g^5 p_0\ge g^6 B_z$, and by
+Lemma~\ref{fiber}
+\begin{align}
+  \omega(v_i)
+    &\ge \tfrac12 \rho_{a_i(z)} Q(a_i(z),a_{i+1}(z))p_i
+                   \notag\\
+    &\ge \tfrac12 g\,\rho'_z\cdot g^2\cdot g^6 B_z
+                  \ \ge\ g^{10}\joint(z,c).
+                        \label{density}
+\end{align}
+This comparison uses only the first likelihood.
+The edge on which the next likelihood vanishes
+is still covered.
+\newpage
+\section{The statistical test}
+Write $\clip_{[a,b]}(v)=\min(b,\max(a,v))$.
+Define the bounded log odds
+\[
+  \ell_g(\theta)=
+      \clip_{[-10u,10u]}\log_2\left(\frac{1-\theta}{\theta}\right)
+\]
+with endpoint values given by continuity.
+For each step estimate this quantity. Starting from
+zero, add the estimates. If any partial sum falls below
+$-9u/2$, decide that $C$ is satisfiable and stop.
+Otherwise decide that $C$ has a short refutation.
+
+\begin{lemma}\label{compute}
+Suppose \eqref{upper} holds and the quoted log odds
+have total absolute error below $1$ over the calls made
+through and including the first index at which
+$R_{i+1}<g^5$, or all calls if there is no such
+index. Then the procedure correctly separates the
+two cases of Lemma~\ref{separate} where all $R_i\ge g^4$
+or $R_m=0$, respectively.
+\end{lemma}
+\begin{proof}
+Before a crossing, each ratio $R_{i+1}/R_i$ lies in
+$[g^7,g^{-7}]$, so there is no clipping and the true
+partial sum is $\log_2 R_{i+1}$. On the refutable side
+it is at least $-4u$. On the other side consider the
+first crossing if the test has not already stopped.
+Clipping a tiny last ratio up to $g^{10}$ could
+raise the implied product to at most
+$g^{-2}g^{10}=g^8$. Consequently the clipped true
+sum is at most $-5u$. The promised total error leaves
+both decisions unchanged at large widths.
+\end{proof}
+
+After a first crossing there might be successive zero
+likelihoods. No accuracy on such questions is used.
+The stopping rule needs only the observed estimates.
+Neither the condition $R_i\ge g^5$ nor the unknown
+satisfying assignment or refutation is checked by
+the algorithm.
+
+\newpage
+\section{From mean error to a separator}
+\begin{proof}[Proof of Theorem~\ref{top}]
+Take the supposed estimator at the padded width.
+Its mean absolute error is at most
+$2^{-n^\gamma}\le g^{100}$ eventually.
+In \eqref{density} each fixed $i$ gives an injective
+map from $(z,c)$ to the query $v_i$. It follows that
+\[
+ \E_{\joint}\ind_{\{R_i\ge g^5\}}
+            |\widehat\ord(v_i)-\ord(v_i)|
+                         \le g^{-10}g^{100}=g^{90}.
+\]
+An estimator can be called at every index with independent
+coins or ancillas, ignoring unused answers. By Markov's
+inequality the error is at most $g^{40}$ at all relevant
+queries except with probability at most $m g^{50}=o(1)$.
+Inputs outside the support are unrestricted.
+
+On the varying part of the clipped logarithm, the
+derivative has magnitude $1/((\ln2)\theta(1-\theta))$.
+It follows that $\ell_g$ is globally $8g^{-10}$-Lipschitz.
+The total error on the log scale from the estimator is
+at most $8m g^{30}=o(1)$. For clarity, clipping to
+this finite range may be done before taking a logarithm
+by comparison with rational bounds. After binary scaling
+to $[1,2]$, the series for
+$\ln x=2\sum_{j\ge0}((x-1)/(x+1))^{2j+1}/(2j+1)$
+converges geometrically. Use polynomially many bits
+to approximate each summand of the test to error at
+most $1/(10(m+1))$. All arithmetic costs are polynomial
+in $u,\log(m+1)$ and the estimator's output length.
+
+Generate the observation by taking an iid suffix and
+a single ordinary trajectory with the reference prefix.
+Bounded finite sampling with legal defaults to total
+error $2^{-n^2}$ suffices throughout, since the decision
+uses a constant gap. Form all required wire lists directly.
+The preceding bounds and Lemmas~\ref{separate}
+and \ref{compute} give success $1-o(1)$ uniformly on
+every promised $C$. The entire separator, including the
+advised system $J$, has size $2^{O(k)}\poly(n)$, which
+contradicts the separation premise by the scale choices
+on page~\pageref{param}.
+\end{proof}
+
+\newpage
+\section{What has changed at the full duration}
+\begin{center}
+\begin{tabular}{@{}p{.29\linewidth}p{.63\linewidth}@{}}
+\toprule
+Issue & Resolution in the argument\\
+\midrule
+Distribution & Exactly the original iid triple law.
+No extra table or time change.\\[4pt]
+Representation & Complete ordered names on each wire
+with all disjoint interleavings forgotten.\\[4pt]
+Complexity source & Worst-case separation of a disjoint
+NP pair, and an independent refutation-size lower bound.\\[4pt]
+Question answered & Can a circuit estimate the posterior
+to stretched-exponential mean absolute error? Under the
+stated premises the answer is no.\\[4pt]
+Question left open & Can a circuit predict the hidden order
+with larger than stretched-exponentially small excess
+success over $1/2$?\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Why the two scales matter.}
+A system $J$ that is extremely hard to refute gives
+support disjointness. Its variables can be scanned in
+$2^k\poly(r)$ steps while keeping the written prefix
+short. A different system $C$ supplies a hard decision.
+If $C$ has a short refutation, the long path is never
+needed for the simultaneous probability lower bound.
+Each intermediate prefix has its own short refutation.
+The width is large enough that placing any of these
+prefixes and using its short route are affordable
+under the asserted accuracy. The exponentially many
+scanned steps are afforded by the size of the assumed
+separator lower bound, or by logarithmic $k$ under the
+stronger refutation bound.
+
+\paragraph{A useful intermediate conclusion.}
+The proof works for a circuit directly predicting the
+clipped log odds at the queried points, with total error
+below one up to the crossing. Equation~\eqref{density}
+shows exactly how much the iid probabilities can be
+tilted by those queries. This permits a separate analysis
+of two-trial order comparisons without assuming a
+numerical posterior as input to that problem.
+
+\paragraph{Scope.}
+The logical conclusion is failure of any polynomial-size
+family claiming the specified average precision at all
+large widths. It need not give hardness at every width
+if the needed proof lower bounds hold only infinitely
+often. It is not a construction of iO from these premises.
+\end{document}

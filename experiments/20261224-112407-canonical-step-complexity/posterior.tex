@@ -1,0 +1,446 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Exact odds for the original direction bit}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\cp}{\#\mathsf P}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\fp}{\mathsf{FP}}
+\newcommand{\stp}[2]{\href[page=#1]{step.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Exact odds for the original direction bit\par}
+{\large A worst-case counting reduction using only valid three-record observations\par}
+
+\status{Author result for independent review}
+The input is one observation in the direction game. The question
+is the exact probability that the recorded near edge was displayed
+in chronological order. There is no auxiliary bit, censoring,
+change of walk duration or choice of a different distribution
+in the game. The oracle can be queried on worst-case observations
+in its support.
+
+\begin{theorem}\label{posterior}
+For the unmodified experiment on page 2 the function returning
+the exact rational posterior is $\cp$-hard by a polynomial-time
+nonadaptive oracle reduction and belongs to $\fp^{\cp}$.
+The problem of strict comparison with an input rational threshold
+is $\pp$-complete under polynomial-time Turing reductions.
+These statements hold even if all lower-bound queries have
+distinct near records, the two orderings are both possible,
+and the two near records have representatives differing only
+by an adjacent swap of commuting gates.
+\end{theorem}
+
+\status{Intuition}
+An exact posterior gives a ratio of two probabilities of the
+same remote observation. Such ratios can be chained. We construct
+two encodings of the same random shuffling process. In one, a
+comparison between two letters is omitted from the wire orders.
+In the other, it is visible. The remote observation can be chosen
+to have exactly the same meaning in the two encodings. By comparing
+the normalized probabilities we recover how often each ordering
+occurs among the compatible lists. That fraction suffices to
+count linear extensions.
+
+\status{Scope}
+These are worst-case statements for exact inference. There is
+no claim about the complexity of a single comparison with $1/2$,
+bounded precision or the success of a predictor on a typical draw.
+A gap statement is given on the last page.
+
+\newpage
+\section{Posterior odds and a common reference}
+At even $n\ge26$ take $d=n\binom{n-1}{2}$ ordinary positive
+Toffoli gates with unordered controls and distinct wires.
+Use $M=2n^4+5$, $T=M^3$, products acting rightmost first,
+and the uniform law $\pi$ on words of length $M$.
+An ordinary attempt $K$ holds with probability $1/2$.
+Otherwise it chooses a uniform nonwrapping window of length
+four and redraws a uniform ordered representative of its
+product, including self. Use the complete ordered lists of
+gate names on each wire, denoted by $\rec$. Write $F_a$ for
+the words giving record $a$ and set
+\[
+ P_t(a,c)=|F_a|^{-1}\sum_{x\in F_a,\,y\in F_c}K^t(x,y).
+\]
+
+Take $X\sim\pi$, $Y\sim K^T(X,\cdot)$, and
+$A=\rec(X)$, $C=\rec(Y)$. Independently given $A$,
+choose $Z$ uniformly in $F_A$, perform one ordinary
+attempt $Z\to Z'$ and put $B=\rec(Z')$. Display
+$(A,B,C)$ or $(B,A,C)$ by a fair bit. From symmetry
+of $K$ the posterior of the first ordering at $(a,b,c)$ is
+\[
+  \Theta(a,b,c)=\frac{P_T(a,c)}{P_T(a,c)+P_T(b,c)} .
+\]
+Indeed the near-edge weight
+$\pi(F_a)P_1(a,b)=\pi(F_b)P_1(b,a)$ cancels.
+A near edge needs only one pair of representatives connected
+by an allowed update.
+
+Suppose $a=a_0,a_1,\ldots,a_k=c$ is a path of such
+edges and $P_T(a_i,c)>0$ throughout. Drop equal consecutive
+records. Then
+\begin{equation}\label{chain}
+ \frac{P_T(a,c)}{P_T(c,c)}
+ =\prod_{i=0}^{k-1}
+         \frac{\Theta(a_i,a_{i+1},c)}{1-\Theta(a_i,a_{i+1},c)} .
+\end{equation}
+All queries are determined by the path. There is no need to
+evaluate the near-edge weights or specify a path in the oracle
+input.
+
+\newpage
+\section{A sector of the actual four-gate walk}
+Use $m$ distinct data gates, each with a private target,
+all controls outside the entire target set. Controls may
+be shared arbitrarily. All data gates commute.
+Use $M-m$ padding gates on disjoint wires, meaning that
+the padding wires are disjoint from the data wires.
+Take two disjoint arrays of seven fresh wires each,
+$p_i,q_i$ with cyclic indices modulo seven. The padding
+word in list order has consecutive letters
+\[
+                    T(p_{i+1},q_i\to p_i)
+                        \qquad (i=1,\ldots,M-m).
+\]
+Keep the padding in that order. A state consists of an
+arbitrary ordering of the data and any interleaving with
+the padding. Choose $n$ sufficiently large and even, polynomial
+in the data size, with $M\ge 8(m+1)$.
+
+\begin{lemma}\label{shuffle}
+This set of states is closed under $K$. An ordinary nonhold
+proposal on four slots is equivalent to uniformly permuting
+the four symbols, with the padding symbols treated as identical
+blanks, then giving all blanks their fixed padding order.
+\end{lemma}
+\begin{proof}
+A window contains a consecutive portion of the padding
+subsequence, of length at most four, and distinct data.
+All four target coordinates differ as functions from the
+corresponding input coordinates. Data targets are toggled
+by the original two controls. If the padding indices in the
+window, lifted to consecutive integers, are $l,\ldots,r$,
+their toggle functions over $\F$ are
+\[
+    \Delta_r=q_r p_{r+1},\qquad
+    \Delta_i=q_i(p_{i+1}+\Delta_{i+1})\quad(l\le i<r).
+\]
+There are no repeated variables along this short chain.
+Every $\Delta_i$ for $i<r$ contains a nonzero monomial
+of degree at least three. In particular none is a single
+product of two input bits. These claims concern all physical
+inputs, with no clean wires.
+\newpage
+Any other four-gate realization must use exactly these
+four distinct targets, once each, since each changed output
+requires its own target. Its first executed gate therefore
+has a final toggle function equal to the product of two
+original input bits. The only possible choices are one
+of the data gates or the last padding gate. The target and
+the two controls are forced, by uniqueness of the multilinear
+Boolean polynomial of that toggle. To see the uniqueness
+directly, evaluating on the indicator of each subset
+determines the coefficient of that subset by subtracting
+the coefficients on its proper subsets.
+
+Bring the chosen gate to the right end in the original word,
+which is possible by commutation, and cancel it in both
+representatives. The remaining shorter window has the same
+properties. Induction proves that only the data order and
+the interleaving can vary. Every such variation works.
+Each pattern with $k$ blanks has exactly $k!$ lifts among
+the 24 permutations of four labeled symbols, proving the
+uniformity assertion.
+\end{proof}
+
+All padding orders are visible in a complete wire record
+because successive padding gates share a wire. The record
+places no restrictions on where to insert the data into the
+padding. Thus, for any of the data orders specified by the
+wire constraints, there are exactly $\binom{M}{m}$
+interleavings. A fresh uniform representative can be
+described as a uniform permitted data order followed by
+uniform interleaving.
+
+Label data gates by their individual positions in the
+construction. Denote the resulting process on strings of
+distinct labels and repeated blanks by $J$. Critically,
+$J$ is the same for any control assignment satisfying the
+hypotheses of Lemma~\ref{shuffle}, at fixed $n,m$.
+The wire records can change even when $J$ stays the same.
+
+All such states communicate in at most $\binom M2$ steps
+by sorting, since any adjacent data swap or interchange
+with a blank is possible at a containing window.
+Consequently all the required $T$-step probabilities are
+positive. In \eqref{chain} we can take all data first
+and the padding last at every vertex of a path. Arbitrary
+data permutations use just adjacent commuting data swaps.
+\newpage
+\section{An order preference with no quantitative lower bound needed}
+For two data labels $x,y$ write $\tau$ for the involution
+interchanging those labels. Suppose $C_+$ is a nonempty
+set of states specified solely by data orders, all with
+$x$ before $y$. Let $C_-=\tau C_+$.
+
+\begin{lemma}\label{orientation}
+For an initial state distribution uniform over all
+interleavings of any fixed data order with $x$ before $y$,
+the $T$-step probability of $C_+$ strictly exceeds that of
+$C_-$. With the opposite initial order the inequality is
+reversed. The same holds for any mixtures of the indicated
+initial distributions.
+\end{lemma}
+\begin{proof}
+Stop at the first nonhold proposal whose window contains
+both labels. The conditional proposal output is invariant
+under $\tau$, and the subsequent process commutes with
+$\tau$. Thus paths with such a proposal have exactly equal
+contributions to the two events. All other paths preserve
+the initial order of $x,y$.
+
+For strictness choose any desired data order in $C_+$.
+Arrange the two labels initially and finally at
+$\lfloor M/3\rfloor,\lfloor 2M/3\rfloor$ respectively.
+Uniform interleaving has positive probability of giving
+these initial positions, since there is room in every
+segment for all other data. Sort the remaining $M-2$
+symbols into the desired state, treating the two reserved
+positions as omitted. Each adjacent swap in this shorter
+list costs one ordinary interchange unless it crosses a
+reserved position. For the latter, interchange the ends
+of three consecutive positions by three adjacent swaps,
+restoring the middle. At all times $x,y$ remain too far
+apart to share any window. The number of attempts on the
+chosen path is at most $3\binom{M-2}{2}<T$. Use holds to
+reach exactly $T$. Every prescribed step has positive
+probability. The opposite order follows by swapping the
+two labels.
+\end{proof}
+The argument only proves a nonzero difference. Its smallness
+is immaterial for exact rational evaluation.
+
+\newpage
+\section{Making a single comparison visible}
+Start with the poset used in
+\stp{3}{the linear-extension interpolation lemma}.
+It has $v$ chains with $t+s$ positions each and selected
+cross-chain inequalities. Each position belongs to at most
+one such inequality. A control $a_u$ is shared by the
+positions of chain $u$. Assign a private second control
+to each position initially. Inserting a cross inequality
+means identifying the two associated second controls, with
+the specified order in the record. Use distinct targets
+for every data gate, including all additional gates below.
+
+Write $L=v(t+s)$. Introduce a wire $b$ common to the
+following chain, where $0\le j\le L$:
+\[
+      D_1,\ldots,D_j,\ H_1,\ldots,H_v .
+\]
+A $D_i$ uses $b$ with a private control. Gate $H_u$
+uses $b,a_u$ and lies after the entire chain $u$.
+All statements about relative order here specify wire
+records, so that no constraints are imposed on unrelated
+slots merely by choosing a representative.
+Let $E_j$ count the orders on these data and the $L$
+positions, with the currently inserted inequalities.
+
+To insert the next comparison between positions $x,y$ on
+chains $u,v'$ respectively, add three temporary gates at
+the end of the data:
+\[
+    H_* \text{ with controls } b,a_u,\qquad
+    S,F \text{ with controls } a_u,a_{v'} .
+\]
+Use the order $H_*,S,F$ there. Every earlier data gate
+precedes $H_*$ through the chain of $H$ gates, and both
+$S,F$ follow it. Thus the count $E_j$ is unchanged.
+These temporary labels are retained throughout this
+insertion's queries. They can be removed between insertions.
+
+Write $G$ for the original control assignment, and $G'$
+for the assignment where $x,y$ now share their second
+control. All other constraints are unchanged. Sizes and
+padding are identical. In $G$ the initial record $A_0$
+is represented by the specified order. In $G'$ take
+$A_+$ and $A_-$ for the two possible orientations of $x,y$.
+\newpage
+Both orientations are feasible. If the two positions
+are incomparable this follows by topological sorting.
+If a comparison is already forced in some application,
+detect that by reachability and apply the known count
+factor zero or one without queries. In our use one always
+inserts a consistent system. In the incomparable case
+the set of strings representing $A_0$ is the disjoint
+union of the corresponding sets for $A_+,A_-$, identifying
+states by the common label alphabet of Lemma~\ref{shuffle}.
+Consequently for a fraction $p\in(0,1)$ the initial
+uniform distribution is the mixture with weights $p,1-p$.
+The new extension count, taking $x<y$, is $p E_j$.
+
+\paragraph{Terminal observations independent of the encoding.}
+Use any fixed list $L_0$ of all data labels except $S,F,x,y$.
+For the remote record take the data orders represented by
+\[
+            L_0\,S\,x\,F\,y,\qquad
+            L_0\,S\,y\,F\,x .
+\]
+There are no restrictions on choosing a different data order
+at the remote end. Denote the two sets of strings by
+$C_+,C_-$. In either order every remaining gate on either
+of the two chain wires is before $S$. The two orders at the
+end are therefore forced relative to each other on those
+wires through $S,F$. In particular $x$ precedes $F$ and
+$F$ precedes $y$ in the first case, with the reverse
+in the second. The new comparison in $G'$ is redundant in
+both terminal records. In $G$ neither $x$ nor $y$ has
+another shared control apart from its chain wire.
+Thus $C_-=\tau C_+$, and each set of strings is unchanged
+between $G$ and $G'$. This also proves equality of the
+uniform laws conditional on each terminal set.
+
+\paragraph{Recovering the count ratio.}
+For either sign $\epsilon$, use \eqref{chain} in each
+encoding to obtain the three numbers
+\[
+ r_i^\epsilon=
+ \frac{\Pr[J^T\in C_\epsilon\mid J^0\text{ uniform on } A_i]}
+      {\Pr[J^T\in C_\epsilon\mid J^0\text{ uniform on } C_\epsilon]},
+                         \qquad i=0,+,-.
+\]
+Here $J^j$ denotes the state at time $j$ in this display.
+The denominator depends on $\epsilon$ but is common across
+the three queries by the encoding argument.
+\newpage
+For each terminal sign, $r_0^\epsilon=p r_+^\epsilon+
+(1-p) r_-^\epsilon$. At least one choice of $\epsilon$
+has $r_+^\epsilon\ne r_-^\epsilon$. Otherwise the
+unscaled probabilities from $A_+$ and $A_-$ would agree
+at both terminal sets, contradicting Lemma~\ref{orientation}.
+For any such choice recover
+\begin{equation}\label{ratio}
+                 p=\frac{r_0^\epsilon-r_-^\epsilon}
+                          {r_+^\epsilon-r_-^\epsilon}.
+\end{equation}
+All paths and both terminal choices are fixed before
+oracle evaluation. All initial and terminal orders used
+can be found by topological sorting. We have used a
+different pair of encodings for each inserted comparison.
+The counts passed between these calculations concern the
+system without its temporary three gates.
+
+\section{Recovering the arbitrary source count}
+Before inserting the first cross inequality, the $j$ gates
+$D$ form one chain and the positions of each vertex form
+another. The ordered $H$ gates merge these chains.
+Starting with $R_0=j$ and count one, at stage $u$ multiply
+by $\binom{R_{u-1}+t+s}{t+s}$ and increase the accumulated
+size to $R_u=R_{u-1}+t+s+1$. Indeed the new vertex chain
+interleaves freely with the previous order before appending
+$H_u$. Thus the starting $E_j$ is known. After all comparisons
+have been inserted it is known by \eqref{ratio}.
+
+Remove the $D$ gates from the final system. Let $c_k$ count
+its extensions having exactly $k$ of the $L$ positions
+before $H_1$. The ordered $D$ gates can be inserted freely
+before $H_1$ and nowhere else. Therefore
+\[
+       E_j=\sum_{k=0}^L c_k\binom{j+k}{k},\qquad
+       c_L=\sum_{j=0}^L(-1)^{L-j}\binom Lj E_j .
+\]
+When all $L$ positions precede $H_1$ the final chain is
+forced. Hence $c_L$ is exactly the desired number of
+extensions of the port system for the chosen $s$.
+Finally \stp{4}{the pole computation} converts those
+numbers to the number of linear extensions of the
+original arbitrary poset.
+\newpage
+\section{Complexity, accuracy and the open bridge}
+By Dittmer and Pak,
+\href{https://arxiv.org/pdf/1802.06312\#page=1}
+{Theorem 1.1}, it suffices to start even from a height-two
+poset. All constructed alphabets, chain lengths, widths and
+path lengths are polynomial in its explicit size. All queries
+are nonadaptive. The decoding uses polynomially many products,
+differences and ratios of rationals of polynomial bit length.
+The actual counts have bounds by factorials, and the interpolation
+uses a polynomial number of explicitly bounded terms.
+The \stp{7}{common denominator argument} gives the
+$\fp^{\cp}$ upper bound and membership of the rational
+threshold problem in $\pp$. The
+\stp{9}{binary search argument} gives $\pp$-hardness
+by polynomial-time Turing reductions.
+This proves Theorem~\ref{posterior}.
+\hfill$\square$
+
+\paragraph{Precision.}
+For an explicit bound set $D=2(M-3)(d^4)!$.
+Each posterior is a rational of denominator at most
+$B=2d^{2M}D^T$, since multiplying both transition
+probabilities by $|F_a||F_b|D^T$ clears denominators.
+Uniform additive error below $1/(4B^2)$ therefore suffices
+for the same reduction by rational reconstruction.
+The count of requested bits is polynomial, potentially very
+large. No inverse-polynomial error estimate is claimed.
+
+\paragraph{Why the average case is different.}
+The queries are in the support of the real experiment, yet
+the near records include the same prescribed padding
+subsequence of length $M-m$. Already the first displayed word
+has iid law marginally. Its probability of containing that
+particular subsequence is at most
+$\binom Mm d^{-(M-m)}$, by a union bound over positions.
+For the prescribed sizes this is $\exp(-\Omega(M\log n))$.
+The reduction is free to query such inputs in the worst
+case. An algorithm successful on almost all ordinary
+observations need never be correct there.
+
+\status{Unresolved}
+A nontrivial average success advantage for the direction
+bit has not been converted to the accurate answers used
+in \eqref{ratio}. Even exact evaluation on typical
+records is a different target. The worst-case result
+places a hard counting task in the original experiment,
+without establishing the security assumption.
+\end{document}

@@ -1,0 +1,462 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Precision versus the number of attempts}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\maj}[2]{\href[page=#1]{majority.pdf}{#2}}
+\newcommand{\one}[2]{\href[page=#1]{single.pdf}{#2}}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\PB}{\mathsf{PostBPP}}
+\newcommand{\BB}{\mathsf{BPP}}
+\newcommand{\rec}{\mathcal R}
+\begin{document}
+{\LARGE\bfseries\color{ink}Is one step easy to undo?\par}
+{\large Precision versus the number of ordinary attempts\par}
+
+\status{Author result for independent review}
+Two different lengths enter the order game. One attempt makes
+the near pair. The remote observation is ordinarily $M^3$
+attempts away. Here we can shorten that second length all the
+way to one. The precision of the decision then matters sharply.
+
+\begin{theorem}\label{main}
+At the parameters on page 2 consider deciding which near
+record is more likely to have generated the remote record.
+Both near and remote records have their full usual meaning.
+\begin{enumerate}
+\item For every fixed positive remote lag the exact threshold
+$1/2$ problem is $\pp$-complete under many-one reductions.
+This remains true on supported triples with both directions
+possible and with an additive margin $2^{-n^\gamma}$ for
+any fixed $\gamma>0$.
+\item For every fixed remote lag, a margin $1/\poly(n)$
+suffices for a randomized polynomial-time algorithm on all
+supported triples. More generally the transition probability
+at lag $t$ has a relative approximation scheme with running
+time $(nM)^{O(t+1)}\poly(1/\epsilon,\log(1/\delta))$ for
+relative error $\epsilon$ and failure $\delta$.
+\item For every polynomial lag, including $M^3$, the
+inverse-polynomial margin problem is in $\PB$.
+\end{enumerate}
+\end{theorem}
+
+A second consequence is a worst-case classification using just
+one complete wire record. Predict the more likely relative
+order of two specified disjoint gates in a uniform compatible
+list. The same sharp comparison between the two precisions
+holds. In all these statements the hardness is for a decision
+on specified inputs. The distribution of inputs in B remains
+a separate question.
+
+\newpage
+\section{Definition and the upper bound with postselection}
+Take the $d=n\binom{n-1}{2}$ ordinary positive Toffolis on
+even $n\ge26$ wires. Controls are unordered and all three
+wires distinct. Let $M=2n^4+5$ and $w=M-3$. Products act
+rightmost first. The ordinary kernel $K$ holds with probability
+one half, otherwise picking one of the $w$ nonwrapping
+four-slot windows uniformly and redrawing uniformly at the old
+product, including self. The record $\rec$ gives the ordered
+full gate names touching each wire. Write $F_a$ for its fiber,
+$e_a=|F_a|$ and
+\[
+           P_t(a,c)=e_a^{-1}
+                  \sum_{x\in F_a,y\in F_c}K^t(x,y).
+\]
+Choose a uniform word, and from it take its record and the
+record after $t$ ordinary attempts. Independently given the
+starting record, sample a fresh uniform representative and
+run one ordinary attempt to generate the other near record.
+Display the two near records in uniformly random order and
+the remote record last. On the supported inputs $(a,b,c)$
+the posterior of chronological order is
+\[
+          \Theta_t(a,b,c)=\frac{P_t(a,c)}
+                                    {P_t(a,c)+P_t(b,c)}.
+\]
+We ask whether it exceeds $1/2$, rejecting unsupported
+inputs in the exact problem. The
+\maj{2}{counting upper bound} gives $\pp$ membership for
+every polynomial lag. At lag zero the answer is immediate
+from equality of records.
+
+\paragraph{Postselection.}
+There is a polynomial-size randomized circuit producing a
+bit on a flagged event of positive probability on every
+supported input. Conditional on the flag the probability
+of one equals $\Theta_t$ exactly. Guess representatives of
+$a,b$ independently as uniform words and require the prescribed
+records. Guess a fair bit, follow $t$ attempts from the
+corresponding representative and require the resulting record
+to be $c$. The representatives are normalized automatically.
+To implement all rational choices by binary tapes, guess
+uniform codes in an enclosing power of two and require success
+at each range check. Use a common transition denominator
+$2w(d^4)!$ so the range checks have constant success probability
+across current states. It has polynomial bit length.
+\newpage
+Intersect the flags of $O(\epsilon^{-2})$ independent copies
+and use majority when the posterior has margin $\epsilon$.
+Conditioned on that joint flag, the copies remain independent
+with the desired bias. This is the defining bounded-error
+postselection criterion. One can give every input positive
+flag probability by adding an independent exceptional branch
+of weight below $\epsilon/100$ times the smallest nonzero
+flag probability, bounded below using the total polynomial
+tape length. This proves part (iii). The flag can be extremely
+rare and this is not an ordinary simulation of it.
+
+\section{Deciding a relative order from one record}
+Take any two systems $P,Q$ of the same size $p$ with exposed
+ratios $X=e(P)/e(P-z)$ and $Y=e(Q)/e(Q-w')$ respectively.
+We use the \one{2}{two-control format}. Here $z,w'$ are
+the distinguished maximal elements. On control $a_i$ this
+element is last and on $b_i$ the last item follows all
+other items of its system except itself and the distinguished
+element. Use disjoint controls between the systems and
+fresh private data targets throughout.
+
+Take any extension of $P$ followed by any extension of $Q$,
+and append
+\[
+      S=(b_1,b_2),\qquad A=(a_1,b_1),\qquad B=(a_2,b_2).
+\]
+These pairs denote controls. Let the displayed record be the
+one given by that order. The disjoint gates $A,B$ are
+incomparable. Given the record, how likely is $A$ before $B$?
+
+All items of $P,Q$ except possibly $z,w'$ must be before $S$.
+Divide counts by
+\[
+    C=\binom{2p}p e(P-z)e(Q-w'),\qquad
+    b_p=\frac{p}{2(2p-1)} .
+\]
+The possible prefixes before $S$ have normalized counts
+$XY,Y/2,X/2,b_p$ when the remaining marked items are neither,
+only $z$, only $w'$ or both, respectively. If neither remains,
+the two orders of $A,B$ have equal weights. If only $w'$
+remains then it precedes $B$. Two of the three orders put
+$A$ before $B$. If only $z$ remains the preference reverses.
+If both remain, interleavings of $z<A$ and $w'<B$ again
+give a tie.
+\newpage
+Consequently the uniform compatible order has
+\begin{equation}\label{relative}
+ \Pr[A<B]-\frac12
+    =\frac{X-Y}{4\big(2XY+\tfrac32(X+Y)+6b_p\big)} .
+\end{equation}
+All compatible orders can be realized at length $M$ by
+appending a fixed chain of padding gates on disjoint wires.
+Use the cycling construction of the
+\href[page=3]{posterior.pdf}{shuffle lemma}. Each data
+order has exactly $\binom{M}{2p+3}$ compatible interleavings
+and these cancel.
+
+\begin{corollary}\label{pair}
+The strict majority of the relative order of two marked
+disjoint gates in a single record is $\pp$-complete under
+many-one reductions. The lower bound still holds with margin
+$2^{-n^\gamma}$ for fixed $\gamma>0$. With margin $1/\poly(n)$
+it lies in $\BB$.
+\end{corollary}
+\begin{proof}
+Membership follows by counting orders. By the
+\one{1}{single comparison construction}, testing $X>Y$
+with unequal ratios is $\pp$-hard by many-one reductions.
+No dynamics are needed for that part of its proof. Since
+the denominators of the two ratios are at most $p!$,
+their distance is at least $(p!)^{-2}$. The denominator in
+\eqref{relative} is at most $32(p+1)^2$. Take $n$ sufficiently
+large and even, polynomial in $p$ for the fixed exponent,
+so there is room for the wires and the margin holds.
+At inverse-polynomial precision sample almost uniform
+extensions by \maj{8}{the adjacent extension chain} and
+use the empirical relative frequency. Its polynomial mixing
+and the needed simulation precision are detailed on
+\href[page=4]{transfer.pdf}{page 4 of the transfer note}.
+\end{proof}
+
+This is an example of a distinction within a single record.
+Producing a random compatible word is efficient. Recovering
+one optimal bit to sufficiently fine precision is a separate
+computational task. In particular a synthetic sample from the
+fiber is a valid draw of the order bit but does not tell us
+which order occurs more often when the difference is very small.
+
+\newpage
+\section{An exact identity at remote lag one}
+Keep the two systems and append four gates $S,A,B,D$
+with $D$ using the same two controls as $S$ and its own
+fresh target. After the lists for $P,Q$ use the orders below
+to define the records.
+\[
+ \begin{array}{c|c}
+       a & S\,A\,D\,B\\
+       b & S\,B\,D\,A\\
+       c & A\,B\,D\,S
+ \end{array}
+\]
+Again interleave disjoint padding as in the
+\href[page=3]{posterior.pdf}{shuffle lemma}. The one-step
+kernel on this component is exactly the ordinary update that
+uniformly shuffles the four slots at a proposal, treating
+padding as identical blanks with fixed subsequence order.
+In particular $a,b$ are near neighbors.
+
+After $S$ the four special items have a fixed order in
+$a$ and in $b$. For record $a$, if only $z$ remains of the
+two systems it must precede $A$ and has one slot. If only
+$w'$ remains it has three slots before $B$. With both
+remaining, insert $z$ immediately before $A$, then $w'$
+in any of four slots before $B$. Thus the normalized counts
+of data orders are
+\[
+     U_a=XY+\tfrac12(Y+3X)+4b_p,\qquad
+     U_b=XY+\tfrac12(X+3Y)+4b_p .
+\]
+
+To get to $c$ every one of $A,B,D$ must change order relative
+to $S$. A single proposal can do this only if the four items
+occupy its entire window. Thus neither $z$ nor $w'$ may
+remain after $S$. The two starting records have exactly
+the same number of such eligible words, since the four-item
+block at the end of the data can be interleaved as one unit.
+The probability of selecting that particular window and
+obtaining record $c$ is identical: both orders $A\,B\,D\,S$
+and $B\,A\,D\,S$ qualify. Consequently $P_1(a,c),P_1(b,c)$
+are the same positive factor divided by $U_a,U_b$ respectively.
+In particular
+\begin{equation}\label{lagone}
+      \boxed{\quad\Theta_1(a,b,c)-\tfrac12
+                      =\frac{Y-X}{2(U_a+U_b)}.\quad}
+\end{equation}
+The sign reverses relative to \eqref{relative}. Interchange
+the two near records when reducing a test of $X>Y$.
+
+\newpage
+\paragraph{Positive lags past one.}
+For a desired $t\ge1$ add $t-1$ further four-item groups
+on disjoint controls, each in a fixed order in the two near
+records and in reverse order in the remote record. Within
+each group all four data gates share a control. The groups
+use private targets and commute with every other data item.
+Allow all interleavings with the old system and the padding.
+The new items do not change relative counts $U_a/U_b$.
+
+For either starting record at least four comparisons among
+$S,A,B,D$ must reverse to reach $c$. Indeed the three
+involving $S$ and one involving $D$ must reverse.
+Each new group requires six reversals. Thus at least $6t-2$
+specified reversals are needed. A proposal can perform at
+most six of them. A window with no entire group, counting
+the original four as one group, contains at most three
+within-group pairs, since the largest split is $3+1$.
+Even one such step, or a hold, would make $6t-2$ impossible.
+It follows that each group must be selected intact exactly
+once. The four original items must therefore be consecutive
+in the initial word, and no new group or padding can move
+across a group boundary during a successful trajectory.
+
+The two near records have the same number of eligible words
+by interleaving the intact groups and the common old prefix
+orders. From each eligible word both probabilities are the
+same: choose any ordering of the $t$ windows, the prescribed
+reversal in each new one and either of the two permitted
+old outputs. This again proves \eqref{lagone}. The near edge
+itself remains one ordinary update with positive probability.
+
+For each fixed $t$ choose the even width as in
+Corollary~\ref{pair}, enlarging it for the extra wires and
+the constant in the margin. The same proof works for a
+prescribed lag $t(n)$ bounded by a sufficiently small fixed
+multiple of $n$ if one allows that many wires and the lag
+is polynomial-time computable. This proves the hardness
+part of Theorem~\ref{main}. The long-lag proof for
+$t=M^3$ uses a different mechanism, as explained in the
+\maj{1}{two-probe note}.
+
+\newpage
+\section{A relative approximation scheme for bounded lag}
+We detail how to sum over rewrites even when their conditional
+probabilities are very small. No promise on the marginal
+probability of a record is needed.
+
+For a valid record index each occurrence of a gate name by
+its ordinal among occurrences of the same full name. All
+occurrences of that name touch the same three wires and
+therefore have a common order. The record describes a poset
+of these events, ordered along each wire. One can check
+consistency and acyclicity directly. Linear extensions are
+in bijection with words because repetitions of a name have
+their order fixed.
+
+\paragraph{Decomposing a trajectory.}
+An attempt that holds is recorded as such. A nonhold names a
+window even when its output is unchanged. For a history of $t$
+attempts, let $L$ be the set of slots touched by at least one
+selected window. It has size at most $4t$. Group the selected
+windows into components by overlap of their slot sets. Each
+component covers a contiguous interval. Different components
+may abut, and this is allowed without interpreting them as a
+single component. Enumerate the following descriptions.
+\begin{enumerate}
+\item Choose which attempts hold. For the other attempts choose
+an ordered list of components from left to right, the component
+of each attempt and its offset within that component. Use the
+leftmost touched slot of a component as offset zero. Check
+that the indicated windows span it and that its overlap graph
+is connected.
+\item For every touched slot specify its original event from
+record $a$ and its final event from record $c$, without
+duplication within either list. Specify also every proposed
+four-letter output in chronological order. By updating these
+arrays, check every step product and the final touched names.
+\item Unmatched events are untouched. For each name pair the
+untouched initial occurrences with the untouched terminal
+occurrences in increasing ordinal order. Reject if the counts
+disagree. This matching is forced, since the untouched slots
+do not change their names or positions.
+\end{enumerate}
+No absolute starting slot is guessed at this stage. It will
+be determined by the order of the components amongst the
+untouched events. All local product classes are enumerable in
+polynomial time in $n$, by checking each candidate on at most
+24 wires.
+\newpage
+\paragraph{Contracting contiguous slots.}
+Form one vertex for each untouched event pair and one vertex
+per component. For each of the initial and final wire orders
+use the specified event arrays for the slots within a component.
+Send the order constraints to the corresponding vertices.
+If both endpoints map to one component, check the constraint
+against the prescribed internal order. Otherwise impose the
+corresponding strict edge. Include the order of the components
+and reject cycles.
+
+Each extension of this combined order gives one initial word
+and one complete history with the specified description.
+Expand components into their slots. The untouched paired events
+remain in their positions and the proposal starts are determined
+by the offsets. All windows lie in $[1,M]$. Both endpoint records
+are enforced, including new contacts with wires untouched at
+the other endpoint. Conversely every trajectory has unique
+components, event arrays, untouched pairing and extension.
+Adjacent components require no extra restriction. The grouping
+rule uses only window overlap, which the offsets and disjoint
+component intervals fix.
+
+If the resulting count is $N_\sigma$ for description $\sigma$,
+write $c_i$ for the size of the product class at nonhold
+attempt $i$ and $r$ for the number of nonholds. The probability
+in question is exactly
+\begin{equation}\label{formula}
+           P_t(a,c)=\frac{1}{e_a}
+            \sum_{\sigma} N_\sigma\,2^{-t}w^{-r}
+                            \prod_{i\text{ nonhold}} c_i^{-1}.
+\end{equation}
+In particular the sum has no cancellation. Nonzero summands
+are recognized by the preceding deterministic checks. The
+number of descriptions is $(nM)^{O(t+1)}$ for $t$ polynomial
+in $n$. Offsets and component indices use $O(\log(t+1))$
+bits per step, and there are at most $4t$ slots in each
+of the endpoint arrays.
+
+\paragraph{Estimating the positive sum.}
+Use the \href[page=4]{transfer.pdf}{extension-count estimate}
+on each accepted order and on the initial order. To get
+relative error $\epsilon/8$ for one count, take error
+$\epsilon/(100 M^2)$ in each of at most $M$ estimates of
+the probability of a prescribed minimal item being first.
+Each such probability is at least $1/M$.
+The product and its reciprocal have the claimed precision
+for $0<\epsilon<1$. Use an overall failure allowance
+$\delta$ by a union bound, costing only a logarithmic
+factor in the number of descriptions per estimate.
+\newpage
+All coefficients in \eqref{formula} are nonnegative and
+the common factor is computed with the same relative
+precision. The resulting error is at most $\epsilon$
+relatively, with exact zero detection. Arithmetic can be
+performed with polynomially many bits per term followed by
+exact rational summation, even allowing a total bit length
+polynomial in the number of terms. This is within the stated
+time bound.
+
+Apply this estimate to the two nonnegative probabilities in
+$\Theta_t$. If one vanishes the answer is immediate on a
+supported input. Otherwise estimating both with relative
+error smaller than the promised additive margin suffices
+for a correct comparison, since
+\[
+       |P_t(a,c)-P_t(b,c)|
+               = 2|\Theta_t-1/2|\,(P_t(a,c)+P_t(b,c)).
+\]
+This completes part (ii) and Theorem~\ref{main}.
+\hfill$\square$
+
+\section{Implications for the one-step intuition}
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem & Inverse-polynomial margin & Stretched margin\\
+\midrule
+Order within one record & $\BB$ & $\pp$-complete\\
+Two near records, fixed lag $t\ge1$ & $\BB$ & $\pp$-complete\\
+Two near records, lag $M^3$ & In $\PB$ & $\pp$-complete\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last entry uses the
+\one{1}{single comparison theorem} at $M^3$. All hardness
+statements concern worst-case inputs with the specified
+margin, and all are by many-one reductions. The postselection
+upper bound alone gives no hardness result at inverse-polynomial
+margin.
+
+The exhaustive part of \eqref{formula} is feasible for a bounded
+number of attempts even with repeated gates, hidden proposal
+positions and the complete canonical records. Enumerating
+possible histories costs exponentially in the number of
+attempts. The ordinary experiment always has a single near
+step, while its remote observation follows $M^3$ attempts.
+Even when the whole history is short, the enumeration leaves
+extension counts. The decision at very fine precision can
+depend on their exact relative weights.
+\end{document}

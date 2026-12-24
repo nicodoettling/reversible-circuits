@@ -1,0 +1,631 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A conditional order bit with controlled bias}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\maj}[2]{\href[page=#1]{majority.pdf}{#2}}
+\newcommand{\one}[2]{\href[page=#1]{single.pdf}{#2}}
+\newcommand{\adv}{\operatorname{Adv}}
+\newcommand{\PP}{\mathsf{PP}}
+\newcommand{\sgn}{\operatorname{sign}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A conditional order bit with controlled bias\par}
+{\large Transferring a computational assumption to a distribution of legal triples\par}
+
+\status{Author result for independent review}
+The preceding \one{1}{many-one theorem} gives a legal triple
+whose more likely order answers a majority question. A sampled
+order label is more delicate. An input may favor the correct
+answer by a much larger amount than another input. This note
+controls that variation and uses the actual conditional label.
+
+\begin{theorem}\label{top}
+Let $G_1,G_0$ be any two publicly given polynomial-size sampling
+circuits with common output length $m$. Let
+$\delta=\TV(G_1,G_0)>0$, using their laws on uniform tapes.
+Fix a polynomial accuracy parameter $h\ge1$. There is an
+efficiently samplable law $\mu$ of supported triples in the
+original game and a positive scale $S$ such that, if the
+order label is sampled from its original conditional law,
+\[
+\begin{aligned}
+ \left|\adv_{\rm all}(\mu)-2^{1-m}S\delta\right|
+       &\le 2^{-h-m}S,\\
+ \adv_D(\mu) &\le 2^{1-m}S
+    \big|\Pr[D'(G_1)=1]-\Pr[D'(G_0)=1]\big|
+       +2^{-h-m}S
+\end{aligned}
+\]
+for each polynomial-size predictor $D$ and an efficient
+test $D'$ of the same type, classical or quantum.
+Here advantage is success minus one half.
+All sizes are polynomial in the given sizes, $m$ and $h$.
+The conditional-label experiment has an efficient joint
+sampler to arbitrarily small stated relative error.
+\end{theorem}
+
+\status{Scope}
+When $\delta$ is constant, computational indistinguishability
+of the source pair prevents an efficient predictor from
+recovering a significant fraction of the available advantage.
+The scale $S$ is very small. The law $\mu$ chooses the
+observations and retains the original label conditional on
+each one. Assumption B fixes both the observations and the
+conditional law. This theorem leaves the first of those
+requirements open.
+
+\newpage
+\section{The precise change of distribution}
+Use the original positive Toffolis with distinct wires and
+unordered controls, even $n\ge26$, $M=2n^4+5$, $T=M^3$,
+and products acting rightmost first. An attempt $K$ holds
+with probability $1/2$, otherwise resampling a uniform
+nonwrapping window of length four uniformly at its old
+product, including self. Use a uniform word, an independent
+uniform representative of its complete wire record for one
+attempt, and a $T$-step walk from the original word. The
+ordinary observation displays the original and the one-step
+records in random order followed by the remote record.
+Write $\Theta(v)$ for the conditional probability of
+chronological order given the displayed triple $v$. With
+$P_t(a,c)$ denoting the probability of record $c$ after
+$t$ attempts from a uniform representative of record $a$,
+\[
+                 \Theta(a,b,c)=\frac{P_T(a,c)}
+                           {P_T(a,c)+P_T(b,c)} .
+\]
+
+In this note the random variable $V$ has a specified new law
+$\mu$ on the ordinary support. Given $V=v$, the bit is one with
+probability exactly $\Theta(v)$. A predictor $D$ outputs a
+bit, with mean sign $d(v)=2\Pr[D(v)=1]-1$. Thus
+\begin{equation}\label{payoff}
+ \adv_D(\mu)=\E_\mu d(V)(\Theta(V)-1/2),
+ \qquad
+ \adv_{\rm all}(\mu)=\E_\mu |\Theta(V)-1/2|.
+\end{equation}
+The latter is the information-theoretic optimum. One may
+independently reverse the first two displayed fields and
+complement the label with a common fair coin, since
+$\Theta(b,a,c)=1-\Theta(a,b,c)$. We include this extra
+symmetrization so that the marginal bit stays fair.
+
+The main technical statement realizes a given real number
+of the form
+\[
+ u=\Pr[C_1(R)=1]-\Pr[C_0(R)=1],\quad -1\le u\le1,
+\]
+where $C_i$ are Boolean circuits with a common uniform input
+$R$. The map uses only their descriptions. We use the
+\one{2}{two-control systems} with exposed ratios
+$r(P)=e(P)/e(P-z)$ from the previous note. Each item occupies
+a pair of controls and has a fresh target. The order is induced
+by the orders at the controls. The number of extensions is $e(P)$.
+
+\newpage
+\section{Computing a signed probability on a fixed scale}
+\begin{lemma}\label{arithmetic}
+For circuits bounded in size by $N$ and an accuracy request
+$H\ge 1$, a randomized polynomial-time map gives equal-size
+systems $P,Q$, a common baseline $a_*\in[4,6]$ and a
+positive scale $\mu_*$, the last two independent of the
+circuits and coins. For an integer $s\ge\max(100,N,H)$
+polynomial in $N+H$ the ratios satisfy
+\[
+\begin{gathered}
+ |r(P)-a_*|,\ |r(Q)-a_*|\le2^{-s^3},\qquad
+       2^{-s^{14}}\le\mu_*\le1,\\
+ W=(r(P)-r(Q))/\mu_*,
+ \qquad \E |W-u|\le 2^{-H}.
+\end{gathered}
+\]
+The output system size $p$ may be taken to exceed $s^{10}$.
+All parameters can be chosen uniformly for the size bounds.
+\end{lemma}
+
+\begin{proof}
+We detail the normalizations needed to replace sign preservation
+by a controlled magnitude. From the
+\one{3}{linear counting reduction} and
+\one{5}{closing chain calculation}, $u$ is a known rational
+linear combination of extension counts of systems $U$ having
+a unique maximum. The factor for the input tape is included
+in the rational coefficients. For a minimal deletion sequence,
+the \one{7}{two coefficient calculations} express each
+count as a product of quantities
+\[
+      d_U/b_U,\qquad d_U=e(U)/E_{0,0},
+                  \quad b_U=e(U-u_0)/E_{0,0},
+\]
+where $u_0$ denotes the selected minimum in the current $U$.
+Both $d_U,b_U$ have division-free formulas in exposed ratios,
+using rational constants. Each formula is a fixed number
+of layers of balanced sums and products. Here $E_{0,0}$ is
+the extension count after inserting the auxiliary initial
+chain $G$ of that calculation.
+
+Choose $K_0\ge \max(100,N,H)$ polynomially large enough to
+bound all the following quantities: the total formula sizes
+at this stage, all individual system sizes, all coefficient
+bit lengths and the number of terms in the combination.
+For brevity put $K_0=k$. We have
+$1/k!\le b_U,d_U\le1$. The upper bounds follow by prepending
+the fixed chain and, for $b_U$, prepending $u_0$ after
+that chain.
+\newpage
+\paragraph{Coarse estimates on which to center polynomials.}
+For each $b_U$ use an estimate $\widetilde b_U$ within a
+factor $3/2$, except with a failure probability to be chosen.
+Clip estimates into $[1/k!,1]$. Estimates of this quality
+with failure at most $2^{-B}$ take time polynomial in $k,B$
+and may be rounded to $O(k^2)$ bits regardless of $B$.
+
+Here is an elementary justification. Fix an extension of a
+poset of size at most $k$. The reciprocal count is the product
+of the conditional probabilities of seeing each successive
+chosen first element in a uniform extension of the remaining
+order. For a minimal element each probability is at least
+$1/k$, since moving it to the front loses at most its former
+position. Use the adjacent extension chain of
+\maj{8}{Lemma 4}. Its absolute contraction on the nonconstant
+subspace is at most $1-k^{-3}$, by the Lipschitz proof there
+for each remaining size at least two. From any extension,
+after $O(k^3\log(k!k^{10}))$ steps the total variation error
+is at most $1/(10^5k^2)$ by the spectral bound. For singleton
+orders use the exact answer. Rounded transition probabilities
+with polynomially many random bits achieve the same accuracy
+up to a factor two by summing the rounding errors.
+Independent repetitions and the bounded Bernoulli tail bound
+give absolute error at most $1/(100k^2)$ simultaneously per
+factor, with the specified confidence, in polynomial time.
+Products and quotients then give the claimed coarse estimates.
+Rounding can use a finer constant in the stated bit bound.
+
+For each inverse replace $1/b$ by the polynomial
+\[
+          L_J(b,\widetilde b)=\frac1{2\widetilde b}
+          \sum_{i=0}^{J-1}\left(1-\frac b{2\widetilde b}\right)^i,
+          \qquad J=k^{10}.
+\]
+On good estimates the relative error is at most $(3/4)^J$.
+Each product has at most $k$ factors, its true value is at
+most $k!$, and there are at most $k$ terms of coefficient
+magnitude at most $2^k$. Thus on good estimates the absolute
+error in $u$ is at most $2^{-H-5}$. Powers and sums are
+built by binary trees with separate copies of the input
+subformula, of polynomial total size and logarithmic depth.
+\newpage
+\paragraph{Normalizing the leaf encoding.}
+The \one{11}{fractional change of variables} encodes a
+ratio $x\in[1,k]$ by $v=(x-4)(5+c)/(x+c)$ with $1\le c\le6$.
+The reverse substitution
+\[
+                  x=(4(5+c)+cv)/(5+c-v)
+\]
+has denominator in $[1/(k+6),32]$. To avoid a variable
+normalization, approximate its inverse by
+\[
+        \frac1{32}\sum_{i=0}^{J'-1}(1-(5+c-v)/32)^i .
+\]
+Let $k'\ge k$ bound the entire division-free formula size
+and constant bit lengths after the first approximation, before
+the change of variables. This bound is fixed independently
+of the actual coarse estimates. Take $J'=(k')^{10}$.
+The relative error in each substituted $x$ is at most
+$\exp(-J'/(32(k+6)))$. This changes the output by at most
+$2^{-H-5}$ even with clipped bad estimates. For example
+expand the previous formula into at most $2^{k'}$ products
+of at most $k'$ inputs of magnitude at most $2^{k'}$,
+and telescope each product.
+
+Pad the resulting formula for the arithmetic
+$XY+ZW$ of the \one{12}{preceding construction}.
+Choose a common polynomial bound $s\ge k'$ on the number of
+nodes, all system sizes before encoding and the bit lengths
+of all known constants except the still symbolic $c$.
+Use $j=2s^{10}$ and set $c$ by that construction. Rational
+constants of magnitude at most $2^s$ are encoded directly
+by the interval approximation, exactly as for integers there.
+The absolute error in the formula value after dividing the
+final signal by $\mu_*$ is less than $2^{-s^4-1}$, by the
+\one{13}{accumulation bound}, which requires only the size
+and magnitude bounds. The individual displacements remain
+below $2^{-s^3}$. The final scale is obtained by starting with
+$\epsilon\ge2^{-6j}$ and replacing $\mu$ by $c_p(a)\mu^2$
+at each level with $c_p(a)>2^{-90}$. Since $2^{\rm depth}\le s$,
+this gives the stated lower bound. The upper bound follows
+from the same derivative estimates and $\epsilon\le2^{-4j}$.
+The common initial system size $5000j$ suffices for the
+claimed lower bound on $p$.
+\newpage
+All choices of sizes were independent of the confidence $B$.
+For any coins the normalized output is bounded by $2^{3s^2}$,
+using the formula expansion and its absolute error bound.
+Set $B=10s^4$ per estimate. Even the sum of the contributions
+from bad estimates to $\E|W-u|$ is below $2^{-H-5}$ by
+the union bound. This proves Lemma~\ref{arithmetic}.
+\end{proof}
+\section{Making the positional factors independent of the systems}
+Use the two systems from Lemma~\ref{arithmetic} in the
+\maj{3}{two-probe comparison}. For clarity, write $x,y$
+for the probes, $z,w$ for the marked items of $P,Q$, and
+$S_0$ for the central gate called $S$ there. The two
+initial lists start $x\,S_0\,y$ and $y\,S_0\,x$, respectively,
+followed by $G,G_P,G_Q$ and the data of $P,Q$. The remote
+list has the data first and then $S_0,x,y,G,G_P,G_Q$.
+
+Insert a sequence of guards immediately after $G_Q$ in
+each list. They all use $b_P$, one of the two controls of
+$S_0$. Include one guard for each distinct control of
+$P,Q$ other than $b_P$, using it as second control. Pad the
+sequence to $4p$ items with fresh second controls. All
+targets are private. Add these guards to the nonprobe list
+for the $J_i$ gates, keeping $G$ first in that enumeration.
+Thus the number of nonprobe data is $m_0=6p+4$. Use the
+\maj{4}{mobile segment and suffix} there with $m_0$ in
+place of its nonprobe count. Fix a positive rational
+$\gamma$ for its parameter choice. The dynamics on the
+component are unchanged in form. In particular $E$ and
+the entire suffix are fixed.
+
+The guards force the three early gates to occupy exactly
+the first three positions in each initial record. Indeed
+$G$ follows both probes and all new guards follow $G_P$.
+Every item of $P,Q$ touches a control with a preceding guard,
+and the $J_i$ follow $G$. No new requirement on the orders
+before $G$ in the remote list is imposed, since all the
+guard contacts there are after both systems. The two near
+sets are still exchanged by transposing the probe names.
+
+\newpage
+Adopt the following notation from the
+\maj{6}{one-position argument}. The length of the mobile
+segment is $\ell$. Its one-probe transition has eigenvector
+$h_1$ of mean zero and span one, strictly decreasing,
+with eigenvalue $\alpha$. Set
+\[
+  \psi=h_1(i_x)-h_1(i_y),\quad
+  V_\psi=\frac{\sum_{i\ne j}(h_1(i)-h_1(j))^2}{\ell(\ell-1)},
+\]
+\[
+  d_1=h_1(1)-h_1(3),\qquad
+  d_2=h_1(2p+1)-h_1(2p+3).
+\]
+Use $b_p=p/(2(2p-1))$, $X=r(P),Y=r(Q)$, and
+\[
+       D(X,Y)=2XY+\tfrac32(X+Y)+6b_p.
+\]
+Write $A_0,B_0,C_0$ for the three sets of compatible words
+and $\mathcal U$ for their component. Its uniform second
+moment of $\psi$ is $V_\psi$, since both probes are free.
+
+\begin{lemma}\label{poster}
+The supported triple just built has
+\[
+ \Theta-1/2 =
+    L\,\left(\frac{X-Y}{D(X,Y)}+\xi\right),
+ \quad L=\frac{\alpha^T d_1d_2}{4V_\psi},
+ \quad |\xi|\le 2^{-s^{16}} .
+\]
+The positive factor $L$ depends only on the common parameters.
+\end{lemma}
+\begin{proof}
+The near antisymmetric indicator has inner product with
+$\psi$ equal to $2|A_0|d_1$. In the remote order, before
+$S_0$ either both systems finish, one of $z,w$ is still
+pending or both are pending. The four prefix weights up
+to a common factor are $XY,Y/2,X/2,b_p$ as in the
+\one{8}{joining rule}. Their numbers of completions before
+$G$ are $2,3,3,6$, respectively. From $G$ onward the number
+of completions is common to all these cases. Hence the
+\maj{12}{signed count identity} divided by $|C_0|$ is
+\[
+        \langle\ind_{C_0},\psi\rangle/|C_0|
+                =\frac{d_2(X-Y)}{2D(X,Y)} .
+\]
+The same cancellation works when the ratios are equal.
+\newpage
+Set $B_*=\ell^2(2m_0)!$ and
+$\tau=\exp(-2^{-55}M^2/\ell^2)$. The
+\maj{9}{antisymmetric spectral estimate} bounds
+the difference of the two terminal probabilities by its
+leading term with additive error at most $\alpha^T B_*\tau$.
+The leading term is
+\[
+   \frac{\alpha^T 2d_1}{|\mathcal U|V_\psi}
+         \langle\ind_{C_0},\psi\rangle .
+\]
+By the \maj{18}{full component comparison}, the sum of
+the terminal probabilities equals $2|C_0|/|\mathcal U|$
+with relative error at most $B_*\tau$. Dividing the
+difference by twice this sum gives the formula with
+$|\xi|\le 16B_*^2\ell^{34}\tau$, using
+$V_\psi\le1$ and $d_i\ge\ell^{-17}$.
+Indeed $M/\ell\ge R_0=2^{100}(2m_0+h_0)^4$ in that
+construction, where $h_0$ is fixed, $m_0\ge p>s^{10}$,
+and $2\log B_*+34\log\ell<2^{-56}R_0^2$.
+The claimed error follows.
+\end{proof}
+
+Define the common scale
+\begin{equation}\label{scale}
+                 S=\frac{L\mu_*}{D(a_*,a_*)}.
+\end{equation}
+The scale is positive and less than $1/4$. For example
+$\alpha^T\le\exp(-M^2/(8\ell^2))$ and
+$V_\psi\ge 1/\ell^2$. The lower bounds in the
+\maj{18}{precision estimate} also give
+$S>2^{-n^\gamma}$, since $\mu_*\ge2^{-s^{14}}$ and
+$n^\gamma>R_0^4$.
+
+\begin{corollary}\label{linear}
+For a desired $h'\ge1$, applying the arithmetic construction
+at $H=h'+10$ gives a randomized map to an unsymmetrized
+ordinary triple $V$ satisfying
+\[
+         \E\left|\frac{\Theta(V)-1/2}{S}-u\right|
+                   \le 2^{-h'}.
+\]
+All bounds are uniform over descriptions of the indicated
+size and the expectation is over the map alone.
+\end{corollary}
+\begin{proof}
+The ratio $D(a_*,a_*)/D(X,Y)$ differs from one by at most
+$100\cdot 2^{-s^3}$. Use Lemma~\ref{arithmetic}, including
+$\E |W|\le 2$, and the absolute remainder in
+Lemma~\ref{poster} divided by $\mu_*$ and multiplied by
+$D(a_*,a_*)\le100$.
+\end{proof}
+
+\newpage
+\section{Computing the scale}
+The small factor $S$ can be computed to relative error
+$2^{-b}$ in time polynomial in the construction sizes and
+$b$. The arithmetic parameters are rational and can be
+computed exactly. The baseline and derivative recurrences
+have constant degree, repeated a logarithmic number of
+times, so their bit lengths remain polynomial.
+
+Here is a direct procedure for the spectral part, even without
+approximating eigenvectors separately. On the $\ell$ positions
+use the rational one-probe kernel $J$ from the
+\maj{6}{one-position formula}. Write $\mathbf e_i$ for a
+coordinate vector and take
+$u_1=\mathbf e_1-\mathbf e_3$,
+$u_2=\mathbf e_{2p+1}-\mathbf e_{2p+3}$.
+For any integer $t\ge T$ set $a_t=u_1^\top J^t u_2$.
+The antisymmetric estimate applies to every other mean-zero
+one-position mode: a function $g$ on positions lifts to
+$g(i_x)-g(i_y)$, and orthogonality to $h_1$ is preserved
+because the positions are uniform without replacement.
+Thus
+\[
+ \left|a_t-\frac{\alpha^t d_1d_2}{\|h_1\|_2^2}\right|
+    \le 2\alpha^t\exp\{-2^{-55}t/(M\ell^2)\}.
+\]
+Since $V_\psi=2\|h_1\|_2^2/(\ell-1)$, the value
+$(\ell-1)a_T/8$ already approximates $L$ to relative error
+at most $2\ell^{35}\tau$.
+
+For arbitrary accuracy choose a larger polynomial $t$ with
+$2\ell^{35}\exp(-2^{-55}t/(M\ell^2))\le
+2^{-b-8}/(t+1)$. For example successive doubling finds one
+using the sufficient rational inequality
+$2^{-55}t/(M\ell^2)\ge b+10+40\lceil\log_2(t\ell+2)\rceil$.
+The ratio $a_{t+1}/a_t$ approximates $\alpha$ to relative
+error at most $2^{-b-5}/(t+1)$. Multiply
+$(\ell-1)a_t/8$ by $(a_{t+1}/a_t)^{T-t}$. Accumulation over
+at most $t$ factors gives the requested relative accuracy.
+All matrix powers have polynomial bit length since one
+common denominator has polynomial bit length per step.
+This also gives a polynomial bit budget for rounding the
+tiny scale to a dyadic number.
+
+\newpage
+\section{From two samplers to a conditional direction bit}
+For a string $v\in\bin^m$ write
+\[
+        g_i(v)=\Pr[G_i(R)=v],\qquad u_v=g_1(v)-g_0(v).
+\]
+Choose $v$ uniformly and use the two circuits testing equality
+to this $v$ for the respective sampler outputs. Their tape
+sizes can be equalized by unused bits. Apply
+Corollary~\ref{linear} with $h'=h+m+3$. Use a common size
+bound for all $v$. Finally symmetrize as on page 2.
+No information about $v$ or the construction coins is needed
+in the display.
+
+For an arbitrary predictor, absorb symmetrization into its
+mean sign $f(V)$ on the unsymmetrized view. The simulated test
+$D'$ on $v$ constructs the unsymmetrized triple, applies
+the independent symmetrization and predictor, and undoes the
+complement if necessary. Thus $\E[f(V)\mid v]$ equals
+$2\Pr[D'(v)=1]-1$. The payoff in \eqref{payoff} differs
+by at most $2^{-h'} S$ from
+\[
+    2^{-m} S\sum_v (g_1(v)-g_0(v))
+                    \big(2\Pr[D'(v)=1]-1\big).
+\]
+The sum of the signed masses is zero. This proves the
+computational inequality in Theorem~\ref{top}. Similarly,
+the all-powerful excess differs by at most $2^{-h'} S$
+from $2^{-m}S\sum_v|g_1(v)-g_0(v)|$. This proves the
+first inequality.
+
+\paragraph{Sampling the label without evaluating its odds.}
+For each chosen $v$, independently sample $G_1,G_0$ and use
+the difference $Z\in\{-1,0,1\}$ of their match indicators.
+Before symmetrization choose the label one with probability
+$1/2+\widehat S Z$, using $\widehat S$ within relative
+$2^{-h'}$ of $S$. The average of $Z$ is exactly $u_v$.
+Given the chosen $v$ and construction coins, the resulting
+label mean differs in probability from $\Theta(V)$ by
+at most $\left|\Theta(V)-1/2-Su_v\right|+2^{-h'}S$.
+Averaging and symmetrizing gives total variation error at
+most $2^{-h-m}S$ from the desired joint law. A larger initial
+$h$ gives the corresponding higher relative accuracy when
+the source gap $\delta$ is bounded below.
+\hfill$\square$
+\newpage
+\section{An optional converse and a standard source}
+The construction can also keep the sampled string $v$ efficiently
+decodable within the triple. Reserve a pair of fresh wire names for
+each of its $m$ bits. For each of the first $m$ guards, use the
+member of its reserved pair indicated by that bit as the private
+target. Leave the other wire unused. Use fixed names for $x,y,S_0$
+and their controls, so that whether the first two records were
+swapped during symmetrization is visible by their initial order.
+There are enough guards and wires since the size bound includes
+$m$. This changes only wire names, under which the native
+experiment is invariant. It does not expose the hidden order
+of the native generating process.
+
+In this variant every efficient source test can be used as $D'$
+in the payoff calculation by decoding the string, applying
+the test and undoing the symmetrization. Thus the best relative
+advantage, up to polynomial size overhead and the additive
+error from the theorem, is exactly the computational gap of
+the source pair divided by its statistical distance. The
+forward implication needs no such marking of the string.
+
+\paragraph{Example with an efficiently samplable law.}
+Suppose a deterministic polynomial-time generator maps
+$k$ uniform bits to $2k$ bits and its output is computationally
+indistinguishable from uniform. These two distributions are
+the source pair. The distance $\delta$ is at least $1-2^{-k}$
+by the image size. With $h=k$ the relative advantage of every
+efficient observer on the resulting law is negligible.
+If the assumed gap is stretched-exponentially small in $k$
+then the relative advantage is stretched-exponentially small
+in the constructed width, which is polynomial in $k$.
+The same reasoning applies to quantum observers if the
+pseudorandomness hypothesis is quantum.
+
+There is an important numerical point. The all-powerful excess
+itself is only about $2^{1-2k}S$. The lower bound concerns
+recovering a fraction of this information. Absolute secrecy at a
+coarser scale would already hold statistically on this law.
+
+\newpage
+\section{A worst-case SAT source without a sampling guarantee}
+One can instead base a hard law on the following independent
+worst-case premise. For some fixed $0<\kappa<1$ and integer
+$d\ge1$, for every sufficiently large $k$, no nonuniform
+size-$2^{k^\kappa}$ circuit decides satisfiability on all
+$k$-input Boolean verifiers of size at most $k^d$ with error
+at most $1/3$. Use either randomized classical circuits or
+quantum circuits with classical input and descriptions, clean
+ancillas and a fixed finite gate set including classical
+reversible gates and Hadamards. Use the same model throughout.
+
+\begin{lemma}\label{minimax}
+For any $0<\theta<\kappa$ and all sufficiently large $k$,
+there is a law on verifiers $V$ of size at most $k^d+O(k^2)$
+having zero or one accepting input, on which every circuit
+of size at most $B=\lceil 2^{k^\theta}\rceil$ guesses
+satisfiability with success at most $1/2+1/B$.
+\end{lemma}
+\begin{proof}
+If this fails, finite minimax gives a mixture of such circuits
+with success above $1/2+1/B$ on every promised verifier.
+By averaging $O(B^2\log(2N))$ samples of this mixture, where
+$N$ is the number of verifier descriptions, and a union bound,
+there is a fixed list whose mean success exceeds $1/2+1/(2B)$
+on every such input. The logarithm of $N$ is polynomial in $k$.
+Use independent executions of this list and majority to reduce
+error to $1/\poly(k)$ on every promised input, with any
+desired polynomial in the denominator. This costs $2^{O(k^\theta)}$
+gates. In the quantum case make independent copies of the
+inputs in the computational basis and use reversible majority
+on the output bits.
+
+For a general instance intersect its accepting set with
+a random affine binary hash preimage of zero. Try lengths
+$1,\ldots,k+1$. If there are $s_0>0$ solutions, at
+length $\lceil\log_2 s_0\rceil+1$ the expected number
+$\lambda$ surviving is in $[1/4,1/2]$. Pairwise independence
+bounds the expected number of ordered distinct survivor
+pairs by $\lambda^2$. The probability of exactly one survivor
+is at least $\lambda-\lambda^2\ge1/8$.
+\newpage
+Repeat a sufficiently large constant number of times and
+accept on any positive answer. Unsatisfiable inputs always
+give promised zero instances. On satisfiable inputs it
+suffices to accept one isolated instance, regardless of
+the other replies. With per-test error at most $1/(1000(k+1))$
+and, for example, 40 repetitions, the error is below $1/3$
+in either case. The hashes require $O(k^2)$ verifier gates.
+The whole size is $2^{O(k^\theta)}$, contradicting the premise.
+\end{proof}
+
+For a verifier in this law, use $k+1$ input bits. Let $C_1$
+accept when the first $k$ bits satisfy $V$, ignoring the last
+bit. Let $C_0$ accept only the all-zero string. With
+$\sigma_V=1$ for satisfiable and $-1$ otherwise,
+\[
+              u=2^{-k-1}\sigma_V .
+\]
+Apply Corollary~\ref{linear} with $h'=3k+5$ and symmetrize.
+The resulting law $\mu_k$ of ordinary triples satisfies
+\[
+  \left|\adv_{\rm all}(\mu_k)/(2^{-k-1}S)-1\right|
+         \le 2^{-2k-4}.
+\]
+Moreover any polynomial-size order predictor, by simulating
+the map from $V$, gives a polynomial-size prediction of
+satisfiability on this law. The correlation with $\sigma_V$
+is at most $2/B$ by Lemma~\ref{minimax}. Thus
+\[
+       \frac{\adv_D(\mu_k)}{\adv_{\rm all}(\mu_k)}
+         \le \frac{2/B+2^{-2k-4}}{1-2^{-2k-4}} .
+\]
+The right side is stretched-exponentially small in the
+constructed width. This is a worst-case to distributional
+implication using the actual conditional order label.
+The input law supplied by minimax may be inefficient.
+
+\status{First missing step for B}
+The distribution of the records remains a design choice
+in both results. In the original experiment the entire
+constructed support, with its fixed suffix, has exceptionally
+small mass. A reduction that also transports the relevant
+advantage from iid observations is still needed. Identification
+of a hard conditional experiment alone does not provide it.
+\end{document}

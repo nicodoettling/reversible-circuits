@@ -1,0 +1,481 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}From search to decision for the original three records}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\edge}{\mathcal E}
+\newcommand{\hard}[2]{\href[page=#1]{subset.pdf}{#2}}
+\newcommand{\whole}{\href{../20261223-104404-quantitative-hiding-and-search/whole.pdf}{three-record theorem}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Search to decision for the original three records\par}
+{\large A reversible transition at each remaining distance\par}
+
+\status{Main result for independent review}
+Consider the original order problem. From an iid word
+run $t$ ordinary attempts to obtain a terminal record.
+Independently given the starting wire record, choose
+a uniform compatible word and make one ordinary attempt.
+Give the two near records in uniformly random order and
+the terminal record. Guess the order bit.
+
+\begin{theorem}\label{top}
+Assume that given the ordinary iid start and its endpoint
+at $T=M^3$, finding a path of at most $n^{260}$ legal
+four-slot substitutions has negligible success for
+polynomial-size circuits. Then, for all sufficiently
+large even $n$, at some lag $1\le t<T$ the original
+three-record problem has the following properties.
+\begin{enumerate}
+\item Estimating the true order posterior with inverse
+polynomial mean error $n^{-280}$ under the actual
+observation law is hard for polynomial-size circuits.
+\item There is one subset of observations of inverse
+polynomial probability under each order, such that,
+conditioning each order on this subset and choosing
+the order fairly, every efficient predictor has
+negligible excess. At every retained observation the
+conditional posterior has inverse-polynomial margin.
+\end{enumerate}
+The claims hold separately for classical and quantum
+circuits under the corresponding search premise.
+The number of qualifying lags can tend to infinity.
+\end{theorem}
+
+This uses only the original records and the ordinary
+trajectory law. There is no auxiliary ordering rule,
+threshold in the experiment, or companion redraw.
+The search premise allows longer proofs than exact
+inversion with $T$ steps. The conclusion chooses an
+earlier lag and covers a hard subset. Security over
+the entire law at $T$ remains open.
+
+\newpage
+\section{Setup}
+Take even $n\ge26$, all $d=n\binom{n-1}{2}$ ordinary
+positive Toffolis with distinct wires and unordered
+controls, rightmost-first products on all physical
+inputs, $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+The kernel $K$ holds with probability $1/2$.
+Otherwise it chooses a uniformly random nonwrapping
+window of length four and redraws uniformly among all
+quadruples with the same product, including self.
+It is symmetric under the iid uniform word law $\pi$.
+The wire record $\rec(x)$ gives, in order on every
+wire, the full names of all gates touching it.
+
+Write $F_a$ for a record fiber and $\rho_a=\pi(F_a)$.
+Define
+\[
+ P_t(a,c)=|F_a|^{-1}\sum_{x\in F_a,y\in F_c}K^t(x,y),
+ \qquad Q=P_1,\qquad \lambda_t(a,c)=\rho_aP_t(a,c).
+\]
+Here $\lambda_t$ is the actual law of the two records
+at distance $t$, and $\lambda_0$ is on equal records.
+We do not assume $P_t=Q^t$.
+
+Use nonuniform circuits with clean ancillas for the
+quantum version, a finite gate set and classical
+observations. Negligible means smaller than every
+inverse polynomial eventually. At the specified lag
+the displayed triple $(a,b,c)$ has probability
+\[
+   \omega_t(a,b,c)=\tfrac12\rho_a Q(a,b)
+                              (P_t(a,c)+P_t(b,c)),
+\]
+using $\rho_a Q(a,b)=\rho_b Q(b,a)$. On this support
+the probability of chronological order is
+\[
+   \Theta_t(a,b,c)=
+       \frac{P_t(a,c)}{P_t(a,c)+P_t(b,c)} .
+\]
+An estimator outputs a number in $[0,1]$ in polynomial-bit
+representation. Error is $\E_{\omega_t}|\widehat\Theta_t-
+\Theta_t|$, including the estimator's private randomness.
+The \whole{} connects prediction above chance at
+$T$ to Assumption B. The argument here concerns these
+very same distributions at a sequence of lags.
+
+\newpage
+\section{An acceptance rule from the posterior}
+Fix the terminal record $c$. At $(a,c)$ choose $b$
+from $Q(a,\cdot)$. With probability $1/2$ decline
+the proposal. Otherwise accept with probability
+\[
+            1-\Theta_t(a,b,c)
+                 =\frac{P_t(b,c)}{P_t(a,c)+P_t(b,c)} .
+\]
+Define arbitrary values at zero denominators. Denote
+this lazy kernel on pairs, retaining $c$, by $H_t$.
+This is the Barker acceptance rule. The probability
+in the supplied decision problem is exactly the
+quantity it needs.
+
+The kernel preserves $\lambda_t$ and is reversible
+there. Its off-diagonal conductance is
+\begin{align*}
+ W_t(a,b,c)&=\lambda_t(a,c)H_t((a,c),(b,c))\\
+           &=\frac{\rho_a Q(a,b)}2
+             \frac{P_t(a,c)P_t(b,c)}{P_t(a,c)+P_t(b,c)}\\
+           &\ge\frac14\min\{\lambda_t(a,c)Q(a,b),
+                                \lambda_t(b,c)Q(b,a)\}.
+\end{align*}
+The weight vanishes if either state has zero mass.
+Transitions on the support therefore stay there.
+
+\paragraph{The transport we can analyze.}
+Let $J_t(a,b,c)$ be the actual joint law of records
+at times $0,1,t+1$ on a single iid trajectory. The
+first move here is genuine. It need not have the law
+of a fresh $Q$ move conditional on both endpoints.
+What matters are its three pairwise marginals:
+\begin{equation}\label{marginals}
+ \sum_b J_t=\lambda_{t+1}(a,c),\qquad
+ \sum_a J_t=\lambda_t(b,c),\qquad
+ \sum_c J_t=\rho_a Q(a,b).
+\end{equation}
+The second uses stationarity of the actual first
+successor. These identities permit us to start the
+kernel at $\lambda_{t+1}$ and approach $\lambda_t$
+efficiently. A worst-case mixing statement for
+$H_t$ is unnecessary.
+
+\newpage
+\section{Controlling the exceptional part}
+For each $a$ the number of records $b$ with $Q(a,b)>0$
+is at most
+\[
+             R=1+d^8(M+1)^{24}\le n^{150}
+\]
+eventually. Choose the old and new quadruples and
+the number of preceding events on every wire they
+touch. This determines all edited lists. Some choices
+may be impossible. Put $\delta=n^{-180}$. The final
+marginal in \eqref{marginals}, both ways by symmetry,
+gives
+\[
+        \Pr_{J_t}[\min(Q(a,b),Q(b,a))<\delta]
+                               \le 2R\delta .
+\]
+
+The \hard{4}{binomial comparison} also gives
+\[
+  \lambda_{t+1}\{\lambda_{t+1}>4\lambda_t\}
+                         \le 2 e^{-(t+1)/8}.
+\]
+Indeed the probability of $j$ nonholds at $t+1$
+divided by that at $t$ is $(t+1)/(2(t+1-j))$,
+at most two for $j\le3(t+1)/4$. The remaining
+mass is at most $e^{-(t+1)/8}$. This decomposition
+persists under projection to records. Where the
+ratio exceeds four the remaining mass accounts
+for at least half the new probability.
+
+Call a triple good when both proposal probabilities
+are at least $\delta$ and
+$\lambda_{t+1}(a,c)\le4\lambda_t(a,c)$.
+Outside a set of $J_t$-mass at most
+$2R\delta+2e^{-(t+1)/8}$ this holds. On good triples
+with $a\ne b$,
+\begin{equation}\label{cmp}
+              J_t(a,b,c)\le \frac{16}{\delta}W_t(a,b,c).
+\end{equation}
+In fact the first two marginals in \eqref{marginals}
+bound $J_t$ by both $4\lambda_t(a,c)$ and
+$\lambda_t(b,c)$. The minimum in the conductance
+formula gives \eqref{cmp}. We need no pointwise
+lower bound on rare interleaving probabilities.
+\newpage
+\section{Transport by smoothing a test}
+\begin{lemma}\label{move}
+For all $k\ge1$,
+\[
+ \TV(\lambda_{t+1} H_t^k,\lambda_t)
+ \le 2R\delta+2e^{-(t+1)/8}+
+                            \sqrt{\frac{32}{\delta(2k+1)}}.
+\]
+\end{lemma}
+\begin{proof}
+For any $f\in[0,1]$ put $h=H_t^kf$.
+Stationarity and \eqref{marginals} give
+\[
+   \lambda_{t+1}H_t^k f-\lambda_t f
+       =\sum_{a,b,c} J_t(a,b,c)(h(a,c)-h(b,c)).
+\]
+Pay the exceptional mass directly since $0\le h\le1$.
+For the remaining sum use Cauchy--Schwarz and
+\eqref{cmp}. Its square is at most
+\[
+        (32/\delta)\langle h,(I-H_t)h\rangle_{\lambda_t}.
+\]
+On the support of $\lambda_t$ the eigenvalues $u$
+of $H_t$ are in $[0,1]$ by reversibility and laziness.
+Since $(1-u)u^{2k}\le1/(2k+1)$, the displayed
+quadratic form without its factor is at most
+$\|f\|_{\lambda_t}^2/(2k+1)$. This proves the bound.
+\end{proof}
+
+\paragraph{What the estimate avoids.}
+Even if the support has many components, the genuine
+transport already accounts for the required transfer
+of mass between the two laws, except at the small
+bad set. We have no need to identify the components
+or estimate a spectral gap. In the actual algorithm,
+$H_t$ is simulated using the posterior estimator at
+lag $t$ and one independent representative per proposal.
+There is never a call to a sampler of $J_t$ conditional
+on the observed pair.
+\newpage
+\section{Estimated transitions}
+Call lag $t$ easy at a specified size if an estimator
+achieves mean error $\epsilon=n^{-280}$ or less.
+For an easy lag, let $\widehat H_t$ be the kernel
+with that estimate, drawing fresh randomness for
+each query. The mean transition error under $\lambda_t$
+is at most $\epsilon$, since $\lambda_t(a,c)Q(a,b)$
+is at most twice the displayed-triple law and
+acceptance includes the factor $1/2$.
+
+Put $\xi_t=\lambda_{t+1}\ind_{\{\lambda_{t+1}\le
+4\lambda_t\}}$, with the indicator applied pointwise.
+Its mass deficit is at most $2e^{-(t+1)/8}$.
+All $\xi_t H_t^j$ are bounded by $4\lambda_t$.
+Therefore, telescoping with exact transitions first,
+\[
+   \TV(\xi_t\widehat H_t^k,\xi_t H_t^k)\le4k\epsilon .
+\]
+The two subprobabilities have equal mass, so the
+usual variation inequality applies. Pay for the other
+part of $\lambda_{t+1}$ just once, without multiplying
+it by $k$. With Lemma~\ref{move} this gives
+\begin{equation}\label{err}
+ \TV(\lambda_{t+1}\widehat H_t^k,\lambda_t)\le
+ e_t=2R\delta+4e^{-(t+1)/8}+
+       \sqrt{32/(\delta(2k+1))}+4k\epsilon .
+\end{equation}
+
+Take $k=\lceil n^{230}\rceil$ and $t_0=256$.
+The sum of \eqref{err} over the easy $t\ge t_0$
+below $T$ is less than $1/10$ eventually. Indeed
+$T=O(n^{12})$, $R\delta\le n^{-30}$,
+$(\delta k)^{-1/2}\le n^{-25}$ and
+$k\epsilon\le2n^{-50}$. The geometric tail contributes
+at most $4e^{-257/8}/(1-e^{-1/8})$.
+There is no uniform estimator requirement across
+lags, since polynomially many circuits can be advised
+at one width.
+
+\newpage
+\section{Paying for a missing estimate}
+At each hard lag, and at every lag $0\le t<t_0$,
+instead take one independent $Q$ proposal and always
+use it. Denote the resulting kernel on pairs by $Q_1$,
+keeping the terminal fixed.
+For the analysis define a substochastic kernel $D_t$
+by using the conditional law
+$J_t(a,b,c)/\lambda_{t+1}(a,c)$ of $b$ where the
+denominator is positive. Delete transitions where
+$Q(a,b)<\delta$, and put the row zero at a zero
+denominator. By \eqref{marginals},
+\[
+    Q_1\ge\delta D_t,\qquad
+    \lambda_{t+1}D_t\le\lambda_t,\qquad
+    \|\lambda_t-\lambda_{t+1}D_t\|_1\le R\delta .
+\]
+The first inequality is entrywise since the conditional
+probability of a single outcome is at most one.
+The actual sampler does not know $D_t$ or need to
+evaluate the cutoff event.
+
+Begin at the true $\lambda_T$ and proceed downward
+from $t=T-1$ to zero. At an easy lag above the cutoff
+use $\widehat H_t^k$. At a missing estimate or below
+the cutoff use $Q_1$. Let $b$ count these latter
+stages together. By nonnegativity the final law
+dominates $\delta^b$ times the law with every such
+$Q_1$ replaced by $D_t$. That subprobability differs
+from $\lambda_0$ in $\ell_1$ norm by at most
+\[
+           2\sum_{\text{estimated stages}}e_t+T R\delta
+                      <1/2
+\]
+eventually. This follows by the triangle inequality
+and contraction in $\ell_1$ for substochastic kernels.
+Consequently the two records meet with probability
+at least $\delta^b/2$. This method controls all
+errors \emph{inside} the subprobability argument,
+even when the final success probability is tiny.
+
+\newpage
+\section{Search budget and proof of Theorem~\ref{top}}
+For each $Q$ proposal sample a uniform representative
+of the current record and make one actual attempt.
+Keep the two fine words if accepted. Approximate
+uniform sampling to total error $2^{-n^2}$ over
+this proof is polynomial by the
+\href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{linear-extension sampler} with increased precision.
+Use legal default extensions. Finite rational
+sampling can be included in this error. The analysis
+above used ideal kernels. The implemented success
+is at least $\delta^b/2-2^{-n^2}$.
+
+To get an ordinary path from the given full words,
+join successive witnesses at their common records.
+This includes the original start and target. Two
+extensions are connected by moving each required
+event left past incomparable events. These adjacent
+disjoint swaps fit in four-slot edits by adding
+untouched neighbors. The number of edits is at most
+\[
+            kT+(kT+1)\binom M2=O(n^{250})<n^{260}
+\]
+eventually. This accounts for a potentially long proof
+even though the source samples use exactly $T$
+ordinary attempts.
+
+If only boundedly many lags lacked estimators at some
+polynomial size along infinitely many widths, the
+resulting search solver would have inverse polynomial
+success along that subsequence. Thus the number of hard
+lags tends to infinity for each polynomial size.
+
+At such a hard lag use the
+\hard{7}{common hard-subset lemma} with
+$\rho_{\rm err}=n^{-280}$. The two distributions are
+the two displayed orders. Their largest atom is at most
+$(n/(3d))^M$, since at most $n/3$ events can be
+minimal in a wire order at any time. This bound
+applies to the generating near record, hence to
+the entire triple under either orientation.
+The \hard{9}{deterministic rounding} still works,
+since the atom is $e^{-\Omega(M\log n)}$ and only
+polynomial losses have changed.
+\newpage
+The selected event has probability at least
+$n^{-560}/128$ under each order, and all conditional
+posterior margins under equal priors are at least
+$n^{-280}/32$. Apply the \hard{10}{staircase argument}
+to combine the sufficiently-large-width statements
+for all polynomial budgets. More explicitly, at
+budget index $j$ require at least $j$ hard lags at
+the polynomial enlargement needed for size $n^j$
+and gap $n^{-j}$ in the hard-subset lemma. Increase
+the index sufficiently slowly with width. This also
+gives one common lag sequence for the estimation
+claim against all polynomial-size estimators and
+allows the lag to tend to infinity. This completes
+the proof of Theorem~\ref{top}.
+\hfill$\square$
+
+\paragraph{Quantitative variant.}
+If the search premise gives success at most
+$2^{-n^\kappa}$ even at size $2^{n^\kappa}$, with
+$0<\kappa\le1$, we have at least
+$\Omega(n^\kappa/\log n)$ hard lags. Indeed
+$\delta^b/2-2^{-n^2}\le2^{-n^\kappa}$
+requires this many, apart from the constant cutoff.
+For each fixed $0<\eta<\kappa$ use size $2^{n^\eta}$
+and gap $2^{-n^\eta}$ for the conditional decision.
+All polynomial increases in size still fit the premise.
+The hard lags may have different conditioning events.
+
+\paragraph{Alternative inputs.}
+Classically the \href[page=8]{records.pdf}{weak local
+refutation premise} for the shorter $n^3$-letter
+walk suffices for the stated search hypothesis:
+the cited amplification still allows polynomial path
+lengths because the target task there permits arbitrary
+polynomial proof bounds. The robust deletion premise
+described on that page also suffices with the enlarged
+proof length. Both are separate open hypotheses.
+The proof of Theorem~\ref{top} uses no Boolean
+compiler and no quantitative hardness of SAT.
+
+\newpage
+\section{What this establishes about B}
+\begin{center}
+\begin{tabular}{@{}p{.39\linewidth}p{.53\linewidth}@{}}
+\toprule
+Issue & Result of the reduction\\
+\midrule
+Near operation & One ordinary attempt on a random
+compatible list, with no supplied mark or proposal.\\[4pt]
+Remote experiment & The true ordinary trajectory from
+an iid start, using a lag selected in $[1,T-1]$.\\[4pt]
+Accuracy on the full law & Mean posterior error
+$n^{-280}$ is unattainable at the selected lag under
+the search premise.\\[4pt]
+Prediction on a subset & Negligible advantage on a
+common conditioned set with appreciable mass and
+statistical separation. Membership can be inefficient.\\[4pt]
+Still needed for B & Stretched-exponential prediction
+security on the entire law at $T$.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The acceptance rule itself uses only the one-order
+posterior in the user's question. The reduction from
+estimating that posterior is a statement on the
+unmodified law. In the hard-subset result the two
+orders are normalized separately. The reporting
+convention is unchanged, but conditioning can shift
+the posterior threshold. The proof does not identify
+a samplable hard set or show that the full unconditional
+order remains hidden.
+
+\paragraph{Why the transfer is possible.}
+There are two different transitions in the proof.
+The genuine first move gives a transport between
+successive laws. The independent representative gives
+a reversible chain that can be simulated from the
+posterior. A Dirichlet form estimate compares the
+transport with this chain on the starting distribution
+we actually have. Neither rapid mixing of the whole
+rewrite walk nor lumpability of its records is required.
+
+\paragraph{Scope of the proof length.}
+Hardness of finding a path with exactly the original
+time budget alone gives the \href{subset.pdf}{full-word
+hard-subset result}. For projected paths the conversions
+above need extra swaps. No implication between the
+two search premises in the missing direction is used.
+\end{document}

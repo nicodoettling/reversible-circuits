@@ -1,0 +1,749 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Proof search from a single order bit}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\ord}{\Theta}
+\newcommand{\near}{\mathcal Q}
+\newcommand{\diam}{\operatorname{dist}}
+\newcommand{\TC}{\mathsf{TC}^0}
+\newcommand{\ef}{\mathsf{EF}}
+\newcommand{\ACG}[2]{\href{https://arxiv.org/pdf/2402.10351\#page=#1}{#2}}
+\newcommand{\BPR}[2]{\href{https://www.cs.upc.edu/~bonet/revistas/siam3.pdf\#page=#1}{#2}}
+\newcommand{\disc}[2]{\href[page=#1]{../20261222-125453-distance-search-and-decision/proof.pdf}{#2}}
+\newcommand{\alg}{\mathcal A}
+\newcommand{\target}{\mathcal Y}
+\begin{document}
+{\LARGE\bfseries\color{ink}Proof search from a single order bit\par}
+{\large A worst-case to average-case theorem for an iid Toffoli walk\par}
+
+\status{Main result for independent review}
+Keep a chronological-order game with a single ordinary
+four-slot proposal. Use full lists or take a canonical
+representative under renaming the wires. Use a short
+polynomial lag or a uniform hidden cut on the complete
+trajectory. The following implication is conditional on
+the project's \disc{3}{guarded word theorem}.
+\[
+\begin{gathered}
+ \text{Nearly optimal prediction on ordinary iid examples}\\
+                 \Downarrow\\
+ \text{An efficient algorithm to find proofs of true assertions}\\
+ \text{whenever short Extended Frege proofs exist.}
+\end{gathered}
+\]
+The lower bound concerns even just the mistakes on examples
+with inverse-polynomial posterior margin. No approximation
+of a real likelihood is needed from the predictor. The
+argument uses a local increase in likelihood. A path is
+recovered a step at a time even though the next question
+depends on previous answers.
+
+\paragraph{Independent complexity input.}
+The same implication gives weak automation of bounded-depth
+threshold Frege. Thus the \ACG{10}{Arteche--Carenini--Gray
+Theorem 4.1}, used as a proof-complexity black box, gives
+a connection to their LWE assumption for uniform algorithms.
+For nonuniform circuits we give a separate explicit
+proof-search premise. No hardness theorem about computing
+one specific walk distribution is assumed.
+
+\paragraph{Two essential limitations.}
+The accuracy requirement is small regret relative to optimal
+success, a stronger demand than predicting above chance.
+The time at the near end is either a shorter fixed lag or a
+hidden cut, and the canonical record here forgets global
+wire names. The deterministic full duration and the records
+forgetting disjoint interleavings require additional arguments.
+Consequently none of the security claims here establishes B.
+
+\newpage
+\section{Exact experiment}
+Fix even $n\ge26$. Take all $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls.
+Products act rightmost first on every physical input.
+Put $M=2n^4+5$, $w=M-3$ and $T=M^3$. One attempt of $K$
+holds with probability $1/2$. Otherwise it picks a uniform
+nonwrapping window of length four and redraws uniformly
+from all quadruples with its old product including itself.
+Write $\pi$ for the iid uniform word law. All bounds below
+refer to polynomial size in $n$ and explicit lists.
+
+Use either full words or their orbits under the simultaneous
+renaming of wires. For the latter, sort the columns of the
+list of gates lexicographically, writing each wire's role
+at every position as absent, control or target. Equal columns
+are interchangeable. This gives a polynomial-time canonical
+form $\rec$ and a uniform representative by uniformly
+permuting wire names. In both models the projected chain
+$Q$ is Markov: from every representative of the same
+state it has the same next-state law. This follows by
+equivariance of the actual kernel. Its stationary law is
+$\rho_a=|F_a|/d^M$ on the fibers $F_a$. It is reversible.
+
+Choose an iid word and a remote word at the indicated
+lag independently of the fresh near proposal below.
+Equivalently, on a stationary trajectory of length $T$,
+the lag is the number of attempts from a selected time to
+the end. Let $a,c$ be the records at these two times.
+Take a uniform compatible representative of $a$, make one
+ordinary attempt, and let $b$ be its record. Display
+$(a,b,c)$ or $(b,a,c)$ with equal probability.
+Let $L=\sum_{s=0}^T \alpha_s K^s$ for the specified law
+of lag $s$, and set $P(a,c)=\sum_{y\in F_c}L(x,y)$ for
+any $x\in F_a$. The sampling law and posterior of
+chronological order at a displayed $v=(a,b,c)$ are
+\[
+  \omega(v)=\tfrac12\rho_a Q(a,b)(P(a,c)+P(b,c)),\qquad
+  \ord(v)=\frac{P(a,c)}{P(a,c)+P(b,c)} .
+\]
+This follows from detailed balance of $Q$. An edge may be
+a loop, in which case the posterior is $1/2$.
+
+\newpage
+\section{The reduction}
+Let $g(v)$ be the probability that a predictor gets the
+\emph{better answer} wrong, with arbitrary choice at ties.
+For $h=n^{-24}$ define the part of its regret due to
+observations of appreciable margin by
+\[
+    \Delta_h=\sum_{v:\,|\ord(v)-1/2|\ge h}
+                   \omega(v)|2\ord(v)-1|\,g(v).
+\]
+Its total regret is the loss in success probability relative
+to an unlimited predictor, equal to $\Delta_0$. Consider
+the following lag conventions:
+\begin{enumerate}[label=(\roman*)]
+\item $s=t=\lfloor n^\beta\rfloor$ with any fixed rational
+$0<\beta\le1$.
+\item $s$ uniform on $\{0,\dots,T\}$, hidden from the observer.
+\item With probability $1-2^{-\lceil n^\beta\rceil}$ take
+$s=T$, and otherwise use (ii). The choice is hidden.
+\end{enumerate}
+
+\begin{theorem}\label{result}
+Assume the \disc{3}{guarded word theorem} of 22 December.
+Either of the following resources permits polynomial-time
+proof search in the sense of Section~\ref{proofs}.
+\begin{enumerate}
+\item An oracle deciding whether $\ord>1/2$ on all supported
+queries of margin at least $h$, with error at most $1/3$
+per promised query. The algorithm is a randomized polynomial
+time Turing reduction. Unsupported or unpromised inputs
+may be answered arbitrarily.
+\item A predictor with $\Delta_h\le2^{-n^\gamma}$ at all
+sufficiently large even widths, for any fixed rational
+$\gamma>0$ in (ii), and $\gamma>\beta$ in (i) and (iii).
+\end{enumerate}
+One can use either full words or canonical forms under
+renaming. Uniform classical or quantum resources yield
+uniform randomized or quantum proof search, respectively.
+Nonuniform resources give the corresponding nonuniform
+conclusion. All calls use classical inputs.
+\end{theorem}
+
+The assumption about proof search and its published uniform
+consequence are specified on pages \pageref{proofs}--\pageref{external}.
+We first prove the probabilistic part, which is independent
+of the compiler.
+\newpage
+\section{A localization bound for short paths}
+Positions in this proof are ordinary list positions.
+For $x\ne y$ let $\mathcal D$ be their nonempty set
+of unequal positions. Fix $H=\lfloor n^{9/8}\rfloor$.
+For $1\le s\le H$ with $K^s(y,x)>0$, $|\mathcal D|\le4s$.
+Let $B$ be the set of starts within $3H+4$ of some
+position of $\mathcal D$, truncated at the boundaries.
+Then $|B|\le 4H(6H+9)$. Define $\mathcal B$ to be the
+set of neighbors of $x$ different from $x$ obtainable
+by a redraw with start in $B$. Even counting all other
+ways to reach the same neighbors, we have
+\begin{equation}\label{prob}
+                K(x,\mathcal B)\le \frac{60H^2}{w}.
+\end{equation}
+Indeed reaching any such neighbor by a different start
+requires changing at least one of the same positions and
+therefore a start within three of one in $B$.
+The stated constant covers the ends as well.
+
+\begin{lemma}\label{last}
+For every such $s$, a path from $y$ conditioned to end
+at $x$ after $s$ attempts has probability at least
+$1/(3s)$ of ending with a nontrivial proposal from
+a state in $\mathcal B$ for all large widths.
+\end{lemma}
+\begin{proof}
+First ignore the location of the last change. Write a
+path by the time just before its last nontrivial step:
+\[
+ K^s(y,x)=\sum_{j=0}^{s-1}\sum_{b\ne x}
+           K^j(y,b) K(b,x) K(x,x)^{s-1-j}.
+\]
+On a single edge $K(x,x)$ and $K(b,b)$ differ by
+at most $7/(2w)$, since at most seven four-slot
+windows see a change. Both holding probabilities are
+at least $1/2$. Replacing $K(x,x)$ in the sum by
+$K(b,b)$ costs at most $(1+7/w)^H\le2$. Now
+$K^j(y,b)K(b,b)^{s-1-j}\le K^{s-1}(y,b)$.
+Consequently conditional probability of a nontrivial
+last step is at least $1/(2s)$.
+\newpage
+Consider paths on which that step was proposed far
+from $\mathcal D$, meaning its start lies outside
+$B$. In the graph on all nonhold proposals, connect
+proposals whose windows intersect. Include redraws
+that happened to stay unchanged as proposals.
+The component of the last proposal consists of
+$r$ updates, all with starts within $3(r-1)$ of
+the last start. Its union of slots misses $\mathcal D$
+by the choice of $B$. All other proposals are disjoint
+from that union. The component therefore ends with
+exactly its original contents, and $r\ge2$ because
+its last move was nontrivial.
+
+For a fixed set of $r$ times including the last and
+fixed windows in this component, replace their proposals
+by explicit holds. This preserves $x$ and all choices
+in the remaining path. The total probability mapping
+to any resulting detailed path is at most $w^{-r}$
+times its probability. Each specified nonhold window has
+probability $1/(2w)$ in place of a hold of probability
+$1/2$. Given the windows, summing over the removed
+redraw outcomes costs at most one. All retained choices
+are unaffected because they use disjoint slots.
+Hence the conditional probability of such a last
+move is at most
+\[
+  \sum_{r=2}^s \binom{s-1}{r-1} w(6r+1)^{r-1} w^{-r}
+          \ \le\ \sum_{r=2}^s (40s/w)^{r-1}
+          \ =\ O(s/w).
+\]
+Here the last start has at most $w$ choices and each
+other start has at most $6r+1$ choices. This bound
+overcounts, which is harmless. Since $H^2/w=o(1)$,
+this is below $1/(6s)$ eventually. Subtracting proves
+the lemma.
+\end{proof}
+
+By symmetry $K(b,x)=K(x,b)$ and
+$K^s(y,b)\ge K^{s-1}(y,b)/2$. Therefore, with the
+same set $\mathcal B$ for the given pair at every
+such lag,
+\begin{equation}\label{short}
+   \sum_{b\in\mathcal B} K(x,b) K^s(y,b)
+                             \ge K^s(y,x)/(6H).
+\end{equation}
+This holds trivially for zero probabilities and for
+$s=0$ when $x\ne y$. The individual probabilities
+being compared can be very small.
+
+\newpage
+\section{A typical endpoint has a small long-time tail}
+Call $y$ regular if $K(y,y)\le 9/10$ and every wire
+is the target at least $n^2$ times. For any prescribed
+prefix of length at most $n$, appending an iid suffix
+to length $M$ gives a regular word with probability
+$1-o(1)$, uniformly in the prefix.
+Indeed a window of four disjoint gates allows at least
+$24$ equivalent orders. The expected fraction of windows
+that fail disjointness is $O(1/n+n/M)$ by a union
+bound. Markov's inequality controls the chance that
+this fraction exceeds $1/2$. Each wire's target count
+in the suffix has mean $(M-n)/n$ or more, and binomial
+concentration and a union bound suffice.
+
+\begin{lemma}\label{tail}
+For regular $y$, all $s\ge H$ and all $x$,
+$K^s(x,y)\le \exp(-\Omega(H))$.
+\end{lemma}
+\begin{proof}
+During the first $H$ attempts the chance of a nontrivial
+step given the past is at least $1/10-7H/(2w)>1/20$
+by the same diagonal comparison. Except with probability
+$\exp(-\Omega(H))$ there are at least $H/40$ such steps,
+by domination of ordinary binomial trials.
+
+Call a proposal an intersection if its window touches
+any earlier proposed window. The conditional probability
+per attempt is at most $7H/w$. On a return to $y$,
+each nontrivial update belongs to a component with at
+least two windows. The number of proposals in all those
+components is at most three times the number of
+intersections. Indeed windows that were disjoint from
+all their predecessors are pairwise disjoint. Each
+such window in a nonsingleton component is hit by some
+later intersection, and a length-four interval can hit
+at most two disjoint length-four intervals. Thus to have
+a return with that many nontrivial steps requires at
+least $H/120$ intersections. The binomial union bound
+gives probability at most $2^H(7H/w)^{H/120}$ eventually.
+This proves the diagonal bound at $H$.
+
+The symmetric half-lazy matrix $K$ has spectrum in $[0,1]$.
+Its power diagonals are nonincreasing. Positive
+semidefiniteness gives $K^s(x,y)\le\sqrt{K^s(y,y)}$,
+proving the result.
+\end{proof}
+\newpage
+\section{An increasing neighbor}
+For case (ii) choose any fixed rational
+$0<\beta<\min(1,\gamma)$ in the average result and
+take $\beta=1$ for worst-case queries.
+Write $p=\lfloor n^\beta\rfloor$ in all three cases.
+Set the likelihood floor
+\[
+                \tau=n^{-30p}.
+\]
+Suppose $x_0,y$ are connected by a legal path of length
+at most $p$, and $y$ is regular. Each positive $K$
+transition has probability at least
+$\kappa=(2wd^4)^{-1}\ge n^{-17}$ for all large widths.
+Since $p$ can always be achieved by holds, we have
+\[
+      P(\rec(x_0),\rec(y))\ge
+             \alpha_p K^p(x_0,y)\ge 2\tau
+\]
+eventually. Indeed in all cases $\alpha_p\ge
+2^{-\lceil n^\beta\rceil}/(T+1)$.
+
+For brevity put $u(x)=P(\rec(x),\rec(y))$.
+Consider any $x$ with $u(x)\ge\tau$. The sum of
+all terms with $s>H$ in this likelihood is at most
+$n!\exp(-\Omega(H))=o(\tau)$ by Lemma~\ref{tail}.
+Here the factorial is needed only for the orbit version.
+Consequently $x$ differs in at most $4H$ positions from
+some representative of the target record, by a witnessing
+path of length at most $H$. This representative is unique
+in that radius. In fact two distinct renamings of $y$
+differ at all positions with some one target wire,
+hence in at least $n^2$ positions. In particular $y$
+has no stabilizer except the identity. Neither does $x$
+in the orbit version, since each target still occurs.
+Along consecutive one-step moves staying above the floor,
+the same representative stays aligned, as
+$8H+4<n^2$ eventually. Starting at $x_0$, it must be
+the actual word $y$.
+
+If the aligned $x$ differs from $y$, all short-time
+contributions to $u(x)$ thus come from $y$ itself.
+Equation~\eqref{short} and the tail bound imply
+\[
+    \sum_{b\in\mathcal B} K(x,b)u(b)\ge u(x)/(12H).
+\]
+Here $b$ denotes a full word. This estimate uses only
+nonnegativity for any additional terms in $u(b)$.
+
+\newpage
+Combining with \eqref{prob}, some actual neighbor satisfies
+\[
+          u(b)\ \ge\ \frac{w}{720 H^3}u(x)
+                   \ \ge\ 2u(x)
+\]
+for large widths since $H^3/w=o(1)$. We have shown
+a local increase all the way to the target, at every
+level of likelihood visited by the procedure below.
+The analysis compares terms of the same lag on both
+sides of \eqref{short}. It does not expose a lag to
+the predictor.
+
+\section{Using just the signs}
+Begin at the full $x_0$. Stop on reaching $y$. Otherwise
+propose $b$ by an ordinary step of $K$ from $x$ and query
+the comparison on $(\rec(x),\rec(b),\rec(y))$.
+Move to $b$ if the answer favors $b$, and stay otherwise.
+Retain the actual list and the attempted substitution.
+Use $N=\lceil n^{20}\rceil$ iterations. Verify the
+path on success. A full input need never be reconstructed
+from its orbit.
+
+Suppose comparisons at all supported queried triples of
+margin at least $h$ are correct, up to the first departure
+below the floor or arrival at $y$. Every accepted move
+then satisfies
+\[
+             \frac{u(b)}{u(x)}
+                  \ \ge\ \frac{1-2h}{1+2h}
+                  \ \ge\ \exp(-8h).
+\]
+This covers even arbitrary answers in the promise gap.
+Thus the likelihood never falls below $\tau$ since
+$8hN=o(1)$ and the starting surplus is a factor of two.
+Every proposed factor-two increase is accepted because
+its posterior margin is at least $1/6$.
+
+Until success, a factor-two proposal has conditional
+probability at least $\kappa$ per iteration. With probability
+$1-\exp(-\Omega(n^3))$ at least $N n^{-17}/2$
+such proposals occur, counting every trial after successful
+arrival as favorable. One may define the process to
+count all trials after an erroneous promised response
+or a departure below the floor as favorable as well.
+This makes the lower-tail estimate unconditional and
+allows a separate union bound on the errors.
+\newpage
+On a run without errors or arrival, so many increases
+would force the final likelihood above one:
+\[
+         2\tau\exp(-8hN)\, 2^{N n^{-17}/2}>1
+\]
+since $\ln(1/\tau)=O(n\log n)$. This contradiction
+proves arrival except for the stated tail and possible
+comparison errors. For the worst-case oracle, amplify
+its success on promised inputs by independent repetition
+to failure at most $n^{-25}$ per call, charging $Nn^{-25}$
+in all. The width is polynomial, so the procedure has
+polynomial overhead. All simulations of rational
+proposals may have errors $2^{-n^2}$ per call by using
+bounded rejection with legal defaults.
+
+\section{Why average accuracy suffices}
+Fix the initial prefix word $U$ of a target $y=UZ$,
+with $|U|\le p$ and $Z$ iid uniform. The other word
+will be $x_0=WZ$, with $|W|=|U|$. When a short proof
+exists in the prefix, its length is at most $p$
+independently of the suffix. This is the only promise
+used in recovering a path.
+
+Draw the ordinary observation law and condition on
+its terminal record $c$. Let $r(c)$ be the resulting
+conditional contribution to $\Delta_h$, so that
+$\E_\rho r=\Delta_h$. Since the terminal word under
+that law is iid uniform,
+\[
+           \E_Z r(\rec(UZ))\le d^p\Delta_h .
+\]
+This bound also holds when a canonical representative
+is used. Nonnegativity suffices after conditioning the
+underlying word to have the prescribed prefix.
+
+Now fix a regular target $y$ and put $c=\rec(y)$.
+Any query made while aligned and above the floor,
+at a current record $a$ and proposed record $b$, has
+conditional probability at least
+\[
+   \frac{\omega(a,b,c)}{\rho_c}
+     \ge \frac{\rho_a}{2\rho_c}Q(a,b)u(x)
+     \ge \kappa\tau/2 .
+\]
+The two orbit sizes agree because the current word
+and target have trivial stabilizers. The full word
+case has equal masses automatically. A particular
+fine proposal has probability at least $\kappa$ if
+possible, so the record proposal does too.
+\newpage
+Thus at \emph{every} such query with promised margin
+the predictor's probability of a wrong answer to the
+better-direction question is bounded by
+\[
+                       g(v)\le r(c)/(h\kappa\tau).
+\]
+This handles adaptive selection. Each call uses fresh
+coins or ancillas. The expected total error charge
+before stopping on regular targets is at most
+\begin{equation}\label{err}
+                    \frac{N d^p\Delta_h}{h\kappa\tau}
+                         \le 2^{O(p\log n)}\Delta_h .
+\end{equation}
+One conditions only the terminal prefix, with no guesses
+of a complete path and no conditioning on success of
+previous answers. The argument bounds the chance of
+the \emph{first} error, so later invalid queries need
+no accuracy guarantee.
+
+For $\Delta_h\le2^{-n^\gamma}$ and $\beta<\gamma$ the
+bound tends to zero. Irregular targets add $o(1)$
+independently of the initial prefix. Together with
+the preceding sign procedure this gives a verified
+path with probability at least $2/3$ for all large
+widths. If no path exists, no verified answer can
+be returned. This proves the search reduction at
+the level of ordinary words.
+
+\paragraph{Quantitative cost.}
+A convenient sufficient accuracy from \eqref{err} is
+$\Delta_h\le n^{-100p}$. This replaces the stretched
+exponent requirement even if one takes $\beta=1$
+at short lag. For an arbitrarily small fixed
+$\gamma>0$ the hidden uniform cut allows the prefix
+length exponent to be chosen strictly smaller than
+$\gamma$. In case (iii), keeping the full time with
+high probability changes the game in total variation
+by at most $2^{-\lceil n^\beta\rceil}$. The error target
+needed here is smaller than that change. Nothing in
+the proof allows dropping the short-time branch.
+\newpage
+\section{Which proof problem follows?}\label{proofs}
+\paragraph{The canonical disjoint NP pair.}
+Use the two promises on $(C,1^L)$ of
+\href[page=9]{../20261222-125453-distance-search-and-decision/decisions.pdf}
+{the earlier canonical-pair comparison}. The conjunction
+$C$ consists of truth-table constraints of arity at most
+four and its description length is at most $L$.
+One promise is a local refutation of size at most $L$.
+The other is a satisfying assignment. The promise sets
+are disjoint and both have polynomially verifiable
+certificates. For background on this terminology see
+\href{https://users.math.cas.cz/~pudlak/can.pdf\#page=1}
+{Pudl\'ak, Section 1}.
+
+Use \disc{2}{local deductions with extensions}: a fresh
+variable may be defined by an arbitrary function of at
+most two previous variables, and local truth-table
+consequences can be added with at most a fixed constant
+$B$ premises and at most $B$ variables in the
+premises and conclusion combined. End with false.
+Take $B=128$ or a fixed larger constant accommodating
+a chosen finite Frege presentation. All costs use the
+same constant throughout.
+
+The \disc{3}{guarded word theorem} provides two computable
+words $W,U$ of equal length with all the following
+resources bounded by a fixed polynomial in $L+1$:
+width, padded length, and the number of edits needed
+when the short refutation exists. The words are fixed
+before the proof is known. A satisfying assignment
+makes their products unequal. Take an even polynomial
+width $n=n(L)$ sufficiently large that all prefix costs
+fit in $p=\lfloor n^\beta\rfloor$, adding idle wires
+as necessary. The supplied path in the first case works
+with \emph{every} common suffix. In the second case
+no common suffix makes the products agree by cancellation
+in the permutation group.
+
+Apply the sign procedure to $WZ,UZ$ with a fresh iid
+suffix $Z$. In the first case it produces an actual
+path in polynomial time with probability at least $2/3$.
+In the second no verified path is possible. Its output
+is consequently more than a separator: it supplies
+a checkable proof that $C$ has no solution.
+
+\newpage
+\paragraph{Recovering an ordinary proof.}
+A path can be turned into local deductions by the
+\disc{6}{refutation extraction argument} of the
+companion proof. Here are the relevant properties.
+Evaluate successive words on the same symbolic input
+using variables for the gates. Across a legal step
+the four-slot functions agree on all assignments to
+the touched wires, a bounded check. Equality elsewhere
+propagates gate by gate. The common suffix can be
+inverted on the symbolic input and its evaluation
+cancelled by the same local checks. The guarded word
+toggles a register bit when $C$ is true and the
+selector and helper bits are appropriately fixed.
+The \disc{6}{gate-by-gate verification of the guarded
+implementation} produces the contradiction under $C$
+with polynomial size in the instance and path lengths.
+When using only a weak proof-search conclusion one can
+instead retain the verified path itself as the proof.
+
+\paragraph{Extended Frege.}
+Use any fixed finite complete Frege calculus with
+fresh definitions $y\leftrightarrow A$ using previously
+available variables, as in
+\href{https://courses.cs.washington.edu/courses/cse599s/20au/notes/Proof_Complexity_Notes.pdf\#page=18}
+{Beame's proof complexity notes, p.~18}. A bounded
+constraint is a constant-size formula. Any local
+inference is one of finitely many valid implications
+up to renaming. Fixed Frege derivations suffice.
+Fresh gate definitions are legal extension steps.
+Conversely a short Extended Frege proof gives short
+local deductions. Give names to formula gates, use
+fresh definitions in bottom-up order and share equal
+subformulas. Every fixed rule is a bounded inference
+on the names of its substitution inputs and the gates
+in the rule skeleton. An extension definition can
+name an already computed output. If two copies of
+an expression are used, derive equality gate by gate.
+For a tautology input take $C$ to encode the gates
+of the input and the requirement that its output be
+false. The computed true output contradicts the latter.
+All additional costs are polynomial.
+
+Thus in particular the procedure finds polynomial-size
+refutations for bounded-constraint inputs promised to
+have short Extended Frege refutations. It also weakly
+automates Extended Frege on theorem inputs using the
+explicit path proof system on the next page. A hypothesis
+excluding such search is independent of the order game.
+
+\newpage
+\section{A uniform consequence from the literature}
+\label{external}
+The external result we use is
+\ACG{10}{Arteche, Carenini and Gray, Theorem 4.1},
+in the arXiv version of \emph{Quantum Automating
+$\TC$-Frege Is LWE-Hard}. The proof-search conclusion
+under their \emph{quantum} LWE premise, with precisely
+their Definition 2.6, excludes polynomial-time uniform
+quantum weak automation of $\TC_d$-Frege at sufficiently
+large fixed depth $d$. It therefore also excludes uniform
+randomized algorithms under that premise. Our application
+uses only this published implication. The size convention
+is \ACG{8}{Definition 3.3 and Proposition 3.4}, with
+weak automation as on \ACG{9}{page 9}.
+
+\paragraph{Proof system for the output.}
+For a propositional assertion $S$, the verifier accepts
+a path if it joins the prescribed words for the circuit
+computing a counterexample to $S$, using an explicitly
+supplied unary proof budget, the prescribed width and
+a common suffix of the appropriate length. Verify every
+edit on the wires used in the two quadruples. This
+is a polynomial-time check. Soundness follows already
+from the semantic evaluation of the guarded word.
+An optional exhaustive truth-table proof makes the
+system complete, since verification cost is polynomial
+in the written table. One can include the original
+threshold proof system as a further tagged option.
+No proof-length upper bound for arbitrary tautologies
+is required. The search algorithm on short-proof inputs
+outputs the path option.
+
+\paragraph{Simulation of the input calculus.}
+For clarity we give the justification that the required
+input proofs supply small local refutations. Use the
+threshold sequent presentation specified in
+\ACG{5}{Section 2.1} via
+\BPR{6}{Bonet, Pitassi and Raz, Section 2, pp.~1944--1945}.
+For a sequent use the disjunction of its right formulas
+and the negations of its left formulas. Take $C$ to
+require falsity of this disjunction by an explicit
+bounded fan-in gate evaluation. Work with gates for
+every subexpression in the supplied proof. The
+calculation is a proof of existence of short local
+refutations. The search procedure knows only the
+input assertion and the budget.
+
+\newpage
+For a list of input bits $x_1,\ldots,x_m$ make a gate
+$D_{i,k}$ saying at least $k$ of the suffix starting at
+$i$ are true. Use one for threshold zero, zero beyond
+the suffix length, and
+\[
+             D_{i,k}=D_{i+1,k}\vee
+                              (x_i\wedge D_{i+1,k-1}).
+\]
+Indices above the total fan-in can be treated as zero,
+even if specified in binary. Equalities of different
+orders of the same arguments have polynomial derivations.
+For adjacent $x,y$ the threshold after the two insertions
+is
+\[
+       D_k\ \vee\ ((x\vee y)\wedge D_{k-1})
+                   \ \vee\ (xy\wedge D_{k-2})
+\]
+with $D$ the suffix table and nonpositive thresholds
+interpreted as true. Interchange $x,y$ in this bounded
+identity, propagate all remaining gates and repeat
+adjacent exchanges. The argument for parity uses the
+two suffix values for even and odd counts, swapping
+them when the next input is one. Conjunction and
+disjunction use the respective binary suffix rules.
+
+For structural rules use bounded associativity and
+commutativity of binary disjunction, idempotence and
+adding a disjunct. Reordering and bracketing cost
+polynomially many adjacent exchanges and rotations.
+Write each sequent with the unchanged context grouped
+into a named disjunction. Cut follows by the bounded
+implication from $U\vee\neg a$ and $V\vee a$ to
+$U\vee V$. The negation rules are immediate after
+this regrouping. Each of the connective introduction
+rules in the cited presentation is a bounded implication
+on the context, first argument and suffix entries.
+For instance from $U\vee x_i\vee D_{i+1,k}$
+and $U\vee D_{i+1,k-1}$ derive $U\vee D_{i,k}$.
+For the left rule use $U\vee\neg D_{i+1,k}$ and
+$U\vee\neg x_i\vee\neg D_{i+1,k-1}$.
+The parity rules condition on the first input in the
+same two cases. Initial sequents use an identical
+formula on the two sides or the fixed boundary values.
+These are constant truth tables once the gates are named.
+All the steps are polynomial in proof size. Deriving
+the final sequent contradicts its counterexample encoding.
+\newpage
+Thus given $S$ and unary size bound $s$ for such a
+threshold proof, a known polynomial in $|S|+s$ is
+a budget $L$ for the local refutation. Build the two
+words and run the preceding procedure. This yields
+a proof accepted by the specified verifier with
+probability at least $2/3$ in polynomial time whenever
+the promised threshold proof exists. Finite small
+widths can use a fixed finite table or exhaustive
+enumeration. This is the weak proof-search conclusion.
+It finishes the proof of Theorem~\ref{result}.
+\hfill$\square$
+
+\begin{corollary}\label{cor}
+Subject to the project guarded word theorem and the
+quantum LWE assumption used in
+\ACG{10}{Arteche--Carenini--Gray, Theorem 4.1}, no
+uniform polynomial-time quantum algorithm, and hence
+no uniform randomized algorithm, meets either guarantee
+of Theorem~\ref{result} eventually at all even widths.
+\end{corollary}
+
+\paragraph{Nonuniform version.}
+The cited statement concerns uniform proof search.
+For nonuniform predictors, a sufficient premise is that
+no polynomial-size circuit family, on an input conjunction
+of bounded constraints and unary bound, produces a local
+refutation with probability at least $2/3$ whenever one
+of the given size exists. This uses refutation extraction
+as well as the forward guarded word theorem.
+Alternatively assume the canonical pair is inseparable
+by polynomial-size circuits. The latter suffices already
+from verification of the returned path. Both premises
+are explicit extra assumptions for the nonuniform version.
+
+\paragraph{Quantifiers and scope.}
+A contradiction to an algorithm that works eventually
+gives failures at infinitely many widths. To infer a
+lower bound at all sufficiently large widths, a premise
+at all sufficiently large input lengths and a padding
+argument are needed. The bound \eqref{err} allows errors
+only on a very small part of the iid law. It makes no
+claim about an observer with a weak average advantage.
+In case (iii) even removing the tiny early-time branch
+could remove the entire source of this hardness. The
+proof concerns the order of one fresh move throughout.
+\end{document}

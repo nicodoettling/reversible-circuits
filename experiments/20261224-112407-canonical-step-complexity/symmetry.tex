@@ -1,0 +1,943 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Equivalence of controlled reversible circuits}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\Ext}{\mathsf{Ext}}
+\newcommand{\un}{\mathsf U}
+\newcommand{\rec}{\mathcal R}
+\newcommand{\io}{\mathsf{iO}}
+\newcommand{\srep}{\mathsf{SRE}}
+\newcommand{\refd}{\mathcal D}
+\newcommand{\alt}{\mathcal N}
+\newcommand{\law}{\mathcal L}
+\newcommand{\paired}[2]{\href[page=#1]{pair.pdf}{#2}}
+\newcommand{\ent}[2]{\href[page=#1]{entropy.pdf}{#2}}
+\newcommand{\eqnote}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/worstcase.pdf}{#2}}
+\newcommand{\old}{\href{../../papers/transposition_identity_samplers/sections/stationary_evidence.tex}{manuscript equivalence construction}}
+\newcommand{\newpath}{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Boolean compiler and paths}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Which programs always give equivalent circuits?\par}
+{\large A worst-case problem for the original one-step experiment\par}
+
+\paragraph{Input.}
+A deterministic circuit $C$ takes a string $r$
+of control bits and prints three descriptions of
+reversible circuits, $A_r,B_r,Y_r$. Two are
+related by one local step. You see the entire
+code, can choose controls, and need to decide
+whether $Y_r$ computes the same permutation
+as $A_r$. The answer is the same at every $r$.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{The distinguishing promise on uniform controls.}
+\begin{itemize}
+\item In the equal case the program gives the
+ordinary one-step triple, up to a small error.
+\item In the unequal case swapping the first two
+outputs barely changes its law. \textbf{No
+particular unequal distribution is prescribed.}
+\end{itemize}
+A worst-case lower bound for this problem,
+which has NP witnesses for both answers,
+implies \textbf{original B}. Under a separate
+worst-case entropy lower bound and the project
+theorems, B also implies the small-bias form
+of that lower bound.}}
+\end{center}
+
+\paragraph{The key calculation.}
+Take any order predictor. Run it on a program
+output and subtract its mean on the same output
+with the first two entries exchanged. The mean
+difference is the predictor's original signal in
+the equal case. In the unequal case symmetry
+makes the difference almost zero. We give a
+one-call implementation with no estimation of
+tiny probabilities.
+
+\paragraph{The unresolved implication.}
+The converse uses obfuscation obtained from B.
+The entropy hypothesis does not independently
+establish security. The missing lower bound is
+about this particular promise on the inputs
+of an equivalence algorithm.
+
+\newpage
+\section{One local step with a distant observation}
+Use even $n\ge26$ and all $d=n\binom{n-1}{2}$
+positive Toffolis with unordered controls and
+three distinct wires. Products act rightmost
+first. A word has $M=2n^4+5$ gates. The initial
+law is iid uniform. The ordinary kernel $K$
+holds with probability one half. Otherwise it
+redraws a uniform nonwrapping window of length
+four uniformly among all equal-product fillings
+including the old one. Set $T=M^3$.
+
+Original B compares the observation of the
+starting word, an independent uniform mark,
+and the terminal after $T$ ordinary attempts
+with or without one compulsory initial redraw
+at the mark. Use nonuniform polynomial-size
+classical or quantum tests on classical strings
+with clean workspace, fixed finite bases and
+no quantum advice. Hiding means some fixed
+$\gamma>0$ bounds the absolute acceptance gap
+by $2^{-n^\gamma}$ at each polynomial size
+eventually at all even widths.
+
+\paragraph{Two ordinary triples.}
+Write $\tau$ for swapping the first two entries.
+Use one of the following laws as $\refd$:
+\begin{enumerate}
+\item \textbf{Words.} Take $A$ iid, $B$ one
+ordinary attempt from $A$, $Y$ independently
+$T$ attempts from $A$. Display $(A,B,Y)$.
+\item \textbf{Complete records.} Take the same
+$A,Y$. Display their records in positions one
+and three. To form position two, take a fresh
+uniform word with the first record, do one
+ordinary attempt and take its record. A record
+gives the ordered full gate names touching
+each wire. There are no times.
+\end{enumerate}
+For either choice, hiding $\refd$ versus
+$\tau\refd$ is equivalent to B by the
+\href[page=3]{sre.pdf}{word comparison} or the
+\href[page=1]{../20261223-104404-quantitative-hiding-and-search/whole.pdf}
+{record theorem}. In particular the second
+law uses a fresh filling. It is not in general
+obtained by merely projecting the first law.
+Ties are kept in both.
+
+\newpage
+\section{The worst-case problem}
+Give $1^n$ and a deterministic Boolean circuit
+$C$ on $r\in\bin^L$ with padded description
+length and $L$ at most $n^a$. Here $a$ is
+a fixed integer. Require every control to
+produce a valid triple $(A_r,B_r,Y_r)$ in the
+chosen format. Its first two entries admit an
+ordinary one-step transition, including a hold.
+For records this means some fillings permit it.
+For either case let $W$ be the law on uniform $r$.
+
+\paragraph{Semantic promises, on every control.}
+\begin{itemize}
+\item \textbf{Equal.} There is a path of at most
+$T$ four-slot edits from $A_r$ to $Y_r$.
+For records permit any initial and terminal
+fillings of the specified records.
+\item \textbf{Unequal.} The permutations of
+$A_r$ and $Y_r$ differ on at least one input.
+The disagreeing input can depend on $r$.
+\end{itemize}
+Fix rational $0<\beta\le1$ and
+$\delta=2^{-\lceil n^\beta\rceil}$. The
+additional distributional promises are
+\begin{equation}\label{prom}
+ \boxed{\quad
+  \begin{aligned}
+   \text{Equal:}&\qquad \TV(W,\refd)\le\delta,\\
+   \text{Unequal:}&\qquad\TV(W,\tau W)\le\delta.
+  \end{aligned}\quad}
+\end{equation}
+Decide the side. The input is the full code
+of $C$, not random samples from $W$.
+No sampler of negative instances or verifier
+for \eqref{prom} is part of the definition.
+
+\paragraph{An ordinary equivalence interpretation.}
+On data $z$ and read-only controls $r$, compare
+\[
+        (r,z)\longmapsto(r,A_r(z)),\qquad
+        (r,z)\longmapsto(r,Y_r(z)).
+\]
+These are permutations with efficient inverses.
+The input representation includes how to select
+their lists. It is important to be able to
+recover lists on fresh controls. A different
+description giving only evaluation access is
+outside this promise problem.
+
+\newpage
+\begin{proposition}\label{upper}
+The decision is in promise $\NP$ and promise
+$\coNP$. It reduces to the concrete disjoint
+NP pair of short rewrite path versus different
+permutations.
+\end{proposition}
+\begin{proof}
+Set $r=0^L$. For equality guess the path and,
+for records, compatible endpoint fillings.
+Verify each four-slot product on the at most
+24 wires involved. For inequality guess one
+disagreeing $z$ and evaluate the two lists.
+If needed, supply fillings of the records.
+One can also find a filling deterministically
+by repeatedly removing any gate first on all
+its wires. Every two fillings differ by swaps
+of disjoint gates, by moving the next required
+gate left across all intervening disjoint gates.
+Thus different fillings can never cause a false
+inequality witness. The two certificates are
+mutually exclusive even off the statistical
+promise on syntactically valid outputs.
+\end{proof}
+
+This is a promise-class statement. It does not
+assert that the entire set of codes satisfying
+the statistical promise on either side belongs
+to $\NP$. A further restriction to two actual
+NP sets is given on page~\pageref{np}.
+
+\paragraph{Worst-case lower bound W.}
+For some $a,\beta$ and some fixed $\sigma>0$,
+at each polynomial size bound, eventually
+at every even width no solver at that size
+succeeds with probability at least
+\[
+                         1/2+2^{-n^\sigma}
+\]
+on \emph{every} promised code. The success
+probability is over the solver, for each fixed
+code. We may require $\sigma<\beta$ by
+decreasing $\sigma$.
+
+\begin{theorem}\label{implications}
+W implies B. Assume in addition the
+\ent{4}{worst-case entropy lower bound E}
+and the project inputs on page~\pageref{inputs}.
+Then B implies W.
+\end{theorem}
+The first direction uses only the corresponding
+order equivalence on page 2. In particular no
+SAT or entropy bound is needed there.
+\newpage
+\section{One call to the original predictor}
+\begin{proof}[Proof of Theorem~\ref{implications}, forward direction]
+Let $f$ be the acceptance mean of any test on
+the ordinary observation, oriented by one advice
+bit so that
+\[
+        g=\refd f-(\tau\refd)f\ge0,\qquad
+        s(W)=Wf-(\tau W)f .
+\]
+On a word triple $v$ or record triple $v$, toss
+a fair bit $b$ and evaluate the test once on
+$\tau^b v$, getting $U\in\{0,1\}$. The sign
+$R=(-1)^b(2U-1)$ has mean $s(W)$ for
+$v\sim W$. Use the following solver for any
+given promised code.
+\begin{enumerate}
+\item With probability $1/2$, return the sign
+$R$ for a fresh evaluation of $C$.
+\item With probability $1/4$, return $-R$ for
+a fresh ordinary simulation of $\refd$.
+\item Otherwise return a fair sign.
+\end{enumerate}
+A positive sign means equal. If the ordinary
+simulator costs variation $\xi\le2^{-n^2}$,
+the mean sign differs from $s(W)/2-g/4$ by
+at most $\xi/2$. In the equal case
+$s(W)\ge g-2\delta$. In the unequal case
+$|s(W)|\le\delta$ by the second promise alone.
+Thus on every input the success excess is at least
+\begin{equation}\label{gain}
+                    \boxed{g/8-\delta/2-\xi/4}.
+\end{equation}
+One knows neither the size of the gap nor the
+acceptance means. All sampling can use finite
+binary rounding with legitimate defaults. For
+records use the
+\href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{uniform filling algorithm} to the indicated
+accuracy. The reduction has polynomial size.
+Consequently W gives hiding of the two orders
+at any exponent below $\min(\sigma,\beta)$,
+which implies B.
+\end{proof}
+
+\newpage
+\paragraph{What can be relaxed?}
+For $0<\lambda\le1$ known with inverse polynomial
+lower bound, let $\|\cdot\|$ denote one half the
+sum of absolute masses. The proof still works
+if the equal-side distributional promise becomes
+\[
+ \big\|(W-\tau W)-\lambda(\refd-\tau\refd)\big\|
+                        \le2\delta.
+\]
+Use the comparison to the ordinary simulator
+only with probability $\lambda/4$, moving the
+remaining probability to the fair sign. For
+a signed measure of zero total mass the displayed
+norm bounds its integral against any test in
+$[0,1]$. Thus the gain in \eqref{gain} holds
+with $\lambda g$ in place of $g$. Any symmetric
+part of the equal law disappears. The original
+theorem uses $\lambda=1$.
+
+\paragraph{Bounded error.}
+A sufficient alternative to W assumes that
+for some $\rho>0$ no size $2^{n^\rho}$ solver
+gets at least $2/3$ success on every promised
+input at each sufficiently large even width.
+A solver with the tiny success excess forbidden
+by W, for $\sigma<\rho$, could be amplified by
+$O(2^{2n^\sigma})$ independent trials and majority,
+a contradiction. The converse in this note
+establishes only W. An eventual bounded-error
+lower bound against polynomial size alone yields
+ordinary negligible hiding by the same reasoning.
+The exponential losses of the manuscript
+compiler make that insufficient for its present
+proof.
+
+\paragraph{A necessary SAT lower bound.}
+A worst-case solver for SAT with even small
+bias would decide the program question by
+testing for a disagreement at $r=0^L$.
+Use the fixed-size polynomial circuit for
+the disagreement predicate on $z$, with all
+other computations hardwired or evaluated first.
+In particular W requires hardness on these
+polynomial-size tests of disagreement at the
+indicated scale. It is not a consequence of
+general SAT hardness just by this containment.
+
+\newpage
+\section{The ingredients of the converse}\label{inputs}
+We use two parts of the project and one
+independent hardness hypothesis.
+\begin{enumerate}
+\item The \old, the chosen-window comparison
+and the direct 3-CNF path and connected-prefix
+results as listed in the
+\eqnote{2}{earlier quantitative equivalence note}.
+They are project proofs for review. In the
+record version use the record filling algorithm
+and order equivalence as well.
+\item The \newpath. From B, these give exact
+Boolean $\io$ with gap at most $2^{-n^2}$
+after polynomial scaling for any fixed polynomial
+bound on the program sizes used here.
+\item The \ent{4}{independent hypothesis E}.
+For arbitrarily large fixed $b$, at index $s$
+distinguish a circuit of polynomial description
+and input size, outputting $d'=s^b$ bits, with
+entropy at least $d'/2$ on uniform bits from
+one with entire image of size at most $2^s$.
+For some fixed choice of polynomial bounds
+and $\kappa>0$ for that $b$, no solver of size
+$2^{s^\kappa}$ gives bounded error on all
+such inputs at any sufficiently large $s$.
+\end{enumerate}
+
+\begin{lemma}\label{sat}
+E implies the bounded-error worst-case circuit
+SAT lower bound used in the \eqnote{1}{earlier
+equivalence theorem}, with a possibly smaller
+exponent.
+\end{lemma}
+\begin{proof}
+Fix one large $b$. On a given $L$ draw an
+independent uniform binary affine hash $h$
+to $2s$ bits and uniform $y$ of that length.
+Test satisfiability of the circuit
+\[
+                            h(L(x))=y.
+\]
+In the low case the probability is at most
+$2^{-s}$. In the high case there are
+$N\ge2^{d'/2}$ distinct outputs. The number of
+these outputs hashing to $y$ has mean
+$N2^{-2s}$ and variance at most that mean by
+pairwise independence. Its chance of vanishing
+is at most $2^{2s}/N$. Both errors tend to zero.
+\newpage
+The circuits for the test have description
+size $\poly(s)$ and $\poly(s)$ input bits.
+To check the almost-everywhere quantifier,
+given any sufficiently large integer $a'$ take
+$s=\lfloor(a')^{1/D}\rfloor$ with $D$ a fixed
+integer large enough that the circuits fit
+the input and description bounds at $a'$.
+Unused inputs and padding can be added.
+A size $2^{(a')^\lambda}$ solver for circuit SAT
+on that format, $\lambda D<\kappa$, amplified
+to error $1/10$ by a constant number of calls,
+would decide every instance at $s$ within the
+forbidden budget. Arbitrarily large such $a'$
+would give arbitrarily large $s$. This is a
+contradiction.
+\end{proof}
+
+\paragraph{What the equivalence theorem supplies.}
+Let $\mu$ be the law of $(X,Y)$ from an ordinary
+stationary trajectory of length $T$.
+Under B and the SAT conclusion above, for some
+fixed small rational $\rho>0$ the project gives
+a polynomial-time sampler of pairs with law
+$\nu$ satisfying
+\[
+ \begin{array}{ll}
+ \text{every output of $\nu$:}& X,Y\text{ compute
+ different permutations},\\[2pt]
+ \text{every output of $\mu$:}& X,Y\text{ have
+ a path of length at most }T,\\[2pt]
+ \text{every polynomial test:}&
+ \big|\mu f-\nu f\big|\le 2^{-n^\eta}
+ \quad\text{eventually for some common }\eta>0 .
+ \end{array}
+\]
+See the \eqnote{3}{definition} and
+\eqnote{5}{two-level proof}. We recall below
+why the labels are exact. In particular
+this conclusion is about full word lists.
+
+\paragraph{Why this dependence is legitimate.}
+The earlier theorem uses B and the SAT bound
+to get the pair comparison. We are here proving
+a consequence of B. The forward proof above
+does not use this pair comparison. Reversing
+the logic and using the comparison as independent
+evidence for B would be circular.
+\newpage
+\section{Making a symmetric unequal distribution}
+Here is one implementation of $\nu$, as in
+the \old. From iid $X$ compute $v=X(1^n)$.
+Redraw all windows starting at $j$ with
+$j-1\equiv 2v_1+v_2\bmod 4$, independently at
+their products. The windows are disjoint.
+Use the resulting word for the following edit.
+\begin{itemize}
+\item At the smaller even width
+$t=2\lfloor n^\rho/2\rfloor$, draw a fresh
+ordinary pair. Encode existence of a path
+between it of length at most $T_t$ as a 3-CNF,
+with $t$ extra variables fixed by unit clauses
+to a fresh uniform string. This is satisfiable
+on every run since the sampled path exists.
+\item With $S$ the fixed description bound,
+use the project's direct word $V$ of length
+$\ell=2(S+1)^4$. Its controlled toggle is
+nonidentity on a satisfying assignment. Remove
+the first $\ell/2$ equal pairs of gates encountered
+in the fixed aligned pairs of slots of the
+redrawn outer word. Write $Q$ for the remaining
+word. Output $X$ and the word after $T$
+ordinary attempts from $VQ$.
+\item If the construction does not fit, $t$ is
+too small or there are too few equal pairs,
+change the first redrawn word's initial gate
+to its successor in a fixed cyclic order and
+run from that word.
+\end{itemize}
+In the successful case $Q$ computes the same
+permutation as $X$, while $VQ$ differs by
+cancellation. On fallback a single different
+gate also changes the product. Every later
+update preserves that product. All binary
+rounding uses legal choices. Thus inequality
+holds on \emph{every} binary tape, including
+the ones never used for a good numerical
+approximation. The equal sampler uses only
+actual ordinary trajectories and so satisfies
+its path promise on every tape as well.
+
+\newpage
+Given any pair $(X,Y)$ let $J(X,Y)$ be the
+following randomized extension to a triple.
+In the word version draw one ordinary neighbor
+of $X$ and insert it in the second position.
+In the record version take the records of
+$X,Y$, draw an independent uniform filling
+of the first record and use one ordinary
+attempt from it to form the second record.
+Then
+\[
+                        J\mu=\refd.
+\]
+Define
+\begin{equation}\label{neg}
+                      \alt=\tfrac12(J\nu+\tau J\nu).
+\end{equation}
+This reference law is exactly symmetric. It
+meets the semantic promise of inequality since
+the first two entries always compute the same
+permutation. Reversal of the one-step relation
+is valid also for the swapped outputs.
+
+\begin{lemma}\label{negativity}
+Under the premises of the converse, $\refd$ and
+$\alt$ have gap at most $2^{-n^\gamma}$ at each
+polynomial size eventually for some $\gamma>0$.
+There are uniform binary samplers for each,
+with error at most $2^{-n^2}$ and correct
+semantic labels on every tape.
+\end{lemma}
+\begin{proof}
+For any test, the gap is bounded by the sum of
+the following:
+\begin{enumerate}
+\item half the gap between $\refd$ and
+$\tau\refd$, bounded by B and page 2,
+\item the gap on $\mu,\nu$ after applying $J$
+and an independent fair swap, bounded by the
+earlier equivalence theorem and Lemma~\ref{sat}.
+\end{enumerate}
+Binary implementations to the indicated
+precision are polynomial, allowing higher
+internal precision for polynomially many
+draws. Use any valid extension as fallback for
+the compatible-filling algorithm. This preserves
+the first two entries' one-step property and
+the true permutation semantics. The word case
+uses no such filling procedure. Decrease the
+exponent to cover the errors and constant
+factors.
+\end{proof}
+
+\newpage
+\section{From one-sample hiding to hard input programs}
+\begin{proof}[Proof of Theorem~\ref{implications}, converse]
+Take $D_0,D_1$ to be the finite binary samplers
+of Lemma~\ref{negativity}. The proof of the
+\ent{8}{entropy-based program theorem} applies
+to any two such samplers on polynomially many
+bits with a common stretched-exponential
+sample gap bound. In particular it uses neither
+statistical separation nor the existence of
+an algorithm for recognizing the promise.
+
+For clarity, that theorem gives distributions
+of codes $C_0,C_1$ with these properties,
+for some constants $\beta,\omega>0$ and all
+sufficiently large even $n$.
+\begin{enumerate}
+\item Each code is an exactly correct obfuscation
+of a deterministic preprocessing of the tape
+followed by $D_i$. Hence \emph{every} control
+of every realized code meets its semantic
+promise. The input length and code size are
+at most $n^a$ for a fixed sufficiently large $a$.
+\item Except on probability at most $2^{-n^\omega}$,
+the law on fresh tapes of that fixed code is
+within $\delta/2$ of the respective ideal law.
+Here we may decrease $\beta$ to absorb a factor
+two and binary implementation errors.
+\item At each polynomial size the acceptance gap
+on the entire codes is at most $2^{-n^\omega}$
+eventually, decreasing $\omega$ as necessary.
+\end{enumerate}
+The second item implies both statistical
+promises in \eqref{prom}. In the unequal case
+use $\tau\alt=\alt$ and triangle inequality.
+A solver with success excess $2^{-n^\sigma}$
+on every promised code at arbitrarily large
+even widths, $0<\sigma<\min(\beta,\omega)$,
+would have gap at least
+\[
+                2\cdot2^{-n^\sigma}-2\cdot2^{-n^\omega}
+\]
+on the two distributions of codes. This
+contradicts the third item. The distributions
+of codes need not be efficiently samplable for
+this worst-case conclusion.
+\end{proof}
+
+\newpage
+\paragraph{Intuition for the previous proof.}
+A description can contain information about
+which sampler it implements in addition to
+anything revealed by a single sample. The
+converse must hide that extra information.
+The \ent{5}{minimax argument} applied to the
+entropy hypothesis supplies distributions of
+high-entropy and tiny-range circuits that are
+indistinguishable to the required precision.
+On the high side, hashing supplies essentially
+uniform sampler coins even after the program
+has been fixed. In the proof only, change to
+the small-range side. The \ent{9}{threshold
+argument} then changes the sampler one image
+point at a time using a punctured tree. The
+number of points is small enough to pay for
+the single-sample bound. Obfuscation obtained
+from B hides the intermediate implementation
+changes. This last ingredient is why E alone
+does not suffice in the present proof.
+
+\section{A restriction with statistical randomized encodings}
+One can go the other direction with the promise
+on the unequal side. Require proximity to the
+one specified law $\alt$ in \eqref{neg}, with
+$\rho$ fixed publicly, in place of arbitrary
+near-symmetry. Use $\delta/2$ on both sides.
+This gives a \textbf{smaller} promise, so a
+hardness result for it is stronger. The proof
+on page 11 actually gives this result for some
+fixed sufficiently small $\rho$.
+
+The restricted problem admits a uniform
+statistical randomized encoding with perfect
+decoding correctness. Evaluate $C$ once on
+uniform controls. The simulators given just
+the input length and the answer are the binary
+samplers of Lemma~\ref{negativity}, since
+the padded length can encode the width.
+Privacy error is at most $\delta/2+2^{-n^2}$.
+An unbounded decoder compares permutations,
+or checks for the short path. It makes no
+errors on the promised inputs. This is the
+promise version of statistical randomized
+encodings as in
+\href{https://www.cse.iitm.ac.in/~shwetaag/papers/SRE.pdf\#page=7}
+{Agrawal, Ishai, Khurana and Paskin-Cherniavsky,
+Definitions 1 and 2}.
+No SRE claim is needed for the larger promise
+with arbitrary symmetric unequal law.
+
+\newpage
+\section{Two actual disjoint NP sets}\label{np}
+A second restriction removes the need to trust
+a statistical promise on the input. This
+version uses the stronger auxiliary
+\paired{5}{hypothesis J} in the converse. It
+makes no change to the original B experiment.
+
+Use the circuits $D_i$ from page 10. For each
+side $i$ define a set of programs as follows.
+On input the code $C$, a verifier wants a
+short local Boolean proof of equivalence to
+the deterministic program
+\begin{equation}\label{cert}
+   (x,S)\longmapsto
+      D_i\big(\Ext(L(x),S)\oplus F(g(L(x)),S)\big).
+\end{equation}
+The verifier also checks a short proof of
+injectivity of $L$. Use the exact parameters,
+fixed proof system and bounds from
+\paired{3}{pages 3--4 of the disjoint pair
+note}. Choose $K$ there to bound the number
+of bits used by the new samplers. Require
+also a path on the zero tape for side zero,
+and a disagreeing input on that tape for
+side one, verified as on page 4 above.
+There is no exceptional branch, hidden
+predicate, or reserved output. All auxiliary
+circuits and proofs are existential.
+
+These are two disjoint NP sets. A code in one
+set meets the corresponding semantic promise
+on \emph{every} control by exact equivalence.
+The \paired{8}{short-seed extractor lemma}
+ensures closeness to the corresponding ideal
+law within $2^{-p}+2^{-n^2}$, for
+$p=\lceil n^\alpha\rceil$. Thus for
+$\beta<\alpha$ it meets the smaller promise
+on page 12 eventually. Both sets are nonempty
+with large enough bounds, using a padded
+identity for $L$ and $F=0$. Each set has
+a deterministic polynomial-time verifier.
+A solver sees only the code.
+\newpage
+\begin{theorem}\label{disjoint}
+The small-bias lower bound on the two NP sets
+of page~\pageref{np}, for some fixed parameters,
+implies B. Conversely assume J and the project
+inputs on page~\pageref{inputs}, omitting E.
+Then B implies this lower bound for some
+fixed parameters.
+\end{theorem}
+\begin{proof}
+The implication to B follows from the one-call
+solver on page 5 restricted to the two sets.
+For the converse, J itself gives the needed
+SAT lower bound. On a given $L$ test for a
+collision using circuit SAT. In the high case
+there is none, and in the low case one must
+exist by the range bound. The same padding
+calculation as in Lemma~\ref{sat} gives the
+result. Thus Lemma~\ref{negativity} holds
+under B and these inputs.
+
+Apply the \paired{13}{proof for certified
+programs} directly to \eqref{cert}, omitting
+the exceptional branch and its first hybrid.
+In the real programs $L$ comes with existence
+of the required injectivity proof and
+\paired{9}{compiled correctness has a short
+local proof}. The zero tape always has the
+desired witness from the semantics of $D_i$.
+No proof of the computation of an entropy or
+of any statistical distance is required.
+
+For completeness let the sample gap exponent
+be $\gamma$ and take $0<3\alpha<\gamma$.
+Switch $L$ at index $p$ on both sides and use
+the same $4p$-bit affine hash. On the small
+image this hash is one-to-one except with
+probability at most $2^{-2p}$. There are at
+most $2^{p+q}$ distinct addresses of $F$, with
+$q=O(p^2)$ the seed length. Each address fixes
+all of $\Ext(L(x),S)$ on this event. Thus the
+\paired{15}{one-point comparison} bounds the
+program gap by
+\[
+        2\cdot2^{-p^c}+2^{-2p}
+             +2^{p+q}(4\cdot2^{-n^2}+2^{-n^\gamma})
+\]
+for some $c>0$. This is stretched-exponentially
+small. Every real code is in its set, proving
+the lower bound as claimed.
+\end{proof}
+
+\newpage
+\section{What has changed}
+\begin{center}
+\begin{tabular}{@{}p{.28\linewidth}p{.36\linewidth}p{.26\linewidth}@{}}
+\toprule
+Problem & Unconditional description of the input
+class & Extra premise for the converse\\
+\midrule
+\hyperref[prom]{Arbitrary near-symmetric unequal law}
+& Promise $\NP$ and promise $\coNP$ via
+the zero tape
+& E\\[5pt]
+\hyperref[neg]{One fixed unequal law}
+& Also uniform $\srep$ with perfect decoding
+& E\\[5pt]
+\hyperref[cert]{Certified programs}
+& Disjoint NP sets, also uniform $\srep$
+with perfect decoding
+& J\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column presupposes B and the project
+inputs on page~\pageref{inputs}. The small-bias
+worst-case lower bound for \emph{any one} row
+suffices for B. The larger the input promise,
+the more freedom we have in trying to exhibit
+hard programs. The first row leaves the entire
+unequal sampler unspecified beyond symmetry
+and the pointwise requirements.
+
+\paragraph{First open step.}
+Establish a worst-case lower bound for the
+first row under an assumption independent of B
+and of the obfuscator derived from it.
+One sufficient construction would give
+two distributions of promised codes, one per
+answer, indistinguishable as \emph{descriptions}
+with stretched-exponentially small gap.
+Neither distribution has to be efficiently
+samplable. This last construction would itself
+be enough for the lower bound. We know no
+equivalence between such a construction and W
+at exactly polynomial test size.
+
+\paragraph{Boundary checks.}
+Constant outputs on both sides, an ignored
+control field, or a triple with $A=B$ cannot
+invalidate the subtraction argument. They
+may fail a statistical promise. On a tie the
+signed test has mean zero. The inequality
+witness on the zero tape excludes the equal
+label even if the two conditional distributions
+on some other controls are hard to compare.
+A promise of small distance to an orbit, or
+an average fraction of differing data inputs,
+would not supply the stated path and inequality
+certificates.
+
+\newpage
+\section{A larger NP pair with a freely chosen unequal sampler}
+One can also avoid fixing \emph{any} particular
+unequal sampler in the two NP sets of page 13.
+Keep the positive definition and replace $D_1$
+inside the proof requirement by the following
+format. Its extra circuit $U$ is chosen by the
+certificate. Use a sufficiently large polynomial
+tape bound $t$ on both sides.
+\begin{enumerate}
+\item From the first $t-1$ bits, $U$ prints
+three \emph{words} $A,B,Y$ and a data input
+$z$. Check that $B$ is a one-step neighbor
+of $A$, possibly identical, and that
+$A(z)\ne Y(z)$.
+\item On a failed check substitute any fixed
+valid unequal triple. For instance take the
+first two words equal and constant in one gate,
+and the third constant in a different gate.
+Since $M$ is odd their permutations differ.
+\item Convert to records if required. Use the
+remaining bit to swap the first two outputs.
+\end{enumerate}
+On uniform sampler coins the law is symmetric
+and every output is unequal. The extractor
+estimate transfers near-symmetry to any
+accepted code. This gives another disjoint NP
+pair satisfying the first row of page 15.
+Its worst-case lower bound implies B by page 5.
+
+The converse under J still works. The unequal
+sampler on pages 9--10 can itself provide $z$.
+In the successful case its tape gives a path
+for the inner formula, the unit-clause pattern
+and the accepting verification trace. Use that
+satisfying assignment with the selector and
+source set to one to get a state $z_*$ changed
+by $V$. Put $z=Q^{-1}(z_*)$. On fallback
+find a disagreement of the old and new gate
+on their at most six wires and pull it back
+through the common suffix. The first two words
+after $J$ have the same product as the old
+word. In the record version output the fresh
+initial filling and its neighbor before taking
+records. Thus every check succeeds on this
+particular sampler, including all legal finite
+defaults. This realizes the symmetric law to
+the same accuracy as before. No uniform
+$\srep$ claim is made for the enlarged pair.
+\newpage
+\section{An alternative using lossy functions}
+The converse does not intrinsically require
+hardness against stretched-exponential
+\emph{size}. The following version works with
+polynomial-size circuits throughout.
+
+\begin{theorem}\label{lf}
+Assume the
+\href[page=4]{converse.pdf}{quantitative
+lossy-function hypothesis} and the project
+inputs on page~\pageref{inputs}, omitting E.
+Then B implies W, also for the fixed-law
+restriction of page 12 with some choice of
+$\rho$. In fact it permits $\beta=1$.
+\end{theorem}
+\begin{proof}
+Recall the hypothesis. For each fixed $b\ge2$,
+at index $s$ the public key describes a function
+on $s^b$ bits, of polynomial description and
+evaluation sizes. In one mode it is injective
+and in the other its image has at most $2^s$
+elements. Each failure probability and the
+gap between key distributions at each fixed
+polynomial size are at most $2^{-s^{c_b}}$
+eventually for some $c_b>0$.
+
+First take $b=2$. This gives the
+\href[page=1]{../20261223-104404-quantitative-hiding-and-search/margin.pdf}
+{small-margin SAT lower bound}. Indeed the
+existence of a collision on distinct inputs
+is a circuit SAT predicate of description size
+at most $s^D$ for some fixed large $D$.
+If on all SAT instances of length at most $a'$
+a polynomial-size solver obtained success at
+least $1/2+2^{-(a')^\lambda}$, set
+$s=\lfloor(a')^{1/D}\rfloor$. Apply it to the
+collision predicate. By the two correctness
+guarantees the resulting gap is at least
+\[
+           2\cdot 2^{-(a')^\lambda}-2\cdot2^{-s^{c_2}} .
+\]
+This violates key security for $\lambda D<c_2$
+at all sufficiently large $a'$. The solver size
+is polynomial in $s$. This is a reduction of
+security guarantees, with no change of security
+model.
+
+\newpage
+The \href[page=4]{../20261223-104404-quantitative-hiding-and-search/margin.pdf}
+{earlier one-trial reduction} uses precisely this
+SAT bound and B in place of the bounded-error
+SAT bound of Lemma~\ref{sat} and B.
+This supplies the pair comparison on page 8.
+Repeat Lemma~\ref{negativity} and now use the
+\href[page=8]{converse.pdf}{lossy-function
+program construction} on $D_0,D_1$. Its
+successful codes are within
+$2^{-2n}+2^{-n^2}$ of the respective ideal laws
+and preserve the pointwise promises on every
+tape. Its description gap and statistical
+failure are stretched-exponentially small.
+The last argument of page 11 proves W,
+including the stated precision.
+\end{proof}
+
+\paragraph{Certificate option.}
+In the two NP sets one can use any fixed
+polynomial-time sound verifier for injectivity
+of $L$ in \eqref{cert}. Suppose that for the
+relevant exponent $b$ every honestly generated
+injective-mode key, except for stretched-small
+failure, admits such a polynomial-length
+certificate. Use that mode instead of the
+minimax keys at the small index and the
+lossy-function tree at the large index.
+The proof of Theorem~\ref{disjoint} applies
+verbatim with an additional stretched-small
+failure term. The assumption of short certificates
+can hold by construction, for example if
+every legal generation tape in the injective
+mode gives an injection and the generation
+procedure is fixed. Then the tape itself
+certifies this property. One must still check
+soundness for every accepted certificate.
+
+\paragraph{Literature comparison.}
+For a familiar example of the two functionalities
+see Freeman, Goldreich, Kiltz, Rosen and Segev,
+\href{https://www.wisdom.weizmann.ac.il/~oded/PDF/lossy.pdf}
+{Section 4, Theorem 4.1}. Their rank conditions
+imply exact injectivity or a bound on the range
+at valid keys. Ordinary asymptotic security
+alone does not assert our quantitative bound.
+We use the stated function hypothesis, with
+no inferred security parameters for any particular
+group. Even that hypothesis enters only the
+converse. It does \emph{not} establish hiding
+for the original Toffoli walk.
+\end{document}

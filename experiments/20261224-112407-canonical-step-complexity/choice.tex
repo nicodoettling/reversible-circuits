@@ -1,0 +1,245 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A fixed decision threshold}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\cp}{\#\mathsf P}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\rec}{\mathcal R}
+\newcommand{\prc}[2]{\href[page=#1]{precision.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Which direction is more likely?\par}
+{\large A fixed-threshold decision problem using independent honest trials\par}
+
+\status{Author result for review}
+Draw $n$ independent instances of the actual one-step
+wire-record experiment. Show all $n$ triples in order.
+Choose a private index $J$ by stopping at the first head
+of a sequence of fair coins, returning $n$ if all $n-1$
+coins are tails. Ask for the hidden direction of trial $J$.
+The observer never learns $J$. There is a single answer bit.
+No trial gets auxiliary tables or a modified transition rule.
+
+\begin{theorem}\label{main}
+For this game the following statements hold.
+\begin{enumerate}
+\item Average prediction excess at nonuniform polynomial
+size is between half and all the excess for one trial,
+allowing polynomial overhead. This holds for classical
+and quantum predictors on the classical records.
+\item On a worst-case supported list, deciding which answer is
+more likely, with ties assigned to zero, is $\pp$-complete under
+polynomial-time Turing reductions.
+\item For every fixed rational $0<\gamma<1$ the same conclusion
+holds for the promise problem with conditional probability of
+one separated from $1/2$ by at least $2^{-n^\gamma}$.
+\end{enumerate}
+\end{theorem}
+
+The decision problem takes only honest-format triples. Neither
+a numerical comparison threshold nor a queried observable
+is supplied as part of the input. The geometric prior is
+fixed and known.
+
+\status{Scope}
+In the worst case many of the independently generated trials
+are instantiated with special, repeated values. This theorem
+does not transfer those hard instances to random lists.
+Hardness of deciding the better answer for just one
+unmodified triple at the fixed threshold remains open.
+
+\newpage
+\section{One trial and the list}
+Take even $n\ge26$, all $n\binom{n-1}{2}$ ordinary positive
+Toffoli gates with unordered controls and distinct wires.
+Use $M=2n^4+5$, $T=M^3$ and products acting rightmost first.
+Each $K$ attempt holds with probability $1/2$. Otherwise
+redraw a uniform nonwrapping window of length four uniformly
+at its product, including self. The record $\rec$ gives all
+gate names in order on each wire. Take an iid uniform word
+$X$, $Y\sim K^T(X,\cdot)$, then independently given $\rec(X)$
+a uniform representative $Z$ of that record and one ordinary
+attempt $Z\to Z'$. Display $\rec(Y)$ and the two near records
+$\rec(Z),\rec(Z')$ in random order. Denote the observation by $V$
+and let $B=1$ mean the near pair was shown in chronological
+order. Use a true fair bit even on ties.
+
+Write $\Theta(v)=\Pr[B=1\mid V=v]$ and $g(v)=\Theta(v)-1/2$.
+The posterior excess over $1/2$ in the list question is
+\begin{equation}\label{list}
+       G(v_1,\ldots,v_n)=\sum_{i=1}^{n} w_i g(v_i),
+ \qquad
+ w_i=\begin{cases}2^{-i}&i<n,\\2^{1-n}&i=n.\end{cases}
+\end{equation}
+This follows from independence of the trials and of $J$.
+By the \href[page=7]{step.pdf}{count representation},
+$\Theta$ is a ratio of two $\cp$ functions on supported
+observations. Multiply the expression for $2G$ by all
+positive denominators and $2^{n-1}$. Strict positivity
+compares two $\cp$ counts, so the decision is in $\pp$.
+If a record is unsupported, use zero counts in place of
+undefined conditional expressions. A total language can
+assign zero to strings outside the support by multiplying
+the gap by the product of support counts for the trials.
+Such counts simply guess the two near representatives, the
+common root and a path to the specified remote record,
+allowing either ordering and a separate hold.
+\newpage
+\paragraph{Average prediction.}
+A one-trial predictor on the first observation has half its
+excess in the list question. For $J\ne1$, the requested bit
+is independent and fair. Conversely, condition on $J=i$.
+The average success for that $i$ cannot exceed the best
+one-trial success with polynomial overhead, since all other
+observations are independent and can be hardwired to maximize
+the success. Average over $i$. This proves part 1.
+
+\section{A computable pair of opposite signs}
+We use three supported trial values $v_+,v_-,v_0$ with
+$g(v_\pm)=\pm h$, $g(v_0)=0$ and $h>0$ bounded below by
+an inverse polynomial. They are constructible in polynomial
+time and $h$ is computable exactly.
+
+Use the \href[page=3]{posterior.pdf}{ordered padding sector}
+with only two data gates. Their targets are private and they
+share a control, for instance $T(1,2\to3)$ and $T(1,4\to5)$.
+Use disjoint padding wires outside these five and let the
+remaining $M-2$ letters be the prescribed ordered padding.
+For clarity that padding in list order uses
+$T(p_{i+1},q_i\to p_i)$ with two fresh seven-wire arrays
+indexed modulo seven. The two data orders give records
+$a,b$ and all blank interleavings within either record
+are permitted. Here a blank stands for the next padding gate.
+
+Take near pair $(a,b)$ in $v_+$ and $(b,a)$ in $v_-$,
+with remote record $a$. Use $(a,a)$ with the same remote
+record in $v_0$. An adjacent data swap gives a real edge.
+By symmetry of data relabeling, the remote probabilities
+$P_T(a,a), P_T(b,a)$ sum to one. Thus
+\[
+             h=\tfrac12\big(P_T(a,a)-P_T(b,a)\big).
+\]
+As in the \href[page=5]{posterior.pdf}{joint proposal
+calculation}, twice this quantity is the probability
+that no nonhold proposal covers both data labels by time $T$
+on starting from a uniform representative of $a$.
+\newpage
+This probability is at least $M^{-256\cdot 2^{16}\cdot 8}$
+by the \prc{5}{protected-order estimate} at $m=2$, for all
+sufficiently large widths. We need only that
+$-\log_2 h=O(\log n)$. The exact value of $h$ can also be
+computed by propagating the two data positions, with
+$M(M-1)$ states and polynomially many steps. Each transition
+uses the hold or a uniform permutation of four slots, so
+a common denominator $48(M-3)$ per step suffices.
+Using a tie as $v_0$ is legitimate even though the
+hidden coin is unpredictable on that observation.
+
+\section{From signs to estimates}
+Fix a rational $0<\gamma<1$ and put
+$\eta=\gamma/3$, $j=\lceil n^\eta\rceil$ and
+$\lambda=2^{-j}$. Take large $n$ so $1<j<n-1$ and $\lambda<h/4$.
+To estimate $g(v)$ for a target single observation place it
+at position $j$. Fill the other positions with the three
+reference values. Let $u=2^{1-n}$.
+
+\begin{lemma}
+The attainable contributions of the other positions to $G$
+include every multiple of $hu$ between
+$-h(1-\lambda)$ and $h(1-\lambda)$.
+\end{lemma}
+\begin{proof}
+Divide by $hu$ and list the available integer weights in
+increasing order. They are
+$1,1,2,4,\ldots,2^{n-2}$ with $2^{n-1-j}$
+removed. Every weight can be used with coefficient $-1,0,1$.
+If all integers from $-s$ to $s$ are attainable, adding
+a weight $w\le2s+1$ fills the interval through $s+w$,
+on both sides. The inequality holds initially and at every
+successive weight, including the first after the missing
+one, where the previous sum is exactly half that weight.
+Backtracking these intervals gives an efficient construction.
+\end{proof}
+This step uses the full support of the list law as a Cartesian
+product. Choosing repeated observations in a worst-case query
+does not require them to occur with noticeable probability.
+\newpage
+For any $t\in[-1/2,1/2]$ choose the other contributions
+within $hu$ of $-\lambda t$. The exact sign of $G$
+then gives a comparison of $g(v)$ with $t$ except within
+distance $hu/\lambda$. With a promise oracle allow ambiguity
+up to
+\[
+                   r=\frac{hu+2^{-\lfloor n^\gamma\rfloor}}
+                            {\lambda}.
+\]
+These are dyadic or rational operations on polynomially
+many bits. Start with the bracket $[-1/2,1/2]$. Bisect
+and keep the indicated half extended by $r$ beyond its
+midpoint and clipped to the old bracket. A legal target
+is never lost, even for an arbitrary answer within the
+ambiguity interval. After $n$ steps the length is at most
+$2^{-n}+2r$, which is below $2^{-n^\eta}$ for large $n$.
+This achieves even the individual precision required by
+the \prc{1}{worst-case approximation theorem} for exponent
+$\eta$. That theorem supplies the polynomial padding of the
+width and the counting reduction. We have therefore proved
+parts 2 and 3 of Theorem~\ref{main}.
+\hfill$\square$
+
+\section{Interpretation}
+The decision is the Bayes-optimal direction for a genuine
+hidden bit. One can state the corresponding average-case
+hypothesis without mentioning probability estimation:
+no polynomial-size circuit guessing the selected direction
+beats chance by more than $2^{-n^\alpha}$ eventually, for
+some $\alpha>0$. By part 1 and the earlier
+\href{../20261223-104404-quantitative-hiding-and-search/whole.pdf}
+{three-record theorem}, it is equivalent to Assumption B,
+with the earlier proof dependency.
+
+The worst-case result concerns the correct sign of $G$.
+For any deterministic guess $f$ with outputs in $\{-1,1\}$
+the actual prediction excess is $\E[f(V_1,\ldots,V_n)G]$.
+This depends on where the mass of $|G|$ lies. A worst-case
+$\pp$ lower bound does not give a lower bound for this
+weighted prediction task. Establishing such a transfer is
+a separate question.
+\end{document}

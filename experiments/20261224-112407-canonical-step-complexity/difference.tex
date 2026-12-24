@@ -1,0 +1,319 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}What source could work for the endpoint map?}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\co}[2]{\href[page=#1]{cover.pdf}{#2}}
+\newcommand{\sv}[2]{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=#1}{#2}}
+\newcommand{\SD}{\mathsf{SD}}
+\newcommand{\SZK}{\mathsf{SZK}}
+\newcommand{\bad}{\mathcal E}
+\newcommand{\alg}{\mathcal G}
+\newcommand{\mix}{\mathcal M}
+\newcommand{\ov}{\operatorname{ov}}
+\begin{document}
+{\LARGE\bfseries\color{ink}What source could work for the endpoint map?\par}
+{\large A reduction to Statistical Difference using five independent samples\par}
+
+\status{A restriction}
+Suppose two samplable distributions $P_0,P_1$ are
+almost disjoint. A single randomized circuit $\alg$
+receives a promised input $C$ with unknown label
+$j$. Its output law $Q_C$ is required to satisfy
+\begin{equation}\label{hit}
+          P_j(A)\ge .9\quad\Longrightarrow\quad
+                      Q_C(A)\ge .6
+                 \qquad\text{for all sets }A .
+\end{equation}
+This is the exact numerical question in the
+\co{1}{constant-error route to B}. It allows
+considerable variation between the outputs on
+two inputs with the same label.
+
+\begin{theorem}\label{main}
+If $\TV(P_0,P_1)\ge1-2^{-26}$ and \eqref{hit} holds
+for every promised input, the label problem has a
+polynomial-size many-one reduction to Statistical
+Difference, using the two samplers and $\alg$.
+It suffices to have polynomial-size classical
+sampling circuits to inverse-exponential precision
+for $P_j$ and a polynomial-size classical randomized map.
+\end{theorem}
+
+Statistical Difference asks whether two given sampling
+circuits have output distance greater than $2/3$ or
+less than $1/3$. It is complete for statistical zero
+knowledge by \sv{13}{Sahai and Vadhan, Theorem 3.1}.
+We give the reduction including the numerical gap.
+With advice for the row pair and map this is a
+\emph{nonuniform} reduction. Only a uniform construction
+would give the usual uniform class inclusion directly.
+
+\status{Why this matters}
+With the project's proof-length premise, sufficiently
+separated endpoint distributions of the right kind
+must occur. Thus the proposed map cannot start from
+an arbitrary worst-case hard problem unless it also
+admits such reductions. A hard problem already given
+in terms of statistical distance is a natural first
+candidate. The reverse construction is open.
+
+\newpage
+\section{Amplifying the part lying under a reference law}
+Fix $C$, and abbreviate $Q=Q_C$. Write $m=5$ and
+let $a$ be the probability of at least three successes
+in five independent trials of success probability $.6$.
+Then
+\[
+        a=10(.6)^3(.4)^2+5(.6)^4(.4)+(.6)^5
+                                                    =.68256 .
+\]
+Our two sampling procedures will involve a flag and
+five outputs in the original alphabet. Put $D=2^{14}$.
+
+\begin{enumerate}
+\item In the first procedure draw the live flag with
+probability $1/D$. If live, use five independent
+samples of $Q$. Otherwise give a fixed dummy output
+with the other flag.
+\item In the second procedure always use the live flag.
+Choose a uniform three-element subset of the five
+positions. In those positions use fresh draws of
+$P_0$ and in the two others use fresh draws of $Q$.
+Call the resulting unflagged law $\mix$.
+\end{enumerate}
+All calls to $Q$ are independent executions on the
+same $C$. The overlap of the two procedure outputs,
+one minus their variation distance, is
+\begin{equation}\label{overlap}
+             \frac1D\sum_{\mathbf y}
+               \min\{Q^{\otimes5}(\mathbf y),D\mix(\mathbf y)\}.
+\end{equation}
+
+\paragraph{Label zero.}
+For $A=\{y:Q(y)\le10P_0(y)\}$, summation over the
+complement gives $P_0(A)\ge.9$. Hence $Q(A)\ge.6$.
+With probability at least $a$ in $Q^{\otimes5}$ at
+least three entries lie in $A$. For any such output,
+the term of $\mix$ using three of these positions
+has weight at least
+\[
+           \binom53^{-1}10^{-3}Q^{\otimes5}(\mathbf y)
+                      \ \ge\ D^{-1} Q^{\otimes5}(\mathbf y).
+\]
+Thus \eqref{overlap} is at least $.68256/D$.
+No efficient procedure for recognizing $A$ has been used.
+
+\newpage
+\paragraph{Label one.}
+Let $\delta_0=2^{-26}$. By the variation assumption
+there is an event $B$ such that $P_1(B)\ge1-\delta_0$
+and $P_0(B)\le\delta_0$. Consequently $Q(B)\ge.6$.
+Let $E$ be the event of at least three entries in
+$B$. Its probability under $Q^{\otimes5}$ is at
+least $a$. Under $\mix$, one of the three $P_0$
+entries must then be in $B$. Thus $\mix(E)\le3\delta_0$.
+Split \eqref{overlap} between $E$ and its complement
+to get the upper bound
+\[
+         \frac{1-a+3D\delta_0}{D}
+               <\frac{.319}{D}.
+\]
+This is where using three positions out of five
+matters. A single sample would give $.6$ versus
+roughly $.4$ in the numerators. The desired separation
+between one distance threshold and the square of the
+other would not follow.
+
+\paragraph{Two constant thresholds.}
+A finite-coin implementation can keep the error
+in each distance below $.0001/D$. Indeed replace
+each draw from $P_0$ and the ten-way choice by
+bounded-coin samplers at sufficient precision. The
+map itself is an ordinary finite circuit. For all
+large sizes the two resulting distances satisfy
+\[
+   \text{label zero}\ \Longrightarrow\ t<A_0=1-.68/D,\qquad
+   \text{label one}\ \Longrightarrow\ t>B_0=1-.32/D .
+\]
+In particular $A_0<B_0^2$. Both thresholds are fixed
+rationals and the gap is independent of the problem
+size. The conversion on the next page has large
+absolute constants. It is an asymptotic complexity
+argument only.
+
+\status{Why the output input is fixed}
+If the hitting property holds only after averaging
+over $C$ under each label, the law for a single
+promised $C$ may have no such guarantee. Five independent
+draws of a hidden labeled input are not available
+at a given decision instance. The theorem concerns
+the worst-case version of the map.
+
+\newpage
+\section{An explicit reduction to the standard thresholds}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $U,V$ be the two finite sampling laws just
+constructed. If their distance is $t$, draw $l$
+independent label bits conditioned on their parity
+being $j$, using the first $l-1$ fair bits and
+computing the last. Draw independently from $U$ or
+$V$ at each bit. The two parity laws have distance
+$t^l$. Indeed the difference of the laws is
+$2^{1-l}(U-V)^{\otimes l}$ and the sum of absolute
+values multiplies under tensor powers.
+
+Take $s=\lceil 6 B_0^{-2l}\rceil$ independent copies
+of the entire parity experiment under the same label.
+For the close case, a hybrid bound gives distance
+at most $sA_0^l$. Choose the fixed integer $l$ large
+enough that this is below $1/3$, possible since
+$A_0/B_0^2<1$. In the far case some event on a
+single parity experiment has probability difference
+larger than $B_0^l$. On $s$ trials, thresholding its
+empirical frequency halfway between the two means
+makes each error at most $\exp(-s B_0^{2l}/2)$ by
+Hoeffding. The product distance thus exceeds
+$1-2e^{-3}>2/3$. This test only bounds the distance.
+It need not be computed by the sampling circuits.
+
+The pair of product circuits is the required
+Statistical Difference instance. Their description
+is produced from $C$ by hardwiring it into the
+copies of $\alg$ and adding the sampling and parity
+logic. The constants can be fixed in advance.
+This is the elementary polarization method of
+\sv{14}{Sahai and Vadhan, Section 3.2}, here with the
+precise thresholds checked above.
+\end{proof}
+
+The proof uses classical sampling maps for the reduction
+to classical $\SD$. The
+\co{3}{local variance argument} works with quantum
+decision algorithms too. No conversion of arbitrary
+quantum sampling circuits to classical samplers follows.
+
+\newpage
+\section{Why separated rows occur in the application}
+Use the exact convention of the \co{2}{map theorem}.
+At even $n\ge26$ take all positive Toffolis on three
+distinct wires with unordered controls and rightmost-first
+products. Set $M=2n^4+5$, $T=M^3$, $b=M^2$, $k=n$.
+The kernel $K$ holds with probability $1/2$ and otherwise
+uniformly redraws a uniform nonwrapping window of length
+four at its old product, including self. Use iid uniform
+starts and choose $u,v$ as endpoints after $2kb$ attempts.
+Put $P_u=K^b(u,\cdot)$ and define $P_v$ similarly.
+
+\begin{proposition}\label{mass}
+Assume the project's
+\href[page=8]{second.pdf}{statistical lower bound}
+from the almost-everywhere proof-length premise and
+the project word lemmas. For every fixed $\xi>0$
+and all sufficiently large widths,
+\[
+   \Pr_{u,v}[\TV(P_u,P_v)\ge1-2^{-26}]>2^{-n^\xi}.
+\]
+The same conclusion holds with $2^{-26}$ replaced
+by $n^{-a}$ for any fixed $0<a<1$.
+\end{proposition}
+\begin{proof}
+Suppose the probability is at most the right hand
+side at arbitrarily large widths. Use the
+\co{11}{common-mass comparison} at these widths for
+every score in $[0,1]$. It bounds the squared mean
+difference by $C_*$ times the sum of endpoint variances
+except on the stated event, where
+$C_*=2^{27}$ or $2n^a$. Use this in the proof of
+\co{4}{Lemma 3} with $\eta=2^{-n^\xi}/2$.
+Since $k=n$ and $r=M$, eventually $k>2C_*$ and
+$(r-k)/C_*$ grows as a positive power. The
+\co{5}{growth bound} and \co{6}{mark comparison}
+give statistical B error at most $2^{-n^\gamma}$
+for some fixed $\gamma>0$ on these widths. This
+contradicts the indicated lower bound at exponent
+$\gamma/2$.
+\end{proof}
+
+\newpage
+\section{Implications for choosing an independent assumption}
+Under Proposition~\ref{mass}, suppose the
+\co{2}{worst-case map property} holds except on a
+fraction $2^{-n^\tau}$ of pairs. Take $\xi<\tau$.
+For every sufficiently large even width some
+statistically separated pair has a map. Its two words
+and the circuit description are polynomial-size advice
+before the reduction input is given. Theorem~\ref{main}
+therefore gives a nonuniform many-one reduction of
+the source promise to ordinary Statistical Difference
+at these sizes. This conclusion needs no hardness
+assumption about the source itself.
+
+\paragraph{The independent hypotheses are different.}
+The almost-everywhere proof-length premise requires,
+for each fixed $a$, contradictions at every sufficiently
+large size budget $m$ with no refutation of size $m^a$
+in the project's local calculus with extensions.
+It is used here to force separated pairs.
+The \co{1}{positive implication to B} uses only the
+independent hardness of the decision source and the
+map. It does not use this proof-length premise.
+
+\paragraph{A specific question.}
+One can take the source to be Statistical Difference
+itself and assume that no circuits of size $2^{n^\sigma}$
+for some $\sigma>0$ solve every promised instance of
+size at most $n$ at sufficiently large sizes.
+The remaining map is a randomized procedure taking
+descriptions of two sampling circuits to a word.
+For nearby output laws it must hit every large set
+of the first endpoint distribution. For far laws
+it must hit every large set of the second.
+The map can depend on the pair of words, which is
+fixed before the two circuits are supplied.
+
+Our necessary condition explains why that source is
+compatible with the complexity restriction. It gives
+no construction of the map. In particular neither
+a reduction \emph{to} Statistical Difference nor
+the \href{single.pdf}{worst-case majority result}
+on selected triples of wire records supplies the
+required randomized procedure on typical pairs.
+\end{document}

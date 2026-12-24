@@ -1,0 +1,313 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}How much does the encoding of the tape matter?}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\ta}[2]{\href[page=#1]{tapes.pdf}{#2}}
+\newcommand{\co}[2]{\href[page=#1]{cover.pdf}{#2}}
+\newcommand{\distv}{\operatorname{dist}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\Walk}{\mathsf{Walk}}
+\newcommand{\sfG}{\mathsf G}
+\newcommand{\sfH}{\mathsf H}
+\begin{document}
+{\LARGE\bfseries\color{ink}How much does the encoding of the tape matter?\par}
+{\large A limitation for fixed families of changes to the generator output\par}
+
+\status{Question}
+The \ta{1}{one-tape condition} asks for a small circuit
+permuting a generator tape so that a walk from one
+word shares some probability mass with the ordinary
+walk from another word. Could an arbitrary secure
+generator work with suitably chosen affine changes,
+including all XOR shifts?
+
+\begin{theorem}\label{top}
+Fix any polynomial size bound $s(n)$. Given an
+efficient length-doubling generator secure at
+polynomial size with stretched-exponentially small
+gap, there exists a nonuniform polynomial-size
+length-doubling generator with the same type of
+security and the property below. It can be injective
+if the starting generator is injective.
+
+For \emph{every} word $u$ and \emph{every} permutation
+$\Phi$ with forward size at most $s(n)$, the endpoint
+law using $\Phi$ after this generator is within
+$2^{-\Omega(L)}$ of the endpoint law on a uniform
+binary tape at $u$, where $L$ is the tape length.
+The bound is statistical.
+\end{theorem}
+
+One may choose $s(n)$ to include all affine
+permutations together. Under the separate
+\ta{10}{statistical obstruction}, no such family
+supplies the needed $4/n$ overlap for this encoding.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{Order of quantifiers.} The encoding may
+depend on the size bound. The theorem does not
+give one efficient generator for which every polynomial
+bound fails. A larger circuit can undo the encoding.}}
+\end{center}
+
+This is an obstacle to deriving the sufficient
+condition from a security guarantee alone with
+a preassigned size bound. It gives no evidence of
+a predictor for the original B experiment.
+
+\newpage
+\section{Setup and the encoding}
+For even $n\ge26$ use $d=n\binom{n-1}{2}$ positive
+Toffolis with distinct wires and unordered controls.
+Words have length $M=2n^4+5$ with rightmost-first action.
+The kernel $K$ holds with probability $1/2$ and otherwise
+redraws a uniform nonwrapping window of length four
+uniformly at its full product including self.
+Take $b=M^2$ and $L=2b(n^2+1)$.
+Use the \ta{2}{specified modular tape implementation}
+and let $\Walk(u,t)$ denote its result. For $U_j$
+uniform on $j$ bits, $\Walk(u,U_L)$ has variation
+error bounded by $b(M-3+d^4)2^{-n^2}$ relative
+to $K^b(u,\cdot)$. The number of observations is
+$D=d^M=2^{o(L)}$.
+
+Write $p=\lfloor L/4\rfloor$, $m=L/2-p$ and
+$R=L-p=2m+p$. Use a generator
+$G:\bin^m\to\bin^R$. It can be obtained from a
+length-doubling generator, first doubling $m$ bits,
+then doubling the first $p$ output bits and retaining
+the other $2m-p$ bits. These two steps preserve
+injectivity when both functions are injective.
+A two-term hybrid gives the stated security because
+on uniform intermediate bits the last $2m-p$ bits
+are independent of the first $p$. Here we assume
+the underlying generator's quantitative security
+at both seed lengths against nonuniform polynomial
+size. All lengths are polynomially related.
+
+For a fixed function $h:\bin^p\to\bin^R$ define
+\[
+             \sfG_h(a,z)=(a,G(z)\oplus h(a)).
+\]
+The seed length is $p+m=L/2$. For any fixed
+polynomial-size $h$, uniform independent $a,z$
+give the required pseudorandomness. Given the
+challenge for $G$, sample $a$ uniformly, mask
+the challenge and pass the result to the test.
+Masking a uniform string produces exactly the
+uniform output on $L$ bits. This is a security
+preservation proof for classical tests or quantum
+tests of these classical strings. The postprocessing
+is an involution, so it preserves injectivity as well.
+
+\newpage
+\section{Choose one function for all small circuits}
+View $\bin^R$ as a field with $2^R$ elements by
+a polynomial basis. Fix distinct field points
+for the $2^p$ possible inputs by padding with zeros.
+At those points evaluate a uniformly random polynomial
+of degree below $2q$, with $q$ specified below.
+Call this random function $h$. Its values at any
+at most $2q$ distinct arguments are independent
+uniform strings. Indeed interpolation at those points
+gives a surjective linear map on the coefficient
+vector, so every vector of evaluations has the
+same number of preimages. For polynomial $q$ its
+evaluation has polynomial size, with a field basis
+and coefficients fixed by advice.
+
+For any fixed deterministic map $F$ from $L$ bits
+to an alphabet of size $D$ and any value $y$, define
+\[
+  X_a(h)=\Pr_z[F(a,G(z)\oplus h(a))=y],\qquad
+  Z_a=X_a-\E_h X_a .
+\]
+Then $|Z_a|\le1$ and the $Z_a$ are $2q$-wise
+independent. Averaging $\E_h X_a$ over $a$ gives
+$\Pr[F(U_L)=y]$, even without injectivity or any
+complexity bound on $G$. Set $N=2^p$.
+
+Expand the $2q$th moment of $\sum Z_a$. Index tuples
+with an entry appearing exactly once contribute zero.
+A remaining tuple uses at most $q$ distinct entries.
+Assigning at most $q$ labels from $N$ and picking
+one of them at each position gives the upper bound
+$N^q q^{2q}$ on the number of such tuples, allowing
+unused labels. Consequently
+\[
+ \Pr_h\!\left[\left|N^{-1}\sum_a Z_a\right|>N^{-1/4}\right]
+                   \le q^{2q}N^{-q/2}.
+\]
+This fully statistical estimate controls the mass
+of one point of the output. It does not involve
+efficient distinguishers for that output.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{top}]
+Take the maps $t\mapsto\Walk(u,\Phi(t))$ for
+each $u$ and each circuit $\Phi$ of the specified
+size, including circuits that are not bijections.
+Descriptions of $L$-input, $L$-output Boolean
+circuits of size at most $s$ over a fixed finite
+basis have length at most
+$B=C(s+L+1)\lceil\log_2(s+L+2)\rceil$ for a fixed
+$C$ by explicitly listing predecessor indices.
+We may increase $B$ to absorb encoding delimiters.
+There are at most $2^B D^2$ triples of a circuit,
+word and output value.
+
+Choose $q=\lceil B+2M\log_2 d+1\rceil$.
+The union bound on the preceding page is strictly
+below one for all large widths since
+$\log q=O(\log n)$ and $p$ grows as a positive
+power of $n$. Thus one $h$ works simultaneously
+for every triple. Its description and evaluation
+cost are polynomial in $n$. For every retained
+map $F$,
+\[
+      \TV(\Law(F(\sfG_h(U_{L/2}))),\Law(F(U_L)))
+                  \le D 2^{-p/4}/2=2^{-\Omega(L)} .
+\]
+If $\Phi$ is a permutation, $F(U_L)$ has exactly
+the uniform-tape endpoint law at the original $u$.
+This proves the claim.
+\end{proof}
+
+\paragraph{Consequences.}
+The circuit class can include every affine permutation
+by choosing $s(n)$ a sufficiently large multiple of
+$L^2$. The choice of $\Phi$ can then depend on both
+words \emph{and on the published coefficients} of
+$h$. This strengthens the average over affine maps
+in the \ta{9}{one-tape note} for a specially chosen
+generator. A similar union bound works for any
+preassigned family of at most $2^{\poly(n)}$ maps
+indexed independently of $h$. The family size must
+be known when selecting the amount of independence.
+
+\newpage
+\section{Implication for overlap and the open case}
+In the \ta{3}{overlap question} choose $u$ iid and
+$v$ by $2nb$ ordinary attempts. The required overlap
+of the changed row from $u$ with $P_v=K^b(v,\cdot)$
+is at least $4/n$ except on a stretched-exponentially
+small set of pairs. For our encoding, a positive
+answer restricted to the given size bound would
+imply $\ov(P_u,P_v)\ge3/n$ except on that set.
+Indeed both the statistical error of Theorem~\ref{top}
+and the binary-tape error together are below $1/n$.
+
+The \ta{10}{common-mass variance argument} now gives
+statistical B at $T=M^3$. Under the
+\href[page=8]{second.pdf}{project proof-length
+premise and word lemmas}, this is impossible.
+With only $\NP\ne\coNP$ and the relevant project
+lemmas, the lower bound is available at infinitely
+many widths, which already excludes an eventual
+claim. The generator statement itself makes no
+assumption about refutation lengths.
+
+\paragraph{The quantifier that remains.}
+For a fixed generator the allowed permutation may
+have \emph{any} polynomial size. The inverse mask
+$t=(a,z')\mapsto(a,z'\oplus h(a))$ has polynomial
+size too. Any successful transformation for
+$(a,G(z))$ can therefore be used on $\sfG_h$ by
+first undoing the mask. Conversely any transformation
+for $\sfG_h$ can be used after that same mask on
+$(a,G(z))$. The finite size obstruction must not
+be promoted to an obstruction for an unrestricted
+polynomial bound.
+
+\paragraph{A separate statement for arbitrary source laws.}
+If the generator need not have an efficient description,
+one can defeat every polynomial size simultaneously.
+For example choose a uniform injection of $2^{L/2}$
+seeds into $L$-bit strings. For each fixed indicator
+of an endpoint and forward circuit the empirical
+frequency is sampling without replacement from a
+binary population. The next page gives a direct
+argument making the quantifiers explicit.
+
+\newpage
+Draw $2^{L/2}$ independent uniform strings initially.
+With probability bounded below by an absolute
+constant all are distinct. Indeed for $N'=2^{L/2}$
+the probability is
+\[
+    \prod_{j=0}^{N'-1}(1-j/(N')^2)\ge
+       \exp\left(-2\sum_{j=0}^{N'-1}j/(N')^2\right)\ge e^{-1}.
+\]
+For each word, output and Boolean forward circuit
+of size at most $2^{L/16}$ use Hoeffding at precision
+$2^{-L/8}$ on these samples. The failure probability
+is at most $2\exp(-2\cdot 2^{L/4})$, before taking
+a union over at most $D^2 2^{O(L2^{L/16})}$ choices.
+This union costs $o(1)$ in probability. At the same
+time impose that precision for the acceptance means
+of all size-$2^{L/16}$ tests over the chosen finite
+circuit basis. Their number has the same exponential
+bound. Hoeffding applies to their acceptance means
+in $[0,1]$ even for quantum tests of classical inputs.
+
+Thus some injection satisfies both security and the
+statistical estimate even at these sizes. This proves
+that pseudorandomness viewed solely as an inequality
+for tests, allowing arbitrary source laws, cannot
+certify the efficient-overlap requirement under the
+separate statistical obstruction. The injection
+may require a very large lookup table. This second
+argument is \emph{not} a generator construction in
+the usual efficient sense.
+
+\paragraph{Research consequence.}
+The open question must make use of additional
+structure of the specific generator and of the
+Toffoli walk if it is to be resolved by this route.
+Measurements on random affine permutations alone
+cannot settle the existential question for a
+specific generator. The result does not charge
+an obstruction to other approaches to B, in
+particular the \co{1}{constant-error map} with
+a worst-case decision problem.
+\end{document}

@@ -1,0 +1,474 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}How much of a true first move can be learned?}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\eqc}{\mathrel{\simeq_c}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\gain}{\mathcal G}
+\newcommand{\reg}{\mathcal D}
+\newcommand{\step}{\mathcal U}
+\newcommand{\prev}[2]{\href[page=#1]{../20261222-125453-distance-search-and-decision/transfer.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}How much of a true first move can be learned?\par}
+{\large From path hardness to a lower bound for prediction\par}
+
+\status{Author result for review}
+Run the ordinary walk for $t+1$ attempts from a uniform
+word $X$. Give the first and last words $X,Y$. Ask for a
+probability distribution on the actual first move. Compare
+it with simply using the known transition probabilities
+from $X$ and ignoring $Y$.
+
+Write $H_t$ for the entropy in bits of the endpoint after
+$t$ attempts given the start, averaged over the iid start.
+For a forecast $q$, let $\gain_t(q)$ be its expected gain
+in log score over the known transition probabilities.
+There is an exact decomposition
+\[
+  \boxed{\quad H_{t+1}-H_t=\gain_t(q)+\reg_t(q).\quad}
+\]
+The left side is what an unrestricted observer can gain.
+The nonnegative remainder $\reg_t(q)$ is the average
+relative entropy from the true posterior to the forecast.
+
+\begin{itemize}
+\item \textbf{Assumption B is equivalent to}
+$\gain_T(q)\le 2^{-n^\gamma}$ for every efficient forecast,
+with the usual stretched-exponential quantifiers. It says
+that essentially all available gain at that time is
+computationally inaccessible.
+\item \textbf{One-wayness of the path sampler implies}
+that for every efficient family $(q_t)$,
+\[
+                 \sum_{t=0}^{T-1}\reg_t(q_t)=\omega(\log n).
+\]
+The lower bound holds on the original iid trajectory laws.
+It is also conditional on a specific robust worst-case
+hypothesis by a prior transfer result.
+\end{itemize}
+
+The second statement proves a shortfall somewhere on the
+trajectory. It leaves open \emph{where} and \emph{how
+much of the available gain} it accounts for. A small
+improvement over the prior can coexist with a large shortfall.
+
+\newpage
+\section{Setup}
+Use even $n\ge26$, $d=n\binom{n-1}{2}$ positive Toffolis
+with distinct wires and unordered controls, products acting
+rightmost first on all states, $M=2n^4+5$, $w=M-3$ and
+$T=M^3$. Write $\pi$ for the iid uniform word law.
+An ordinary attempt $K$ holds with probability $1/2$.
+Otherwise it chooses a uniform nonwrapping window of length
+four and redraws uniformly among all ordered quadruples of
+the same product, including self. The resulting symmetric
+kernel preserves $\pi$. Write $\mu_t(x,y)=\pi(x)K^t(x,y)$.
+
+For an input $x$ use the alphabet $\step(x)$ consisting
+of a hold and all pairs of a window and an allowed
+replacement. Write $p_x$ for the prior. It gives the hold
+probability $1/2$ and each pair probability $1/(2wc)$,
+where $c$ is the product-class size of its window.
+Write $x^u$ for the next word. There are at most
+$1+wd^4$ alternatives, enumerable in polynomial time.
+Products are compared on at most 24 affected wires.
+
+Draw $X\sim\pi$, $U\sim p_X$ and $Y\sim K^t(X^U,\cdot)$.
+Let $\widetilde U$ be an independent fresh draw from $p_X$
+given $X$. At each supported pair write
+\[
+        a_t(u\mid x,y)=
+        \frac{p_x(u)K^t(x^u,y)}{K^{t+1}(x,y)} .
+\]
+An efficient forecast is a polynomial-size circuit giving
+a polynomial-bit rational probability vector $q(\cdot\mid x,y)$
+on $\step(x)$, possibly randomized. Define
+\begin{align*}
+ \gain_t(q)&=\E\log_2\frac{q(U\mid X,Y)}{p_X(U)},\\
+ \reg_t(q)&=\E\KL_2\big(a_t(\cdot\mid X,Y)\,\|\,q(\cdot\mid X,Y)\big).
+\end{align*}
+The expectations include the private coins of the forecast.
+A zero on a possible true outcome gives infinite shortfall.
+We may mix in $2^{-n^2}$ of the prior, losing at most
+$O(2^{-n^2})$ bits of gain for a finite forecast.
+
+\newpage
+\section{The single-time equivalence}
+Assumption B compares $(X,I,Y)$ with an iid $X$, an
+independent uniform window $I$ and $T$ ordinary attempts
+from $X$ or from a compulsory redraw there. The mark and
+both words are public. Use $\eqc$ for acceptance gaps
+at most $2^{-n^\gamma}$ for some fixed positive $\gamma$,
+for each nonuniform polynomial size eventually at every
+even width. Allow the exponent to decrease in reductions.
+Classical or quantum circuits on classical strings are
+treated separately. Use clean ancillas, and classical
+readout for probability vectors and tests.
+
+\begin{theorem}\label{prediction}
+B is equivalent to each of the following.
+\begin{enumerate}
+\item At $t=T$,
+$(X,U,Y)\eqc(X,\widetilde U,Y)$.
+\item At $t=T$ every efficient forecast has at most
+stretched-exponentially small positive log-score gain.
+\item The comparison in part 1 holds for an entire
+polynomial-length initial segment of the walk followed by
+$T$ ordinary attempts. Give the segment as sampled, or
+replace it with an independent ordinary segment from the
+same start. Keep both endpoints of the full walk.
+\end{enumerate}
+In part 1 the next word alone can replace the move.
+\end{theorem}
+
+\begin{proof}
+Put $m=\mu_T$ and $m'=\mu_{T+1}$. In the real triple the
+hold branch has pair law $m$, and the nonhold branch with
+window $i$ has the first word of $m$ redrawn at $i$, by
+symmetry. In the independent triple both branches have
+pair law $m'$. Thus part 1 implies B by testing the hold
+and the nonhold branches separately with their proper
+marks and comparing both with $m'$. Each costs a factor two.
+
+Conversely, B hides the compulsory redraw at each fixed
+window $i$, by restricting to that mark at cost $w$.
+In particular $m\eqc m'$. On the real nonhold branch
+replace the generating word by the result of a fresh
+compulsory redraw in the representation with $m$.
+More explicitly, given the remote word and original
+generating word, the reported start is a fresh redraw of
+the generating word. This pair of neighboring words has
+the same computational law if we redraw the generating
+word too, independently at that window. This uses B by
+postprocessing the one original word into a pair with a
+fresh neighbor. Afterward the two redraws are exchangeable,
+and the move is the second quadruple. The new start has
+pair law $m$ redrawn at $i$, hence is hidden relative to
+$m'$. This gives part 1. Sampling the move given the two
+successive words needs only the weights $p_x(u)$ of
+moves giving those words and is independent of the remote
+word. This proves the next-word version.
+
+For part 3, replace the displayed moves from right to left,
+each time sampling the entire displayed suffix independently
+from the updated state. For a segment of length $L$, at
+position $j$ the true earlier history is available by
+running $j-1$ ordinary attempts backward from a stationary
+word. Symmetry gives this law, including moves by conditional
+sampling. At this position the remote lag is $T+L-j$.
+The part 1 bound transfers forward by taking $L-j$ extra
+attempts at the remote word. These hybrids prove part 3,
+and length one gives the converse.
+
+\newpage
+\paragraph{The forecasting comparison.}
+For a positive forecast the expectation of the same log
+ratio under the independent law is
+$-\E\KL_2(p_X\|q)\le0$. After smoothing, the log ratio
+has polynomial range and can be evaluated to $2^{-n^2}$
+accuracy in polynomial time. For instance, extract a
+binary exponent and use the series for
+$2\operatorname{arctanh}((z-1)/(z+1))$ on $1\le z\le2$.
+Scaling the ratio's logarithm to $[0,1]$ makes it an
+acceptance probability. Thus part 1 implies part 2.
+
+For the converse take a test $f$ for part 1 with positive
+gap $\delta$, flipping its sign if needed. On $x,y$ run
+it for all $u$ with independent coins, giving bits $f_u$,
+and let $m_f=\sum p_x(u)f_u$. Set
+\[
+                 q(u)=p_x(u)\{1+\eta(f_u-m_f)\}.
+\]
+This is a distribution for $0\le\eta\le1/2$.
+As $\ln(1+z)\ge z-z^2$ for $|z|\le1/2$, its expected
+gain in bits is at least $(\eta\delta-\eta^2)/\ln2$.
+A dyadic $\delta/4<\eta\le\delta/2$ can be advised with
+polynomial bit length for every gap relevant to the
+stretched-exponential comparison. This proves part 1.
+\end{proof}
+
+\section{An exact relative search benchmark}
+There is a second experiment using \emph{independent}
+uniform words $X,Y$. After seeing both, choose one legal
+move $u$ from $X$, then continue honestly for $T$ more
+attempts. Win if the final word equals the prescribed $Y$.
+Write $D=d^M$. Ignoring $Y$ gives success $1/D$.
+For any rule $q$ of choosing this first move,
+\[
+  D\Pr[\mathrm{win}]
+  =\sum_{x,y,u}\pi(x)q(u\mid x,y)K^T(x^u,y)
+  =\E_{\rm real}\frac{q(U\mid X,Y)}{p_X(U)} .
+\]
+Under the independent-move triple the same ratio has mean
+one. It is at most $2wd^4$. It can be tested after scaling
+even for a rule that only samples a move, by checking a
+fresh guess for equality and weighting by the reciprocal
+prior. Conversely the tilted forecast just constructed has
+$D\Pr[\mathrm{win}]=1+\eta\delta$ with $\eta=1$ allowed
+for this purpose. Hence B is equivalent to a bound
+$D\Pr[\mathrm{win}]\le1+2^{-n^\gamma}$ for every efficient
+first-move rule, with the usual quantifiers.
+
+For $L$ controlled moves followed by $T$ honest ones the
+same proof uses part 3 and a ratio bound $(2wd^4)^L$.
+Thus B suffices for $L\le n^\alpha$ for some sufficiently
+small fixed $\alpha>0$, by decreasing the exponent. The
+reverse includes a single move. All random draws may use
+error at most $D^{-1}2^{-n^2}$ in total at polynomial cost,
+as $\log_2 D=M\log_2 d$. The \emph{relative} bound on
+success matters. Ordinary negligible success on independent
+words would give no such conclusion.
+\newpage
+\section{A quantitative reduction from path hardness}
+All entropies are in bits. The unrestricted gain
+$I_t=\E\log_2(a_t(U\mid X,Y)/p_X(U))$ satisfies
+\[
+             I_t=H_{t+1}-H_t=\gain_t(q)+\reg_t(q).
+\]
+Indeed the likelihood formula on page~2 gives the
+difference of entropies since the first successor is
+again stationary. The other equality adds and subtracts
+the forecast log probability. By conditioning and the
+Markov property $I_t$ is nonincreasing, so $I_T\le
+M\log_2(d)/(T+1)$.
+
+For an integer $L\ge1$ sample a stationary ordinary walk
+of length $L$, with start $X$ and endpoint $Y$. Write $p_L(s)$
+for the maximum success of a size-$s$ solver given $X,Y$
+and asked to produce \emph{any} path of at most $L$ legal
+four-slot substitutions. Holds can be appended.
+
+\begin{theorem}\label{path}
+For any polynomial $L$ and efficient family of forecasts
+$q_0,\ldots,q_{L-1}$, at polynomially increased circuit
+size $s'$,
+\[
+           p_L(s')+2^{-n^2}\ \ge\
+                     2^{-\sum_{t=0}^{L-1}\reg_t(q_t)} .
+\]
+This holds separately for classical and quantum circuits.
+A family may use a different advised circuit at each lag.
+\end{theorem}
+\begin{proof}
+Consider two joint laws with the same true endpoints.
+In one, the moves have their exact conditional law.
+In the other use the forecast for the remaining lag $t$
+at the current word and the specified endpoint, then
+update the current word. Use fresh forecast coins at each
+step. In the first law adjoin independent coins with the
+same conditional distribution, including any measured
+outputs of a randomized forecast at that state.
+
+Given the history in the first law, the next move has
+posterior $a_t$ by the Markov property. At a given time
+the current word and remote endpoint have the stationary
+pair law at distance $t+1$. The chain rule for relative
+entropy from the first law to the second gives exactly
+$\sum_t\reg_t(q_t)$. This can also be seen by taking
+the expectation of the sum of the log ratios at the moves.
+
+The event of ending at the specified endpoint has
+probability one in the first law. If its probability
+under the second is $p$, the relative entropy is at
+least $\log_2(1/p)$, by the log-sum inequality on this
+event. Every success supplies a valid path. Capped
+sampling of polynomial-bit rational probabilities to
+total error $2^{-n^2}$ gives the stated size bound.
+For a quantum forecaster its classical probability-vector
+output may simply be measured at each stage.
+\end{proof}
+
+\paragraph{Consequences.}
+For $L=T$ the problem is equivalent to inversion of
+$F(X,r)=(X,\mathsf{Walk}(X;r))$ on the ordinary input
+law with the
+\href[page=2]{../20261222-125453-distance-search-and-decision/consequences.pdf}
+{direct tape convention}. Every legal step can be encoded
+on the first trial and the sampling discrepancy can be
+made at most $2^{-n^2}$. Strong one-wayness therefore
+implies the second assertion on page~1. More quantitatively,
+success at most $2^{-h}$, with $1\le h\le n^2$, forces
+average shortfall at least $(h-1)/T$ for a uniform random
+lag in $\{0,\ldots,T-1\}$. This is a lower bound against
+accurate prediction of a real transition. No planted
+block, hidden Boolean formula or altered endpoint law
+is required.
+
+Since $\sum_{t<T} I_t=H_T$, the same result gives
+\[
+            \sum_{t<T}\gain_t(q_t)
+                   \le H_T+\log_2(p_T(s')+2^{-n^2}).
+\]
+In particular a single forecast at lag $T$ extends
+back to every earlier lag with the same gain by walking
+the remote endpoint forward privately. Hence
+\[
+  \gain_T(q)\ \le\
+         \frac{H_T+\log_2(p_T(s')+2^{-n^2})}{T}.
+\]
+This requires the success bound at the larger size
+including those independent continuations.
+\newpage
+\section{A worst-case input for the lower bound}
+Here is one way to state the premise without referring
+to prediction, the distribution of posterior labels or
+a solver on a random input. We use the classical
+\prev{19}{Definition 14 and Theorem 15 on robust histories}
+as a separate project dependency.
+
+Let $\Omega$ be all $d^M$ ordinary words. A layer consists
+of the disjoint four-slots for one position modulo four,
+with all four positions required to fit, leaving the other
+letters unchanged. Allow any equal-product redraws,
+including self. Take $n$ successive layers cycling through
+the four offsets.
+\begin{quote}
+For each polynomial-size deterministic path solver, every
+fixed $a\ge1$ and all sufficiently large even widths,
+consider \emph{every} subset $A_0\subseteq\Omega$ of size
+at least $d^M/n^a$ and \emph{every} sequence of excluded
+sets $B_1,\ldots,B_n$ with
+$\sum |B_j|\le |A_0|/\sqrt n$. Some allowed history starts
+in $A_0$, avoids $B_j$ at each layer $j$ and has endpoints
+on which the solver fails to give any legal path of length
+at most $2T$.
+\end{quote}
+This is a robustness hypothesis about worst-case histories
+after deletions. Its quantifiers, including a common bound
+over all circuits of a given polynomial size at a width,
+are essential. The cited theorem gives negligible $p_T$
+for classical circuits under this premise. Thus
+Theorem~\ref{path} supplies an average conditional
+log-score lower bound for real trajectories. The proof
+does not transfer the classical robustness premise to
+quantum circuits. The direct bound of Theorem~\ref{path}
+also applies with quantum path hardness as its input.
+
+\paragraph{A different sufficient input.}
+The \href[page=4]{../20261222-125453-distance-search-and-decision/blocks.pdf}
+{earlier shorter-word theorem} gives the same one-wayness
+conclusion from weak failure on the ordinary $n^3$-letter
+experiment at duration $n^6$ for classical proof search.
+This premise already concerns an average law.
+
+\newpage
+\section{Where a stronger theorem is needed}
+\paragraph{No trade between remote marginals.}
+For clarity, the path inequality also works with a partial
+trajectory. For $0\le a<b$ the sum of shortfalls from $a$
+through $b-1$ is the relative entropy cost of producing the
+first $b-a$ moves conditional on the endpoints at distance
+$b$. The last $a$ moves are unobserved. The event used on
+page~5 must then be replaced by an event holding on every
+correct \emph{prefix}. Existence of an $a$-move completion
+is one example. A bound for full path search cannot simply
+be substituted for a bound on such an event.
+
+\paragraph{How large a lower bound?}
+Even if the position of the shortfall were fixed at $T$,
+ruling out very good estimates would only bound
+$\reg_T$ from below by some positive amount. To deduce B
+from this argument we would need
+\[
+          \boxed{\quad \inf_q\reg_T(q)\ \ge\
+                I_T-2^{-n^\gamma} \quad}
+\]
+at every polynomial circuit budget. That is a near-total
+loss of the available information. The path lower bound
+controls a sum, with no such saturation guarantee.
+For example, on a binary posterior equal to $3/4$ on
+one half of the inputs and $1/4$ on the other, a forecast
+of $2/3$ and $1/3$ respectively has strictly positive
+shortfall and strictly positive gain over the fair prior.
+This is a numerical illustration of the inequalities.
+
+\paragraph{A quantitative link at the actual lag.}
+For the unrestricted version of the genuine-move
+comparison, total variation is
+$\E\TV(a_T,p_X)$. Pinsker's inequality gives
+$I_T\ge(2/\ln2)(\E\TV(a_T,p_X))^2$.
+The \href[page=7]{release.pdf}{nondeterministic lower-bound
+route} also applies to the actual move experiment directly,
+as shown next.
+
+\newpage
+\section{Statistical information at the original time}
+Let $g$ be the best unrestricted acceptance gap between
+$(X,U,Y)$ and $(X,\widetilde U,Y)$ at $t=T$.
+The first direction on page~3 gives an unrestricted
+marked B gap at most $4g$. Fix a position and any
+quadruple $v$. Restriction to its mark and its letters
+compares $v$ with its uniform product-class average,
+with its exterior still iid and public, at cost
+$w d^4$. Two equal-product quadruples therefore cost
+at most $8w d^4g$.
+
+Put an $m$-letter encoding in a fixed position, fill the
+other slots iid, and reveal these pads and the full result
+of $T$ attempts. Two such encodings joined by a path of
+length $H$ have release gap at most $8Hw d^m g$, by fixing
+the other $m-4$ letters at each edit and telescoping.
+A common release gives a polynomially verifiable certificate
+of functional equality by supplying both histories. Correct
+Boolean evaluation follows by undoing the public pads.
+Thus if some unsatisfiable verifier admits no such certificate
+against the matching zero circuit, then
+\[
+                  I_T\ \ge\
+           \frac{2}{\ln 2}\left(\frac{1}{8 Hw d^m}\right)^2 .
+\]
+The same conclusion holds if the verifier is chosen
+after examining the certificate system.
+
+Under the \href[page=7]{release.pdf}{specified worst-case
+nondeterministic lower bound} for unsatisfiability, and
+the project linear encoder with $m=O(S+1)$ and
+$H=2^k\poly(S,m)$ at format $S=O(k^{d_0})$, take
+$k=\lceil((2c+4)\log_2 n)^{1/\kappa}\rceil$ for a constant
+$c$ covering verification. The argument of the cited
+proposition gives
+\[
+           I_T\ge 2^{-O((\log n)^{1+d_0/\kappa})}
+\]
+at every sufficiently large even width. This leaves
+room for a substantial gap between unrestricted and
+efficient log scores. Its existence at $T$ is open.
+\end{document}

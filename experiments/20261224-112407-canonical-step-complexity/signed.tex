@@ -1,0 +1,742 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A comparison of two signed measures}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\co}[2]{\href[page=#1]{cover.pdf}{#2}}
+\newcommand{\ta}[2]{\href[page=#1]{tapes.pdf}{#2}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\SA}{\mathcal S}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\prg}{\mathsf G}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\TT}{\mathcal T}
+\newcommand{\W}{\mathcal W}
+\begin{document}
+{\LARGE\bfseries\color{ink}Comparing differences of endpoint laws\par}
+{\large Two sufficient conditions for the original marked step\par}
+
+\status{What changes}
+Fix an independent source with two distributions of
+inputs, such as a generator and uniform bits. Feed the
+input to a small circuit that outputs a word. We use
+only the \emph{difference} between its two output laws.
+They may have a large arbitrary part in common.
+We can add differences coming from many circuits with
+positive or negative weights.
+
+For a fixed pair of starts $u,v$, let $P,Q$ be their
+ordinary endpoint laws after $M^2$ attempts. The
+question is how well we can represent $P-Q$. There
+are two useful standards.
+\begin{enumerate}
+\item With an independent source secure even at
+stretched-exponential circuit size, a residual of
+total variation norm $1-16/n$ suffices. For a
+worst-case source there is a precise interpretation
+using \emph{arbitrary} statistical separators of
+$P,Q$ as oracles.
+\item With only a stretched-exponential security gap
+at polynomial size, use two combinations of
+differences. The first changes $P-Q$. The second
+changes the weights used in a sum of squares. A
+reduction of just $4/n$ from the maximum of one
+suffices. This includes the
+\ta{3}{previous tape condition}.
+\end{enumerate}
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.9\linewidth}{
+\textbf{Status.} Each implication to B is proved below.
+Finding the combinations for the Toffoli walk is
+open. Their definitions are statistical. No claim
+that either follows from source hardness alone
+is made.}}
+\end{center}
+
+We include dual formulas so that any proposed
+construction can be studied as a precise question
+about probability measures. The two comparisons
+use different quantitative assumptions.
+
+\newpage
+\section{Setup and the local goal}
+Take even $n\ge26$, $d=n\binom{n-1}{2}$ ordinary
+positive Toffolis with distinct wires and unordered
+controls. A word in $\W$ has $M=2n^4+5$ letters and
+acts rightmost first. Let $\pi$ be the iid uniform law,
+$w=M-3$ and $R_i$ the uniform redraw of the four-slot
+window starting at $1\le i\le w$, conditional on its
+full product, including self. Use
+\[
+  K=\tfrac12 I+\tfrac1{2w}\sum_i R_i,\quad
+  b=M^2,\quad k=n,\quad T=M^3,\quad
+  \lambda(u,v)=\pi(u)K^{2kb}(u,v).
+\]
+For a fixed pair put
+\[
+ P=K^b(u,\cdot),\quad Q=K^b(v,\cdot),\qquad
+ \delta=P-Q,\qquad B_*=P+Q .
+\]
+For a signed measure $\zeta$ of mass zero put
+$\norm{\zeta}_{\TV}=\frac12\sum_y|\zeta(y)|$.
+Write $\zeta f=\sum_y\zeta(y)f(y)$. The score $f$
+is the acceptance probability of a polynomial-size
+circuit on a word. Set
+\[
+  \Delta=Pf-Qf,\qquad V=\Var_P f+\Var_Q f .
+\]
+
+\paragraph{The local goal.}
+For some fixed $\tau>0$, except on $\lambda$ mass
+at most $2^{-n^\tau}$, show for every efficient score
+at any fixed polynomial bound at all large widths
+\begin{equation}\label{goal}
+          \Delta^2\le(n/2)V+2^{-n^\tau}.
+\end{equation}
+Use nonuniform classical or quantum circuits on
+classical inputs with a fixed gate basis and clean
+workspace. All data maps used below are classical.
+
+This suffices for B by the
+\co{4}{variance argument}. For clarity, B gives
+$X\sim\pi$, a uniform mark $I$ independent of $X$,
+and a complete word $Y$ from either $K^T(X,\cdot)$
+or $(R_IK^T)(X,\cdot)$. It requires absolute
+acceptance gap at most $2^{-n^\gamma}$ for some
+fixed $\gamma>0$ eventually at every polynomial size.
+There is no conditioning of $X$ on identity.
+
+\newpage
+\paragraph{Why the local goal suffices.}
+Expose $X,I$ and then the first $r=M$ blocks of
+$b$ attempts in a walk of $T+1$ attempts. Keep
+the last attempt private. Let $d_j$ be the expected
+squared change of the conditional acceptance mean of
+the B test on revealing block $j$. For $j>k$, fix the
+history through block $j-k-1$ with last word $z$.
+Run two independent continuations of $k$ blocks to
+$u,v$. After averaging over histories their law is
+$\lambda$ by reversibility. Use the score of the
+remaining $(r-j)b+1$ attempts from a proposed word,
+including the original $X,I$ in the advice. Then
+\[
+ \tfrac12\E\Delta^2=\sum_{i=j-k}^{j-1}d_i,
+                  \qquad \tfrac12\E V=d_j.
+\]
+These follow by conditioning at the two cuts and
+orthogonality of martingale differences. Therefore
+$\sum_{i=j-k}^{j-1}d_i\le(k/2)d_j+\eta$, where
+$\eta$ is stretched-exponentially small. A finite
+binary simulation of the score introduces at most
+$\poly(n)2^{-n^2}$ error by the
+\ta{2}{modular implementation}.
+
+For $B_j=\sum_{i=1}^k(i/k)d_{j-k-1+i}$,
+\[
+  B_{j+1}-B_j=d_j-k^{-1}\sum_{i=j-k}^{j-1}d_i
+                       \ge B_j/k-2\eta/k .
+\]
+Since $B_{r+1}\le1/4$ and $B_{k+1}\ge d_1/k$,
+$d_1\le (k/4)(1+1/k)^{-(r-k)}+2k\eta$.
+The variance from revealing the first attempt is
+at most $d_1$. Conditional on $X,I$, holding and
+selecting $I$ have chances $1/2,1/(2w)$ and leave
+exactly $T$ ordinary attempts. Comparing those events
+in the two-copy formula for variance gives a B gap
+at most $2\sqrt{wd_1}$.
+
+\paragraph{Quantifiers.}
+The good pairs must be chosen without reference to
+a score. The comparison may use an arbitrary
+description of a good pair as advice. A hard source
+at the appropriate size must therefore resist
+nonuniform circuits. We can decrease $\tau$ by a
+fixed factor to absorb polynomial losses in errors.
+\newpage
+\section{Total variation and an arbitrary decision source}
+Let $D_0,D_1$ be laws of polynomial length inputs.
+A map $F$ is a deterministic Boolean circuit of size
+at most $s(n)$ outputting a word, with $s$ a fixed
+polynomial. Fixing private coins gives such maps for
+randomized circuits as well. Define
+\[
+  \zeta_F=F_*D_0-F_*D_1,\qquad
+  \SA_A(D_0,D_1)=
+  \left\{\sum_F a_F\zeta_F:\ \sum_F|a_F|\le A\right\}.
+\]
+The coefficients may be real and need not be
+computed. $\SA_A$ is a compact convex symmetric set.
+It costs nothing to use a large number of terms.
+Only the sum of absolute weights enters.
+
+\begin{theorem}\label{variation}
+Let $A\ge1$ be polynomially bounded. Put $\rho=16/n$.
+Assume, at every sufficiently large even width, one
+of the following independent premises for fixed
+$\sigma>0$.
+\begin{enumerate}
+\item Average case. On $D_0,D_1$ every circuit of
+size $2^{n^\sigma}$ or less has gap at most
+$\rho/(4A)$.
+\item Worst case. For signed input classes $L_0,L_1$
+of a promise problem no circuit of that size gives
+the correct class with probability at least $2/3$
+on every promised instance.
+\end{enumerate}
+At all except a stretched-exponentially small
+$\lambda$ mass of pairs require
+\begin{equation}\label{tv}
+  \min_{\Gamma\in\SA_A(D_0,D_1)}
+           \norm{\delta-\Gamma}_{\TV}\le1-\rho .
+\end{equation}
+Use the fixed input laws in case 1. In case 2 require
+\eqref{tv} for \emph{every} choice of probability
+laws supported on $L_0,L_1$, respectively, at each
+retained pair. The coefficients and maps can depend on
+these laws. Then B holds.
+\end{theorem}
+
+Here and below constants stated as proportions of $n$
+are intended at sufficiently large $n$. An empty promise
+side cannot meet the worst-case hardness premise.
+
+\newpage
+\subsection{The statistical meaning of the condition}
+For $h:\W\to[0,1]$ put
+$J_D(h)=\max_F|\zeta_F h|$. The subscript $D$
+refers to both input laws. Then
+\begin{equation}\label{tvdual}
+ \min_{\Gamma\in\SA_A}\norm{\delta-\Gamma}_{\TV}
+   =\max_{0\le h\le1}\big\{\delta h-AJ_D(h)\big\}.
+\end{equation}
+Indeed, for each $\Gamma$ the maximum over $h$ of
+$(\delta-\Gamma)h$ is the positive mass of the
+difference. Exchange maximum and minimum by finite
+minimax, using the indicator functions and the signed
+extreme points $\pm A\zeta_F$. Convex mixtures of
+indicators give the whole cube.
+
+\begin{proposition}\label{sep}
+If \eqref{tv} holds, each table $h:\W\to[0,1]$
+with $\delta h\ge1-\rho/2$ admits a map giving
+$|\zeta_F h|\ge\rho/(2A)$. Conversely if each
+$h$ with $\delta h>1-\rho$ admits a map giving
+$|\zeta_F h|\ge\rho/A$, then \eqref{tv} holds.
+\end{proposition}
+\begin{proof}
+Use \eqref{tvdual}. For the converse use
+$\delta h\le1$ on the specified tables and the
+bound $1-\rho$ on every other table.
+\end{proof}
+
+Think of a call to a table as returning a fresh
+Bernoulli bit with success probability $h(y)$
+on argument $y$. Even a fractional table is allowed.
+No efficiency assumption is made on this oracle.
+The first statement uses just one call per mapped
+input. For worst-case hardness there is one more
+minimax step, because the useful map can depend
+on the two distributions of inputs.
+
+\paragraph{Example of slack.}
+Suppose two generated laws are
+$(1-\xi)R+\xi P,(1-\xi)R+\xi Q$ with $R$ arbitrary.
+A single coefficient $1/\xi$ represents the full
+difference, even when $R$ charges no valid endpoint
+from either start. No sampling access to $R$ alone
+is needed.
+
+\newpage
+\begin{lemma}\label{upgrade}
+Suppose \eqref{tv} holds for every pair of input
+laws on the two classes. Fix any $h$ with
+$\delta h\ge1-\rho/2$. There is a polynomial-size
+randomized procedure with oracle $h$ using one
+query and having an acceptance probability on
+\emph{every} $C_0\in L_0$ at least $\rho/(4A)$
+higher than on \emph{every} $C_1\in L_1$.
+Advice may depend on $h$.
+\end{lemma}
+\begin{proof}
+Allow $F$ followed by $h$, or by $1-h$. Use the
+difference of acceptance probabilities at $C_0,C_1$
+as the payoff. A distribution on pairs has two
+marginals $D_0,D_1$, and the payoff expectation
+depends just on them. Proposition~\ref{sep} gives
+a response with payoff at least $\rho/(2A)$.
+Finite minimax supplies a single distribution on
+signed maps with this guarantee on every pair.
+
+If input length is at most $q(n)$, take a power of
+two number of independent maps from this distribution,
+of order $(q+1)A^2/\rho^2$ with a large constant.
+Hoeffding's inequality and a union bound over the
+at most $2^{2q+2}$ pairs give a list losing at most
+$\rho/(4A)$ on every pair. Use uniform choice from
+the fixed list as advice. This costs polynomial size.
+The oracle is still called just once.
+\end{proof}
+
+\paragraph{Scope of the converse.}
+Conversely, an oracle reduction of this particular
+form with payoff at least $\rho/A$ for each
+$h$ with $\delta h>1-\rho$ implies \eqref{tv}
+for all input laws, by averaging and
+Proposition~\ref{sep}. Its output is the oracle bit
+or its complement after one map. This does not claim
+a characterization of general oracle reductions.
+
+The map mixture can depend on the entire separator,
+even if that separator uses a very large table.
+The list bound only charges for the number of inputs
+and the reciprocal payoff. It never uses the number
+of potential separators.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{variation}]
+Fix a good pair. Set $e=2^{-\lceil n^\alpha\rceil}$
+for $0<\alpha<\min(1,\sigma)$.
+Suppose
+\[
+           \Delta^2 > (8/\rho)V+e^2 .
+\]
+By complementing the score arrange $\Delta>0$.
+Put $t(y)=(f(y)-Qf)/\Delta$. Use the fractional
+table
+\[
+          h(y)=\min\{1,\,2t(y)^2\}.
+\]
+It satisfies both $h\le 2t^2$ and $1-h\le
+2(1-t)^2$, since $2t^2+2(1-t)^2\ge1$.
+Consequently
+\[
+     1-\delta h=P(1-h)+Qh\le 2V/\Delta^2<\rho/4 .
+\]
+The two inequalities are useful precisely because
+the oracle can be randomized.
+
+$\min(1,2t^2)$ is $3$-Lipschitz. Advise dyadic
+approximations of $Qf,\Delta$ within $e^2\rho/10^4$.
+Use independent trials to estimate $f$ within the
+same error with failure at most $\rho/32$.
+For successful estimates the error in the ratio
+is at most $4\rho/10^4$ by $|f-Qf|\le1$ and
+$\Delta>e$. Round the output probability within
+$\rho/32$ and toss the indicated coin. The resulting
+table of acceptance means $\widetilde h$ differs
+pointwise by less than $\rho/8$. Thus
+$\delta\widetilde h\ge1-\rho/2$.
+
+In the average case Proposition~\ref{sep} gives
+a circuit contradicting the gap premise. In the
+worst case amplify the procedure of
+Lemma~\ref{upgrade} using an advised threshold
+between the two ranges. Polynomially many
+repetitions suffice. Both sizes, including the
+sampling precision, are $2^{O(n^\alpha)}\poly(n)$,
+a contradiction. This proves \eqref{goal} since
+$8/\rho=n/2$.
+\end{proof}
+\newpage
+\subsection{Which worst-case sources are possible?}
+This section is a check on the quantifiers in the
+worst-case version. It is independent of the positive
+implication to B.
+
+\begin{proposition}\label{parallel}
+At any width with a pair obeying the all-laws
+condition of Theorem~\ref{variation} and
+$\ov(P,Q)=1-\TV(P,Q)\le4/n$, the promise
+problem at that width is solvable in polynomial size
+with one parallel layer of NP queries and advice.
+Here $\rho=16/n$. The bound is uniform in the
+width for fixed input and map size polynomials.
+\end{proposition}
+\begin{proof}
+Use the two modular tape samplers with error
+$\xi\le b(w+d^4)2^{-n^2}$ each and the same number
+$L$ of bits, obtaining $\widetilde P,\widetilde Q$.
+For any specified word $y$, we can estimate the
+number $N$ of tapes reaching it within relative error
+$.2$ by parallel NP queries, with suitable fixed
+advice working simultaneously for every $y$.
+
+Indeed, ask whether any tape reaching $y$ hashes
+to the all-zero string under a random binary affine
+map into $j$ bits for each $0\le j\le L+10$.
+These are existential queries with polynomial-size
+verification. Pairwise independence gives for the
+number $Z$ of such tapes, with $m=N/2^j$,
+\[
+   \E Z=m,\qquad \E Z^2\le m+m^2,\qquad
+   \frac{m}{1+m}\le\Pr[Z>0]\le\min(1,m).
+\]
+The lower bound uses the second moment.
+With independent repetitions of order
+$M\log d+\log(L+11)$ a union bound fixes advice
+giving estimates $p_j$ to error $.001$ on all
+words, both samplers and all $j$. For $N>0$ take
+the largest $j$ with $p_j>.01$. It exists by
+$j=0$ and is below $L+10$ by the upper bound.
+Then $m>.009$ and $(m/2)/(1+m/2)\le.011$ by
+$j+1$, so $m<.023$. Hence
+$|p_j-m|\le .001+m^2<.2m$. Return $2^j p_j$.
+For $N=0$ all responses are zero, so return zero.
+\newpage
+Compare the two estimates at $y$, breaking ties
+arbitrarily. Take $h(y)=1$ on a choice of
+$\widetilde P$. Then
+$\widetilde P(1-h)+\widetilde Q h$ is a sum
+of selected masses, each at most $1.2/.8=1.5$
+times the smaller one. Hence
+\[
+  1-\delta h
+  \le 1.5\,\ov(\widetilde P,\widetilde Q)+2\xi
+  \le 1.5\,\ov(P,Q)+5\xi < \rho/2 .
+\]
+Apply Lemma~\ref{upgrade}. The randomized solver
+uses polynomially many calls to this table after
+amplification. Every argument is computed before
+receiving any oracle answer. The hash questions
+can therefore all be asked in parallel. To remove
+randomness take error below $2^{-q-3}$ on each
+input and fix successful coins for every input by
+the union bound. This proves the claimed nonuniform
+upper bound.
+\end{proof}
+
+\paragraph{When does this restriction apply?}
+Under the separate
+\href[page=8]{second.pdf}{statistical obstruction}
+from the almost-everywhere proof-length premise
+and project word lemmas, at all large widths the
+probability of overlap at most $4/n$ exceeds
+$2^{-n^\beta}$ for any fixed $\beta>0$.
+Indeed if this failed at infinitely many widths,
+the \co{11}{common-mass inequality} would give
+\eqref{goal} for all scores, including unlimited
+ones, at those widths. The same variance proof
+would give statistical B error $2^{-n^\gamma}$
+at some fixed exponent there, contradicting
+the obstruction at $\gamma/2$. Consequently an
+all-laws premise except on mass $2^{-n^\tau}$
+provides a suitable pair at each large width,
+by taking $\beta<\tau$.
+
+This restriction is weaker than the
+\href{difference.pdf}{Statistical Difference
+restriction} for the earlier, stronger hitting
+requirement. Its proof does not show that this
+weaker condition can hold for more sources.
+The proof-length assumption is used only to
+guarantee the occurrence of a suitable pair.
+\newpage
+\section{A sum of squares with a movable denominator}
+We now use the average case with a different scale of
+hardness. Keep the two fixed source laws $D_0,D_1$.
+Let $\SA=\SA_A(D_0,D_1)$ and define
+\[
+  \DD=\SA+\{E:\ E\ind=0,\ \norm{E}_{\TV}\le\epsilon\}.
+\]
+Here $\ind$ denotes the constant function one.
+The last term absorbs small statistical errors
+independently of the size budget $s$ for maps.
+For zero-mass $\Gamma,\Lambda$ set
+\begin{equation}\label{weighted}
+   R(\Gamma,\Lambda)=
+   \frac12\sum_{y\in\W}
+           \frac{(\delta(y)-\Gamma(y))^2}
+                      {B_*(y)+\Lambda(y)} .
+\end{equation}
+Use $0/0=0$ and infinite cost for a negative
+denominator or a nonzero numerator over zero.
+$R(0,0)\le1$.
+
+\begin{theorem}\label{mom}
+Assume some $\sigma>0$ such that the two source laws
+have acceptance gap at most $2^{-n^\sigma}$ at
+each fixed polynomial size eventually. Fix
+$0<\alpha<\min(1,\sigma)$, $1\le A\le2^{n^\alpha}$
+and $0\le\epsilon\le 2^{-n^\alpha}$. If except on
+stretched-exponentially small $\lambda$ mass
+\begin{equation}\label{sq}
+     \min_{\Gamma,\Lambda\in\DD}R(\Gamma,\Lambda)
+                                         \le1-4/n ,
+\end{equation}
+then B holds.
+\end{theorem}
+
+Only polynomial-size maps occur in $\SA$, even
+when $A$ is large. Thus an input law can be a
+fixed ordinary generator with a quantitative
+security gap against polynomial-size circuits.
+Its relation to $P,Q$ is precisely the open
+statistical condition \eqref{sq}. No size bound
+on an entire weighted list of maps is required.
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{mom}]
+For any $\zeta\in\DD$ and interest in just the two
+moments of $f$, the independent premise gives
+\[
+           |\zeta f|,\ |\zeta f^2|\ \le
+                  a=A2^{-n^\sigma}+\epsilon .
+\]
+Indeed each individual map followed by one test
+or two independent tests accepting jointly still
+has polynomial size. The sum of the coefficient
+magnitudes and the variation error give the bound.
+
+For arbitrary $z:\W\to\mathbb R$ the definition
+of $R$ and completion of squares imply
+\[
+  \tfrac12\Delta^2+(B_*+\Lambda)z^2
+                      -\Delta(\delta-\Gamma)z
+     \ \ge\ \tfrac12(1-R(\Gamma,\Lambda))\Delta^2 .
+\]
+Here $(B_*+\Lambda)z^2$ means integration of $z^2$.
+A zero denominator contributes zero because its
+linear coefficient vanishes. Take
+$z=f-(Pf+Qf)/2$. The terms with $\Gamma=\Lambda=0$
+on the left sum to $V$. The change
+$\Lambda z^2+\Delta\Gamma z$ has magnitude at
+most $4a$ since both measures have mass zero.
+Use \eqref{sq} to obtain
+\[
+              \Delta^2\le(n/2)(V+4a).
+\]
+This gives \eqref{goal} for a sufficiently small
+fixed exponent. The minimum in \eqref{sq} is attained
+by compactness and lower semicontinuity of the
+extended ratios.
+\end{proof}
+
+\paragraph{Relation to ordinary variation.}
+Cauchy--Schwarz and $\sum_y(B_*+\Lambda)(y)=2$
+give $\norm{\delta-\Gamma}_{\TV}^2\le
+R(\Gamma,\Lambda)$. The reverse inequality need
+not hold for a fixed choice of denominator.
+The extra control on the tails of the residual is
+what permits the proof to use only polynomial-size
+tests, even when $\Delta$ is very small.
+
+\newpage
+\subsection{An exact dual over arbitrary real tables}
+Define
+\[
+ H(z)=A\max_F|\zeta_F z|+
+        \epsilon(\max_y z(y)-\min_y z(y)).
+\]
+It is the maximum of $\Gamma z$ on $\DD$.
+For the second moment use
+\[
+       H_+(g)=\max\{\Lambda g:\ \Lambda\in\DD,\
+                                      B_*+\Lambda\ge0\}.
+\]
+For unbounded \emph{real-valued} tables $t$ on
+the finite word space we have the exact identity
+\begin{align}
+  &\inf_t\big\{P(1-t)^2+Qt^2+
+               H(t-\tfrac12)+H_+((t-\tfrac12)^2)\big\}
+                 \nonumber\\
+  &\hspace{35mm}=
+          \tfrac12\big(1-\min_{\Gamma,\Lambda\in\DD}
+                                        R(\Gamma,\Lambda)\big).
+\label{dual}
+\end{align}
+The infimum ranges over the entire real space,
+including tables outside $[0,1]$.
+This detail matters when a score is divided by a
+very small difference of means.
+
+\paragraph{Why a direct exchange needs care.}
+Writing $z=t-1/2$ yields a quadratic in $z$ with
+coefficient $B_*+\Lambda$. For arbitrary
+$\Lambda\in\DD$ this coefficient may be negative.
+One cannot directly use convex minimax on all
+of $\DD$. The correct identity uses a separate
+variable for a second moment, or restricts the
+choices of $\Lambda$ to the admissible ones.
+
+\paragraph{Admissible choices.}
+The restriction in $H_+$ is exactly the one
+needed for this minimax proof.
+For the unrestricted $H$ the right side is a lower
+bound. We give an exact alternative using $H$ on
+both variables. The two versions have the same
+uses in the sufficient condition above.
+\newpage
+\begin{proof}[Proof of \eqref{dual}]
+Let $z=t-1/2$. Minimize over $z$ and maximize over
+$\Gamma,\Lambda$ with $\Lambda$ admissible. The
+payoff is
+\[
+   \tfrac12+(B_*+\Lambda)z^2-(\delta-\Gamma)z .
+\]
+On a box $|z|\le L$ the minimization and maximization
+can be exchanged. Indeed, approximate both compact
+sets by finite nets, use finite minimax and take
+barycenters of the optimal mixtures. This does not
+increase the maximizer's payoff when replacing a
+mixture of tables by its mean, by convexity. A
+mixture of measures gives equality by linearity.
+The approximation error tends to zero by uniform
+continuity on the product of the two compact sets.
+
+As $L\to\infty$ the values decrease. From maximizing
+pairs for integer $L$ extract a convergent subsequence
+in the fixed compact set of admissible measures.
+The limiting value is at most the payoff of the
+limiting measures on \emph{each} fixed finite table,
+since that table eventually enters every box.
+The opposite bound is weak duality. Thus exchange
+is also valid with an unrestricted infimum. For
+fixed measures the infimum is $(1-R)/2$ by
+minimizing each coordinate, with value $-\infty$
+if a nonzero linear term has no quadratic cost.
+This proves the formula.
+\end{proof}
+
+\paragraph{Unrestricted support functions.}
+Equivalently the common value in \eqref{dual} is
+\[
+  \inf_{z,g:\ g\ge z^2}
+       \big\{\tfrac12+B_*g-\delta z+H(z)+H(g)\big\}.
+\]
+The same compact argument applies with
+$|z|\le L$, $z^2\le g\le L^2$ and both measures
+in $\DD$. The payoff is now affine in $(z,g)$.
+If $B_*+\Lambda$ has a negative entry the infimum
+over $g$ is $-\infty$. Otherwise $g=z^2$ is optimal
+and the same calculation finishes the proof.
+
+\newpage
+\section{Examples and a test for a proposed construction}
+\paragraph{One changed generator tape.}
+Take the input laws uniform and generator, in that
+order. Suppose as in the \ta{3}{overlap condition}
+one map gives output laws $\widetilde P,H_0$,
+with $\TV(\widetilde P,P)\le\epsilon$ and
+$\ov(H_0,Q)\ge4/n$. Take
+$\Gamma=P-H_0,\ \Lambda=-\Gamma$, which are
+permitted for $A\ge1$. Then
+\[
+  R=\frac12\sum_y\frac{(H_0(y)-Q(y))^2}{H_0(y)+Q(y)}
+   =1-\sum_y\frac{2H_0(y)Q(y)}{H_0(y)+Q(y)}
+   \le1-\ov(H_0,Q) .
+\]
+This proves \eqref{sq}. The map need not preserve
+uniform tapes. It can directly output the word.
+Even common contamination is allowed as on page 5.
+For example, if the two output laws are
+$(1-\xi)R_0+\xi P,(1-\xi)R_0+\xi H_0$
+then a coefficient $1/\xi\le A$ suffices for the
+same proof. The first law can be far from $P$.
+
+\paragraph{Testing just one direction.}
+Take $\Lambda=0$. Suppose a signed combination
+$U\in\SA_1$ is supported on $B_*>0$ and compute
+\[
+     g=\sum_{B_*>0}\frac{\delta(y)U(y)}{B_*(y)},
+               \qquad
+     h=\sum_{B_*>0}\frac{U(y)^2}{B_*(y)}>0 .
+\]
+Minimizing over $\Gamma=cU$ gives $c=g/h$ and
+\[
+                R(cU,0)=R(0,0)-g^2/(2h).
+\]
+Thus $|g|\ge\sqrt{8h/n}$ and $|g|\le Ah$
+suffice. This is a question about a single
+statistical correlation with the signed likelihood
+ratio of two ordinary endpoint laws. Both laws
+enter symmetrically. If the denominator changes,
+the same one-variable calculation applies on
+its support provided both numerators vanish
+off that support.
+
+\newpage
+\paragraph{A formulation on finite tables of tapes.}
+The denominator with $\Lambda=0$ has a direct
+counting interpretation. For simplicity use
+ideal equiprobable tapes at each start, padded
+to the same finite cardinality $N$. Such tapes
+exist because each probability in this finite
+experiment is rational. No efficient enumeration
+is intended. There are $2N$ tagged tapes in
+total. Let $y_i$ be their endpoint, and
+$r=\delta-\Gamma$. Then
+\begin{equation}\label{route}
+  R(\Gamma,0)=
+   \min\left\{\frac1{2N}\sum_i a_i^2:\
+         \sum_{i:y_i=y}a_i=N r(y)\quad\forall y\right\}.
+\end{equation}
+Use infinite cost if the equations are infeasible.
+Indeed the minimum is attained by keeping $a_i$
+constant within each endpoint group, of size
+$NB_*(y)$. The contribution of a nonempty group
+is $r(y)^2/(2B_*(y))$. Equivalently a feasible
+certificate assigns a real value to each of the
+two ordinary tapes' outcomes, with the indicated
+group sums. The assignment can be arbitrarily
+complex. Only the maps defining $\Gamma$ must
+be small.
+
+At $\Gamma=0$, assigning $+1$ to tapes from $P$
+and $-1$ to tapes from $Q$ costs one. On groups
+with both tags averaging lowers the cost.
+The new question is whether changing the group
+sums by a combination of small-map differences
+permits cost at most $1-4/n$. The two-moment
+theorem also permits changing the group weights.
+
+\paragraph{Current status.}
+Both conditions concern the original stationary
+Toffoli pairs, with full outputs and the original
+B conclusion. We have no construction of the
+signed differences for typical pairs. The
+quantifiers over unknown maps and statistical
+separators are genuine mathematical restrictions.
+The minimax identities alone do not place a
+particular independent source in the required
+relation to the Toffoli walk.
+\end{document}

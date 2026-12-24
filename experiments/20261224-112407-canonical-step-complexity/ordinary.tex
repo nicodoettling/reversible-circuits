@@ -1,0 +1,457 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Worst-case counting inside an ordinary iid law}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\PP}{\mathsf{PP}}
+\newcommand{\reg}{\mathsf{Reg}}
+\newcommand{\short}[2]{\href[page=#1]{short.pdf}{#2}}
+\newcommand{\single}[2]{\href[page=#1]{single.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Worst-case counting inside an ordinary iid law\par}
+{\large A reduction for the regret of an order predictor\par}
+
+\status{Author result for independent review}
+Here the observation law in the reduction is exactly
+the one used to score the predictor. No auxiliary report,
+table or planted distribution appears in the hypothesis.
+We can prove this under the original full wire records at
+\emph{shorter remote lags}.
+
+\begin{theorem}\label{top}
+Fix $\gamma>0$ and $0\le\alpha<\min(1,\gamma)$.
+Take any polynomial-time computable integer lag with
+$1\le t(n)\le n^\alpha$ on sufficiently large even widths.
+In either experiment below, if polynomial-size predictors
+have success probability within $2^{-n^\gamma}$ of the
+unrestricted optimum at every sufficiently large even
+width, then $\PP\subseteq\mathsf{P/poly}$.
+\begin{enumerate}
+\item Draw an iid uniform word. Give its complete wire
+record and ask whether the first occurrence of
+$T(1,2\to3)$ preceded the first occurrence of $T(4,5\to6)$.
+Use a fair hidden label if either is absent.
+\item Draw the ordinary three wire records with one
+near attempt and $t(n)$ remote attempts. Predict the
+order of the two near records.
+\end{enumerate}
+Uniform randomized predictors give $\PP\subseteq
+\mathsf{BPP}$. For quantum predictors the analogous
+conclusion is containment in bounded-error quantum
+polynomial time with the corresponding uniformity and
+classical advice convention.
+\end{theorem}
+
+The result includes one ordinary attempt on each branch.
+The error here is an additive loss \emph{against the best
+possible success}. Assumption B asks for an upper bound
+on excess \emph{over a fair coin} at $t=M^3$. Both the
+benchmark and the time remain material differences.
+
+\newpage
+\section{Setup and strategy}
+For even $n\ge26$ let $d=n\binom{n-1}{2}$ and $M=2n^4+5$.
+Use ordinary positive Toffolis on distinct wires with
+unordered controls and products acting rightmost first.
+A step $K$ holds with probability $1/2$. Otherwise it
+selects a uniform nonwrapping window of length four and
+redraws uniformly from its entire equal-product class
+including self. There are $w=M-3$ windows.
+The record $\rec$ keeps in order all full gate names on
+each wire. Its compatible words form $F_a$ at record
+$a$. Equivalently these are the linear extensions of
+the order constraints on the events, matching repeated
+names by occurrence number.
+
+In the second experiment draw a uniform word, keep its
+record and run $t$ attempts to get the remote record.
+Independently given the initial record, sample a uniform
+compatible word and make one ordinary attempt for the
+other near record. Show the two near records in uniformly
+random order, then the remote record. Write
+\[
+ P_t(a,c)=|F_a|^{-1}\sum_{x\in F_a,y\in F_c}K^t(x,y).
+\]
+The conditional probability of the chronological order
+on a supported observation $(a,b,c)$ is
+$\Theta_t=P_t(a,c)/(P_t(a,c)+P_t(b,c))$, by symmetry
+of the one-step law.
+
+Let $V$ denote the observation in either experiment,
+$\theta(V)$ the probability of label one and $\widehat b$
+the prediction, possibly randomized. Put
+\[
+   \reg=\E\big[|2\theta(V)-1|\,
+                   \ind\{\widehat b\ne\ind\{\theta(V)>1/2\}\}\big].
+\]
+This is exactly the unrestricted optimum minus actual
+success, including ties. We construct a short prefix
+depending on a worst-case instance. \emph{Every tail}
+gives the desired sign with a quantitative margin.
+The probability cost of prescribing the prefix is
+controlled by its own length rather than $M$. Exponentially
+fine average regret then forces high success on these
+randomly completed inputs.
+
+\newpage
+\section{The counting input and the first comparison}
+Use the \single{2}{two-control systems} and the
+\single{1}{single-comparison construction}. From a
+Boolean majority question they give systems $P,Q$ of
+equal polynomial size $p$ with exposed controls $a_i,b_i$.
+Each event uses two controls and a private target,
+all targets distinct and disjoint from all controls.
+The systems use disjoint wires. For $P$ its marked
+maximal element $z$ is last on $a_1$. Its last event on
+$b_1$ follows all others except possibly $z$, and is
+distinct from $z$. Use $z'$ in $Q$ correspondingly.
+The construction gives unequal numbers
+\[
+    X=\frac{e(P)}{e(P-z)},\qquad Y=\frac{e(Q)}{e(Q-z')},
+\]
+where $e$ counts compatible orders. The answer is yes
+exactly for $X>Y$, after the specified orientation.
+Both numbers are in $[1,p]$ and $|X-Y|\ge (p!)^{-2}$.
+This prior reduction, including its arithmetic
+construction, is a dependency of the theorem.
+
+Write the two systems in any specified compatible orders,
+then append the three data gates
+\[
+          S=(b_1,b_2),\quad A=(a_1,b_1),\quad B=(a_2,b_2),
+\]
+displaying controls and using distinct private targets.
+Rename the six distinct wires of $A,B$ to the prescribed
+ones in Theorem~\ref{top}. Append one gate $G$ on their
+two targets and the target of $S$. This waits for both
+systems and all three gates in the record order.
+Choose two fresh wires $u,v$. Append a gate on the
+target of $S$ and $u,v$, and then one gate on $u,v,i$
+for each data wire $i$ in a fixed order. Here and below
+a gate specified by three wires may use the last as
+target. Fill all remaining positions by an arbitrary
+word $W$.
+
+Every event outside the data which touches a data wire
+is now after all data in the partial order. Every
+earlier external event allowed to interleave with data
+is disjoint from them. In particular for any fixed
+interleaving pattern and external order, either every
+internal order fits or none does. The data counts thus
+acquire one common factor, even if $W$ repeats old names.
+\newpage
+The marked gates are still the first occurrences of their
+names. By the \short{4}{relative-order count}, with
+$b_p=p/(2(2p-1))$,
+\[
+       \Pr[A<B\mid \rec]-\tfrac12
+           =\frac{X-Y}{4(2XY+\tfrac32(X+Y)+6b_p)} .
+\]
+For example, normalize the prefix counts before $S$ by
+$\binom{2p}p e(P-z)e(Q-z')$. According as neither marked
+element, only $z$, only $z'$, or both remain to be placed,
+the weights are $XY,Y/2,X/2,b_p$. With only $z$ remaining
+one of the three orders places $A$ before $B$, and with
+only $z'$ remaining two do. The other cases are tied.
+This gives the formula.
+
+\section{The second comparison with an arbitrary tail}
+Use the same systems, with $D$ another gate on $b_1,b_2$
+having its own fresh target. For the main data set,
+after $P,Q$ take the following lists.
+\[
+ \begin{array}{c|c}
+          \text{Record} & \text{Final four main data gates}\\
+          \hline
+            a & S\,A\,D\,B\\
+            b & S\,B\,D\,A\\
+            c & A\,B\,D\,S
+ \end{array}
+\]
+Also append $t-1$ groups of four data gates each.
+Every group has a common control, its own other controls
+and private targets, disjoint from everything else and
+each other except for its own common control.
+Use the same group orders in $a,b$, and reverse each
+group in $c$. All these data gates commute. Call the
+four displayed gates and the gates of these extra groups
+the $4t$ special gates.
+
+Use $G$ and the next gate as on page~3. For each extra
+group append one gate meeting its common control and
+$u,v$. Then for \emph{every} data wire $i$ in any group
+or the main data, append two copies of the gate on
+$u,v,i$. Use identical appended lists in all three
+words. End with the same arbitrary tail $W$. Write
+$a,b,c$ for the resulting whole records.
+\newpage
+\section{Forcing every special gate to move}
+The first occurrence of each special gate in each of the
+three records is its indicated data occurrence. We call
+the main data one group here, and keep the extra groups
+separate. On each group the first appended event touching
+its wires follows \emph{all} the data of that group.
+Every further touch from outside is later. For the main
+group this uses the three wires of $G$. In record $c$,
+$S$ is the last main event, in $a,b$ the last is $B,A$
+respectively. This is why $G$ meets all three.
+
+\begin{lemma}\label{forced}
+Every trajectory of $t$ attempts from a compatible word
+of $a$ or $b$ to a compatible word of $c$ must propose
+each special quartet intact exactly once, with disjoint
+windows and no holds.
+\end{lemma}
+\begin{proof}
+Let $J$ be the union of proposed positions, so $|J|\le4t$.
+At every position outside $J$ both its name and the product
+strictly to its left stay unchanged, since each proposal
+lies entirely on one side.
+
+A special first occurrence outside $J$ cannot also be
+the first occurrence in the final list. For either order
+before the edit, every special gate reverses order with
+another gate of its group on a shared wire. For the main
+quartet all three orders relative to $S$ reverse.
+At a first occurrence, projecting the preceding product
+to its group's wires sees only a subset of the group's
+data. All other preceding gates are disjoint from those
+wires. This subset is determined by the product, since
+each target is unique and no data target is a data control.
+A changed predecessor contradicts equality of the two
+preceding products.
+
+Let $r_0,r_1$ be the numbers of first special occurrences
+outside $J$ in the initial and final lists respectively.
+Each such initial occurrence becomes a later copy in
+the final list. Before that later copy the final list
+must include the two appended gates dedicated to its
+target. Both lie in $J$, because there was no touch of
+that private target before its first initial occurrence.
+They are distinct positions for different targets.
+Counting these extra positions and all the final first
+special occurrences inside $J$, and then reversing time,
+gives
+\[
+           4t\ge |J|\ge4t-r_1+2r_0,\qquad
+           4t\ge |J|\ge4t-r_0+2r_1 .
+\]
+Thus $r_0=r_1=0$ and $|J|=4t$.
+
+All proposals therefore use disjoint windows, and $J$
+consists of the special occurrences at both ends.
+Within each window the final four special gates must
+be a permutation of its initial four by equality of
+their products and uniqueness of data targets.
+Reversing the relative order of two gates requires
+them to be in the same window. Within each quartet
+the graph of required reversals is connected.
+Thus each window contains one entire quartet.
+\end{proof}
+
+\newpage
+\section{Computing the posterior}
+The counts of compatible main data orders, up to their
+common normalizing factor on page~4, are
+\[
+   U_a=XY+\tfrac12(Y+3X)+4b_p,\qquad
+   U_b=XY+\tfrac12(X+3Y)+4b_p .
+\]
+For $a$ the item $z$ if left alone has one possible
+slot before $A$, and $z'$ if left alone has three
+before $B$. With both remaining there are four orders.
+Interchange their roles for $b$. Interleavings with
+the rest multiply both counts by the same factor:
+the first outside contact with the main data is $G$
+and waits for the entire main list in both records.
+
+Lemma~\ref{forced} makes every special quartet consecutive
+in the initial list on a successful trajectory. In
+particular both old systems are entirely before the
+main quartet because $z,z'$ must precede $A,B$
+respectively. Replacing the order within this consecutive
+quartet is a bijection of eligible words for $a$ and $b$.
+For either word, choose the $t$ windows in any order
+and use the same allowed outputs. The two orders
+$A\,B\,D\,S$ and $B\,A\,D\,S$ qualify in the main group.
+External constraints are satisfied, since no external
+event touches the group before it is complete.
+Hence the unnormalized transition masses to $c$ agree
+and are positive, with
+\[
+            \Theta_t(a,b,c)-\tfrac12
+                        =\frac{Y-X}{2(U_a+U_b)} .
+\]
+The two near records are neighbors by a single proposal
+on the displayed main quartet. Exchange the near records
+to give the desired sign. This proves the formula for
+\emph{every} tail $W$ without requiring a shuffle rule
+on the remainder of the word.
+
+\newpage
+\section{Changing from the prescribed prefix to the iid law}
+Let $L$ be the length before $W$, so $L=O(p+t)$
+in the second construction and $O(p)$ in the first.
+Assume $n$ sufficiently large compared with $p+t$.
+In either case the absolute posterior margin is at least
+\[
+                 \eta_p=\frac{1}{64(p+1)^2(p!)^2}.
+\]
+Sample just $W$ iid uniform and form the indicated
+observation. Let $\sigma$ be this observation law for
+a fixed majority instance, and $\mu$ the genuine
+observation law of the corresponding experiment.
+Pointwise, including at repeated observations, we claim
+\begin{equation}\label{density}
+        \mu\ge \beta\sigma,\qquad
+        \beta=\tfrac12 d^{-L}M^{-L}(2wd^4)^{-(t+1)}
+\end{equation}
+in the second experiment. For the first take
+$\beta=d^{-L}$ directly.
+
+The iid start matches the prescribed prefix with
+probability $d^{-L}$. Use its displayed ordering to
+run the $t$ prescribed proposals toward $c$, at cost
+in probability at most a factor $(2wd^4)^t$.
+For the independent near proposal from a fresh compatible
+word we may force the same initial prefix in order.
+There are at least $|F_{\rec(W)}|$ such words. The total
+number of compatible words is at most
+\[
+                         \binom ML L!\,|F_{\rec(W)}|,
+\]
+by deleting the $L$ designated occurrences, identified
+by ordinal even for repeated gate names. The remaining
+order is compatible with $\rec(W)$. Thus this extra
+condition costs at most $M^L$. Make the one near
+proposal and choose the displayed order by the fair
+coin. This proves \eqref{density} after summing over $W$.
+
+\newpage
+\section{The complexity consequence}
+On every input to the majority problem, error of the
+reduction that completes the prefix and calls the
+predictor once is at most
+\[
+              \frac{\reg}{2\eta_p\,\beta}
+           \ \le\ 2^{C(p+t)\log_2 n}\,\reg
+\]
+for an absolute $C$, enlarged if necessary. The error
+here is relative to the correct \emph{majority answer},
+not to a single noisy generated label. In the first
+experiment omit $t$ from the exponent.
+
+For polynomial-size majority circuits of description
+length at most $m$, the prior reduction needs only
+$p\le\poly(m)$ items. Choose one even width $n$ growing
+as a sufficiently large fixed power of $m$ so
+\[
+     p+t=o(n),\qquad (p+t)\log n=o(n^\gamma).
+\]
+These choices can be made from upper bounds before
+the actual majority instance is given. The construction
+fits at that width, and $\reg\le 2^{-n^\gamma}$ gives
+error less than $1/4$ at every input of large enough
+size. Simulate the iid tail by capped rejection,
+absorbing its arbitrarily small error. Repeat to bounded
+error if needed. With classical nonuniform circuits
+one may repeat to error below $2^{-m-2}$ and fix the
+coins for all inputs of length $m$ by a union bound.
+The uniform classical and the two quantum conclusions
+follow by the respective bounded-error definitions.
+This completes the proof of Theorem~\ref{top}.
+
+\paragraph{Quantitative reading.}
+At any width with room for the construction, if a
+predictor cannot be converted into a bounded-error
+solver at the corresponding size for a majority instance
+family, then its regret is at least
+$2^{-O((p+t)\log n)}$. For example, a worst-case lower
+bound against polynomial-size circuits for satisfiability
+suffices to rule out the proposed high precision at
+every sufficiently large width taken together. Under
+the ordinary noncontainment conjecture this gives
+infinitely many failures, with no assertion at every
+width individually.
+
+\newpage
+\section{Interpretation and limits}
+\paragraph{Why the starting law matters.}
+The previous \short{5}{specified triple construction}
+gave worst-case hardness by prescribing essentially
+the whole word. That probability can be far below
+$2^{-n^\gamma}$ when $\gamma$ is small. Here a short
+part of the word protects the comparison against all
+interleavings with the rest. The random completion
+is sampled by the reduction. The regret hypothesis
+it uses is measured on the genuine iid input law.
+
+\paragraph{Why the loss is meaningful.}
+Under $\PP\not\subseteq\mathsf{P/poly}$, for every
+fixed $\gamma>0$ the regret target fails infinitely
+often already for the one-record question. For lag one
+the same is true of direction prediction. The
+\short{7}{bounded-lag algorithm} still gives inverse
+polynomial accuracy in polynomial time. There is no
+contradiction between these precision regimes.
+
+\paragraph{Why this does not prove hiding.}
+An almost optimal decision for a short-lag observation
+and a positive edge over chance are different demands.
+For instance at lag one the remote record can equal
+its starting record simply by a hold. A predictor can
+use such events without resolving the small margins
+in the reduction. Also the forced-transition argument
+uses $4t$ distinct special gates. At $t=M^3$ there
+are not enough positions in a word for that count,
+even before estimating the density loss.
+The result gives an iid average-case lower bound for
+fine prediction. It does not imply Assumption B or a
+distributional lower bound at its full lag.
+
+\paragraph{Dependencies.}
+The new ingredients are the arbitrary-tail construction,
+the untouched-position argument with repeated names,
+and the pointwise density bound. The only hardness input
+to the reduction itself is the \single{1}{project
+comparison construction} for two-control systems.
+Both arguments are for independent mathematical review.
+\end{document}

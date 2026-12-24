@@ -47,11 +47,24 @@ and [Assumption B](main.pdf#page=201) for the observer's task and its
 required success bound. [The conditional iO theorem](main.pdf#page=203)
 explains [the two costs in the reduction](main.pdf#page=204).
 [The three-snapshot experiment](main.pdf#page=217) is equivalent to B.
-[The separate average-case circuit equivalence assumption](main.pdf#page=219)
-would suffice for B. Security remains open when both gate lists are
-visible. The path proofs await independent review.
+[The average-case circuit equivalence assumption](main.pdf#page=219)
+would suffice for B.
+
+[Sections 53.14–53.17](main.pdf#page=222) ask which of two consecutive
+snapshots came closer to a later word. The [wire representation](main.pdf#page=223)
+keeps at most one extra bit per record. The [Boolean circuit promise and
+lower bound](main.pdf#page=225) give a sufficient worst-case assumption.
+[Question 53.34](main.pdf#page=227) asks whether hardness for short paths
+versus disagreement transfers to that promise. [The converse](main.pdf#page=228)
+already uses B. Security and the transfer remain open, and the proofs
+await independent review.
+[Section source](sections/stationary_order.tex)
+· [Eight-page guide](../../experiments/20261224-112407-canonical-step-complexity/guide.pdf)
+· [Proofs and checks](../../experiments/20261224-112407-canonical-step-complexity/report.md)
+· [December 24 review scope](../../notes/project-map/integration-2026-12-24-stationary-order.md)
+
 [Compiler source](sections/stationary_rewrites.tex)
-· [New comparisons](sections/stationary_evidence.tex)
+· [Earlier comparisons](sections/stationary_evidence.tex)
 · [December 21 review scope](../../notes/project-map/integration-2026-12-21-stationary-evidence.md)
 · [Verification record](../../experiments/20261219-092532-b-padding-lift/report.md)
 · [Earlier computational-moves audit](https://github.com/nicodoettling/reversible-circuits/blob/748d4f77d28ea9659b2ed50a3ebe0d913e6c216d/experiments/20261113-computational-moves/reviews/20261114-audit/reconciliation-v1.md).

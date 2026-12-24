@@ -2035,6 +2035,24 @@ Assumption B is equivalent at stretched-exponential precision to hiding the midd
 - Logical dependencies: None at this map's granularity.
 - Regressions / disagreements: Finite checks include ties, contact probabilities, equal-pair extraction and all-state word semantics. The search consequence already assumes B. Replacing almost-everywhere hardness by NP differing from coNP in the converse gives only intervals of widths.
 
+<a id="alt-stationary-order"></a>
+## ALT-STATIONARY-ORDER: One order bit and a worst-case circuit lower bound for B
+
+Hiding the order of the first two snapshots at times 0, 1, 1+T characterizes B. A deterministic representative keeps at most one bit beyond the wire record. A worst-case program lower bound on one prescribed sequence of public lists suffices for B. At zero the program decision is short paths versus disagreement.
+
+- Effective status: **conditional**; source: author reductions, conditional converse and open security premise
+- Mapping depth: statement-and-verdict-traced. Traced statements and verdicts and reproduced 68 deterministic checks with 945 rows. Rebuilt 70 research PDFs and both copies of the manuscript.
+- Model: stationary-toffoli; parameters: Even n at least 26, M=2n^4+5 and T=M^3. An order gap g gives solver success at least 1/2+g/8-2^(-k/4)/4 for the good public choice. At the prescribed list every case 0 program needs at least 2^k/(2n^(a+1)-1) initial records.
+- Guards: The PP-complete posterior decision concerns particular observations. Rare observations alone give no average prediction guarantee. The prescribed coefficients are public advice.
+- Assumptions: Full-word forward reduction uses the stated experiment. The compressed version uses the whole-record and short-seed results. The converse uses B, small-bias SAT hardness and the compiler paths.
+- Remaining obligation: Question 53.34 asks for a transfer from the zero list to the prescribed list. Prove an independent lower bound. Review the path, compression and counting proofs.
+- Limitations: The lower bound and B remain open. Independent proof review is pending.
+- Version / verdict binding: December 24 integration. This record covers implications and their inputs. No computational hardness claim is accepted.
+- Evidence: [sr-order](../../papers/transposition_identity_samplers/sections/stationary_order.tex), [sr-whole](../../experiments/20261223-104404-quantitative-hiding-and-search/whole.tex), [sr-representatives](../../experiments/20261224-112407-canonical-step-complexity/retraction.tex), [sr-program](../../experiments/20261224-112407-canonical-step-complexity/boolean.tex), [sr-public](../../experiments/20261224-112407-canonical-step-complexity/public.tex), [sr-two-width](../../experiments/20261224-112407-canonical-step-complexity/compiler.tex), [sr-robust](../../experiments/20261224-112407-canonical-step-complexity/robust.tex), [sr-order-ledger](../../experiments/20261224-112407-canonical-step-complexity/report.md)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Checks cover ties, masks, record support, finite moment calculations and the ambiguity of a raw interleaving. Three raw records at the fixed times remain open. The earlier refilled game uses different conditional sampling.
+
 ## Imported Literature
 
 These are inherited source translations, not a fresh literature audit.

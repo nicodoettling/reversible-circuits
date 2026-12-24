@@ -1,0 +1,489 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Two calls to the original predictor}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\sel}[2]{\href[page=#1]{selector.pdf}{#2}}
+\newcommand{\rep}[2]{\href[page=#1]{replies.pdf}{#2}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Gen}{\mathsf C}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\szk}{\mathsf{SZK}}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\brac}[1]{\left[#1\right]_+}
+\begin{document}
+{\LARGE\bfseries\color{ink}Two calls to the original B predictor\par}
+{\large From worst-case small bias to average-case small bias\par}
+
+\status{A quantitative reduction}
+Let $\eps$ be the acceptance gap of a test in
+Assumption B, with the public mark and all words
+exposed. A polynomial-time procedure using
+\textbf{two calls to this test} and one sample
+from the given circuit can solve a related
+worst-case decision with success at least
+\[
+   \frac12+\frac{\eps^2}{128n}
+       -\text{a specified stretched-exponentially small error}.
+\]
+It does not need to know the gap or its sign.
+The two tests can run in parallel. On exact
+reference samplers \emph{each test input has the
+original B mixture law}, even though the two
+inputs are correlated. On allowed samplers one
+input still has this law. The other has a bounded
+density up to a small excess mass.
+
+\paragraph{The trade.}
+The \sel{4}{earlier reduction} has bounded-error
+success and costs polynomial in $1/\eps$. Here
+we ask for only a small bias on each worst-case
+input, and impose an extra condition on the
+sampling circuit. For instance, on a typical pair
+of public starting words, the circuit may select
+any subset of mass at least $.95$ of the correct
+reference law and sample that law conditioned
+on its selection. The subset may vary arbitrarily
+with the two starts. Much larger density factors
+are possible in the main estimate.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+A worst-case lower bound against polynomial-size
+circuits with a specified small advantage now
+suffices for the full B. This is a promise
+problem in statistical zero knowledge.
+Its lower bound is open.}}
+\end{center}
+
+\newpage
+\section{Setup}
+Use even $n\ge26$, $d=n\binom{n-1}{2}$ ordinary
+positive Toffolis with unordered controls and
+three distinct wires. Let $\W$ be words of length
+$M=2n^4+5$ acting rightmost first. Let $\pi$
+be the iid uniform word law, $w=M-3$ and
+$R_i$ the uniform redraw at the full product
+of the nonwrapping four-slot window starting at
+$i$, including self. Set
+\[
+  A_i=\tfrac12(I_{\rm op}+R_i),\qquad
+  K=\frac1w\sum_i A_i,\qquad
+  b=M^2,\quad k=n,\quad r=M,\quad T=rb .
+\]
+The operator $I_{\rm op}$ is the identity.
+An ordinary attempt $K$ holds with probability
+$1/2$ and otherwise uses a uniform window.
+
+The two B laws are $(X,I,Y)$ with $X\sim\pi$,
+$I$ an independent uniform mark and $Y$ from
+$K^T(X,\cdot)$ or $(R_IK^T)(X,\cdot)$. Let
+$\Omega$ be their equal mixture, so its
+conditional output law is $(A_IK^T)(X,\cdot)$.
+Write $\eps$ for a fixed test's absolute gap
+on these two laws.
+
+For a public address $z=(u_0,u_1)$ put
+\[
+   \lambda(z)=\pi(u_0)K^{2kb}(u_0,u_1),
+          \qquad P_i^z=K^b(u_i,\cdot).
+\]
+A randomized circuit $\Gen$ takes $z$ and gives
+a word of law $C_z$. For one fixed label
+$\ell\in\{0,1\}$ suppose
+\begin{equation}\label{dom}
+  \E_{z\sim\lambda}\sum_{y\in\W}
+       \brac{C_z(y)-H P_\ell^z(y)}\le\eta,
+              \qquad 1\le H\le1+k/8 .
+\end{equation}
+The positive part is taken separately at each
+outcome. This is a single bound on the joint
+laws with the same address marginal. It allows
+a set of addresses of mass $\eta$ with arbitrary
+responses when the bound is exact elsewhere.
+
+\newpage
+\section{A worst-case assumption}
+For fixed positive integer $a$ and rational
+$0<\beta<1$, consider the
+\sel{3}{flagged problem}. Its input consists of
+$1^n$, one randomized circuit of description and
+coin lengths at most $n^a$, and one address $z_*$
+in the support of $\lambda$. For some fixed
+$\ell$ the sampler is within $.1$ in variation
+of $P_\ell^z$ on all but $\eta=2^{-\lceil
+n^\beta\rceil}$ mass of addresses, and also at
+$z_*$ where the references have distance at least
+$.9$. Impose in addition \eqref{dom}, for instance
+with $H=1.1$. Decide $\ell$.
+The \sel{3}{same two circuits at the given address}
+put this promise in $\szk$. For the estimate
+below, only \eqref{dom} is used.
+
+\begin{theorem}\label{main}
+There is a randomized reduction with one call
+to $\Gen$ and two nonadaptive calls to the B test
+that, on every input satisfying \eqref{dom} for
+label $\ell$, gives this label with probability
+at least
+\begin{equation}\label{success}
+  \frac12+\frac{\eps^2}{128k}
+       -\frac{(1+1/k)^{-(r-k)}}{128}
+       -\frac{w\eta}{8}
+       -\xi_{\rm bin}.
+\end{equation}
+The cost beyond the given circuits is polynomial
+in $n$, with $\xi_{\rm bin}\le2^{-n^2}$ for
+ordinary binary coins. This holds for classical
+or quantum tests on classical data, with fresh
+workspace and independent executions.
+\end{theorem}
+
+\begin{corollary}\label{hard}
+Suppose for some $a,\beta,\sigma>0$ as above
+every fixed polynomial size eventually fails to
+give success at least $1/2+2^{-n^\sigma}$ on
+every promised input. Use nonuniform classical
+or quantum circuits with a fixed basis as for B.
+Then B holds with any fixed exponent
+$0<\gamma<\min(1,\sigma,\beta)$.
+\end{corollary}
+\begin{proof}
+A test with gap above $2^{-n^\gamma}$ at
+arbitrarily large widths would contradict the
+premise by \eqref{success}. The first error term
+is exponentially small in a positive constant
+times $(r-k)/k$, of order $n^3$.
+\end{proof}
+
+\newpage
+\section{A trajectory with exactly the original mixture}
+Draw $X,I$ as in B. Use $A_I$ for the very
+first attempt and $K$ for each of $T$ further
+attempts. Split the first $rb$ attempts into
+$r$ blocks of length $b$ leaving one final
+attempt private. Reveal $X,I$ first. Write
+$d_j$ for the expected square of the change in
+conditional test acceptance probability at the
+revelation of block $j$, including its coins.
+As for any bounded score,
+\[
+              \sum_{j=1}^r d_j\le\tfrac14,
+                         \qquad d_1\ge\eps^2/4 .
+\]
+The second inequality follows by revealing
+just the hold or redraw bit at the mark. Its two
+conditional means are exactly the means of the
+two B branches at $X,I$. The variance is one
+quarter of their squared difference, and Jensen
+gives the bound after averaging.
+
+Fix $k<j\le r$. Reveal history through block
+$j-k-1$ and independently continue twice for
+$k$ blocks from there to $u_0,u_1$. If there
+are no revealed blocks, both continuations start
+at $X$ and use the same public mark for their
+first attempts with independent coins.
+Let $z=(u_0,u_1)$. For a candidate word $y$
+after one more block define $f(y)$ as the mean
+of the original test with this $X,I$ after
+$(r-j)b+1$ fresh ordinary attempts from $y$.
+Let
+\[
+ m_i=P_i^z f,\quad s_i^2=\Var_{P_i^z} f,\quad
+ \Delta=m_0-m_1,\quad V=s_0^2+s_1^2 .
+\]
+For each $j$ the randomness in the means and
+variances is the history and its two continuations.
+The following properties are exact for the ideal
+finite laws.
+\begin{enumerate}
+\item From either $u_i$ an ordinary block
+followed by the stated suffix gives one test
+input of law $\Omega$.
+\item The address law at each $j$ is bounded
+pointwise by $w\lambda$.
+\item $\E_j\Delta^2=2\sum_{i=j-k}^{j-1}d_i$
+and $\E_j V=2d_j$.
+\end{enumerate}
+
+\newpage
+\begin{proof}[Verification]
+For the first property concatenate one of the
+two continuations with the common past, the
+ordinary block and the suffix. This follows
+exactly the mixture trajectory. For the third
+property condition on the revealed history.
+The two means are independent copies of the
+conditional test mean through block $j-1$.
+Apply orthogonality of martingale differences.
+One more block contributes the conditional
+variance of the score from each start.
+
+For the second property, if $j\ge k+2$ at
+least the first block has been revealed. The
+word at the end of the history is uniform by
+stationarity, and the two continuations are now
+ordinary. Their joint law is $\lambda$ by
+reversibility. For $j=k+1$, write
+$B_i=A_iK^{kb-1}$. Conditional on $X=x$ the
+joint probability is
+\[
+  \frac1w\sum_i B_i(x,u_0)B_i(x,u_1)
+        \le w K^{kb}(x,u_0)K^{kb}(x,u_1).
+\]
+This follows from $B_i\le wK^{kb}$ entrywise
+and $\frac1w\sum_i B_i=K^{kb}$. Integrate over
+$x\sim\pi$. This proves all three assertions.
+\end{proof}
+
+\section{A known distribution of cuts}
+Let $g=1+1/k$, $m=r-k$ and
+$\theta_j=g^{-(j-k)}$ for $k<j\le r$.
+Select $j$ with probability $\theta_j/k$.
+With remaining probability $g^{-m}$ use a
+dummy event with $\Delta=V=0$. This is independent of
+the test, sampler and unknown bit. For this
+mixed experiment we claim
+\begin{equation}\label{gain}
+         \E[\Delta^2-(k/2)V]\ \ge\
+                     \frac{\eps^2}{4k}-\frac{g^{-m}}4 .
+\end{equation}
+To verify it set $B_j'=\sum_{i=1}^{k}(i/k)
+d_{j-k-1+i}$ and $S_j=\sum_{i=j-k}^{j-1}d_i$.
+Then
+\[
+      B'_{j+1}-g B'_j=d_j-(S_j+B'_j)/k
+                             \ge d_j-2S_j/k .
+\]
+\newpage
+Multiply by $-k\theta_j$ and sum to get
+\[
+  \sum_{j=k+1}^r\theta_j(2S_j-kd_j)
+     \ge k B'_{k+1}-k g^{-m} B'_{r+1}
+     \ge d_1-k g^{-m}/4 .
+\]
+Dividing by $k$ proves \eqref{gain}.
+The dummy event keeps this normalization exact,
+including for tests with arbitrarily small gap.
+
+\section{Paying for a distorted response}
+Fix a real history and address from a nondummy
+trial. Write $c=C_z f$ and $\overline m=(m_0+m_1)/2$.
+The quantity to estimate is
+\[
+                W=\Delta(c-\overline m).
+\]
+Its desired sign is positive for label zero.
+Let $e_z=\sum_y[C_z(y)-H P_\ell^z(y)]_+$.
+Clip the response probabilities at $H P_\ell^z$
+and put back the lost mass $e_z$ in any unused
+capacities. There is room since $H\ge1$.
+This gives a probability law $C'_z\le HP_\ell^z$
+within variation $e_z$ of $C_z$.
+
+Under $P_\ell^z$ the density of $C'_z$ has mean
+one and second moment at most $H$. Thus
+$|C'_z f-m_\ell|\le\sqrt{H-1}\,s_\ell$ by
+Cauchy--Schwarz. Since $0\le f\le1$,
+\begin{align*}
+  (-1)^\ell W
+    &\ge\Delta^2/2-|\Delta|\sqrt{H-1}\,s_\ell-e_z\\
+    &\ge\Delta^2/4-(H-1)s_\ell^2-e_z\\
+    &\ge\tfrac14(\Delta^2-(k/2)V)-e_z .
+\end{align*}
+Give the dummy event $W=0$. By the address
+density on page 5 and \eqref{dom}, averaging yields
+\begin{equation}\label{align}
+  \E[(-1)^\ell W]\ge
+                \frac{\eps^2}{16k}-\frac{g^{-m}}{16}-w\eta .
+\end{equation}
+
+\newpage
+\section{Two binary replies suffice}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Choose the trial on page 5. On a dummy event,
+use two ordinary mixture samples, ignore the
+replies and guess fairly. The sampler circuit
+can be evaluated once at an arbitrary address
+and its reply ignored.
+
+For all other trials produce a history and
+address as on page 4. Use two independent fair
+bits $A,B$.
+\begin{enumerate}
+\item From $u_A$ run one ordinary block and
+the indicated independent suffix. Let $D_1$ be
+the original test's bit on the resulting input.
+\item Draw a word from $\Gen$ at $z$. If $B=0$,
+use that word. If $B=1$, instead draw an
+independent word from $(P_0^z+P_1^z)/2$. Run
+a fresh suffix and let $D_2$ be the original
+test's bit on this second input.
+\item Put $S=(-1)^{A+B}D_1D_2$. Guess zero
+when $S=1$, one when $S=-1$, and fairly at zero.
+\end{enumerate}
+Conditional on history and address the two
+computations are independent. In particular
+\[
+    \E[(-1)^A D_1]=\Delta/2,\qquad
+    \E[(-1)^B D_2]=(c-\overline m)/2 .
+\]
+Hence the excess of success over $1/2$ is
+$\E[(-1)^\ell W]/8$. Apply \eqref{align}.
+
+The geometric probabilities on page 5 have
+common denominator dividing $k(k+1)^m$, of
+polynomial bit length. All the ideal finite
+choices can be made with total variation error
+$\xi_{\rm bin}\le2^{-n^2}$, by using $n^2$
+extra bits plus a logarithmic overhead for
+the polynomial number of draws, reducing each
+uniform integer modulo the desired range. At
+each ordinary attempt the at most $d^4$ alternatives
+can be checked on at most 24 affected wires.
+The two inputs are prepared before reading the
+test answers. This proves \eqref{success}.
+\end{proof}
+
+\newpage
+\section{Which inputs reach the two tests?}
+The following statements concern ideal coins.
+The actual finite implementation incurs at most
+the displayed binary error on the whole transcript.
+
+\begin{proposition}\label{smooth}
+The first test input has law $\Omega$. If
+$C_z=P_\ell^z$ everywhere, so does the second
+test input. In general, for every set $E$ of
+B observations, the law $L_2$ of the second input
+satisfies
+\[
+            L_2(E)\le\frac{1+H}{2}\Omega(E)
+                                  +\frac{w\eta}{2}.
+\]
+\end{proposition}
+\begin{proof}
+For either fixed index, a fresh ordinary endpoint
+followed by the stated suffix has law $\Omega$
+on the final test input, by page 4. The first
+call and the branch $B=1$ of the second call
+therefore have this marginal. The branch $B=0$
+has the same law when the sampler is exact.
+For a general sampler, at any real history
+$C_z\le H P_\ell^z$ up to an excess of mass
+$e_z$. Passing to the suffix and observation
+preserves this inequality. Integrating charges
+at most $w\eta$. The dummy event already has
+the correct law. Including the two equally
+likely branches gives the proposition.
+\end{proof}
+
+Thus the cost in inverse gap has been removed
+with two changes to the earlier worst-case result.
+We require only a small bias on the given input,
+and the allowed reweighting is controlled by
+\eqref{dom}. Each query is well spread under
+the original distribution. The joint law of
+the two queries is deliberately correlated.
+The proof does not claim two independent examples
+suffice.
+
+\paragraph{Example.}
+Suppose for each correct address the sampler
+retains a subset $A_z$ of the correct reference
+law of mass at least $.95$ and returns an
+independent conditional sample from it.
+At other addresses of total mass at most
+$\eta$ it may return anything. Then $H=1.1$
+suffices and \eqref{dom} holds. The proof
+requires no information about the sets $A_z$.
+
+\newpage
+\section{Reading the complexity requirement}
+A randomized Boolean circuit tossing $t$ fair
+bits has acceptance bias in multiples of
+$2^{-t}$ when $t\ge1$. An arbitrary PP decision
+can have gap as small as an inverse exponential
+in a polynomial input bound with no predetermined
+degree. Our premise excludes polynomial-size
+procedures attaining the \emph{specified} bias
+$2^{-n^\sigma}$ on every promised instance.
+It does not assert a separation from $\pp$.
+The complete circuit in the input is visible,
+including its coins as input slots. The task
+does not give the label or an auxiliary witness.
+
+At the elementary level, a lower bound against
+size $2^{n^\alpha}$ with success $2/3$ for the
+\emph{same restricted problem} implies this
+small-bias bound for every $0<\sigma<\alpha$
+by independent repetitions. We do not know the
+converse. A lower bound against polynomial size
+with success $2/3$ alone gives no such small-bias
+bound by that argument. Comparing with the
+\sel{3}{previous promise} requires care.
+The current input class is narrower, so a lower
+bound for all circuits of the earlier form need
+not hold on this subclass.
+
+\paragraph{An independent way to use the reduction.}
+If there are two distributions on sampling circuit
+descriptions of the prescribed kinds, one per
+answer, indistinguishable to gap $2^{-n^\sigma}$
+at polynomial size, \eqref{success} also implies
+B. The reduction can ignore the supplied address,
+so in this application it is sufficient to impose
+\eqref{dom} for each correct description.
+Even the \emph{averaged} reply law on each side
+can satisfy \eqref{dom} instead. The identity
+for $W$ is linear in this law, because the circuit
+is sampled independently of the experiment and
+used just once.
+
+\status{Status}
+This is a reduction to a concrete lower bound,
+with no proof-length or path hypothesis. The
+new worst-case lower bound is unproved. No
+standard independent problem has been shown
+hard on this input class. The claims apply
+directly to the original B under its own iid
+law and specified number of ordinary steps.
+\end{document}

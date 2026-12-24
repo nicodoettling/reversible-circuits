@@ -1,0 +1,370 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Inference at stretched-exponential accuracy}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\cp}{\#\mathsf P}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\fp}{\mathsf{FP}}
+\newcommand{\post}[2]{\href[page=#1]{posterior.pdf}{#2}}
+\newcommand{\Dlt}{\Delta}
+\begin{document}
+{\LARGE\bfseries\color{ink}Inference at stretched-exponential accuracy\par}
+{\large How much precision is actually needed in the worst-case reduction?\par}
+
+\status{Author result for review}
+Consider the \post{2}{original direction game}. For even $n\ge26$
+let $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Use positive Toffolis with distinct wires and unordered controls,
+rightmost-first products, and the half-lazy uniform nonwrapping
+four-slot redraw at fixed product including self. An input
+$(a,b,c)$ consists of complete ordered gate lists per wire.
+The near records $a,b$ appear in random order and $c$ is the
+remote record. Let $P_T(i,c)$ be the chance of record $c$
+after $T$ ordinary attempts from a uniform representative of
+$i$. The posterior of the original order is
+\[
+  \Theta(a,b,c)=\frac{P_T(a,c)}{P_T(a,c)+P_T(b,c)} .
+\]
+
+\begin{theorem}\label{main}
+Fix any constant $\gamma>0$. Approximating this probability
+on worst-case valid observations to additive error $2^{-n^\gamma}$
+is $\cp$-hard by a nonadaptive polynomial-time oracle reduction.
+Both possible orientations have positive probability on every
+query. For each fixed rational $0<\gamma<1$, the promise
+problem of comparison to an input rational threshold with
+margin $2^{-n^\gamma}$ is $\pp$-complete under polynomial-time
+Turing reductions.
+\end{theorem}
+
+A promise oracle must return the correct side when outside
+the margin. Any answer is allowed inside it. Estimates can
+be given to polynomially many fractional bits. In this
+note an additive error guarantee is for each queried input.
+An average prediction advantage of the same numerical size
+is a different guarantee.
+
+\newpage
+\section{Setting and target scale}
+The \post{3}{sector construction} uses $m$ distinct commuting
+data labels, each a gate with its own private target and two
+controls drawn from a separate pool, and $M-m$ padding gates
+on a disjoint set of 14 wires. The padding order is fixed.
+Every interleaving is allowed. As proved there, the exact
+walk in this sector is a shuffle $J$ on $m$ labels and
+$M-m$ identical blanks. At a nonhold, uniformly permute the
+four entries in the chosen window. A record specifies a
+set of relative data orders. All interleavings with blanks
+are equally likely conditional on any one of these orders.
+
+Take $2\le m\le n$ and $n\ge2^{16}$ for convenience.
+Fix
+\[
+ h=2^{16},\quad L=\lfloor M/(m+1)\rfloor,\quad
+ d_0=\lceil 2L/h\rceil,\quad b=w d_0^2,\quad B=hb,
+ \quad \Dlt=M^{-256 h m^3}.
+\]
+Each data order has a designated state where its labels
+occupy positions $L,2L,\ldots,mL$ in order. Other slots are
+blank. The total number of states is at most $M^m$.
+We need the following two lower bounds:
+\begin{enumerate}
+\item From any initial data order with uniform blank
+interleaving, every prescribed terminal data order has
+probability at least $\Dlt$ at time $T$.
+\item Fix labels $x,y$. When their relative order agrees
+between the initial and terminal orders, the same bound
+holds with the extra requirement that no nonhold proposal
+ever covers both.
+\end{enumerate}
+For the second bound let $J_*$ remove every transition
+contribution where such a proposal occurs, including any
+that would leave the word unchanged. It is symmetric and
+substochastic, since the condition for removal is unchanged
+under any permutation in that window. In the first setting
+write $J_*=J$. In either case all diagonal entries are
+at least $1/2$.
+
+\newpage
+\section{Moving until two labels first approach}
+Suppose all labels are at their designated positions.
+While any two labels have distance at least four and all
+labels are at positions $4,\ldots,M-3$, a step can be
+generated by picking one specified label with probability
+$2/w$ each, and otherwise doing nothing. When picked,
+its displacement has law
+\[
+        U'-U,\qquad U,U'\ \text{independent uniform in }\{0,1,2,3\}.
+\]
+Indeed, four windows contain a given interior position,
+they contain no other label, and the other positions are
+blank. Continue this rule artificially with no restrictions,
+even after labels approach, but couple it to the real walk
+up to the first exit from the indicated region.
+
+In $h$ consecutive blocks of $b$ steps let the schedule
+specify which label, if any, is picked at every attempt.
+Each count in one block for one label has mean $2d_0^2$
+and variance at most $2d_0^2$. Except with probability
+$2mh/d_0^2<1/2$, all counts lie in $[d_0^2,4d_0^2]$.
+Here $L\ge M/(2(m+1))$ and $n\ge2^{16}$. Condition
+on any such schedule. All displacement draws on different
+labels and blocks are independent.
+
+Write $S_k$ for a sum of $k$ displacements of one label,
+starting from zero. The displacement is symmetric, has
+variance $5/2$ and fourth moment at most $9(5/2)$. Thus
+\[
+ \E S_k^4\le 7(\E S_k^2)^2,\quad
+ \Pr[\max_{i\le k}|S_i|\ge u]\le\frac{5k}{2u^2}.
+\]
+The first bound follows by expanding the fourth power.
+For the second, stop at the first crossing of $u$ in absolute
+value and apply conditional Jensen to the terminal square.
+For $d_0^2\le k\le4d_0^2$, Cauchy--Schwarz on the event
+$S_k^2\ge d_0^2$ and symmetry also give
+\[
+                     \Pr[S_k\ge d_0]\ge\frac{(1-2/5)^2}{14}.
+\]
+\newpage
+Select a pair at neighboring designated positions, the left
+label called the mover. For the mover require in each block
+a displacement of at least $d_0$ to the right, and no leftward
+deviation by $L/8$ or more from the position at the start of
+that block. The maximal bound costs probability at most
+$640d_0^2/L^2\le5760/h^2$ in each block. Hence each block
+succeeds with probability at least $1/50$. For every other
+label require displacement in absolute value less than
+$L/8$ throughout all $B$ attempts. The maximal bound
+costs at most $5760/h<1/2$ per label.
+
+Independence conditional on the schedule and the probability
+of a good schedule give probability at least
+\[
+                      \alpha=2^{-m-1}50^{-h}
+\]
+for the joint requirements. Since $hd_0\ge2L$, and a step
+moves a label at most three positions, the mover must come
+within distance three of the chosen right neighbor. No other
+pair can do so first, and the boundary cannot be reached
+before this first approach. The real and artificial rules
+coincide up to that state. In the restricted setting only
+select a pair other than $\{x,y\}$. Every step up to and
+including the first approach is then allowed for $J_*$.
+
+For an idle period of any length $s\le B$ we may instead
+ask all labels to remain within $L/8$ of their designated
+positions. The same schedule argument over $B$ attempts
+gives
+\[
+                  \sum_z J_*^s(u,z)\ge 2^{-m-1}
+\]
+at a designated state $u$, even in the restricted setting.
+
+\section{Exchanging two labels and returning}
+For the selected neighboring labels let $\sigma$ exchange
+their names. Fix a time $t\le B$ when the first approach
+has probability at least $\alpha/(B+1)$ under the preceding
+restrictions. Let $g(z)$ be the mass of these restricted
+prefixes ending at $z$ at that time. In particular
+$g(z)\le J_*^t(u,z)$.
+\newpage
+The relabeled prefixes are allowed from $\sigma u$ to
+$\sigma z$ with the same probabilities. Up to their last
+step each proposal covers at most one data label. This
+justifies the relabeling even when $\sigma$ moves one of
+the two protected names, in which case $J_*$ itself need
+not commute with $\sigma$. If selection of the prefixes used
+any additional random coins, their masses are simply
+subprobabilities of these allowed paths. At the approach
+a window covering the selected pair contains no third
+label. A prescribed transposition there costs probability
+at least $1/(48w)$. It is allowed in both settings.
+
+By symmetry of $J_*$ reverse the relabeled prefixes.
+Joining through the transposition and applying
+Cauchy--Schwarz gives
+\[
+  J_*^{2t+1}(u,\sigma u)
+     \ge \frac1{48w}\sum_z g(z)^2
+     \ge \frac{\alpha^2}{48w(B+1)^2 M^m}
+     \ge M^{-40hm}.
+\]
+Time can be selected here by existence. It is not used in
+the reduction's oracle inputs. By the idle-period estimate,
+for $s\le B$,
+\[
+   J_*^{2s}(u,u)=\sum_z J_*^s(u,z)^2
+                           \ge 2^{-2m-2}/M^m .
+\]
+An extra hold covers odd lengths. Thus any interval of at
+most $2B+1$ attempts can preserve the designated state at
+cost at least $M^{-6m}$.
+
+Any two data orders are related by at most $\binom m2$
+adjacent data transpositions. Sort by fixing successive
+desired labels. No pair in the same relative order needs
+to be exchanged. Each transposition uses at most $2B+1$
+attempts. Their total is less than $T$ because
+$B\le9wL^2/h$. Fill the remaining time by at most
+$5hm^2$ idle intervals since $B\ge4w L^2/h$.
+Multiply the lower bounds, including the initial probability
+at least $M^{-m}$ for the designated interleaving. This
+proves both claims on page 2 with slack in the exponent.
+
+\newpage
+\section{Stability of the probability ratios}
+The \post{6}{counting reduction} uses two encodings of
+the same $m$-label shuffle. For each of two terminal sets
+$C_+,C_-$, a complete record in either encoding specifies
+the identical nonempty set of data orders. The sets are
+interchanged by swapping $x,y$ and have opposite relative
+orders of that pair. The initial sets satisfy
+$A_0=A_+\sqcup A_-$, where $A_\pm$ fix the corresponding
+order. We need the fraction $p=|A_+|/|A_0|$.
+For either sign $\epsilon$ let $f_i^\epsilon$ be the true
+terminal probability of $C_\epsilon$ starting uniformly
+from $A_i$. Then
+\[
+           f_0^\epsilon=p f_+^\epsilon+(1-p) f_-^\epsilon .
+\]
+By the \post{5}{first joint proposal symmetry}, contributions
+after a joint proposal covering $x,y$ cancel in the
+difference between terminal signs. The restricted estimate
+of page 2 therefore gives
+\[
+           f_+^+-f_+^-\ge\Dlt,\qquad
+           f_-^--f_-^+\ge\Dlt .
+\]
+For at least one sign $|f_+^\epsilon-f_-^\epsilon|\ge\Dlt$.
+All probabilities of a prescribed reachable record along
+the paths used here, including each terminal starting at
+itself, are at least $\Dlt$ by the unrestricted bound.
+Average first over the permitted initial orders.
+
+Divide each $f_i^\epsilon$ by the probability of
+$C_\epsilon$ from its own uniform record, obtaining the
+ratios $r_i^\epsilon$. This denominator is common to
+all three estimates in a column and lies in $[\Dlt,1]$.
+The mixture identity and the separation by $\Dlt$ for
+at least one sign remain valid. As in the
+\post{2}{odds formula}, each ratio is a product of at
+most $m^2$ factors $\theta/(1-\theta)$ evaluated on
+valid inputs, corresponding to paths of adjacent data
+swaps without changing blank positions. Both $\theta$
+and $1-\theta$ are at least $\Dlt/2$.
+\newpage
+If each $\theta$ has error at most $\Dlt^{12}$, each
+log odds changes by at most $8\Dlt^{11}$ by the mean
+value theorem. The exact product is at most $1/\Dlt$.
+Hence every ratio error is bounded by
+$16m^2\Dlt^{10}\le\Dlt^6$. These estimates analyze
+multiplication of rational numbers. No logarithms are
+needed in the algorithm.
+
+Use the sign with largest estimated difference between
+$r_+^\epsilon,r_-^\epsilon$. This estimated difference
+in absolute value is at least $\Dlt/2$. Computing
+\[
+             \widehat p=
+      \frac{\widehat r_0^\epsilon-\widehat r_-^\epsilon}
+           {\widehat r_+^\epsilon-\widehat r_-^\epsilon}
+\]
+now incurs error at most $8\Dlt^5$, using $p\in[0,1]$
+and the exact mixture identity. The fraction $p$ has
+denominator at most $m!$ because all orders have the
+same number of blank interleavings. Since
+$8\Dlt^5<1/(4(m!)^2)$, rational reconstruction recovers
+$p$ exactly. The remainder of the
+\post{8}{linear-extension reduction} is unchanged.
+
+\section{Choosing the width}
+The data size $m$ is polynomial in the source poset
+size. Adding unused wires leaves the encoded shuffle
+description valid with a new $M$ and a longer padding
+chain. Choose $n$ sufficiently large and even, polynomial
+in the source size for fixed $\gamma$, that
+\[
+             4\cdot2^{-n^\gamma}<M^{-12\cdot256 h m^3}.
+\]
+For example, one can take a sufficiently large constant
+times $(m+2)^k$ with a fixed integer $k>4/\gamma$,
+rounded to the next even integer and increased to
+fit the wires and the width bound on page 2.
+Use a smaller positive rational exponent if necessary.
+This proves the approximation claim of Theorem~\ref{main}.
+Only polynomially many fractional bits are needed.
+\newpage
+For the promise comparison, membership in $\pp$ follows
+by \href[page=7]{step.pdf}{comparing two counts}.
+For hardness, maintain a bracket for $\Theta\in[0,1]$.
+At the midpoint request the promised comparison. Keep the
+chosen half and extend it past the midpoint by
+$\epsilon=2^{-\lfloor n^\gamma\rfloor}$, truncating to
+$[0,1]$. Even an arbitrary answer when outside the promise
+retains the true value. After $k$ queries the length is
+at most $2^{-k}+2\epsilon$. Taking $k$ large enough and
+the width as above (enlarged by a constant if needed) gives
+an admissible approximation. This is a polynomial-time
+Turing reduction valid for arbitrary completions in the
+unpromised region. The $\cp$-hardness of counting yields
+the claimed $\pp$-hardness. \hfill$\square$
+
+\status{What this does and does not establish}
+A fixed stretched-exponential error bound on conditional
+probability estimates at all valid records would suffice
+for exact counting. A predictor in the B game gets one
+ordinary draw and is evaluated only on its average
+success. No guarantee on conditional probability estimates
+is included in that game. The present reduction still
+uses rare observations. It addresses a precision gap,
+leaving the distribution and prediction gaps open.
+
+\paragraph{Boundary cases.}
+The idle estimate uses the lazy hold at odd lengths.
+The restriction on joint proposals is enforced only
+when the initial and terminal orders agree on the protected
+pair. Equal consecutive records in the odds product are
+skipped. No requirement is made of an approximation
+oracle at zero-mass observations. The argument relies on
+the actual prescribed padding and release lengths. A
+shorter walk need not be able to realize the paths.
+\end{document}

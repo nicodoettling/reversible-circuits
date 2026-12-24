@@ -1,0 +1,791 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Three records on one trajectory}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\cc}{\simeq}
+\newcommand{\markB}{\mathsf B}
+\newcommand{\CLK}{\mathsf C}
+\newcommand{\OR}{\mathsf O}
+\newcommand{\ang}[2]{\langle #1,#2\rangle}
+\newcommand{\op}{\infty\to\infty}
+\newcommand{\spac}[2]{\href[page=#1]{spacing.pdf}{#2}}
+\newcommand{\an}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/analytic.pdf}{#2}}
+\newcommand{\ul}[2]{\href[page=#1]{interleavings.pdf}{#2}}
+\newcommand{\tr}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}{#2}}
+\newcommand{\wh}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/whole.pdf}{#2}}
+\newcommand{\tm}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/time.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Three records on one trajectory\par}
+{\large From the order of ordinary snapshots to the original marked claim\par}
+
+\paragraph{The experiment.}
+Take an iid uniform word and run the ordinary
+walk continuously. For any fixed rational $\eps>0$,
+draw an independent integer $j$ uniformly from zero
+to $\lceil n^\eps\rceil$. At times
+\[
+                            0,\qquad T,\qquad 2T+j
+\]
+make a record of the gate names in order on
+each wire. Give $j$ and the three records, with a
+secret fair coin swapping the first two. Guess the coin.
+Keep all ties. The middle state continues exactly as
+it was. No new interleaving is sampled there.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{Theorem for review.} At the paper's polynomial
+size and stretched-exponential precision,
+hiding this coin is equivalent to Assumption B.
+The public variation is needed in the present proof
+only to recover the ordinary two-word comparison
+between lags $T$ and $2T$.}}
+\end{center}
+
+\paragraph{What is known at exactly three fixed times?}
+\textbf{One extra bit of the last word suffices.}
+Pages 11--15 give a deterministic bit. No
+time tag or random seed is transmitted. Without
+the bit, the fixed-time claim together with
+the two-word time comparison is exactly
+equivalent to B. The fixed-time order question
+alone is open for raw records. For full words
+the \href{../../papers/transposition_identity_samplers/sections/stationary_evidence.tex}{manuscript}
+already proves equivalence. For \spac{1}{records
+with an independent refill} at the middle,
+no additional comparison is needed either.
+
+\paragraph{Two ingredients.}
+We recover a full-word time comparison from
+comparisons involving only records on a very short
+interval. We then prove that a relevant score on
+the hidden middle can be treated by ordinary
+stationarity of the two-word comparison, even
+though the observations themselves have no assumed
+Markov property. Neither ingredient is a security
+assumption about another cryptographic primitive.
+\newpage
+\section{Setup}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$ positive
+Toffolis on three distinct wires, unordered controls,
+rightmost-first products, and $\pi$ the iid uniform
+law on lists of length $M=2n^4+5$. Put $w=M-3$,
+$T=M^3$, $N=d^M$. One ordinary attempt $K$ holds
+with probability $1/2$. Otherwise it redraws a
+uniform nonwrapping window of length four uniformly
+at its entire product, including the old quadruple.
+Write
+\[
+ P=K^T,\quad \mu_t(x,y)=\pi(x)K^t(x,y),\quad
+ J=\text{uniform filling at the complete record }\rec.
+\]
+Use the \tr{3}{linear extension algorithm} for $J$.
+Each matrix is symmetric. We do not assume $KJ=JK$.
+Kernels act to the right on measures, to the left
+on functions. Subscripts 1 and 2 indicate the
+coordinate on which a kernel acts.
+
+Use $\cc$ for a bound $2^{-n^\gamma}$ with some
+fixed $\gamma>0$ on absolute acceptance gaps,
+eventually at each polynomial test size on every
+even width. Allow nonuniform classical or quantum
+tests with classical inputs, fixed finite basis
+and clean workspace, in separate statements.
+For signed measures this notation bounds the
+difference on acceptance means, not its variation.
+Use independent calls for products. All simulations
+can have error $2^{-n^2}$ after polynomial overhead.
+Exponents may decrease. Polynomial families of
+indices admit simultaneous bounds by hardwiring
+the worst index.
+
+\begin{description}
+\item[$\markB$.] Give the start, an independent
+uniform mark and the terminal after $T$ attempts,
+with or without one preliminary compulsory redraw
+of the mark. The two laws are hidden.
+\item[$\CLK$.] The ordinary full-word laws
+$\mu_T,\mu_{2T}$ are hidden.
+\item[$\OR_j$.] For the records on page 1 with
+the specified final extension $j$, the unswapped
+and swapped laws are hidden.
+\end{description}
+\begin{theorem}\label{top}
+For $m=\lceil n^\eps\rceil$ the following are
+equivalent:
+\[
+  \markB,\qquad \CLK\ \land\ \OR_0,\qquad
+                   (\OR_j)_{0\le j\le m}
+                        \text{ with a common exponent}.
+\]
+\end{theorem}
+\newpage
+The last condition is equivalent to coin hiding
+in the public experiment. To use one particular
+$j$ in a reduction, give a fair answer on all other
+values. The loss is at most $2(m+1)$ converting
+gap to success excess. In the converse direction
+average the absolute gaps.
+
+The implication from B to all the other conditions
+is elementary. Hide the time shift by averaging
+the marked comparison with the half hold, then
+telescope $T$ times. For the order use the
+\href[page=3]{three.pdf}{full snapshot comparison}
+at times $0,T,2T$, advance the last word $j$
+more attempts and keep the three records. This
+comparison needs no hidden resampling condition.
+
+\section{A short interval of record times suffices for the clock}
+\begin{lemma}\label{clk}
+If
+\[
+             \mu_{T+j} J_1J_2\ \cc\
+              \mu_{2T+j} J_1J_2\qquad (0\le j\le m)
+\]
+with a common exponent, then $\CLK$ holds.
+\end{lemma}
+This hypothesis follows by retaining just the first
+and last records in $\OR_j$, then filling.
+One spacing is $2T+j$, the other $T+j$.
+The converse of the lemma follows by advancing
+one end of the full-word pair and then filling.
+
+\begin{corollary}
+At the three fixed times $0,T,2T$ one may
+supply \emph{two raw records and the last
+full word}. Hiding the swap is equivalent to B.
+\end{corollary}
+\begin{proof}
+Advance the last full word $j$ attempts and
+retain its record. This gives every $\OR_j$.
+The reverse implication follows by projecting
+the full three-snapshot experiment.
+\end{proof}
+
+\paragraph{The scales.}
+Let $\gamma$ be the exponent in this projected
+comparison. Choose a sufficiently small rational
+$\alpha>0$ with $6\alpha<\min(\eps,\gamma,1)$.
+Define
+\[
+ l=\lceil n^\alpha\rceil,\quad
+ s=\lceil n^{10+\alpha}\rceil,\quad
+ r=\lceil n^{6\alpha}\rceil.
+\]
+We use a smaller exponent for the number
+$b\le l$ of signed factors, keeping the time $s$
+and interpolation order $r$ fixed. We need the projected comparisons with
+both times moved \emph{back} by any integer
+$0\le h\le 2ls$. These times are positive and
+at least $T/2$ at large widths. We cannot get
+those comparisons by simulating backward from
+a pair of records.
+\newpage
+\subsection{Extrapolation with a variable norm}
+The \an{3}{finite difference proof} for a symmetric
+half-lazy matrix on $N$ states gives, for any real
+$p\ge2$ and integers $u,r\ge1$,
+\begin{equation}\label{fd}
+ \|K^u(I-K)^r\|_{\op}\le
+  2(u+1)N^{1/p} r!\,(4\sqrt p/u)^r.
+\end{equation}
+Indeed, writing $D=I-K$, the sector argument
+there gives $\|e^{-zD}\|_{p\to p}\le1$ for
+$\Re z\ge\sqrt p\,|\Im z|$. Differentiation
+at $u/2$ on the disk of radius $u/(4\sqrt p)$
+gives the derivative term in \eqref{fd}.
+Changing to maximum norm costs $N^{1/p}$.
+The remaining factor $K^u e^{uD/2}$ has maximum
+norm at most $e^{3/8}(u+1)$ by the
+\an{4}{discrete coefficient calculation}.
+The key is to choose
+\[
+                         p=2+(\ln N)/r
+\]
+so the price $N^{1/p}$ is at most $e^r$.
+This gains a factor of order $\sqrt r$ in
+the admissible extrapolation distance.
+
+Fix a test $f$ in $[0,1]$ and let
+$F(j)=(\mu_{T+j}-\mu_{2T+j}) J_1J_2 f$.
+Use forward difference $\Delta$. Interpolating
+at $0,\ldots,r-1$ and evaluating at $-h$,
+$1\le h\le 2ls$, gives
+\[
+ |F(-h)|\le
+ (2(h+r))^{2r}\max_{0\le i<r}|F(i)|+
+ \binom{h+r-1}{r}
+      \max_{-h\le i\le0}|\Delta^r F(i)|.
+\]
+For example apply the
+\tm{14}{negative-shift identity} to the shift
+$S$, expanding $(1-(1-S))^{-h}$ to order
+$r-1$ with the finite remainder
+$(1-S)^r\sum_{a=0}^{h-1}\binom{r+a-1}{a} S^{a-h}$.
+The coefficients in the remainder sum to the
+displayed binomial, and expanding lower differences
+costs at most the first displayed factor.
+\newpage
+The first term stays stretched small since
+$r\ln n=o(n^\gamma)$. In the second term the
+test after filling is still in $[0,1]$. Apply
+\eqref{fd} at the two times and bound the result by
+\[
+  O(T+1)\left(\frac{8e(h+r)\sqrt{2+(\ln N)/r}}T\right)^r
+                   \le e^{-\Omega(r\ln n)} .
+\]
+Indeed $\ln N=O(n^4\ln n)$ and the base is
+$O(n^{-\alpha}\sqrt{\ln n})$. Thus with
+$\Delta_t=\mu_t-\mu_{t+T}$ we have
+\begin{equation}\label{prev}
+     \Delta_{T-h}J_1J_2\cc0,\qquad 0\le h\le 2ls.
+\end{equation}
+One may take any positive exponent
+below $6\alpha$ here. The coefficients here multiply the error bound.
+Each resulting test runs in polynomial size.
+
+\subsection{Removing both projections}
+For $u\ge s$ put $E_u=K^u(I-J)$.
+For a matrix $A$ write $|A|$ for entrywise
+absolute value. The \ul{1}{interleaving theorem}
+with $\delta=\alpha/4$ shows that for $u=s,T$
+there is $c>0$ such that
+\[
+     |E_u|\mathbf 1\le1/8
+           \ \text{except on $\pi$ mass at most }e^{-n^c}.
+\]
+The left side is twice the variation in that
+theorem. Everywhere $|E_u|\mathbf1\le2$
+and $\pi |E_u|\le2\pi$. For any signed law
+$D$ with one-coordinate absolute marginal
+bounded by $2\pi$, iterating on that coordinate
+gives
+\begin{equation}\label{power}
+ \|D (E_u)^b\|_1\le
+      2(1/8)^b+O(2^b e^{-n^c}).
+\end{equation}
+Here $\|\cdot\|_1$ sums absolute masses.
+Indeed the absolute marginal after $i$ factors
+is at most $2^{i+1}\pi$. Each step contracts
+total mass by $1/8$ up to an additive term
+$2^{i+2}e^{-n^c}$.
+
+Choose $b=\lceil n^\zeta\rceil$ with
+$0<\zeta<\min(\alpha,c)/2$.
+\newpage
+Use the identity on the second coordinate,
+valid by the semigroup law,
+\[
+ \Delta_t=\sum_{i=0}^{b-1}
+         \Delta_{t-is}J_2 (E_s)_2^i
+                  +\Delta_{t-bs}(E_s)_2^b .
+\]
+Indeed $\Delta_t=\Delta_t J_2+\Delta_{t-s}(E_s)_2$.
+The same is true on the first coordinate by
+reversibility. Expand at $t=T$, then expand
+each term before $J_2$ on the first coordinate.
+Since the coordinates commute, we obtain
+\[
+  \Delta_T=
+  \sum_{i,k<b}\Delta_{T-(i+k)s}J_1J_2
+                                (E_s)_1^k(E_s)_2^i
+   +\text{remainder}.
+\]
+Each inner remainder from \eqref{power} is
+multiplied by at most $2^i$ in total norm,
+and the outer remainder obeys \eqref{power}
+directly. The sum of the errors is thus at most
+$O(4^{-b}+4^b e^{-n^c})$. All are stretched small.
+
+Every summand is small on efficient tests by
+\eqref{prev}. Expanding the differences costs
+at most $2^{i+k}$, and the extra computation
+in any individual term is polynomial. Each term
+uses actual ordinary steps or independent uniform
+record fillings. The total signed cost is less
+than $4^b$, absorbed in the error in \eqref{prev}
+because $\zeta<\alpha$. This proves
+Lemma~\ref{clk}. \hfill$\square$
+
+\paragraph{Interpretation.}
+The signed expression reconstructs a comparison.
+It gives no sampler for a hidden interleaving
+from its correct posterior. The
+pointwise error of uniform refilling can be
+much larger than the target. Keeping one
+such error would invalidate this proof.
+
+\newpage
+\section{What the hidden middle still reveals}
+Assume now $\CLK$ and $\OR_0$ only. For each
+record $a$ let $f_a$ be any efficient acceptance
+mean on terminal records. Define its lift and
+its conditional mean from a word by
+\[
+       q_a(z)=f_a(\rec(z)),\qquad m_a=P q_a.
+\]
+Let $(x,v)\sim\mu_T$ and $a=\rec(x)$.
+The relevant expression is
+\begin{equation}\label{objective}
+                       \E(m_a(x)-m_a(v))^2.
+\end{equation}
+The test can depend on the entire record $a$,
+and the two evaluations use the same context.
+We will prove \eqref{objective} is stretched small.
+
+\paragraph{Where the time comparison is used.}
+Given $x,v$, draw $v'\sim P(v)$ independently.
+The \tm{8}{conditional variance calculation}
+gives
+\begin{equation}\label{var}
+                    \E(m_a(v)-m_a(v'))^2\cc0.
+\end{equation}
+Here and below $\cc0$ on a number denotes the
+same stretched-small bound. To check this step
+write the square in expectation as
+\[
+ \E[m_a(v')^2-m_a(v)^2]+
+ 2\E[m_a(v)((P-P^2)q_a)(v)] .
+\]
+The first term compares $\mu_{2T}$ with $\mu_T$.
+For the second, given a challenge pair $(v,z)$
+at lag $T$ or $2T$, simulate $x\sim P(v)$,
+set $a=\rec(x)$ and use the mean $m_a(v)q_a(z)$.
+This has exactly the required gap before the
+factor two. Thus both terms use $\CLK$. This
+is a statement about one more branch \emph{from}
+$v$, not yet a comparison with the root $x$.
+
+\paragraph{A signed law.}
+Let $D$ be the signed measure on a record and
+a word defined by
+\[
+       D h=\E[(m_a(v)-m_a(x))h(a,v)] .
+\]
+Its absolute word marginal is bounded by $\pi$.
+Below $P,J$ act on the word coordinate.
+\newpage
+First, $DJ\cc0$. Indeed the mean $Jh(a,v)$
+is an efficient function of the two records.
+Multiply it by the test $f_a$ on the terminal
+record. If the first two displayed records
+are $a,\rec(v)$, the unexchanged experiment
+uses its continuation from $v$, and the
+exchanged one from $x$. This follows by
+reversibility of $\mu_T$. Their gap is exactly
+$D Jh$ up to the filling error.
+
+Second, $D\cc DP$. In $DP h$ replace $m_a(v)$
+by $m_a(v')$. The error is stretched small
+by \eqref{var} and Cauchy--Schwarz. The result
+uses $(x,v')\sim\mu_{2T}$ in place of
+$(x,v)\sim\mu_T$ in $D h$. Every factor is
+an efficient acceptance mean or a difference
+of two, so $\CLK$ gives the comparison.
+
+Consequently $D\cc D P(I-J)=D E_T$. Iterating
+this identity costs at most $2^b$ for $b$ steps.
+Decrease $\zeta$ again if needed, below the
+new comparison exponents. By \eqref{power}
+the residual $D E_T^b$ has stretched-small
+absolute mass. We conclude that
+\begin{equation}\label{signed}
+                          D\cc0 .
+\end{equation}
+In particular we can use the full-word
+test $h(a,v)=m_a(v)$, giving
+\[
+             \E m_a(v)^2\ \cc\ \E m_a(x)m_a(v).
+\]
+Finally $\E m_a(x)m_a(v)\cc\E m_a(x)^2$.
+Generate an independent continuation from $v$
+in the left expectation, or from $x$ in the
+right one, then retain only $x$ and the new
+word in the test $m_a(x)q_a(\cdot)$. This again
+uses $\CLK$. Expanding the square proves
+\eqref{objective}.
+
+\paragraph{Why the signed law matters.}
+The raw observation directly tests only $DJ$.
+The missing term in the square needs $D$ itself.
+Equation~\eqref{var} supplies stationarity of
+this particular signed law. No assumption of
+stationarity conditional on a specific first
+word is used.
+
+\newpage
+\section{Returning to the one-step order bit}
+Let $F(i,j,c)$ be the acceptance mean of any
+test of the \wh{1}{one-step record experiment}.
+Use the \spac{3}{list of candidate records}
+$\mathcal L(a)$ with at most $(Md)^{24}$ slots
+including $a$ and every possible one-step neighbor.
+Duplicates do not matter. Include the unchanged
+record explicitly if necessary. Let
+$\mathcal I(a)=\mathcal L(a)\times\mathcal L(a)$.
+For $k=(i,j)$ write
+\[
+          m_k(v)=\E_{z\sim P(v)}F(i,j,\rec(z)).
+\]
+By applying \eqref{objective} to each fixed list
+slot and summing a polynomial number of bounds,
+\begin{equation}\label{many}
+ \E_{\pi(x)P(x,v)}\sum_{k\in\mathcal I(\rec(x))}
+                    (m_k(x)-m_k(v))^2\cc0 .
+\end{equation}
+The list is a set in these sums. It can contain
+invalid neighbors with any fixed test response.
+
+\paragraph{Common continuation at a redraw.}
+Fix a window and draw $x\sim\pi$, $x'$ by
+compulsory redraw there. Write $a=\rec(x)$,
+$a'=\rec(x')$. Both $P(x)$ and $P(x')$
+contain the same law with weight at least
+$1/(2w)$, by requiring that particular update
+on the first attempt. Let $v$ have this
+common law. Then
+\[
+ \E\sum_{k\in\mathcal I(a)\cap\mathcal I(a')}
+                     (m_k(x)-m_k(x'))^2\cc0 .
+\]
+Indeed use the two differences via $v$. Each
+is bounded in squared mean by $2w$ times the
+sum in \eqref{many}, using its own initial word.
+The same argument works for any fixed adjacent
+disjoint swap with the appropriate covering window,
+including identity when that swap is blocked,
+since the swap preserves $\pi$.
+
+An ordinary edge, including its half hold, thus
+has the displayed comparison in particular
+for $k=(a,a')$. For a disjoint swap the two
+records coincide, so we have the full sum.
+\newpage
+For every fixed slot of $\mathcal I(a)$ apply
+the \tr{4}{adjacent-swap variance estimate}
+on each record fiber to $x\mapsto m_k(x)$.
+Its index is fixed on each fiber.
+The coefficient multiplying the sum of
+the mean squared adjacent changes is $O(M^2)$.
+Average over the record, then sum over slots,
+to get
+\begin{equation}\label{fill}
+   \E_{\pi(x)J(x,\tilde x)}
+     \sum_{k\in\mathcal I(\rec(x))}
+               (m_k(x)-m_k(\tilde x))^2\cc0 .
+\end{equation}
+Equivalently one can apply the swap estimate
+to the sum over distinct elements within each
+fiber, because their set too is fixed there.
+
+For $(x,x')$ an ordinary stationary edge take
+independent fillings $\tilde x,\tilde x'$
+at $a,a'$. For $k=(a,a')$ the inequalities
+of page 9 and \eqref{fill} give
+\[
+                     \E[m_k(\tilde x)-m_k(\tilde x')]\cc0 .
+\]
+Use the triangle inequality through $x,x'$
+and Cauchy--Schwarz in each term. The expression
+is exactly the signed gap of the refilled
+one-step order test. The \wh{7}{order theorem}
+gives B, completing Theorem~\ref{top}. \hfill$\square$
+
+\paragraph{Dependency ledger.}
+The clock lemma uses the \an{3}{sector estimate},
+the \ul{1}{interleaving theorem} based on the
+project variance theorem, and the linear extension
+sampler. The second half uses the same interleaving
+and filling results, the all-fiber swap comparison
+and the earlier \wh{1}{one-step theorem}.
+The argument uses no Boolean compiler, assumption
+on proof lengths, or computational hardness
+of SAT. These project inputs and the new proof
+require independent mathematical review.
+
+\paragraph{First open step at exactly $0,T,2T$.}
+It would suffice to derive $\CLK$ from $\OR_0$.
+This is also necessary since B gives $\CLK$.
+Projecting away the middle gives the desired
+comparison on two records. In the reconstruction
+on pages 4--6, the missing information is the
+comparison at neighboring times before
+extrapolation. A polynomial upper bound on the
+error of one refill would not suffice.
+\newpage
+\section{Exactly three times and a single extra bit}
+Here is another way to recover the time comparison.
+Observe only at $0,T,2T$. At the first two
+times keep the raw records. At the third time
+keep the raw record and \emph{one bit} of the
+actual ordering of gates across wires. It will
+be a fixed function of the last word. As before,
+swap the first two records with probability one
+half. The bit is always attached to the third.
+
+\begin{theorem}\label{bit}
+For the bit defined below, hiding the swap at
+these three fixed times is equivalent to original
+Assumption B. The bit rule has no security
+parameter choice beyond $n$.
+\end{theorem}
+
+\paragraph{Intuition.}
+With the interleaving erased, applying even
+one more ordinary attempt is problematic.
+We do not know which gates occupy four adjacent
+global slots. Yet predicting the change in
+the expectation of a test after a short
+sequence of additional attempts requires
+only a few positions of the original ordering.
+All functions of those positions can be
+expanded as sums of parities.
+
+The rule picks \emph{one} parity. The cost
+of asking for a particular one in a proof is
+large but fits the precision of B for short
+enough sequences. To avoid a public random
+seed, we extract the choice of parity from
+the wire names in the last record. We use
+only the exact renaming symmetry of the
+experiment and a statistical estimate for ties.
+
+\paragraph{A simpler version with external randomness.}
+One may first read the proof with the list of
+positions and the parity mask independently
+sampled and given publicly. The main additional
+point of the fixed rule is that no such public
+auxiliary string is necessary. It will also
+be important that the chosen positions are
+global slots, not the ordinal numbers of gates
+inside a wire list.
+\newpage
+\subsection{The deterministic rule}
+For each wire take its first $n$ roles in the
+last record, writing 1 for a target and 0 for
+a control. If any list is too short or there
+is a tie of two role strings, output bit 0.
+Otherwise sort the wires by their role strings.
+Call the resulting permutation of the physical
+names $U$. Its rank in lexicographic order
+runs from 0 to $n!-1$.
+
+\paragraph{Indexing the gate occurrences.}
+Normalize names by replacing a wire by its
+rank in this sorted list. The known normalized
+record defines a canonical ordering of occurrences:
+at each step take the least gate in a fixed
+lexicographic order among those currently
+first on all three of their wires. Remove
+those three entries together. This gives
+a list of $M$ distinguishable occurrences,
+indexed from $0$. Repetitions of a given name
+have fixed order on their wires. Thus for the
+actual last word $Y$ there is an unambiguous
+index for the gate in each global slot $i$.
+Let $v_i(Y)$ be that index on $L=\lceil\log_2(M+1)\rceil$
+bits. These strings are invariant under every
+simultaneous wire renaming. The indices
+themselves are \emph{not} in the record.
+
+\paragraph{Selecting a parity.}
+Let $W=\lfloor\sqrt n\rfloor$. Use the following
+target law for a seed. Choose $k$ uniformly
+in $0,\ldots,W$, then $k$ independent window
+starts $I=(i_1,\ldots,i_k)$ uniformly in $[w]$
+and $24k$ independent uniform normalized
+wire ranks $H$ in $[n]$. Take a uniform mask
+$b\in\bin^{q}$, $q=28kL$. Use one-based slots.
+For each start $i_j$ concatenate
+\begin{itemize}
+\item the four indices $v_{i_j}(Y)$ through
+$v_{i_j+3}(Y)$,
+\item for its 24 ranks $H_j$, the counts of
+occurrences of each such wire \emph{strictly
+before} slot $i_j$ in $Y$, each on $L$ bits.
+\end{itemize}
+Concatenate the $k$ packets with repetitions to
+get $V_{I,H}(Y)$. A seed $(k,I,H,b)$ has mass
+\[
+        p_{k,I,H,b}=(W+1)^{-1}w^{-k}n^{-24k}2^{-q}.
+\]
+\newpage
+Use the rank of $U$ divided by $n!$ in $[0,1)$
+and take the target interval containing it
+in cumulative lexicographic order, with
+left endpoints included. This is computable
+in polynomial time by successively dividing
+the interval into equal parts for $k$, starts,
+wire ranks and mask bits. Use exact integer
+arithmetic. Output the bit
+\[
+               B_*(Y)=b\cdot V_{I,H}(Y)\pmod 2 .
+\]
+This completes the rule. The observer
+gets $\rec(Y)$ and $B_*(Y)$. In particular
+the observer can compute the chosen seed.
+
+\paragraph{Why the wire names suffice.}
+The marginal $Y$ is iid uniform. The chance
+that a wire has fewer than $n$ gates is
+$e^{-\Omega(n^3)}$ since its count has mean
+$3M/n$. For two distinct wires $u,v$, given
+the slots involving $u$, the probability
+that any one also involves $v$ is $2/(n-1)$,
+independently. The probability that at least
+half of the first $n$ such slots involve $v$
+is $e^{-\Omega(n\ln n)}$ for large $n$.
+After exposing all unordered triples and the
+target choices for all gates involving $v$,
+the other at least $n/2$ roles of $u$ are
+independent, each with largest atom $2/3$.
+The probability of matching the prescribed
+roles of $v$ is at most $(2/3)^{n/2}$.
+A union bound over all pairs gives failure
+probability $e^{-\Omega(n)}$.
+
+Off this event the normalized \emph{entire
+three-word trajectory} is independent of
+$U$, which is uniform. Indeed the experiment
+is invariant under every simultaneous wire
+permutation and the sorting rule is equivariant.
+Each normalized result has exactly one labeling
+for each $U$. This argument works in each
+order. It applies also to the unobserved
+slot indices.
+\newpage
+In particular, conditional on good profiles,
+the selected seed has probabilities $p'_{k,I,H,b}$
+with $|p'_{k,I,H,b}-p_{k,I,H,b}|\le1/n!$.
+Even the smallest target mass is
+$2^{-O(\sqrt n\log n)}$, so each is at least
+$p_{k,I,H,b}/2$ for large widths.
+Given an observation, first recover the seed,
+then apply a fresh uniform permutation to all
+three records. Conditional on the original seed
+and good profiles this restores the full
+ordinary labeled law conditional on good
+profiles. The bit is now the parity at the
+\emph{original} seed of the newly labeled
+word, by invariance of $V_{I,H}$. There is no
+requirement that the newly labeled record
+would choose the same seed.
+\subsection{From one bit to earlier experiments}
+\begin{proof}[Proof of Theorem~\ref{bit}]
+The implication from B follows by projecting
+the three full words. Conversely suppose
+the bit experiment is hidden with exponent
+$\gamma>0$. Choose a rational
+$0<\eps<\min(1/2,\gamma)$.
+We will prove $\OR_k$ for every
+$0\le k\le\lceil n^\eps\rceil$ with a common
+exponent. For a test of $\OR_k$, fix the
+$k$ independent starts $I$ in the extra
+attempts, sampling one even on a hold.
+
+Conditional on good profiles, the acceptance
+mean at the true word can be written
+\[
+               \sum_{H\in[n]^{24k}}
+                     G_{I,H}(A,B,C;V_{I,H}(Y)),
+\]
+where $A,B$ are the first two displayed
+records and $C=\rec(Y)$ before the extra
+attempts. For a proposed $q$-bit string $v$,
+$G_{I,H}(A,B,C;v)$ is an efficient mean.
+Recover the original gates in the indicated
+windows from their canonical indices and
+track all later overwrites in a table of
+slots. Every attempted update is entirely
+inside this table. Unqueried slots are never
+overwritten.
+\newpage
+For each attempted update, including a hold,
+check that $H_j$ equals the ordered list of
+wire ranks of the four old and four new gates.
+Use a fixed order on the two controls and
+keep repeated names. Reject at any mismatch.
+Only one rank list matches a given simulated
+trajectory. That is why the expression on page 14
+sums over $H$ without probability weights.
+
+For each matched wire, adjust its original
+prefix count by the net changes at previously
+modified slots strictly before the current
+window. The table gives these changes even for
+overlapping windows. Replace the old segment
+of the wire list by the new segment at that
+cut. A previously absent wire is the reason
+prefix counts were included. This computes
+the actual updated record. Use any bounded
+default, for instance rejection, on malformed
+packets. No off-support promise is needed.
+
+\paragraph{One parity.}
+For a fixed $I,H$, abbreviate the three
+records by $R$ and $V_{I,H}(Y)$ by $V$.
+On each particular input the identity
+\[
+ G_{I,H}(R;V)=
+ \sum_{b\in\bin^q}\E_{v\sim\bin^q}
+      (-1)^{b\cdot V+b\cdot v}G_{I,H}(R;v)
+\]
+follows by summing the characters. For a fixed
+mask the right-hand summand is an efficient
+signed test given the displayed parity.
+Require the original seed to be $(k,I,H,b)$
+and the profiles good, returning zero otherwise.
+Use fresh relabeling as on page 14 and sample
+$v$ independently. Thus the conditional gap of
+each signed term is at most $O(2^{-n^\gamma}/p_{k,I,H,b})$
+including simulation errors after decreasing
+$\gamma$ if needed.
+
+Summing over $n^{24k}2^q$ terms and averaging
+over starts costs a factor $2^{O((k+1)\log n)}$,
+which fits the bound since $\eps<\gamma$.
+Add the bad profile probability once for each
+order. We have proved all the required $\OR_k$.
+Apply Theorem~\ref{top}.
+\end{proof}
+\end{document}

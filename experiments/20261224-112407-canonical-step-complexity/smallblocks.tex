@@ -1,0 +1,411 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Proof search with wire records in blocks}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\ps}[2]{\href[page=#1]{proofsearch.pdf}{#2}}
+\newcommand{\ord}{\Theta}
+\newcommand{\setB}{\mathcal I}
+\begin{document}
+{\LARGE\bfseries\color{ink}Proof search with wire records in blocks\par}
+{\large A one-step comparison on a non-Markov observation\par}
+
+\status{Result for review}
+A genuine interleaving model has the same proof-search
+consequence as the \ps{3}{full-word theorem}. Cut the
+list into blocks. Keep only the ordered wire lists within
+each block. In particular with blocks of two slots,
+every pair of disjoint gates loses its order at its
+designated boundary. Use one fresh representative given
+the initial record for the near proposal. The remote
+word follows the ordinary trajectory without any extra
+resampling.
+
+\begin{theorem}\label{top}
+Fix the experiment and lag laws of the
+\ps{2}{proof-search note}, replacing the observation by
+complete wire records on consecutive blocks of length $B$
+and a possibly shorter last block, where $B\ge2$ and
+$V=B!\le n^{1/8}$ eventually. Assume $B$ is computable
+in polynomial time. Each of the following resources
+yields the same proof-search algorithm, subject to the
+project guarded word theorem.
+\begin{enumerate}
+\item Worst-case comparison of the two order likelihoods
+on supported inputs of posterior margin at least $n^{-24}$,
+with bounded error.
+\item A predictor with regret at most $2^{-n^\gamma}$
+counting only observations of that margin, for the
+same $\gamma$ and lag conditions as in the
+\ps{3}{full-word theorem}.
+\end{enumerate}
+This holds for all fixed block sizes at large widths.
+The ordinary trajectory need not be Markov after projection.
+\end{theorem}
+
+Thus the \ps{15}{uniform conditional lower bound} applies
+here as well. The argument for short times uses
+reversibility separately in each selected window. The
+restriction on $V$ is important. A single global wire
+record need not have this local bound.
+
+\newpage
+\section{Setup}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls,
+rightmost-first products on all physical inputs, $M=2n^4+5$,
+$w=M-3$ and $T=M^3$. One attempt of $K$ holds with
+probability $1/2$ and otherwise chooses a uniform
+nonwrapping four-slot window and redraws uniformly at
+the old product, including self. The record $\rec$ gives
+every wire's sequence of full names within each block.
+Words in a fiber $F_a$ have identical product. They are
+interleavings of the block orders consistent with all
+wire lists, separately in each block. Two representatives
+can be joined by at most $MB$ adjacent disjoint swaps:
+match each required next letter by moving it left past
+the incomparable letters. Each swap fits in a four-slot
+window by retaining the other letters. Each block fiber
+has size at most $V$ and can be enumerated by permuting
+its letters, retaining legal orders and removing duplicates.
+
+Write $\pi$ for the iid uniform word law, $\rho_a=\pi(F_a)$,
+and
+\[
+ P_s(a,c)=\frac{1}{|F_a|}\sum_{x\in F_a}K^s(x,F_c),
+ \qquad Q=P_1,\qquad P=\sum_{s=0}^T\alpha_s P_s .
+\]
+Use any of these lag laws, with rational $0<\beta\le1$:
+\begin{enumerate}[label=(\roman*)]
+\item $s=p=\lfloor n^\beta\rfloor$,
+\item uniform $s$ on $0,\ldots,T$,
+\item $s=T$ except with probability $2^{-\lceil n^\beta\rceil}$
+of using (ii).
+\end{enumerate}
+The lag is hidden. Take $a,c$ from the iid trajectory
+at that distance and independently given $a$ take
+$b\sim Q(a,\cdot)$. On a fair display of the two near
+records the posterior of chronological order at $(a,b,c)$ is
+$P(a,c)/(P(a,c)+P(b,c))$, by detailed balance of $Q$.
+For (ii) use any $\gamma>0$ and choose
+$0<\beta<\min(1,\gamma)$ in the average proof.
+For (i) and (iii) use $\gamma>\beta$.
+
+\newpage
+\section{Moving the first relevant change to the beginning}
+Put $H=\lfloor n^\xi\rfloor$ with
+$\beta<\xi<17/16$. For the average result choose also
+$\xi<\gamma$. All these powers can be rational.
+Fix records $a\ne c$. If $P_s(a,c)>0$ with $s\le H$,
+the two records differ on at most $4H$ blocks. Let
+$\setB$ be the set of starts whose windows touch a
+block within $4H+4$ block indices of any differing
+block. Then $|\setB|=O(BH^2)$. Put
+\[
+ K_{\setB}=\frac1{2w}\sum_{i\in\setB}R_i,\qquad
+ Q_{\setB}(a,b)=\frac1{|F_a|}\sum_{x\in F_a}K_{\setB}(x,F_b),
+\]
+where $R_i$ is the compulsory redraw at $i$.
+The factor $1/(2w)$ is unchanged. The sums are
+substochastic and obey detailed balance before and
+after projection.
+
+\begin{lemma}\label{move}
+For $1\le s\le H$ we have
+\[
+ P_s(a,c)\le 2s\cdot
+ \frac1{|F_a|}\sum_{x\in F_a}\sum_{z\notin F_a}
+                    K_{\setB}(x,z)K^{s-1}(z,F_c).
+\]
+\end{lemma}
+\begin{proof}
+Take a contributing history with its detailed choices
+of holds, window starts, and outcomes. Connect proposals
+if they touch a common block. A proposal includes a
+nonhold redraw that leaves its contents unchanged.
+In this graph choose the component touching the first
+block on which $a$ and $c$ differ. It exists since
+the recorded block changes. It is unique since all
+proposals touching that block are adjacent to each
+other. Every window in the component has start in
+$\setB$ by connectedness and the length bound.
+
+Within this component take the first proposal that
+changes any block record, at time $k$. The earlier
+$r$ proposals in the same component, when performed
+alone from the initial word, keep the full record $a$.
+All other earlier proposals are on blocks disjoint
+from the chosen component. These two groups can be
+performed in either order with exactly the same weights.
+\newpage
+Use as new initial representative the result of just
+those $r$ proposals. Replace them by explicit holds
+in the schedule. Pull proposal $k$ ahead of the
+earlier steps, preserving the relative order of the
+other steps. It now changes the record on the first
+step. The rest of the detailed history still ends
+in the same word. This maps the path into the sum
+on the right.
+
+Fix the image, the original time $k$, the $r$ earlier
+times, and their window starts. The total weight of
+preimages is at most $w^{-r}$ times the image weight.
+Indeed the new and old initial representatives each
+have weight $1/|F_a|$. Sum backwards over the possible
+earlier states. The sum of each column of the fixed
+window matrix is one, so even dropping restrictions
+on the erased states contributes at most one overall.
+Each erased proposal costs $1/(2w)$ in place of
+a hold of weight $1/2$. This calculation would fail
+if we required a particular initial representative.
+
+The first image window and the component length bound
+give at most $C B s$ possible starts for each erased
+proposal with a fixed absolute $C$. Its block distance
+from that window is at most $4s$. Thus the total
+multiplicity with weights is at most
+\[
+  s\sum_{r=0}^{s-1}\binom{s-1}{r}(CBs/w)^r
+              \le s\exp(CBs^2/w)\le2s
+\]
+eventually. This proves the claimed estimate.
+\end{proof}
+
+\paragraph{Projection cost.}
+For a fixed start $i$, the value $R_i(z,F_a)$ as $z$
+varies over $F_b$ depends only on the representative
+choices in the at most four touched blocks. Outside,
+the required records either agree or the probability
+is zero. Each possible tuple of those choices has
+probability at least $V^{-4}$. It follows by summing
+the individual bounds that
+\[
+            \max_{z\in F_b}K_{\setB}(z,F_a)
+                        \le V^4 Q_{\setB}(b,a).
+\]
+Uniformity of the local representatives supplies exactly
+the factor needed to discharge the conditioning.
+\newpage
+Use symmetry of $K_{\setB}$ to reverse the first step
+in Lemma~\ref{move}. Group the new representatives by
+their records, bound the first-step factor by the
+preceding maximum, and use detailed balance. This gives
+\[
+  P_s(a,c)
+     \le 2s V^4 \sum_{b\ne a}\frac{\rho_b}{\rho_a}
+                          Q_{\setB}(b,a)P_{s-1}(b,c)
+     \le 4H V^4 \sum_{b\ne a} Q_{\setB}(a,b)P_s(b,c).
+\]
+The last step uses a physical hold. In particular
+\begin{equation}\label{ascend}
+ \sum_{b\ne a} Q_{\setB}(a,b)P(b,c)
+   \ge \frac{\sum_{s=0}^{H}\alpha_s P_s(a,c)}
+                 {4H V^4} .
+\end{equation}
+This holds without $P_s=Q^s$. The term $s=0$ on
+the right vanishes.
+
+\section{A bound at long times from any fine state}
+Pair up consecutive full blocks disjointly, ignoring
+the remainder. Call a pair regular if \emph{all} gates
+in the two blocks have pairwise disjoint supports.
+This property is measurable in the block records.
+For any prescribed prefix of length at most $p$, an
+iid suffix makes at least half the pairs regular with
+probability $1-o(1)$. Indeed the expected fraction
+failing is $O(B^2/n+(p+B)/M)$ by a union bound over
+gates and a direct count of pairs meeting the prefix.
+
+\begin{lemma}\label{terminal}
+If $c$ has at least half its pairs regular, then
+uniformly in full words $x$ and $s\ge H$,
+\[
+              K^s(x,F_c)\le \exp(-\Omega(H/B)).
+\]
+\end{lemma}
+\begin{proof}
+It suffices to prove the result at $H$ by the Markov
+property of the full words. An $x$ from which arrival
+is possible agrees with $c$ as a record except in at
+most $4H$ blocks. At each of the $H$ attempts there
+remain $\Omega(M/B)$ regular pairs with correct initial
+records and no previous contacts with either block.
+Only $O(H)$ pairs can have been excluded for the two
+reasons, uniformly over histories.
+\newpage
+In each such pair consider the centered window with
+two letters in each block. It has four pairwise
+disjoint gates. Its same-product alternatives are
+precisely the 24 permutations. Indeed all four distinct
+targets must occur, once each, since all four output
+bits can change. In execution order the first such
+target sees its required quadratic monomial on the
+original independent variables, identifying the two
+controls uniquely. Cancel its gate on the input side
+and continue since the original gates commute.
+A specified transposition across the boundary therefore
+has probability $1/24$ conditional on the window.
+It changes the two block records. Thus each attempt,
+given the past, has probability at least $c_0/B$ of
+producing such a change on a fresh pair for a fixed
+$c_0>0$.
+
+Except with probability $\exp(-\Omega(H/B))$ there
+are at least $c_0 H/(2B)$ successful fresh changes, by
+binomial domination. To end in $F_c$, each of their
+pairs must be touched again later. A single proposal
+can touch at most four pairs. At each step the chance
+of hitting any previously changed pair is $O(BH/w)$
+because at most $H$ pairs have been changed. Thus with
+$m=\lceil c_0H/(8B)\rceil$ the remaining probability
+is at most
+\[
+           \binom Hm (C'BH/w)^m\le (C'' B^2H/w)^m
+                     \le\exp(-\Omega(H/B)).
+\]
+The constants are independent of width. This establishes
+the lemma.
+\end{proof}
+
+\section{Recovering a path}
+Let $\tau=n^{-30p}$. The long-time tail is $o(\tau)$
+by $\xi>\beta$ and $B=O(\log n)$. The proof-search
+reduction uses $x_0=WZ$, $y=UZ$ with $W,U$ of
+length at most $p$, a common iid suffix $Z$, and
+a short path in the first case of the
+\ps{11}{canonical pair}. We need an initial likelihood
+at least $2\tau$ even after replacing the initial word
+by a random compatible representative.
+
+\newpage
+For a prescribed path of length at most $p$, extend
+by holds to $p$. All positions of its nontrivial
+prefix edits are inside the prescribed prefix, with
+unchanged letters allowed in adjacent padding as
+needed. The construction provides the needed
+four-slot windows inside the padded prefix itself.
+Fix the representatives of every block touching
+this prefix while leaving all disjoint blocks free.
+This costs at most $V^p$ in probability. Following
+the specific fine path costs at most $\kappa^{-p}$,
+$\kappa=(2wd^4)^{-1}\ge n^{-17}$. Every resulting
+word has record $c=\rec(y)$. Thus
+\[
+      P(\rec(x_0),c)\ge \alpha_p V^{-p}\kappa^p
+                        \ge 2\tau
+\]
+eventually. The product structure at the final partial
+block is needed for this estimate.
+
+For any $a\ne c$ with $P(a,c)\ge\tau$, Lemma~\ref{terminal}
+ensures at most $4H$ differing blocks. From
+\eqref{ascend} and $\sum_b Q_{\setB}(a,b)=O(BH^2/w)$
+there exists a possible neighbor $b$ with
+\[
+        P(b,c)\ge \frac{c_1 w}{B H^3 V^4} P(a,c)
+                    \ge 2P(a,c)
+\]
+for a fixed $c_1>0$ and all large widths. Indeed
+$3\xi+1/2<4$. Every possible $Q$ transition has
+probability at least $\kappa/V^4\ge n^{-18}$
+since one tuple of touched representatives suffices.
+
+Use the \ps{8}{sign procedure} on records, with
+$n^{20}$ iterations. Each proposed record transition
+uses a fresh compatible representative and a genuine
+substitution. Keep these witnesses. As long as promised
+comparisons are answered correctly the likelihood falls
+by at most a factor $\exp(8 n^{-24})$ per attempted
+move, and a proposed doubling is always accepted.
+The expected lower bound on the number of opportunities
+before the stopping convention is now $n^2$, which still
+dominates $\ln(1/\tau)$. The same binomial argument
+proves arrival except for a negligible tail. Link
+accepted witnesses at their common records by disjoint
+swaps, including at the given endpoints. This produces
+a polynomial-length ordinary proof from $x_0$ to $y$.
+
+\newpage
+\section{Average errors in the adaptive procedure}
+For every current $a$ above the floor, since it
+differs in at most $4H$ blocks from $c$, we have
+$\rho_a/\rho_c\ge V^{-4H}$. For a query $(a,b,c)$
+the conditional probability given its terminal
+record under the iid law is at least
+\[
+          V^{-4H}n^{-18}\tau/2 .
+\]
+The terminal word has the iid law, so imposing
+the target prefix on it costs at most $d^p$ in
+conditional averages. Exactly as in the
+\ps{9}{adaptive error argument}, the total error
+charge over the prescribed suffix experiment, up to
+the first erroneous promised response or departure
+below the likelihood floor, is at most
+\[
+       n^{20+18+24}\, V^{4H}d^p\tau^{-1}\Delta_h
+                         \le 2^{O(H\log n)}\Delta_h .
+\]
+Here $h=n^{-24}$ and $\Delta_h$ is regret restricted
+to those margins. This tends to zero under the stated
+hypothesis by $\xi<\gamma$. Exceptional targets
+cost $o(1)$. Uniform sampling by enumerating each
+block separately and bounded rejection incurs at most
+$2^{-n^2}$ error per complete call with polynomial
+cost, using only legal defaults. The extraction and
+proof-system implications now follow word for word
+at the interface of the \ps{11}{guarded word theorem}
+and \ps{13}{weak automation argument}. This completes
+the proof of Theorem~\ref{top}.
+\hfill$\square$
+
+\paragraph{Consequences and limits.}
+The experiment uses genuine wire orders. For the
+unconditioned iid law it proves a reduction at the
+regret threshold for a random cut or short lag. For
+a uniform algorithm the \ps{15}{external corollary}
+uses the stated quantum LWE premise. The nonuniform
+hardness claims require a corresponding circuit
+premise. None of the estimates here controls prediction
+excess at the single long lag $T$. A global wire record
+also lacks the uniform touched-block multiplicity
+bound. Extending this result to it is an open step.
+\end{document}

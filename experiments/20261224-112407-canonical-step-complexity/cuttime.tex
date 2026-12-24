@@ -1,0 +1,586 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One order question at a hidden time}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\mix}{\Lambda}
+\newcommand{\flow}{G}
+\newcommand{\Occ}{O}
+\newcommand{\edge}{\mathcal E}
+\newcommand{\rowp}{\lambda}
+\begin{document}
+{\LARGE\bfseries\color{ink}One order question at a hidden time\par}
+{\large From finding any path to estimating one posterior\par}
+
+\status{Main conclusion for review}
+One ordinary trajectory of length $T$ supplies one experiment.
+Choose a cut uniformly and hide it. From the wire record at the
+cut generate one fresh ordinary neighbor on a uniform compatible
+word. Display the two near records in uniformly random order and
+the final wire record. Guess the order. The selection of a difficult
+lag and the use of a different probability estimator at every
+lag can both be removed.
+
+\begin{theorem}\label{top}
+In the model on page 2 consider two versions.
+\begin{enumerate}
+\item Keep wire records. Choose the cut among the $T+1$ visited
+times. An estimator of the order probability with mean absolute
+error at most $n^{-45}$ yields a polynomial-overhead method of
+finding a path of at most $n^{41}$ actual substitutions between
+the given full endpoints of the ordinary $T$-step walk. Success
+is at least $1/2$ at large widths.
+\item Keep full words. Choose the cut among the last $T$ visited
+times, excluding the initial time. Mean error at most $n^{-43}$
+suffices to find a path of at most \emph{exactly the original
+budget} $T$, with success at least $1/(2(T+1))$.
+\end{enumerate}
+The proofs allow classical or quantum circuits on classical
+observations.
+\end{theorem}
+
+Consequently, a proof-search assumption in either model gives
+an average lower bound for posterior estimation in a single
+specified decision experiment. One can also use the
+\href[page=1]{ranking.pdf}{two-trial decision reduction}.
+Here the cut is hidden in the distribution itself. The case
+where the cut is always the very first time, as needed for
+Assumption B, remains unresolved.
+
+\newpage
+\section{Setup and the hidden cut}
+Take even $n\ge26$, all $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls,
+rightmost-first products on all physical inputs, $M=2n^4+5$
+and $T=M^3$. Draw the initial word from the iid uniform law
+$\pi$. One attempt of $K$ holds with probability $1/2$,
+otherwise choosing a uniform nonwrapping window of length
+four and replacing it uniformly at its old product including
+the possibility of no change. The kernel is reversible for
+$\pi$. All path lengths count four-slot substitutions in
+this same graph. All efficiency bounds concern $n$ and
+explicit inputs. Use nonuniform circuits over finite gate
+sets, with clean ancillas for the quantum case.
+
+Let $A_s$ denote a record of the word at time $s$. Our two
+records are the ordered list of full gate names touching
+each wire and the full word itself. Write
+\[
+  \rho_a=\Pr[A_s=a],\quad \lambda_s(a,c)=\Pr[A_0=a,A_s=c],
+  \qquad Q(a,b)=\Pr[A_1=b\mid A_0=a].
+\]
+The conditional one-step sampler for $Q$ uses a fresh uniform
+word in the fiber. Its detailed balance follows from that of $K$.
+For any law of remaining time, let $\Lambda$ be the corresponding
+mixture of the $\lambda_s$. Stationarity shows this is exactly
+the law of the pair at the chosen cut and the final record.
+Let $L(a,c)=\Lambda(a,c)/\rho_a$.
+
+Independently conditional on the cut record $a$, generate
+$b\sim Q(a,\cdot)$. Display $(a,b,c)$ or $(b,a,c)$ by a fair
+coin. Its probability at a given triple and its posterior of the
+first alternative are respectively
+\[
+  \omega(a,b,c)=\frac{\Lambda(a,c)Q(a,b)+
+                           \Lambda(b,c)Q(b,a)}2,\qquad
+  \theta(a,b,c)=\frac{L(a,c)}{L(a,c)+L(b,c)} .
+\]
+They follow by detailed balance. An estimator returns a number
+in $[0,1]$ in polynomial-bit form. Its error is
+$\E_\omega|\widehat\theta-\theta|$, including any internal
+randomness. The probability in this formula is the posterior
+after averaging the two likelihoods over the cut.
+
+\newpage
+\section{How many wire records can be one move away?}
+\begin{lemma}\label{degree}
+For complete wire records, the mean number of possible
+neighbors, counting self, satisfies
+\[
+ R=\sum_a\rho_a\,|\{b:Q(a,b)>0\}|
+      =O(n^7(\log n)^{15})\le n^8
+\]
+eventually. This bound concerns the number of records,
+regardless of how small their proposal probabilities are.
+\end{lemma}
+\begin{proof}
+Write $C(u)$ for the number of ordered quadruples with the
+same product as $u$. If $u$ is iid uniform, then
+\begin{equation}\label{size}
+                        \E C(u)=O(1).
+\end{equation}
+Indeed, two quadruples of equal product give an eight-letter
+identity by reversing the second. Every wire used in an identity
+occurs at least twice. For proof, if it occurs only once,
+write the corresponding Toffoli as the product of the
+inverses of the surrounding words in the appropriate order.
+That product acts independently of the wire and fixes it.
+A Toffoli touching that wire cannot have both properties.
+Thus there are at most twelve distinct wires in the eight
+letters, hence $O(n^{12})$ possible pairs. Divide by $d^4$.
+
+Order events of the original iid list by the transitive closure
+of precedence on each wire. All representatives of its record
+are linear extensions of this order. Set
+$D=\lceil 600n\ln n\rceil$. Except with probability below
+$n^{-200}$ at large widths, two properties hold:
+\begin{enumerate}
+\item Every event precedes all events more than $D$ positions
+to its right in the original word, in this partial order.
+\item In every interval of size at most $4D+12$ any one wire
+appears in at most $10^5\ln n$ gates.
+\end{enumerate}
+For the first property begin with the wires of a specified
+event. Scan the subsequent gates, adding all their wires
+when any is already present. If there are $j$ wires, the
+chance of an increase is at least $j(n-j)/(n(n-1))$,
+using just the first two places in an independent random
+ordering of the next triple of wires.
+\newpage
+When the size increases by at least one, the value
+$(n-j)/j$ decreases by at least $n/(j(j+1))$.
+Thus its conditional expectation contracts by a factor
+at most $1-1/(2n)$. Failure to reach all wires after
+$D$ fresh gates has probability at most
+$n^2\exp(-D/(2n))$. Take a union bound over the $M$
+starting positions where the property matters. The
+second claim follows from the binomial upper tail with
+mean at most $(4D+12)3/n$ and a union bound over intervals
+and wires. These estimates give the stated exceptional
+probability.
+
+Every event now stays within $D$ positions of its original
+rank in any compatible ordering. Consequently the four
+ordered occurrences of a proposed old window are among
+$O(M D^3)$ possible tuples of distinct original indices
+of span at most $2D+3$. The choice of such a tuple and the
+replacement word determines the deletions on all wires.
+On each new wire one also needs a cut indicating how
+many old events precede the window. All events farther
+than $2D+4$ to either side of the original index of
+the first selected occurrence have known side. Hence
+$O(\log n)$ choices per touched wire suffice, by the
+second property. There are at most twelve such wires.
+A cut on each determines the resulting record. It is
+irrelevant if some combinations are infeasible.
+
+Even though the tuple selected by a representative can
+be biased, the collection of all candidate index tuples
+of span at most $2D+3$ is deterministic. Sum $C(u)$
+over this entire collection before taking expectations.
+Each individual tuple has the iid law, so \eqref{size}
+bounds the expected count of neighbors on the good
+event by $O(MD^3(\ln n)^{12})$. On the bad event the
+deterministic bound $1+M^4d^4(M+1)^{12}$ follows
+by the same encoding without restricting positions or
+cuts. This proves the claimed mean bound.
+\end{proof}
+\newpage
+\section{The trajectory provides a flow}
+Use the wire records. In this part
+$\Lambda=(T+1)^{-1}\sum_{s=0}^T\lambda_s$.
+For $1\le s\le T$ write
+\[
+ J_s(a,b,c)=\Pr[A_0=a,A_1=b,A_s=c],\qquad
+ G=\sum_{s=1}^T J_s .
+\]
+This is a nonnegative flow from the true input $\lambda_T$
+to the diagonal law $\lambda_0$. Here and below a vertex
+is a pair $(a,c)$ and a directed edge changes $a$ to $b$
+keeping $c$ fixed. The following identities are exact:
+\begin{align}
+  \sum_b G(a,b,c)&=(T+1)\Lambda(a,c)-\lambda_0(a,c),
+       \label{out}\\
+  \sum_a G(a,b,c)&=(T+1)\Lambda(b,c)-\lambda_T(b,c),
+       \label{in}\\
+  \sum_c G(a,b,c)&=T\rho_a Q(a,b).
+       \label{near}
+\end{align}
+The second follows from stationarity at time one.
+In particular $\operatorname{div}G=\lambda_T-\lambda_0$
+with outgoing minus incoming. A second flow
+\[
+          G_*=\sum_{s=1}^T\frac{T-s+1}{T+1}J_s
+\]
+is bounded entrywise by $G$ and has divergence
+$\Lambda-\lambda_0$. This follows by telescoping
+$\sum_{s=1}^j(\lambda_s-\lambda_{s-1})$ and averaging
+over uniform $0\le j\le T$.
+
+\paragraph{The simulable chain.}
+At $(a,c)$ propose $b$ using $Q(a,\cdot)$ and accept
+with probability $(1-\theta(a,b,c))/2$. Denote this
+kernel by $H$. It is reversible for $\Lambda$.
+Its off-diagonal conductance is
+\[
+ W(a,b,c)=\Lambda(a,c)H((a,c),(b,c))=
+ \frac{UV}{2(U+V)},\quad
+ U=\Lambda(a,c)Q(a,b),\quad V=\Lambda(b,c)Q(b,a).
+\]
+Use zero when both vanish. A positive flow across a
+nonloop edge guarantees $U,V>0$ by \eqref{out}--\eqref{near}
+and detailed balance of $Q$. No lower cutoff on
+the nonzero entries of $Q$ is required.
+
+\newpage
+\section{An expected hitting bound}
+\begin{lemma}\label{hit}
+Start $H$ at the true endpoint pair $\lambda_T$. Its
+expected time to first reach an equal pair is at most
+$8T(T+1)R$. The same bound holds starting at $\Lambda$.
+\end{lemma}
+\begin{proof}
+Every point of the support of $\Lambda$ has a path of
+positive $H$ probability to an equal pair. Indeed take
+a witnessing fine trajectory with $s\le T$ attempts.
+Each suffix is a witness for positive $\Lambda$ at the
+corresponding vertex and each nonloop move has positive
+$Q$ probability both ways. Thus on this finite support
+the expected first hitting time $h$ is finite.
+It is zero on the diagonal and $(I-H)h=1$ off it.
+In particular
+\[
+ \edge(h,h)=\tfrac12\sum W(a,b,c)(h(a,c)-h(b,c))^2
+             =\langle h,(I-H)h\rangle_\Lambda
+             =\E_\Lambda h .
+\]
+
+All edge sums in the following calculation omit loops
+and zero conductances. Since $G\le(T+1)\Lambda(a,c)$
+by \eqref{out}, we have
+\[
+  \sum\frac{G^2}{U}
+     \le (T+1)\sum_{a,b:Q(a,b)>0}
+             \frac{\sum_c G(a,b,c)}{Q(a,b)}
+     \le T(T+1)R.
+\]
+Use \eqref{in} for $V$ and detailed balance in
+\eqref{near} to get the same bound. Therefore
+$\sum G^2/W\le4T(T+1)R$ and this holds also for $G_*$.
+By Cauchy--Schwarz,
+\[
+   \E_{\lambda_T} h
+     =\sum G(a,b,c)(h(a,c)-h(b,c))
+     \le\sqrt{8T(T+1)R\,\E_\Lambda h}.
+\]
+Using $G_*$ gives the same inequality with
+$\E_\Lambda h$ on the left. Solving this inequality
+and substituting in the first proves the lemma.
+\end{proof}
+
+The proof uses the posterior of a fresh move. The actual
+first move of a conditioned trajectory supplies a bound
+on the energy. It never needs to be sampled conditionally
+and we need no Markov property of the records.
+
+\newpage
+\section{Returning to actual words}
+\begin{proof}[Proof of Theorem~\ref{top}, part 1]
+Use $k=\lceil64T(T+1)n^8\rceil$. By Lemmas~\ref{degree}
+and \ref{hit} the chance of no visit to the diagonal
+by step $k$ is at most $1/8$ eventually.
+Run the estimated kernel until this visit or the limit.
+
+The mean one-step variation error under $\Lambda$ is
+at most $\epsilon=\E_\omega|\widehat\theta-\theta|$,
+since $\Lambda(a,c)Q(a,b)\le 2\omega(a,b,c)$ and
+the acceptance probability has the factor $1/2$.
+Before the first visit, the unnormalized distribution
+of surviving exact trials is dominated by
+$\lambda_T H^j\le(T+1)\Lambda$ at step $j$.
+A coupling until the first error therefore loses at
+most $k(T+1)\epsilon=O(n^{-1})$ at $\epsilon=n^{-45}$.
+There is no need to evaluate the posterior on inputs
+of zero probability in this argument.
+
+Use the \href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{uniform linear-extension sampler} to total variation
+$2^{-n^2}$ per call, with legal defaults. This is
+polynomial in the explicit description length and $n$.
+Finite sampling from the rational move probabilities
+can use the same error. Retain the representative
+pair for every accepted proposal. At a shared record
+two representatives can be joined using at most
+$\binom M2$ swaps of consecutive incomparable events.
+Each swap of these disjoint gates is legal in one
+four-slot window, with the other two letters fixed.
+Include the given initial word and the given terminal
+word when joining representatives. The total path
+length is bounded by
+\[
+        k+(k+1)\binom M2=O(n^{40})\le n^{41}
+\]
+eventually. The success probability, including simulation
+errors, is above $1/2$ at all sufficiently large widths.
+\end{proof}
+
+\paragraph{A sharper premise.}
+For a hardness consequence it suffices to hypothesize
+that path finding within the larger budget fails on
+at least half the actual endpoint distribution.
+This statement concerns circuits, allowing polynomial
+overhead in the estimator size. Under this premise
+the hard order probability belongs to a single specified
+distribution at every large width.
+\newpage
+\section{An exact time budget by routing the flow}
+The next argument applies to the actual full words.
+First we record a general fact, also useful for records
+with memory. Continue to write $G=\sum_{s=1}^T J_s$ and
+now put $O=\sum_{s=1}^T\lambda_s$ for its outgoing mass.
+Stop on equal pairs. Elsewhere follow the transition
+\[
+            D((a,c),(b,c))=G(a,b,c)/O(a,c)
+\]
+whenever the denominator is positive.
+Rows with zero denominator can be arbitrary.
+
+\begin{lemma}\label{route}
+From $\lambda_T$ this rule reaches the diagonal in an
+expected number of steps at most $T$. The probability
+of reaching it by step $T$ is at least $1/(T+1)$.
+A simulation of these transitions with mean row
+variation error $\epsilon'$ under $O/T$ loses at most
+$T\epsilon'$ in that probability.
+\end{lemma}
+\begin{proof}
+Delete the diagonal rows, calling the resulting
+substochastic kernel $D_0$. The total incoming mass of
+$G$ is $O-\lambda_T+\lambda_0$. On off-diagonal entries
+therefore
+\[
+        \lambda_T + O D_0\le O.
+\]
+Use the off-diagonal restriction on both sides, or delete
+the diagonal columns as well. Iterating shows that the
+sum of all pre-stopping visit measures is bounded entrywise
+by $O$ off the diagonal. Thus the expected number of
+steps is at most $\|O\|_1=T$. Markov's inequality at
+the integer $T+1$ proves the probability bound. Coupling
+until the first transition error and using the same
+visit bound proves the simulation estimate.
+\end{proof}
+
+This lemma is about routing mass from the input distribution.
+The law of a path sampled in this way need not agree with
+the law of a true $T$-step history given the endpoints.
+It suffices for finding \emph{some} path. The estimate
+of the visit measure is what permits average errors instead
+of a worst-case condition.
+
+\newpage
+\section{Full words need only the one order posterior}
+\begin{proof}[Proof of Theorem~\ref{top}, part 2]
+Use the hidden cut with remaining time uniform in
+$\{0,\ldots,T-1\}$. Now $\Lambda=T^{-1}\sum_{s=0}^{T-1}
+\lambda_s$. Since the full words are Markov, $Q=K$ and
+\[
+    G(a,b,c)=T\rho_a K(a,b)L(b,c),\qquad
+    O/T=\Lambda+(\lambda_T-\lambda_0)/T .
+\]
+When $\Lambda(a,c)>0$ set $r_b=L(b,c)/L(a,c)
+=(1-\theta(a,b,c))/\theta(a,b,c)$.
+At off-diagonal pairs the normalizing constant for
+$K(a,b)r_b$ is
+\[
+             Z=\frac{O(a,c)}{T\Lambda(a,c)}\ge1 .
+\]
+Consequently the normalized weights give $D$ exactly.
+
+Outside a set of $O/T$ mass at most $2e^{-T/8}$
+we have $O/T\le4\Lambda$. To see this, decompose
+the law of the number of proposals in $T$ attempts
+at $3T/4$. Below or at that value each binomial mass
+is at most twice its mass in $T-1$ attempts by direct
+division. The upper tail has probability at most
+$e^{-T/8}$. Thus $\lambda_T\le2\lambda_{T-1}+\xi$
+where $\xi$ has that small mass. Substitution gives
+$O/T\le3\Lambda+\xi/T$, proving the claimed bound.
+In particular a pair at exact distance $T$ with no
+earlier representation is charged only here.
+
+On good off-diagonal pairs each true ratio satisfies
+$r_b\le B=8(M-3)d^4$ when $K(a,b)>0$, because
+$Z\le4$ and every positive proposal probability is
+at least $1/(2(M-3)d^4)$. Enumerate the neighbors in
+polynomial time. The proposal weights are computable
+by checking the products on the at most 24 involved
+wires per comparison. Set
+\[
+      \widehat r_b=1/\max(\widehat\theta,1/(1+B))-1.
+\]
+Normalize the nonnegative weights $K(a,b)\widehat r_b$,
+using an arbitrary legal default if they all vanish.
+\newpage
+Variation distance after normalization is bounded by the
+unnormalized $\ell_1$ error divided by the correct sum $Z$.
+This also covers the default case. For each term
+\[
+    |\widehat r_b-r_b|
+        \le(1+B)(1+r_b)|\widehat\theta-\theta|.
+\]
+To see this, projecting the estimate to
+$[1/(1+B),1]$ does not increase its distance to the
+true posterior there. Use the difference of reciprocals.
+Multiplying the normalized row error by $O/T=\Lambda Z$
+cancels the divisor. Finally
+\[
+   \Lambda(a,c)K(a,b)(1+r_b)=2\omega(a,b,c).
+\]
+Thus mean row error under $O/T$ including the exceptional
+part is bounded by
+\[
+              2(1+B)\epsilon+2e^{-T/8}.
+\]
+Apply Lemma~\ref{route}. With $\epsilon=n^{-43}$ and
+$B=O(n^{16})$, the total loss is $O(n^{-15})$,
+smaller than $1/(2(T+1))$ for large widths, even
+including exponentially small sampling errors.
+All transition choices are legal moves on the actual
+words, proving the assertion.
+\end{proof}
+
+\paragraph{Connection to one-wayness.}
+If the ordinary function $F(X,r)=(X,\mathsf{Walk}(X;r))$
+is one-way for the project's
+\href[page=2]{../20261222-125453-distance-search-and-decision/consequences.pdf}
+{direct tape encoding}, the estimation premise in part 2
+is impossible. That encoding makes paths of length at most
+$T$ convertible to tapes, padding with holds, with negligible
+discrepancy in the endpoint law. Part 1 uses the stronger
+proof-length allowance and a weaker required success bound.
+Both statements use the same iid endpoint distribution.
+
+\paragraph{Why the two cut conventions differ.}
+Part 1 includes both endpoints so that every edge in the
+transport has positive reversible conductance. Part 2
+averages precisely the remaining times available after a
+genuine first proposal. This makes the directed flow formula
+exact even though its source and target need not agree.
+\newpage
+\section{Two further applications of the directed proof}
+\paragraph{True first successor versus a fresh one.}
+Keep the actual wire records. Choose a uniform cut among
+times $0,\ldots,T-1$. Show the cut record $a$, a successor
+$b$, and the terminal record $c$. The successor is either
+the one from the trajectory or an independent $Q$ proposal
+given $a$, according to a fair coin. Thus the two laws are
+\[
+           G(a,b,c)/T,\qquad O(a,c)Q(a,b)/T .
+\]
+In this variant the question concerns how the successor
+was generated, with no exchange of displayed records.
+An estimator for its posterior with mean absolute error
+$n^{-60}$ yields a method of finding a path of at most
+$T$ projected steps with success at least $1/(2(T+1))$
+on actual endpoints.
+
+Indeed the true odds of the first case are
+$r_b=D((a,c),(b,c))/Q(a,b)$. Take $B=n^{34}$.
+The total mass under $G/T$ of odds exceeding $B$ is
+at most $R/B$ by \eqref{near}, since then $Q(a,b)<1/B$.
+Cap the odds and their estimates at $B$. The same
+reciprocal calculation now with $1-\theta$ gives
+mean $\ell_1$ error in the unnormalized weights at most
+\[
+         R/B+2(1+B)n^{-60}=O(n^{-26})
+\]
+under $O/T$. Capping the true odds costs the first term.
+Their correct uncapped sum against $Q$ is one.
+
+To implement the estimated row, make fresh proposals from
+$Q$, compute estimated capped odds independently, and
+accept with those odds divided by $B$. The resulting
+weights are $Q$ times the mean estimates. If their sum
+is at least $1/2$, $O(n^2B)$ trials suffice except for
+exponentially small error. On the other rows charge
+one, at most twice their unnormalized $\ell_1$ error.
+The total loss in Lemma~\ref{route} remains $O(n^{-14})$
+up to simulation errors. Keep the fine witness for each
+accepted move. This gives a path of at most
+$T+(T+1)\binom M2$ actual substitutions upon lifting
+to the given words.
+
+\newpage
+\paragraph{A walk that resamples a representative every time.}
+In another model start at $\rho$ and run $Q$ itself for
+$T$ steps, recording only the states of this Markov chain.
+Give its endpoints as a projected search instance. Then
+the chronological order posterior at a hidden cut among
+times $1,\ldots,T$ suffices for the same search conclusion
+in $T$ projected steps, at mean error $n^{-60}$.
+
+Here the directed proof for full words applies with $Q$
+in place of $K$. Its binomial comparison holds since $Q$
+is half-lazy. On the good rows, $1\le Z\le4$ off the
+diagonal. Use $B=n^{34}$ again. Odds above $B$ imply
+$Q(a,b)<4/B$ and therefore cost at most $4R/B$
+under the flow $G/T$. The mean $\ell_1$ estimate for
+weights divided by the correct $Z$, integrated against
+$O/T$, is bounded by
+\[
+             4R/B + 2(1+B)n^{-60} + 2e^{-T/8},
+\]
+where the last term charges exceptional rows by their
+variation cost. The rejection implementation just given
+loses at most another factor two, using $Z\ge1$.
+This proves the claim. The actual trajectory in part 1
+does not generally run this Markov chain.
+
+\paragraph{Decision guarantees for each hidden cut.}
+Given the associated search hardness premise, the
+\href[page=3]{ranking.pdf}{comparison lemma} rules out
+inverse-polynomial regret for identifying which of two
+independent trials has its specified first label.
+For example at large widths the two-trial order regret
+in part 1 must exceed $2(n^{-45}/32)^3$.
+The \href[page=5]{ranking.pdf}{common event} can be
+used at these specified distributions, with unchanged
+conditional posteriors. Apply the proof under polynomial
+budget increases at this one distribution, dispensing
+with any choice of lag. Its small-atom bound remains
+valid by stationarity of every displayed cut record.
+
+A posterior under a hidden uniform cut combines all
+lags. Neither the order probability given the cut nor
+the time itself is released. The proofs give no upper
+bound on full-law prediction excess at the first time.
+\end{document}

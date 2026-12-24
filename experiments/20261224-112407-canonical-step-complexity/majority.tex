@@ -1,0 +1,854 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}The better answer on one ordinary triple}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\cp}{\#\mathsf P}
+\newcommand{\calK}{\mathcal K}
+\newcommand{\lext}{\mathcal L}
+\newcommand{\grad}{\nabla}
+\newcommand{\maj}{\mathsf{Forward}}
+\newcommand{\Pos}{\mathcal P}
+\newcommand{\act}{\mathcal U}
+\begin{document}
+{\LARGE\bfseries\color{ink}Which order is more likely?\par}
+{\large Worst-case complexity at threshold one half on one ordinary triple\par}
+
+\status{Author result for independent review}
+Given a single observation in the one-step game, decide whether the
+displayed order is more likely than its reversal. This is the exact
+Bayes decision problem for the bit that Assumption B asks to hide.
+
+\begin{theorem}\label{main}
+At the original parameters on page 2, the language $\maj$ is
+$\pp$-complete under deterministic polynomial-time Turing reductions.
+For any fixed $\gamma>0$, even with the promise
+\[
+           |\Theta(a,b,c)-1/2|\ge 2^{-n^\gamma},
+\]
+a correct answer on every such supported input suffices to
+compute every $\cp$ function with polynomially many adaptive
+oracle calls. All queries can have distinct near records and both
+orders possible. The threshold is fixed. The observation and
+duration are unchanged.
+\end{theorem}
+
+\status{Idea}
+Two special gates move freely in the walk. The records still disclose
+where they occur relative to particular other gates. A long rigid
+suffix confines all motion to a short segment. After the prescribed
+number of attempts the leading term of the difference between the two
+likelihoods depends just on the two positions. A carefully chosen
+remote record makes the sign of that term compare counts of linear
+extensions. The construction below implements fine comparisons using
+only three-wire gates.
+
+\status{Important limitation}
+The examples are very rare in the original distribution.
+Within a selected component both the observation probability
+and the posterior margin can meet a stretched-exponential
+bound. This resolves a worst-case decision question. No
+average prediction lower bound follows, even assuming
+$\pp\not\subseteq\mathsf{P/poly}$.
+
+\newpage
+\section{Experiment and decision rule}
+For even $n\ge26$ take the $d=n\binom{n-1}{2}$ ordinary positive
+Toffoli gates with unordered controls and distinct wires.
+Let $M=2n^4+5$ and $T=M^3$. Words are in list order.
+Products act rightmost first. An attempt $K$ holds with
+probability $1/2$. Otherwise it picks a uniform nonwrapping
+window of length four and redraws its contents uniformly among
+the four-letter words of the same product, including self.
+
+Write $\rec(X)$ for the ordered lists of full gate names touching
+each wire. Put $F_a=\rec^{-1}(a)$ and
+\[
+ P_t(a,c)=|F_a|^{-1}\sum_{x\in F_a,\,y\in F_c}K^t(x,y).
+\]
+Sample a uniform word $X$ and run $T$ ordinary attempts to get
+$Y$. Set $A=\rec(X)$ and $C=\rec(Y)$. Independently given $A$,
+choose a uniform word with record $A$ and make one ordinary
+attempt on that word to obtain record $B$. Show $(A,B,C)$ or
+$(B,A,C)$ by a fair coin. Ties are retained.
+
+The inputs use explicit polynomial-size records at width $n$.
+One representative per record also suffices. Accept the supported
+triple $(a,b,c)$ precisely when
+\begin{equation}\label{decision}
+ P_T(a,c)>P_T(b,c).
+\end{equation}
+Reject unsupported inputs and ties. This defines $\maj$.
+Indeed $|F_a|P_1(a,b)=|F_b|P_1(b,a)$ by symmetry. Thus the
+two probabilities in \eqref{decision} are proportional to the
+joint likelihoods with the two hidden choices. The probability
+of the displayed order conditional on the observation is
+\[
+ \Theta(a,b,c)=\frac{P_T(a,c)}{P_T(a,c)+P_T(b,c)}.
+\]
+
+For membership in $\pp$, multiply the signed likelihood
+difference by a common positive integer denominator, including
+the factor for the near edge. The resulting signed integer is
+a difference of two $\cp$ counts, as in the
+\href[page=7]{step.pdf}{common denominator argument}. This
+also treats unsupported inputs. A guess of the two branches
+with the second accept bit complemented realizes strict majority.
+
+\newpage
+\section{A comparison of two extension ratios}\label{records}
+A data item occupies a pair of distinct controls and has a fresh
+target. Different items always have different targets. No data
+target is a data control. The data gates commute. The complete wire
+record prescribes one order per control and hence a partial order
+on the items. Any compatible order is a linear extension. Write
+$e(P)$ for their number for a partial order $P$.
+
+Take two such systems $P,Q$ of the same size $p$, on disjoint
+controls. In $P$ distinguish a maximal item $z$ and another item
+$g$ after every item except itself and $z$. The last items on
+two distinct controls $a_P,b_P$ are respectively $z,g$.
+Use $w,g'$ and $a_Q,b_Q$ in $Q$. Define
+\[
+        r(P)=\frac{e(P)}{e(P-z)},\qquad
+        r(Q)=\frac{e(Q)}{e(Q-w)} .
+\]
+These ratios lie in $[1,p]$ by insertion in each shorter order.
+We will use unequal ratios.
+
+Add six items with the indicated controls.
+\[
+\begin{array}{c|cccccc}
+ \text{item} &x&y&S&G&G_P&G_Q\\ \hline
+ \text{first} &a_P&a_Q&b_P&a_P&a_P&a_Q\\
+ \text{second}&b_P&b_Q&b_Q&a_Q&b_P&b_Q
+\end{array}
+\]
+Denote $x,y$ as probes. Write $U$ for the concatenation of
+any one extension of $P$ and any one extension of $Q$. The
+data parts of the three records are represented by
+\begin{equation}\label{orders}
+\begin{array}{c|l}
+ a & x\,S\,y\,G\,G_P\,G_Q\,U\\
+ b & y\,S\,x\,G\,G_P\,G_Q\,U\\
+ c & U\,S\,x\,y\,G\,G_P\,G_Q .
+\end{array}
+\end{equation}
+Append the same additional gates to all three representatives
+as described next. The first two words differ within a single
+four-slot window and have the same product there. Their
+probability as a near edge is positive.
+
+\newpage
+\section{Realizing a mobile segment at the prescribed length}
+List the nonprobe data as $d_1,\ldots,d_m$ in any fixed enumeration
+with $d_1=G$. Here $m=2p+4$. Write $t_v$ for a data target.
+Fix an integer $h_0\ge2$ with $4/h_0<\gamma$. Let
+\[
+ R_0=2^{100}(2m+h_0)^4,\quad n=R_0^{h_0},\quad
+ \ell=\lfloor M/R_0\rfloor,\quad t=\ell-2m-2 .
+\]
+These even widths and all lengths are polynomial in $p$ for
+fixed $\gamma$. Use fresh wires $k_1,\ldots,k_m,u$, and two
+fresh seven-wire arrays $v_i,s_i$ with cyclic indices. Put
+$k_{m+1}=v_1$. Append in order
+\[
+\begin{array}{ll}
+ J_i=T(t_{d_i},k_{i+1}\to k_i)& (1\le i\le m),\\
+ L_i=T(s_i,v_{i+1}\to v_i)&(1\le i<t),\\
+ L_t=T(s_t,u\to v_t),\qquad E=T(t_x,t_y\to u).&
+\end{array}
+\]
+Fill the last $M-\ell-1$ slots by the following fixed sequence
+on two further seven-wire arrays, with cyclic indices:
+\[
+ D_1=T(u,p_2\to p_1),\qquad
+ D_j=T(q_j,p_{j+1}\to p_j)\quad (j\ge2).
+\]
+The symbol $p_i$ here names a wire.
+
+\begin{lemma}\label{sector}
+The resulting component consists of the extensions of the
+following order in the first $\ell$ slots, followed by the fixed
+suffix $E,D_1,D_2,\ldots$:
+\[
+  J_1<\cdots<J_m<L_1<\cdots<L_t,\qquad d_i<J_i\quad(1\le i\le m).
+\]
+There are no other constraints on the mobile segment. In
+particular the probes are free. The actual update on a selected
+window is the uniform extension of its induced order, keeping
+the suffix fixed. Every word with any one of the three records
+is in this component.
+\end{lemma}
+
+\begin{proof}
+Include $L_t<E$, $x,y<E$ and the suffix chain in the order.
+All incomparable pairs commute. Each indicated generating
+relation uses a target as a control, hence shares a wire. The
+records therefore enforce them. Conversely all extensions have
+the same product, since adjacent swaps of incomparable items
+connect all extensions. To see the connectivity, move the first item
+of a desired order left into place and repeat. Every crossed
+item must be incomparable. Each swap fits in an allowed window.
+\newpage
+We must exclude unintended four-letter realizations, including
+ones that use unused wires. Every window has distinct targets.
+For a target $j$ in it write $\Delta_j$ for its final toggle
+as a multilinear Boolean polynomial on the input bits. For
+each gate with controls $s,t$ the toggle has the form
+\begin{equation}\label{toggle}
+        (X_s+\delta_s)(X_t+\delta_t)
+\end{equation}
+where $\delta_i$ is zero or the full toggle of wire $i$ if
+it has already changed in execution order. In the intended
+window every toggle has a unique quadratic monomial $X_s X_t$,
+no lower terms and no dependence on its own target. In detail:
+\begin{itemize}
+\item Data and $E$ use their original controls.
+\item Each $J_i$ uses original $t_{d_i}$, and the changed
+$k_{i+1}$ if the next gate in the chain is in
+the window. Its change is independent of $t_{d_i}$ and of
+$k_{i+1}$.
+\item Each $L_i,D_j$ uses the next chain target
+changed if present. Its other control is original, including
+$u$ at $D_1$. No padding wire repeats along a dependency
+chain of length at most four.
+\end{itemize}
+These assertions follow by substitution starting at the right
+end. The unique quadratic term shows all four outputs change
+as functions. Hence any other realization uses the same four
+targets once each. In that realization \eqref{toggle} still
+holds, with the same final toggles. The coefficient of $X_s X_t$
+is one. In fact each possible $\delta_i$ for $i=s,t$ vanishes
+when all inputs outside $\{s,t\}$ are zero, since it is independent
+of its own target and has degree at least two in every monomial.
+The unique quadratic term therefore forces exactly the intended
+controls at each target.
+
+For each intended control pair $s,t$, both potential changes
+of the controls in \eqref{toggle} depend on neither $X_s$
+nor $X_t$. For $J_i$ this uses the distinct data targets and
+the forward chain of $k$ indices. For $E$ it uses the data
+controls, and for $D_1$ the disjoint padding wires. The remaining
+cases have at most one possible changed control. Comparing the
+coefficients of $X_s$ and $X_t$ as polynomials in the other
+variables forces the intended order for every target-control
+dependency. Hence the representatives are precisely the allowed
+reorderings. All intermediate items of any transitive comparison
+within a window are themselves in that window. This proves the
+uniformity and closure claims.
+\end{proof}
+\newpage
+\section{An eigenfunction depending only on two positions}
+Let $\act$ denote this component. For an extension $\sigma$
+let $i_x,i_y$ be the two probe positions. Swapping their names
+defines an involution $\tau$ on $\act$ commuting with $K$. This
+is a symmetry of the dynamics on extensions. It need not preserve
+the wire records.
+
+Conditional on updating a window containing a probe, that probe
+is uniform on the mobile portion of the window. Removing it
+from a possible order and reinserting it at each slot proves
+this directly. For $r=1,\ldots,\ell$ set
+$W_r=[r,\min(r+3,\ell)]$ and let $H_r$ average a function of
+one position on $W_r$ and leave the other positions unchanged.
+The action on one probe is
+\[
+  I-\frac{L}{2(M-3)},\qquad
+  L=\sum_{r=1}^\ell (I-H_r).
+\]
+
+\begin{lemma}\label{gradient}
+There is a decreasing eigenvector $h$ of $L$, of mean zero
+and span $h(1)-h(\ell)=1$, with eigenvalue $\beta>0$ and
+\[
+       h(i)-h(i+1)\ge\ell^{-17}\qquad(1\le i<\ell).
+\]
+Consequently $\psi(\sigma)=h(i_x)-h(i_y)$ is an eigenfunction
+of $K$ with eigenvalue $\alpha=1-\beta/(2(M-3))>0$.
+\end{lemma}
+\begin{proof}
+The difference coordinates $g_i=h(i)-h(i+1)$ identify the
+mean-zero space with $\mathbb R^{\ell-1}$. Each $H_r$
+preserves decreasing functions, so the induced matrix of
+$\sum H_r$ in these coordinates is nonnegative. It has a
+nonzero nonnegative eigenvector for its spectral radius, by the
+finite Perron theorem.
+Lift it to the mean-zero space and normalize the span.
+The resulting eigenvalue of $L$ is positive since the kernel
+consists only of constants. We have $\beta\le\ell$ and
+\[
+ \beta\sum_i h(i)^2
+    =\sum_r\frac1{|W_r|}\sum_{a<b\in W_r}(h(a)-h(b))^2
+    \ge\frac14\sum_i g_i^2\ge\frac1{4\ell}.
+\]
+Thus $\beta\ge1/(4\ell^2)$. The Perron eigenvalue of the sum
+corresponds to the smallest positive eigenvalue of $L$, by
+the difference-coordinate similarity. Testing the centered
+linear function $i-(\ell+1)/2$ gives $\beta\le64/\ell^2$.
+Indeed each window costs at most five in the quadratic form
+and the squared norm is $\ell(\ell^2-1)/12$.
+\newpage
+The partial sums $\sum_{i\le k}h(i)$ are concave in $k$
+and for $1\le k<\ell$ are at least $1/\ell$, by the span,
+mean and the endpoint values at $1,\ell-1$. Summing the
+eigenvalue equation over that prefix gives
+\[
+ \frac1{4\ell^3}
+ \ \le\ \sum_{r}\frac1{|W_r|}
+             \sum_{\substack{a,b\in W_r\\ a\le k<b}}
+                      (h(a)-h(b)).
+\]
+At most four windows cross the cut, each with total pair
+weight at most one. Every difference is a sum of at most
+three adjacent gradients. Some $g_j$ with $|j-k|\le2$ is
+therefore at least $1/(48\ell^3)$.
+Conversely the right side is at least $g_k/4$, while the
+prefix sum times $\beta$ is at most $64/\ell$. Hence
+$g_k\le256/\ell$.
+The window starting at $i+1$ contributes at least $g_{i+1}/4$
+to the $i$th difference coordinate of $\sum H_r h$ whenever
+$i+1<\ell$. The window ending at $i$ contributes at least
+$g_{i-1}/4$ when $i\ge4$. All contributions are nonnegative.
+The sum equals $(\ell-\beta)g_i$. Thus one can propagate a lower
+bound from a right neighbor at cost at most $4\ell$, or from
+a left neighbor at the same cost for $i\ge4$. For each desired
+$i$, use the cut $k=\max(i,6)$. The large gradient found there
+is at an index at least four and at most seven steps away.
+Consequently
+\[
+      g_i\ge(48\ell^3(4\ell)^7)^{-1}\ge\ell^{-17},
+\]
+using $\ell\ge16$. The single-probe action proves the last claim.
+\end{proof}
+
+\paragraph{Why the other orders cannot change the sign.}
+An arbitrary antisymmetric function under $\tau$ can depend on
+the entire ordering of the other items. On the half with $x$
+before $y$, its dynamics correspond to killing at a proposal
+containing both probes. Such a proposal averages an antisymmetric
+function to zero. All other proposals preserve the orientation.
+The positive eigenfunction $\psi$ on that half permits a change
+of measure to an ordinary reversible walk. We next bound its
+relaxation time.
+
+\newpage
+\section{Separating the other antisymmetric modes}
+Here is an elementary comparison input for uniform linear
+extensions. We include the argument to fix the update weights
+and the lower bound used in the sequel.
+
+\begin{lemma}\label{extensions}
+On the extensions of any $\ell$-element poset, choose adjacent
+index $i$ with probability $w_i=i(\ell-i)/Z_0$ where
+$Z_0=\sum_{j=1}^{\ell-1} j(\ell-j)$. With probability $1/2$
+interchange the items if legal, otherwise hold. This reversible
+kernel $R$ has spectral gap at least $\ell^{-3}$.
+\end{lemma}
+\begin{proof}
+Connect any two extensions differing by a transposition at
+$i<j$ by an edge of length $j-i$. Take shortest path distance.
+For such an edge the endpoints being moved are incomparable with
+each other and with every intervening item, since both orders
+exist.
+
+Use the same random index and swap bit at the two ends of the
+edge, except that when the pair itself is adjacent and selected
+use opposite bits to coalesce. For $j>i+1$, an update at $i$
+or $j-1$ that takes the swap shortens the transposition by one.
+For adjacent endpoints the single shared selection reduces
+the length by one with certainty, accounting for the same
+two half contributions. At either outside neighbor, a swap at
+both ends increases the transposition length by one. A swap
+at only one end increases the distance by at most one by the
+triangle inequality. All other choices preserve a coupling
+edge of the same length. With $w_0=w_\ell=0$ the expected
+change is at most
+\[
+       \tfrac12(w_{i-1}+w_j-w_i-w_{j-1})
+                  =-(j-i)/Z_0 .
+\]
+Thus $R$ contracts the Lipschitz seminorm by a factor at most
+$1-1/Z_0$, by applying the estimate on each generating edge
+and then along shortest paths. Apply this to any nonconstant
+eigenfunction. The graph is connected by adjacent swaps and
+$Z_0\le\ell^3$.
+\end{proof}
+
+\newpage
+\begin{lemma}\label{antisymmetric}
+On the subspace changing sign under $\tau$ and orthogonal to
+$\psi$, the operator norm of $K$ is at most
+\[
+               \alpha\left(1-\frac{2^{-55}}{M\ell^2}\right).
+\]
+\end{lemma}
+\begin{proof}
+Let $\act_+$ be the extensions with $i_x<i_y$ and $N=|\act_+|$.
+Restrict the antisymmetric dynamics to this half as described
+above. Its nonnegative symmetric substochastic matrix $B$ has
+$B\psi=\alpha\psi$. The matrix
+\[
+   R_*(v,w)=\frac{B(v,w)\psi(w)}{\alpha\psi(v)}
+   \quad\text{has stationary law}\quad
+   \nu(v)=\psi(v)^2/Z,\qquad
+   Z=\sum_{v\in\act_+}\psi(v)^2.
+\]
+It is stochastic and reversible. A state can be written
+$(i,j,\sigma)$ with $i<j$ and $\sigma$ an extension on the
+$2m$ items $d_i,J_i$. The $L_i$ form a fixed list after those
+items when the probes are removed. Write $b$ for the number of
+possible $\sigma$. Thus $\nu$ is the product of uniform $\sigma$
+and a pair of positions with weights $\psi(i,j)^2$.
+
+Let $\delta=2^{-13}$. Use integer positions
+\[
+  I=[\delta\ell,2\delta\ell]\cap\mathbb Z,\qquad
+  J=\{\ell+1-i:i\in I\}.
+\]
+The two intervals lie beyond the first $2m+4$ slots.
+Each has size at least $\delta\ell/2$. By $g_i\le256/\ell$,
+$h$ on $I$ is within $1/8$ of its maximum, and on $J$
+within $1/8$ of its minimum. Let $\omega$ be uniform on
+$I\times J$ and independent uniform $\sigma$.
+
+\paragraph{Comparing positions.}
+Sample a source $(i,j,\sigma)$ by $\nu$. Independently choose
+$(a,b')$ uniformly on $I\times J$ and move the two probes to
+$(a,b')$, leaving $\sigma$ unchanged. Move by consecutive
+adjacent swaps. If $h(i)$ is at least the midpoint of the
+range, move $y$ first, then $x$. Otherwise move $x$ first,
+then $y$. In the first case $i$ is strictly to the left of
+$J$ by at least four positions, by the gradient upper bound.
+In the second case $j$ is at least four positions to the right
+of $I$. Throughout each path the value of $\psi$ is at least
+$\min(\psi(i,j),1/4)$. On the first leg this follows by
+monotonicity and the bound at its destination. On the second
+leg it follows by the same reasoning with one probe already
+in the prescribed interval.
+\newpage
+Every swap is realizable by a window avoiding the other probe.
+In particular when the initial probes are close, a rightward
+move of $y$ uses a window starting at its current position,
+and a leftward move of $x$ uses one ending there. In the
+latter case $x$ moves first only when it is well away from
+the left boundary. When a probe is moving toward the other,
+the separation is at least four throughout that leg.
+
+Write $\mathcal E_*$ for the reversible Dirichlet form of
+$R_*$. On any directed path edge $(v,w)$ the stationary
+flow obeys
+\[
+ \nu(v)R_*(v,w)
+  \ \ge\ \frac{\psi(v)\psi(w)}{48 M Z}
+  \ \ge\ \frac{\psi(i,j)^2}{768 M Z}.
+\]
+For a fixed edge the nonprobe list is fixed. One of the
+four coordinates $i,j,a,b'$ is fixed by the stationary
+probe on that leg, so at most $4\ell^3$ source-destination
+pairs use it. Each path has length at most $2\ell$ and
+never repeats a directed edge. Summing by Cauchy--Schwarz,
+the coupled states $V,W$ of laws $\nu,\omega$ satisfy
+\[
+ \E (f(V)-f(W))^2
+   \le \frac{2(2\ell)(4\ell^3)768M}{|I||J|}\,\mathcal E_*(f,f)
+   \le 2^{44}M\ell^2\mathcal E_*(f,f).
+\]
+
+\paragraph{Comparing orders.}
+Set $\bar f(\sigma)=\E_{(a,b')}f(a,b',\sigma)$ under the
+uniform rectangle. Comparing with the constant $\E_\sigma\bar f$
+gives
+\[
+ \Var_\nu f\le 2\E(f(V)-\bar f(\sigma))^2+
+                         2\Var_\sigma \bar f.
+\]
+The first expectation is bounded by the preceding estimate
+by Jensen's inequality. For the second term, apply
+Lemma~\ref{extensions} on the $2m$ items and Jensen again.
+At all rectangle positions the swaps on those first $2m$
+items can use windows avoiding both probes. Each legal adjacent
+transition has stationary flow at least $1/(192 M Z)$ with
+$Z\le b\ell^2$. The reference flow, averaged over the rectangle,
+is at most $1/(b|I||J|)$ per transition. Consequently
+\[
+   \Var_\sigma\bar f\le
+   (2m)^3\,\frac{192 M\ell^2}{|I||J|}\,\mathcal E_*(f,f).
+\]
+Since $(2m)^3\le\ell^2$, the two bounds give
+$\Var_\nu f\le2^{55}M\ell^2\mathcal E_*(f,f)$.
+The kernel $K$ is positive semidefinite by laziness. So is
+its restriction to the antisymmetric subspace. By diagonal
+similarity the eigenvalues on this subspace are the eigenvalues
+of $R_*$ multiplied by $\alpha$, proving the claim.
+\end{proof}
+
+\newpage
+\section{Evaluating the leading sign}
+Use counting inner products on $\act$. Write $A_0,B_0,C_0$
+for the sets with records $a,b,c$ respectively. In
+\eqref{orders}, $G$ is after both probes and each of
+$G_P,G_Q$ is after $G$. On the near side these last two
+gates separate all four exposed controls from the subsequent
+items in $U$. Thus $B_0=\tau A_0$ and every order in $A_0$
+has $i_x<i_y$. In particular
+\[
+ f=\ind_{A_0}-\ind_{B_0}\quad\text{is antisymmetric},
+ \qquad \langle f,\psi\rangle\ge 2\ell^{-17}.
+\]
+
+In $C_0$ all items except possibly $z,w$ of $P,Q$ precede
+$S$, since $g,g'$ precede $S$. The two probes follow $S$,
+with $x$ after $z$ and $y$ after $w$. The gate $G$ is after
+both probes. All $J$ gates are after $G$ since $d_1=G$.
+Both $G_P$ and $G_Q$ are after $G$ here as well. Therefore
+everything before $G$ consists exactly of the two systems,
+$S$ and the probes. The number of completions from $G$ onward
+is a common positive integer $b_0$. Dependencies on earlier
+items, including those at the $J$ gates, have already been met.
+\newpage
+When neither or both of $z,w$ remain after $S$, the contributions
+of $\psi$ cancel. In the latter case exchange the two remaining
+chains $z<x$ and $w<y$ in the suffix before $G$. If only $w$
+remains, the orders after $S$ and before $G$ are
+\[
+          w\,x\,y,\qquad w\,y\,x,\qquad x\,w\,y .
+\]
+The first two cancel. The last contributes
+$\Delta=h(2p+1)-h(2p+3)\ge\ell^{-17}$.
+If only $z$ remains the contribution has the opposite sign.
+The common prefix interleaving count in these two cases is
+$\binom{2p-1}p$. We obtain
+\begin{equation}\label{key}
+ \langle\ind_{C_0},\psi\rangle =
+ b_0\binom{2p-1}p\Delta
+ \big[e(P)e(Q-w)-e(P-z)e(Q)\big].
+\end{equation}
+All bracketed counts are integers. For unequal ratios this
+has the sign of $r(P)-r(Q)$ and magnitude at least $\ell^{-17}$.
+
+Finally,
+\[
+ |A_0|\big[P_T(a,c)-P_T(b,c)\big]
+               = \langle f,K^T\ind_{C_0}\rangle.
+\]
+Let $B_*=\ell^2(2m)!$, an upper bound on $|\act|$. The
+contribution from $\psi$ has absolute value at least
+$2\alpha^T\ell^{-34}/B_*$ since $\|\psi\|_2^2\le B_*$.
+By Lemma~\ref{antisymmetric} the remaining contribution is at most
+\[
+ \alpha^T B_*\exp\{-2^{-55} M^2/\ell^2\}
+              <\alpha^T\ell^{-34}/B_* .
+\]
+Indeed $R_0\le M/\ell\le2R_0$, $\log\ell\le6h_0\log R_0$
+and $2\log B_*+34\log\ell<2^{-56}R_0^2$ by the choice
+of $R_0$. Both terminal probabilities are positive since
+the extension diameter is at most $\binom\ell2$, each edge
+can be followed and holding is possible.
+
+\begin{proposition}\label{compar}
+For equal system sizes and unequal ratios,
+$\maj(a,b,c)$ answers exactly whether $r(P)>r(Q)$.
+The near records represent one allowed update of three
+commuting data gates inside a four-slot window. The promised
+posterior margin of Theorem~\ref{main} holds, as shown in
+Section~\ref{precision}.
+\end{proposition}
+\newpage
+\section{Calibrating a comparison by another system}
+The next step is to realize a sufficiently fine mesh of reference
+ratios using the same two-control format. For related constructions
+using relative numbers of linear extensions, see Chan and Pak,
+\href{https://arxiv.org/pdf/2401.09723\#page=8}
+{Section 3, Lemmas 3.2--3.5}. We give all recurrences and the
+interval cover needed here.
+
+Start with a system of ratio $t$ as in Section~\ref{records}.
+Extend the chain on control $b_P$ by one item $H$ using $b_P$
+and a new wire $e$. Above $H$ put a block $B$ with a new
+distinguished maximal item $y_0$. All its items except $y_0$
+will reach the current end of the $b_P$ chain, and $y_0$
+ends a separate control. The old $z$ is incomparable with
+the new items so far.
+
+Two possible blocks are as follows. In these instructions all
+unspecified second controls are fresh. Each mention of a chain
+on a wire prescribes the order of the new items there.
+\begin{enumerate}
+\item For $a\ge1$ put $a-1$ items on $b_P$ and just $y_0$
+on $e$. Then $|B|=a$ and $e(B)/e(B-y_0)=a$.
+\item For $r,s\ge1$ put $r$ items on $e$ followed by $y_0$,
+and $s$ items on $b_P$. Give the last of the $r$ items a
+fresh second control $f$. End the $b_P$ chain by a gate on
+$b_P,f$, also after the $r$th item. Thus $|B|=r+s+2$ and
+\[
+           \frac{e(B)}{e(B-y_0)}=2+\frac{s}{r+1}.
+\]
+Indeed without the final joining gate the ratio is
+$\binom{r+s+1}{s}/\binom{r+s}s$. The joining gate follows
+all items other than $y_0$, adding one to the ratio.
+\end{enumerate}
+Finally add $k\ge1$ items on $b_P$. The first uses $a_P$ as
+its second control and follows the old $z$. The remaining
+ones use fresh second controls. The new exposed wires are
+$e,b_P$ with last items $y_0$ and the new final item.
+\newpage
+If $a_0=|B|$ and $v=e(B)/e(B-y_0)$ the new ratio is
+\begin{equation}\label{map}
+          F(t)=k+v\left(1+\frac1{t+a_0}\right).
+\end{equation}
+Before the last $k$ items the new extension count is
+\[
+    e(B)\big(e(P)+(a_0+1)e(P-z)\big).
+\]
+In fact $z$ is either before $H$ or in one of $a_0+1$
+slots after it. Without $y_0$ replace $e(B)$ by $e(B-y_0)$
+and $a_0+1$ by $a_0$. Joining the last $k$ items adds
+exactly $k$ to the ratio by the same insertion argument.
+
+\paragraph{Finite interval cover.}
+For $I=[4,64]$ use the following six maps. Each row lists the
+parameters and the values at the right and left endpoints of
+$I$ respectively.
+\[
+\begin{array}{c|c|c|c}
+ B & k & F(64) & F(4)\\\hline
+ (r,s)=(10,10) &1& 1+\frac{32}{11}\frac{87}{86}
+                         &1+\frac{32}{11}\frac{27}{26}\\[2pt]
+ a=1&3&4+\frac1{65}&4+\frac15\\[2pt]
+ a=3&1&4+\frac3{67}&4+\frac37\\[2pt]
+ (r,s)=(2,4)&1&1+\frac{10}{3}\frac{73}{72}
+                       &1+\frac{10}{3}\frac{13}{12}\\[2pt]
+ (r,s)=(1,3)&1&1+\frac72\frac{71}{70}
+                       &1+\frac72\frac{11}{10}\\[2pt]
+ (r,s)=(4,4)&2&2+\frac{14}5\frac{75}{74}
+                       &2+\frac{14}5\frac{15}{14}
+\end{array}
+\]
+The consecutive intervals overlap and cover $[4,5]$. Allow
+adding $0,\ldots,59$ to $k$. The union then covers $I$.
+Given $u\in I$, choose an interval containing $u$, replace
+$u$ by $F^{-1}(u)\in I$ and iterate. For every listed map,
+$|F'|\le1/2$ on $[3,\infty)$ and $F([3,\infty))\subseteq
+[3,\infty)$. After $j$ iterations, start at $4$ and apply
+the chosen maps in reverse order. The resulting ratio is
+within $60\cdot2^{-j}$ of the target. Each step adds fewer
+than 100 items. Exact rational arithmetic has polynomial
+bit cost since the maps and inverses have bounded integer
+matrix representations.
+
+\newpage
+The initial ratio $4$ uses a single isolated distinguished
+item and a disjoint chain of length three. It can be padded
+to any larger size without changing the ratio. Put a common
+chain below both branches ending with a gate using the two
+branch wires. Each extension must begin with this chain.
+
+\begin{lemma}\label{exactratio}
+A comparison oracle from Proposition~\ref{compar} suffices to
+compute $r(P)$ exactly in polynomial time.
+\end{lemma}
+\begin{proof}
+Assume $p\ge4$, as smaller inputs are directly enumerable.
+Set $s=100p^2$ and $L_0=500s$. Append $L_0$ items to the
+chain ending at $g$, leaving $z$ free. This adds $L_0$
+to the ratio. Use the map $a=1,k=3$ to obtain
+\[
+          v_*=4+\frac1{r(P)+L_0+1}.
+\]
+Its denominator is at most $D=(p+L_0+2)p!\le2^{s/8}$,
+since $e(P-z)\le p!$. The new system size is $p+L_0+5$.
+
+Binary search against the grid in $[4,5]$ of odd multiples
+of $2^{-s}$. Each grid point is at distance at least
+$2^{-s}/D$ from $v_*$, since its reduced denominator is
+$2^s>D$. For each comparison implement the requested grid
+point by $3s$ of the maps just constructed. The error
+$60\cdot 2^{-3s}$ is smaller than the guaranteed distance.
+The reference system has size at most $4+300s$ before padding.
+Pad its initial system to reach the exact required common size.
+
+Thus every query has unequal ratios and answers the desired
+comparison. Binary search to the two consecutive grid points
+enclosing $v_*$ gives width $2^{1-s}<1/(2D^2)$.
+The unique rational there with denominator at most $D$ is
+recovered in polynomial time by continued fractions of the
+midpoint. Indeed the midpoint is within $1/(2q^2)$ of
+the fraction of denominator $q\le D$, which must be a
+convergent. Invert the displayed formula to recover $r(P)$.
+\end{proof}
+
+\newpage
+\section{Counting using maximal items}
+It remains to show that exactly computing these ratios is
+sufficient for unrestricted counting. Our starting order is
+a system of chains, one per vertex, with additional comparisons
+between pairs of positions of different chains. Each position
+is in at most one such pair. The
+\href[page=3]{step.pdf}{pole interpolation lemma} of the companion note reduces counting general linear
+extensions to counting these systems. It suffices to begin
+with height two by Dittmer and Pak,
+\href{https://arxiv.org/pdf/1802.06312\#page=1}
+{Theorem 1.1}. In the chain system each chain uses its own
+control, each comparison uses a control shared just at its two
+positions and the remaining second controls are private.
+
+Take any maximal position $z$ of a nonempty system $V$ of
+size $l$. We will compute $e(V)/e(V-z)$. Repeating this along
+maximal deletions recovers $e(V)$ since the empty count is one.
+After deleting one endpoint of a comparison the other simply
+keeps its now private control.
+
+\paragraph{Detaching the last position.}
+The position $z$ is last on its vertex chain. For $r\ge1$
+insert $r$ extra positions on that chain just before $z$.
+Give the last inserted position a fresh second control $a$.
+Use $a$ in place of the old chain control at $z$, keeping
+its other control. This imposes exactly the intended order
+through the inserted chain. The old chain wire now ends
+just before $z$, and $a$ ends at $z$. Denote the system
+by $V_r$. It has $l+r$ positions. Empty vertex chains can
+be dropped before this construction.
+
+\paragraph{Closing every other chain.}
+Use a fresh wire $b$ with $j$ consecutive extra items
+followed by one closing item per vertex in any fixed order.
+The closer of a vertex has as its other control the
+corresponding original chain wire and comes after that
+chain on the wire. In the case of the vertex of $z$, this
+forces the closer after the inserted positions but imposes
+no comparison with $z$. The resulting system $P_{r,j}$
+has exposed wires $a,b$ with maximal item $z$ and the
+required final item on $b$. Thus its ratio is computable
+by Lemma~\ref{exactratio}.
+\newpage
+\paragraph{Two rational interpolations.}
+For fixed $r$, both $e(P_{r,j})$ and $e(P_{r,j}-z)$ are
+polynomials in $j$, of degrees $l+r$ and $l+r-1$ respectively.
+Indeed if $k$ positions are before the first closer with the
+$j$ extra items omitted, their reinsertion has
+$\binom{j+k}k$ choices. The two leading coefficients are
+\[
+         \frac{e(V_r)}{(l+r)!},\qquad
+         \frac{e(V_r-z)}{(l+r-1)!}.
+\]
+The ratio of the polynomials at $0,\ldots,2(l+r)$ therefore
+determines $e(V_r)/e(V_r-z)$ by taking the limit of their
+quotient divided by $j$ at infinity and multiplying by $l+r$.
+
+Now both $e(V_r)$ and $e(V_r-z)$ are polynomials in $r$
+of degrees at most $l$. For each extension before insertion,
+the added chain can be placed in the interval after the
+previous chain position and before $z$, or up to the end
+when $z$ is removed. If there are $k$ intervening positions
+there are $\binom{r+k}k$ interleavings. Use the beginning of
+the order in the absence of a predecessor. The constant
+terms are $e(V)$ and $e(V-z)$. Obtain their ratio by the same
+rational interpolation from $r=1,\ldots,2l+1$ and evaluation
+at zero.
+
+For either interpolation, solve the homogeneous linear
+system for a numerator and denominator of the stated degree
+bounds. A nonzero solution exists and cannot have identically
+zero denominator. Cross multiplying with the true pair gives
+a polynomial vanishing at more points than its degree. Thus
+every nonzero solution represents the true rational function
+after cancellation, including its limit or removable value.
+All lengths, counts in bits, rational linear systems and
+numbers of oracle queries are polynomial in the starting size.
+
+\status{Conclusion}
+Every $\cp$ function reduces to the exact better-answer
+problem by deterministic polynomial-time oracle calls. In
+particular every $\pp$ decision can be made by computing
+its accepting count and comparing it with half. This
+completes Theorem~\ref{main}.
+\hfill$\square$
+\newpage
+\section{Precision and what is rare}\label{precision}
+By $\beta\le64/\ell^2$ and $\alpha=1-\beta/(2(M-3))$,
+\[
+   \alpha^T\ge\exp\{-128 M^2/\ell^2\}\ge\exp\{-512 R_0^2\}.
+\]
+For the supported comparisons just proved,
+\[
+  |\Theta-1/2| =
+  \frac{|P_T(a,c)-P_T(b,c)|}{2(P_T(a,c)+P_T(b,c))}
+      \ \ge\ \frac{\alpha^T\ell^{-34}}{4 B_*^2}
+      \ >\ 2^{-n^\gamma}.
+\]
+The last inequality follows from $n^\gamma>R_0^4$.
+This proves the margin statement with the same threshold.
+
+For clarity, the entire component has mixed to very high
+precision. Apply Lemma~\ref{extensions} to all $\ell$ items.
+Each prescribed adjacent interchange has reference probability
+at most $2/\ell$ and actual probability at least $1/(48M)$.
+By comparison the gap is at least $1/(96M\ell^2)$.
+A spectral bound gives
+\[
+    |K^T(v,w)-|\act|^{-1}|
+       \le\exp\{-M^2/(96\ell^2)\}<1/(2B_*)
+\]
+for all $v,w\in\act$. Conditional on a root in $\act$,
+the probability of seeing this particular triple is at least
+$1/(96M B_*^2)$. Indeed one particular root word has weight
+at least $1/B_*$, one representative transition suffices for
+the near-edge flow, and either terminal probability is at least
+$1/(2B_*)$. The conditional posterior is unchanged because
+the records force membership in $\act$.
+
+The original root has iid law. Membership in this component
+requires the prescribed rigid suffix of length $M-\ell$,
+with probability $d^{-(M-\ell)}$. Its actual component
+probability is $|\act|/d^M$. Thus a predictor that is useful
+on average need never give meaningful answers on these records.
+The \href{../20261223-104404-quantitative-hiding-and-search/whole.pdf}
+{earlier direction theorem} is about prediction under the
+original law. Its security claim does not follow from the
+worst-case comparison theorem.
+
+\status{Unresolved}
+A reduction using nonnegligible correlation on typical
+observations, with the circuit size and precision required by B,
+would need to address this change of distribution.
+\end{document}

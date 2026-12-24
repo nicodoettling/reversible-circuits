@@ -1,0 +1,718 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}From sample security to program security}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\prog}[2]{\href[page=#1]{sre.pdf}{#2}}
+\newcommand{\pl}[2]{\href[page=#1]{planted.pdf}{#2}}
+\newcommand{\io}{\mathsf{iO}}
+\newcommand{\PRF}{\mathsf{F}}
+\newcommand{\Sim}{\mathsf{Sim}}
+\newcommand{\srep}{\mathsf{SRE}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\refd}{\mathcal D}
+\newcommand{\prg}{\mathsf G}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\un}{\mathsf U}
+\begin{document}
+{\LARGE\bfseries\color{ink}From sample security to program security\par}
+{\large A conditional converse for original B and a worst-case decision\par}
+
+\status{The question}
+Suppose no efficient test has useful advantage
+on a single sample from the two fixed one-step
+experiments. Can we prove hardness of deciding
+which one a \textbf{given program} implements?
+The program has no data input. Its entire code
+is visible, including the input slots for its
+random tape. A solver is free to evaluate it
+on deliberately chosen tapes.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{Answer for review.} Yes, assuming
+the project's quantitative Boolean compiler
+and a quantitative form of lossy functions.
+Under those assumptions, original B is
+equivalent to a worst-case small-bias lower
+bound for programs printing the three records.
+The direction \emph{to B} needs neither lossy
+functions nor obfuscation.}}
+\end{center}
+
+\paragraph{How.}
+At an honest program, a random tape is mapped
+injectively to a long string. Apply two masks to
+obtain sampler coins. An elementary second-moment
+bound gives statistical accuracy for almost every
+fixed program. In the proof only, change the public
+function to one with very small image. Now the
+two programs can be connected one possible image
+point at a time. A change at one point costs the
+gap on a single sample, plus the cost of hiding
+an implementation change and private coins.
+
+\paragraph{Logical caution.}
+The converse first obtains $\io$ \emph{from B}.
+It cannot justify B from lossy functions alone.
+What it does is calibrate the strength of the
+new worst-case premise. We also obtain a
+conditional equivalence for a uniform $\srep$
+problem at natural widths with a separate
+statistical separation hypothesis.
+
+\newpage
+\section{The two decision problems}
+At even $n\ge26$ use the $d=n\binom{n-1}{2}$
+positive Toffolis on distinct wires with
+unordered controls and products acting rightmost
+first. A word has $M=2n^4+5$ slots. Use the
+iid uniform law $\pi$. The ordinary kernel $K$
+holds with probability $1/2$ and otherwise
+redraws a uniform nonwrapping window of length
+four at its entire product uniformly, including
+self. Write $T=M^3$.
+
+Original B compares $(X,I,Y)$ with $X\sim\pi$,
+$I$ an independent uniform mark and $Y$ the
+terminal after $T$ ordinary attempts with or
+without a compulsory initial redraw at $I$.
+Equivalently take a stationary edge $Z_0,Z_1$.
+Write the ordered full gate names on every
+wire as records $a_0,a_1$ and show
+\begin{equation}\label{records}
+    (a_0,a_1,c),\qquad c\text{ from a uniform
+    filling of }a_i\text{ followed by }T
+    \text{ attempts, projected to its record}.
+\end{equation}
+Hiding $i$ is equivalent to B by the
+\href[page=1]{../20261223-104404-quantitative-hiding-and-search/whole.pdf}
+{earlier direction theorem}. Alternatively
+show the two \emph{words} $Z_0,Z_1$ and the
+word after $T$ attempts from $Z_i$. The
+\prog{3}{word reduction} proves that equivalence
+directly.
+
+In either case let $\refd_i$ be the corresponding
+law. Hiding means some fixed $\gamma>0$ bounds
+every polynomial-size nonuniform test's absolute
+acceptance gap by $2^{-n^\gamma}$ eventually
+at all even widths. Use randomized classical or
+quantum tests on classical data, over a fixed
+basis with clean workspace and no quantum advice.
+All samplers and programs are classical.
+Both laws can be generated within $2^{-n^2}$
+in variation in polynomial size by the
+\href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{uniform filling algorithm} and binary rounding.
+
+\newpage
+\paragraph{Program decision at natural width.}
+Fix an integer $a>0$. Give $1^n$ and a
+classical sampling program $C$ of description
+and coin lengths at most $n^a$. Use padded
+fixed-width encodings and a fixed output
+format. Its law on fair coins is $W_C$.
+The promise at eligible widths is
+\begin{equation}\label{promise}
+                      \TV(W_C,\refd_i)\le 2^{-n}.
+\end{equation}
+Decide $i$. Use the empty promise when
+$\TV(\refd_0,\refd_1)<2^{-\lceil\sqrt n\rceil}$.
+The two cases are disjoint at all other large
+widths. Ignore finitely many small widths.
+The lower bound we consider is
+\begin{quote}
+For some $a$ and $\sigma>0$, for each fixed
+polynomial size, eventually at every eligible
+width, no circuit of that size gives success
+at least $1/2+2^{-n^\sigma}$ on every promised
+description.
+\end{quote}
+It suffices to take $0<\sigma<1/2$.
+
+\begin{theorem}\label{application}
+The program lower bound implies B. Conversely
+assume the quantitative lossy functions below
+and the project's Boolean compiler and path
+theorem. Then B implies this program lower
+bound. Use matching nonuniform models. The
+word choice dispenses with the record equivalence.
+\end{theorem}
+\begin{proof}[Proof of the first direction]
+At ineligible widths the simulator gap is
+statistically small. Elsewhere a test with gap
+$g$ gives the following worst-case solver.
+Orient the test to have higher acceptance on
+side zero. Apply it once on $C$ with fresh coins
+and once on an independent fair mixture of
+the two simulators. On a positive bit difference
+guess zero, on a negative difference guess one,
+and at zero guess fairly. On either label the
+success excess is at least
+\[
+           g/4-2^{-n}/2-2^{-n^2}.
+\]
+Thus the assumed lower bound implies hiding
+at any exponent below $\min(\sigma,1/2)$,
+hence B by page 2.
+\end{proof}
+
+\newpage
+\section{Two ingredients for the converse}
+\paragraph{A quantitative lossy-function hypothesis.}
+For each fixed integer $b\ge2$ and security
+index $s$ suppose we have two efficiently
+sampled distributions of descriptions of functions
+\[
+             L:\bin^{s^b}\longrightarrow\bin^{v(s)}
+\]
+with polynomial-time evaluation and a common
+polynomial output length and padded format.
+For some $c_b>0$ we ask for the following
+at all large $s$.
+\begin{enumerate}
+\item In the first mode $L$ is injective except
+with probability $2^{-s^{c_b}}$ or less.
+\item In the second mode $|\operatorname{im} L|
+\le 2^s$ except with probability
+$2^{-s^{c_b}}$ or less.
+\item For every fixed polynomial-size bound
+eventually the gap on the two descriptions is
+at most $2^{-s^{c_b}}$.
+\end{enumerate}
+No trapdoor, membership test or algorithm
+enumerating the small image is required. Compare
+\href{https://www.iacr.org/archive/crypto2016/98140463/98140463.pdf}
+{Zhandry, The Magic of ELFs, Definition 1}
+for tunable image size. Our specific trade
+uses only one superpolynomial image bound
+at each parameter and requires stretched bias
+and correctness errors. We do not infer those
+quantitative bounds from the ordinary definition.
+Only two choices of $b$ will be used.
+
+\paragraph{Quantitative indistinguishability obfuscation.}
+For all polynomial-size equal-format equivalent
+Boolean circuits at width parameter $n$, suppose
+we can give a classical description computing
+the same function on \emph{every} input,
+with all such equivalent pairs having gap at
+most $2^{-n^2}$ against each fixed polynomial
+test budget eventually. This is obtained from
+B by the
+\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}
+{manuscript path and compiler theorems} with
+security parameter $n^2$ and internal width
+a sufficiently large polynomial in $n$.
+One must fix the polynomial bound on circuit
+size first. There is no invocation of the
+program-decision lower bound in that step.
+
+\newpage
+\section{From the same hypothesis to protected coins}
+We supply the construction and estimates to
+avoid needing another quantitative assumption.
+For fixed $x$ in $\bin^d$ and a uniform binary
+affine map $h$ to $b$ bits, $h(x)$ is uniform.
+At any two
+distinct inputs the two values are independent
+uniform when $h$ is random. We use both facts in
+the following form.
+
+\begin{lemma}\label{hash}
+For a probability distribution $P$ on fixed-length
+strings and any fixed string function $f$ with
+$b$ output bits, a uniform affine map $h$ with
+$b$ output bits satisfies
+\[
+  \E_h\TV(\Law_{X\sim P}(h(X)\oplus f(X)),\un_b)
+                     \le\frac12\sqrt{2^b\sum_xP(x)^2}.
+\]
+In each inner law $h$ is held fixed.
+\end{lemma}
+\begin{proof}
+Two independent draws from $P$ give equal
+outputs with expected probability at most
+$2^{-b}+\sum_xP(x)^2$ by pairwise independence.
+Subtract $2^{-b}$ to get the expected squared
+Euclidean distance from uniform, then use
+Cauchy--Schwarz and Jensen.
+\end{proof}
+
+In particular with $X$ uniform on $d$ bits and
+given $L(X)$ for a fixed function of image size
+at most $2^s$, an independent affine hash of
+$X$ to $b$ bits is within
+$\frac12\sqrt{2^{b+s-d}}$ of uniform even with
+the hash description and $L(X)$ given. Indeed
+apply the lemma to each uniform preimage law
+with $f=0$. The mean conditional collision
+probability is the number of nonempty preimages
+divided by $2^d$.
+
+\paragraph{The public setup.}
+Choose a separate large integer parameter $s$.
+Use the first lossy-function mode with exponent
+two, setting $d=s^2$. Take independent uniform
+affine maps $h_1,h_2$ on the output space of
+$L$ and on its input space, both with
+$b=\lfloor3d/4\rfloor$ output bits. Publish
+$\omega=(L,h_1,h_2)$.
+\newpage
+\begin{lemma}\label{prg}
+For $X$ uniform on $d$ bits, let
+\[
+           \prg_\omega(X)=h_1(L(X))\,\|\,h_2(X).
+\]
+The two distributions $(\omega,\prg_\omega(X))$
+and $(\omega,\un_{2b})$ have gap at most
+$2^{-s^\tau}$ at every polynomial size eventually
+for some $\tau>0$.
+\end{lemma}
+\begin{proof}
+Switch the key for $L$ to the second mode.
+The gap costs at most $2^{-s^{c_2}}$ since all
+other choices use a polynomial-size circuit.
+Replace $h_2(X)$ by independent uniform bits.
+By the conditional estimate on page 5 this costs
+at most $\tfrac12\sqrt{2^{b+s-d}}+2^{-s^{c_2}}$.
+Return to the first mode with another gap at
+most $2^{-s^{c_2}}$. In this mode $L(X)$ has
+collision probability $2^{-d}$ at every good
+key, so replacing $h_1(L(X))$ by uniform costs
+at most $\tfrac12\sqrt{2^{b-d}}+2^{-s^{c_2}}$.
+Take a sufficiently small $\tau>0$.
+\end{proof}
+
+\paragraph{Stretch and reuse of the setup.}
+Each application gives a new $d$-bit seed
+and $2b-d$ additional bits. Three successive
+applications on the new seed, retaining the
+additional bits, suffice for $2d$ output bits
+at large $s$. Truncate to that length. The
+hybrid replaces the first application by uniform,
+then the next, then the last, always on a fresh
+uniform seed independent of the public setup
+after the preceding replacements. The other
+computations are efficient given the same
+public setup. The gap is at most three times
+that of Lemma~\ref{prg}. Write $G_\omega$ for
+the resulting doubling map.
+
+\newpage
+\paragraph{Puncturing at one input.}
+Use the two halves of $G_\omega$ as children
+of a tree whose root is a fresh uniform $d$-bit
+key $K_0$. An address $v$ of $m$ bits instructs
+which child to take at each level. Let
+$\PRF_{\omega,K_0}(v)$ be the resulting seed,
+truncated to any required $t\le d$ bits.
+Both $m,t$ can be polynomial in $s$.
+
+For a prescribed point $v_*$ retain the sibling
+seeds all along its path, omitting every seed
+on the path, including the root and last seed.
+The resulting punctured key evaluates the
+original function exactly at every $v\ne v_*$
+by beginning at the first differing child and
+continuing normally. It is polynomial in size.
+This is the binary tree method, here used only
+at a single fixed point.
+
+The value at $v_*$ is indistinguishable from
+an independent uniform $t$-bit string given
+the punctured key and $\omega$, with gap at
+most $6m\,2^{-s^\tau}$ for polynomial-size
+tests eventually. Indeed, along the $m$ levels
+replace the two child seeds by independent
+uniform seeds one level at a time starting at
+the top. At each change the seed to be expanded
+is fresh uniform, so the preceding doubling
+bound applies with the same public setup.
+The siblings previously saved are independent
+uniform independent of this seed. The new
+child on the path is used by ordinary efficient
+continuation. At the end the last seed is
+independent of all siblings. Reverse the changes
+for the punctured key only while keeping the
+last value independently random. Two chains of
+$m$ hybrids give the stated estimate.
+
+This argument uses classical descriptions and
+samples. A quantum test is allowed if the
+key hypothesis covers it. There are no quantum
+queries to an unknown function. Arbitrary
+fixed points and other independent auxiliary
+data of polynomial length can be hardwired
+or sampled by the reduction.
+
+\newpage
+\section{A general lemma for fixed samplers}
+Let $D_0,D_1$ be two fixed sampling circuits
+per width on $t=t(n)$ random bits, padding
+to a common input and output format. Assume
+polynomial size, and indistinguishability of
+one sample at gap $2^{-n^\gamma}$ at every
+polynomial size eventually. We may decrease
+$\gamma$ below one.
+
+\begin{theorem}\label{lift}
+Under the two ingredients on page 4, we can
+sample two distributions of polynomial-size
+program descriptions $\mathcal C_0,\mathcal C_1$
+such that for some $\omega_0>0$ at all large $n$,
+\begin{enumerate}
+\item except with probability at most $2^{-n^{\omega_0}}$
+over $C\sim\mathcal C_i$, the output on fresh
+fair coins of this fixed program has variation
+distance at most $2^{-2n}$ from $D_i(\un_t)$,
+\item at each fixed polynomial size the gap
+between the \emph{descriptions} of the programs
+is eventually at most $2^{-n^{\omega_0}}$.
+\end{enumerate}
+The laws of the programs can be sampled uniformly
+if the original samplers and ingredients are
+uniform and their parameter bounds are fixed.
+\end{theorem}
+
+\paragraph{Parameters.}
+Choose a rational $0<\alpha<\gamma$ and put
+$p=\lceil n^\alpha\rceil$. Use a fresh
+first-mode key $L$ at index $p$, with fixed
+exponent $b_0\ge2$ large enough that
+\[
+                             l=p^{b_0}\ge t+12n .
+\]
+Call its output length $m$. Independently use
+the setup and tree on pages 5--7 at a much
+larger parameter $s=\lceil n^C\rceil$, with
+integer $C$ large enough for $d=s^2\ge t$
+and $6m\,2^{-s^\tau}\le2^{-n^2}$ eventually.
+All quantities are polynomial in $n$. The
+later hybrid will multiply the latter error by
+$2^p$. It never multiplies the gap of the key
+at index $p$ by this factor.
+
+\newpage
+\paragraph{Sampling an honest program.}
+Choose an independent uniform affine mask
+$h:\bin^m\to\bin^t$ and sample the public setup
+and secret tree root. Define the following
+deterministic circuit on $l$ fresh random bits
+$r$, with all parameters now fixed inside:
+\[
+       B_i(r)=D_i\left(
+            h(L(r))\oplus\PRF_{\omega,K_0}(L(r))\right).
+\]
+Pad to a common polynomial size allowing also
+the comparisons and punctured implementations
+on the next page. Output its Boolean obfuscation
+as the sampling program. The program treats
+$r$ as its entire input. Obfuscation coins
+are used only once to produce this program.
+
+\begin{proof}[Proof of Theorem~\ref{lift}, statistical accuracy]
+Fix any injective $L$ and the tree, leaving $h$
+random. By Lemma~\ref{hash} with the tree function
+as the fixed mask, the expected variation cost
+in the sampler coins, at a uniform $r$ for each
+fixed $h$, is at most
+\[
+                  \tfrac12\sqrt{2^{t-l}}\le2^{-6n}.
+\]
+Thus except on probability $2^{-4n}$ it is at
+most $2^{-2n}$. Applying $D_i$ can only reduce
+variation. Every honest obfuscation computes the
+same function on all inputs. Including the
+first-mode failure probability, the total failure
+is at most $2^{-4n}+2^{-p^{c_{b_0}}}$.
+\end{proof}
+
+\paragraph{The distinction from averaged correctness.}
+A random program that simply prints one sample
+chosen in advance could have the right output
+law after averaging over program generation.
+Its law on tapes after fixing the program is
+a point mass. The guarantee just proved is for
+the law after fixing everything \emph{except}
+the tape. That is why the construction includes
+an affine mask as well as a private tree.
+\newpage
+\section{Why the entire programs hide the label}
+\begin{proof}[Proof of Theorem~\ref{lift}, program security]
+In the construction on side zero change $L$
+to its second mode, and make the same change
+on side one. Each change costs at most
+$2^{-p^{c_{b_0}}}$, since given a description
+of $L$ one can sample the remaining keys,
+construct and obfuscate the chosen circuit and
+run the given test in size polynomial in $p$.
+Here $n=\poly(p)$ because $\alpha$ is fixed.
+There is no need to identify the mode.
+Ignore second-mode failures at an additional
+gap cost of at most $2^{-p^{c_{b_0}}}$.
+
+Fix any good second-mode $L$. Its image has
+some $N\le 2^p$ distinct strings
+$v_1<\cdots<v_N$ in lexicographic order.
+Consider programs that select sampler $D_1$
+when the string $v=L(r)$ is at or below a
+threshold, and $D_0$ otherwise. Both use the
+same coin expression $h(v)\oplus\PRF(v)$.
+Use formal thresholds below and above the
+entire range for the original endpoints.
+The endpoint circuits may be defined with
+these thresholds from the start. Consecutive
+thresholds differ on just one image point $v_j$.
+
+For a fixed change carry out these steps.
+\begin{enumerate}
+\item In the earlier program replace the tree
+by its punctured key at $v_j$. At $v=v_j$
+use a hardwired output
+$D_0(h(v_j)\oplus\PRF(v_j))$.
+Else use the punctured implementation and
+the earlier threshold. The two programs agree
+on every tape. Their obfuscations have gap at
+most $2^{-n^2}$ by the obfuscator guarantee,
+averaging over keys and masks.
+\item Replace the punctured value used to make
+the hardwired output by uniform. The reduction
+on page 7 can build this new implementation
+from the punctured key, setup, mask and challenge
+value, and run the obfuscator and test. The gap
+is at most $2^{-n^2}$ by the choice of $s$.
+\end{enumerate}
+
+\newpage
+\begin{enumerate}[start=3]
+\item The hardwired output is now an independent
+sample from $D_0$ even given the mask. Substitute
+one from $D_1$. Everything else in the construction
+is sampled from public parameters, independent
+of that sample. The test gap is at most
+$2^{-n^\gamma}$ by the premise on one sample.
+\item Reverse the preceding puncture steps
+with $D_1$ at the distinguished point.
+The resulting circuit agrees everywhere
+with the later threshold circuit. At other
+image points the thresholds make the same
+choice. At $v_j$ the later choice is one.
+These two steps cost at most $2\cdot2^{-n^2}$.
+\end{enumerate}
+
+All programs being obfuscated were padded to
+the same input, output and size format before
+the comparisons. The threshold following the
+last change can be taken above all strings.
+When $N=1$ the same comparison simply changes
+the single output. Empty preimages between
+successive image strings never matter.
+
+No algorithm enumerating the image is required.
+For a fixed polynomial test budget, a violation
+at any good choice of $L$ and adjacent thresholds
+along an infinite sequence can hardwire those
+polynomial-length descriptions and $v_j$.
+This is the use of nonuniformity. The bound is
+therefore simultaneous for all good $L$ and
+changes, at all sufficiently large widths.
+The proof sums numerical inequalities over
+$N$ possible changes. The test circuits never
+contain a list of these points.
+
+In total, the gap is bounded by
+\[
+  3\cdot2^{-p^{c_{b_0}}}+
+           2^p\big(4\cdot2^{-n^2}+2^{-n^\gamma}\big).
+\]
+Since $\alpha<\gamma$, this and the statistical
+failure bound on page 9 are at most
+$2^{-n^{\omega_0}}$ for any sufficiently small
+fixed $\omega_0>0$. This completes the proof.
+\end{proof}
+
+\newpage
+\section{Returning to B}
+\begin{proof}[Converse of Theorem~\ref{application}]
+Assume B. The two implemented simulators on
+page 2 have gap at most $2^{-n^\gamma}$ for
+some fixed $\gamma>0$ at every polynomial
+test budget eventually. This includes the
+implementation error by decreasing the exponent.
+Use the compiler at the required quantitative
+precision. Apply Theorem~\ref{lift} to these
+simulators. At all large widths, a successful
+program has distance from the \emph{ideal}
+target at most
+\[
+                       2^{-2n}+2^{-n^2}<2^{-n}.
+\]
+Take $a$ large enough to hold the resulting
+program descriptions and tape lengths. At
+eligible widths all such programs with successful
+generation meet the promise for their true label.
+
+Suppose a polynomial-size circuit were correct
+with probability $1/2+2^{-n^\sigma}$ or more
+on every promised program at arbitrarily large
+eligible widths, with
+$0<\sigma<\min(1/2,\omega_0)$.
+Run this solver on the two program distributions.
+Even giving no credit for generation failures,
+its gap is at least
+\[
+               2\cdot2^{-n^\sigma}-2\cdot2^{-n^{\omega_0}},
+\]
+contradicting Theorem~\ref{lift}. This proves
+the asserted worst-case lower bound.
+\end{proof}
+
+\paragraph{One implication needs fewer assumptions.}
+The forward implication to B uses only the
+ordinary simulator comparison. It is unconditional
+for full words and uses the project reduction
+for the record pair. The reverse implication
+uses the path and compiler, the quantitative
+lossy functions and the simulator comparison.
+There is no use of statistical separation in
+Theorem~\ref{lift}. Eligibility is used to
+make the decision well-defined. It is possible
+to state the program security conclusion itself
+without any decision promise, in terms of the
+two generated description distributions on
+all widths.
+
+\newpage
+\section{A natural-width problem in statistical randomized encoding}
+One can use the \pl{13}{single mixed record
+trial} in place of \eqref{records}. That
+experiment still outputs three complete records
+and uses the original conditional response.
+Its two simulators share a different distribution
+of the ordered near pair. The \pl{14}{wire
+permutation argument} and the \pl{9}{conditional
+edge argument} prove that hiding their label
+is equivalent to original B.
+
+Assume additionally the \pl{3}{nondeterministic
+time hypothesis} and the stated project path
+construction. These imply a lower bound
+$n^{-q}/2$ for the variation distance of the
+two mixed laws for a fixed $q$ at all large
+widths. Use sampling programs with no data
+input as in \eqref{promise}, required to print
+just one mixed triple with variation error
+at most $2^{-n}$. No eligibility qualification
+is needed. The decision has a uniform statistical
+randomized encoding ($\srep$) at natural width:
+take $4n^{2q+1}$ independent outputs of the
+given program. The simulators do the same
+with the fixed laws. The total variation cost
+is at most $4n^{2q+1}(2^{-n}+2^{-n^2})$ after
+using accurate binary implementations. The
+frequency test on page 8 of the
+\pl{8}{statistical encoding argument} gives
+each ideal decoding error at most $e^{-n/2}$.
+The larger binary likelihood can be used as a
+decoder in $\mathsf{PP}$ as in the
+\prog{7}{program note}.
+
+Consequently, under these additional hypotheses,
+the same worst-case small-bias bound for this
+particular uniform $\srep$ problem is equivalent
+to original B, with lossy functions and the
+compiler needed in the converse. The statistical
+hypothesis certifies the class and the nonempty
+promises. It does not imply the lower bound.
+The program here prints its entire triple. The
+\pl{2}{conditional program} instead answers at
+a supplied pair. The construction in this note
+does not give a single program guaranteed to
+answer arbitrary pairs in that model.
+
+\newpage
+\section{Relation to probabilistic obfuscation}
+The single-point comparison in the proof is
+related to the puncturing method of Canetti,
+Lin, Tessaro and Vaikuntanathan,
+\href{https://eprint.iacr.org/2014/882.pdf}
+{Obfuscation of Probabilistic Circuits and
+Applications, Theorem 2.5 and Appendix B.2}.
+They establish a form of probabilistic
+indistinguishability obfuscation under
+quantitative obfuscation and puncturable
+function assumptions. We use the method as
+a comparison and give the entire argument here.
+
+There are two different random choices in our
+question. First a description is sampled. Then
+an evaluator can use any tape as the input to
+that very description. The statistical promise
+concerns the response law on fresh fair tapes
+after the description has been fixed. Even
+perfect simulation averaged over setup on one
+given tape would not imply it.
+
+A direct comparison visiting all $2^l$ tapes
+in our implementation would lose far too much
+for the prescribed sample gap. The first
+function key serves two distinct purposes:
+\begin{itemize}
+\item In the actual program it retains the
+entropy needed for the promise about one fixed
+description. The additional affine masking
+makes this an elementary collision calculation.
+\item In a security hybrid its image is small
+enough to pay for all the point changes. All
+tapes sharing one image point are changed
+together. The programs need only compare that
+image with a fixed threshold.
+\end{itemize}
+This explains the need for the particular
+quantitative loss of image size on page 4.
+A general security bound with an unspecified
+negligible error for that change would give
+only a corresponding negligible bound by this
+argument. The worst-case problem on page 3
+asks for a specific stretched scale.
+\end{document}

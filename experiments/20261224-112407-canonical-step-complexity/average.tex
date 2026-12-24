@@ -1,0 +1,345 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{array}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Average inference for the direction bit}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\cp}{\#\mathsf P}
+\newcommand{\rec}{\mathcal R}
+\newcommand{\base}{\mathcal V}
+\newcommand{\bb}{\mathsf B}
+\newcommand{\native}[2]{\href[page=#1]{posterior.pdf}{#2}}
+\newcommand{\prc}[2]{\href[page=#1]{precision.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Average inference for the direction bit\par}
+{\large A worst-case to average-case theorem with one randomized observation\par}
+
+\status{Author result for review}
+Draw the original hidden direction bit and the three records.
+Let $V$ denote the observation, with the two near records already
+in the chosen order. Replace $V$ by the following randomized report.
+The reporting procedure never sees the hidden bit.
+
+\begin{enumerate}
+\item With probability $1-\delta$, show $V$ and independent
+uniform tables.
+\item With probability $\delta$, show a fresh independent triple
+distributed just like $V$, and tables drawn with a small amount
+of information about the original $V$, as on page 2.
+\end{enumerate}
+Keep the reporting mode private. The visible triple has exactly
+the same marginal distribution as before. Take $\delta=1/2$
+or $\delta=2^{-n}$. In the latter case the joint law, including
+the hidden bit, is within $2^{-n}$ in total variation of the
+ordinary game with independent uniform tables.
+
+\begin{theorem}\label{main}
+Let $D=3M$. If a polynomial-time algorithm on at least $99\%$
+of reports at all sufficiently large widths estimates the
+posterior of the direction to error at most $D^{-100D}$, every
+$\cp$ function has a randomized polynomial-time algorithm with
+success at least $2/3$. With nonuniform polynomial-size estimators
+the conclusion is $\cp\subseteq\mathsf{FP/poly}$.
+At the level of average bit prediction the best efficient excess
+success is between $1-\delta$ and one times the original excess,
+allowing polynomial overhead and negligible simulation costs.
+\end{theorem}
+
+The implication uses high-accuracy conditional estimates.
+It does not start from a prediction advantage. In particular
+it does not establish Assumption B. The reports include extra
+tables. The theorem does not assert hardness of average inference
+on raw triples.
+
+\newpage
+\section{The underlying game and the tables}
+Take even $n\ge26$, all $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls, and
+$M=2n^4+5$, $w=M-3$, $T=M^3$. Products act rightmost first.
+$K$ holds with probability $1/2$ and otherwise chooses a uniform
+nonwrapping four-slot window, redrawing its four gates uniformly
+at their product including self. Use an iid root $X$ and
+$Y\sim K^T(X,\cdot)$. Let $\rec$ give all ordered gate
+names on each wire. Independently given $\rec(X)$, sample a
+uniform interleaving $Z$ at this record, then $Z'\sim K(Z,\cdot)$.
+By a fair bit $\bb$ give the pair $\rec(Z),\rec(Z')$ in its
+original or reverse order, followed by $\rec(Y)$.
+Take $\bb=1$ for original order.
+
+Represent each record by its lexicographically first compatible
+list, obtained greedily among minimal elements of the wire
+partial order, indexing identical occurrences on their wires.
+This representation is lossless. Hence $V$ is a length-$D$
+string over $d$ symbols. Put
+\[
+          p(v)=\Pr[V=v],\qquad a(v)=\Pr[V=v,\bb=1].
+\]
+Write $\Theta(v)=a(v)/p(v)$ for a supported observation.
+
+Let $H$ be the smallest power of two at least $2^{14}D^2$.
+The table entries $u_{i,j}$, $i\le D$, $j\le d$, have values
+in $\{1,3,\ldots,2H-1\}$. In the first mode all entries
+are independent uniform. In the second mode, given the
+original string $v$, all remain independent, but the entry
+at $(i,v_i)$ takes value $2k-1$ with probability
+$(2k-1)/H^2$ for $1\le k\le H$. This can be sampled by
+taking the maximum of two uniform indices. Relative to the
+uniform table law its density is
+\[
+                         W_u(v)=\prod_i \frac{u_{i,v_i}}{H}.
+\]
+
+
+\newpage
+\section{Prediction and conditional estimation}
+For a visible triple $y$ and tables $u$, conditioning gives
+the new posterior
+\begin{equation}\label{posterior}
+  F_y(u)=
+  \frac{(1-\delta)\Theta(y)+\delta\sum_v a(v)W_u(v)}
+       {(1-\delta)+\delta\sum_v p(v)W_u(v)} .
+\end{equation}
+The factor $p(y)$ cancels because the visible triple in
+the second mode is independent of the original experiment.
+
+A predictor that ignores the tables retains $1-\delta$
+times its original excess. In the second mode the visible
+triple alone carries no information about the original bit.
+In the reverse direction, given only $V$, implement the
+entire channel by private coins. The independent copy needs
+just the usual experiment, with the
+\href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{linear-extension sampler} for interleavings. Use any needed
+inverse exponential accuracy by increasing its polynomial
+runtime. This proves the decision statement and costs no
+access to $\bb$. The posterior in \eqref{posterior} always
+refers to the ideal law. For average-case query generation
+we will need only a constant total variation tolerance.
+
+\paragraph{Strategy for inference.}
+Choose a single ordinary visible triple $y$, and an independent
+uniform table $u$. For a target triple $z$ with $p(z)>0$, put
+$e_z(i,j)=\ind_{\{j=z_i\}}$. Move along the line
+\[
+                         u(s)=u+2s e_z.
+\]
+The right side of \eqref{posterior} along this line is a
+ratio $A(s)/B(s)$ of two polynomials of degree at most $D$.
+Only the term $v=z$ can have degree $D$. Thus
+\[
+  B_D=\delta(2/H)^D p(z),\qquad A_D=B_D\Theta(z)
+\]
+where the subscripts denote coefficients. In particular
+the leading ratio is exactly the desired native posterior.
+There is no need to identify the two polynomials or remove
+their common factors. This calculation also works when the
+large sums have rational coefficients of unknown bit length.
+
+\newpage
+\section{Which target probabilities suffice?}
+We use the \native{8}{counting reduction} with the
+\prc{6}{precision proof}. There are $m\le n$ distinct data
+labels and $M-m$ ordered padding gates. Take a sufficiently
+large even $n$, at least $2^{24}$ for convenience.
+Every target $z=(a,b,c)$ there has distinct near records
+admitting an adjacent swap. Thus
+\[
+    \pi(F_a)P_1(a,b)\ge (2w d^4 d^M)^{-1}
+\]
+by one representative and one window. Here $F_a$ denotes
+the fiber and $P_t$ performs $t$ ordinary attempts from a
+uniform member of it. The prescribed remote probabilities
+are at least $M^{-256\cdot 2^{16}m^3}\ge M^{-M}$ by
+\prc{5}{the spacing bound}. Using the fair choice of order,
+$d\le M$ and $D=3M$ gives
+\[
+       p(z)\ge D^{-D},\qquad B_D\ge D^{-5D}.
+\]
+This allows exceptionally rare $z$, while keeping the
+accuracy cost polynomial in bits. It works for both choices
+of $\delta$ since $H\le D^3$ here and $\delta\ge D^{-D}$.
+
+\paragraph{Distribution of the queries.}
+Use $s=1,\ldots,16D$ with common $y,u$. If any row leaves
+the grid at a query, insert an arbitrary answer for that
+query. For each fixed $s$, the distance of the shifted
+table from the uniform one is at most $Ds/H\le1/1024$,
+by overlap of uniform grids. The probability of estimation
+failure on the ordinary-copy mode alone is at most
+$0.01/(1-\delta)\le0.02$. It follows that the expected
+fraction of bad answers, counting exits, is below $0.022$
+even with a small simulation error in $y$. No independence
+between answers is required. With probability at least
+$0.91$ at most $4D$ answers are bad by Markov's inequality.
+
+Let $\eta=D^{-100D}$. Clip the returned rational estimates
+to $[0,1]$ and denote them by $g_s$. At every good node
+$|g_s-A(s)/B(s)|\le\eta$. The formal polynomials are defined
+even at nodes outside the grid, where no accuracy is required.
+\newpage
+\section{Decoding in the presence of inaccurate and corrupt answers}
+We give the coefficient estimates to distinguish the
+finite-precision argument from exact polynomial interpolation.
+For sufficiently large $D$, all coefficients of $A$ and $B$
+are nonnegative. For $1\le s\le16D$ both polynomials are at
+most $3^D$ in absolute value, since each factor is at most
+$2+32D/H$. The same bound on their coefficient $\ell_1$
+norms follows by taking $s=1$.
+
+Choose polynomials $P,Q$ of degree at most $5D$ with $Q$
+monic of degree $5D$ to minimize
+\begin{equation}\label{objective}
+ \sum_{s=1}^{16D} (P(s)-g_s Q(s))^2
+       +\eta^2\big(\|P\|_2^2+\|Q\|_2^2\big).
+\end{equation}
+The norms here are Euclidean norms of coefficient vectors.
+This positive definite quadratic minimization with one
+fixed coefficient is a rational linear system. It takes
+polynomial time by exact rational arithmetic, since the
+entry bit lengths and dimensions are polynomial and the
+determinants of all minors have polynomial bit length.
+
+To bound the optimum, let $E$ be monic of degree $4D$
+with a root at each bad node and remaining roots at zero.
+It is unknown to the reduction. On the good event of
+page 4 its coefficient norm is bounded by
+$(1+16D)^{4D}\le D^{8D}$. Use as a feasible pair
+$P_0=EA/B_D$, $Q_0=EB/B_D$. The sum of their coefficient
+norms is at most $D^{15D}$. The residual vanishes at all
+bad nodes. Elsewhere it is at most
+$\eta |Q_0(s)|\le \eta D^{25D}$ because $16D\le D^2$.
+Consequently the square root of the objective at the
+minimizer is bounded by $\eta D^{27D}$.
+
+In particular $\|Q\|_2\le D^{27D}$ and the residual at
+each node is at most $\eta D^{27D}$. This second use of
+the coefficient penalty avoids assuming that an arbitrarily
+chosen approximate interpolant is bounded.
+\newpage
+At each good node we therefore have
+\begin{align*}
+ |P(s)B(s)-Q(s)A(s)|
+ &\le B(s)\big(|P(s)-g_sQ(s)|+\eta |Q(s)|\big)\\
+ &\le \eta D^{40D},
+\end{align*}
+where $|Q(s)|\le D^{38D}$ by the coefficient bound.
+The polynomial on the left before taking absolute values
+has degree at most $6D$. Choose any $6D+1$ good nodes
+for this analysis. Lagrange interpolation gives an upper
+bound $(6D+1)\eta D^{40D}$ on the absolute value of its
+degree-$6D$ coefficient, since all differences of distinct
+integer nodes have absolute value at least one.
+As $Q$ is monic, this coefficient is
+$P_{5D}B_D-A_D$. Thus the single output quantity $P_{5D}$
+satisfies
+\[
+             |P_{5D}-\Theta(z)|
+     \le (6D+1)\eta D^{45D}\le D^{-50D}.
+\]
+The algorithm never needs the identities of the good nodes.
+
+\paragraph{Conclusion.}
+Repeat independently and take medians to answer all
+polynomially many queries in the \native{8}{counting
+reduction} with simultaneous success at least $2/3$.
+The resulting error is below $2^{-\sqrt n}$ and hence
+suffices by the \prc{1}{worst-case approximation theorem},
+using its width choice at exponent $1/2$. This gives the
+randomized reduction in Theorem~\ref{main}. For polynomial
+size circuits, repeat with error below $2^{-2s}$ on inputs
+of length $s$ and fix a single set of coins for each input
+length by a union bound. Finitely many small widths can
+be handled by finite tables. This proves the nonuniform
+claim. \hfill$\square$
+
+\status{Precision convention}
+A dyadic precision rounded down to the next smaller
+power of two than $\eta$ also suffices. The input and
+output sizes are polynomial. The assertion is about
+ordinary finite precision even though \eqref{posterior}
+may have large rational denominators.
+\newpage
+\section{How far is this from the desired security statement?}
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.28\linewidth}>{\raggedright\arraybackslash}p{.29\linewidth}>{\raggedright\arraybackslash}p{.33\linewidth}@{}}
+\toprule
+Task & Distribution & Guarantee\\
+\midrule
+Native posterior & Worst supported triple &
+$\cp$-hard to error $2^{-n^\gamma}$ for each fixed $\gamma>0$\\[4pt]
+Reported posterior & Actual random reports &
+Average error criterion of Theorem~\ref{main} gives all of
+$\cp$ in randomized polynomial time\\[4pt]
+Prediction & Either distribution &
+Equivalent at stretched-exponential precision. No
+independent hardness proof\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The theorem does not show average hardness on the original
+records. In the case $\delta=2^{-n}$ a report is statistically
+very close to an ordinary observation with independent
+tables. Even so, a low-order digit of the conditional
+probability may encode a contribution from a very rare
+event. A normal bit predictor need never approximate that
+digit. At $\delta=1/2$ the same separation of tasks remains.
+
+\paragraph{Connection to earlier work.}
+The \href{../20261221-133146-posterior-hardness/proof.pdf}
+{earlier interpolation proof} concerned exact rational
+inference for a different weighted observation of full words.
+It used a support reduction with unspecified slots in the
+root. Here the source is counting on individual, fully
+specified canonical records, and the target needs only an
+approximation to a conditional probability. The common
+leading coefficient argument avoids requiring efficient
+access to exact denominators across all records.
+
+\paragraph{Independent complexity consequence.}
+If some $\cp$ function requires superpolynomial nonuniform
+size, then for every polynomial-size family of estimators
+there are infinitely many widths with failure probability
+greater than one percent at the stated precision. For
+example $\mathsf{NP}\not\subseteq\mathsf{P/poly}$ suffices,
+since an accepting-witness count decides existence.
+This consequence says nothing yet about the advantage of
+ordinary polynomial-size direction predictors.
+\end{document}

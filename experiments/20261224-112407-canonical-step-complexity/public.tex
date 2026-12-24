@@ -1,0 +1,1024 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Worst-case separation with a public circuit}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\cc}{\simeq}
+\newcommand{\un}{\mathsf U}
+\newcommand{\io}{\mathsf{iO}}
+\newcommand{\B}{\mathsf B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\WW}{\mathsf W}
+\newcommand{\AC}{\mathsf A}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\G}{\mathsf G}
+\newcommand{\sat}{\mathsf{SAT}}
+\newcommand{\mr}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{#1}}
+\newcommand{\sepr}[2]{\href[page=#1]{separation.pdf}{#2}}
+\newcommand{\comp}[2]{\href[page=#1]{compiler.pdf}{#2}}
+\newcommand{\word}[2]{\href[page=#1]{sre.pdf}{#2}}
+\newcommand{\hash}[2]{\href[page=#1]{converse.pdf}{#2}}
+\newcommand{\HHH}{\operatorname H}
+\begin{document}
+{\LARGE\bfseries\color{ink}A worst-case lower bound that would give B\par}
+{\large One positive-Toffoli word, two possible histories, and a public circuit\par}
+
+\paragraph{The decision.}
+Choose a public Boolean circuit $F$ before seeing the
+instance. Now receive a positive-Toffoli word $Z$.
+A short path of four-slot rewrites connects $Z$ to a
+compiled program of one of two types. Decide which.
+A witness of either type is checkable in polynomial time.
+The label also has a direct meaning on every control
+input. The program prints three lists. Either all three
+compute the same permutation or the third always differs
+from the first two.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+\textbf{Theorem for review.} Let $\WW$ be worst-case
+hardness of this decision with small bias \emph{for
+every choice of the public circuit}. Let $\HH$ be
+worst-case circuit SAT hardness with small bias.
+Under the project compiler and path results,
+\[
+           \boxed{\quad \WW\iff \B\ \land\ \HH.\quad}
+\]
+There is also a matching average-case statement.
+No independent assumption on a generator, lossy
+function or obfuscator is needed for either implication.}}
+\end{center}
+
+\paragraph{Why the public choice helps.}
+Suppose an efficient predictor has even a small advantage
+in the original experiment. Fix that one predictor.
+We prove that some public circuit $F$ makes its advantage
+useful on \emph{every} word in the corresponding two
+sets, even after an unknown smaller circuit modifies
+the sampling coins. A single random control suffices.
+The choice of $F$ can depend on the predictor.
+
+\paragraph{The limit.}
+This is a new candidate lower bound. It is stronger
+than requiring a hard instance for one unknown $F$.
+The theorem does not show $\HH\Rightarrow\B$. In the
+converse, B supplies the project's obfuscator. Thus an
+independent lower bound for this family remains necessary
+for the proposed proof route.
+\newpage
+\section{Parameters and two samplers}
+Use nonuniform polynomial-size randomized classical circuits
+or quantum circuits with a fixed basis and clean workspace on
+classical data, separately. Hiding $P\cc Q$ means that the
+absolute acceptance gap is at most $2^{-n^\gamma}$ for some
+fixed $\gamma>0$ at every polynomial budget eventually at
+all even $n$. Exponents may decrease. All polynomial
+bounds use the explicit size parameter $n$.
+
+\paragraph{Original B.}
+For even $n\ge26$ use the $d=n\binom{n-1}{2}$ positive
+Toffolis on distinct wires with unordered controls.
+Products act rightmost first. The initial word of length
+$M=2n^4+5$ has iid uniform law $\pi$. Each attempt $K$
+holds with probability one half. Otherwise it redraws a
+uniform nonwrapping window of length four uniformly among
+all quadruples at its product, including self. Put $T=M^3$,
+$P=K^T$. Give the original word, an independent uniform mark
+and the entire terminal after $T$ attempts. B asks for
+hiding whether a compulsory initial redraw at that mark
+preceded those attempts.
+
+\paragraph{Two fixed samplers $D_0,D_1$.}
+Use the following routines with a common tape of
+$t=t(n)=\poly(n)$ bits. Fix the binary encoding, gate order,
+compiler and all layout bounds before defining the problem.
+Finite draws have error at most $2^{-n^2}$ in total,
+with legal defaults. One can give $n^3$ independent
+rejection trials per draw, keeping the old window on failure.
+Unused bits are ignored. Write $\D_i$ for the law of $D_i$
+on a uniform tape, and $\tau$ for the swap of the first
+two outputs.
+
+\begin{description}
+\item[Type 0.] Generate $x\sim\pi$, $x'\sim K(x)$ and
+$y\sim P(x)$ independently given $x$. Print $(x,x',y)$.
+\item[Type 1.] Generate $x,x'$ as above. In place of
+the ordinary $y$, generate a different permutation from
+$x$ by the rule on page 3. Randomly swap the first two
+words with an independent fair bit.
+\end{description}
+Every type 0 output has actual paths. Type 1 is exactly
+symmetric, including on exceptional branches.
+The \word{3}{one-step word reduction} gives
+$\D_0\cc\tau\D_0$ if and only if B.
+\newpage
+\paragraph{The different permutation.}
+Use the \comp{4}{two-width construction}. Choose a small
+rational $\rho>0$. At the even width
+$u=2\lfloor n^\rho/2\rfloor$ draw an ordinary
+stationary pair $(v,w)$ at lag $T_u$. Form a Boolean
+predicate checking that its input describes a legal
+path of at most $T_u$ edits between $v,w$, with the
+optional extra $u$-bit input matching a private uniform
+pattern as in that construction. Use the version with
+the pattern throughout. This predicate $C$ always accepts
+some input. Compile it and zero on identical layouts.
+Set $V=W(C)W(0)^{-1}$.
+
+Delete $|V|/2$ equal aligned pairs from $x$, choosing
+the first available such pairs and keeping the remaining
+letters $Q$ in order. Continue from $VQ$ for $T$ steps.
+On failure of size or extraction, or $u<26$, change
+the first gate of $x$ to the next distinct gate in
+a fixed cyclic order and continue for $T$ steps.
+This always gives a different permutation. Indeed
+$Q$ computes $x$ and $V$ is nonidentity by correctness.
+The fallback changes the product by cancellation.
+
+\paragraph{Worst-case SAT lower bound $\HH$.}
+At padded description bound $s$ consider one-output
+circuits on at most $s$ bits. For some $\kappa>0$,
+at each polynomial budget eventually at every $s$
+no solver has success at least $1/2+2^{-s^\kappa}$
+on every instance of circuit satisfiability.
+
+\begin{lemma}\label{samplers}
+Under B, $\HH$ and the \mr{Boolean path theorem},
+$\D_0\cc\D_1$ for every sufficiently small fixed
+positive rational $\rho$. The two supports are
+disjoint on every tape by their semantic labels.
+\end{lemma}
+\begin{proof}
+The \comp{5}{two-width lemma} compares the pairs
+$(x,y)$. For clarity, on worst-case input $C'$
+insert the compilation of $C'$ times the inverse
+compilation of zero at the inner width. Satisfiable
+$C'$ gives different inner permutations, so the outer
+path predicate becomes identically zero. Unsatisfiable
+$C'$ gives the ordinary inner law up to computational
+error by B. The \comp{3}{insertion comparison} at
+the two widths underlies these statements. A gap on
+pairs would thus solve SAT with small bias at a
+smaller polynomial scale. Extend the pair by $x'$
+and use B to hide the extra swap, as on page 2.
+\end{proof}
+\newpage
+\section{Precisely which words?}\label{pair}
+Fix $\rho$ and a rational $0<\alpha<1$. Set
+$k=\lfloor n^\alpha\rfloor$. For a fixed integer $a$
+allow a \emph{private} circuit $h$ of description size
+at most $n^a$. Allow a \emph{public} circuit $F$ of
+description size at most
+\[
+                        n^{a+10}(t+n+1)^6 .
+\]
+Both functions take $k$ bits and return $t$ bits.
+The size choices only ensure that the public circuit
+can implement the limited-independence construction
+on page 6. Neither function is required to be random.
+
+For each type $i$ and private $h$ use the program
+\begin{equation}\label{selector}
+           U_{i,F,h}(r)=D_i(F(r)\oplus h(r)),
+                       \qquad r\in\bin^k .
+\end{equation}
+Use a common polynomial bound on all these programs
+with enough room for the intermediate implementations
+on page 10. Apply the \mr{Boolean compiler} with
+public initialization and readout. Use common padded
+length $m$ and physical width $N=2\lceil n^e/2\rceil$
+for a large fixed integer $e$. Write $M_N=2N^4+5$,
+requiring $m\le M_N$. As the width increases $m$
+is determined by the program bound, independently
+of $N$ once there are sufficiently many wires.
+
+\paragraph{The two sets for $F$.}
+Use $\LL_i(n,F)$ for all positive-Toffoli words
+$Z$ of length $2M_N-m$ on $N$ wires with a path
+of at most $2M_N^3$ legal four-slot rewrites to
+\[
+              W(U_{i,F,h})\, B_0^{M_N-m}
+               \quad\text{for some allowed }h,
+\]
+where $B_0$ is one fixed equal pair of gates.
+Use empty sets at any small sizes for which a
+public layout is undefined. All formats, bounds
+and algorithms are fixed uniformly. A witness is
+$h$ and the path. Since a local product equality
+can be checked on at most 24 wires, the sets
+of tuples $(1^n,F,Z)$ are in NP.
+
+The sets are disjoint. Every rewrite preserves
+the all-state permutation. Evaluate $Z$ at
+any one control using the prescribed initialization
+and readout. The third output agrees as a permutation
+with the first one for type 0 and differs for type 1.
+\newpage
+\section{Quantifiers and the main theorem}
+All parameters are fixed independently of the choice
+of public circuit and of the solver. Costs for testing
+a member are polynomial in $n$, hence polynomial in
+the length of its explicit representation and conversely.
+
+\paragraph{Worst-case hypothesis $\WW$.}
+For some choices of the preceding rational and integer
+parameters and a fixed $\eta>0$, for each fixed polynomial
+$p$ eventually at every even $n$,
+\begin{equation}\label{wc}
+ \boxed{\begin{gathered}
+   \text{for every allowed }F,\quad
+   \text{for every solver }A\text{ of size }\le p(n),\\
+   \exists\,i,\ Z\in\LL_i(n,F):\quad
+      \Pr[A(1^n,F,Z)=i]<1/2+2^{-n^\eta}.
+ \end{gathered}}
+\end{equation}
+In particular the solver may know or choose $F$.
+This is a lower bound for each fixed public circuit.
+A lower bound only for the two sets of tuples would
+let the hard instance choose $F$ after the solver.
+That weaker assertion is not being substituted here.
+
+\paragraph{Average-case hypothesis $\AC$.}
+There are parameters and a polynomial-time sampler
+on $(1^n,F,i)$ producing a word in $\LL_i(n,F)$ on
+every tape, for all sufficiently large widths. For
+each polynomial budget the gap between its two laws,
+given $F$, is stretched small with a common exponent
+uniformly over all allowed $F$. The sampler of
+page 10 uses the manuscript release.
+
+\begin{theorem}\label{main}
+Assuming compiler correctness, $\WW\Rightarrow\B\land\HH$.
+Assuming also the Boolean path theorem and its release
+bound, $\B\land\HH\Rightarrow\AC$. Finally
+$\AC\Rightarrow\WW$ by support alone. Parameters may
+change between implications.
+\end{theorem}
+\paragraph{A stronger sufficient assumption.}
+In \eqref{wc} one may instead rule out success $2/3$
+against size $2^{n^\delta}$ for some $\delta>0$.
+Repeat a proposed solver independently
+$O(2^{2n^\eta})$ times with majority for $\eta<\delta$.
+The reverse implication in the theorem gives the
+polynomial-size small-bias form. A conventional
+bounded-error lower bound at polynomial size alone
+yields only ordinary negligible gaps by this method.
+\newpage
+\section{A public circuit for one fixed test}
+\begin{lemma}\label{book}
+For any fixed $f$ from the three printed words
+to $[0,1]$ there is an allowed $F$ such that
+simultaneously for all $h$, $i=0,1$ and
+$g=f,f\circ\tau$,
+\[
+  \left|\E_{r\sim\un_k}g(D_i(F(r)\oplus h(r)))
+                         -\D_i g\right|\le 2^{-k/4}.
+\]
+The function $f$ need not be efficiently computable.
+\end{lemma}
+\begin{proof}
+Put $m_1=2\lceil n^{a+1}\rceil$, $R=2^k$ and
+$b=\max(k,t)$. Fix a binary representation of
+the field on $2^b$ elements. Evaluate a polynomial
+of degree below $m_1$ with independent uniform
+coefficients at the $R$ zero-padded input points,
+keeping the first $t$ bits of each value. The
+resulting $F(r)$ are $m_1$-wise independent and
+uniform by interpolation. Hardwire an irreducible
+modulus of degree $b$ and use schoolbook multiplication
+and reduction, with $O(m_1 b^2)$ elementary gates
+and polynomial indexing overhead within the displayed
+bound on page 4. We need existence only.
+
+For fixed $h,i,g$ let $X_r$ be the centered summand,
+bounded by one in absolute value. The center is
+$\D_i g$ since XOR with each fixed $h(r)$ preserves
+uniformity. In the $m_1$th moment of their sum
+every term with a singleton index vanishes.
+The remaining tuples use at most $m_1/2$ distinct
+indices, and number at most $R^{m_1/2}m_1^{m_1}$
+by listing the possible indices, padding the
+list, and specifying its entry at each position.
+Markov's inequality gives failure probability
+\[
+           \Pr[|R^{-1}\textstyle\sum_r X_r|>R^{-1/4}]
+                   \le (m_1/R^{1/4})^{m_1}.
+\]
+Multiply by at most $4\cdot2^{n^a+1}$ descriptions
+and choices. The result is below one eventually
+since $k\gg\log n$. This proves the lemma.
+\end{proof}
+\newpage
+\begin{proof}[Proof of the first implication]
+Let $f$ be the acceptance mean of an order test
+for $\D_0$ versus $\tau\D_0$ with gap $g\ge0$,
+choosing orientation by advice. Choose $F$ by
+Lemma~\ref{book}. For any word in the chosen sets
+the test of its output after a uniform control
+has the two approximations in the lemma. This
+holds even if the private mask and the actual
+path depend arbitrarily on $F$.
+
+For a sample $v$ draw a fair bit $b$ and form
+$(-1)^b(2U-1)$ where $U$ is one test bit on
+$\tau^b v$. Its conditional mean is
+$f(v)-f(\tau v)$. With probability $1/2$
+produce this sign on the word's output.
+With probability $1/4$ produce the negative
+of this sign on an independent $\D_0$ sample.
+Otherwise produce a fair sign. Answer 0 on a
+positive sign. Since $\D_1$ is symmetric, the
+minimum success excess on both sets is at least
+\[
+                            g/8-2^{-k/4}/2 .
+\]
+The solver and its chosen public circuit have
+polynomial size. The order of the quantifiers
+in \eqref{wc} permits this choice, so for any
+$0<\delta<\min(\alpha,\eta)$ an order gap
+above $2^{-n^\delta}$ is impossible at infinitely
+many widths at a fixed polynomial budget.
+This gives B by the one-step word comparison.
+
+For $\HH$, fix even just the zero public circuit
+and evaluate at the zero control. Circuit SAT
+on the disagreement predicate for the first
+and last outputs decides the label for every
+word in the union. The description size is at
+most $n^D$ for a fixed integer $D$. For any
+sufficiently large SAT size $s$ take
+$n=2\lfloor s^{1/D}/2\rfloor$. A solver with
+excess $2^{-s^\kappa}$ for $\kappa<\eta/D$
+at infinitely many $s$ would violate \eqref{wc}
+at infinitely many even $n$.
+\end{proof}
+The first half of this proof is a direct
+worst-case to average-case implication for B.
+The public circuit can be chosen by the reduction
+as advice without computing any order probabilities.
+\newpage
+\section{Private randomness from two disjoint samplers}
+Here are details showing why the converse needs
+no additional generator assumption. Let $\B$ and
+$\HH$ hold. Fix a sufficiently small $\rho$ as
+in Lemma~\ref{samplers}. At an even index $u$
+run those two samplers at width $u$. Let $W$
+be a uniform $L$-bit string consisting of the
+choice $B$ of type and the sampler's tape.
+Write $Y$ for the resulting triple. Then
+\[
+     (Y,B)\cc(Y,\un_1),\qquad
+          \HHH(Y,B)=\HHH(Y)=h_* .
+\]
+The first assertion follows by changing the two
+conditional output laws to their fair mixture.
+The equalities are Shannon entropies in bits
+and follow because the two supports are disjoint.
+The entropy of $(Y,\un_1)$ is $h_*+1$.
+All statements here concern classical variables.
+
+Take $m_2=64\lceil u^4(L+1)^2\rceil$ independent
+copies, denoted by superscript $m_2$.
+For the moment suppose a rational $\hat h$ is given
+with $|\hat h-h_*|\le1/16$, $0\le\hat h\le L$.
+Set
+\[
+  j=\max(0,\lfloor m_2(L-\hat h-1/4)\rfloor),\qquad
+  l=\lfloor m_2(\hat h+3/4)\rfloor .
+\]
+Take independent uniform binary affine hashes $A,C$
+on the indicated inputs to $j,l$ bits. The seed
+contains $W^{m_2}$ and both hash descriptions.
+The expansion retains both descriptions and emits
+\begin{equation}\label{ext}
+                 A(W^{m_2}),\quad C((Y,B)^{m_2}).
+\end{equation}
+The number of emitted bits $j+l$ is at least
+$m_2 L+m_2/2-2$.
+
+We use the following elementary estimate. For
+a uniform affine hash $H$ to $b$ bits independent
+of a source $V$ and side information $U$, the
+variation from independent uniform given $H,U$
+is at most
+\[
+            \tfrac12\sqrt{2^b\E_U\sum_v \Pr[V=v\mid U]^2}.
+\]
+Indeed two distinct inputs collide with probability
+$2^{-b}$. Expand the squared distance to uniform
+and apply Cauchy--Schwarz and Jensen as in the
+\hash{5}{hash calculation}.
+\newpage
+\paragraph{First replacement.}
+The information $-\log_2\Pr[Y=y]$ lies in $[0,L]$
+on its support. Hoeffding's inequality shows that
+the total for the $m_2$ draws is within $m_2/16$
+of $m_2 h_*$ except with probability
+$e^{-\Omega(u^4)}$. On this event the conditional
+law of $W^{m_2}$ given $(Y,B)^{m_2}$ is uniform
+on at least $2^{m_2(L-h_*-1/16)}$ preimages.
+Indeed $B$ is determined by $Y$ and the original
+tapes are uniform. If $j>0$, there are at least
+$j+m_2/8$ bits of conditional entropy at each
+such output. The preceding estimate makes the
+first hash replaceable by independent uniform
+with error $e^{-\Omega(u^4)}$. For $j=0$ the
+replacement is empty.
+
+\paragraph{Second replacement.}
+Now replace the $m_2$ copies of $(Y,B)$ by
+$(Y,\un_1)$ one at a time, at stretched-small
+total computational gap. All other samples
+can be drawn independently. On the same typical
+event the maximum atom of the new source is at
+most $2^{-m_2(h_*+1-1/16)}$ before conditioning.
+Conditioning costs at most a factor two. Since
+$l\le m_2(h_*+13/16)$, the second hash is within
+$e^{-\Omega(u^4)}$ of independent uniform, including
+both hash descriptions. This proves security of
+\eqref{ext}. All classical tape changes precede
+the final classical or quantum test.
+
+\paragraph{Uniform construction.}
+No entropy estimate has to be computed. For each
+guess $0,1/16,\ldots,L$ use the corresponding
+generator on separate coins. First expand each
+to twice the \emph{sum} of all seed lengths by
+iterating on a seed-length prefix and retaining
+the other bits. Truncate each to this common
+length. XOR the results of all guesses. The input
+is the concatenation of the separate seeds. For
+one correct guess the entire expanded output is
+hidden from uniform by polynomially many hybrids.
+The others are independent and can be generated
+by the test. The good index can be hardwired
+in that argument. Hence this is a uniform
+length-doubling generator at seed lengths
+$S(u)=\poly(u)$, with gap at most $2^{-u^\omega}$
+for some $\omega>0$. No monotonicity of $S$ is
+needed. We may pad the original sampler tapes
+so $S(u)\ge u$.
+\newpage
+\section{The explicit distributions}
+\begin{proof}[Proof of the converse]
+Let $\theta>0$ give the uniform-tape gap exponent
+of Lemma~\ref{samplers}. Choose
+$0<\alpha<\min(\theta,1)$ and the preceding
+generator at even index $u=2\lceil n^C/2\rceil$
+for an integer $C$ large enough that $u^\omega\ge n^4$
+and $S(u)\ge t(n)$. From a fresh $S(u)$-bit key
+form a binary tree of depth $k$ with child keys
+given by its length-doubling expansion. Let
+$h(r)$ be the first $t$ bits at address $r$.
+This has polynomial evaluation size. Choose $a$
+large enough to cover that computation. Only now
+fix the larger public circuit bound on page 4.
+
+For each fixed $F$ and $i$ compile \eqref{selector}
+with such a random $h$. Apply the manuscript
+release at width $N$ and print the resulting
+word alone. The layout also accommodates circuits
+with a threshold on $r$, choosing either sampler
+according to that threshold, plus a possible
+hardwired answer at a single exceptional address.
+They can use a full or punctured key. Fix this
+entire polynomial size bound before taking $e$
+sufficiently large for the manuscript's
+equivalent-program guarantee $2^{-n^2}$ under B.
+In particular $a$ does not depend on $e$ or
+the public circuit size.
+
+The \sepr{10}{inverse-pad calculation} gives
+membership on every tape. Reverse the $M_N^3$
+edits on the middle word to obtain
+$L^{-1}L W(U_{i,F,h}) RR^{-1}$ for the two pads.
+Slide and recolor the cancelling pairs using
+$O(M_N^2)$ further edits, allowed by the stated
+bound. The sampler uses no witness as input.
+
+For any fixed control $r_*$, keep the sibling
+keys down its path. They give $h$ everywhere
+else. Even given them, $h(r_*)$ can be replaced
+by an independent uniform string at cost at
+most $2k\,2^{-u^\omega}$ by the
+\sepr{8}{tree comparison}. Replace the successive
+path expansions by independent pairs of keys,
+then restore the expansions while leaving the
+last reported string independent. Each comparison
+requires one generator challenge.
+\newpage
+\paragraph{Changing the type.}
+Fix any public circuit $F$. Change the program
+from type zero to type one by increasing the
+threshold one address at a time. At $r_*$,
+go to a functionally identical implementation
+using the siblings and the explicit value
+\[
+                          D_0(F(r_*)\oplus h(r_*)).
+\]
+Hide this change of code using the equivalent
+program guarantee. Now replace the mask value
+by uniform using the tree comparison. Since
+$F(r_*)$ is fixed, the resulting value has
+exactly law $\D_0$ independently of the siblings.
+Replace it by a sample of $\D_1$, using
+Lemma~\ref{samplers}. Undo the mask change
+and return to the full implementation for the
+next threshold. The two extreme thresholds
+are also functionally identical to the intended
+endpoint programs. The total gap is at most
+\[
+     (2^{k+1}+2)2^{-n^2}
+                   +2^k\left(4k\,2^{-u^\omega}+2^{-n^\theta}\right).
+\]
+This is stretched small. Each test needs only
+one $F$, one address and the public parameters
+as advice, with size polynomial in the challenge
+index at that step. A sequence of violations
+at arbitrary public circuits would thus contradict
+one of the uniform bounds. This proves $\AC$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{main}]
+A solver with the forbidden success on all
+members for any chosen $F$ separates the two
+sampler laws at that $F$ by twice the forbidden
+bias. Choosing $\eta$ below the gap exponent
+in $\AC$ proves $\WW$.
+\end{proof}
+
+\paragraph{No recursive call to obfuscation.}
+The generator on pages 8--9 runs the two
+samplers of pages 2--3. The second uses a
+Boolean compiler to produce a fixed predicate
+word and an ordinary walk. It never uses the
+selector in \eqref{selector} or its release.
+The only use of obfuscation security is to
+compare different implementations of exactly
+the same control function at the larger
+physical width.
+\newpage
+\section{What is sufficient independently?}
+\paragraph{The shortest forward route.}
+For a proof of B one can omit all the
+two-width machinery. Keep the first sampler
+fixed. Replace the second by any efficient
+sampler supported on triples with the last
+permutation different from the first two
+and invariant under swapping those first two.
+Use exactly the two sets on page 4 and the
+lower bound on page 5. Pages 6--7 then imply
+B under correctness of the compiler.
+The lower bound for such a replacement
+may be false. The specific second sampler
+on page 3 is chosen for the converse.
+
+\paragraph{The price of an unconditional forward implication.}
+The public circuit in \eqref{wc} ranges over
+a very large but explicit class. It suffices
+even to allow just the finite-field polynomials
+of page 6. The proof there also shows a variant:
+sample that polynomial at random publicly,
+then require \emph{for a positive fraction of
+public choices} a worst-case lower bound against
+all solvers at a fixed size. This is sufficient
+because the fraction of bad choices for a
+single violating predictor tends to zero.
+The strong assertion for every $F$ implies
+this variant and was what the converse proved.
+
+For a conventional fixed pair of disjoint NP sets,
+one can instead choose the fixed pseudorandom
+generator in the \sepr{5}{previous theorem}.
+That proof needs a separate generator assumption
+to go from the fixed pair to B. The next
+section gives a single fixed rule for $F$
+and identifies exactly the auxiliary hypothesis
+for that formulation.
+
+\paragraph{One-step records.}
+The \sepr{12}{record variants} carry over using
+the same extension of each pair $(x,y)$.
+Use records with an independent refill for the
+near step, or a raw one-step trajectory with
+the two tie bits. The label is still determined
+by any compatible fillings. For the main
+full-word statement none of the project record
+estimates is needed.
+
+\paragraph{Open problem.}
+Prove \eqref{wc} by reduction from an independent
+hard problem. The theorem gives a way to evaluate
+that goal. A SAT lower bound is necessary and
+gives the exact extra premise when combined
+with B. Neither coNP-completeness of unrestricted
+equivalence nor hardness of recovering a particular
+path proves \eqref{wc}. A general separator
+need not find a path.
+\newpage
+\section{Can one fix the public circuit once?}
+The following separates two questions. Can the
+instance have just one word with no choice of
+public circuit? And can the extra premise then
+be stated independently of the walk?
+
+\paragraph{An independent premise.}
+For all sufficiently large even $u$ there are
+two distributions on classical strings of a
+common polynomial length produced by two fixed
+uniform polynomial-time classical samplers.
+They have statistical distance at least
+$u^{-d}$ for some fixed positive integer $d$,
+but their acceptance gap is at most
+$2^{-u^\omega}$ for some fixed $\omega>0$
+eventually at each polynomial circuit budget.
+In this section call this premise $\mathsf{Far}$
+to distinguish it from the
+\href[page=4]{entropy.pdf}{earlier entropy
+hypothesis}. One can use the classical or
+quantum test model as throughout. The samplers
+are classical in either case.
+
+For instance, any stretched-gap length-doubling
+generator gives such distributions by comparison
+with uniform, with distance at least $1-2^{-u}$.
+Any hard average-case disjoint NP pair with the
+stated sampling and precision also suffices,
+since disjoint supports have distance one.
+
+\paragraph{A fixed rule.}
+The public circuit $F_*$ uses the universal
+algorithm on page 15. It is the same rule
+independently of which samplers witness
+$\mathsf{Far}$. Use the
+\sepr{5}{permuted tape version} of the
+templates. For $q=4k$, $F_*$ has $q+t$ output
+bits. Let $A$ be any invertible binary matrix
+of this dimension and $h$ any allowed private
+circuit on $q$ bits. The template is
+\[
+           (x,y)=A F_*(r),\qquad D_i(y\oplus h(x)).
+\]
+Keep the samplers on pages 2--3. Let $\WW_*$
+and $\AC_*$ be the corresponding statements
+from page 5 with no choice of public circuit.
+The matrix belongs to the certificate. For
+fixed parameters this is one ordinary pair of
+disjoint NP sets on inputs $(1^n,Z)$.
+
+\begin{theorem}\label{fixed}
+Under the project inputs, with no external
+cryptographic hypothesis,
+\[
+ \boxed{\quad
+     \B\land\HH\ \iff\ \WW\ \iff\ \AC_*
+                   \ \iff\ (\WW_*\land\mathsf{Far}).\quad}
+\]
+In particular, under $\mathsf{Far}$ the ordinary
+worst-case lower bound $\WW_*$ suffices.
+\end{theorem}
+The assertion $\WW_*\Rightarrow\mathsf{Far}$
+is open. The theorem does not assume it.
+\newpage
+\subsection{Overlapping supports still give a generator}
+Assume $\mathsf{Far}$. Sample a fair label $B$
+and draw $Y$ from the indicated sampler. Use
+a uniform $L$-bit tape $W$, including $B$ and
+padding to a common length, $L\ge u$. Write
+$V=(Y,B)$ and $V'=(Y,\un_1)$ for the distribution
+with an independent label. As before $V\cc V'$.
+For $a_y=\Pr[B=1\mid Y=y]$ and binary entropy
+$H_2$,
+\begin{align*}
+ \HHH(V')-\HHH(V)&=\E[1-H_2(a_Y)]\\
+ &\ge\frac{2}{\ln 2}\E(a_Y-1/2)^2
+ \ \ge\ \frac{u^{-2d}}{2\ln 2}\ \ge g,
+             \qquad g=u^{-(2d+1)} .
+\end{align*}
+Indeed $-H_2''(p)\ge 4/\ln 2$ in the interior
+and $\E |2a_Y-1|$ equals the variation between
+the two original laws.
+
+For completeness repeat pages 8--9 with
+$h_*=\HHH(V)$, grid spacing $g/16$ in $[0,L]$,
+\[
+ \begin{split}
+ m_2&=\lceil 64u^4(L+1)^2/g^2\rceil,\\
+ j&=\max(0,\lfloor m_2(L-\hat h-g/4)\rfloor),\\
+ l&=\lfloor m_2(\hat h+3g/4)\rfloor .
+ \end{split}
+\]
+The two typicality arguments now use the
+information of $V$ and of $V'$ separately.
+Both are between zero and $L+1$. The upper
+bound follows since both admit samplers on
+at most $L+1$ bits. Deviations of $g/16$
+per copy cost $e^{-\Omega(u^4)}$. The first
+hash uses the uniform preimages of $V$ itself
+and the second uses the typical maximum atom
+of $(V')^{m_2}$. Both have at least $m_2g/8$
+bits of slack when present, before the harmless
+conditioning factor. The length gain is at
+least $m_2g/2-2$.
+
+Thus the same XOR of all entropy guesses
+gives a doubling map with polynomial seed
+length $S(u)\ge u$. To get every large seed
+length $b$, take the even $u=2\lfloor b^\lambda/2\rfloor$
+for a sufficiently small fixed rational
+$\lambda>0$ so $S(u)\le b$. Ignore the unused
+bits and iterate on a prefix to length $2b$.
+This costs polynomial overhead in $u$ and
+preserves a stretched gap at index $b$.
+\newpage
+\subsection{One universal program}
+For length $k$, enumerate the binary descriptions
+of deterministic machines of length at most
+$\lfloor(\log_2 k)/8\rfloor$. For each description
+and $1\le j\le\lfloor\log_2 k\rfloor$, give
+it a separate seed of length
+$b_j=\lfloor k^{1/(2j)}\rfloor$ from the input.
+This fits eventually since
+$2 k^{1/8}\sqrt k\log_2 k<k$.
+Use any fixed output at small indices where
+the allocation does not fit.
+
+Treat each machine as a doubling algorithm
+on its own seed length, allowing at most $k$
+machine steps for a single call, with all-zero
+fallback on timeout, invalid description or
+wrong length. Expand on a prefix to $2k$ bits
+and XOR all the results. Call the resulting
+algorithm $G^*_k$. This is a fixed deterministic
+polynomial-time computation by bounded universal
+simulation. It can be compiled into a uniform
+family of polynomial-size circuits. The program
+needs no information about security exponents.
+
+If any uniform doubling generator with the
+required precision exists, its fixed description
+appears eventually. If its runtime is $O(b^D)$
+take a fixed $j>D$. That entry does not time
+out at large $k$, and $k=\poly(b_j)$. Its
+expanded output is hidden from uniform, and
+all other terms can be sampled independently.
+The XOR is therefore hidden from uniform.
+Define $F_*(r)$ by expanding $G^*_k$ on a
+prefix to $t(n)+4k$ bits.
+For every fixed $\alpha>0$ we have $n=\poly(k)$.
+
+\paragraph{Why the template has to change.}
+For a fixed $F_*$, the expression $F_*(r)\oplus h(r)$
+would allow the mask to use the generator seed
+itself. Pseudorandomness does not guarantee
+security after that operation. In particular
+a mask of sufficient size could cancel the whole
+output. In the template on page 13 the mask
+uses a prefix of the transformed \emph{output}.
+The map from a uniform string to the final
+tape is balanced for every such mask. This
+distinction is essential.
+\newpage
+\begin{proof}[Proof of Theorem~\ref{fixed}]
+Theorem~\ref{main} gives the first equivalence.
+By support, $\AC_*$ implies $\WW_*$ and gives
+$\mathsf{Far}$ with disjoint supports, since
+$F_*$ is public and uniformly computable.
+Conversely under $\mathsf{Far}$ the preceding
+argument gives a secure $F_*$. Hardwire each
+particular matrix and mask from a certificate.
+For uniform input to $A$, $y\oplus h(x)$ is
+uniform for any fixed $h$. Hence the generator
+bound gives the two test estimates on page 7
+with a possibly smaller exponent, uniformly
+over the certificates. The same solver gives
+$\WW_*\land\mathsf{Far}\Rightarrow\B$ and
+the SAT argument there gives $\HH$.
+
+It remains to show $\B\land\HH\Rightarrow
+\AC_*$. Take the two distributions of
+Lemma~\ref{samplers}. Generate the mask by
+the construction on pages 8--10, with depth
+$q$ in place of $k$. Choose a uniform invertible
+$A$ and release the compiled template, dropping
+the cut. The \sepr{9}{prefix separation proof}
+applies to the fixed map $F_*$, even if it
+repeats some values. For each distinct pair
+of image values the chance that the two
+transformed prefixes agree is at most $2^{-q}$.
+There are at most $2^{2k}$ pairs. Except with
+probability $2^{-2k}$ each prefix therefore
+determines a unique suffix on the image.
+
+For each such matrix, change the type successively
+on the $2^q$ prefixes. Each nonempty prefix
+uses exactly one sampler input $y_*\oplus h(x_*)$.
+Fixing $y_*$ as advice, the same change at one
+address as on page 11 is valid. Empty prefixes
+cost only functional equivalence. The total
+cost is the bound on page 11 with $q=4k$
+in place of $k$, plus $2^{-2k}$ and the
+binary sampling error. This gives $\AC_*$ for
+sufficiently small fixed positive $\alpha$.
+Support follows from the same inverse-pad path.
+\end{proof}
+
+\paragraph{Exact remaining implication for the fixed pair.}
+Under the project inputs, $\WW_*$ alone
+would give $\B$ if and only if it implied
+$\mathsf{Far}$. Indeed $\WW_*$ always gives
+$\HH$, then use Theorem~\ref{fixed} in either
+direction. This remaining implication is a
+worst-case to average-case question in its
+own right.
+\newpage
+\section{Using the same deterministic representative throughout}
+Here is a version in which the worst-case reduction,
+the average-case consequence, and the decision about
+the more likely order all refer to the very same
+one-step observation.
+
+Use the \href{retraction.pdf}{deterministic map $C_n$}
+on a single word, which has at most two values on each
+complete wire record. Change only the output of the
+two programs on pages 2--3. If the original output
+is $(x,x',y)$, now print
+\[
+                  (C_n(x),C_n(x'),C_n(y)).
+\]
+Write $\D_i^C$ for the resulting laws, $\WW^C$ and
+$\AC^C$ for the corresponding statements on page 5.
+Size bounds for the compiler and sampler computations
+are increased by a fixed polynomial as necessary.
+Let $\mathsf{Ord}^C$ mean hiding the first swap
+of $\D_0^C$.
+
+\begin{theorem}\label{canonical}
+Under the project inputs, the following statements
+are equivalent, allowing the fixed parameters to change.
+\begin{enumerate}
+\item $\WW^C$.
+\item $\B\land\HH$.
+\item $\AC^C$.
+\item $\D_0^C\cc\D_1^C$.
+\end{enumerate}
+Also $\mathsf{Ord}^C\iff\B$ without $\HH$.
+The worst-case posterior classification of
+$\mathsf{Ord}^C$ is in the
+\href[page=11]{retraction.pdf}{representative theorem}.
+The hypothesis $\HH$ can be omitted from item 2
+under the \href{robust.pdf}{robustly-often separation}.
+\end{theorem}
+\paragraph{Exact positive law.}
+In these statements the ordinary distribution is
+always the original iid experiment. To make
+the binary template circuits finite, we use the
+rounding of page 2. At the ideal law, viewing $x$
+as the middle word gives exactly the snapshots
+at $0,1,1+T$ in the order middle, initial, last.
+The posterior complexity statement is about the
+ideal law. Statistical errors of rounding are
+used only in the average computational comparisons.
+\newpage
+\begin{proof}
+The deterministic map preserves every product
+and commutes with the swap of the first two
+\emph{entries} because the same individual rule
+is used. No equivariance of $C_n$ under physical
+wire renaming is needed here. Therefore every
+type has the same semantic label as before and
+the negative law remains symmetric. The
+\href[page=8]{retraction.pdf}{one-step proof} gives
+$\mathsf{Ord}^C\iff\B$.
+
+Apply the public circuit lemma on page 6 to the
+new sampler outputs. Every occurrence of $f$
+there is just a test of the displayed lists.
+The signed score $g/8-2^{-k/4}/2$ on page 7
+therefore gives $\WW^C\Rightarrow\mathsf{Ord}^C$.
+The disagreement SAT question still decides the
+type on every control, giving $\HH$. This proves
+item 1 implies item 2. The two-width sampler
+lemma followed by $C_n$ gives item 4 from item 2.
+In reverse, item 4 hides the first swap by symmetry
+and also implies $\HH$ by the same SAT question.
+The two disjoint samplers and their computational
+gap supply all the inputs for the code construction
+on pages 8--11 besides the release guarantee, which
+is supplied by B. This gives item 3. Membership on
+every tape and the implication from 3 to 1 are
+unchanged.
+\end{proof}
+
+\paragraph{Interpolation.}
+The short refutations of \href[page=5]{interpolation.pdf}
+apply here with $t=T+2\binom M2$ at the inner verifier.
+Every word and its chosen representative are connected
+by at most $\binom M2$ adjacent swaps of disjoint events.
+Move the desired next event to its place, crossing
+only incomparable events in the wire order.
+Each swap is a legal four-slot rewrite by retaining
+neighbors. Thus the original positive path of length
+$T$ can be preceded and followed by these two conversions.
+On the other side, the disagreement persists.
+This inner bound is distinct from the $2M_N^3$
+path budget at the much larger physical width
+of the submitted word. That budget pays for the
+release on page 10. Keeping the two bounds distinct
+preserves the full sets of promised inputs.
+\newpage
+\section{A smaller public choice}
+The following is sufficient also in the preceding
+canonical version. For $b$ the smallest power of two
+at least $\max(k,t)$, work in a fixed binary field
+with $2^b$ elements. Its arithmetic may use the
+\href[page=5]{retraction.pdf}{explicit quadratic tower}.
+The public datum is a list of $m_1=2n^{a+1}$ coefficients.
+Evaluate the polynomial of degree at most $m_1-1$
+at the control $r$, padded to $b$ bits, and retain
+the first $t$ bits of the value. Denote the resulting
+public circuit by $F$. It has the required size,
+since $b<2\max(k,t)$ except at trivial small lengths,
+and schoolbook multiplication in a binary field
+costs a polynomial number of bit operations.
+One can also precompute a multiplication tensor of
+size $O(b^3)$ for the chosen basis.
+
+For each fixed polynomial budget consider the set
+of coefficient lists for which \emph{every} solver
+within that budget fails to attain the specified
+success excess on all words in the two sets.
+As an alternative to demanding every list, require
+the fraction of such lists to be at least
+\[
+                              2^{-n^a}
+\]
+eventually at every even width. This probability
+is over independent uniform coefficients, before
+the word is specified. The criterion remains a
+worst-case lower bound on words at each such list.
+
+\begin{corollary}
+This fractional version, the version with every
+coefficient list, and $\WW^C$ are equivalent as
+existential parameter statements under the same
+project inputs.
+\end{corollary}
+\begin{proof}
+$\WW^C$ implies the all-list version and hence the
+fractional version. For a fixed violating predictor
+the failure fraction for the simultaneous estimates
+on page 6 is at most
+\[
+             4\cdot 2^{n^a+1}(m_1/2^{k/4})^{m_1}
+                            < 2^{-n^a}
+\]
+eventually. Thus a hard list satisfying the estimates
+exists. The resulting solver violates the stipulated
+lower bound on that list. A SAT solver in the proof
+on page 7 would work for every list. The fractional
+version therefore gives $\B\land\HH$, which recovers
+$\WW^C$ by Theorem~\ref{canonical}.
+\end{proof}
+The existence of a single unspecified hard list
+does not suffice for this argument.
+\end{document}

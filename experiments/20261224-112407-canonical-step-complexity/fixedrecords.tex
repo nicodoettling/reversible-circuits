@@ -1,0 +1,735 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Two calls with a single lag on records}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\sel}[2]{\href[page=#1]{selector.pdf}{#2}}
+\newcommand{\itv}[2]{\href[page=#1]{interleavings.pdf}{#2}}
+\newcommand{\tw}[2]{\href[page=#1]{twocalls.pdf}{#2}}
+\newcommand{\brg}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/bridge.pdf}{#2}}
+\newcommand{\gsv}[2]{\href{https://www.wisdom.weizmann.ac.il/~/oded/PSX/niszk.pdf\#page=#1}{#2}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Gen}{\mathsf C}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\rec}{\mathcal R}
+\newcommand{\Ent}{\mathsf H}
+\newcommand{\ea}{\mathsf{EA}}
+\newcommand{\niszk}{\mathsf{NISZK}}
+\newcommand{\coniszk}{\mathsf{coNISZK}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\good}{\mathcal A}
+\newcommand{\bad}{\mathcal E}
+\begin{document}
+{\LARGE\bfseries\color{ink}Two calls with a single lag on records\par}
+{\large A worst-case problem with noninteractive statistical proofs on both sides\par}
+
+\status{The goal}
+The given randomized circuit takes two complete
+wire records and samples a third one. It
+approximately continues a walk from the same
+one of its two inputs across random pairs.
+Decide which side it uses, from its description.
+This time we require very accurate sampling
+on average. We show the following.
+\begin{enumerate}
+\item Two calls to a predictor for the original
+B yield a polynomial-size worst-case solver with
+small bias on each promised description. The
+reduction uses one response from that description
+and no inverse-gap number of trials.
+\item With simple public data about the reference
+distributions, both sides of this decision reduce
+to \textbf{Entropy Approximation}. Its thresholds
+have a constant gap. This places the promise
+in $\niszk\cap\coniszk$.
+\item At the relevant widths the public reference
+data can be chosen once as advice for every
+description. We give a statistical alternative
+at the other widths.
+\end{enumerate}
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{Conclusion for review.} A worst-case circuit
+lower bound at a specified small bias on this
+problem suffices for B at the original time.
+It is an open lower bound on a restriction of a
+known class. No hardness theorem for the whole
+class is invoked.}}
+\end{center}
+
+The main idea is to write a long ordinary trajectory
+as a signed sum of trajectories, each passing
+through two uniform fillings at precisely the
+required separation. We put the signed part
+\emph{after} the call so that both inputs to the
+sampler come from a genuine stationary trajectory.
+
+\newpage
+\section{Parameters and the sampler promise}
+Take even $n\ge26$ and the $d=n\binom{n-1}{2}$
+positive Toffoli gates with unordered controls
+and three distinct wires. Let $\W$ be words of
+length $M=2n^4+5$ acting rightmost first. Let
+$\pi$ be the iid uniform word law, $w=M-3$,
+$T=M^3$ and $R_i$ the uniform four-slot redraw at
+the full product, including self, starting at
+$1\le i\le w$. Use
+\[
+  A_i=\tfrac12(I_{\rm op}+R_i),\qquad
+                   K=\tfrac1w\sum_i A_i .
+\]
+This holds with probability $1/2$ and otherwise
+redraws a uniform nonwrapping window.
+The original B presents $X\sim\pi$, an independent
+uniform mark $I$ and the word after $T$ ordinary
+attempts from $X$, with or without a compulsory
+$R_I$ first. Write $\eps$ for a test's absolute
+acceptance gap on these two distributions.
+
+The record $\rec(x)$ lists the full gate names
+in order on each wire, with no global positions.
+Write $\rho$ for its law under $\pi$, and $J$ for
+the word kernel filling the record uniformly.
+For a record $a$, let $P_t(a,c)$ be the chance
+of record $c$ after $t$ ordinary attempts from a
+uniform word with record $a$. Set
+\[
+ s=\lceil n^{81/8}\rceil,\quad b=\lceil n^{47/4}\rceil,
+ \quad k=64,\qquad t_0=2(k+1)b .
+\]
+These numbers leave room for the error estimates.
+The starting record pair $z=(a_0,a_1)$ has law
+$\lambda_t(z)=\rho(a_0)P_t(a_0,a_1)$ at $t=t_0$.
+
+A circuit $\Gen$ of description and coin lengths
+at most $n^a$, for fixed integer $a>0$, gives
+a record of law $C_z$ using independent fair bits.
+Use a fixed fallback on malformed outputs.
+For one hidden label $\ell$ suppose
+\begin{equation}\label{promise}
+   \E_{z\sim\lambda_{t_0}}
+       \TV\big(C_z,P_s(a_\ell,\cdot)\big)
+                                      \le 2^{-n}.
+\end{equation}
+This is also an ordinary joint variation bound.
+The visible address in that comparison is identical
+in law on both sides. The decision input is the
+circuit itself with $1^n$ and, optionally,
+reference data specified later.
+
+\newpage
+\section{Statement of the reduction}
+\begin{theorem}\label{main}
+Assume the \itv{1}{fixed-time interleaving estimate}
+and the \href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{uniform filling algorithm}. For some sufficiently
+small rational $\alpha>0$, and also every
+smaller positive rational $\alpha$, set
+$l=\lceil n^\alpha\rceil$, $L=2^l-1$.
+There is a polynomial-size procedure using one
+sample from $\Gen$ and two nonadaptive runs of a
+given B test which succeeds on every input
+satisfying \eqref{promise} with probability at
+least
+\[
+        \frac12+\frac{\eps^2}{64 k L}-2^{-3l}
+\]
+at all sufficiently large widths. Either classical
+or quantum tests on classical data are allowed,
+with fresh workspace and independent executions.
+The procedure needs no information about the
+magnitude or direction of the test gap.
+\end{theorem}
+
+\begin{corollary}\label{hard}
+Fix the bound $n^a$. Suppose for some $\sigma>0$
+at every fixed polynomial circuit size eventually
+no circuit succeeds with probability at least
+$1/2+2^{-n^\sigma}$ on every promised decision
+input. Use either the augmented promise below or
+the version with only the circuit at eligible
+widths, with the qualifications on
+page~\pageref{eligible}. Use nonuniform classical
+or quantum circuits with a fixed basis and the
+corresponding B model. Then B holds.
+\end{corollary}
+\begin{proof}
+Choose $\alpha<\sigma$ in Theorem~\ref{main}.
+A polynomial-size B test with gap above
+$2^{-n^{\alpha/2}}$ at arbitrarily large widths
+of application would contradict the assumption.
+At other widths the statistical alternative
+on page~\pageref{eligible} applies when needed.
+\end{proof}
+
+The promise on every input matters. A lower
+bound against polynomial-size circuits with
+success $2/3$ alone is insufficient for this
+argument. A bounded-error lower bound at size
+$2^{n^\tau}$ implies the small-bias bound for
+each $0<\sigma<\tau$ on the same promise by
+independent repetition. The reduction is also
+uniform given the choice of constants.
+
+\newpage
+\section{A signed representation with one designated segment}
+Define stochastic word kernels and a signed difference
+\[
+         U=K^{2s},\qquad A=K^s J K^s J,\qquad E=U-A .
+\]
+Neither $K$ nor $K^s$ is assumed to commute with $J$.
+Write $\norm{B}_{\rm av}=\sum_x\pi(x)\sum_y|B(x,y)|$
+for a signed kernel. We will need
+\begin{equation}\label{power}
+                     \norm{E^l}_{\rm av}\le2^{-8l}
+\end{equation}
+for large widths and sufficiently small $\alpha$.
+
+Indeed set $e_t(x)=\TV(K^t(x,\cdot),(K^tJ)(x,\cdot))$.
+Variation contracts under a common suffix, so
+\[
+       \sum_y|E(x,y)|\le 2(e_s(x)+e_{2s}(x)).
+\]
+By the \itv{1}{fixed-time estimate} with
+$\delta=1/100$, the right side is at most
+$q=n^{-1/25}$ except on $\pi$ mass
+$\zeta\le e^{-n^c}$ for some fixed $c>0$.
+Here $n^{5+\delta}/\sqrt s\le n^{-.0525}$,
+which permits the constants for large widths.
+
+Let $F=|E|$ entrywise. Then $\pi F\le2\pi$
+since both $U,A$ preserve $\pi$. For the
+exceptional set $\bad$,
+\[
+   \pi F^{j+1}\ind
+     \le q\,\pi F^j\ind+2\pi F^j\ind_{\bad}
+     \le q\,\pi F^j\ind+2^{j+1}\zeta .
+\]
+Iteration yields $\norm{E^l}_{\rm av}\le
+\pi F^l\ind\le q^l+2^{l+1}\zeta$ for large
+$n$. Take $\alpha<c$. This proves \eqref{power}.
+The use of the stationary law here is essential.
+A pointwise bound on a product of the
+\emph{average} single-step errors would be invalid.
+\newpage
+For $2sl\le b$, expanding from the right gives
+\begin{equation}\label{expand}
+   K^b=\sum_{i=0}^{l-1}
+         K^{b-2s(i+1)} A E^i + K^{b-2sl}E^l .
+\end{equation}
+This holds by writing $U=A+E$ at the last
+ordinary segment still present and iterating on
+the remainder. The final summand has average
+absolute row norm at most $2^{-8l}$ by
+stationarity and \eqref{power}. In every retained
+summand the operators act in this order.
+\[
+    \underbrace{K^{b-(2i+1)s}}_{\text{ordinary prefix}}
+         \ \underbrace{J K^s J}_{\text{one record experiment}}
+         \ \underbrace{E^i}_{\text{signed suffix}} .
+\]
+Under uniform compatible filling, $J K^s J$
+is precisely projection to the starting record,
+sampling one new record from $P_s$, and filling
+the result. This is the only part that is to
+be supplied by the unknown sampler.
+
+\paragraph{Sampling a signed term.}
+Choose $i$ with probability $2^i/L$ for
+$0\le i<l$. Implement each factor $E$ by an
+independent fair choice of $U$ with sign $+1$
+or $A$ with sign $-1$. Keep the product of signs,
+using $+1$ for the empty product.
+The mean of any signed final test is the desired
+sum of terms divided by $L$. This uses at most
+$l$ ordinary or filled segments. No enumeration
+of $2^l$ possibilities occurs.
+
+\paragraph{Why the order matters.}
+Moving $E^i$ before the middle experiment would
+change the distribution of its starting records.
+Equation~\eqref{expand} avoids having to compare
+any such distribution to the promise. The small
+variation estimate for one segment is only used
+to bound the final power. Adding the first
+segment's error directly to the desired bias
+would be insufficient.
+
+\newpage
+\section{Address accuracy at one specified lag}
+Let $G(a_0,a_1)=\TV(C_z,P_s(a_\ell,\cdot))$.
+It is a fixed table with values in $[0,1]$.
+For the retained summand indexed by $i$ use
+\[
+  t_i=2kb+2(b-(2i+1)s)
+                     =t_0-2(2i+1)s.
+\]
+We claim for all these lags
+\begin{equation}\label{shift}
+             \E_{\lambda_{t_i}}G\le2^{-n/2}.
+\end{equation}
+
+For precision we give the dependency and constants.
+Apply the \brg{5}{relative time corollary} to
+the uniform stationary chain on words, with the
+table on the two endpoint records. Let
+$H=M\ln d$, $D=4ls$ and
+$z=12D\sqrt{n(H+n)}/(t_0-D)$.
+The half hold, symmetry and positivity
+hypotheses are satisfied. Its earlier-time
+bound gives
+\[
+   \E_{\lambda_{t_i}}G
+          \le e^z\max\{\E_{\lambda_{t_0}}G,2e^{-n}\}.
+\]
+For $\alpha<1/16$ we have
+$z=O(n^{7/8+\alpha}\sqrt{\ln n})=o(n)$.
+Here the exponent is
+$81/8+5/2-47/4=7/8$. Thus \eqref{promise}
+gives \eqref{shift}. This is the only use
+of a comparison of lags.
+
+\paragraph{The address actually used.}
+Take two independent $kb$-step continuations
+from a common uniform word, and follow each with
+the ordinary prefix on page 5.
+The two final words have joint law
+$\pi(x)K^{t_i}(x,y)$ by symmetry. Their records
+therefore have law $\lambda_{t_i}$. If the very
+first attempts on both continuations use one
+shared uniform public mark, replace $K$ there by
+$A_I$ independently conditional on $I$.
+The resulting joint law is dominated by
+$w\lambda_{t_i}$ after projection, by the
+\tw{5}{shared-mark estimate} and stochastic
+postprocessing. Its expected input error is
+at most $w2^{-n/2}$.
+
+\newpage
+\section{The solver}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Use the \tw{4}{mixture trajectory}. Draw the
+public $X,I$ of B, take one $A_I$ attempt,
+then $T$ ordinary attempts. Set $r=\lfloor T/b\rfloor$,
+expose $r$ blocks of length $b$ starting with the
+marked attempt, leaving $T-rb+1$ attempts private.
+At a cut $k<j\le r$ fix the history through
+block $j-k-1$ and continue independently twice
+for $k$ blocks to $u_0,u_1$. Each is marginally
+uniform. At $j=k+1$ both continuations include
+the marked attempt with the same $I$.
+
+Let $f(y)$ average the B test at $X,I$ after
+$T-jb+1$ ordinary attempts from $y$. Set
+$m_i=K^b f(u_i)$, $\Delta=m_0-m_1$ and
+$\overline m=(m_0+m_1)/2$. Choose $j$ with
+probability $(1+1/k)^{-(j-k)}/k$ and on the
+remaining dummy mass $d_*=(1+1/k)^{-(r-k)}$
+guess fairly, setting $\Delta=0$. The
+\tw{5}{weighted variance calculation} gives
+\begin{equation}\label{energy}
+            \E\Delta^2\ge\eps^2/(4k)-d_*/4 .
+\end{equation}
+We dropped the nonnegative variance term.
+The proof is unchanged by the longer private
+tail, since the total remains $T+1$.
+
+On a real trial choose the signed term on page 5.
+Use its ordinary prefix independently at both
+starts and take the two records as the sampler's
+input. Fill the returned record uniformly.
+Finish with the signed suffix and then the
+ordinary continuation defining $f$. Denote the
+product of the signed suffix's signs and this
+test bit by $F$. It takes values in $\{-1,0,1\}$.
+Conditional on the history and $u_0,u_1$ write
+$c=\E F$ with the term index, address and reply
+still random.
+
+\newpage
+If the circuit returned the correct reference
+law everywhere, the unused prefix at the other
+start integrates to one. The expansion on page 5
+gives
+\[
+              c=\frac{m_\ell
+                    -(K^{b-2sl}E^lf)(u_\ell)}{L}.
+\]
+This is an identity for each history. Even though
+$f$ depends on the history, the magnitude of the
+remainder is bounded by the absolute row sum,
+which only depends on the word. Its expectation
+at $u_\ell$ is at most $2^{-8l}$ by stationarity.
+At the actual reply, the change in signed mean is
+at most twice the variation error given the address.
+By \eqref{shift} we therefore have on each real cut
+\[
+            \E|c-m_\ell/L|\le
+                              2^{-8l}/L+2w2^{-n/2}.
+\]
+
+Independently choose a fair bit $A'$ and let
+$D_1$ be one run of the test after an ordinary
+block from $u_{A'}$ and the suffix defining $f$.
+Then $\E[(-1)^{A'}D_1]=\Delta/2$ conditional
+on the history and starts.
+Use a fresh fair choice between $F$ and the
+following negative reference. With probability
+$1/L$ run the test at a word drawn from an ordinary
+block from an independently fair start and a
+fresh suffix, returning the negative test bit.
+Otherwise give zero. This branch has conditional
+mean $-\overline m/L$. We can evaluate the
+sampler once in both branches and ignore its
+output when unnecessary. For a dummy or unused
+test call one can supply ordinary mixture data.
+
+Multiply $(-1)^{A'}D_1$ by the signed second
+reply. Guess zero for $+1$, one for $-1$ and
+fairly for zero. Conditional independence gives
+excess of correct answers on a real trial
+\[
+      \frac18(-1)^\ell \Delta(c-\overline m/L)
+\]
+in expectation given the history and starts.
+All test inputs are prepared before reading the
+replies. For exact reference means the expression
+with $c=m_\ell/L$ would be $\Delta^2/(16L)$.
+
+\newpage
+Taking expectations and applying \eqref{energy}
+gives a success excess at least
+\[
+   \frac{\eps^2}{64k L}
+      -\frac{d_*}{64L}-\frac{2^{-8l}}{8L}
+      -\frac{w2^{-n/2}}{4}
+\]
+under ideal coins. For $\alpha<1/16$,
+$r=\Theta(n^{1/4})$ and fixed $k$, all the
+negative terms together are $o(2^{-3l})$.
+Choose also $\alpha<c_0$ where $c_0$ is the
+exception exponent used in \eqref{power}.
+The polynomially many uniform fillings can each
+have variation error $e^{-n^2}$ by the
+\href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{earlier linear-extension sampler}.
+All ordinary attempts and discrete cut choices
+can likewise have aggregate error below
+$\poly(n)2^{-n^2}$ by binary modular sampling.
+The cut denominators have polynomial bit length
+and the actual circuit on the sampled branch
+has polynomial size. The total additional error
+is $o(2^{-3l})$. This proves the claimed bound.
+\end{proof}
+
+\paragraph{What is uniform.}
+For a known fixed target test and rational
+$\alpha$ in the theorem the entire procedure
+uses no information on successful addresses,
+the hidden choice or a numerical bias. The
+promise circuit can be read as a subroutine
+with independent fair bits. Only the gap under
+the original B mixture's two branches is assumed
+of the predictor. In this signed construction
+we do not claim that both queries separately
+have the B mixture law.
+
+\paragraph{A distributional variant.}
+If the decision code is sampled independently
+from one of two distributions, the proof uses
+only its averaged response kernel under each
+label, because it is called once. Equation
+\eqref{promise} may be imposed on those averaged
+kernels. A quantitative indistinguishability
+premise on the two distributions then suffices.
+That statement need not put each individual
+description inside the decision promise.
+\newpage
+\section{An upper bound in noninteractive statistical zero knowledge}
+\paragraph{Public reference data.}
+Use a list $\mathcal Z$ of pairs of valid records,
+of power-of-two length $\le 2n^{a+30}$, possibly
+just one pair. Every pair in the list satisfies
+$\TV(P_s(a_0,\cdot),P_s(a_1,\cdot))\ge .9$.
+Draw a uniform index $i$ and fair bit $B$ and
+take the indicated record pair, reversing its
+order if $B=1$. Let $R_j^*$ be the law of
+$(i,B,Y)$ when $Y$ is a reference continuation
+from side $j$ in this order. Let $S^*$ be the
+corresponding law using the circuit on that
+ordered pair.
+
+The reference laws have distance at least $.9$,
+by conditioning on the displayed index and bit.
+They have the \emph{same entropy} $H_*$ in bits,
+because swapping the orientation bit interchanges
+them. The two word rows or record rows themselves
+need not have similar entropies.
+Supply also a dyadic number $h_*$ with
+$|h_*-H_*|\le .01$ of polynomial bit length.
+Both the number and the list can be fixed
+independently of the answer.
+
+\begin{definition}\label{augment}
+The augmented decision gives the description of
+$\Gen$ and the reference data, with their stated
+guarantees. Impose \eqref{promise} and
+\[
+                        \TV(S^*,R_\ell^*)\le n^{-12}.
+\]
+Decide $\ell$. These promises are disjoint by
+the triangle inequality.
+\end{definition}
+
+\begin{theorem}\label{entropy}
+The augmented decision is in
+$\niszk\cap\coniszk$. The reduction of
+Theorem~\ref{main} works unchanged on these
+inputs and ignores the extra data.
+\end{theorem}
+
+We use the \gsv{5}{Entropy Approximation
+definition and Theorem 1.3 of Goldreich,
+Sahai and Vadhan}. A sampling circuit and
+integer $K_*$ are given. Entropy greater than
+$K_*+1$ is the yes case, entropy below $K_*-1$
+the no case. We give polynomial-time many-one
+reductions to this problem in both directions
+of the label.
+
+\newpage
+\begin{proof}
+For either proposed answer $j$ output a sampler
+with law
+\[
+            W_j=\tfrac12 S^*+\tfrac12 R_{1-j}^* ,
+\]
+using a hidden fair bit. We will take independent
+copies. The $R_{1-j}^*$ sampling branch can
+have variation error at most $e^{-n}$ using
+the filling algorithm and a binary walk. The
+given circuit itself is sampled exactly.
+
+If $\ell\ne j$ this law is close to $R_{1-j}^*$.
+If $\ell=j$ it is close to
+$(R_0^*+R_1^*)/2$. In each case the error
+including implementation is below $2n^{-12}$
+for large $n$. An encoding of the index, bit and
+full record uses fewer than $n^8$ bits for each
+fixed $a$ at large widths. Variation $v$ on this
+alphabet changes entropy by at most
+$h_2(v)+v n^8$, where $h_2$ is binary entropy.
+Indeed couple by first using the common masses
+and record the disagreement bit. Each conditional
+entropy given the other output is at most that
+bound. Thus the change is below $.01$ eventually.
+
+The entropy of the reference mixture exceeds
+$H_*$ by at least $1-h_2(.05)>.70$. To see this,
+join the fair mixture bit to the output. It can
+be predicted with error at most $.05$ by choosing
+the more likely reference. Its conditional
+entropy given the output is at most the entropy
+of the error indicator. The chain rule gives
+the stated difference.
+
+Take 16 independent copies of the output and
+$K_*=\lfloor16(h_*+.35)\rfloor$. For $\ell=j$
+the entropy is at least $16(H_*+.69)>K_*+1$.
+For $\ell\ne j$ it is at most
+$16(H_*+.01)<K_*-1$. The numerical slack permits
+the stated tolerances. Finitely many smaller
+widths can be handled by fixed finite decision
+tables with canonical bounded encodings. Applying
+the cited theorem for each $j$ proves both
+memberships.
+\end{proof}
+
+\newpage
+\section{When the circuit alone is enough}\label{eligible}
+Let
+\[
+ \good=\{(a_0,a_1):\TV(P_s(a_0,\cdot),
+                                 P_s(a_1,\cdot))\ge.9\},
+ \qquad \omega=2^{-n/2}.
+\]
+A width is eligible if $\lambda_{t_0}(\good)\ge
+\omega$. For the decision with only the circuit,
+use \eqref{promise} at eligible widths and an
+empty promise otherwise. At eligible widths
+\eqref{promise} cannot hold on both sides for
+large $n$ since $.9\omega>2\cdot2^{-n}$.
+For sufficiently large fixed $a$, direct
+simulation provides inputs on both sides.
+
+\begin{proposition}\label{list}
+At eligible large widths the two versions are
+equivalent up to polynomial overhead at nonuniform
+size, even at very small advantage. One fixed
+choice of the extra data works for all promised
+descriptions of the given length.
+\end{proposition}
+\begin{proof}
+The conditional law $\lambda_{t_0}$ given
+$\good$ is symmetric in the two records.
+Thus for each promised description the expected
+variation error over a pair drawn from this law
+and the random orientation is at most
+$2^{-n}/\omega$. Take a list of independent
+draws with power-of-two length between
+$n^{a+30}$ and $2n^{a+30}$. For a fixed
+description the list average of its orientation-
+averaged error exceeds $n^{-12}$ with probability
+at most $\exp(-\Omega(n^{a+6}))$ by Hoeffding.
+A union bound over $2^{n^a+1}$ descriptions
+suffices. Fix a successful list and its entropy
+estimate as advice. The required distance of
+$S^*,R_\ell^*$ is exactly that list average.
+
+A solver with the extra data now works
+unchanged on all circuit-only inputs at that width.
+Conversely any solver without the extra data
+can ignore them. No amplification or choice of
+a random advice string on a per-input basis
+is involved, so small advantage is preserved.
+\end{proof}
+
+\newpage
+\begin{proposition}\label{rare}
+At all sufficiently large ineligible widths even
+unlimited B tests have gap at most $2^{-n^\gamma}$
+for some fixed $\gamma>0$, under the interleaving
+and relative-time estimates.
+\end{proposition}
+\begin{proof}
+For a pair of words $u_0,u_1$ with stationary
+spacing $2kb$, run $b-s$ independent attempts
+from each and retain both records. Their pair
+law is exactly $\lambda_{t_0-2s}$. By the
+\brg{5}{same shift bound} as on page 6, the
+probability of $\good$ there is at most
+$e^{o(n)} 2^{-n/2}\le2^{-n/3}$. Thus except on
+a stretched-exponentially small fraction of
+starting pairs the conditional probability of
+$\good$ in the two continuations is below $.01$.
+
+At a retained pair, apply $P_s$ from the
+respective records and fill both terminal records.
+By convexity and contraction the resulting laws
+from the two starts have distance at most
+$.9+.01$. The individual word laws are the rows
+of $K^{b-s} J K^s J$. Each has distance from
+the corresponding row of $K^b$ at most
+$e_{b-s}(u_i)+e_b(u_i)$, as on page 4.
+By the fixed-time estimate both sums are below
+$.005$ except on stretched-exponentially few
+starting pairs. Thus the original rows at those
+starts have common mass at least $.08$ outside
+the combined exceptional set.
+
+For any score, integrating
+$(m_0-m_1)^2\le2((f-m_0)^2+(f-m_1)^2)$
+on that common mass gives
+$\Delta^2\le25 V$, where $V$ is the sum
+of the two variances under the original rows.
+This is smaller than the coefficient $k/2=32$.
+The \tw{5}{weighted variance calculation} gives
+$\E(\Delta^2-(k/2)V)\ge\eps^2/(4k)-d_*/4$
+with the cuts and dummy event of page 7.
+Even for the first cut the exceptional mass
+increases by at most $w$. The left side is
+therefore at most a stretched-exponentially
+small quantity since the squared difference
+is at most one. This proves the proposition.
+\end{proof}
+\newpage
+\section{What would follow from the lower bound}
+Here is the implication in a single diagram, for
+the indicated sampler promise. The first arrow
+uses the reduction and statistical alternative
+of this note. The second uses separate project
+arguments.
+\[
+\begin{gathered}
+  \text{Small-bias worst-case lower bound for
+          the decision in Definition~\ref{augment}}\\
+  \Downarrow\quad\text{Theorem~\ref{main} and
+             Proposition~\ref{rare}}\\
+  \text{Original B on iid words at }T=M^3\\
+  \Downarrow\quad\text{project Boolean path and compiler}\\
+  \text{Boolean indistinguishability obfuscation.}
+\end{gathered}
+\]
+The lower bound may instead be assumed only at
+eligible large widths for the version without
+extra data, by Proposition~\ref{list}.
+The entropy upper bound places the augmented
+problem in a familiar class, but it does not
+give the needed lower bound.
+
+\paragraph{The time and precision trade.}
+This result uses different lags and a smaller
+sampler error than the
+\sel{18}{constant-error three-record theorem}.
+Here the continuation has one fixed length $s$
+and the starting records one fixed spacing $t_0$.
+There are two test calls independently of the
+starting gap, with a bias loss including $2^l$.
+The earlier bounded-error procedure can work
+with a constant ratio of lags and constant
+variation slack on typical addresses, using
+time polynomial in the reciprocal gap.
+The hardness assumptions differ.
+
+\paragraph{Dependencies and the open direction.}
+The project \itv{1}{interleaving theorem}, the
+\brg{1}{relative time bound} and uniform
+linear-extension sampling enter the proof as
+specified. The second arrow in the diagram
+uses the separate \href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}
+{manuscript path and compiler arguments}.
+Membership uses \gsv{5}{Goldreich, Sahai and
+Vadhan, Theorem 1.3}. There is no reduction here
+from arbitrary Entropy Approximation or from
+a standard independent hardness assumption
+to the restricted problem. Neither B itself
+nor the new lower bound is established.
+\end{document}

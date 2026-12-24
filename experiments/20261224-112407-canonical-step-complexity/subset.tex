@@ -1,0 +1,616 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}From path hardness to a hard set for one rewrite}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\setE}{\mathcal E}
+\newcommand{\reg}{\mathcal D}
+\newcommand{\pos}{\mathsf{P}}
+\newcommand{\negm}{\mathsf{Q}}
+\newcommand{\mix}{\mathsf{M}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\prev}[2]{\href[page=#1]{../20261222-125453-distance-search-and-decision/transfer.pdf}{#2}}
+\newcommand{\scores}[2]{\href[page=#1]{score.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}From path hardness to a hard set for one rewrite\par}
+{\large A search-to-decision implication for the ordinary walk\par}
+
+\status{Author result for independent review}
+Assume that finding \emph{any} path of at most $T$ legal
+steps between the iid start and its endpoint after $T$
+ordinary attempts has negligible success for polynomial-size
+circuits. Equivalently, assume one-wayness of the project's
+ordinary path function. No decision assumption is used.
+
+\begin{theorem}\label{top}
+Under this hypothesis, at every sufficiently large even
+width there exist a lag $0\le t<T$, a position $i$, two
+distinct four-gate words $u,v$ with equal product and a
+single set of observations $\setE$ with the following
+properties.
+\begin{enumerate}
+\item Choose an iid exterior and run the actual walk for
+$t$ attempts with the four slots at $i$ filled by $u$ or
+by $v$. Observe the exterior and the entire terminal list.
+The probability of $\setE$ in \emph{each} experiment is
+at least inverse polynomial.
+\item Condition each law on the very same $\setE$. No
+polynomial-size test distinguishes the resulting two laws
+with nonnegligible advantage.
+\item With equal priors on these two conditional laws,
+at every supported observation the posterior differs
+from $1/2$ by at least inverse polynomial.
+\end{enumerate}
+The same conclusion holds, with possibly different
+choices, for a fixed original quadruple versus its
+uniform compulsory redraw. The observer sees no new
+candidate in this version. The conclusions hold
+separately for classical or quantum circuits given the
+corresponding search premise.
+\end{theorem}
+
+Thus there is a genuine computational prediction gap
+on a substantial part of a one-step problem. Three
+limitations are important. The lag is selected by the
+proof. The subset may be hard to recognize. The result
+does not bound the contribution of the complement.
+In particular it does not prove Assumption B.
+
+\newpage
+\section{Setup and scope}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$ ordinary
+positive Toffolis with distinct wires and unordered
+controls, rightmost-first products on all physical
+inputs, $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+An ordinary attempt $K$ holds with probability $1/2$.
+Otherwise choose a uniform nonwrapping window of length
+four and redraw uniformly among all quadruples with the
+same product, including self. Write $R_i$ for one
+compulsory redraw at start $i$, $\pi$ for the uniform
+word law and $\mu_t(x,y)=\pi(x)K^t(x,y)$.
+
+B compares $(X,I,Y)$ with an iid $X$, independent
+uniform mark $I$ and $Y$ after $T$ ordinary attempts
+from $X$ or from a compulsory redraw there. It asks
+for a common bound $2^{-n^\gamma}$ for some $\gamma>0$
+against every polynomial-size test eventually at all
+even widths. Theorem~\ref{top} uses negligible gaps,
+meaning smaller than every inverse polynomial eventually.
+A stronger time and security tradeoff is specified below.
+
+Use nonuniform circuits with clean ancillas in the
+quantum version and a fixed finite gate set. All
+observations are classical. The parameters $t,i,u,v$
+can be given to the tests. The subset at a width is
+common to all tests in the specified size bound.
+No oracle for membership in it is given.
+
+\paragraph{Dependency on search.}
+Let $p_T(s)$ be the largest success probability among
+size-$s$ circuits, on $\mu_T$, for any path of at most
+$T$ substitutions at full product equality. Holds may
+be appended. In the
+\href[page=2]{../20261222-125453-distance-search-and-decision/consequences.pdf}
+{direct encoding}, every legal path gives a preimage of
+$F(X,r)=(X,\mathsf{Walk}(X;r))$. A preimage gives a
+path. The finite-tape and ideal laws differ negligibly
+by bounded rejection with legal defaults. We assume
+$p_T(s)$ negligible for all polynomial $s$.
+This is a premise on \emph{this particular} search
+problem. Existence of an unspecified one-way function
+is not sufficient for the argument.
+
+\newpage
+\section{Why the lag and the fixed quadruples can be chosen}
+At a lag $t$, fix a mark $i$ and old quadruple $u$.
+Write $\pos,\negm$ for the two laws of exterior and
+endpoint at that lag. Use either convention throughout
+an argument:
+\begin{itemize}
+\item the second quadruple is a specified $v$ of equal product,
+\item the second quadruple is uniform in the product class.
+\end{itemize}
+Put $\mix=(\pos+\negm)/2$ and $\theta=\pos/(\pos+\negm)$
+on its support. In this section we seek an estimator
+of $\theta$ with small mean absolute error under $\mix$.
+There are only polynomially many parameter choices.
+An estimator can be advised separately for every
+choice within a polynomial size overhead.
+
+\begin{proposition}\label{est}
+At all sufficiently large widths under the stated
+one-wayness hypothesis, for each polynomial size
+there is a choice $(t,i,u,v)$ for which every estimator
+of that size has mean absolute error greater than
+$\rho=n^{-160}$. The parallel statement holds for
+$(t,i,u)$ under the second convention. In each convention
+the number of different such lags tends to infinity.
+\end{proposition}
+
+\paragraph{Proof strategy.}
+For each easy lag we will obtain a forecast of the actual
+first move given endpoints at distance $t+1$. Consider
+the true joint law and a simulated law given these same
+endpoints, successively using the forecasts. The
+\href[page=5]{score.pdf}{relative entropy chain rule}
+gives for some polynomially increased size
+\begin{equation}\label{budget}
+       \sum_{t=0}^{T-1}\reg_t \ \ge\
+                      -\log_2(p_T(s')+2^{-n^2}),
+\end{equation}
+where $\reg_t$ is the mean KL divergence in bits from
+the true first-move posterior to the forecast.
+Indeed the left side is the divergence of the two
+path laws. The event of reaching the stated endpoint
+has probability one under the true law, giving at
+least the right side by the log-sum inequality. This
+also accommodates independently randomized forecasts
+by adjoining their outcomes on each history.
+
+\newpage
+\section{Estimating all first-move probabilities}
+Write $L(x)=K^t(x,y)$, $N(x)=K^{t+1}(x,y)$ for a fixed
+$y$. A move $j$ is a hold or a specified mark and a
+legal replacement. The prior $p_x(j)$ is $1/2$ on the
+hold and $1/(2wc)$ on a replacement from a class of
+size $c\le d^4$. Write $x^j$ for the new word.
+Set
+\[
+           B=8wd^4,\qquad
+           \mathcal G=\{(x,y):0<N(x)\le4L(x)\}.
+\]
+On $\mathcal G$ all $r_j=L(x^j)/L(x)$ lie in $[0,B]$,
+since $N(x)=\sum p_x(j)L(x^j)$. The exact first-move
+posterior is proportional to $p_x(j)r_j$.
+We need the set $\mathcal G$ only in the analysis.
+
+\paragraph{Exceptional mass is summable.}
+Write $K=(I+P)/2$ for the nonhold kernel $P$.
+In the binomial expansions for $t+1$ and $t$, the
+ratio of coefficients for $P^k$ is
+$(t+1)/(2(t+1-k))$ for $k\le t$.
+It is at most two through $k\le 3(t+1)/4$. Thus
+$N(x)\le 2L(x)+b(x,y)$ where $\sum_y b(x,y)\le
+\exp(-(t+1)/8)$ by the fair binomial upper tail.
+At $N(x)>4L(x)$ we have $N(x)<2b(x,y)$, giving
+\begin{equation}\label{exc}
+        \Pr_{\mu_{t+1}}[\mathcal G^c]
+                              \le2e^{-(t+1)/8}.
+\end{equation}
+This includes $t=0$, where a trivial upper bound
+is enough. It avoids any assertion of common support.
+
+\paragraph{Specified pair.}
+Suppose every required estimator at this lag has error
+at most $\rho$. For a nonhold move use the estimator
+of $\theta=L(x)/(L(x)+L(x^j))$. Converting by
+$\min(B,(1-\theta)/\theta)$, with the value $B$ at
+zero and input clipped to $[0,1]$, has Lipschitz
+constant $(1+B)^2$. Set the hold ratio exactly to one.
+\newpage
+Averaging with $x$ iid, $y$ at distance $t+1$ and
+$j$ from the prior, on $\mathcal G$ the average absolute
+ratio error is at most $8(1+B)^2\rho$.
+Indeed $N(x)\le4L(x)$ and the first arm is at most
+twice the equal mixture. Fixing $i,u,v$ leaves just
+the required iid exterior. The averaging refers to
+the prior moves, not the conditional first moves.
+
+\paragraph{Uniform redraw.}
+For each $i$ let $b_i(x)=\E_{z\sim R_i(x)}L(z)$,
+constant on the indicated product class given the
+exterior. The estimator at $x,i$ now approximates
+$L(x)/(L(x)+b_i(x))$. Convert this estimate by
+$\min(d^4,\theta/(1-\theta))$ to an estimate $f_i(x)$
+of $L(x)/b_i(x)$, since $b_i$ averages at most $d^4$
+terms including the current one. The Lipschitz
+constant is at most $(1+d^4)^2$. Take
+\[
+          \widehat r_j =
+          \min\!\left(B,\frac{f_i(x^j)}
+                              {\max(f_i(x),1/(8w))}\right)
+\]
+for a redraw at $i$, retaining the hold value one.
+On $\mathcal G$, $b_i(x)\ge L(x)/d^4>0$ and
+$b_i(x)\le 2w N(x)\le8wL(x)$, so clipping is exact
+on true values. For numerator and denominator errors
+$e_z,e_x$ in $f_i$, the ratio error is bounded by
+$8w(e_z+B e_x)$ by adding and subtracting the true
+ratio times the clipped denominator.
+
+On $\mathcal G$ the average of $e_x$ is bounded by
+$8(1+d^4)^2\rho$ as before. For $e_z$ first bound
+$N(x)$ by $4L(x)$, then apply $R_i$ to the first
+word. Symmetry gives density $\pi(z)b_i(z)$, which
+is the second arm before conditioning on the old
+quadruple. Thus the same bound applies at $z$.
+All the queries at $z$ use its own old quadruple.
+There is no transfer assumption on atypical exteriors.
+\newpage
+\paragraph{Finishing the proof of Proposition~\ref{est}.}
+In both cases
+\[
+  \E_{\mu_{t+1}}\ind_{\mathcal G}
+      \sum_j p_x(j)|r_j-\widehat r_j|\le n^{52}\rho
+\]
+eventually, using $d\le n^3$ and $w\le n^5$. Use these
+estimated odds on all pairs without checking $\mathcal G$.
+Normalize the weights $p_x(j)\widehat r_j$ to a vector $q'$.
+Both true and estimated sums on the good set are at least
+$1/2$ from the hold. Hence the mean $\ell_1$ error there
+is at most $4n^{52}\rho$ by the triangle inequality.
+
+Use $q=(1-\delta)q'+\delta p_x$ for $\delta=n^{-20}$.
+Write $a$ for the true posterior. Comparing first with
+$q^*=(1-\delta)a+\delta p_x$, we have
+$\KL_2(a\|q^*)\le-\log_2(1-\delta)\le3\delta$.
+The log probabilities in $q^*,q$ are Lipschitz with
+constant at most $n^{40}$ because each entry is at least
+$\delta/(2wd^4)$. On any pair $\KL_2(a\|q)\le
+40\log_2 n$. Thus an easy lag costs at most
+\[
+       3n^{-20}+4n^{92}\rho+
+                          80 e^{-(t+1)/8}\log_2 n .
+\]
+On each of the $b$ lags without such a family of
+estimators use the prior, costing at most $40\log_2 n$.
+All arithmetic has polynomial bit cost for polynomial-bit
+forecasts, using rational arithmetic and clipping.
+At quantum outputs the average error bounds use fresh
+classical measurements of each estimate. Equation
+\eqref{budget} now gives, for an absolute constant $C$,
+\begin{equation}\label{bad}
+   -\log_2(p_T(s')+2^{-n^2})\le C(1+b)\log_2 n .
+\end{equation}
+One-wayness forces $b\to\infty$ at every polynomial
+estimation budget. In the first convention a repeated
+pair $u=v$ has constant posterior $1/2$ and cannot be
+a hard instance. This proves Proposition~\ref{est}.
+\hfill$\square$
+
+\newpage
+\section{From estimation to a common hard subset}
+Here is a general lemma for distributions on observations.
+Its proof uses a threshold and a weighted version of
+the hard-core argument. The signs in the proof refer
+to a conditional probability, not to independent labels
+whose errors could come from intrinsic noise.
+
+\begin{lemma}\label{hardcore}
+Let $\pos,\negm$ be two distributions, $\mix$ and
+$\theta$ as on page~3. Suppose estimating $\theta$
+with mean absolute error at most $0<\rho\le1/4$
+under $\mix$ is impossible at circuit size
+$\poly(s,1/\rho,1/\epsilon,n)$, with the fixed
+polynomial overhead in the proof below.
+Here $n$ bounds the parameters polynomially encoding
+an observation, and $0<\epsilon<1/4$.
+There is one weight $v(o)\in[0,1]$ for both laws.
+Retain each observation $o$ with probability $v(o)$,
+then normalize the resulting laws separately. We have
+\begin{enumerate}
+\item each retained mass is at least $\rho^2/128$,
+\item all size-$s$ acceptance gaps are at most $\epsilon$,
+\item the posterior at equal new priors has distance at
+least $\rho/32$ from $1/2$ at every retained point.
+\end{enumerate}
+If the atom sizes are at most $d^{-(M-4)}$ as in
+Theorem~\ref{top}, $s,1/\epsilon\le2^{n}$ and
+$\rho\ge n^{-160}$, the weight may be the indicator of
+a single deterministic subset for all sufficiently large $n$.
+\end{lemma}
+
+\begin{proof}
+Put $k=\lceil 16/\rho\rceil$ and take $k$ equally spaced
+midpoints in $[0,1]$. At some midpoint $r$ the sign
+$\sigma(o)=\sgn(\theta(o)-r)$ is hard to classify even
+counting errors only where $|\theta-r|\ge\rho/8$.
+Precisely, every circuit with the enlarged size budget
+below makes errors on this region of $\mix$-mass
+greater than $\rho/4$, counting random outputs in the
+probability of error. The size for estimation includes
+a factor polynomial in $k$ over the classification budget.
+\newpage
+Otherwise count the fraction of these $k$ tests predicting
+positive. Relative to $\theta$, the grid contributes
+at most $1/k$, an ambiguous interval of length $\rho/4$
+contributes at most $\rho/4+1/k$, and the remaining
+classification errors contribute at most $\rho/4$ in
+expectation. The total is less than $\rho$, a contradiction.
+
+With the chosen $r$ define a subprobability measure
+\[
+       W(o)=\mix(o)|\theta(o)-r|
+                         \ind_{\{|\theta(o)-r|\ge\rho/8\}},
+       \qquad c=\rho^2/64 .
+\]
+Every classifier in budget has $W$-error greater than
+$2c$. Put $\lambda=c\epsilon\rho/10^4$. We construct
+a weight $v$ supported on this confident region such that
+\begin{equation}\label{balance}
+    Wv\ge c,\qquad
+    |\E_W\,v\,\sigma f|\le\lambda
+\end{equation}
+for every mean sign $f$ given by a size-$s$ circuit,
+including constants. The notation $\E_W$ is integration
+without normalization.
+
+Start with score $F=0$. On the confident region take
+$v=\min(1,\max(0,1-\sigma F))$, zero elsewhere.
+While some test violates \eqref{balance}'s correlation
+bound, choose its sign to get positive correlation and
+add $\lambda f$ to $F$. To justify termination, let
+$\Phi(1)=0$ and $\Phi'(z)=-\min(1,\max(0,1-z))$.
+The function is nonnegative, with $1$-Lipschitz
+derivative. Each addition decreases
+$\E_W\Phi(\sigma F)$ by at least $\lambda^2/2$.
+The initial value is at most $1/2$, so there are at
+most $\lambda^{-2}$ additions.
+
+If $Wv<c$ upon stopping, then
+$W\{\sigma F\le1/4\}\le(4/3)Wv<4c/3$.
+The mean-sign score can be approximated on each input
+to error $1/8$ with failure at most $c/3$ at polynomial
+overhead. This also handles randomized and quantum tests.
+\newpage
+Indeed $F$ is $\lambda$ times a sum of at most
+$\lambda^{-2}$ expectations of sign outputs. Estimate
+each to $\lambda/8$ using
+$O(\lambda^{-2}\log(1/(c\lambda)))$ repetitions and
+take a union bound, increasing the absolute constant
+if needed. Common positive scaling may be ignored
+when taking the sign. Thus the enlarged classifier
+has $W$-error below $2c$, which is impossible. This
+proves \eqref{balance} by a nonuniform argument using
+only polynomial overhead in the displayed parameters.
+
+\paragraph{Rounding when atoms are small.}
+Independently include $o$ with probability $v(o)$.
+The total mass $Wv$ and every signed mass in
+\eqref{balance} change by at most $\lambda$ with
+positive probability, simultaneously. In fact for
+any one sum the probability of violating this is at
+most $2\exp(-2\lambda^2/\max W(o))$, since the sum
+of squared ranges is at most $\max W(o)$. There are
+at most $\exp(\poly(s,n))$ finite descriptions of
+tests. For the stated parameters $d^{M-4}$ dominates
+the union bound, including the factor $1/\lambda^2$.
+Every unsupported or unconfident point stays excluded.
+For the applications $\pos$ and $\negm$ give probability
+at most $d^{-(M-4)}$ to each exterior, before even
+specifying the terminal.
+
+\paragraph{Restoring fair priors.}
+Use either the rounded or original weight, still
+denoted by $v$. Define unnormalized measures
+\[
+           A=(1-r)\pos\,v,\qquad B=r\negm\,v
+\]
+and their masses $a,b$. Since
+$A-B=2\mix\,v\,(\theta-r)$, we have
+$\|A-B\|_1\ge 2(c-\lambda)$ and
+$|\int f\,d(A-B)|\le4\lambda$ for all indicated
+sign tests. In particular $|a-b|\le4\lambda$,
+so both masses are at least $c-3\lambda\ge c/2$.
+The unscaled retention probabilities are at least
+as large. Normalization gives
+\[
+         \left|\int f\,d(A/a-B/b)\right|
+                  \le (4\lambda+|a-b|)/a\le16\lambda/c .
+\]
+This is at most $\epsilon$, also for acceptance gaps.
+\newpage
+At any retained point put $z=(A(o)-B(o))/(A(o)+B(o))$.
+Its magnitude is at least $\rho/8$ since
+\[
+         z=\frac{\theta-r}
+                 {(1-r)\theta+r(1-\theta)} .
+\]
+After normalizing the two measures separately the
+signed imbalance is $(z-u)/(1-zu)$ for
+$u=(a-b)/(a+b)$, where $|u|\le4\lambda/c$.
+Its magnitude is at least $\rho/16$. The corresponding
+posterior distance is half of this. The normalized
+laws are exactly the two original laws restricted by
+the common retention rule, with no change of priors
+in the claimed experiment. This proves the lemma.
+\end{proof}
+
+\section{Parameters and consequences}
+\begin{proof}[Proof of Theorem~\ref{top}]
+Use $\rho=n^{-160}$. For a fixed integer $j\ge1$
+take $s=n^j$ and $\epsilon=n^{-j}$. All estimation
+and path budgets required by the two preceding results
+are polynomial for this $j$. At every sufficiently
+large even width choose a hard lag and a fixed
+quadruple comparison from Proposition~\ref{est}.
+Apply Lemma~\ref{hardcore}, including deterministic
+rounding, to its two actual observation laws.
+
+To have one sequence of choices working for all
+polynomial sizes, take increasing width thresholds
+so that the conclusion for each $j$ holds beyond
+its threshold. Use an increasing staircase $j(n)$
+tending to infinity sufficiently slowly that these
+thresholds and $n^{j(n)}\le2^n$ are respected.
+This gives a common event per width with both masses
+at least $n^{-320}/128$, maximal gap negligible,
+and pointwise posterior distance at least
+$n^{-160}/32$. At least one choice is available.
+Since the number of hard lags tends to infinity
+for each polynomial budget, one can also take
+the lag to tend to infinity by slowing the staircase.
+The same proof applies to the uniform-redraw version.
+\end{proof}
+
+The constants are conservative. The substantive
+assertion is inverse-polynomial density, a computational
+gap on that density, and a common event for both laws.
+
+\newpage
+\paragraph{Stronger quantitative premise.}
+Suppose for some $0<\kappa\le1$ that
+$p_T(2^{n^\kappa})\le2^{-n^\kappa}$ eventually.
+Then for every $0<\eta<\kappa$ we may take
+$s=2^{n^\eta}$ and $\epsilon=2^{-n^\eta}$ in the
+lemma. The polynomial overhead still fits the assumed
+budget. In \eqref{budget}, use rational sampling to
+accuracy $2^{-n^2}$ in total, increasing precision
+per operation if needed. The input and output lengths
+of subexponential circuits are included in their sizes.
+Equation~\eqref{bad} gives at least
+$\Omega(n^\kappa/\log n)$ distinct qualifying lags.
+In particular one may select a lag of at least that
+order. This is not a guarantee of closeness to $T$.
+
+\paragraph{From a robust worst-case hypothesis.}
+For classical circuits the
+\prev{19}{prior robust-history assumption and Theorem 15}
+suffice for ordinary one-wayness. In brief, take $n$
+layers of disjoint four-slots cycling through four offsets.
+For each polynomial-size deterministic path solver,
+every inverse-polynomial density set of starts $A_0$
+and excluded sets $B_j$ of total size at most
+$|A_0|/\sqrt n$, require an allowed history starting
+in $A_0$ and avoiding the exclusions on which the solver
+fails to give any $2T$-length proof between its endpoints.
+See the exact quantifiers in the cited definition.
+The earlier transfer, followed by Theorem~\ref{top},
+gives a worst-case route to the subset claim without
+a prediction hypothesis.
+
+\paragraph{A limited transfer to the final time.}
+Apply $T-t$ further independent attempts to the
+terminal of either conditional law. The two outputs
+are still computationally indistinguishable by
+postprocessing, and each is dominated by
+$128n^{320}$ times its corresponding full-time
+law. The lower bound on statistical separation
+may disappear. The two dominated laws need not
+be restrictions by a common event of final observations.
+These losses prevent a direct inference of B.
+
+\newpage
+\section{If selection must be performed by a small circuit}
+There is a complementary variant with a different
+acceptance rule on the two arms. For simplicity use
+classical circuits. Work at a fixed hard lag and
+comparison with the same estimation premise. Given
+a target size $s$ and gap $\epsilon$, the required
+selection circuits have size $\poly(n,s,1/\epsilon,1/\rho)$.
+Here the estimator lower bound must apply at that
+increased size.
+
+Construct $f(o)\in[0,1]$ satisfying
+\[
+        |\E_{\mix}(\theta-f)D|\le\delta
+              \quad\text{for every size-$s$ sign test }D,
+              \qquad \delta=\epsilon\rho/100 .
+\]
+Start at $1/2$. For a violating test choose the correct
+sign and add a dyadic step $\delta/2<\eta\le\delta$
+times the test, clipping to $[0,1]$. The mean squared
+error decreases by at least $2\delta\eta-\eta^2
+\ge\delta^2/2$. Thus the process stops after at most
+$2/\delta^2$ additions. The tests can be hardwired
+nonuniformly, with polynomial-bit arithmetic.
+At the same time $\E_{\mix}|\theta-f|>\rho$ by
+the estimation premise.
+
+Retain a $\pos$-sample with probability $1-f$ and a
+$\negm$-sample with probability $f$. The difference
+of the two unnormalized laws is $2\mix(\theta-f)$.
+Their mass difference is at most $2\delta$, and
+the $\ell_1$ distance exceeds $2\rho$. Hence each
+retained mass is at least $\rho-\delta$. Normalizing
+as in the proof of Lemma~\ref{hardcore} gives acceptance
+gap at most $\epsilon$ and total variation at least
+$\rho/2$. For polynomial $s$ and inverse-polynomial
+$\epsilon$, rejection sampling with a logarithmic
+tail allowance in inverse error is efficient given
+these circuits as advice.
+
+This gives small selection circuits at a stated
+budget. One polynomial-size generator secure against
+every polynomial size does not follow. Further, the
+two retention rules now differ. The common event in
+Theorem~\ref{top} has no such efficient implementation
+guarantee.
+\newpage
+\section{Relation to known techniques and the remaining gap}
+The relative entropy argument is in the tradition of
+\href{https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/salil/files/p817vadhan.pdf\#page=8}
+{Vadhan and Zheng, Theorem 3.8 and Section 4},
+on conditional pseudoentropy and the difficulty of
+sampling a hidden variable. Here the local estimators
+concern two endpoint laws. The elementary likelihood
+calculation on pages~4--6 is needed to relate them to
+a forecast of an actual path transition. In particular,
+an endpoint outside the support of an earlier time
+cannot be treated by an unqualified division.
+
+The passage to a hard part of the law follows the
+idea of the \href{https://complexity16.dsteurer.org/lectures/hardcore.pdf}
+{Impagliazzo hard-core lemma, as presented by Steurer,
+page 1}. The proof above uses weighted margins and
+a threshold chosen in the argument. Its conclusion
+retains a single event and returns to a fair decision
+between the two conditional laws. The numerical
+constants, weighted argument and rounding are proved
+here. Neither literature result is invoked as a
+black box at the stretched precision of B.
+
+\paragraph{Where this leaves the one-step conjecture.}
+For the stated search premise we now have an actual
+single legal rewrite in an iid context for which an
+inverse-polynomial fraction of the examples supports
+a computationally hidden decision. The true statistical
+margin there is inverse polynomial even pointwise, after
+the stated separate normalizations.
+
+The desired conclusion would control the entire
+unconditional law, at $T$ and at stretched-exponential
+precision. A test can earn its advantage outside a
+hard set. A subset in one lag need not survive
+conditioning at another. Thus this result is evidence
+for a specific search-to-decision connection and
+does not assert that search hardness alone yields iO.
+\end{document}

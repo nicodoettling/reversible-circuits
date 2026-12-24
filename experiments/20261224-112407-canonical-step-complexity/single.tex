@@ -1,0 +1,686 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A single comparison for any majority computation}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\pp}{\mathsf{PP}}
+\newcommand{\cp}{\#\mathsf P}
+\newcommand{\maj}{\mathsf{Forward}}
+\newcommand{\ext}{\mathsf{LE}}
+\newcommand{\refm}[2]{\href[page=#1]{majority.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A single comparison for any majority computation\par}
+{\large From an arbitrary Boolean circuit to one legal observation of the original walk\par}
+
+\status{Author result for independent review}
+Given a Boolean circuit $C$ with $k$ freely assigned input bits,
+write $A(C)$ for its number of accepting inputs. We will build
+one triple of wire records from $C$. Its more likely order gives
+the sign of $2A(C)-2^k-1/2$. This uses no oracle calls during
+the construction.
+
+\begin{theorem}\label{main}
+Fix $\gamma>0$. There is a deterministic polynomial-time map
+from $C$ to a supported triple $(a,b,c)$ of the
+\refm{2}{ordinary one-step direction game} such that
+\[
+  \Theta(a,b,c)>1/2\ \Longleftrightarrow\ A(C)>2^{k-1},
+  \qquad |\Theta(a,b,c)-1/2|\ge 2^{-n^\gamma}.
+\]
+Thus $\maj$ is $\pp$-complete under many-one reductions, even
+with the margin promise. The length and width can be chosen
+to depend only on a polynomial bound on the input length.
+\end{theorem}
+
+\status{Why this matters}
+This permits efficient sampling of hard decision examples
+from other sources of computational hardness. Every example
+is a single valid observation with the same threshold.
+The construction chooses the distribution of those examples.
+It does not prove security under the iid root in Assumption B.
+
+\status{Proof outline}
+First express arbitrary circuit counts by rational formulas
+of logarithmic depth using a specific kind of linear-extension
+ratio. Next implement arithmetic on small differences of
+these ratios by explicit joining operations. A final ratio
+comparison uses \refm{12}{the two-probe theorem}. All
+posets used in the comparison are realized with two controls
+and a private target per gate.
+
+\newpage
+\section{Model and the intermediate comparison}
+Take the $n\binom{n-1}{2}$ ordinary positive Toffolis on
+even $n\ge26$ wires with unordered controls and distinct
+wires. Use $M=2n^4+5$, $T=M^3$ and products acting rightmost
+first. An attempt $K$ holds with probability $1/2$ and otherwise
+redraws a uniform nonwrapping window of length four uniformly
+at its old product, including self. Use a uniform word $X$ and
+$Y\sim K^T(X,\cdot)$. Let $A,C'$ be their complete wire
+records, the lists of full gate names on each wire. Independently
+given $A$, choose a uniform word with that record and make
+one ordinary attempt, giving record $B$. Show $(A,B,C')$
+or $(B,A,C')$ by a fair bit. The task $\maj$ accepts a
+supported observation when the posterior $\Theta$ of the
+first ordering is strictly above $1/2$. Membership in $\pp$
+is in the \refm{2}{decision proof}.
+
+A system here is a poset of items, each using two different
+controls. A list gives all per-control orders. Each item has
+a private target, distinct from every control. The partial
+order consists exactly of the per-control relations and their
+transitive consequences. Write $e(P)$ for its number of
+linear extensions, with $e(\varnothing)=1$.
+
+A system with exposed controls $a,b$ has a maximal element
+$z$ last on $a$, and another element $g$ last on $b$ with
+every item except $g,z$ preceding $g$. Call its associated
+number
+\[
+                      r(P)=\frac{e(P)}{e(P-z)}.
+\]
+We have $1\le r(P)\le |P|$ by insertion.
+By \refm{12}{the comparison theorem} and its
+\refm{18}{precision bound}, given two such systems of
+the same size and unequal ratios it suffices to decide
+$r(P)>r(Q)$ to obtain exactly the desired one-step
+comparison, with either chosen sign convention.
+
+The proof below strengthens the oracle reduction in that
+note to a single comparison. We give the counting source
+directly. The complexity reduction uses no unproved
+computational hardness assumption.
+
+\newpage
+\section{Circuit counts as linear combinations of extension counts}
+We first need a linear reduction with rational coefficients.
+An arbitrary reduction using an oracle for counts would not
+by itself give the arithmetic formulas needed below.
+
+\paragraph{Counting independent sets of a specified size.}
+Make one constraint for each gate, listing its legal local
+assignments on the distinct wires involved. Include unary
+constraints allowing both values on the inputs, the fixed
+values for constant wires, and one requiring the output to
+accept. Use a bounded fan-in Boolean basis. Make a clique
+for the assignments of each constraint, joining vertices
+of different cliques precisely when they prescribe conflicting
+values on a shared wire. If $k'$ is the number of constraints,
+independent sets of size $k'$ are precisely choices of one
+consistent row per constraint. Each accepting input has
+exactly one extension to the internal wires. Thus this count
+is $A(C)$. Empty local tables can be handled directly.
+
+\begin{lemma}\label{ind}
+For a graph on $v\ge1$ vertices and $1\le k'\le v$, the number
+of independent sets of size $k'$ is an explicit rational
+linear combination of extension counts of polynomial-size
+posets. The number of terms and the bit lengths of the
+coefficients are polynomial in $v$.
+\end{lemma}
+\begin{proof}
+Let $\Delta$ be the larger of one and the maximum degree. Use one subset of size two for each edge,
+and add $\Delta-\deg(i)$ singleton copies at vertex $i$.
+Let $q$ count these subsets with repetitions. Each vertex
+belongs to $\Delta$ subsets. For integer $s,t\ge0$ put a
+private chain of $s$ predecessors below all members of
+each subset, and a chain of $t$ predecessors below every
+vertex. Start with the $v$ original vertices incomparable.
+Let the resulting count be $E(s,t)$.
+
+For an order $\sigma$ of the vertices, let $b_j$ count
+the subsets hit by the first $j$ vertices. Then
+\begin{equation}\label{rational}
+     G(s,t)=\frac{(s!)^q\,t!\,E(s,t)}{(v+qs+t)!}
+       =\sum_\sigma\prod_{j=1}^v(j+b_j s+t)^{-1}.
+\end{equation}
+\newpage
+Indeed give all positions independent uniform timestamps.
+The private chain for a subset contributes $x^s/s!$ if its
+first vertex occurs at $x$. The universal chain contributes
+$x_1^t/t!$ for the first vertex overall. Integrating on
+$x_1<\cdots<x_v$ in increasing order gives the formula.
+
+Let $B=\Delta v$ and clear denominators by
+\[
+   D(s,t)=\prod_{j=1}^v\prod_{b=0}^{B}(j+b s+t).
+\]
+The polynomial $D G$ has degree at most $d_0=v(B+1)$.
+A grid $0,\ldots,d_0$ in both variables suffices to
+interpolate it linearly.
+
+Set $L=k'+\Delta k' s+t$. Multiply \eqref{rational}
+by $L$ and restrict to the line $t=-k'-\Delta k's$ as
+a rational function of $s$. Only terms with
+$b_{k'}=\Delta k'$ survive. This means exactly that the first
+$k'$ vertices are independent, since an internal edge is
+the only source of double counting. Now specialize $s=0$.
+Every remaining term has the same value
+\[
+      \prod_{j\ne k'}(j-k')^{-1}
+           =\frac{(-1)^{k'-1}}{(k'-1)!(v-k')!}.
+\]
+Each independent set of size $k'$ has $k'!(v-k')!$ orders
+with this initial set. The result is $(-1)^{k'-1}k'$ times
+the desired number.
+
+To implement the line restriction, divide the restricted
+$DG$ by the restricted $D/L$. The latter polynomial is known
+and nonzero. Its order of vanishing at zero is $B$ because
+of the other factors with $j=k'$. The desired limit is just
+the ratio of the two coefficients of $s^B$ there. This is
+linear in the grid counts even when the answer is zero.
+All factorials, degrees, interpolation weights and coefficients
+have polynomial bit length. The negative parameters are
+formal operations on the interpolated polynomial.
+\end{proof}
+
+\paragraph{Reducing to pairs of controls.}
+For each poset in this combination apply the
+\href[page=3]{step.pdf}{chain interpolation lemma}.
+For clarity, we recall the part needed for linearity.
+\newpage
+For a poset on $v'$ vertices, replace every vertex by a
+chain of $t'$ positions, with $t'\ge1$ large enough to give
+each incident cover a separate position. Enforce each cover
+by one comparison at the two assigned positions. One control
+per chain and one shared control per comparison suffice,
+with all unused second controls private. Prepend $s'$ more
+positions to each chain. For $N=v't'$ the normalized count
+with factor $(s'!)^{v'}/(N+v's')!$ is
+\[
+    \sum_\sigma\prod_{j=1}^N (j+b_j s')^{-1},
+\]
+where $\sigma$ runs over valid orders of the original $N$
+positions and $b_j$ counts the chains begun by position $j$.
+This follows by the same timestamp integration.
+
+At $s'=-t'$ a pole of order $v'$ occurs precisely for
+concatenations of whole chains. Each such term has identical
+leading coefficient $1/[v'!((-1)^{t'-1}(t'-1)!)^{v'}]$.
+Clearing denominators by the product over $1\le j\le N$
+and $1\le b\le v'$ of $j+b s'$ and interpolating at
+$0,\ldots,Nv'$ recovers the leading coefficient linearly.
+The concatenations are the extensions of the starting order.
+This proves the required linear reduction, including isolated
+vertices.
+
+\section{Extension counts as formulas in exposed ratios}
+We next express the count of an arbitrary system $V$ in the
+two-control format by a polynomial-size rational formula in
+the ratios $r$. In addition to polynomial size we need
+logarithmic depth with binary arithmetic operations.
+
+\paragraph{Adding a final chain.}
+Use a fresh wire $b$ carrying $j$ initial markers and then
+one closing item for each original control. A closer touches
+that control after all original users. The other control
+of each marker is private. All these systems have a unique
+maximum, the last closer. For $l=|V|$, their counts for
+$0\le j\le l$ determine $e(V)$ linearly. Indeed, after removing
+the markers, an order with $k$ items before the first closer
+allows $\binom{j+k}k$ reinsertions. The $l$th finite difference
+therefore counts exactly the orders with all of $V$ before
+the first closer. Handle the empty system separately.
+\newpage
+\paragraph{Deleting one minimum when there is a unique maximum.}
+For a system $U$ of size $l$ with unique maximum, choose any
+minimal item $u$ and one of its two controls $a$. We give a
+formula for $e(U-u)/e(U)$. Deleting a minimum preserves a
+unique maximum until the system is empty.
+
+Insert a chain of $j$ items on $a$ just before $u$, with
+private second controls. Call the resulting system $U_j$.
+The new items are below $u$ and have no other requirements.
+On a fresh wire $b$ put a chain $G$ visiting each original
+control other than $a$ once, before the original items on
+those controls. The first item of $G$ is below every original
+item, since each has at least one control other than $a$.
+The added $j$ items are incomparable with all of $G$. On
+$b$ after $G$ put $t$ more items with private second controls.
+Let $E_{j,t}$ count the extensions of this entire system.
+
+Two types of quotients are each an exposed ratio minus one.
+\begin{enumerate}
+\item For $E_{j,0}/E_{j-1,0}$ with $j>0$, reverse the order
+and mark the originally first added item on $a$. Append a
+join after all except this maximum. Use $b$ and, for $j>1$,
+the private control of the originally second added item.
+For $j=1$ use a fresh second control.
+\item For $E_{j,t}/E_{j,t-1}$ with $t>0$, mark the last
+item added on $b$. Append a join using an original control
+of the original maximum and, for $t>1$, the private control
+of the penultimate added item after $G$. For $t=1$ use a
+fresh second control.
+\end{enumerate}
+In both cases the join follows all items except the marked one
+and is incomparable with it. For the second case, all of $G$
+precedes the original maximum since even its last item meets
+an original control. In the first case this follows in the
+reversed order from the property of the first item of $G$.
+Use the private control of the marked item and a control of
+the join as exposed wires. The new count equals the old count
+plus the count with the marked item removed, by considering
+whether the marked item follows the join. This explains
+the subtraction of one.
+\newpage
+\paragraph{Two coefficient calculations.}
+The products of the appropriate quotients give all
+$E_{j,t}/E_{0,0}$ for $0\le j\le l$ and $0\le t\le l+j$.
+For fixed $j$, the coefficient of $t^{l+j}$ in this polynomial
+in $t$ is
+\[
+             \frac{e(U_j)}{(l+j)!\,E_{0,0}}.
+\]
+Indeed given an order with $k$ items after the end of $G$,
+the $t$ further items interleave in $\binom{t+k}k$ ways.
+For the leading term all $l+j$ items must follow $G$.
+We have obtained $e(U_j)/E_{0,0}$ by a linear operation.
+
+The count $e(U_j)$ is itself a polynomial in $j$ of degree
+at most $l-1$. Given an order of $U$ with $k$ items preceding
+$u$, the $j$ new items can be inserted in $\binom{j+k}k$
+ways. Formal evaluation at $j=-1$ therefore counts precisely
+the extensions beginning at $u$. Dividing the value there
+by that at zero cancels $E_{0,0}$ and gives $e(U-u)/e(U)$.
+The deletion sequence can be prescribed by any topological
+order, independent of all counts. Multiply the reciprocals
+to obtain $e(U)$.
+
+\begin{proposition}\label{arith}
+There is a polynomial-time construction of a polynomial-size,
+logarithmic-depth formula over $+,-,\times,/$, rational
+constants of polynomial bit length and exposed ratios yielding
+$4A(C)-2^{k+1}-1$. All divisors are nonzero. The systems
+at the leaves have at most two minimal items.
+\end{proposition}
+\begin{proof}
+Combine the constant number of layers of polynomial-length
+sums and products above, including the two linear reductions
+in Section 2, using balanced binary trees. A constant number
+of nested polynomial replications of formulas is polynomial.
+The leaf systems in the second quotient have at most the
+first item of $G$ and the first added on $a$ as minima.
+In the first quotient the original order before reversal
+has a unique maximum. The joins create no new minimum.
+\end{proof}
+
+\newpage
+\section{A symmetric joining rule with a nonlinear response}
+The remaining task is to implement the arithmetic by one ratio
+comparison. All controls introduced below are fresh unless
+their use is specified. We can combine disjoint systems
+of any common size $p\ge1000$. Write $a_i,b_i$ for their
+exposed controls, $z_i$ for their marked items and $x,y$
+for their ratios.
+
+Add the following items in the indicated order, where $e,f$
+are new:
+\[
+\begin{array}{c|ccccccc}
+ \text{item} & S&A&B&H_1&H_2&K&Y\\\hline
+ \text{first} & b_1 & b_1 & b_1 & b_1 & b_2 & a_1 & e\\
+ \text{second}& b_2 & e   & b_2 & a_1 & a_2 & a_2 & f
+\end{array}
+\]
+The new marked item is $Y$. Every item except $K,Y$ precedes $K$.
+Use $f,a_1$ as exposed controls. The size is $2p+7$.
+
+\begin{lemma}\label{binary}
+With $b=p/(2(2p-1))$ the new ratio is
+\[
+ F_p(x,y)=\frac{10xy+20(x+y)+192b}
+                 {2xy+(7/2)(x+y)+30b}.
+\]
+\end{lemma}
+\begin{proof}
+Before $S$ both systems must have finished, except possibly
+for $z_1,z_2$. Factor out the count of each system with its
+marked item removed and $\binom{2p}p$. The four prefix
+weights when neither, just the first, just the second
+or both remain are $xy,y/2,x/2,b$. The numbers of valid
+completions after $S$ are $10,40,40,192$, respectively.
+Without $Y$ the numbers are $2,7,7,30$. To verify the
+small counts, order $A<B<H_i<K$ for each $i$, insert
+each remaining $z_i$ before $H_i$ in turn and, if present,
+insert $Y$ after $A$. Taking the ratio gives the formula.
+\end{proof}
+
+Besides this rule we use the shift $x\mapsto x+L$. Append
+$L$ items on $b_i$ with private second controls. Each adds
+one to the ratio and the final one becomes the new last
+unmarked item. The old marked item remains free.
+
+\newpage
+\section{Computing with pairs of nearby ratios}
+Use a pair of systems of the same size for each value.
+If their ratios are $x_+,x_-$ the signal is $x_+-x_-$.
+When all inputs are near the same known value, the symmetric
+joining rule adds two signals to first order. For multiplication
+we use cancellation to remove the linear terms.
+
+Set $L=2^{24}$, $q=2p+7$ and define
+\[
+            G(u,v)=F_{q+L}(u+L,v+L).
+\]
+For inputs $X=(x_+,x_-),Y=(y_+,y_-)$ form the pair
+\[
+\begin{aligned}
+ P^+ &=G(F_p(x_+,y_+),F_p(x_-,y_-)),\\
+ P^- &=G(F_p(x_+,y_-),F_p(x_-,y_+)).
+\end{aligned}
+\]
+Whenever an input occurs twice use separate identical copies
+on disjoint controls. The two outputs have common size
+$r=2(q+L)+7$. For two further pairs $Z,W$ form the analogous
+pair $Q^+,Q^-$. The final output of a level is
+\begin{equation}\label{gate}
+   \big(F_r(P^+,Q^+),\ F_r(P^-,Q^-)\big).
+\end{equation}
+The size of either member is $2r+7=8p+O(1)$. The update
+takes a constant number of copies and auxiliary items.
+
+\begin{lemma}\label{level}
+Suppose every input ratio lies in $[4,6]$, within $\delta$ of
+a common $a\in[4,6]$. Write $D_X=x_+-x_-$ and similarly for
+the other pairs. The output difference is
+\[
+           c_p(a)\big((1+e_1)D_XD_Y+(1+e_2)D_ZD_W\big)
+\]
+where $c_p(a)>2^{-90}$ and $|e_i|\le2^{600}\delta$.
+All output ratios are in $[4,6]$, within $2^{600}\delta$
+of the output when all input ratios equal $a$.
+\end{lemma}
+
+\begin{proof}
+All uses of $F_p$ and $G$ have output in $[5,6]$ since
+\[
+         F_p(x,y)=5+\frac{(5/2)(x+y)+42b}
+                            {2xy+(7/2)(x+y)+30b}
+\]
+for $x,y\ge4$, with $1/4\le b\le 251/1000$.
+Put $a_1=F_p(a,a)$ and $a_2=G(a_1,a_1)$.
+\newpage
+The difference $P^+-P^-$ vanishes whenever $x_+=x_-$ or
+$y_+=y_-$. Integrate its mixed derivative in $x_+,y_+$
+from $x_-,y_-$ with those latter two held fixed. This writes
+the difference exactly as $D_XD_Y$ times an average of
+that derivative. At the common point the derivative is
+\begin{equation}\label{mix}
+     H=G_x (F_p)_{xy}
+              + (G_{xx}-G_{xy})(F_p)_x^2,
+\end{equation}
+where $G$ is evaluated at $(a_1,a_1)$ and $F_p$ at $(a,a)$.
+This follows by the chain rule, since the two partials of a
+symmetric map agree on the diagonal. Applying the same argument
+to $Q$ and integrating first derivatives of $F_r$ on the
+segment between the two final inputs proves the displayed
+representation with
+\[
+                       c_p(a)=(F_r)_x(a_2,a_2) H.
+\]
+
+For detailed bounds let $D=2xy+(7/2)(x+y)+30b$. Then
+\[
+ (F_p)_x=-\frac{5y^2+84by+72b}{D^2},\qquad
+ (F_p)_{xx}-(F_p)_{xy}=\frac{2F_p-10}{D}
+               \quad(x=y).
+\]
+On the diagonal at $a$ the mixed derivative has numerator
+\[
+        (168b-35)a^2-12ba+504b-2520b^2
+\]
+over $D^3$. The numerator exceeds 60 for $4\le a\le6$
+and the given range of $b$. Here $D<123$. Thus
+$(F_p)_{xy}>2^{-15}$ and $2^{-8}<|(F_p)_x|<1$ on that
+diagonal. These diagonal first derivative bounds hold for
+$F_r$ as well. At the shifted arguments
+$-G_x>1/(4L^2)$ and $0<G_{xx}-G_{xy}<4/L^3$ by the same
+formulas. Thus $H<-2^{-18}/L^2$ and $c_p(a)>2^{-90}$.
+The shift makes this sign uniform over all sizes used.
+
+For explicit continuity bounds on $[4,6]$ or $[4+L,6+L]$,
+the numerator, denominator and their partial derivatives
+through order three are at most $2^{55}$ in absolute value.
+The denominator is at least the square of the lower endpoint
+of the interval. The ratio and all partials through order
+three are bounded by $2^{16}$, for instance by differentiating
+$D F_p$ and using $|D_i|/D\le1$, $|D_{ij}|/D\le1$ and
+the corresponding numerator bounds after division by $D$.
+\newpage
+For the two levels in $P^\pm$ the derivatives through order
+three are then bounded by $2^{80}$ by the chain rule
+(at most 64 products of at most four factors). In particular
+the mixed derivative in the difference varies from \eqref{mix}
+by at most $2^{90}\delta$. The final derivatives of $F_r$
+in the last integral differ from their diagonal values by
+at most $2^{110}\delta$ by the mean value theorem.
+The same bound works for the output displacements. Multiplying
+the factors and dividing by $c_p(a)>2^{-90}$ gives the stated
+conservative bound. The integrated identity also covers a
+zero input difference without a division by that difference.
+\end{proof}
+\section{Encoding the leaves with a uniformly small scale}
+There are two types of inputs. The first is a ratio $x=r(U)$
+of a specified system, which the reduction cannot evaluate.
+The second is a known constant. We give both types the same
+scale.
+
+For an even integer $j\ge2$ to be fixed, use the map
+\[
+        f(t)=4+\frac1{t+1},\qquad
+        a=f^j(4),\qquad \epsilon=f^j(5)-f^j(4).
+\]
+Here the superscript means iteration. This map is the
+\refm{13}{one-item block} with three final items, whose
+\refm{14}{ratio formula} is exact. Each use adds five items.
+Since $f([4,5])\subset[4,5]$, the mean value theorem gives
+\[
+              2^{-6j}\le\epsilon\le2^{-4j}.
+\]
+
+The map $f^j$ is fractional linear. Write its denominator as
+a multiple of $t+c$. Then $1\le c\le6$ by the recurrence
+$c_1=1$, $c_{i+1}=1+1/(4+c_i)$, obtained by composing on
+the right. Both $a,c$ and $\epsilon$ are rational numbers
+computable in polynomial time with $O(j)$ bits. The two
+systems with ratios $f^j(x)$ and $a$ encode exactly
+\[
+       u=\frac{f^j(x)-a}{\epsilon}
+           =\frac{(x-4)(5+c)}{x+c}.
+\]
+Thus $|u|\le 20$ for $x\ge1$. In the arithmetic formula use
+\begin{equation}\label{recover}
+                  x=\frac{4(5+c)+c u}{5+c-u}.
+\end{equation}
+The denominator is positive and at least $1/(s+6)$ if the
+leaf system has size at most $s$. This last quantitative
+fact avoids relying on the bit lengths of approximants to
+a limiting real number.
+
+\paragraph{Choice of formula and accuracy.}
+Treat $c$ as a symbol at first. Replace each $x$ in
+Proposition~\ref{arith} by \eqref{recover}. Clear divisions
+recursively by retaining a numerator and denominator at
+each node. Work with integer constants by treating each
+rational constant as an explicit quotient. At the root
+multiply the numerator and denominator to preserve the sign.
+There is no zero divisor. This yields a division-free
+formula in $u$'s, $c$ and integers.
+\newpage
+The depth remains logarithmic, with polynomial size even
+unfolded as a tree, because each step of clearing divisions
+uses a bounded number of binary operations and the original
+depth is logarithmic. Use one operation $XY+ZW$ per level,
+using $0,1,-1$ for addition, subtraction, multiplication and
+passing a value through an unused level. Pad to a complete
+four-ary tree. Fix $s\ge100$ bounding the following quantities
+before setting $j$:
+\begin{itemize}
+\item the number of nodes of this tree and of the intermediate
+formulas including the copies in clearing divisions,
+\item all leaf system sizes and bit lengths of all initial
+integer constants.
+\end{itemize}
+These bounds are polynomial in the circuit description size.
+Take $j=2s^{10}$.
+
+The exact output of the division-free formula has absolute
+value at least $2^{-s^4}$. To check this, consider numerator
+and denominator just before the final product. At each leaf
+ratio substitution, the two expressions in \eqref{recover}
+are the original rational pair $(x,1)$ multiplied by
+$5+c-u\ge 1/(s+6)$. Clearing divisions propagates these
+factors multiplicatively through both entries of each pair,
+including at division nodes. For the unscaled pairs before
+substitution the two entries at the root are nonzero rationals
+whose denominators divide the product of the actual extension
+denominators over the leaves. Indeed each leaf denominator
+is at most $s!$, and multiplication by their product clears
+both entries by induction. Hence the final product is
+at least $((s+6)s!)^{-2s}\ge2^{-s^4}$ in absolute value.
+
+\paragraph{Constants and padding.}
+Each known leaf $v$ is an integer or $c$, of absolute value
+at most $2^s$. Approximate $a+\epsilon v$ within $\epsilon^2$
+by the \refm{14}{interval construction} using $20j$ maps,
+starting at ratio four. The target lies in $[4,6]$, indeed
+$a\in[4+1/6,4+1/5]$. The error $60\cdot2^{-20j}$ is
+smaller than $\epsilon^2$. Pair this system with the reference
+of ratio $a$. The normalized error at a constant leaf is
+at most $\epsilon$. All choices use only known rationals.
+\newpage
+Use the common leaf size $5000j$. This suffices since the
+reference maps add fewer than 100 items apiece. For the
+systems in Proposition~\ref{arith}, one can add any required
+positive number of items below the entire system by a chain
+ending at a new common predecessor. If there are two minima
+use one control from each at the common predecessor.
+They cannot share a control with each other. For a single
+minimum use one of its controls and a fresh control. All
+extensions begin with this chain, so the ratio is unchanged,
+including after deleting the distinguished maximal element.
+Do this before applying $f^j$. A seed system of ratio four
+uses a single isolated marked item and a three-item chain,
+so it can be padded in the same way. All comparisons at
+the last level now have equal sizes regardless of the leaf
+values.
+
+\section{Accumulation of errors and final sign}
+At each level let $a_i$ be the common baseline obtained with all
+leaf ratios equal to $a$. Starting at $\mu_0=\epsilon$, define
+$\mu_{i+1}=c_{p_i}(a_i)\mu_i^2$ where $p_i$ is the common
+system size. These are positive proof parameters. No numerical
+evaluation of them is needed in the construction. Divide each
+signal conceptually by $\mu_i$ to read its value at level $i$.
+
+Every leaf ratio is within $2^{s+2}\epsilon$ of the baseline.
+All remain in $[4,6]$. Lemma~\ref{level} shows that all
+displacements at all levels are at most
+$2^{600s+s+2}\epsilon$. The normalized calculation is exactly
+the formula $XY+ZW$ with each product multiplied by a real
+factor $1+e$ with
+\[
+                |e|\le2^{600(s+1)+s+2}\epsilon
+                       <2^{-3j}.
+\]
+The only additional errors are constant-leaf errors bounded
+by $\epsilon$. This remains valid if an intermediate signal
+is zero. It does not divide by an unknown relative accuracy
+of that signal.
+
+To bound the output error, expand the formula as a sum of
+at most $2^s$ products, each containing at most $2s$ factors
+including the perturbed multipliers. Each factor has absolute
+value at most $2^{s+1}$. Telescoping the product changes gives
+an absolute error at most
+\[
+    2^s\,2s\,2^{2s(s+1)}\,2^{-3j}<2^{-s^4-1}.
+\]
+This is smaller than the proved separation from zero.
+\newpage
+The root pair therefore has unequal ratios with the desired
+sign. The resulting size is polynomial. Each level multiplies
+the size by eight and adds a constant, and the number of
+levels is logarithmic. All numerical steps in generating
+leaves require only polynomially many bits. The bounds $s$
+and the padded depth can be chosen uniformly for circuits of
+a fixed length, using a fixed polynomial upper bound in each
+construction. Apply the \refm{12}{two-probe comparison} at
+the specified precision to the final two systems. This proves
+Theorem~\ref{main}. \hfill$\square$
+
+\section{An immediate distributional consequence}
+Let a generator on a security parameter $\lambda$ give a
+polynomial-size classical input $U$ and a bit $b$ with
+\[
+          b=L(U),\qquad L\in\pp .
+\]
+Suppose guessing $b$ from $U$ is computationally hard in
+some specified circuit class. Map $U$ to the triple for
+a majority circuit implementing $L(U)$, with $U$ fixed
+into the circuit. The more likely order at that triple
+is exactly $b$. Thus a predictor of the better answer
+on this distribution of ordinary triples transfers with
+the same success to the source distribution. This is a
+many-one reduction and the triple sampler needs no answer
+to its own majority question. It works for quantum tests of
+the same classical observation as well if the source is
+hard against those tests, since the map is classical.
+
+For example, the promise of disjoint ranges of two efficient
+generators whose outputs hide the uniform generator index
+gives such a source. Membership in either range is in
+$\NP\subseteq\pp$. The assumption is the indistinguishability
+of the generated outputs. No assumption on how the Toffoli
+walk processes typical records has been used.
+
+\paragraph{Two distinctions.}
+The transferred label is the better answer, whereas a walk
+trial supplies a stochastic order bit. Even given an observation
+where these align with probability just over $1/2$, the two
+prediction advantages can be very different. More importantly,
+the image law of the reduction is concentrated on prescribed
+rigid suffixes. The probability of these suffixes under the
+iid root is extremely small. The existence of a samplable hard
+law supported on the right format does not establish a lower
+bound under the native law. Addressing either issue requires
+a separate argument.
+\end{document}

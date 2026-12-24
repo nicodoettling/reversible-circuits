@@ -1,0 +1,594 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One fixed remote wire record}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\Pair}{\mathcal A}
+\newcommand{\Sort}{\operatorname{front}}
+\newcommand{\rt}[2]{\href[page=#1]{roots.pdf}{#2}}
+\newcommand{\cp}[2]{\href[page=#1]{companion.pdf}{#2}}
+\newcommand{\od}[2]{\href[page=#1]{orders.pdf}{#2}}
+\newcommand{\nat}[2]{\href[page=#1]{native.pdf}{#2}}
+\newcommand{\calY}{\mathcal Y}
+\newcommand{\calN}{\mathcal N}
+\newcommand{\joint}{\mathcal D}
+\newcommand{\clip}{\operatorname{clip}}
+\begin{document}
+{\LARGE\bfseries\color{ink}One fixed remote wire record\par}
+{\large Average estimation hardness and two sufficient conditions for B\par}
+
+\status{Main result}
+Take the original one-step order game with complete
+wire records. Fix the remote record $c$ publicly, before
+the trial. The only fresh records reported are the two
+ends of one ordinary attempt, displayed in random order.
+We identify a set of fixed $c$ for which a very accurate
+average estimate of the order probability would contradict
+two worst-case proof-complexity hypotheses, even with
+advice specific to $c$. Moving a few repeated pairs to the
+front of an iid circuit and taking its record gives such
+a $c$ with overwhelming probability.
+
+\status{The implication to B}
+The \cp{1}{previous sampling question} used a pair of full
+words. Here we keep only wire records. Given the actual
+iid starting word $x$ and mark $i$, form $c$ from the
+nearby rearrangement of $x$. To produce a single marked
+terminal from $x$, either of the following inputs suffices
+under its own statistical simulation premise.
+\begin{enumerate}
+\item Two independent ordinary record trials at the
+same $c$, one of each order, with their assignment
+chosen by the secret bit.
+\item One ordinary record trial at $c$ and an extra
+integer giving noisy information about its order.
+Marginalizing over that integer restores the usual
+fair order trial.
+\end{enumerate}
+All the records and the generated word have the same
+physical permutation as $x$. The required second output
+is exactly the original B experiment. No time other
+than $T$ occurs in these questions.
+
+\status{Why the extra information?}
+At a full-word edge the relevant conditional probabilities
+have a polynomial lower bound. After projecting away
+interleavings, that particular bound is missing.
+Both experiments allow a comparison at a more favorable
+scale. The simulation premises are open. A version
+using just one fair-order trial with no extra report
+does not follow from these arguments.
+
+\newpage
+\section{The ordinary game conditional on a record}
+For even $n\ge26$ let $d=n\binom{n-1}{2}$ and use all
+positive Toffolis with distinct target and two unordered
+distinct controls. Products act rightmost first. Let
+$M=2n^4+5$, $w=M-3$, $T=M^3$ and $\pi$ be the
+iid uniform word law. Put $K=I/2+\sum_{j=1}^w R_j/(2w)$
+where $R_j$ redraws four consecutive slots uniformly at
+their product, including self and without wraparound.
+Put $\kappa=1/(2wd^4)$.
+
+A record $\rec(x)$ lists the full gate names using each
+wire in list order. Let $F_a$ be the set of compatible
+words, $\rho_a=|F_a|/d^M$ and
+\[
+ P_t(a,b)=\frac{1}{|F_a|}\sum_{x\in F_a}K^t(x,F_b),
+             \qquad P=P_T,\qquad Q=P_1 .
+\]
+Each kernel is reversible for $\rho$. Powers of $Q$
+are not used to compute $P$.
+
+Take a fixed record $c$. Draw $a$ according to $P(c,\cdot)$
+and $b$ according to $Q(a,\cdot)$. Equivalently start
+from a uniform representative of $c$, record the word
+after $T$ attempts, then make one ordinary attempt on a
+fresh uniform representative of that record. For a fair
+hidden bit, display $v=(a,b)$ if it is one, and $(b,a)$
+otherwise. This is precisely the original order game
+conditional on the remote record being $c$, by reversibility.
+
+For a displayed pair $v=(a,b)$ use
+\[
+ \omega(v)=\frac{\rho_a Q(a,b)}{2\rho_c}
+                  \big(P(a,c)+P(b,c)\big),\qquad
+ \theta(v)=\frac{P(a,c)}{P(a,c)+P(b,c)} .
+\]
+Here $\omega$ is the observation law and $\theta$ the
+posterior of the forward display. Use only supported
+observations. Compatible words differ by disjoint swaps,
+so they have identical permutation. The
+\href[page=3]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{linear extension sampler} suffices to realize the
+uniform representative choices to exponentially small
+variation.
+
+\newpage
+\section{A set of hard records}\label{root}
+Use $0<\alpha<1/10$, $q=\lfloor n^\alpha\rfloor$,
+$u=\lceil n^{2\alpha}\rceil$, $G=2^{-u}$, and
+$\Pair$ the words with $q$ aligned equal doublets
+at the front. Define
+\[
+   R(c)=\frac1{|F_c|}\sum_{y\in F_c}K^T(y,\Pair).
+\]
+Call $c$ adequate if $R(c)\ge G$. Use the
+\rt{10}{sorting map} $\Sort$ that moves the first $q$
+aligned equal doublets to the beginning in order,
+retaining all other letters in order. With too few
+doublets keep the original word.
+
+\begin{lemma}\label{recurrence}
+For $x\sim\pi$, the record $c=\rec(\Sort(x))$ is
+adequate except with probability at most $G^{1/3}$
+for large widths.
+\end{lemma}
+\begin{proof}
+Put $B=\{y\in\Pair:R(\rec(y))<G\}$. By positivity
+on nonconstant functions,
+\[
+ \pi(B)^2\le
+ \langle\ind_B,K^T\ind_B\rangle_\pi
+ \le\sum_{c:R(c)<G}\rho_c R(c)\le G .
+\]
+The number of possible preimages of any sorted word
+with enough pairs is at most $\binom{\lfloor M/2\rfloor}q$
+by recording their original locations. Its log is $o(u)$.
+The insufficient-pair event is $e^{-\Omega(n)}$ by the
+binomial tail. The stated estimate follows.
+\end{proof}
+
+\begin{theorem}\label{post}
+Under the \rt{4}{two proof premises and project word
+constructions}, at every adequate $c$ and all
+sufficiently large even widths for each polynomial
+size budget, no circuit in that budget estimates
+$\theta$ with mean absolute error at most $G^{100}$
+under $\omega$. The circuit description can depend
+on the entire fixed record.
+\end{theorem}
+
+The estimate for $c=\rec(\Sort(x))$ is a statement
+about a specified distribution on fixed records.
+It does not say that the record of an \emph{unsorted}
+iid word is typically adequate.
+
+\newpage
+\section{The worst-case problem inside one record}
+We use the local Boolean calculus with extensions
+on page 4 of the \href{roots.pdf}{fixed-word proof}.
+The first premise supplies superpolynomial refutation
+lower bounds at every sufficiently large size.
+The second rules out separation of systems $C$ of
+length at most $r$ with refutations of size at most $r$
+from satisfiable ones at circuit size $2^{r^\lambda}$
+for some $0<\lambda<1$ and all large $r$.
+Call the two cases $\calY_r$ and $\calN_r$.
+Separation means success $2/3$ on every promised
+input. The circuits are nonuniform classical, or
+quantum with a fixed finite gate set and clean ancillas
+on classical data, according to the premise.
+
+Let $D$ be a sufficiently large exponent for the
+\nat{4}{prefix construction} and choose $A_0$ with
+$D/A_0<\alpha/2$. Set
+\[
+  r=\lfloor n^{1/A_0}\rfloor,\quad
+  k=\lfloor r^{\lambda/4}\rfloor,\quad
+  L=\lceil2^k r^{D+1}\rceil,\quad
+  \gamma=\lambda/(8A_0).
+\]
+Use a hard contradiction of length at most $k$
+so that no path of length $2T+3M^2$ at the final
+words in case $\calN_r$ can exist. This is possible
+by the \rt{5}{parameter argument and extraction}.
+
+Starting at a word whose first $2q$ letters $W$
+are pairs, construct prefixes $W_0=W,W_1,\ldots,W_m$
+of length $2q$ as in the \rt{6}{fixed-word list}.
+Use the necessary initial pairs, keeping any remaining
+ones unchanged. Consecutive prefixes differ by one
+internal four-slot substitution, $m\le L$. All lists
+are computable in $2^k\poly(n)$ time with the hard
+contradiction as advice. For $\calY_r$ every $W_i$
+has a path back to $W$ of length at most $r^D$.
+The construction requires no proof or assignment of $C$.
+The next steps handle the fact that interleavings
+can place suffix letters between these prefixes.
+
+\newpage
+\section{Weights and query density}\label{density}
+From a uniform representative of $c$ run $T$ attempts
+conditioned on ending in $\Pair$. Record the $2q$-letter
+prefix $W$ and the suffix record $z$. This is an analysis
+distribution only. For each $(W,z)$ set
+\[
+ \begin{split}
+ b_0&=\frac1{|F_z|}\sum_{Z\in F_z}K^T(W Z,F_c),\\
+ \joint(W,z)&=\frac{|F_z| b_0}{d^M\rho_c R(c)},\\
+ a_i&=\rec(W_i Z),\qquad p_i=P(a_i,c).
+ \end{split}
+\]
+The formula for $\joint$ is exactly the conditional
+law by symmetry of $K^T$. The choice of representative
+$Z$ does not change $a_i$. For a fixed $W,C,i$ the
+mapping $z\mapsto a_i$ is injective by deleting
+the known prefix from each wire's list.
+
+By the \nat{8}{interleaving count}, $|F_z|\le
+|F_{a_i}|\le M^{2q}|F_z|$. The lower bound uses
+concatenation. For the upper bound tag the first
+prescribed occurrences on each wire, identifying the
+prefix occurrences in any compatible word. Their
+removal gives a suffix word and there are at most
+$M^{2q}$ ways to assign positions to the tagged
+occurrences. Thus $Q(a_i,a_{i+1})\ge\kappa M^{-2q}\ge G$
+by using the actual concatenations.
+
+For fixed $C,i$ we have
+\[
+       \E_{\joint}\frac{p_i}{b_0}
+       \le\frac{d^q}{R(c)}\le G^{-2}
+\]
+by summing over at most $d^q$ prefixes and using
+$\sum_a |F_a|P(a,c)=d^M\rho_c$.
+Therefore $p_i\le G^{-4} b_0$ simultaneously for
+all $C,i$ except on a set of $\joint$ mass $o(1)$,
+since $2^{r+1}(L+1)=2^{o(u)}$. Also $b_0\ge2^{-n^6}$
+except on a set of mass at most
+$2^{-n^6}/(\rho_c R(c))=o(1)$ since $\rho_c\ge d^{-M}$.
+
+\newpage
+Restrict to the preceding good event. We always have
+$p_0\ge M^{-2q} b_0\ge G b_0$. On $\calY_r$,
+$p_i\ge G b_0$ throughout. To see the latter, use the
+concatenated representatives $W_i Z$. Follow a path
+of length $h\le r^D$ to $W Z$, then take the remaining
+$T-h$ attempts. The \rt{7}{binomial estimate}, summed
+as a row estimate over the terminal event $F_c$,
+gives the lower bound $M^{-2q}\kappa^h b_0/3$.
+Indeed its additive error is at most the deleted
+binomial tail $e^{-\Omega(n^8)}$ for any terminal set.
+The log cost is $o(u)$.
+
+On $\calN_r$, $p_m=0$. Otherwise choose paths to
+representatives of $c$ from representatives of
+$a_0,a_m$. At the three records adjust interleavings
+by at most $\binom M2$ disjoint swaps each. This would
+connect $W_0Z,W_m Z$ in the forbidden number of edits.
+
+Consequently $p_i/p_0\le G^{-5}$ throughout, and on
+$\calY_r$ it stays at least $G^5$. Consider relevant
+queries $v_i=(a_i,a_{i+1})$ through the first edge
+with $p_{i+1}/p_0<G^6$, inclusive, stopping there.
+For such queries $p_i\ge G^7 b_0$ and
+\[
+       \omega(v_i)
+           \ge\frac{|F_z|\cdot G\cdot G^7 b_0}
+                          {2d^M\rho_c}
+           \ge G^{10}\joint(W,z) .
+\]
+Let $\Lambda$ be the expected counting measure of all
+relevant queries over \emph{all} promised $C$, using
+$\joint$ restricted without renormalization to the
+good event. At most $d^q$ choices of $W$ give
+the same $v_i$ for fixed $C,i$. Thus
+\begin{equation}\label{lambda}
+             \Lambda\le G^{-12}\omega .
+\end{equation}
+This counting measure may have mass above one.
+The choice of parameters absorbs even the union
+over the $2^{r+1}$ possible inputs.
+
+\newpage
+\section{Reading the logarithms}\label{log}
+Write $s(v)=\log_2((1-\theta(v))/\theta(v))$,
+allowing infinite values. At a relevant query this
+is $\log_2(p_{i+1}/p_i)$. Prior to the crossing
+it lies in $[-11u,11u]$. At the crossing it can
+be $-\infty$. The threshold rule is to sum these
+logarithms until the sum drops below $-11u/2$.
+A missing value known to be outside $[-12u,12u]$
+at a relevant call can occur only at the crossing,
+where it is safe to stop. If each included value
+has error at most $1/(10L)$ the rule is correct
+on both promises, since the partial sums stay
+above $-5u$ on $\calY_r$ and reach below $-6u$
+on $\calN_r$.
+
+\begin{proof}[Proof of Theorem~\ref{post}]
+With mean posterior error $G^{100}$ the expected
+sum of all absolute errors over relevant queries
+is at most $G^{88}$ by \eqref{lambda}.
+Here the expectation is over $\joint$ and execution.
+Choose a single good $(W,z)$ with the sum of mean
+errors at most $G^{80}$ over every input and slot.
+Fix it as additional circuit advice.
+For each promised input the chance of any relevant
+answer deviating by more than $G^{40}$ is at most
+$G^{40}$. Clip the logarithm to $[-15u,15u]$.
+This clipped score is $8G^{-15}$-Lipschitz in the
+posterior. Clipping can only affect the crossing
+and still leaves the partial sum below $-6u$ there,
+since the preceding sum is at most $5u$.
+The required precision follows, allowing polynomial-bit
+arithmetic. The separator costs $2^{O(k)}\poly(n)$,
+contradicting the premise.
+\end{proof}
+
+The proof uses an estimate of the posterior itself.
+Estimating the mean of a weak test to accuracy
+$G^{40}$ by repetition would generally exceed the
+permitted time. The next two experiments avoid this
+precision requirement.
+\newpage
+\section{Two ways to ask for a conditional sample}\label{samples}
+In both cases choose an iid starting list $x$, uniform
+independent mark $i$, and $c=\rec(\Sort(x))$. Use
+$P_1^*=K^T(x,\cdot)$ and $P_0^*=(R_i K^T)(x,\cdot)$.
+Take a fair bit $b$ and draw an output $y$ from
+$P_b^*$. We now specify the input $V$ drawn independently
+of $y$ given $x,i,b$.
+
+\paragraph{I. Two ordinary order trials.}
+Use the two possible display laws $D_1,D_0$ conditional
+on $c$ on page 2. Draw one sample from each independently.
+Let $V=(v,w')$ be displayed in that order if $b=1$
+and exchanged otherwise. Each of the two trials has
+the marginal $\omega$. Predicting $b$ has excess
+between one and two times the single-trial excess
+by the \href[page=2]{ranking.pdf}{two-trial comparison}.
+The shared fixed $c$ is public.
+
+\paragraph{II. One trial with an extra integer.}
+Use $v\sim D_b$. Draw $t\in\{-12u,\ldots,12u\}$,
+independently of $v$ given $b$, according to
+\[
+   \Pr[t\mid b=1]=\frac{2}{24u+1}\cdot\frac{2^t}{1+2^t},
+      \qquad
+   \Pr[t\mid b=0]=\frac{2}{24u+1}\cdot\frac{1}{1+2^t}.
+\]
+Take $V=(v,t)$. These laws normalize by reflection.
+Marginally $t$ is uniform and $v$ is an ordinary
+single-trial observation. The extra integer is informative
+about the ordering bit. It is not part of the unmodified
+order game. The second trial $y$ still has exactly the
+original marked distribution jointly with $x,i,b$.
+
+\paragraph{Sampling premise for either version.}
+Given $x,i,V$, retain this input exactly and produce $y$
+by a polynomial-size circuit. Require the total variation
+error of the joint law of $(x,i,V,y)$ to be at most
+$2^{-n^\tau}$ for some $\tau>2\alpha$ eventually.
+There is no requirement to name $b$. The choice of
+version is fixed. The two premises are alternatives.
+
+\newpage
+\begin{theorem}\label{apply}
+Under the premises of Theorem~\ref{post}, either
+sampling premise on page~\pageref{samples} implies B in
+the original stretched-exponential sense.
+\end{theorem}
+\begin{proof}
+Suppose an efficient test $f$ of the actual marked
+observation achieves gap above $2^{-n^\gamma}$ at
+arbitrarily large widths. As in the
+\cp{7}{full-word proof}, fix $x,i$ with adequate $c$,
+conditional test gap $|\Delta|\ge 2^{-n^\gamma}/2$ and
+conditional joint variation error at most $G^{400}$.
+This is possible since $\gamma<2\alpha<\tau$.
+For this $x,i$ write $a_j=P_j^* f$ and
+$\Delta=a_1-a_0$. With $\psi(V)=\Pr[b=1\mid x,i,V]$
+the ideal conditional acceptance is
+\[
+                        a_0+\Delta\psi(V).
+\]
+
+Call $V$ defective if the conditional output law of
+the sampler there has variation error above $G^{100}$.
+The conditional mass of such inputs is at most $G^{300}$.
+Off them one may numerically estimate $\psi$ to within
+$\epsilon=1/(10^6L)$ at cost
+$2^{O(k+n^\gamma)}\poly(n)$ with failure probability
+at most $\epsilon^3$ per call. Indeed average
+$O((\epsilon|\Delta|)^{-2}\ln(1/\epsilon))$ independent
+test bits, subtract $a_0$ and divide by $\Delta$.
+Advise the two scalars at precision $\epsilon|\Delta|/20$.
+The conditional simulation bias is negligible at this
+resolution. In the rest of the proof we need at most
+$O((1+u)L^2)$ calls with an absolute constant
+factor. We may decrease per-call failure to
+$\epsilon^4/(1+u)$ by a further polynomial factor.
+This suffices for a union bound.
+
+\paragraph{Version II.}
+Given the integer $t$, the sampling weight of $v$
+is at least $G^{12}\omega(v)$ since the prior odds
+are $2^t$. The new posterior is
+\[
+                   \psi(v,t)=\frac{1}{1+2^{s(v)-t}} .
+\]
+By \eqref{lambda}, the expected total count of defective
+queries among all relevant $v_i$ and all $t$ is at
+most $(24u+1)G^{-24}G^{300}=o(1)$.
+
+\newpage
+Choose one good $(W,z)$ with no such defects and fix
+it as advice. At each relevant $v$ choose a $t$
+giving estimated posterior in $[1/4,3/4]$. Such
+a $t$ exists whenever $|s(v)|\le12u$, by rounding
+to a nearest integer. If there is none, stop at
+the crossing. Otherwise use the estimate for
+\[
+             s(v)=t+\log_2((1-\psi(v,t))/\psi(v,t)).
+\]
+On the indicated interval enlarged by $\epsilon$
+the derivative cost is below 10, so the resulting
+error is less than $1/(10L)$ including rounding.
+The log rule on page~\pageref{log} contradicts
+the separation premise.
+
+\paragraph{Version I.}
+For a pair $v,w'$ the observation law $\Omega$ and
+posterior $\psi$ satisfy
+\begin{align*}
+ \Omega(v,w')&=2\omega(v)\omega(w')
+          \bigl(\theta(v)(1-\theta(w'))+
+                       (1-\theta(v))\theta(w')\bigr),\\
+ \psi(v,w')&=\frac{1}{1+2^{s(v)-s(w')}} .
+\end{align*}
+The second equality applies whenever $s(w')$ is finite.
+For $|s(w')|\le12u$, both its posterior probabilities
+are at least $G^{12}/2$. Hence
+$\Omega(v,w')\ge G^{12}\omega(v)\omega(w')$
+independently of $v$.
+
+Form a grid of intervals covering $[-12u,12u]$ of
+length at most $1/4$, assigned disjointly with endpoints
+included once. There are at most $96u+2$ intervals.
+Call one significant when it has $\Lambda$ mass at
+least $G$, referring to the log score of its inputs.
+The total mass of the other intervals is $o(1)$.
+For each significant interval choose a reference $w'$
+independently according to $\Lambda$ restricted and
+normalized there. Each reference law is dominated by
+$G^{-13}\omega$. This construction is only for
+selecting nonuniform advice.
+
+\newpage
+Integrate the count of defective pairs $(v_i,w')$
+over all relevant calls in $\Lambda$ and the reference
+law for each significant interval. The result is at most
+\[
+          (96u+2)G^{-12} G^{-13} G^{-12} G^{300}
+                        = o(1).
+\]
+Here the first two losses are the density bounds
+for relevant calls and for references, and the third
+uses the comparison with $\Omega$. Including the
+expected count of calls at nonsignificant intervals
+still gives $o(1)$. Thus one can fix $(W,z)$ and
+all references simultaneously so that there are
+no defective pairs at any relevant call for any
+promised $C$, and each relevant score in the grid
+belongs to a significant interval.
+
+Store the reference observations together with their
+log scores to precision $\epsilon$. For each $v_i$
+test against the references and choose one for which
+the estimated $\psi$ lies in $[1/4,3/4]$. If $s(v_i)$
+is in the grid, a reference in the same interval
+gives such a comparison because the two logs differ
+by at most $1/4$. If none qualifies, stop at the crossing.
+For any qualifying reference use
+\[
+       s(v_i)=s(w')+\log_2((1-\psi(v_i,w'))/\psi(v_i,w')).
+\]
+The same derivative estimate as in version II
+gives the required numerical precision. This is
+why the log scores of a bounded list of representatives
+are sufficient. The reference observations may be
+very unlikely as individual points of $\omega$.
+
+In both versions the list of query words, references
+and arithmetic have cost $2^{O(k+n^\gamma)}\poly(n)$.
+The calls have total failure below $1/10$ at large
+widths. The resulting separator at the fixed
+nonuniform advice contradicts the premise. This proves
+Theorem~\ref{apply}.
+\end{proof}
+
+\paragraph{Losses and open direction.}
+No sampling construction meeting either statistical
+condition is known here. The proof uses the actual
+terminal report $y$ of B, without a change in its
+time, first list or recording convention. The extra
+comparison or integer appears only in the sufficient
+sampling task.
+
+\newpage
+\section{A consequence for decisions without any sampler}
+For the fixed adequate $c$, consider version I alone,
+without $y$. Its regret is optimal success on guessing
+$b$ minus actual success on that question. The next
+statement uses the proof hypotheses but no simulation.
+
+\begin{corollary}
+Under the premises of Theorem~\ref{post}, for every
+fixed polynomial circuit budget and every sufficiently
+large even $n$, at every adequate $c$, no circuit in
+that budget has regret at most $G^{150}$ in version I.
+\end{corollary}
+\begin{proof}
+Use the \od{6}{comparison-to-estimation lemma} and
+\od{7}{minimax argument} for the fixed record $c$.
+We spell out the dependence on conditioning.
+For any distribution over promised systems $C$,
+average the counting measure of relevant queries under
+the good reference law $\joint$, dividing by $L$.
+Its mass is at most one. Fill to one using $\omega$.
+By \eqref{lambda} the resulting distribution $\lambda_0$
+is dominated by $2G^{-12}\omega$.
+
+Use the increasing score
+$F=(15u-\clip_{[-15u,15u]}s)/(30u)$.
+It is $8G^{-15}$-Lipschitz in the posterior.
+If $e(v,w')$ is pairwise error in putting the higher
+posterior first, the regret is
+$2\E_{\omega\otimes\omega}|\theta(v)-\theta(w')|e(v,w')$.
+Thus weighted error for $F$ under two independent
+$\lambda_0$ samples is at most $16G^{111}$.
+For $b_0=1/\lceil10^6uL^2\rceil$ this is below
+$b_0^3$. The comparison lemma gives a nonuniform
+estimator of $F$ with mean absolute error at most
+$14 b_0$ on $\lambda_0$, costing
+$2^{O(k)}\poly(n)$. Total expected error in the
+clipped log sum under the promised distribution is
+at most $420u L b_0$. This and the $o(1)$ exceptional
+probability give separation on that distribution
+with success above $9/10$. As on
+\od{8}{page 8 of the decision theorem}, finite minimax
+and sampling $O(r)$ advised circuits give separation
+on every input with success at least $2/3$, a
+contradiction.
+\end{proof}
+\end{document}

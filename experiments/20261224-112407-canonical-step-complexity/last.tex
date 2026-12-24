@@ -1,0 +1,413 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Forecasting one gate with the entire terminal public}
+\fancyhead[R]{\small\color{ink}Research note \quad 24 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\rec}{\mathcal R}
+\newcommand{\PP}{\mathsf{PP}}
+\newcommand{\reg}{\mathsf{Reg}}
+\newcommand{\swapth}{\href{../20261223-104404-quantitative-hiding-and-search/swap.pdf}{fixed disjoint swap theorem}}
+\newcommand{\ord}[2]{\href[page=#1]{ordinary.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A hidden gate and a fully public endpoint\par}
+{\large Separating two notions of prediction at the original time\par}
+
+\status{Author result for independent review}
+Take a single ordinary iid trajectory at the full
+duration $T=M^3$. Independently choose a uniform interval
+of length at least two in the starting list. Publish
+the exterior and the complete wire record inside the
+interval. Write $C$ for this information including the
+cuts, $Y$ for the \emph{entire} terminal list, and
+\[
+           B_0=\ind\{\text{last letter of the interval
+                             is } T(1,2\to3)\}.
+\]
+There are two distinct questions about predicting $B_0$
+given $(C,Y)$.
+\begin{enumerate}
+\item Can anyone use $Y$ to improve a decision relative
+to how it would score with an independently resampled
+label given $C$?
+\item Can anyone attain nearly the best possible success,
+even when the full terminal is available?
+\end{enumerate}
+
+\begin{theorem}\label{top}
+A stretched-exponential bound on the improvement in
+part 1 for polynomial-size tests is equivalent to
+Assumption B, subject to the \swapth.
+
+For part 2, for any fixed $\gamma>0$, polynomial-size
+predictors within $2^{-n^\gamma}$ of the unrestricted
+optimum at every sufficiently large even width imply
+$\PP\subseteq\mathsf{P/poly}$. This second result
+requires no security assumption. It uses the project
+reduction from majority to two extension counts.
+\end{theorem}
+
+Both statements have quantum analogues for classical
+observations, with containment in bounded-error quantum
+polynomial time with classical advice in part 2.
+In the hard portion of the second reduction the terminal
+has almost completely forgotten the order. The difficulty
+lies in the prior. This is a reason for caution in using
+counting hardness to justify the first assertion.
+
+\newpage
+\section{The conditional forecast}
+Take even $n\ge26$, $d=n\binom{n-1}{2}$ ordinary positive
+Toffolis with distinct wires and unordered controls,
+rightmost-first products on all physical inputs, $M=2n^4+5$,
+$w=M-3$, $T=M^3$. An ordinary attempt $K$ holds with
+probability $1/2$, otherwise redraws a uniform nonwrapping
+window of length four uniformly at its old product,
+including self. A wire record gives, for each wire,
+the ordered list of full gate names touching it.
+
+Choose $X$ iid uniform and $Y\sim K^T(X,\cdot)$.
+Choose the interval uniformly over all $\binom M2$
+possibilities. Put $p(C)=\Pr[B_0=1\mid C]$ and let
+$\widetilde B$ be an independent Bernoulli draw of this
+parameter given $C$. For a prediction $D(C,Y)\in\{0,1\}$
+the improvement is
+\begin{align*}
+ &\Pr[D(C,Y)=B_0]-\Pr[D(C,Y)=\widetilde B]\\
+ &\hspace{25mm}=2\E[D(C,Y)(B_0-p(C))].
+\end{align*}
+A rule ignoring $Y$ gets zero. One can implement the
+reference labeling by an almost uniform linear extension
+of the visible record. It requires no numerical estimate
+of the prior $p(C)$. Use nonuniform classical or quantum
+tests with clean ancillas. A security bound means some
+positive exponent works for all polynomial sizes eventually
+at every even width. In reductions it can decrease.
+
+\paragraph{From B.}
+Assumption B hides a compulsory redraw before the walk
+at an independent public uniform window given $X$,
+the mark and $Y$. By symmetry one may redraw $X$
+on the reported side. An adjacent swap of disjoint
+letters at a fixed pair is then hidden at polynomial
+cost, by comparing before and after the swap with a
+uniform redraw of a four-slot window containing the
+pair. The conditional swap acting only on disjoint
+letters preserves the uniform law of this window. This
+includes endpoint positions. The
+\href[page=4]{../20261223-104404-quantitative-hiding-and-search/trace.pdf}
+{adjacent-swap telescoping proof} therefore permits
+resampling $X$ uniformly given $C$, still displaying
+the same $Y$. This hides the label change.
+\newpage
+\paragraph{To B.}
+Let $g=T(1,2\to3)$ and $h=T(4,5\to6)$. Restrict to
+intervals of length two containing these exact letters
+in either order. The probability of this event is
+$4/(M d^2)$. It is visible from $C$. Its conditional
+exterior is iid and public, its position uniform, and
+$p(C)=1/2$. Here $B_0$ indicates the order of the
+two letters. Any predictor for the fixed swap game
+can be used on this event, giving its excess times
+$4/(M d^2)$ as improvement by outputting zero off
+the event. The \swapth{} proves the converse.
+
+\section{A protected initial interval}
+We need the following independent fact about the actual
+$T$-step walk. Take $m\ge5$ data gates with different
+targets $t_i$, controls disjoint from all targets,
+and otherwise arbitrary overlaps among controls.
+Their products are unchanged by any reordering.
+Number these gates once, independently of the order
+in which they appear. Put $\ell=2m$ and
+\[
+             b=10^7\ell^6,\qquad
+             S=10^4 w\ell^6.
+\]
+Assume that $S<T$ and $\ell+b+4\le M$.
+After the first $m$ data slots take a fixed list
+of $m+b$ gates
+\[
+   J_i=T(t_i,k_{i+1}\to k_i)\quad(1\le i\le m),
+   \qquad
+   J_i=T(q_i,k_{i+1}\to k_i)\quad(m<i\le m+b)
+\]
+using mutually distinct new $k_i,q_i$, also distinct
+from all data wires. All remaining slots may contain
+an arbitrary word $W$.
+
+\begin{lemma}\label{mix}
+For every fixed $W$, any two initial orders of the
+data have full terminal laws at variation distance at
+most $e^{-\ell^2}$, for all sufficiently large $m$.
+\end{lemma}
+All bounds allow increasing $n$ polynomially in $m$.
+Using distinct wires throughout the fixed list simplifies
+the local product check.
+
+\newpage
+\section{The part that can move}
+Consider first the initial $\ell+b$ positions in
+isolation. On their gate events put the partial order
+\[
+       J_1<\cdots<J_{m+b},\qquad d_i<J_i\quad(1\le i\le m),
+\]
+where $d_i$ is the data event with target $t_i$.
+The first $\ell$ positions can realize every extension
+on $d_1,\ldots,d_m,J_1,\ldots,J_m$. The remaining
+$b$ positions are fixed in every extension.
+
+A four-slot proposal entirely in the isolated part
+is exactly a uniform extension update on its four
+events. We recall the argument of the
+\href[page=4]{majority.pdf}{mobile segment proof}.
+All incomparable pairs commute. In any extension,
+the four distinct targets in a window change as functions.
+For each target its total toggle, as a multilinear
+Boolean polynomial on the original input bits, contains
+a unique quadratic term, the product of its two original
+controls, and no lower terms. For data gates this is
+immediate. For $J_i$ the first control is unchanged
+because any $d_i$ in the window executes later. The
+second control may have been toggled by $J_{i+1}$
+using fresh chain wires and a different first control.
+Substitution from right to left verifies the claim.
+
+Every alternative uses these four targets exactly
+once. For alternative controls $s,t$ the toggle
+must have the form $(X_s+\delta_s)(X_t+\delta_t)$,
+where $\delta_j$ is zero or the final toggle of
+target $j$ in the window if already executed. Each
+toggle is independent of its own target, with no
+terms below degree two. Restricting to inputs
+supported on $s,t$ forces the quadratic coefficient
+of $X_sX_t$ to be one. Thus the original controls
+are forced. For every intended pair its two possible
+control changes depend on neither of the two controls,
+by the disjoint data targets and the oriented chain.
+Comparing the coefficients of $X_s$ and $X_t$ with
+the other variables free determines which changes
+occurred, hence all the required orders. This proves
+the local update rule even with arbitrarily many
+other wires available.
+
+\newpage
+\section{Two time estimates}
+Call a scheduled start internal if it is in $[1,\ell]$.
+Sample a uniform start even on a hold. The ideal internal
+chain chooses such a start uniformly, independently
+holds with probability $1/2$, otherwise uses the
+extension update just proved, with the three following
+fixed gates available. Its stationary law is uniform
+on the extensions of the $\ell$ events. It has gap at
+least $1/(48\ell^3)$. Indeed an allowed adjacent swap
+has probability at least $1/(48\ell)$, using a window
+starting at that pair. The
+\href[page=8]{majority.pdf}{weighted adjacent chain}
+has gap at least $\ell^{-3}$ and gives each such swap
+probability at most $1/\ell$ by its displayed weights.
+Compare Dirichlet forms. All chains are lazy.
+
+Of the first $S$ starts, the number $N$ of internal
+ones has binomial mean $10^4\ell^7$. With probability
+at least $1-e^{-1000\ell^7}$ there are at least
+$5000\ell^7$. Conditional on the indicator sequence,
+the ideal internal chain takes $N$ independent
+internal attempts. For the indicated lower bound on $N$
+its distance from uniform is at most
+\[
+        \tfrac12\sqrt{\ell!}\exp(-N/(48\ell^3))
+                             \le e^{-10\ell^2}
+\]
+by the spectral estimate for a finite reversible
+lazy chain, as follows also by expanding a point
+density in an orthonormal eigenbasis.
+
+\paragraph{The exterior.}
+Mark the suffix beyond $\ell+b$ at time zero. Whenever
+a scheduled window meets this marked suffix, extend
+the mark to include the whole window and everything
+after it. To extend left the start must be one of
+at most three positions and extends by at most three.
+Reaching the first three fixed gates after $\ell$
+requires at least $h=\lfloor b/4\rfloor$ extensions.
+A union bound over the times of the first $h$ gives
+\[
+          \binom Sh(3/w)^h\le
+                (3eS/(hw))^h\le e^{-h}.
+\]
+This bound concerns the entire schedule, regardless
+of the gates or their redraws.
+\newpage
+\begin{proof}[Proof of Lemma~\ref{mix}]
+Simulate an idealized process until time $S$. Internal
+starts run on the $\ell$ mobile slots with the fixed
+three followers, and never write outside. The other
+starts use just the exterior beyond $\ell$ and its
+actual contents. These two processes are independent
+conditional on the internal indicator sequence, since
+each start is then uniform in its own set with independent
+hold and redraw randomness. The exterior trajectory has
+the same conditional law for both data orders.
+
+Until the mark reaches the first three followers this
+simulation agrees with the physical process, by induction.
+An external window disjoint from the mark is a piece of
+the rigid chain. An internal proposal has the indicated
+extension law and leaves the followers unchanged. All
+other windows meeting the mark are entirely exterior.
+
+Thus at time $S$ each physical law has variation distance
+at most $e^{-h}+e^{-1000\ell^7}+e^{-10\ell^2}$ from one
+common law. This law samples the indicator sequence,
+runs the exterior, and fills the mobile slots by a
+uniform extension. We have used the unconditional
+probability of a bad mark event, without conditioning
+the internal starts on avoiding it. The triangle
+inequality and contraction under the remaining
+$T-S$ actual attempts prove the lemma.
+\end{proof}
+
+\section{A hard prediction even with the whole terminal}
+From the \ord{3}{two-control comparison} use the data
+orders $P,Q,S_0,A,B$ of length $m=2p+3$. Here $S_0$
+is the joining gate and $A,B$ are the two disjoint
+maximal events. Every other event precedes at least
+one of them. Use a wire renaming making $A=g$. Choose
+the canonical interval to be precisely these first $m$
+slots. Its wire record permits exactly the data orders
+of that comparison. The exterior includes the fixed
+$J$ list followed by $W$.
+
+Under this conditioning the genuine label is equivalent
+to $B$ preceding $A$. By the \ord{4}{counting formula},
+the sign of $p(C)-1/2$ is the sign of the prescribed
+majority comparison after exchanging the two input
+systems if necessary. Its absolute margin is at least
+\[
+                        \eta_p=\frac{1}{64(p+1)^2(p!)^2}.
+\]
+\newpage
+Let a given predictor have regret $r$ against
+the optimal forecast of the actual label $B_0$
+from $(C,Y)$. The event that the cuts and the
+interval record are the specified ones and the
+exterior begins with this particular chain has
+probability at least
+\[
+                \beta=\binom M2^{-1}d^{-(\ell+b)} .
+\]
+An explicit ordering in the first $m$ slots suffices
+for this lower bound. On this event $W$ is iid and
+the hidden order is uniform in its record. Conditional
+regret averaged over this event is at most $r/\beta$,
+since conditional regret given $(C,Y)$ is nonnegative.
+
+To answer the original majority instance, sample $W$
+and compute $Y$ by an ordinary run from a single
+\emph{chosen} compatible ordering followed by the
+prescribed exterior. Give the predictor $C,Y$.
+For any true hidden order the law of this simulated
+$Y$ differs by at most $\tau=e^{-\ell^2}$ from the
+actual one by Lemma~\ref{mix}. Thus, averaged also
+over $W$, replacing the actual $Y$ by the one simulated
+independently of the hidden order changes the success
+of any rule by at most $\tau$.
+
+The prior majority rule ignoring $Y$ is an admissible
+competitor for the unrestricted optimum. After the
+replacement its success is unchanged. For the simulated
+independent $Y$, every error of the predictor relative
+to the prior majority answer costs exactly $2|p(C)-1/2|$
+in success against $B_0$. Consequently the error
+probability for the majority reduction is at most
+\[
+                   \frac{r/\beta+\tau}{2\eta_p}
+\]
+plus a negligible implementation allowance. The order
+of these estimates matters. The mixing error is paid
+after conditioning on the prefix, so it is compared
+only to the counting margin.
+
+\newpage
+Take $n$ sufficiently large and even, polynomial in
+the original input bound. In addition to fitting the
+chain wires and the time budget require
+$(\ell+b)\log n=o(n^\gamma)$, which is possible for
+any fixed $\gamma>0$. For $r\le2^{-n^\gamma}$ the
+error is less than $1/4$ at large sizes. Bounded $p$
+can be handled by direct counting. Use capped rejection
+for all finite choices at overall error $2^{-n^2}$.
+The \ord{8}{usual amplification and coin fixing}
+give part 2 of Theorem~\ref{top}. The proof also gives
+the corresponding uniform randomized conclusion and
+the quantum bounded-error versions.
+
+\section{What can be inferred from this result?}
+The same public observation supports two benchmarks.
+For $D$ write
+\[
+ u(D)=\Pr[D(C,Y)=B_0],\qquad
+ v(D)=\Pr[D(C,Y)=\widetilde B] .
+\]
+Then the unconditional reduction concerns
+$\max_{\rm all}u-u(D)$, while the security question
+concerns $u(D)-v(D)$. The sum of those two quantities
+is $\max_{\rm all}u-v(D)$, which depends on the prior
+quality of the particular rule. A large value of the
+first quantity is compatible with many values of the
+second.
+
+In the hard examples of this proof,
+$|u(D)-v(D)|\le 2e^{-\ell^2}$ even for an unbounded
+observer after conditioning on the protected records.
+Indeed both laws are within $e^{-\ell^2}$ of the
+independent-terminal experiment. Thus a proof of
+conditional security still has to address the other
+parts of the iid law. The local mixing argument
+does not give a mixing theorem for the ordinary
+full product fiber.
+
+\status{Dependencies}
+The hidden-label equivalence uses the earlier disjoint
+swap theorem. The counting lower bound uses the
+\href{single.pdf}{single ratio-comparison reduction}
+and the two elementary local kernel lemmas cited here.
+Both conclusions are for mathematical review.
+\end{document}
