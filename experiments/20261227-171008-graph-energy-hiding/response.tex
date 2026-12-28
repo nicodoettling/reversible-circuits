@@ -1,0 +1,223 @@
+\input{preamble}
+\newcommand{\shorttitle}{Counting from a single update at stretched precision}
+\newcommand{\gate}[3]{[#1\,;\,#2,#3]}
+\newcommand{\PP}{\mathsf{\#P}}
+\renewcommand{\Cap}{\mathcal C}
+\newcommand{\LE}{\mathcal L}
+\newcommand{\markp}{\theta}
+\newcommand{\one}{\mathbf1}
+\newcommand{\calQ}{\mathcal Q}
+\newcommand{\cutoff}{J}
+\newcommand{\filt}{p_m}
+\newcommand{\DD}{\mathscr D}
+\begin{document}
+\heading{Counting graph orders from a marked update}
+{A worst-case reduction at every fixed stretched exponential accuracy}
+
+\boxnote{Take the actual posterior of the hidden arm in B, with
+both words and the mark public, at the exact prescribed time.
+For every fixed $\xi>0$, estimating this number to additive
+$2^{-n^\xi}$ on all supported triples is $\PP$-hard under
+polynomial-time oracle reductions. The proof works with
+typical graph orders on each of a particular family of
+components. A moving gate enters the graph at one end of a
+long interval. The available orders in that part change the
+boundary condition for diffusion. We show how to read their
+number from conditional probabilities far away.}
+
+\paragraph{Scope.}
+The circuit preparation in B is iid. Every query here belongs
+to its support, but the proof prescribes a rare component.
+Also, a weak prediction on average need not approximate
+a posterior. These are separate missing implications. The
+readable quantity here is a normalized probability. A
+calculation using the unnormalized probability of a
+specified word could simply retain the number of possible
+orders in its denominator.
+
+\section{The question and the reduction}
+Let $n\ge26$ be even,
+$d=n\binom{n-1}{2}$, $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+A letter $\gate tab$ toggles target $t$ by the product of
+unordered controls $a,b$, with all names distinct.
+A product acts rightmost first on all inputs. Lists for the
+construction are in execution order, so reverse them and
+replace each start $i$ by $w+1-i$ in written products.
+At a nonwrapping start $i$, $R_i$ samples four consecutive
+letters uniformly at their old product, self included. Put
+\[
+           H=\sum_i(\mathrm{Id}-R_i),\qquad
+           K=\mathrm{Id}-H/(2w).
+\]
+Thus $K$ holds with probability $1/2$ and otherwise performs
+a refill at a uniform start. Draw $X$ iid uniform on $d^M$
+words and $I$ uniform in $[w]$ independently. A fair bit
+chooses $Y$ after $T$ ordinary attempts from $X$ or from
+a compulsory $R_I X$. The posterior for the first choice is
+\begin{equation}\label{eq:odds}
+    \markp(x,i,y)=\frac{K^T(x,y)}
+                    {K^T(x,y)+(R_iK^T)(x,y)} .
+\end{equation}
+
+\begin{theorem}\label{th:main}
+Fix $\xi>0$. An oracle giving $\markp$ to additive
+$2^{-n^\xi}$ whenever both terms in the denominator
+are positive suffices to compute every $\PP$ function
+in polynomial time. This holds on the following restriction.
+\begin{enumerate}
+\item All questions for one graph and interval size lie in a
+single component. Both endpoints differ by commuting swaps
+and the marked class just repositions one letter.
+\item On each such component there are queries with
+$|\markp-1/2|\ge c/M$ for a fixed $c>0$.
+\item A randomized reduction with success at least $2/3$
+also suffices if the oracle is accurate with failure probability
+at most $M^{-7}$ under the actual marked experiment conditioned
+on each constructed component. This probability may include
+the oracle's own randomness.
+\end{enumerate}
+\end{theorem}
+
+The graph input is the number of linear extensions of a simple
+graph incidence poset, with vertices before incident edges.
+We use \href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v27i4p48/pdf/\#page=2}
+{Dittmer and Pak, Theorem 2 and Section 3.1}.
+The hard instances there are simple and reversing each
+extension converts the precedence convention. The reduction
+will compute the ratio of counts before and after deleting an
+edge. Section~\ref{s:read} gives the final arithmetic.
+
+\paragraph{Why the ratio can be measured.}
+In the first part of the word there are $L_+$ orders when
+the moving letter is among the graph gates. When it is past
+a guard there are $N$ possible positions, each with $L$
+orders. Write $h=L_+/L$. The number of states is $L(N+h)$.
+In equilibrium the local conditional probabilities would
+be exactly uniform and the ratio would disappear.
+Instead we measure a small time-dependent variation of
+these probabilities. Its slowest nonconstant mode approaches
+a cosine on the interval. Total mean zero forces its integral
+over the interval to balance its sum over the graph part.
+To resolve $h$ to the precision needed for integer recovery,
+we use multiple interval lengths and prove analyticity
+of a boundary response near eigenvalue zero.
+
+\section{From one graph edge to a mobile letter}\label{s:layout}
+Let the graph have no isolated vertices. Pick an edge
+$e=\{v_0,v_1\}$ with both degrees at least two. Write
+$l=|V|+|E|-1$ and let $\LE$ denote the extensions of the
+poset for the graph without $e$. Let $\Cap$ denote the
+extensions with $e$. In particular
+\[
+                 L=|\LE|,\qquad L_+=|\Cap|,
+                 \qquad 1\le h=L_+/L\le l+1 .
+\]
+For the last inequality remove $e$ and remember its slot.
+Appending $e$ gives the lower bound. We work for sufficiently
+large $l$. Choose a rational constant $\rho>0$ sufficiently
+small, fixed below, and a width $n$ equal to the next even
+integer at least $l^D$ for a fixed integer
+\[
+                   D>100+100/\xi .
+\]
+Use any integer $N\in[\rho M,2\rho M]$, with $2\rho<1/2$.
+
+Use private names except where identified and the following
+letters:
+\[
+ U_v=\gate{x_v}{a_v}{b_v},\qquad
+ C_{uv}=\gate z{x_u}{x_v}\quad(\{u,v\}\ne e),\qquad
+ A=\gate a{x_{v_0}}{x_{v_1}},\qquad B=\gate t z b.
+\]
+Use one $C$ per remaining edge. Write the $l$ gates $U,C$
+in any order $u\in\LE$, then the guard $B$. Follow with
+a fixed sequence of ordinary gates. Each reads the preceding
+target, starting with $t$, and one more input. Use a cycle
+of 16 names for the targets and a separate cycle of 16 names
+for the additional inputs. At ordinary gate number $N$
+replace that additional input by $a$. Insert $A$ anywhere
+after its two vertices and before that gate, and finish the
+ordinary sequence so that there are exactly $M$ slots.
+All required names fit. The ordinary sequence with its
+one modified input will be called the tail.
+
+\begin{lemma}\label{l:shape}
+The component of this word is the disjoint union
+\[
+                 \Cap\ \sqcup\ (\LE\times[N]).
+\]
+In $\Cap$ the moving gate $A$ comes before $B$. In
+$(u,j)$ it comes after $B$ and $j-1$ ordinary gates.
+Every window is a uniform reordering of the covered
+occurrences subject to these precedences. A reordering
+may pass the guard. On $j\ge 8$, $H$ acts as the sum of
+the graph generator $G$ on $\LE$ and the scalar generator
+$U$ on $[N]$. Here $G$ sums the residual projections
+on the extension, including partial windows at its right
+end adjoining the guard. The generator $U$ is the sum
+of identity minus uniform averaging on the intersection
+of $[N]$ with every four-slot window, acting as zero
+outside that intersection.
+\end{lemma}
+\begin{proof}
+For the graph, guard and first few ordinary letters,
+including $A$ when present, all control pairs differ,
+the directed dependency graph is acyclic and each input
+with ones exactly at a control pair changes just the
+indicated target. Indeed any secondary firing requires
+another vertex bit or a fresh input. By
+\href{native.pdf}{Lemma 1 of the recognition proof}
+the product alone forces the multiset at that length.
+The argument also applies directly to any four-letter
+sublist there. For clarity, two initial ones force the
+first firing to use that control pair. With exactly
+one occurrence per pair, the last erroneous target
+in an alternative execution cannot be corrected later,
+since a later change there would require a cycle of
+intended dependencies.
+
+Cubic coefficients in the squarefree output corrections
+fix exactly the required comparisons. In a correction
+at $z$ or $a$, the coefficient of $a_v b_v x_u$
+records whether the gate for vertex $v$ was before the
+gate for edge $\{v,u\}$. In the correction at $t$,
+the coefficient of $b x_u x_v$ records whether the
+corresponding $C$ was before $B$. Each vertex has
+a remaining incident edge, so all $U,C$ precede $B$.
+For consecutive ordinary letters the two controls of
+the predecessor times the other input of the successor
+record their order. The same applies just after the guard.
+
+Further along, every local window uses a nonrepeating
+portion of the cycles. It satisfies the same three
+multiset conditions. Even if $A$ is present, the two
+controls of $A$ are separate from the ordinary letters.
+At the modified gate the coefficient on these two controls
+times the preceding target's original bit records the order
+with $A$. All undeclared comparisons are between commuting
+letters. These arguments can be made in each window
+by itself, since equality of window products is equivalent
+to equality of the whole products with the same exterior.
+There are no other possible refills. Conversely any
+linear extension of the specified comparisons can be
+obtained by adjacent exchanges of incomparable gates,
+bringing its next desired gate forward. These are
+commuting swaps and each fits within a four-slot window.
+For $j\ge8$ no window can meet both the graph gates and
+$A$, which gives the last assertion.
+\end{proof}
+
+All estimates below use counting measure divided by $L$
+on this component, denoted by $\nu$. Its total mass is
+$N+h$. For a function $f$ put
+\[
+          m_j(f)=L^{-1}\sum_{u\in\LE} f(u,j),\qquad
+          \mathcal E(f)=\langle f,H f\rangle_\nu .
+\]
+In particular a constant function one has mean one
+on each position. The local rules on the graph side
+of a cut far from the modified gate are independent of
+$N$, apart from zero generator terms.
+\input{response-spectrum}
+\input{response-reading}
+\end{document}

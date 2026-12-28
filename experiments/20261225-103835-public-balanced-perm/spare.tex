@@ -1,0 +1,196 @@
+\input{preamble}
+\newcommand{\shorttitle}{The spare half of a permutation}
+\newcommand{\num}{\mathcal N}
+\newcommand{\D}{\Delta}
+\newcommand{\outp}{\mathcal B}
+\newcommand{\Perm}{\mathfrak S}
+\newcommand{\I}{\mathbf 1}
+\begin{document}
+\heading{Why an extra branch is hard to remove}{An unconditional lower bound for a natural order conversion}
+
+\status{Question}
+The \href[page=6]{order.pdf}{paired construction} lets us compose with
+an arbitrary efficiently invertible reordering $\Gamma$ when
+a second branch uses its inverse. Could we take an ordinary
+permutation on twice the domain, keep all inputs of the
+desired smaller permutation, and transfer that composition
+just to the first branch?
+
+Here is a precise version. Put $D=\{0,1\}\times[N]$ with
+$N=2^m$. Take a uniformly random permutation $P$ of $D$.
+Permit any computation between queries to $P$ and $P^{-1}$.
+At each $x\in[N]$ use at most $q$ calls to compute $B_P(x)\in[N]$.
+The desired equation on the entire function is
+\begin{equation}\label{cov}
+     B_{\D_\Gamma P}=\Gamma B_P,\qquad
+     \D_\Gamma(0,x)=(0,\Gamma x),\quad
+     \D_\Gamma(1,x)=(1,\Gamma^{-1}x).
+\end{equation}
+This is the equality that would let one use the doubled
+permutation as a smaller one after changing the output order.
+
+\boxnote{If \eqref{cov} holds exactly for all $P$, even just
+for transpositions and three-cycles $\Gamma$, then
+\[
+           \Pr_P[B_P\text{ is a permutation}]
+                      \ \le\ \frac{2(q+1)}{N+1}.
+\]
+Thus a polynomial number of calls in $m$ cannot give
+the required exact permutation with noticeable probability.
+The proof also permits fixed shared advice and random coins
+independent of $P$, with covariance for each fixing.}
+
+An approximate version appears on page 4. This is a general
+lower bound on a mathematical conversion. It does not exclude
+methods using a special key representation, changing the
+programs differently on the two branches, or proving a
+distributional statement without the covariance equation.
+
+\newpage
+\section{An enumeration bound from one missing point}
+For a subset $A\subseteq D$ of size $N$, suppose an
+algorithm given $x\in[N]$ and oracle access to membership
+in $A$ tries to enumerate $A$ bijectively. Permit $q\ge1$ queries
+per input, with shared randomness independent of $A$.
+For uniformly chosen $A$, success on the whole enumeration
+has probability at most $2q/(N+1)$.
+
+Indeed fix the coins. Choose a uniform $(N-1)$-set $A_-$.
+Run the algorithm on that oracle at every argument, with
+the specified query cap on off-promise inputs as well.
+Either one output is outside $A_-$, or two arguments have
+the same output. Fix one such witness. At most $2q$
+positions are read in its transcripts. Add one uniform point
+$j$ of $D\setminus A_-$ to the set. If the witness uses a
+point outside $A_-$, adding that particular point can also
+repair it without a query. Thus in general the bound is
+$(2q+1)/(N+1)$, or more precisely
+\[
+              \frac{\max(2q,q+1)}{N+1}.
+\]
+For $q\ge1$ this is the stated bound. At $q=0$ use
+$1/(N+1)$ as the upper bound. An output required to be
+a queried positive point never needs the extra exception.
+The new set is uniform. The witness was chosen before $j$,
+so there is no union bound over the $N$ arguments.
+
+\section{What the extra inverse queries can reveal}
+For a doubled permutation define
+\[
+        A_P=P^{-1}(\{0\}\times[N]),\qquad
+        g_P(x)=P^{-1}(0,B_P(x)).
+\]
+Then $g_P$ is a bijection onto $A_P$ exactly when $B_P$ is
+a permutation. Each evaluation takes at most $r=q+1$ calls
+and includes a known positive point as its output.
+The covariance equation implies
+$g_{\D_\Gamma P}=g_P$.
+
+The allowed paired transformations generate all independent
+permutations of the two output halves having equal signs.
+To check this, paired transpositions generate every diagonal
+pair $(\alpha,\alpha)$. For any three-cycle $c$, combining
+$(c,c^{-1})$ with $(c^{-1},c^{-1})$ gives $(\id,c)$.
+Every even permutation is a product of three-cycles. Group
+an even number of transpositions in pairs, using at most two
+three-cycles per pair by inserting a repeated transposition
+sharing a point with each of two disjoint transpositions.
+
+
+\newpage
+\section{An exact obstruction even with both directions}
+It follows that $g_P$ is identical for all $P$ with a given
+$A_P$ and given permutation sign. Indeed the change between
+any two such $P$ preserves the two output halves, and its
+two restrictions have equal signs. We can now use different
+oracle completions at different arguments.
+
+\begin{proof}[Proof of the bound on page 1]
+The assertion is trivial if $2r\ge N+1$, so assume $r<(N+1)/2$
+and $N\ge4$. For $N=2$ the case $q=0$ cannot be covariant,
+since swapping the two points has no fixed output.
+Fix a sign. Choose $A_-$ as before and independently simulate
+each input of $g$ on a partial table built for that input
+alone. Always maintain a partial bijection sending members
+of $A_-$ to the first half and nonmembers to the second.
+On a new forward query choose any unused output of the
+specified half. On a new inverse query choose any unused
+input of the corresponding type. Repeated queries are consistent.
+There is room as at most $r$ entries are assigned per input.
+
+The last query ensures that each simulated output belongs to
+$A_-$. Thus two inputs have the same simulated output.
+Fix such a pair and add a uniform point $j$ outside $A_-$.
+Except with probability $2r/(N+1)$ it is absent from both
+transcripts, counting inputs in either query direction.
+
+For each of those two inputs separately, the partial table
+now extends to a permutation with $A_P=A_-\cup\{j\}$ and
+the specified sign. The numbers of unused inputs and outputs
+agree in the two classes. At least two positions remain free
+in one class, allowing either sign by a transposition.
+Therefore for each input some valid completion produces its
+simulated output. Invariance makes the two outputs coincide
+for \emph{every} such completion, including a common random
+one. Hence the extracted map fails to be a permutation.
+
+The augmented set is uniform. Given it, either sign has
+equal probability for a uniform $P$. Averaging proves the bound.
+\end{proof}
+The argument does not require the simulated transcripts for
+the two selected inputs to coexist in a single permutation.
+Independence of the enumeration from the completion is
+exactly what makes this possible.
+
+
+\newpage
+\section{Approximate covariance}
+For $N\ge4$ and $r=q+1\le N/2$, suppose for each argument
+$x$ and each paired transposition or three-cycle the equality
+\eqref{cov} at $x$ fails with probability at most $\delta$
+over the uniform permutation and any common randomness.
+Then
+\[
+           \Pr[B_P\text{ is a permutation}]
+              \ \le\ \frac{2r}{N+1}+8N^2\delta.
+\]
+
+\begin{proof}
+A pair $(\alpha,\beta)$ of equal signs is a product of at
+most $4N$ allowed paired generators. Use at most $N$
+transpositions for $(\alpha,\alpha)$, then at most $N$
+three-cycles on the second side, each costing three generators.
+Consequently if $P,P'$ are independent conditional on a common
+uniform $A$ and common random sign, then for any fixed $x$
+\[
+                    \Pr[g_P(x)\ne g_{P'}(x)]\le4N\delta.
+\]
+Indeed sample $P$ uniformly and multiply on the left by
+an independent uniform equal-sign pair. Along its fixed
+decomposition every intermediate permutation is marginally
+uniform. Keep the same random tape of the conversion throughout.
+
+In the missing-point proof make all fresh legal choices
+uniformly, using separate simulations per input. Given
+$A_-,j$ and the sign, compare one simulated transcript
+avoiding $j$ to that of a random genuine completion on
+$A=A_-\cup\{j\}$ of that sign. Parity does not affect partial
+tables of this size. For forward queries the conditional
+probabilities agree. For a fresh inverse query to the first
+half, after $a$ pairs there, the ratio of simulated to genuine
+probabilities is $(N-a)/(N-1-a)$. For the other half it is
+at most one. The total ratio is at most $N/(N-r)\le2$
+by telescoping. This comparison concerns the unconditioned
+mass of transcripts avoiding $j$.
+
+Take a random reference completion $P$ independent of the
+simulations given $A_-,j$ and sign. For each fixed input the
+probability its simulation avoids $j$ and disagrees with $g_P$
+is at most $8N\delta$ by the ratio bound and the preceding
+comparison, averaging over $A$ and sign. Union bound over all
+inputs. The selected pair avoids $j$ except with probability
+$2r/(N+1)$. Outside the two exceptional events its equal
+outputs force a collision for the common reference completion.
+This proves the claim.
+\end{proof}
+\end{document}

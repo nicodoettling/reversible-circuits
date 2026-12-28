@@ -1,0 +1,463 @@
+\input{preamble}
+\newcommand{\shorttitle}{Random sections throughout the moving interval}
+\newcommand{\cp}{\mathsf{\#P}}
+\newcommand{\one}{\mathbf1}
+\newcommand{\gate}[3]{[#1\,;\,#2,#3]}
+\begin{document}
+\heading{Keeping a graph signal in almost entirely random letters}
+{An exact projection and a sublinear loss of initial entropy}
+
+\boxnote{One can replace the long forced path of the graph
+proofs by sections filled with random gates. A mobile gate
+moves through the actual sections, even when a step changes
+its position and the order inside a section together.
+The projected graph chain is unchanged. The cost in initial
+min-entropy drops from $O(M)$ to
+$O(Mn^{-1/4}\ln^2 n)$ nats. The joint law of the two words
+is still very different from an iid preparation followed by
+the walk.}
+
+\section{Results}
+Use even $n\ge26$, positive Toffolis $\gate t a b$ with
+distinct target $t$ and distinct unordered controls $a,b$,
+$d=n\binom{n-1}{2}$, $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+The product acts rightmost first on the whole cube.
+Layouts below are in execution order. Each ordinary
+attempt holds with probability half and otherwise chooses
+a uniform nonwrapping window of length four and refills
+uniformly among all ordered lists of the same product,
+including self. The second arm prepends a compulsory
+refill at the specified mark. Define
+\[
+                        E_n=M n^{-1/4}\ln^2 n .
+\]
+
+\begin{theorem}\label{t}
+The public instance theorems for
+\href{before.pdf}{weak arm prediction} and
+\href{gain.pdf}{weak work extraction} hold with a
+different efficiently preparable layout having
+\begin{equation}\label{eq:bounds}
+      \max_x\Pr[X=x\mid p]\le e^{C E_n}d^{-M},
+   \qquad
+      \max_y\Pr[Y=y\mid X=x,p,\text{arm}]\le(C/n)^M
+\end{equation}
+in the ideal laws, uniformly at all sufficiently large
+widths and supported inputs. Here $p$ includes the graph,
+edge, length and profile. All their original choices
+of $D>200$, $N$, mark, controller or observer and clock
+apply. In particular every terminal is retained.
+
+For either single word, read any fixed pattern of $s$
+distinct positions translated by a uniformly random
+cyclic shift. Include the shift. The variation distance
+from the same shift and iid letters is at most
+\[
+                         C\sqrt{s\,n^{-1/4}\ln^2 n}.
+\]
+This bound is conditional on the public instance.
+It holds for an interval as well as a scattered pattern.
+\end{theorem}
+
+\begin{theorem}\label{t:iid}
+In the original iid marked experiment, with uniform
+independent mark, consider the ordinary-arm posterior
+on the full observation or the optimal work of the
+least filling as in \href{potential.pdf}{the single-level
+proof}. For every fixed $\xi>0$, a polynomial-time estimate
+of either to absolute error $2^{-n^\xi}$ except with
+probability at most $e^{-C E_n}$ for a sufficiently large
+constant $C$, eventually at every even width, would put
+all $\cp$ functions in randomized polynomial time.
+Nonuniform estimates permit advice in the conclusion.
+\end{theorem}
+
+This improves the failure threshold $e^{-C M}$ in
+\href{volume.pdf}{the original large-spread argument}.
+It still requires a much stronger guarantee than the
+mean advantage in B.
+
+\section{Designing a random section}
+Put $q=\lceil n^{3/4}\rceil$ and
+$b=\lfloor n^{5/4}/\ln n\rfloor$. Use efficient roundings,
+for example replacing $\ln n$ by $\lceil\log_2 n\rceil$
+throughout this choice. Reserve the graph names and
+a constant number of names for forced connections, plus
+six disjoint lists $z_i,p_i,t_i,w_i,a_i,c_i$ indexed by
+$0\le i<q$. The remaining active names form a set of
+size $m=n-6q-O(l+1)$, where $l$ counts the graph letters
+after edge deletion. Thus $m\sim n$. Enumerate these
+active names $x=0,\ldots,m-1$ using this auxiliary
+indexing. Set
+\[
+              i(x)=x\bmod q,\qquad
+           h(x)=(i(x)+\lfloor x/q\rfloor)\bmod q .
+\]
+The pairs $(i(x),h(x))$ are distinct. Each coordinate
+is used at most $\lceil m/q\rceil$ times.
+
+A section has an entry name $r$ and an exit name $v$
+among the reserved names. Use in order the following
+five lists, with their indicated arbitrary fixed
+orders in the four outer lists:
+\[
+\begin{array}{ccl}
+  q&&S_i=\gate{z_i}r{a_i},\\
+  m&&L_x=\gate x{z_{i(x)}}{p_{h(x)}},\\
+  B&&\text{independent uniform gates on the active names},\\
+  m&&R_x=\gate{t_{i(x)}}x{w_{h(x)}},\\
+  q&&V_i=\gate v{t_i}{c_i}.
+\end{array}
+\]
+Here $b\le B\le 2b$ and the middle list is conditioned on
+two tests specified below. Call all other letters in the
+section helpers. Between sections use eight forced gates
+from one exit to the next entry, with each gate reading
+the preceding target and an additional distinct fresh
+reserved control. All intermediate targets are fresh
+within that connection. They may be reused at distant
+connections.
+
+\paragraph{First test.}
+Every nonempty subset of at most four occurrences in the
+section must use at least twice as many names as letters.
+In particular each connected part of such a subset has
+incidence rank at most one. Incidence here is the
+bipartite graph of gates and names. A connected collection
+of $h$ gates using $s$ names has rank $2h+1-s$.
+This test is polynomial time by enumeration.
+
+\begin{lemma}\label{l:prob}
+The first test fails with probability $o(1)$ in the
+unconditioned middle list.
+\end{lemma}
+\begin{proof}
+For the left helpers alone the incidence cycles are
+exactly those of a simple bipartite graph, with edges
+$r z_i$ and $z_{i(x)}p_{h(x)}$. Indeed $a_i$ and $x$
+are private leaves on these triples. The same holds
+on the right. A set of at most three helpers is acyclic
+on each side and four edges give at most one cycle.
+The two sides meet only by identifying $x$ for a pair
+$L_x,R_x$. Two such identifications require all four
+occurrences and can give only one cycle, since each
+side was then a forest. Thus the helper sets all pass.
+Every set of up to three helpers is a forest.
+
+Consider a minimal failing subset with $a$ middle
+letters and $h$ helpers, $a\ge1,\ a+h\le4$.
+It is connected since distinct components have disjoint
+names. If $h=0$ the expected count is at most
+$C B^a n^{-a-1}$, by counting at most $2a-1$
+distinct names in the $3a$ slots. This is $o(1)$
+even for $a=4$.
+
+For $h\ge1$ let the helper forest have $c$ components,
+using $2h+c$ distinct names. At most $2a-c-1$
+new names are possible among the middle letters.
+Given the helpers, their probability is therefore at
+most $C n^{-a-c-1}$, or zero when that allowance
+is negative. This is the bound obtained by specifying
+at most $2a-c-1$ names from $m$ and the remaining uses
+from a bounded set. We spell out the count of possible
+helpers to handle the high-degree roots $r,v$.
+
+Every helper component must meet the active names.
+For $h=1$ there are $O(n)$ choices. For $h=2,c=2$
+there are $O(n^2)$ choices. For $h=2,c=1$ at least
+one leaf letter $L_x$ or $R_x$ occurs. It has only
+$O(n^{1/4})$ possible neighbors, giving $O(n^{5/4})$
+choices. For $h=3$ we have $a=1$, so $c=1$ is necessary
+and the middle triple must use three active names
+already present. Thus all three helpers are leaf
+letters. Their connected choices number at most
+$O(n^{3/2})$ by the same degree bound. In all cases
+the count is at most $C n^{c+(h-c)/4}$. The resulting
+expectation is bounded by
+\[
+   C B^a n^{-a-c-1}n^{c+(h-c)/4}
+                \le C n^{-1+(a+h-c)/4}=o(1) .
+\]
+This proves the lemma.
+\end{proof}
+
+\paragraph{Second test.}
+Split the $B$ middle letters into consecutive groups
+of size $\lfloor m/64\rfloor$ with a possible final
+remainder. Inside each group join letters sharing
+any name. Require
+\[
+              \sum_{\text{all components }C}|C|^2
+                         \le 8B .
+\]
+For a fixed letter the expected size of its component
+is at most $\sum_{j\ge0}(9/64)^j<2$. Indeed expose
+a specified path through distinct independent letters.
+Each new letter meets its predecessor with probability
+at most $9/m$, and there are at most $(m/64)^j$
+such paths of length $j$. Sum over starting letters
+and apply Markov's inequality. Both tests together
+therefore pass with probability at least $1/2$ eventually.
+Sample each section separately by rejection. Polynomial
+cutoffs and surplus bits suffice for exponentially small
+variation error over the whole word.
+
+\section{Why the actual four-letter chain projects exactly}
+\begin{lemma}\label{l:tr}
+For a list such that each connected part has incidence
+rank at most one, the entire equal-length product fiber
+consists of its commuting orders. Competitors may use
+arbitrary names.
+\end{lemma}
+\begin{proof}
+By the \href{isolate.pdf}{pinning proof}, on such a
+list the weight-two corrections recover all gates,
+connect the names of each component and do not join
+components. All used names are essential. The order of
+noncommuting pairs is determined. It remains to rule
+out competitors of higher rank.
+
+Each original connected group must be contained on the
+names of one competing component, since a weight-two
+correction cannot join different components of the
+competitor. A competing component covering groups with
+$k$ original letters altogether uses at least $2k$ names.
+A connected component with $a$ letters uses at most
+$2a+1$ names, so $a\ge k$. Equal total length forces
+equality for each component, and none can be left over.
+All competing components thus have rank at most one.
+The same recovery argument now applies on both sides.
+\end{proof}
+
+All windows within a section, in any allowed commuting
+order, satisfy Lemma~\ref{l:tr}. Those meeting a forced
+link do as well. A link portion is a tree meeting a
+section only at one name. There is room for at most
+one section at such a window. Every middle gate is
+after an $L_x$ writing one of its controls and before
+the $R_x$ reading its target. Also $R_x$ follows $L_x$,
+$S_{i(x)}$ precedes $L_x$ and $V_{i(x)}$ follows $R_x$.
+Every index is used. It follows that all section gates
+lie strictly after the last entry writer and before
+the first exit reader. These are noncommuting comparisons
+in the trace, hence forced in every allowed order.
+
+Now use these sections throughout the long interval of
+\href{response.pdf}{the graph layout}, including the
+part in which the mobile gate $A$ can move. Avoid all
+graph names in the sections, including the three names
+of $A$. The prescribed pin at ordinary gate $N$ and the
+first and last few ordinary gates are unchanged in type.
+Keep fixed forced neighborhoods of at least eight ordinary
+gates on each available side of the graph interface,
+the measurement positions around $j=\lfloor 9N/25\rfloor$
+and the pin. At the outer endpoint keep the original
+five subsequent gates or more. Connections may be extended
+by a bounded number of forced slots with fresh reserved
+names. Use the same sections also beyond the pin.
+The long spans can be filled exactly. Subtract fixed
+interface allowances, then use units whose lengths range
+over all integers between $b+2m+2q+8$ and
+$2b+2m+2q+8$. For sufficiently many units the intervals
+of possible totals overlap consecutively. Each long span
+has length much greater than $b$.
+
+The original proof covers windows meeting the graph
+or pin. In every other window containing $A$, this gate
+is disjoint from all other letters. Lemma~\ref{l:tr}
+gives exactly the allowed orders of the other letters
+with an independent uniform insertion of $A$ into the
+four positions. Even where simultaneous reordering is
+possible, the marginal of $A$ is exact. Deleting $A$
+leaves the same fixed section boundaries in the tail.
+All permitted states communicate by adjacent incomparable
+exchanges. Thus as a set the component is the product
+of the graph component and the individual section traces.
+
+Let $P$ denote the orthogonal projection which averages
+the order in each section given the graph state, including
+the mobile position. Every physical refill preserves
+functions of the graph state alone. In particular its
+restriction there agrees exactly with the corresponding
+original graph projection. By symmetry this subspace and
+its orthogonal complement are invariant. We have proved
+the projection claim for the actual kernel. Independence
+of the simultaneous fine transitions was never required.
+
+\paragraph{Decay on the orthogonal complement.}
+For a fixed graph state use the variance comparison for
+uniform linear extensions of a partial order in
+\href{count.pdf}{Section 3 of the exact posterior proof},
+based on \href{https://www.math.cmu.edu/~af1p/Teaching/MCC17/Papers/linext.pdf\#page=3}
+{Bubley and Dyer, Section 3}. It costs $O(b^2)$
+times the sum of squared adjacent exchanges in one
+section, since a section has $O(b)$ gates. Sum these
+variance bounds using the product of the uniform traces
+at this graph state. An exchange may have $A$ between
+its two occurrences. Leave it in place and swap the
+two other gates within their three consecutive slots.
+This is a legal change at equal product since $A$
+commutes with each. Each exchange, including ordinary
+adjacent ones, can be charged to a containing four-slot
+projection using
+\[
+ |F(x)-F(x')|^2
+       \le 2|F(x)-R_i F(x)|^2+2|F(x')-R_i F(x')|^2 .
+\]
+An exchange is an involution preserving all uniform
+weights, and only a bounded number of possible pairs
+fit a given start. Averaging over graph states therefore
+gives, in the uniform component law,
+\[
+  \|(1-P)F\|_2^2\le C b^2
+      \left\langle F,\sum_i(\mathrm{Id}-R_i)F\right\rangle .
+\]
+No counting factor from the number of sections occurs.
+
+Consequently, if $W$ is the product of the trace sizes
+and $K_{\rm g}$ the projected graph kernel with denominator
+$2w$, the pointwise error for the terminal transition is
+\[
+     \left| K^T((x,s),(y,t))-K_{\rm g}^T(x,y)/W\right|
+       \le e^{-c T/(w b^2)}\le e^{-c' n^{11/2}} .
+\]
+Here $s,t$ index section orders. The estimate uses the
+operator norm on the complement, since the counting
+weights are uniform and $K$ has nonnegative eigenvalues.
+A compulsory refill also preserves the projection.
+The error is negligible even after multiplication by
+$d^M$. The short-time proof in \href{before.pdf}{Lemma 2}
+uses the first two graph modes and a lower bound on
+the rest of the scaled spectrum. Since $N^2/b^2\to\infty$,
+the same bounds apply. Its starting laws, uniform on a
+slice with the graph and section orders randomized, are
+also available using the linear-extension sampler.
+This verifies the dynamical inputs for the weak prediction
+and weak work results, including the second moment proof
+in \href{gain.pdf}{the control theorem}.
+
+\section{Entropy, spreading and the iid accuracy threshold}
+In each group of $r$ middle letters in the second test
+there are at least $r!/\prod_C |C|!$ different orders
+in its trace. Indeed different connected components are
+disjoint and the first test forbids identical gates.
+Keeping the internal orders and interleaving gives
+the stated count. The logarithm of the denominator
+over all groups is at most $8B$ by the second test.
+The complete groups therefore contribute at least
+$B\ln n-O(B+n\ln n)$ in log size for one section.
+Summing, the final partial groups and the $O(n)$
+helpers per section lose $O((M/b)n\ln n)=O(E_n)$.
+This gives
+\[
+                        \ln W\ge M\ln n-O(M).
+\]
+Together with the projected heat bound this proves
+the terminal estimate in \eqref{eq:bounds}.
+
+For the initial word, middle lists have independent
+uniform letters on $d_m=m\binom{m-1}{2}$ possibilities
+before the two tests. The conditioning costs at most
+two in density per section, and
+$\ln(d/d_m)=O((q+l+1)/n)=O(n^{-1/4})$.
+The number of non-middle positions is
+$O(Mn/b+l+1)$, costing at most $O(E_n)$ in lost
+log mass. Fix the initial graph order and position
+if desired. The lists are read directly from the
+unshuffled input, so its maximum atom is at most
+$e^{O(E_n)}d^{-M}$. Uniformization within section traces
+is doubly stochastic. This remains true if several
+possible original lists yield the same trace, since
+each trace is averaged as one whole class. Mixtures
+over graph states preserve the bound. This proves
+\eqref{eq:bounds}. All subsequent attempts and the
+compulsory refill are doubly stochastic as well.
+
+For one of the two words $V$ the entropy deficit from
+iid is at most $C E_n$. Let $J$ be a pattern of $s$
+positions. In the chain rule for the entropy of each
+translate, order the sites by their original linear
+indices. Conditioning on the full preceding prefix
+can only lower each term. Since each site occurs in
+exactly $s$ cyclic translates,
+\[
+      \frac1M\sum_{j=0}^{M-1}
+         \big(s\ln d-H(V_{J+j})\big)
+           \le\frac{s}{M}(M\ln d-H(V)) .
+\]
+This is the relative entropy of the joint observation
+of shift and letters against the iid comparison.
+Pinsker's inequality proves the asserted variation
+bound and completes Theorem~\ref{t}.
+
+\begin{proof}[Proof of Theorem~\ref{t:iid}]
+Choose $n$ just above $l^D$ for fixed integer
+$D>200+200/\xi$. Use the three consecutive measurements
+from \href{binary.pdf}{the binary work proof}, lengths
+between $\lfloor M/l^2\rfloor$ and twice that integer.
+Keep all three marked windows in the same forced
+neighborhood. For the posterior, if $\theta$ is the
+ordinary-arm probability at the first filling and
+there are four fillings, then its conditional mass
+is $\theta/(4(1-\theta))$. The posterior stays bounded
+away from one on these queries. For the work obtain
+this mass from the scalar maximum by
+\href{potential.pdf}{the one-level inversion proof}.
+The absolute error is at most $O(2^{-n^\xi/2})$ on
+a successful query, smaller than the $2^{-l^6}$ scale
+used there.
+
+Choose random admissible sections as above. Independently
+sample uniform orders of each section at the initial and
+terminal words, keeping the desired graph orders and
+positions. The initial density cost relative to iid
+is at most $e^{C_0 E_n}$ even before mixing over graph
+positions. The start costs at most $w$. The prescribed
+interior terminal graph state with uniform section
+orders costs at most $C_1 LN$ by the projected heat
+bound and the normalized graph lower bound in
+\href{binary.pdf}{equation (1) of the binary proof}.
+Both arms satisfy this lower bound, including the
+neighbors in the marked window. These costs are
+absorbed by $e^{C_2 E_n}$. Dropping the initial filling
+for a work query preserves domination.
+
+Hence a sufficiently large $C$ in the hypothesis makes
+the probability of a failed ideal query at most
+$e^{-E_n}$. The additional simulation errors can be
+made arbitrarily small in total. The union bound over
+all lengths and successive graphs is less than $1/3$
+past a constant cutoff. Use the same extrapolation,
+edge reinsertion and small-case counts as in the
+binary proof. This gives the conclusion by
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v27i4p48/pdf/\#page=2}
+{Dittmer and Pak, Theorem 2}.
+\end{proof}
+
+\section{A remaining difference that can be seen}
+The initial and terminal words have nearly full entropy
+per letter. This does not imply computational equivalence
+of the full laws. In this layout every middle list avoids
+the graph names, as do the helpers and ordinary connections.
+Only the prescribed prefix and the pin use those names,
+apart from the moving letter and contact with the guard.
+The physical component therefore has a name of very
+low total frequency. In an iid word any given name
+has mean $3M/n$ occurrences, and a union bound and a
+binomial tail give probability $e^{-\Omega(M/n)}$
+of a name with fewer than $M/n$ occurrences.
+The \href{balance.pdf}{frequency-balanced variant}
+handles literal counts by a different preparation and
+retains a long forced interval. The separate
+\href{combined.pdf}{combined construction} keeps both
+the entropy bound and the gate counts by changing the
+injections and adding short compensation strings.
+
+The \href{shells.jsonl}{small checks} verify all helper
+subsets through size four at nine active alphabet sizes
+or parameter pairs, and directly compare the four
+possible positions of the mobile letter in the
+\href{shells.py}{projection audit}. The smallest choices
+may allow no middle triple. The acceptance and length
+bounds of this proof are asymptotic.
+\end{document}

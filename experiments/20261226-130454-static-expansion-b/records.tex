@@ -1,0 +1,425 @@
+\input{preamble}
+\newcommand{\shorttitle}{One-step uncertainty on wire records}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\tr}{\mathcal R}
+\newcommand{\RR}{\mathcal D}
+\newcommand{\en}{\mathcal E}
+\newcommand{\good}{\mathcal G}
+\newcommand{\hb}{\widetilde K}
+\newcommand{\mm}{\mathsf m}
+\newcommand{\ha}{\mathsf H}
+\begin{document}
+\heading{An assumption about one step on wire records}{Information gained by reweighting versus the cost of one local redraw}
+
+Choose an iid word of $M=2n^4+5$ positive Toffolis on even
+$n\ge26$ wires. The record $\tr$ lists each wire's subsequence
+of letters. In the partial order respecting every such subsequence,
+let $D$ be the maximum number of occurrences incomparable with
+one occurrence. Use words with $D\le D_*=\lceil n^{9/8}\rceil$.
+The discarded probability is stretched exponentially small by
+the \href{order.pdf}{order theorem}.
+
+Join two retained words if they agree outside one nonwrapping
+window of length four and have the same product inside it.
+Take the component $C$ of a sampled retained word and use its
+uniform word law $\mu$. Form a pair of records $(R,S)$ by drawing
+a word from $\mu$, choosing a uniform window and resampling the
+quadruple uniformly at that product among retained completions.
+Write $\pi$ for the record marginal. All multiplicities are real
+word counts. Set $w=M-3$.
+
+\boxnote{\textbf{One sufficient hypothesis.}
+For some $\alpha>0$, eventually at each even width, outside
+components of total conditional mass at most $2^{-n^\alpha}$,
+every randomized circuit of size at most $2^{n^\alpha}$
+on \emph{one record} has acceptance probabilities $s(r)$ satisfying
+\[
+  \boxed{\quad
+  \Ent_\pi(s)\ \le\ n w\,\frac12
+       \E\big(\sqrt{s(R)}-\sqrt{s(S)}\big)^2.\quad}      \tag{1}
+\]
+Here $\Ent_\pi(s)=\E_\pi[s\log(s/\E_\pi s)]$, zero when $s=0$.
+Circuits are classical nonuniform with independent fair bits.
+The circuit may depend on $C$. No lower bound is imposed
+on its overall acceptance probability.}
+
+\status{Rejected as a computational foundation}
+This sufficient condition also gives
+\href{barrier.pdf}{statistical B and the project's collapse
+consequence}. The conditional argument below records how the
+implication works. The premise remains unproved.
+
+\newpage
+\section{A distributional reading of the hypothesis}
+Condition the record law on acceptance. The new distribution
+is $\nu(r)=\pi(r)s(r)/\E_\pi s$ when the denominator is positive.
+Let $P$ denote the one-step joint record law. Bias the first
+endpoint by this likelihood ratio to get $P_1$, and bias
+the second instead to get $P_2$. With squared Hellinger
+distance defined by half the squared distance between
+square-root probability vectors, (1) is precisely
+\[
+                \KL(\nu\|\pi)\le n w\,\ha^2(P_1,P_2).
+\]
+Both sides are unchanged by rescaling the positive weights.
+The left side measures how far the selected population moved.
+The right concerns only the ends of \emph{one} legal edit.
+In particular, for a deterministic circuit selecting mass $p>0$,
+\[
+           \Pr[1_A(R)\ne1_A(S)]\ge
+                          \frac{2p\log(1/p)}{nw}.
+\]
+That special case is weaker than the stated premise.
+For randomized circuits it is the \emph{square root of their
+acceptance probability} that occurs in (1). The circuit is
+never required to compute its own probability. The mathematical
+bound applies even when conditioning on an event too rare to
+sample by rejection.
+
+This is a restricted logarithmic Sobolev inequality on the
+record graph. It concerns a static distribution and one local
+operation. Its scope is specific to the positive Toffoli family.
+The problem remains computational because the weights must
+come from small circuits. There is no invocation of a generic
+one-way function, a compiler, or a worst-case matching identity.
+
+\paragraph{Why a comparison is necessary.}
+Starting the original chain in uniform order at a fixed record
+does not ensure that its order stays uniform conditional on
+each subsequent record. Also a terminal test may use the whole
+initial word as advice. A comparison simply multiplying a
+within-record variance bound by the number of windows would
+lose too much time here. The proof controls all windows at once.
+
+\newpage
+\section{The good graph and the actual time budget}
+Let each gate add $x_a x_b$ to $x_c$ with distinct indices,
+unordered controls and products acting rightmost first. There
+are $d=n\binom{n-1}{2}$ choices. Write $T=M^3$.
+The original kernel $K$ holds with probability $1/2$, otherwise
+choosing a uniform nonwrapping start and a uniform equal-product
+quadruple including self. The original arms publish $(X,I,Y)$,
+where $X$ is iid uniform, $I$ independent uniform on $[w]$,
+and $Y$ follows $T$ attempts either directly from $X$ or after
+one extra compulsory redraw at $I$.
+
+Let $\good$ consist of words obeying the degree cutoff on page 1.
+The proof of the \href[page=10]{order.pdf}{order theorem} with waiting
+parameter $n^{1/8}/(C\log n)$ for a sufficiently large constant
+$C$ gives
+\[
+          b_n=\Pr[X\notin\good]\le
+                   \exp(-\Omega(n^{1/8}/\log n)).
+\]
+Indeed the total allocated length on each side is then at most
+$D_*/2$. Use the restricted refill $\widetilde R_i$ of page 1
+at every start on $\good$, and hold on the complement. Put
+$\hb=\tfrac12\id+\tfrac1{2w}\sum_i\widetilde R_i$.
+The good-set test is polynomial time by reachability in the
+occurrence order. Uniform refills are polynomial in $n$ by
+enumerating $d^4$ quadruples, comparing products on at most
+24 wires and checking the degree condition on each completion.
+A common integer modulus $(d^4)!$ supplies exact uniform
+residues for averaging over circuits.
+
+Every original single-window update preserves the iid word law.
+Couple the original and restricted trials as long as all words
+seen are good. If an original proposal is good keep it, otherwise
+redraw from the restricted fiber. This has the correct restricted
+marginal. The discrepancy probability per arm is at most
+$(T+2)b_n$, including the initial word and the compulsory step.
+A component of the good graph contains every order of each of
+its records, since adjacent swaps of disjoint gates preserve
+goodness and can be embedded in four positions.
+
+\newpage
+\section{A sum of local Hellinger distances}
+The following estimate is the main comparison input.
+Fix a uniform linear extension of any $m$-element poset,
+with maximum incomparability degree at most $D$, and put
+$L=(D+1)^2$. For a four-slot start $i$ let $Z_i$ report the
+unordered ideal preceding the window and the ordered entries
+in the window. Under the uniform law $\mu_0$, take any density
+tilt $\nu_0=f^2\mu_0/\E f^2$. The summed adjacent-pair energy
+$\RR$ is as in the \href[page=2]{order.pdf}{order theorem}.
+
+\begin{theorem}\label{loc}
+With absolute constants, for every $f$ of positive squared norm,
+\[
+    \E f^2\sum_i \ha^2(\nu_{0,Z_i},\mu_{0,Z_i})
+                    \le O(L^3)\RR(f).                    \tag{2}
+\]
+There are no restrictions on computation, the sign of $f$ or
+the density of its support.
+\end{theorem}
+
+\paragraph{Ingredients.}
+We use two proved inputs from \href{order.pdf}{the order note}.
+First, $\Var f\le O(L^2)\RR(f)$. Second, a prefix and a suffix
+separated by $h\ge C_0L$ have joint density within $O(L/h)$ of
+one against their product law, pointwise. The observation $Z_i$
+is determined by the prefix ending at $i+3$ and also by the
+suffix starting at $i$, since the set of preceding elements
+is then the complement of the suffix.
+
+For any marginal the squared Hellinger distance is at most
+the full squared distance
+\[
+              1-\frac{\E|f|}{\sqrt{\E f^2}}
+                              \le\frac{\Var f}{\E f^2}.
+\]
+Marginalization decreases Hellinger distance by Cauchy--Schwarz.
+These estimates prove (2) for $m\le C_1L$ with a sufficiently
+large absolute $C_1$. They would cost $mL^2$ on the whole
+poset. The next step removes this dependence on the length.
+
+\newpage
+\section{Passing from intervals to the whole sum}
+For $m>C_1L$ let $h=\lceil\sqrt{mL}\rceil$.
+Take $k$ uniformly from the integers in $[m/3,2m/3]$.
+Assign each $i\le k$ to the initial interval ending at $k+h+3$
+and the other starts to the final interval beginning at $k+1-h$.
+Fix the exterior $E$ of the assigned interval. Each remaining
+order is a uniform extension of its induced poset conditionally
+under $\mu_0$. With $E$ fixed, $Z_i$ is equivalent to the local
+observation inside that interval, by adding the fixed earlier set
+if needed.
+
+For a left start, write $P=\mu_{0,Z_i}$, $Q=\nu_{0,Z_i}$ and
+$\bar P=\sum_e\nu_{0,E}(e)\mu_{0,Z_i\mid e}$. For $\tau>0$,
+by the triangle inequality and convexity of squared Hellinger,
+\[
+\begin{aligned}
+ \ha^2(Q,P)\ \le\
+ &(1+\tau)\sum_e\nu_{0,E}(e)
+       \ha^2(\nu_{0,Z_i\mid e},\mu_{0,Z_i\mid e})\\
+ &+(1+1/\tau)\ha^2(\bar P,P).
+\end{aligned}
+\]
+The end-to-end bound gives
+\[
+  \left|\frac{\bar P(z)}{P(z)}-1\right|
+  \le \frac{O(L)}{h+k-i}\sum_e|\nu_{0,E}(e)-\mu_{0,E}(e)|.
+\]
+Indeed one can subtract one from each conditional density ratio
+before multiplying by the signed change of exterior probability.
+Use $\|p-q\|_1\le 2\sqrt2\,\ha(p,q)$ and
+$|\sqrt u-1|\le |u-1|$. After summing over the left starts
+and multiplying by $\E f^2$, the second term costs at most
+\[
+        (1+1/\tau) O(L^2/h)\Var f
+                       \le (1+1/\tau) O(L^4/h)\RR(f).
+\]
+The right starts give the same estimate, using the other end.
+
+\newpage
+\section{Solving the recurrence and applying it to refills}
+Multiplying the first term by $\E f^2$ converts the weights
+$\nu_{0,E}(e)$ to $\mu_{0,E}(e)\E[f^2\mid e]$.
+Apply (2) inductively on each interval, allowing the sum over
+all starts it contains. Each interval has length at most $4m/5$
+for $C_1$ sufficiently large. After averaging the split, each
+adjacent pair energy is counted at most $1+O(h/m)$ times.
+Take $\tau=(L/m)^{1/4}$. In units $L^3\RR(f)$ the new constant
+is bounded by the largest child constant times
+$1+O((L/m)^{1/4})$, plus $O((L/m)^{1/4})$. The sum of these
+fourth roots on every branch is bounded by a geometric series,
+as in \href[page=7]{order.pdf}{the order note}. This proves (2).
+\hfill$\square$
+
+\paragraph{Apply (2) inside every record.}
+Fix a component $C$ of the good graph and write
+\[
+ g(r)=\sqrt{\E_\mu[f(W)^2\mid\tr(W)=r]},\qquad
+ \en_i(f)=\tfrac12\E(f(W)-f(W'))^2
+\]
+for the stationary pair using start $i$. Use $g$ on a word
+to mean its value on the record. Given the old record and $Z_i$,
+the law of the new record is determined. Indeed the preceding
+and following occurrences have fixed sets. Their internal
+orders yield the same per-wire lists. Thus the product inside
+the window, the record of every candidate completion and its
+goodness are determined.
+
+Let $V=(\tr(W),\tr(W'))$ and $a(V)=\sqrt{\E[f(W)^2\mid V]}$.
+For each old record the new one is a randomized function of
+$Z_i$. By Hellinger contraction under this map and (2),
+\[
+ \sum_i \E\big(g(\tr(W))-a(V)\big)^2
+                  \le O(L^3)\E_{\tr}\RR_{\tr}(f),         \tag{3}
+\]
+where now $D=D_*$. Indeed the term at a record $r$ is twice
+$g(r)^2$ times the squared Hellinger distance of the two new
+record marginals. If $g(r)=0$, it is zero.
+
+\newpage
+\section{The price of discarding order}
+The stationary pair at each fixed $i$ is symmetric. Hence (3)
+also holds at the new word with
+$b(V)=\sqrt{\E[f(W')^2\mid V]}$. By the reverse triangle
+inequality for the conditional $L^2$ norm,
+\[
+               \E(a(V)-b(V))^2\le\E(f(W)-f(W'))^2 .
+\]
+Each adjacent conditional swap projection on an order fiber
+is a refinement of an enclosing restricted four-slot refill.
+All swaps preserve the degree cutoff. Assign pairs to enclosing
+windows with multiplicity at most three. It follows that
+$\E_{\tr}\RR_{\tr}(f)\le3\sum_i\en_i(f)$. Combining (3)
+and its reverse with the last display gives
+\[
+             \boxed{\quad\sum_i\en_i(g)\le
+                      O(L^3)\sum_i\en_i(f).\quad}          \tag{4}
+\]
+In particular a factor proportional to the number of positions
+does not appear in the comparison.
+
+By the chain rule for entropy and the
+\href[page=2]{order.pdf}{conditional order estimate},
+\[
+\begin{aligned}
+ \Ent_\mu(f^2)
+  &=\Ent_\pi(g^2)+\E_{\tr}\Ent(f^2\mid\tr)\\
+  &\le\Ent_\pi(g^2)+O(L^3\log(L+2))\sum_i\en_i(f).
+\end{aligned}                                             \tag{5}
+\]
+This holds even on extremely rare sets. We used the root of
+the conditional second moment in (4), because the square of a
+conditional mean would discard precisely the variation that is
+difficult to control for such sets.
+
+\paragraph{The computational question.}
+The input to (1) must be a circuit on records. The projection
+$g^2$ is defined by a conditional average over all linear
+extensions, whose exact numerical calculation could be difficult.
+A direct application of (1) to $g^2$ without justifying this
+point would be incomplete.
+
+\newpage
+\section{Implementing the required weight by a small circuit}
+Take $f$ given by a nonnegative integer-output circuit of size at
+most $2^{n^\alpha}/10$, rescaled to $[0,1]$ by a power of two.
+We need the bound only at sizes $2^{O(n^u)}\poly(n)$ for fixed
+$u<\alpha$, so any polynomial overhead is harmless within this
+smaller range.
+
+From a valid record construct an initial linear extension by
+sorting the partial order. Uniform order can be approximated
+with error at most $2^{-4n^2}/M!$ in total variation by a
+polynomial-size fair-coin circuit. Indeed the adjacent-pair
+variance bound on \href[page=8]{order.pdf}{page 8 of the order note}
+gives spectral gap at least $4/(M^2(M-1))$ for the uniform
+pair choice, with nonnegative spectrum. From a point mass,
+initial density has norm at most $\sqrt{M!}$. Thus polynomial
+time suffices even for this precision. Approximate each uniform
+index choice by enough fair bits that the total rounding cost
+is below half the specified error, increasing the exact-chain
+duration to spend at most the other half. Define arbitrary
+behavior on invalid records.
+
+Every order atom has mass at least $1/M!$. So running this
+sampler, evaluating $f$ and accepting with its squared value
+gives probabilities $s$ satisfying
+\[
+             (1-\delta)g^2\le s\le(1+\delta)g^2,
+                       \qquad \delta=2^{-4n^2}.
+\]
+The last coin is exact by the dyadic scale. There is no
+estimation of a rare probability or requirement to compute $g$.
+
+The nonnegative variational entropy integrand on
+\href[page=6]{order.pdf}{page 6 of the order note} also gives the needed
+comparison directly through convexity with a small error.
+For clarity, we bound the error without any lower bound on
+the nonzero values of $g$. If $A=\E_\pi g^2>0$, set
+$v=g^2/A$ and $t=s/A$. On $v>0$ the ratio $t/v$ lies within
+$\delta$ of one. Therefore
+\[
+          \Ent_\pi(v)\le\Ent_\pi(t)+
+                   O(\delta)(1+\Ent_\pi(v)).
+\]
+Indeed $\E[v|\log v|]\le\Ent_\pi(v)+2/e$, and the terms
+involving $\log(t/v)$ and $\log\E t$ cost $O(\delta)$.
+The zero case is immediate.
+
+\newpage
+\section{Entropy for tests on complete words}
+Using $\|\sqrt s-g\|_2^2\le\delta^2 A$ and the projection
+contraction,
+\[
+           \sum_i\en_i(\sqrt s)\le
+                      2\sum_i\en_i(g)+2w\delta^2 A .
+\]
+Substitute this and (1) into the previous comparison and use
+(4) and (5). For a sufficiently large absolute $C_2$,
+\[
+ \Ent_\mu(f^2)\le B_0\langle f,(\id-\hb)f\rangle_\mu
+                       +2^{-n^2}\|f\|_2^2,\qquad
+                  B_0=C_2 n w L^3.                        \tag{6}
+\]
+We used $\sum_i\en_i(f)=2w\langle f,(\id-\hb)f\rangle$.
+Homogeneity allows any rescaling of the same integer output.
+In particular
+\[
+              B_0=O(n^{47/4}),\qquad T/B_0=\Omega(n^{1/4}).
+\]
+
+Two simple consequences close the proof. For nonnegative $f$
+one has $\Ent(f^2)\ge\Var f$. For $\|f\|=1$ this follows
+from Jensen under the tilted law of density $f^2$, which gives
+$\Ent(f^2)\ge-2\log\E f\ge1-(\E f)^2$. Also any function
+supported on a fraction $a$ of a component satisfies
+$\Ent(f^2)\ge\log(1/a)\|f\|^2$ by Jensen on the support.
+Thus (6) gives both variance contraction up to a tiny error and
+a multiplicative energy bound on small supports. On supports
+of mass at most $1/2$ the error can be absorbed in half the
+logarithmic factor.
+
+\paragraph{Scope of the circuit bound.}
+All expectations over orderings have been implemented through
+a single sampled order. The public circuit in (1) sees just a
+record and its own random bits. The calculations use neither
+a procedure to sample an entire component nor an efficient
+description of its exact common information.
+
+\newpage
+\section{From the restricted inequality to B}
+Choose $\gamma<u<\min(\alpha,1/8)$, fix a terminal Boolean
+test $f$, and use $f_t=\hb^t f$, $m=\E_\mu f$,
+$\epsilon=2^{-\lceil n^u\rceil}$. At each $t\le T$, take an
+average $g_t$ of $O((M\log d+1)\epsilon^{-8})$ fixed-tape
+simulations approximating $f_t$ within $\epsilon^4$ on all
+words, by Hoeffding and a union bound. Numerical denominators
+and clipped outputs can be rescaled to integers. Both the
+tests and the record circuits of page 8 cost
+$2^{O(n^u)}\poly(n)$.
+
+The spectrum of $\hb$ lies in $[0,1]$. With $S_t$ the standard
+deviation of $f_t$, (6) on $g_t$ gives
+\[
+ S_{t+1}\le\sqrt{1-1/B_0}(S_t+\epsilon^4)+
+                   \epsilon^4+2^{-n^2/2}.
+\]
+Thus $S_{t_0}\le\epsilon^2$ at $t_0=\lfloor T/2\rfloor$.
+Use $F_t=(f_t-m-4(t-t_0)\epsilon)_+$ and let $G_t$ clip
+$g_t$ at the same threshold plus $2\epsilon$, rounding the
+threshold upward to its sample grid. As on
+\href[page=5]{correlation.pdf}{page 5 of the correlation proof},
+$F_{t+1}\le\hb G_t$ and $G_t\le(F_t-\epsilon)_+$.
+The squared norms $v_t=\|F_t\|^2$ never increase, and $G_t$
+is supported on mass at most $v_t/\epsilon^2\le\epsilon^2$.
+Equation (6) gives, whenever $v_{t+1}>0$,
+\[
+ \log(\epsilon^2/v_{t+1})\ge
+             (1+1/(2B_0))\log(\epsilon^2/v_t).
+\]
+Since $T/B_0=\Omega(n^{1/4})$ the last logarithm at time $T$
+exceeds $M\log d$ unless $v_T=0$. The one-atom bound and the
+complementary test give pointwise error $(4T+1)\epsilon$.
+
+For each fixed starting word $x$ and mark $i$ use $f(y)=D(x,i,y)$.
+Adding bad components and the two coupling costs gives the original
+B gap at most $2(4T+1)\epsilon+2^{-n^\alpha}+2(T+2)b_n$.
+This proves the implication. \hfill$\square$
+\end{document}

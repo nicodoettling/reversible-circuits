@@ -1,0 +1,430 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A fixed decision on linear observations}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\PR}{\mathsf{Gen}}
+\newcommand{\Lin}{\mathsf{Lin}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\proj}{\mathsf{proj}}
+\newcommand{\ext}{\mathsf{Ext}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\mm}[2]{\href[page=#1]{minimization.pdf}{#2}}
+\newcommand{\tb}[2]{\href[page=#1]{tables.pdf}{#2}}
+\newcommand{\cut}[2]{\href[page=#1]{cuts.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Which bit depends on a few linear forms?\par}
+{\large A second worst-case route with a fixed polynomial-time map\par}
+
+\status{Motivation}
+The \mm{5}{single-circuit promise} includes a condition
+on the description complexity of some coefficients.
+Can one instead use a fixed, uniformly computable
+template with no such condition and verify the explanations
+with ordinary NP witnesses? This is possible under a
+separate generator hypothesis. A
+\cut{1}{worst-case weighted Max-Cut premise} can supply
+that ingredient subject to the external theorem specified
+there.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+A circuit prints two nearby words, their mark and a
+remote word. Extract two Boolean functions on its
+controls. On one side the first function is computed
+from a few linear forms of a fixed expansion of the
+controls. On the other side the roles are reversed.
+The opposite function has agreement at most
+$1/2+100/n$ with any polynomial-size computation on
+the indicated number of forms.
+}}
+\end{center}
+
+Under the generator premise the explanations are
+incompatible, even though all row permutations agree
+on both sides. Requiring a short formal proof of the
+functional identity yields two polynomial-time witness
+verifiers. The claimed separation is a worst-case lower
+bound on those two sets. The direction toward B uses
+no obfuscation.
+
+\status{Main gap}
+Hardness of deciding which explanation applies is
+independent work still needed. The Max-Cut premise alone
+does not give it. We give a converse under B, the
+generator and the project's compiler results.
+\newpage
+\section{Definitions and hypotheses}
+For even $n\ge26$ use the \mm{2}{marked experiment}.
+Take ordinary positive Toffolis with distinct wires
+and unordered controls in length $M=2n^4+5$,
+acting rightmost first. An ordinary attempt holds
+with probability $1/2$, otherwise resampling a uniform
+nonwrapping window of length four uniformly at the
+full product, including self. Use $T=M^3$ attempts.
+Assumption B compares the iid uniform start, independent
+uniform mark and terminal, with and without a compulsory
+initial redraw of that mark. It requires a stretched
+bound, meaning gap at most $2^{-n^\gamma}$ for some
+$\gamma>0$ eventually at every even width for each
+polynomial size. Use classical nonuniform randomized
+circuits with classical inputs.
+
+Use the \mm{3}{folded sampler} $D(c,u)$ with one
+bit $c$ and $t-1$ further bits, $t=n^b$. It prints a
+mark, two near words and a terminal, with $\psi$ of
+the result equal to $c$ identically. On a fair tape
+the law is within $2^{-n^2}$ of a compulsory marked
+redraw and independent $T$-step continuation from the
+same start. For either fixed $c$, the other bit
+$\psi\circ\tau$, swapping the near words, is fair
+to within $27/n+2^{-n^2}$ on uniform $u$.
+The \tb{2}{marked comparison} gives equivalence to B.
+
+\paragraph{Independent generator premise $\PR$.}
+Some uniform deterministic polynomial-time length-doubling
+generator has stretched gap against all nonuniform
+polynomial-size circuits on its fair-seed output
+versus uniform. Length and precision are measured in
+the seed length. The \cut{1}{companion note} gives a
+sufficient worst-case assumption.
+
+Fix rational $0<\alpha<1$, $k=\lfloor n^\alpha\rfloor$,
+$q=4k$, and $m$ the least power of two at least
+$t+3q$. Use the \prior{public}{15}{universal algorithm}
+$G$ expanding $k$ bits to $q+2m$ bits.
+This is one fixed deterministic polynomial-time map.
+It uses no uncomputable coefficients.
+\newpage
+Under $\PR$ the output $G(r)$ on uniform $r$ has
+stretched gap from uniform. Briefly, include each
+machine of length at most $\lfloor(\log_2 k)/8\rfloor$
+with every integer $1\le j\le\lfloor\log_2 k\rfloor$.
+Give each a separate seed of $\lfloor k^{1/(2j)}\rfloor$
+bits, which fits altogether for large $k$. Use a
+$k$-step cutoff on each invocation as a doubling
+algorithm and a fixed default on failure. Expand on a
+prefix to $2k$ bits per entry and XOR the independent
+results. For one fixed entry the correct program and
+a sufficiently large fixed $j$ apply eventually.
+Each change from a genuine invocation to a fresh uniform
+state costs one generator gap by successive hybrids.
+Its seed length is polynomially related to $k$.
+The XOR remains hidden and polynomially many further
+such doublings give $G$. No release primitive is needed.
+
+\paragraph{Long block transformation.}
+For two $m$-bit strings $y=(a,b')$, regard the two
+parts as elements of $\mathbb F_{2^m}$ in the
+\prior{retraction}{5}{fixed field basis}.
+Write $\ext(y)$ for the first $t-1$ bits of $ab'$.
+The next elementary bound will ensure that one
+slot cannot have two contradictory explanations.
+
+\begin{lemma}\label{inner}
+If $Y$ is uniform on any affine subspace of
+$\F^{2m}$ of codimension at most $q$, then
+\[
+  \TV(\ext(Y),\mathrm{unif}_{t-1})
+                       \le 2^{q+(t-1)/2-m}.
+\]
+\end{lemma}
+\begin{proof}
+Any nontrivial output character of $\ext$ has
+the form $(-1)^{\lambda(ab')}$ with $\lambda$
+a nonzero linear functional on the field. Its
+correlation on uniform inputs with every linear
+character of $(a,b')$ has absolute value $2^{-m}$.
+Indeed averaging over $b'$ gives zero except for
+one $a$, since $a\mapsto (b'\mapsto\lambda(ab'))$
+is an injective linear map between spaces of equal
+dimension. An affine subspace of codimension $j$
+has relative density function equal to a signed
+sum of $2^j$ such linear characters by orthogonality.
+Thus every nontrivial output bias is at most
+$2^{q-m}$. Parseval and Cauchy--Schwarz give the
+stated variation bound, even dropping a factor two.
+\end{proof}
+\newpage
+\section{A pair of certificate verifiers}\label{ver}
+The only input besides $1^n$ is a deterministic Boolean
+circuit $U$ on $r\in\bits^k$ printing an observation.
+Its padded description length is at most $n^A$.
+The verifier for side $i\in\{0,1\}$ asks for
+\begin{enumerate}
+\item an invertible binary matrix $A_0$ of order $q+2m$,
+\item a private Boolean circuit $h=(h_1,h_*)$ on
+$q-1$ bits with $1+2m$ output bits, of description
+length at most $n^a$, and
+\item a local Boolean refutation of disagreement between
+$U$ and the following template of size at most $n^B$
+for the proof, with fresh extension bits permitted.
+\end{enumerate}
+Use fixed sufficiently large integer exponents $a,A,B$
+and the \href[page=2]{endpoint.pdf}{local rules}.
+For $(x_0,x,y)=A_0G(r)$, with lengths $1,q-1,2m$,
+the template is
+\begin{equation}\label{template}
+  \boxed{\quad
+     U(r)=\tau^i D\big(x_0\oplus h_1(x),
+                       \ext(y\oplus h_*(x))\big).\quad}
+\end{equation}
+The verifier checks the matrix, circuit syntax and proof.
+The two NP languages are defined by these verifiers,
+with no statistical or description-complexity tests.
+The matrix and the proof are not supplied to the solver.
+For the semantic version one may just promise the identity
+of the two circuits on every input.
+
+\paragraph{Meaning of the answer.}
+Write $b_i(r)=\psi(\tau^i U(r))$. On a certified
+side $i$, $b_i(r)=x_0\oplus h_1(x)$.
+Thus $b_i$ depends on at most $q$ binary linear
+forms of $G(r)$, followed by a small computation.
+We require small postprocessing of the forms.
+An unrestricted truth table on $q$ bits could
+memorize all occurring inputs for a suitable projection.
+The distinction is essential.
+\newpage
+\begin{theorem}\label{gap}
+Under $\PR$, for every fixed polynomial budget and all
+sufficiently large even $n$, on any instance with
+\eqref{template} the other bit $b_{1-i}$ satisfies
+\[
+ \Pr_r[B_0(LG(r))=b_{1-i}(r)]\le1/2+100/n
+\]
+for every binary matrix $L$ with at most $q$ rows
+and every circuit $B_0$ in that budget. Consequently,
+for all sufficiently large $n$ the two NP languages
+are disjoint.
+\end{theorem}
+\begin{proof}
+Replace $G(r)$ by a fresh full uniform string in
+the \emph{template} and in the proposed computation
+of $B_0$. This is a valid generator comparison for the
+fixed matrix, $h$, $L$ and comparison circuit, since
+all are polynomial size. The test only has to compute
+$\psi$ on one deterministic template output and check
+a bit. It never needs a seed of the input generator.
+It uses the template for the analysis even if the
+actual $U$ is implemented differently. The cost is
+stretched small, uniformly over the choices by
+nonuniformity.
+
+Now $x_0,x,y$ are independent uniform blocks. Fix
+$x_0,x$ and the at most $q$ forms of the uniform
+input. Then $y$ is uniform on an affine subspace of
+codimension at most $q$, on every conditioning event
+of positive probability. XOR by $h_*(x)$ just translates
+the subspace. By Lemma~\ref{inner} the other tape
+coordinates are nearly uniform even under this conditioning.
+The root bit is fixed. The opposite bit therefore has
+conditional bias at most
+\[
+             27/n+2^{-n^2}+2^{q+(t-1)/2-m}.
+\]
+The candidate answer is fixed by the conditioning,
+so integrating and restoring the generator proves the
+bound. An opposite certificate would give agreement
+one in this comparison.
+\end{proof}
+
+\paragraph{Finite exceptions.}
+For the NP languages one may drop finitely many widths
+by a constant cutoff under $\PR$, or simply discuss
+the eventual separation and the lower bound on
+large widths. Without $\PR$ we make no assertion
+of disjointness for arbitrary outputs of the fixed
+universal algorithm.
+\newpage
+\section{Worst-case hardness and the original walk}
+Call $\Lin$ the following lower bound, at some fixed
+parameters of Section~\ref{ver}. For some $\eta>0$,
+at each polynomial budget and all sufficiently large
+even $n$, no nonuniform randomized solver succeeds
+with probability at least $1/2+2^{-n^\eta}$ on
+\emph{every} certified instance, with its certified
+side as answer. This is a fixed worst-case question
+with polynomial-time verifiers. It quantifies over
+neither random instances nor a public matrix chosen
+before the solver.
+
+\begin{theorem}\label{main}
+Assume $\PR$. Then $\Lin$ implies B. Conversely
+under the project Boolean compiler, release and local
+verification inputs, B implies $\Lin$ for some choice
+of fixed exponents.
+\end{theorem}
+\begin{proof}
+Suppose an order test $f$ for the implemented marked
+row has oriented gap $g$. Consider any certified input.
+On one uniform $r$ the signed score
+$f(U(r))-f(\tau U(r))$ has mean
+\[
+                        (-1)^i g \ \pm\ \delta_n ,
+\]
+where $\delta_n$ is stretched small at every fixed
+polynomial test budget, with a common exponent.
+Indeed, in its certified template replace $G(r)$ by
+uniform. Then $x_0$ makes the first tape bit fair even
+given $x,y$. The translated $y$ is uniform given $x$.
+Lemma~\ref{inner} gives variation at most $2^{q+(t-1)/2-m}$
+for the remaining tape bits. Restoring $G$ costs two
+generator gaps. No knowledge of the certificate is
+needed to evaluate $U$ on the actual control.
+
+A fair random swap and one call to $f$, as in the
+\mm{8}{signed comparison}, give success at least
+$1/2+(g-\delta_n)/2$ on every certified input.
+The same reasoning applies to the semantic version.
+As in the marked comparison this proves B from
+$\Lin$, decreasing the exponent. Alternatively a
+bounded-error lower bound at size $2^{n^\xi}$
+for some $\xi>0$ suffices by amplification.
+\newpage
+\paragraph{Conditional converse.}
+Take B with its stated compiler consequences. It
+gives hiding of the two orders on ordinary fair tapes
+at gap at most $2^{-n^\theta}$ eventually for some
+$0<\theta<1$. Choose $0<\alpha<\theta$.
+Use the independent $\PR$ to generate a binary
+tree of depth $q-1$ with leaves giving $h_1,h_*$
+at each address. Use key length a sufficiently large
+power of $n$ to provide all $1+2m$ bits and give
+generator gap at most $2^{-n^2}$ against each fixed
+polynomial budget. Choose $a$ to cover the evaluation.
+Choose an invertible binary matrix $A_0$ uniformly.
+Apply the project's Boolean release to \eqref{template}
+and return its deterministic evaluation circuit $U$.
+Take a common polynomial layout including the intermediate
+implementations below, a polynomial physical width for
+gap at most $2^{-n^2}$ on equal implementations,
+and $A,B$ large enough for the final evaluation and
+the \prior{boolean}{6}{short verification proof}.
+All produced instances have the prescribed certificates
+by exact correctness and that proof, with no need for
+a proof of security or of matrix randomness.
+
+For distinct strings in the image of $G$, collision of
+the $q-1$ middle coordinates $x$ after applying $A_0$
+has probability at most $2^{-(q-1)}$. This follows
+by applying a uniform invertible map to their nonzero
+difference. Thus except with probability at most
+$2^{2k-q+1}$, every occurring $x$ determines unique
+$x_0,y$. One may fix any such successful matrix.
+A uniform implementation for sampling a matrix may
+instead use independent binary square matrices with
+repetition and a legal fallback. Invertibility probability
+is $\prod_{j=1}^{q+2m}(1-2^{-j})\ge1/4$, by separating
+the first term and using the union bound on the others.
+
+Change the orientation one $x$ at a time by a
+lexicographic threshold. At a nonempty address use
+the sibling keys on its path for all other addresses.
+All seeds at the special address use the same generator
+value and hence exactly one hardwired row. Using the value
+as nonuniform advice avoids inverting $G$. Empty addresses have
+no effect on the function.
+\newpage
+Replacing the private leaf by fresh uniform bits costs
+at most $2(q-1)2^{-n^2}$ by the
+\tb{12}{two passes along the tree path}.
+This makes the first tape bit fair and the other bits
+almost uniform independently, at the cost in
+Lemma~\ref{inner}. Change the order by the marked B bound,
+restore the key and restore the equivalent implementation.
+The sum of all costs is bounded by
+\[
+  2^{2k-q+1}+2\cdot 2^{-n^2}
+   +2^{q-1}\left((4q+2)2^{-n^2}
+         +2^{1+q+(t-1)/2-m}+2^{-n^\theta}\right)
+\]
+for an exact uniform choice of invertible matrix.
+For a truncation of the sampler allow its negligible
+failure as well. This is stretched small.
+The number of addresses occurs in the security bound,
+not in the running time of any single comparison or
+in the description of a sampled program.
+A solver with the stated margin on every certified
+instance would separate the two code distributions
+by twice that margin, a contradiction at sufficiently
+small exponent.
+\end{proof}
+
+\paragraph{Independent premise and purpose.}
+With the \cut{1}{weighted Max-Cut bound and cited
+external theorem}, the forward statement becomes
+\[
+   \text{worst-case weighted Max-Cut bound}
+                 \ \land\ \Lin\quad\Longrightarrow\quad\B .
+\]
+This is a conjunction of two worst-case claims.
+The first supplies the fixed pseudorandom expansion
+and guarantees that the two witness relations are
+incompatible at large widths. The second rules out
+a separator for these particular two NP languages.
+The first has not been shown to imply the second.
+
+\paragraph{Difference from the earlier fixed template.}
+The \prior{public}{13}{earlier proof} used a fixed
+universal program and unequal permutations to certify
+a side. Here the two templates differ only in orientation.
+All observations on both sides have equal permutations.
+The algebraic separation in Theorem~\ref{gap} relies
+on the bounded number of linear forms and the residual
+randomness in a field product. It does not assert that
+the opposite bit has high circuit complexity when the
+entire expanded string is supplied.
+\end{document}

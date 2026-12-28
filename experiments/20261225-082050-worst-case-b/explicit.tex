@@ -1,0 +1,380 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Gap-MCSP on explicit truth tables}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\mc}{\mathsf{MCSP}}
+\newcommand{\SM}{\mathsf{Min}}
+\newcommand{\mm}[2]{\href[page=#1]{minimization.pdf}{#2}}
+\newcommand{\qu}[2]{\href[page=#1]{query.pdf}{#2}}
+\newcommand{\cor}{\rho}
+\newcommand{\EE}{\mathsf{Enc}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A single explicit truth table\par}
+{\large Approximate circuit minimization, with an encoded input restriction\par}
+
+\status{Goal}
+The \mm{5}{single-circuit comparison} gives the solver a
+structured Boolean circuit. Here the input is one ordinary
+truth table of polynomial length, with no row oracle.
+We give both a binary version and a partial-function version.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+Let $L=2^l$ be polynomial in the wire count and fix
+$0<e<1/3$. The binary truth table has length $N=8L^{1+2d}$
+for a fixed integer $d$. Decide between
+\begin{itemize}
+\item agreement at least $7/8$ with a circuit of size $L^e$,
+\item agreement below $5/8$ with every circuit of size
+$\lfloor L^{1-e}\rfloor-1$.
+\end{itemize}
+For the partial-function version, ask for exact consistency
+with the defined entries. The same size gap applies.
+On the input family below, a worst-case lower bound for
+either problem implies B.
+}}
+\end{center}
+
+\status{Important restriction}
+This is an encoding result. The pattern of errors or
+erasures carries a recoverable description of the
+observation circuit. Giving the table gives access to
+that information. The construction does not remove the
+need to prove hardness in its presence. It shows that the
+decision can literally be one about circuit size on an
+explicit table. No reduction from \emph{general} MCSP
+to B is claimed.
+
+There is also a converse under B, the SAT margin bound
+and the project compiler inputs. A small constant fraction
+of adversarial changes to the binary table is allowed.
+The solver's size can be polynomial in the entire
+truth-table length on both sides.
+\newpage
+\section{Input problem and the encoding}
+The sizes and the \mm{4}{single-circuit input format}
+are fixed throughout. To recall the model, use even
+$n\ge26$, $M=2n^4+5$, $T=M^3$.
+Take positive Toffolis with distinct wires and unordered
+controls, acting rightmost first. An ordinary attempt
+holds with probability $1/2$, otherwise resampling a
+uniform nonwrapping window of length four uniformly at
+its full product including self. Assumption B compares
+full iid initial word, independent uniform mark and
+full terminal after $T$ ordinary attempts with the
+same observations after an additional compulsory initial
+redraw at the mark. Use nonuniform classical randomized
+circuits at every polynomial budget with stretched-small
+gap eventually at every even width.
+
+For a circuit $C$ in the promise of
+\mm{5}{the minimization note}, put
+\[
+        g(x)=C(0^{k-l}x),\qquad x\in\bits^l,\quad L=2^l.
+\]
+There are two alternatives by \mm{6}{Theorem 2}.
+Either $g$ has an exact size-$L^e$ circuit or no
+circuit of size $L^{1-e}$ agrees with $g$ on more than
+$1/2+100/n$ of the inputs. The bit distinguishing these
+possibilities also decides the question about $C$.
+The theorem there needs the full description of $C$
+for its reduction to B. Merely providing $g$ as a
+table could lose that description.
+
+\paragraph{One binary error-correcting code.}
+Fix an integer $d$ large enough that $q=L^d$ satisfies
+$q/2>n^A+O(n+\log n)$ for large widths, where $n^A$
+bounds the input code length. Put $s=q/2$ and let
+$D_C$ be the $s$-bit encoding of $1^n$, the circuit
+length, the full circuit and zero padding, using any
+fixed uniquely decodable convention. View the bits
+as elements of a field of $q$ elements. Use any fixed
+polynomial basis obtainable in polynomial time in $q$,
+for example by enumerating monic irreducible binary
+polynomials of degree $\log_2 q$, testing for factors
+of degrees up to half that degree. The public choice
+may be the first in lexicographic order.
+\newpage
+Write
+\[
+    P_C(X)=\sum_{j=0}^{s-1}D_C[j]X^j,\qquad
+    E_C(a,b)=\langle b,P_C(a)\rangle_{\mathbb F_2},
+                      \qquad a,b\in\mathbb F_q,
+\]
+where the inner product uses the binary coordinates.
+Use three further input bits $w$ to define
+\[
+               H_C(w,a,b)=[w=000]\,E_C(a,b).
+\]
+Its fraction of ones is at most $1/16$, since each
+nonzero inner-product row is exactly balanced.
+All lengths can be recovered from $N$ since
+$\log_2 N=3+(1+2d)l$. The input $n$ is also encoded
+in $D_C$.
+
+\paragraph{Binary family.}
+The truth table is any string within relative Hamming
+distance $\cor=1/4096$ of
+\begin{equation}\label{binary}
+                 G_C(x,w,a,b)=g(x)\oplus H_C(w,a,b).
+\end{equation}
+Thus the small computation is repeated along one set
+of coordinates and the same pattern of flips appears
+along the other set. There is no separate auxiliary
+input. The worst-case guarantee is required for every
+allowed error pattern.
+
+\paragraph{Partial family.}
+Where $H_C=1$ print a star. Everywhere else print
+$g(x)$. Allow a further $\cor N$ erasures at arbitrary
+positions, retaining every other entry unchanged.
+An input is the table with alphabet $\{0,1,\ast\}$.
+
+\paragraph{Conventions.}
+For approximate Gap-MCSP see
+\href{https://www.dcs.warwick.ac.uk/~igorcarb/documents/papers/CHOPRS20.pdf\#page=13}
+{Chen et al., Definition 6}. For the partial-function
+convention see
+\href{https://eccc.weizmann.ac.il/report/2020/183/download/\#page=19}
+{Ilango's definition of $\mc^*$}.
+Our lower bounds concern the restrictions just
+specified. As in the single-circuit problem, the
+promise is inherited from $C$ and is not something
+the solver is required to recognize.
+\newpage
+\section{Two direct calculations}
+\begin{lemma}\label{gap}
+On both input families the answer is the answer for
+the underlying circuit $C$.
+\end{lemma}
+\begin{proof}
+On the small side compute $g$ and ignore all other
+inputs. Its agreement with a binary table is at least
+$1-1/16-\cor>7/8$. On a partial table every defined
+bit is correct.
+
+On the other side take a circuit with at most
+$\lfloor L^{1-e}\rfloor-1$ gates. At any fixed
+$w,a,b$, restricting those inputs and possibly
+complementing the output gives a circuit of size
+at most $L^{1-e}$ for comparison with $g$.
+Consequently agreement on the exact binary table
+is at most $1/2+100/n$, by averaging the slices.
+The corrupted version has agreement at most
+$1/2+100/n+\cor<5/8$ eventually.
+For a partial table the number of matches with the
+unmodified function $g(x)$ ignoring the other
+coordinates is at most $(1/2+100/n)N$. The defined
+fraction is at least $1-1/16-\cor$. Thus agreement
+even just among the defined entries is below $5/8$
+eventually. In particular no such circuit is consistent.
+\end{proof}
+
+\begin{lemma}\label{decode}
+There is a polynomial-time recovery of $D_C$ from
+either kind of promised table, including on every
+allowed corruption pattern.
+\end{lemma}
+\begin{proof}
+For the binary table, estimate each $g(x)$ by
+majority over $w,a,b$. If wrong, at least $7/16$ of
+that slice was changed, including the case of ties.
+The fraction of $x$ with wrong estimates is at most
+$16\cor/7$. Subtract the estimate of $g(x)$ from
+every entry by XOR. We now have copies of $H_C$
+with overall error at most $\cor+16\cor/7<4\cor$.
+Take majority over $x$ for every $w,a,b$. The error
+rate is at most $8\cor$ in $H_C$ and therefore at
+most $64\cor=1/64$ in the subtable $E_C$ at $w=000$.
+For the partial table read the indicator of erasure.
+Its initial error rate is at most $\cor$ without
+estimating $g$. The same majority step suffices.
+\newpage
+For each $a$ find the closest inner-product row by
+trying every possible field element. Distinct rows
+have distance $q/2$, so an incorrect answer costs
+at least $q/4$ errors. At most $q/16$ field values
+are now incorrect. Write $y_a$ for the decoded values.
+Let $u=\lfloor q/8\rfloor$. Solve for polynomials $B,A$
+such that
+\[
+      B\ \text{monic of degree }u,\qquad \deg A<s+u,
+      \qquad A(a)=y_a B(a)\quad(a\in\mathbb F_q).
+\]
+A solution exists by using the product of factors
+$X-a$ at erroneous positions, padding it to degree
+$u$ and multiplying by $P_C$ for $A$.
+Every solution has $A-BP_C=0$ since this polynomial
+of degree below $s+u$ has at least $q-q/16$
+distinct roots. Recover $P_C$ by division and
+read $D_C$. The equations are linear in the unknown
+coefficients and all the computations are polynomial
+in $N$. The proof deals with arbitrary errors of the
+specified weight, without probabilistic decoding.
+\end{proof}
+\section{Consequences}
+\begin{theorem}\label{main}
+At polynomial circuit size the stretched worst-case
+lower bounds for the binary family, the partial family
+and the \mm{7}{single-circuit promise} are equivalent.
+In particular either table lower bound implies B and
+the SAT margin premise $\HH$. Under the project release
+and path inputs the two lower bounds are also implied
+by $\B\land\HH$, for suitable fixed parameters.
+\end{theorem}
+\begin{proof}
+To use a solver for either table family on $C$, print the
+uncorrupted version in polynomial time. To use a solver
+for $C$ on any promised table, first recover $D_C$.
+The answer is preserved by Lemma~\ref{gap}. These
+reductions have no loss in probability and are polynomial
+in $n$, hence in $N$, with fixed polynomial changes
+of index. The final implications are the
+\mm{7}{forward theorem} and \mm{9}{conditional converse}
+there.
+\end{proof}
+\newpage
+\section{One family at every ordinary table length}
+There is a subtle issue if one wants to index hardness
+solely by table length $N=2^m$. Many even widths give
+the same $l=\lfloor\log_2 n^c\rfloor$. A B test could
+have advantage at just one of these widths. A lower
+bound on the union of the separate input sets at
+length $N$ need not handle this case.
+
+\paragraph{Bundle the widths.}
+Choose $d$ large enough to hold \emph{all} the following
+circuit descriptions simultaneously. Given $m$, put
+\[
+  l=\left\lfloor\frac{m-3}{1+2d}\right\rfloor,\quad
+  L=2^l,\quad q=L^d,\quad
+  \mathcal I_l=\{n\text{ even}:2^{l/c}\le n<2^{(l+1)/c}\}.
+\]
+This set is nonempty for all large $l$. It has polynomial
+size in the smallest $n$ and all its widths are within
+a factor of two. Use one promised circuit $C_n$ for
+\emph{every} $n\in\mathcal I_l$, with the same correct
+answer for all. Encode the tuple in increasing order,
+with self-delimiting descriptions and fixed padding in
+the $s=q/2$ bits. This is possible since the total
+number of description bits is bounded by
+$O(2^{(l+1)(A+1)/c})$ for fixed parameters.
+Use the restricted function $g$ of the first circuit
+in the family for the repeated Boolean data.
+Use the same code and construction as before, ignoring
+the remaining $m-3-(1+2d)l$ arguments at every position.
+Allow the same fraction of arbitrary changes or extra
+erasures, measured on the entire larger table.
+
+Both lemmas continue to hold. The gap proof fixes the
+additional inputs together with $w,a,b$. The decoder
+includes those extra coordinates when taking the first
+majority and then averages over them as well as over $x$
+in recovering $H_C$. For partial tables it includes them
+in the erasure majority. All error estimates are unchanged.
+The size bounds are fixed functions of $m$, growing as
+powers of $N$ with exponents $e/(1+2d)$ and
+$(1-e)/(1+2d)$ up to constant factors.
+\newpage
+\begin{theorem}\label{ordinary}
+For either bundled family, a worst-case lower bound
+against nonuniform polynomial-size circuits with
+success $1/2+2^{-N^\eta}$ for some fixed $\eta>0$
+at each sufficiently large ordinary table length $N=2^m$
+implies B and $\HH$. Under the project compiler and
+path inputs, $\B\land\HH$ conversely gives this lower
+bound for suitable constants. This statement has one
+truth-table input and uses only its usual length index.
+\end{theorem}
+\begin{proof}
+A solver for the structured circuit at any one width
+can decode the tuple and decide the common answer
+from that width alone. A violation of B at infinitely
+many widths with sufficiently small exponent thus
+gives table solvers by the \mm{7}{one-row comparison}.
+For an offending $n$ take $m=3+(1+2d)\lfloor\log_2 n^c\rfloor$.
+Advice can specify the index of the offending width.
+The same reasoning applies to failure of $\HH$, or
+one can use the SAT predicate on the first circuit.
+The polynomial size changes preserve a stretched
+margin after decreasing its exponent.
+
+For the converse use the
+\mm{9}{two distributions of circuit descriptions}
+at every width in $\mathcal I_l$. Sample independently,
+but choose the same orientation throughout the tuple.
+Their individual promise failure probabilities and
+gaps at every polynomial budget are stretched small
+in their indices. The tuple has stretched-small
+failure probability by a union bound and stretched-small
+gap by changing the circuits one at a time, hardwiring
+the other independent descriptions in a one-width test.
+The entire tuple and the encoding circuit have size
+polynomial in the smallest index. Construct the exact
+table with no extra errors. On successful samples its
+answer is the orientation bit. Now $N$ is polynomial
+in the smallest width, so choosing $\eta>0$ small
+enough precludes the stated solver, allowing for
+all promise failures.
+\end{proof}
+
+\paragraph{Interpretation.}
+The table has no separate auxiliary string, but its
+pattern of errors or erasures reveals the implementations.
+The \qu{6}{random-access equivalence} has no such
+encoding. It uses exponentially many rows and far fewer
+queries than its input length. These are separate results.
+\end{document}

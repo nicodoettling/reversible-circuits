@@ -1,0 +1,302 @@
+\input{preamble}
+\newcommand{\shorttitle}{One reserve for rank three, and two for length changes}
+\newcommand{\Prod}{\mathsf{Products}}
+\newcommand{\Time}{\mathsf{Time}}
+\begin{document}
+\heading{Short paths through the five-sixths exponent}
+{Exact products with an additional time comparison, without a group presentation}
+
+\boxnote{Through six letters at incidence rank three, one
+extra equal pair suffices to join reduced connected groups of
+the same product and length. Every product in this range
+admitting two lengths has a visible change of two letters
+to three. Two reserve pairs let us move that length difference
+from one group to another. As a result a previous reduction
+on sparse blocks in the original walk needs no group
+presentation for any block exponent strictly less than $5/6$.}
+
+\section{Finite result}\label{s:finite}
+The alphabet is all positive Toffolis with two distinct
+unordered controls and a separate target on $n$ wires.
+Products apply the rightmost gate first, comparing all inputs.
+A physical move refills four consecutive slots at the same
+product. Shorter changes may be extended with unchanged
+letters when there are at least four slots in total.
+A trace identifies orders under adjacent commuting swaps.
+A word is reduced if no equal pair can be commuted together.
+The incidence graph joins occurrences to their three names.
+A connected group of $m$ letters on $s$ names has rank
+$2m+1-s$.
+
+\begin{lemma}\label{l:finite}
+For a connected reduced rank-three group with $m\le6$
+and $s=2m-2$ the following hold on its own names.
+\begin{enumerate}
+\item All such groups of the same product and length are
+joined by four-slot changes with one extra equal pair.
+\item If a reduced connected rank-one group of length
+$m-1$ on those names has the same product, some order
+of that shorter group admits a replacement of two
+consecutive letters by three with the same product.
+The resulting group is connected and reduced at rank
+three. The two letters use just four names.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Finite proof by exhaustive enumeration.}
+Use the two possible lengths $s/2$ and $s/2+1$ for each
+$s=4,6,8,10$. The table counts products modulo a common
+permutation of the names. The fourth column counts products
+with more than one trace at the longer length. The
+next two count disconnected products at that length
+for the indicated sizes. At lengths no greater than the
+window take the whole group.
+\[
+\begin{array}{r|r|r|r|rr|r}
+s&\text{products}&\text{two lengths}&\text{multiple}&4&5&
+                  \text{local expansion}\\\midrule
+4&42&4&7&0&0&4\\
+6&4\,525&41&93&0&0&41\\
+8&211\,446&472&1\,270&13&0&472\\
+10&7\,110\,618&5\,519&18\,120&415&19&5\,519
+\end{array}
+\]
+
+Here are the enumeration and its completeness checks.
+The main code is \href{evenrank.py}{the two-length pass},
+with \href{eleven.py}{the trace routines},
+\href{extras.py}{the alignment routines} and
+\href{sparse.py}{the polynomial routines}.
+\begin{enumerate}
+\item Introduce names in order of first appearance,
+reading the target before the unordered controls. If
+both controls are new, either simultaneous naming can
+be chosen by relabeling. Enumerate the possibilities
+recursively with exactly $3m-s$ repeated uses. Retain
+only connected reduced words. Before reduction a separate
+count distinguishes the two control positions. Multiply
+by two for each gate unless both controls are new, taking
+account of any new target first. The resulting total
+before testing connectivity is
+\[
+  \frac1{s!}\sum_{a=0}^s(-1)^{s-a}\binom sa
+                        \big(a(a-1)(a-2)\big)^m .
+\]
+This follows by inclusion-exclusion and free renaming.
+To count the connected part subtract the contributions
+from a proper component at the first occurrence, choosing
+its other $j-1$ positions in $\binom{m-1}{j-1}$ ways
+and using the connected and total counts on its two
+parts. The ten-name six-letter connected total is
+$8\,002\,437\,120$. Before the commuting pruning there
+are $616\,995\,504$ reduced lists in the generator's
+naming convention.
+\item Assign a priority tuple to each gate using only
+total target and control frequencies on its three names.
+Discard an order only when one gate can move through
+commuting gates to improve the lexicographic priority
+sequence. A minimizing order in each trace survives,
+including under simultaneous renaming. Compute its
+squarefree correction polynomials by substitution.
+Refine the name classes by the multisets of incidences
+as output or as a variable in a monomial, keeping the
+old color and recording the colors of the other roles.
+This refinement respects every product isomorphism.
+Over \emph{all} permutations inside the resulting classes
+retain the least product key and \emph{every} trace
+attaining it. In this way an automorphism of the product
+does not identify different traces on fixed names.
+Canonicalize a trace by removing the least available
+letter successively. Partitioning keys into files for
+memory control uses exact byte equality within each file.
+\item At a fixed product, two literal orders with the
+same exterior at a given interval have the same window
+product by cancellation. Enumerate exteriors by removing
+one possible first or last event at a time from the trace.
+Join the traces sharing an exterior, then take connected
+components. Every such removal is an order in the trace,
+and any literal exterior can be removed this way.
+The \href{even8.jsonl}{eight-name} and
+\href{even10.jsonl}{ten-name} lists store every product
+still disconnected at four slots for length five or
+at five slots for length six.
+\item On the 13 and 19 remaining cases respectively
+the \href{conjugate.py}{conjugation check} tries all
+commuting orders and records a spanning set of changes
+\[
+      A L W R\ \longleftrightarrow\ L W R A,\qquad
+      LAL=RAR,\quad [LAL,g]=1\quad(g\text{ in } W).
+\]
+Here the bracket means the group commutator. Check
+equalities by truth columns. Insert $LL$ in front, pass
+the packet $LAL$ across $W$ by four-slot moves, change
+it to $RAR$ and remove the final $RR$ to the reserve.
+The pair may slide by $ggB\leftrightarrow Bgg$ or
+change its label freely. The
+\href{join8.jsonl}{five-letter witnesses} and
+\href{join10.jsonl}{six-letter witnesses} each contain
+one case needing unequal packet ends in that search.
+\item The \href{increment.py}{expansion count} takes the
+shorter words only. For each pair occupying four names,
+check whether the two can become adjacent through
+commuting swaps. In the exposed order try every three-letter
+replacement on those four names at the same product.
+Count a product only after exhibiting a connected reduced
+result at the longer length and comparing the whole
+polynomials. These \href{increment.jsonl}{counts}
+are subsets of the two-length counts by construction.
+Equality of the column totals proves part 2.
+\end{enumerate}
+
+For part 1, the conjugations already handle any missing
+joins between five-slot components at length six. To justify
+using a five-slot edge inside a six-letter group, each of
+the two five-letter substrings is reduced and has total
+rank at most three. By the
+\href{extension.pdf}{connected correction lemma} the
+product identifies the name sets of its connected groups.
+On odd-sized sets no rank-zero and rank-two lengths
+compete by the \href{ranktwo.pdf}{rank-two theorem}.
+On even-sized sets a choice between rank one and rank
+three changes the length by one. Transferring this unit
+between two even components would require total rank
+at least four. Thus every length is fixed. Groups of
+size at most four can be gathered, refilled and
+redistributed directly. A group of five is covered by
+the \href{isolate.pdf}{tree and one-cycle proof}, the
+rank-two theorem or the five-letter computation above.
+One pair suffices in all cases. This completes the proof.
+
+\paragraph{Second enumeration and a shorter proof of the joins.}
+The \href{opposite.py}{second pass} reverses the priority
+scan, changes the role scores, evaluates truth columns
+with the subset transform, and explores literal orders by
+commuting swaps before grouping by exteriors. It shares the
+name generator and alignment with the first pass. At ten
+names it retained $26\,259\,973$ six-letter orders for
+product evaluation, compared with $29\,657\,198$ in the
+first pass. All class counts and the recorded exceptional
+lists agree at eight and ten names.
+On \emph{all} 415 ten-name products disconnected at
+four slots, one can already connect the four-slot
+components directly with the conjugation rule, without
+the intermediate five-slot argument. The
+\href{checked10.jsonl}{second check} succeeded with
+equal packet ends alone on 398 and used an unequal
+choice on 17. On the \href{checked8.jsonl}{eight-name
+products} these counts are 12 and one. These are counts
+for this specific search rule, not impossibility results
+for other paths.
+
+\section{Changing which group is longer}
+A separate length-five identity can be converted to any
+other such identity by four-slot steps on any sufficiently
+large fixed set of available wires. For a proof use
+the triangle construction of \href{pieces.pdf}{Section 1
+of the barrier computation}. Products $A B A B=C$
+where $A$ writes $t$ from $z,x$, $B$ writes $y$ from
+$t,x$ and $C$ writes $y$ from $z,x$ yield the triangle
+of possible ends of a five-letter identity. Pairs
+$B,C$ connect gates of one target by changing a control.
+Pairs $A,B$ connect different targets. The graph of
+possible ends is connected with an odd cycle, so its
+bipartite double cover is connected. Identities sharing
+one end are joined by changing their other four slots.
+In particular one can realize
+$ABABC$ on four fresh names. A fresh identity commutes
+letter by letter past a disjoint gathered group.
+
+Suppose two groups of an accepted block exchange the
+extra unit of length. Use part 1 of Lemma~\ref{l:finite}
+to arrange the long group at the expansion supplied
+by part 2. Call the local long triple $U$ and the short
+pair $V$ with $U=V$ as products. Two spare pairs can
+be placed immediately after $U$ and made into $V^{-1}V$
+by one four-slot change. Now $UV^{-1}$ is a five-letter
+identity. Move that identity on fresh names to the
+second group and reverse the procedure there, returning
+two spare pairs. The short groups have unique traces at
+their length by the one-cycle theorem. A further use
+of part 1 reaches the desired long order. Every stage
+has the same total length. Only boundedly many names
+are needed for bounded group sizes.
+
+\section{Consequence for the physical experiment}
+Use the definitions of \href{plain.pdf}{the comparison
+with an extra clock assumption}. To recall them, at even
+$n\ge26$ let $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+An ordinary attempt $K$ holds with probability $1/2$
+and otherwise chooses a uniform nonwrapping window of
+four, refilling uniformly at its old product including
+self. $R_i$ is compulsory. B at $t$ displays the iid
+uniform word, an independent uniform mark $I$ and the
+whole terminal after $t$ attempts with or without a
+prior $R_I$. $\Time(T)$ compares the full iid endpoints
+at $T$ and $T+1$ ordinary attempts without a mark.
+In $\Prod(t)$ sample independent uniform blocks subject
+to the conditions below, publish their exact products
+and the uniform mark, and display the full word after
+$t$ attempts either as is or with one final $R_I$.
+Use the same common positive stretched exponent for
+all polynomial classical nonuniform budgets within
+each assumption, allowing the exponent to decrease
+across implications.
+
+Fix $0<\lambda<5/6$, $4\le b\le n^{5/6-\lambda}$
+and an efficient partition into lengths $b$ through
+$2b$. Use the \href{extension.pdf}{long block rule}
+with $C=\lceil12/\lambda\rceil$. Groups have at most
+$C$ members, rank at most three, total rank per block
+at most $3C$, and at most one rank-three group per block.
+Additionally every rank-three group has at most six
+members.
+
+\begin{theorem}
+Under the finite checks of Section~\ref{s:finite} and
+the analytic inputs of the product and clock comparisons,
+\[
+ \begin{split}
+ \B(T)&\quad\Longleftrightarrow\quad\Time(T)\ \text{and}\ \Prod(T),\\
+ (\exists\ \text{polynomial clock }t)\ \B(t)
+ &\quad\Longleftrightarrow\quad
+ (\exists\ \text{polynomial clock }t)\ \Prod(t).
+ \end{split}
+\]
+The project group presentation is not needed.
+\end{theorem}
+\begin{proof}
+The new exclusion occurs with expected count
+$O_C(n(b/n)^6)=o(1)$ over all blocks by the witness
+estimate of Section 4 of the long block proof, summing
+sizes seven to $C$. Deletion of a cancellable pair cannot
+violate the additional size restriction. A rank-three
+group surviving deletion had the same rank before deletion
+and was already bounded in size. Reinsertion on fresh
+names creates only separate rank-two groups. The same
+interval shuffle marks all cyclic groups, so the retention
+and conditional sampling proofs are unchanged.
+
+In the proof for plain products the only role of the
+presentation was to connect exceptional parts of two
+coupled words using bounded common padding. Here the
+tree background agrees. The product identifies reduced
+group names, and the block length fixes the number of
+deleted pairs. Indeed relative to the sum of shortest
+allowed lengths the parity determines the number of
+optional increments, zero or one. A forced rank-three
+group leaves no optional increment. Thus any change in
+lengths is precisely a transfer between two groups.
+Collect fresh inserted pairs and match them as pairs.
+Use the tree and rank-one order theorem, the rank-two
+one-pair theorem, Lemma~\ref{l:finite} and the preceding
+transfer construction. Two additional pairs suffice,
+used repeatedly. All paths in the gathered bounded
+portion have length bounded in terms of $C$. The
+exterior supply, polynomial multiplicity estimate and
+time argument of the plain product theorem therefore
+apply verbatim.
+\end{proof}
+This conclusion still needs the time comparison at
+the fixed clock. It does not derive B from a counting
+or graph hardness hypothesis.
+\end{document}

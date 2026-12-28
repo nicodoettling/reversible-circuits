@@ -1,0 +1,499 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}An upper bound for worst-case reductions}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\SZK}{\mathsf{SZK}}
+\newcommand{\SD}{\mathsf{SD}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\hi}{\mathsf{far}}
+\newcommand{\lo}{\mathsf{close}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\orac}[2]{\href[page=#1]{oracle.pdf}{#2}}
+\newcommand{\ww}[2]{\href[page=#1]{lossy.pdf}{#2}}
+\newcommand{\sv}[2]{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=#1}{#2}}
+\newcommand{\nm}[2]{\href[page=#1]{names.pdf}{#2}}
+\newcommand{\distB}{\Delta}
+\newcommand{\bal}{\mathsf{A}}
+\newcommand{\im}{\operatorname{im}}
+
+\newcommand{\ED}{\mathsf{ED}}
+\newcommand{\vad}[1]{\href{https://people.seas.harvard.edu/~salil/research/compzk-Mar05.pdf\#page=17}{#1}}
+\newcommand{\cls}[2]{\href[page=#1]{classification.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Which worst-case decisions can reduce this way?\par}
+{\large An entropy calculation for adaptive calls to a distinguishing test\par}
+
+\paragraph{The reduction we would like.}
+A test with positive distinguishing gap on B should
+give a solver for \emph{every} input of some fixed
+worst-case problem. Suppose the proof works for
+arbitrary response tables, including unlimited ones,
+and transfers even weak gaps with polynomial linear
+loss. What kind of source problem can it start from?
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+If the optimal statistical gap of the target samplers
+is inverse polynomial, any problem with such a uniform
+reduction is in $\SZK$. The reduction can be adaptive
+and make polynomially many calls. The same calculation
+gives explicit smaller entropy gaps if the statistical
+gap is smaller.
+
+Conversely, if the two target samplers can depend
+on the worst-case input, \emph{every} problem in
+$\SZK$ has such a reduction with just one call.
+Even the variable-input marked Toffoli problem of the
+\cls{1}{statistical classification} suffices.
+}}
+\end{center}
+
+\status{Scope}
+In original B the laws at a given width are fixed.
+The upper bound applies to fixed and varying laws.
+The converse uses varying laws. Inverse-polynomial
+statistical separation has not been proved for B.
+The theorem supplies a test for a proposed reduction
+and a conditional complexity upper bound. It gives
+no worst-case lower bound for the original iid walk.
+
+\paragraph{Method.}
+Answer the oracle queries by independent fair signs,
+and record one query. A small perturbation of all the
+answers involves the correlation of two conditional
+means at this query. Two samplers with one extra
+output bit encode the sign of that correlation in their
+entropy difference. No sign table is computed.
+\newpage
+\section{Exact reduction model}
+An input $x$ of length $N$ lies in one of two
+disjoint promise sets, with correct sign
+$s_x\in\{+1,-1\}$. Uniform polynomial time constructs
+two samplers $P,Q$ on the same polynomial-length strings
+and a randomized oracle circuit $A_x$ outputting a
+sign $o$. They can all use private fair coins. The
+samplers may ignore $x$ apart from the length. Write
+\[
+  \Delta=\TV(P,Q),\qquad
+  g(h)=\frac12\sum_z (P(z)-Q(z))h(z).
+\]
+A response table $h$ has values in $[-1,1]$. Each
+call with $z$ returns a fresh independent sign of
+mean $h(z)$, so $g(h)$ is exactly the signed acceptance
+gap of its positive answer. No circuit size restriction
+is placed on $h$. We allow real probabilities, or
+rational probabilities with arbitrary denominators.
+Only rational choices will be needed. Off-format
+queries can be included by extending $P,Q$ by zero.
+
+\paragraph{Hypothesis on the reduction.}
+Use bounds $\Delta\ge d>0$, $q\ge1$ calls
+and $L\ge1$. Pad to a power of two $q$ by ignored
+queries. Suppose uniformly on promised $x$ that
+\begin{equation}\label{linear}
+    s_x \E[A_x^h]\ \ge\ g(h)/L
+            \qquad\text{whenever }g(h)\ge\eta .
+\end{equation}
+The success probability margin is half the signed
+mean. Take $d\le1$ dyadic and $L$ an integral power
+of two. Use explicit bounds computable in polynomial
+time with polynomial bit length.
+Choose dyadic $\lambda$ by
+\[
+ \frac{d^2}{128 L q^2}<\lambda
+                 \le\frac{d^2}{64 L q^2},
+     \qquad \eta\le\lambda d^2/2.
+\]
+Only the last inequality on the tolerated cutoff
+matters. A stretched-small additive loss in
+\eqref{linear} can be absorbed by enlarging $L$ and
+taking the cutoff at least twice the original loss
+times the original $L$.
+
+\paragraph{Important distinction.}
+An argument that uses the description of an efficient
+test, or only works for efficiently realizable tables,
+has a different hypothesis. The same is true if
+the solver is promised just one fixed large target gap
+and has no guarantee at our cutoff.
+\newpage
+\section{Making the first-order term sufficient}
+\begin{theorem}\label{upper}
+Under \eqref{linear} there is a uniform polynomial-time
+map to two sampling circuits $D_-,D_+$ with
+\[
+        s_x\big(H(D_-)-H(D_+)\big)
+             \ \ge\  2^{-18}\big(\lambda d^2/(16L)\big)^3 ,
+\]
+where $H$ is Shannon entropy in bits.
+In particular if $d$ is inverse polynomial and $L,q$
+are polynomial then the promise problem is in $\SZK$.
+\end{theorem}
+
+Run $A_x$ with fair independent answers
+$a_1,\ldots,a_q$, obtaining queries $z_1,\ldots,z_q$
+and output $o$. Let $J$ be a uniform independent query
+number. Define
+\[
+    \mu(z)=\Pr[z_J=z],\qquad v(z)=\E[o a_J\ind_{z_J=z}],
+          \qquad c=\E[o].
+\]
+For the proof use a response table chosen as a function
+of the circuit under analysis.
+\[
+    R=(P+Q+2\mu)/4,\qquad
+    h(z)=\frac{P(z)-Q(z)}{4R(z)}
+                 \quad (0/0=0).
+\]
+It has magnitude at most one. By Cauchy--Schwarz,
+\[
+      g(h)=\frac18\sum_{R(z)>0}
+                         \frac{(P(z)-Q(z))^2}{R(z)}
+                   \ge \Delta^2/2 .
+\]
+Thus $\lambda h$ is a qualifying response table,
+even if the fair transcript of the reduction asks
+almost entirely unrelated questions.
+
+\begin{lemma}\label{first}
+Put $m=c+q\lambda\sum_z v(z)h(z)$. Then
+$s_x m\ge\lambda d^2/(4L)$.
+\end{lemma}
+\begin{proof}
+For each fair transcript, including the reduction's
+coins, its probability under $\lambda h$ is multiplied
+by $\prod_{j=1}^q(1+\lambda a_j h(z_j))$.
+Condition on each prefix to get this identity even
+when later queries depend on earlier answers.
+\newpage
+The constant and linear terms give $m$ in the
+expectation of the sign. Since $q\lambda\le1/2$,
+the sum of absolute contributions from degrees at
+least two is at most
+\[
+       \sum_{j=2}^q\binom qj\lambda^j
+        \le 2q^2\lambda^2
+        \le \lambda d^2/(32L).
+\]
+Hypothesis \eqref{linear} gives signed mean at least
+$\lambda d^2/(2L)$ before dropping these terms.
+\end{proof}
+
+\paragraph{The one-call case.}
+For a single call the formula is exact even at
+$\lambda=1$, and $g(h)\ge d^2/2$. One can instead
+assume success margin $b$ for every table with
+$g(h)\ge d^2/2$, obtaining $s_xm\ge2b$. No
+linearity of the success guarantee in $g$ is then
+necessary. In the rest of the proof use $b/2$ as
+the lower bound on $s_x m/4$ in that case, rounded
+down to a power of two if needed.
+
+\section{Encoding a signed conditional product}
+\begin{lemma}\label{cond}
+There is a polynomial sampler of $(Z,A,B)$ with
+$|A|,|B|\le1$ such that
+\[
+       \E_Z\,[\E[A\mid Z]\E[B\mid Z]]=m/4 .
+\]
+\end{lemma}
+\begin{proof}
+Include a fair tag in $Z$. On the first tag set its
+remaining fields to a fixed constant. Set $A=1$,
+$B=o/2$ with $o$ from a fresh fair transcript. Its
+contribution including tag probability is $c/4$.
+
+On the other tag use the following mixture. Only
+the string $z$ is retained with the tag in $Z$.
+\[
+\begin{array}{c|c|rr}
+ \text{weight}&z&A&B\\ \hline
+ 1/4 & P & 1&0\\
+ 1/4 & Q & -1&0\\
+ 1/2 & z_J\text{ on a fair transcript} &0&q\lambda o a_J
+\end{array}
+\]
+\newpage
+On this tag $z$ has law $R$. Given $z$, the conditional
+means are $h(z)$ and $q\lambda v(z)/(2R(z))$.
+Averaging their product and including the tag probability
+gives $q\lambda\sum_z v(z)h(z)/4$. The needed
+samples are efficient although their conditional
+probabilities need not be.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{upper}]
+Put $b=\lambda d^2/(16L)$, so the signed conditional
+product in Lemma~\ref{cond} is at least $b$ after
+multiplication by $s_x$. Take $\delta=b/32$.
+For $D_\pm$ sample $(Z,A,B)$ and output $Z$ and
+one fresh sign of conditional mean $\delta(A\pm B)$.
+The relevant means are dyadic of polynomial bit length.
+Let $u=\E[A\mid Z]$, $v_*=\E[B\mid Z]$.
+
+Write $h_2(t)$ for the entropy of a sign of mean $t$.
+For $|t|\le1/2$,
+\[
+  h_2(t)=1-\frac{t^2}{2\ln 2}+r(t),\qquad
+                         |r(t)|\le 2t^4.
+\]
+For example expand the two logarithms. The remaining
+series has terms $-t^{2j}/((2j)(2j-1)\ln2)$ for $j\ge2$,
+which satisfy this bound by a geometric sum.
+Both circuits have the same $Z$ marginal. The chain
+rule and binary expansion give
+\[
+ H(D_-)-H(D_+)
+   =\frac{2\delta^2}{\ln 2}\E_Z[u v_*]
+             +e,\qquad |e|\le64\delta^4 .
+\]
+This has the required signed gap, since $b\le1$.
+For inverse-polynomial parameters take a polynomial
+number of independent copies. Entropies add and the
+signed difference becomes at least one.
+By \vad{Vadhan, Theorem 3.1}, Entropy Difference
+with a one-bit gap is complete for $\SZK$, giving
+the asserted upper bound.
+\end{proof}
+\newpage
+\section{Matching result when the samplers can vary}
+\begin{theorem}\label{match}
+Every promise problem in $\SZK$ has a one-call
+reduction in the above model with inverse-polynomial
+$d$, constant $L$ and exponentially small $\eta$.
+The target can be the two marked observation laws
+from the \cls{2}{variable-initialization problem}
+at the same physical time $M^3$. Different source
+inputs can choose different initialization circuits.
+\end{theorem}
+\begin{proof}
+Both the problem and its complement belong to $\SZK$,
+by \vad{the Entropy Difference characterization and
+the observation following it}. Apply
+\sv{13}{Sahai and Vadhan, Theorem 3.1} with far
+accepted to each, then
+\sv{14}{their polarization lemma, Lemma 3.3}.
+For $t\in\{+1,-1\}$ obtain an ordered sampler
+pair $D_{t,0},D_{t,1}$ whose distance is at least
+$1-\epsilon$ when $t=s_x$ and at most $\epsilon$
+otherwise, for $\epsilon=2^{-(N+10)}$ or smaller.
+Pad outputs injectively to a common length.
+Take a fair tag $t$, and use $D_{t,j}$ with the
+tag on side $j$. For these two mixed samplers the
+distance is at least $(1-\epsilon)/2$.
+
+For the physical realization, keep the same construction
+but use the \cls{8}{stationary position encoding}.
+Choose a private fair bit $b_0$ and a fair tag $t$.
+Embed $(t,D_{t,b_0})$ in the starting component, with
+its movable gate at a uniform position. Show $X,I,Y$
+with a compulsory initial redraw just when
+$b_0\oplus j=1$, followed by the ordinary $T$ attempts.
+The tag is recoverable from $X$.
+At a fixed tag the distance of the two display laws is
+$c_n\TV(D_{t,0},D_{t,1})$ where $c_n\ge c_* M^{-3}$
+for an absolute $c_*>0$ at sufficiently large $n$.
+This is the \cls{7}{position signal lemma} and
+\cls{8}{stationary comparison}. Take $n$ a sufficiently
+large even polynomial in $N$. The full distance is
+at least $c_*M^{-3}(1-\epsilon)/2$. The inactive
+tag contributes conditional distance at most
+$\epsilon$. One may use the ideal finite probabilities
+or round with total error $\le 2^{-n^2}$, keeping tags
+exact. Allow $2\epsilon$ for the inactive distance.
+\newpage
+For any response table, let $g_t$ denote its signed
+gap on the two distributions conditioned on tag $t$.
+Write $g=(g_++g_-)/2$. Choose a fair side $j$, sample
+the observation, call the oracle once and output
+$t(-1)^j$ times its answer. The signed expected
+output is
+\[
+        \frac{g_{s_x}-g_{-s_x}}2
+               =g-g_{-s_x}\ \ge\ g-2\epsilon .
+\]
+Thus $L=2$ works above cutoff $4\epsilon$.
+For large lengths this is below the required cutoff
+bound for our inverse-polynomial $d$. Finite small
+inputs can be handled by increasing the initial
+polarization parameter by a fixed constant and padding.
+\end{proof}
+
+All laws in this physical construction use ordinary
+positive Toffolis on distinct wires with the rightmost
+gate acting first. At even width $n$, $M=2n^4+5$.
+The uniform mark covers a nonwrapping window of length
+four. Every redraw is uniform at the same product
+including self. An ordinary attempt holds with probability
+one half and otherwise redraws at a uniform mark.
+The conditional starting laws in the exact version
+are stationary mixtures on components with the same
+product. Their dependence on the worst-case input
+is essential to this proof.
+
+\paragraph{Interpretation.}
+Combining the two theorems characterizes $\SZK$ for
+this reduction format with varying target laws and
+inverse-polynomial statistical distance. It does not
+identify a single fixed pair of distributions per
+length to which all these problems reduce. To make
+the converse useful for B would require encoding the
+two conditional tags so that the gap guarantee comes
+from an oracle for the original iid experiment. That
+is a separate step, absent from the construction.
+
+\paragraph{Why two mixed tags are needed.}
+Taking only the far-versus-close pair for the positive
+label could leave $\Delta$ exponentially small on
+negative inputs. In that case the reduction guarantee
+could have an empty hypothesis on half the promise.
+Using both labels keeps the hypothesis nonvacuous on
+every input.
+\newpage
+\section{What the theorem says about the original B}
+Use the same physical kernel with $X$ iid uniform and
+no private initialization bit. The two laws on $(X,I,Y)$
+use $T$ ordinary attempts, with the second law making
+one compulsory redraw at $I$ before them. Let
+$\Delta_n^{\rm B}$ be their variation distance.
+In the marked comparison of the
+\orac{4}{proof-length obstruction}, write $\Delta_n'$
+for the distance between $(I,X,X',Y)$ and its exchange
+of $X,X'$, with $X'$ an independent compulsory redraw
+of $X$ given $I,X$. Then
+\[
+                \Delta_n^{\rm B}\le\Delta'_n
+                     \le 2\Delta_n^{\rm B}.
+\]
+Indeed $\Delta'_n$ averages the distance of two terminal
+laws in the same redraw fiber. The distance from a
+law to their conditional mixture is no larger on
+average by convexity. The triangle inequality through
+this mixture gives the other bound.
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=2em]
+\item If $\Delta_n^{\rm B}\ge n^{-a}$ at every
+sufficiently large even width, for fixed $a$, any
+uniform reduction of the stated kind at polynomial
+width and cost with stretched-small cutoff places its
+source in $\SZK$. No such lower bound on
+$\Delta_n^{\rm B}$ is used as a project fact.
+\item Under the additional nondeterministic size lower
+bound and linear encoder in the
+\orac{5}{quantitative obstruction}, one obtains
+$\Delta_n^{\rm B}\ge2^{-O((\log n)^b)}$ for a fixed
+$b$. Theorem~\ref{upper} then gives a polynomial-time
+map to Entropy Difference with gap
+$2^{-O((\log N)^b)}$, increasing $b$ if needed.
+Writing all the independent copies to get a one-bit
+gap now costs quasipolynomial size. The polynomial
+$\SZK$ conclusion need not follow from this bound.
+Here the physical width is between fixed positive
+powers of $N$, with polynomial-time uniform indexing.
+\item More generally the entropy bound is at least
+$d^{12}/\poly(L,q)$ up to an absolute constant.
+An estimate with $d=2^{-n^\epsilon}$ requires cutoff
+at most a sufficiently small multiple of
+$d^4/(Lq^2)$. It gives a correspondingly small
+entropy gap even if the use of ordinary one-bit
+Entropy Difference would be too expensive.
+\end{enumerate}
+\newpage
+\paragraph{Uniformity and rounding.}
+For a proof about exact physical laws use finite-bit
+implementations of the two samplers in the construction
+of $R$ only. If each is within $e$ in variation,
+their mutual distance is at least
+$\Delta_n^{\rm B}-2e$. The exact gap of the constructed
+table differs from its rounded gap by at most $2e$
+before the factor $\lambda$. Take
+$d\le\Delta_n^{\rm B}/2$ and $2e\le d^2/8$.
+With cutoff at most $\lambda d^2/4$, its exact gap
+is at least $3\lambda d^2/8$. This still gives the
+bound of Lemma~\ref{first}. The sampler of the
+reduction itself is a binary circuit throughout.
+Advice for its construction only gives corresponding
+advice for the output instance. It cannot be ignored
+when claiming membership in a uniform class.
+
+\paragraph{A narrow necessary condition independent of a gap conjecture.}
+Fix a uniform proposed reduction with polynomial loss
+and stretched-small cutoff, whose physical width is
+a fixed positive polynomial power of $N$ up to constant
+factors. Assume a quantitative lower bound in the local
+calculus. For each fixed rational $\rho>0$ and each
+integer $j$, require at least one contradiction of size
+at most $n^\rho$ per sufficiently large width with
+no proof of size $n^j$.
+By the \orac{4}{common-output argument}, using the
+project Boolean encoder and local readout derivations,
+for every fixed $\nu>0$ we then have
+$\Delta_n^{\rm B}\ge2^{-n^\nu}$ eventually.
+Indeed choose $\rho$ so small that the log of the
+path length plus the prefix specification cost is
+$o(n^\nu)$. A smaller distance at that width would
+give polynomial-size refutations for all those
+contradictions.
+
+For every fixed $\epsilon>0$ it follows by choosing
+$\nu$ sufficiently small that there is a reduction to
+one-bit Entropy Difference of size and construction
+time at most $2^{N^\epsilon}$ eventually. This is a
+family of subexponential bounds, each conditional on
+the stated proof-length premise. No assumption of
+this strength is needed for the algebraic transfer
+in Theorem~\ref{upper}.
+\end{document}

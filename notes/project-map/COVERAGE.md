@@ -528,11 +528,11 @@ Records: [S-TWO-ORDER-FOREST](RESULTS.md#s-two-order-forest), [HB-FOREST-SPLICE]
 
 ## stationary-toffoli: Stationary hiding, circuit equivalence and logical point swaps
 
-0 discovered entries. Keep B open. Separate the conditional iO result, the full-description comparisons and the logical simulation. Depth: Section 53, December 19 ledger and selected December 20–21 arguments. Replayed two earlier and three new finite checks. December 24 adds the one-step reductions and a replay of all 68 checks. Other investigations are indexed only.
+0 discovered entries. Keep B open. Separate the conditional iO result, the full-description comparisons and the logical simulation. Depth: Section 53, December 19 ledger and selected December 20–21 arguments. Replayed two earlier and three new finite checks. December 24 adds the one-step reductions and a replay of all 68 checks. Other investigations are indexed only. December 27 adds Sections 53.18–53.50, the linked proofs and a local deterministic replay. Security of the original walk and proof review remain open.
 
 Independent review pending. No new cryptographic security certification.
 
-Records: [ALT-STATIONARY-B](RESULTS.md#alt-stationary-b), [ALT-TOFFOLI-IO](RESULTS.md#alt-toffoli-io), [ALT-GUARDED-SWAPS](RESULTS.md#alt-guarded-swaps), [ALT-STATIONARY-EQUIVALENCE](RESULTS.md#alt-stationary-equivalence), [ALT-STATIONARY-ORDER](RESULTS.md#alt-stationary-order)
+Records: [ALT-STATIONARY-B](RESULTS.md#alt-stationary-b), [ALT-TOFFOLI-IO](RESULTS.md#alt-toffoli-io), [ALT-GUARDED-SWAPS](RESULTS.md#alt-guarded-swaps), [ALT-STATIONARY-EQUIVALENCE](RESULTS.md#alt-stationary-equivalence), [ALT-STATIONARY-ORDER](RESULTS.md#alt-stationary-order), [ALT-STATIONARY-DRIFT](RESULTS.md#alt-stationary-drift), [ALT-STATIONARY-SPREAD](RESULTS.md#alt-stationary-spread), [ALT-STATIONARY-LOCATION](RESULTS.md#alt-stationary-location), [ALT-STATIONARY-RESIDUE](RESULTS.md#alt-stationary-residue), [ALT-STATIONARY-STABILIZED](RESULTS.md#alt-stationary-stabilized), [ALT-STATIONARY-FIVE](RESULTS.md#alt-stationary-five)
 
 ## Unresolved and Reconciled Discrepancies
 
@@ -1304,6 +1304,53 @@ Full files are fingerprinted; listed read scopes may be excerpts only.
 - [sr-two-width](../../experiments/20261224-112407-canonical-step-complexity/compiler.tex): Two insertions with the same compiler, using the Boolean path argument and B.
 - [sr-robust](../../experiments/20261224-112407-canonical-step-complexity/robust.tex): Small SAT bias, release support and the robustly-often implication.
 - [sr-order-ledger](../../experiments/20261224-112407-canonical-step-complexity/report.md): Run ledger, proof caveats and reproduction table. The other investigations retain their reported scope.
+- [sr27-drift](../../papers/transposition_identity_samplers/sections/stationary_drift.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-targets](../../papers/transposition_identity_samplers/sections/stationary_targets.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-erasure](../../papers/transposition_identity_samplers/sections/stationary_erasure.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-averaging](../../papers/transposition_identity_samplers/sections/stationary_averaging.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-extract](../../papers/transposition_identity_samplers/sections/stationary_extract.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-counts](../../papers/transposition_identity_samplers/sections/stationary_counts.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-parity](../../papers/transposition_identity_samplers/sections/stationary_parity.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-projected_targets](../../papers/transposition_identity_samplers/sections/stationary_projected_targets.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-mask](../../papers/transposition_identity_samplers/sections/stationary_mask.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-product_step](../../papers/transposition_identity_samplers/sections/stationary_product_step.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-record_drift](../../papers/transposition_identity_samplers/sections/stationary_record_drift.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-wire_bit](../../papers/transposition_identity_samplers/sections/stationary_wire_bit.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-unmarked](../../papers/transposition_identity_samplers/sections/stationary_unmarked.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-record_chain](../../papers/transposition_identity_samplers/sections/stationary_record_chain.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-critical](../../papers/transposition_identity_samplers/sections/stationary_critical.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-location](../../papers/transposition_identity_samplers/sections/stationary_location.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-two_deletions](../../papers/transposition_identity_samplers/sections/stationary_two_deletions.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-location_records](../../papers/transposition_identity_samplers/sections/stationary_location_records.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-trace](../../papers/transposition_identity_samplers/sections/stationary_trace.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-residue](../../papers/transposition_identity_samplers/sections/stationary_residue.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-histogram](../../papers/transposition_identity_samplers/sections/stationary_histogram.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-source](../../papers/transposition_identity_samplers/sections/stationary_source.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-benchmark](../../papers/transposition_identity_samplers/sections/stationary_benchmark.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-stabilization](../../papers/transposition_identity_samplers/sections/stationary_stabilization.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-five](../../papers/transposition_identity_samplers/sections/stationary_five.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-examples](../../papers/transposition_identity_samplers/sections/stationary_examples.tex): Section 53. Traced the labelled statements, their parameters and proof dependencies during drafting. Independent review is pending.
+- [sr27-rotation](../../experiments/20261226-192101-spreading-and-hiding/rotation.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-dense](../../experiments/20261226-192101-spreading-and-hiding/dense.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-presentation](../../experiments/20261226-192101-spreading-and-hiding/presentation.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-fixed](../../experiments/20261226-192101-spreading-and-hiding/fixed.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-uniform](../../experiments/20261226-192101-spreading-and-hiding/uniform.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-workspace](../../experiments/20261226-192101-spreading-and-hiding/workspace.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-seven](../../experiments/20261226-192101-spreading-and-hiding/seven.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-colors](../../experiments/20261226-192101-spreading-and-hiding/colors.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-inversions](../../experiments/20261226-192101-spreading-and-hiding/inversions.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-triples](../../experiments/20261226-192101-spreading-and-hiding/triples.tex): Supporting argument and limitations for the corresponding manuscript claim. Same-session proof and finite-check trace.
+- [sr27-ledger](../../experiments/20261226-192101-spreading-and-hiding/report.md): Research record with results, conditions, negative findings and deterministic replay.
+- [sr27-run](../../experiments/20261226-192101-spreading-and-hiding/reproduce.sh): Checked calculation parameters and stages. The optional search outputs are separate from physical path verification.
+- [sr27-programs](../../experiments/20261226-192101-spreading-and-hiding/proof_paths.py): Replayed the verifier on all cuts for the reserve certificates.
+- [sr27-check-orbits](../../experiments/20261226-192101-spreading-and-hiding/orbits.jsonl): Finite output compared with a local replay. Each check has only its recorded parameter scope.
+- [sr27-check-inventory](../../experiments/20261226-192101-spreading-and-hiding/inventory.jsonl): Finite output compared with a local replay. Each check has only its recorded parameter scope.
+- [sr27-check-proof_paths19](../../experiments/20261226-192101-spreading-and-hiding/proof_paths19.jsonl): Finite output compared with a local replay. Each check has only its recorded parameter scope.
+- [sr27-check-histogram](../../experiments/20261226-192101-spreading-and-hiding/histogram.jsonl): Finite output compared with a local replay. Each check has only its recorded parameter scope.
+- [sr27-check-residue](../../experiments/20261226-192101-spreading-and-hiding/residue.jsonl): Finite output compared with a local replay. Each check has only its recorded parameter scope.
+- [sr27-check-boundary](../../experiments/20261226-192101-spreading-and-hiding/boundary.jsonl): Finite output compared with a local replay. Each check has only its recorded parameter scope.
+- [sr27-check-rounding](../../experiments/20261226-192101-spreading-and-hiding/rounding.jsonl): Finite output compared with a local replay. Each check has only its recorded parameter scope.
+- [sr27-check-scalar](../../experiments/20261226-192101-spreading-and-hiding/scalar.jsonl): Finite output compared with a local replay. Each check has only its recorded parameter scope.
 
 ## Branch Retrieval
 

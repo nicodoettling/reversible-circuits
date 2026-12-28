@@ -1,0 +1,293 @@
+\input{preamble}
+\newcommand{\shorttitle}{An average-case problem for a stationary physical law}
+\newcommand{\cP}{\mathsf{\#P}}
+\newcommand{\W}{\mathcal W_0}
+\newcommand{\Law}{\Lambda}
+\newcommand{\one}{\mathbf1}
+\begin{document}
+\heading{A stationary distribution with hard average optimization}
+{One fixed sampler for all stretched exponents, conditional on worst-case counting hardness}
+
+\boxnote{There is an efficiently approximable stationary
+distribution of initial words with min-entropy within
+$O(M)$ nats of iid. Under this distribution, estimating
+the marked posterior to stretched-small mean error, or
+choosing a one-level field to stretched-small mean regret,
+would suffice for worst-case counting in randomized
+polynomial time. The same sampler works for every fixed
+positive stretched exponent. The proof uses a mixture
+of graph sizes and padding. It does not randomize an
+arbitrary hard graph into a typical graph of comparable size.}
+
+\section{Tasks}
+Take even $n\ge26$, $d=n\binom{n-1}{2}$,
+$M=2n^4+5$, $w=M-3$ and $T=M^3$.
+The alphabet is positive Toffolis with distinct target
+and unordered controls, all three names distinct.
+A product acts rightmost first and compares on all
+inputs. We describe words in chronological order and
+reverse them for the written convention.
+At a nonwrapping start $i$, $R_i$ samples an ordered
+quadruple uniformly at the old product, including self.
+The ordinary kernel $K$ holds with probability half and
+otherwise performs $R_i$ at a uniform start.
+
+Draw $X$ from the distribution $\Law_n$ below, $I$
+independently uniform in $[w]$, and $Y$ after $T$
+ordinary attempts from $X$ or from a compulsory
+$R_I X$ with equal prior. Give the complete triple
+for the posterior problem. For the work problem give
+$Z=(I,Y,\text{initial exterior},\text{initial window product})$.
+Use the least filling in chronological order with
+target first as in \href{potential.pdf}{the energy note}.
+If $k$ fillings are possible, its probability in the
+ordinary arm given $Z$ is $p$. At amplitude $t\in[0,1]$
+the mean output work of raising that single level,
+redrawing from the Gibbs distribution and returning
+to zero energy is
+\[
+      W_z(t)=t\left(\frac1{1+(k-1)e^t}-p\right).
+\]
+Put $\W(z)=\max_{0\le t\le1} W_z(t)$. A controller maps
+$Z$ to a polynomial-bit dyadic $t$. Regret means the
+nonnegative loss $\W(z)-W_z(t)$, relative to this
+particular family of fields.
+
+\begin{theorem}\label{t}
+There is one sequence $\Law_n$, stationary under each
+$R_i$, with these properties for a fixed $C$.
+\begin{enumerate}
+\item It can be sampled to variation $2^{-n^2}$ in time
+polynomial in $n$. The ideal law satisfies
+\[
+    \max_x\Law_n(x)\le e^{CM}d^{-M}.
+\]
+On every component in its support each terminal
+probability at $T$ in either arm is at most $(C/n)^M$.
+\item Fix any constant $\xi>0$. A randomized polynomial-time
+procedure with \emph{any one} of the following properties
+eventually at every even width would put every $\cP$
+function in randomized polynomial time with success
+at least $2/3$:
+\begin{itemize}
+\item mean absolute error at most $2^{-n^\xi}$
+in the posterior of the ordinary arm,
+\item mean absolute error at most $2^{-n^\xi}$
+in $\W(Z)$,
+\item mean regret at most $2^{-n^\xi}$ for
+the controller.
+\end{itemize}
+For polynomial-size nonuniform procedures the conclusion
+allows polynomial advice. No graph, construction history
+or decomposition is required as part of the observations.
+\item For some constant $C'>0$ and all large even widths,
+$\E_{\Law_n}\W(Z)\ge\exp(-C'\ln^2 n)$.
+\end{enumerate}
+\end{theorem}
+
+Consequently, if some $\cP$ function is outside randomized
+polynomial time, no efficient controller has stretched-small
+mean regret for this particular field family. The use of
+mean error and regret permits clipping all outputs to
+bounded intervals. Replacing the ideal law by the stated
+approximation does not change the implication since one
+may decrease $\xi$.
+
+\section{The sampler}
+Use the \href{volume.pdf}{large-spread construction}.
+The following choices define a distribution independently
+of requested precision. Round all finite ranges in any
+fixed efficient way, using $\log_2 n$ rounded up in place
+of $\ln n$ in the definition of $N_0$ if desired. All
+size estimates of that proof use only constant factors.
+\begin{enumerate}
+\item Put $s=\lfloor n^{1/128}\rfloor$.
+Choose $l$ uniform in $[s]$, and $v$ uniform in $[l]$.
+Choose $l+1-v$ different edges uniformly without replacement
+among the pairs on $v$ labeled vertices, and mark one
+of the chosen edges uniformly. On invalid choices, or
+if deleting that edge leaves any isolated vertex, use a
+fixed triangle with a fixed edge marked. This includes
+the case of an impossible requested edge count.
+The symbol $l$ for the resulting graph is the number
+of vertices plus the number of unmarked edges.
+\item Use $N$ uniform on the integer interval
+$[N_0,2N_0]$, $N_0=\lfloor M/\ln n\rfloor$.
+Form the prescribed graph part, using the marked edge
+as the moving gate and naming its target first.
+Use any fixed admissible initial order for it.
+Draw the sections as in Section 5 of the large-spread
+proof, making the local target permutations, source
+orders and second control choices independently as
+specified there.
+\item Replace the resulting word by a uniform member
+of its entire four-slot component. Define $\Law_n$ using
+this exact conditional law. For the finitely many
+widths where the construction cannot fit, use iid.
+\end{enumerate}
+For definiteness the sampler may also put probability
+one half on the fixed triangle before the first step,
+using the stated experiment with probability one half.
+We include this extra coin in $\Law_n$.
+
+\paragraph{Sampling a component without counting it.}
+The graph part is one partial order, with the moving
+gate inserted after its vertices and before the far
+boundary. All ordinary chain and guard precedences
+are fixed. The other sections are independent traces.
+Their product is the full component by the two layout
+lemmas. Distinct extensions give different words,
+since repeated ordinary letters are in forced order.
+Each factor admits adjacent-exchange sampling by the
+\href{count.pdf}{variance and coupling argument of Section 3}
+based on \href{https://www.math.cmu.edu/~af1p/Teaching/MCC17/Papers/linext.pdf\#page=3}
+{Bubley and Dyer, Section 3}. Its contraction factor
+on $m$ objects is at most $1-6/(m^3-m)$ for $m\ge2$
+and the diameter is at most $m^2$. Thus a polynomial
+number of steps suffices even for error $2^{-2n^2}$
+per factor. Surplus bits and a polynomial cutoff
+suffice for all discrete choices.
+
+The initial list before step 3 has maximum atom
+$e^{O(M)}d^{-M}$ uniformly even conditional on the
+graph and $N$, by the layer count. The projection
+to uniform within each component is doubly stochastic,
+so it cannot increase this maximum. Each component
+is closed under each $R_i$, and its uniform law is
+invariant. This proves part 1 including the spread
+estimate from the large-spread proof. Another important
+consequence is that the two posterior formulas agree
+with their iid versions on these components. All possible
+initial fillings in a context are in the same component
+and thus have equal prior mass. Their relative posterior
+weights depend only on $K^T(x_a,Y)$. The context laws
+in the two arms also still coincide.
+
+\section{From mean error to the graph queries}
+Consider an arbitrary graph without isolated vertices and
+an edge whose deletion leaves no isolated vertices.
+Write $l$ for its size parameter as above. Pick $n$
+the next even width above $l^D$ for a fixed integer
+$D>200+200/\xi$. This ensures $s\ge l$.
+The probability of selecting that particular labeled
+graph and edge in the first step is at least
+\[
+                  n^{-O(1)}\exp(-O(l\ln(l+1))).
+\]
+Indeed there are at most $l^2$ choices per edge and
+at most $l$ edges. The desired $N$ has at least
+inverse-polynomial probability.
+
+Use the queries of the large-spread proof for this
+graph and length, with any fixed graph orders and
+chosen input and terminal positions. Draw the random
+sections as in the sampler and give independent
+uniform orders in those sections at both endpoints.
+Given the section construction, the query fixes the
+initial graph state at cost at most $L(N+h)$, since
+step 3 was uniform on the component. Here $L$ is
+the extension count after edge deletion and $Lh$
+the count before. It fixes a start at cost $w$.
+In the real conditional terminal law every queried
+graph state and prescribed list of section orders
+has probability at least $c/(LN W)$, where $W$
+is the product of section sizes. This is the
+relative estimate in Section 3 of the large-spread
+proof with the interior profile bound. It holds in
+both arms for these queries. Thus the additional
+cost for using the desired terminal with fresh
+uniform section orders is at most $C LN$.
+
+For each query the total density bound relative
+to the new sampler is consequently
+\[
+                  \poly(n)\exp(O(l\ln(l+1))),
+\]
+since $L\le l!$ and $h\le l+1$. This bound also
+holds after dropping the filling. Unlike the
+$e^{O(M)}$ bound for an iid reference, this one
+can be paid for by a stretched accuracy guarantee,
+because we are free to choose $D$ after $\xi$.
+Only the reduction uses this choice. The distribution
+$\Law_n$ does not.
+
+Under either numerical guarantee, Markov's inequality
+shows that on each query, outside probability at most
+$2^{-n^\xi/3}$ eventually, the absolute error is at
+most $2^{-n^\xi/3}$. Next consider the control guarantee.
+On these queries there are four fillings, and for
+the least one $p$ approaches $1/4$ from below by
+the slope estimate in the energy proof, including
+the logarithmic interval scaling in the large-spread
+proof. Thus the maximizer $t_*$ is interior and
+\[
+             p=q(t_*)+t_*q'(t_*),\qquad q(t)=1/(1+3e^t).
+\]
+On the full interval the second derivative of the
+work function is $q'(t)(2-t(1-2q(t)))$, negative
+and bounded away from zero. If the measured regret
+is at most $\delta$, then $|t-t_*|\le C\sqrt\delta$.
+The estimate $q(t)+tq'(t)$ for $p$ consequently
+has error $O(\sqrt\delta)$ and can be evaluated to
+the same precision in polynomial time. Apply the
+same Markov bound to the regret and decrease the
+stretched exponent. For the work-value guarantee
+use the inversion of the maximum in
+\href{potential.pdf}{Section 2.2 of the energy note}.
+
+In all cases the interior measurements recover the
+graph ratio, by the \href{robust.pdf}{interior
+reconstruction}, the shifted-sum variant for one
+filling when needed, and the analytic boundary
+argument of \href{response.pdf}{the posterior proof}.
+The error in simulating each section sampler can
+be made small enough in total independently of all
+the density comparisons. The union bound over the
+polynomially many queries, lengths and successively
+smaller graphs is less than $1/3$ past a fixed
+cutoff, with smaller graphs enumerated directly.
+Reinsert the edges and round at every step. This
+proves part 2 using
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v27i4p48/pdf/\#page=2}
+{Dittmer and Pak, Theorem 2}.
+
+\section{Scale of the available work}
+It suffices to use the triangle branch. The first
+two eigenvalue and separation estimates also hold
+for a fixed graph as $N$ tends to infinity. To see
+this directly in \href{response.pdf}{Lemma 3}, bound
+the number of modes up to scaled parameter $\ln^4 n$
+by the same interval-mean argument. The graph gap
+is now positive and constant, so the order residual
+at distance proportional to $N$ is exponentially
+small in $N$. The compactness and cosine proofs use
+only $N\to\infty$ when $l$ is fixed. The eigenvalues
+past that cutoff contribute at most
+$LN e^{-c\ln^4 n}$, negligible also for the slope.
+For the retained modes the interior recurrence still
+gives the derivative estimates. The section error
+is smaller still.
+
+Take an input position in $[N/4,N/2]$, terminal
+position in $[2N/3,3N/4]$ and mark starting at the
+input position. These events together have probability
+at least $c/w$ conditional on the triangle and $N$,
+by uniform starting orders and the relative heat
+bound. The deficit $1/4-p$ is at least
+$e^{-C\ln^2 n}/N$. Using the quadratic work bound in
+the energy proof and absorbing polynomial factors
+gives part 3, since the optimum is always nonnegative.
+
+\section{How this relates to Assumption B}
+The distribution is stationary, has high min-entropy,
+and from every start spreads beyond large terminal
+lists. The hard task is to get almost all of the work
+available to a particular one-parameter family of
+fields. A guarantee of some positive work, even one
+that is large compared with the permitted error in B,
+would not supply the accuracy used in this reduction.
+Also $\Law_n$ and the iid law are distinguishable by
+the use of fixed wire pools. Transferring the result
+to B would require both a different distribution
+argument and a way to use only weak correlation.
+\end{document}

@@ -1,0 +1,246 @@
+\input{preamble}
+\newcommand{\shorttitle}{The local threshold for erasing representatives}
+\newcommand{\en}{\mathcal E}
+\newcommand{\wires}{\operatorname{wires}}
+\begin{document}
+\heading{A sharp change between six and seven gates}
+{Which local energy comparisons fit at the original clock?}
+
+\status{Conclusion}
+Every six-letter component has relaxation time $O(n^2)$
+under the physical four-slot heat bath. The worst one has
+order exactly $n^2$. There is a seven-letter component taking
+order $n^3$. Thus a tensor product estimate that treats each
+block separately reaches a real obstruction at seven.
+The \href{products.pdf}{product reduction} bypasses it by
+using the rarity and dispersal of exceptional local configurations.
+
+\section{Barrier and convention}
+Use positive Toffolis with two unordered controls and a
+third distinct target. Products act rightmost first on all
+states. Fix a block length $m\ge4$. For each ordinary attempt,
+hold with probability $1/2$ and otherwise uniformly resample
+a nonwrapping window of four letters at the old product,
+with its start uniform in $[m-3]$ and self allowed.
+A path uses actual equal-product replacements of four
+consecutive letters. Any shorter equal-length substitution
+fits inside such a replacement.
+
+For a fixed product $P$, let $E$ be its essential wires.
+These are the names whose own output can change or whose
+input can affect another output. The height $h(U)$ is
+the number of names used by $U$ outside $E$.
+By Theorem 1 of the \href{barrier.pdf}{barrier calculation},
+on any nonsingleton component $C$ the relaxation time is
+$\Theta_m(n^{B_C})$ for growing $n$, where
+\[
+  B_C=\max_{U,V\in C}
+  \left(\min(h(U),h(V))-
+      \max_{P':U\leadsto V}\min_{W\in P'}h(W)\right).
+\]
+Using $E$ instead of the full intersection of supports
+subtracts the same constant from every height on the component.
+
+\section{Upper bound at lengths four, five and six}
+\begin{theorem}\label{t:six}
+For every sufficiently large width, $B_C\le2$ on all
+components of lengths four through six.
+\end{theorem}
+\begin{proof}
+At length four each component is a clique. At lengths five
+and six call a word reducible if it has equal letters with
+only letters commuting with that letter by the target-control
+test between them. Neighbors commute by this test if neither
+target is a control of the other gate.
+Every reducible word at a product can reach one common word
+without decreasing below its initial height. Move the copies
+together, slide the pair to the end and refresh its name
+to a letter on three fresh wires. The remaining at most
+four letters can be refilled at once with a representative
+of greatest available height. Reserve the fresh names to
+avoid both choices of core. A final change of the pair
+gives the common word. For fixed $m$ the avoidance of
+any previously used names costs only a bounded number
+of extra wires.
+
+It remains to examine reduced words at height at least
+three. The two enumeration orders in
+\href{pieces.pdf}{the uniform barrier note} give identical
+pattern lists up to relabeling and reversal. The
+\href{small.jsonl}{independent comparison} uses the full
+truth columns to verify the essential names. Here are the
+counts before and after removing the first generation's
+remaining duplications.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$m$ & Height & $|E|$ & First list & Distinct patterns\\ \midrule
+5&4&0&7&5\\
+6&3&0&1&1\\
+6&4&0&12&10\\
+6&3&3&263&180\\
+6&3&4&5&4\\
+6&4&3&47&30\\ \bottomrule
+\end{tabular}
+\end{center}
+
+At length five every high reduced word is an identity.
+The graph on possible ends of five-letter identities in
+Section 1 of the uniform barrier note connects all such
+words by legal substitutions. The height along these
+paths never falls below three, since each gate uses three
+wires. An identity of this length is not reducible, since
+three positive Toffolis cannot multiply to the identity.
+Indeed two distinct gates have product different from any
+single gate. With distinct targets both targets can change,
+and with one common target the change is the sum of two
+different control monomials. Two equal gates give the identity.
+
+At length six a reduced identity in the table has height
+at most four. Replace the last three letters by the inverse
+of the first three to reach a reducible word at height at
+least three. For every other row, explicit paths to a
+reducible word are listed in \href{six.jsonl}{the witness file}.
+The number of paths at lengths one through five is respectively
+$30,113,91,66,15$. Every path keeps at least its initial
+height minus two. The \href{six.py}{path verifier} checks
+every product on the whole cube, checks equality of the
+ordered exterior at a common start on each step and detects
+a cancellable pair at the end. The search uses commuting
+swaps, refills inside five-letter identities and direct
+exterior matches to words with a pair. It need not find
+all legal moves since the witnesses suffice. Every witness
+transports under a relabeling or reversal.
+
+These paths join any two high endpoints at the necessary
+floor by concatenation through their common destination.
+The only remaining pairs have a smaller height at most
+two and need only connectivity, part of the definition
+of $C$.
+\end{proof}
+
+
+\section{An exact barrier of two}
+Write $t_{ij;k}$ for a gate with controls $i,j$ and target $k$.
+Put
+\[
+ R(x,z,y,t)=ABABC,\qquad
+ A=t_{xz;t},\quad B=t_{tz;y},\quad C=t_{xz;y}.
+\]
+On distinct names $ABAB=C$ and $R$ is an identity.
+Use $g=t_{12;0}$ and consider
+\[
+    U=R(3,4,5,6)\,g,\qquad
+    V=\big(R(1,2,0,3)\text{ without its last letter}\big)
+                                \,t_{56;4}t_{56;4}.
+\]
+Both products are $g$ and both heights are four. The proof
+of Theorem~\ref{t:six} connects them at floor at least two.
+
+\begin{proposition}[Sharpness]
+Every path between $U,V$ descends to height at most two.
+\end{proposition}
+\begin{proof}
+Here we allow all renamings fixing the product as free
+extra moves. Disconnection in this larger graph suffices.
+The \href{sharp.py}{finite check} groups the reduced words
+of product $g$ at heights at least three, including both
+orientations, by the list of roles of their wires. Include
+an extra first gate $g$ when computing the role columns,
+to require relabelings to preserve $g$. For each of the
+three starts index the two exterior gates the same way.
+Words adjacent by a refill have matching exterior keys.
+
+For completeness also enumerate the exteriors of all
+reducible words of height at least three. Removing the
+commuting pair leaves four slots at product $g$. At four
+slots a nonidentity can have at most three inessential
+names by the repeated-role count in the uniform barrier
+note. Thus six wires suffice to enumerate these cores.
+The calculation splits into two ordered pairs and matches
+their actions on all inputs. It finds 60 core words, each
+using precisely one extra wire. Embed it into any of the
+four extra positions in seven wires and insert a pair in
+every placement. This covers all reducible words up to
+renaming and the exact product and height are checked.
+
+There are \href{sharp.jsonl}{416 reduced orbits}, with
+162 different exterior keys, and 219 keys on the reducible
+side. Starting at $U$, 388 reduced orbits are reached
+by matching keys. None has a key on the reducible side.
+Since $V$ is reducible, this proves the separation.
+\end{proof}
+
+\section{A seven-letter obstruction}
+For $t,x,y,z,u$ numbered $0,1,2,3,4$ respectively set
+\[
+ A=t_{xz;t},\quad B=t_{zu;x},\quad C=t_{xy;t},\quad
+ D=t_{zu;y},\quad F=t_{yz;t},\qquad p=t_{67;5}.
+\]
+The words $ABCDF$ and $BFCAD$ give the example in Section 1 of
+\href{../20261226-192101-spreading-and-hiding/seven.pdf}
+{the reserve note}. At seven slots there is a path between
+$U=ABCDFpp$ and $V=BFCADpp$. In particular one may
+first change the pair to $CC$ and then use the displayed
+path there. The product has exactly five essential wires.
+Indeed $x,y$ change by $zu$, and the change to $t$ is
+$yz+xy+xz+(x+1)zu$ by substitution in rightmost-first
+order, so both $z,u$ are necessary.
+\begin{proposition}[Finite verification]
+The component of these words has barrier exactly three.
+\end{proposition}
+\begin{proof}
+The verification is the same as for the two nine-slot
+examples in the barrier calculation, with \href{rigid.sh}
+{the seven-slot specialization}. The common product and
+the requirement of at least two uses of each inessential
+name bound the needed width by $5+\lfloor(21-5)/2\rfloor=13$.
+Width sixteen suffices for individual orbits and for
+testing adjacency, since the four letters in a window
+can be replaced in one step whenever the two ordered
+exteriors agree after relabeling fixing the essential
+names and the whole products agree.
+
+The \href{arig.jsonl}{independent closure check} validates
+9,644 word orbits accounting for 316,480 words at width
+sixteen. All 1,095 required \href{classrig.jsonl}{window
+patterns} are checked by a count at fixed product.
+The \href{hrig.jsonl}{separate exterior grouping} gives
+the following numbers of orbits and connected components
+after each lower cutoff on height.
+\[
+ \begin{array}{c|rrrr}
+    \text{cutoff}&3&2&1&0\\ \hline
+    \text{orbits}&252&1914&5894&9644\\
+    \text{components}&2&2&2&1\\
+    \text{orbits connected to }U&21&154&466&9644
+ \end{array}
+\]
+The two padded words are separated above zero. The top
+source orbit is connected by actual pair changes, so
+the connected orbit graph at zero lifts to a single
+component by equivariance. Three is the maximum height
+and both words attain it, proving the result.
+\end{proof}
+
+\section{Meaning at the full clock}
+For $M=2n^4+5$, $T=M^3$ let $J$ independently refill all
+aligned blocks of a fixed length $m\in\{4,5,6\}$ uniformly
+on their \emph{physical components}, leaving the short
+remainder unchanged. The component and conditional
+sampling can be found by enumeration in time polynomial
+in $n$ since $m$ is fixed. By the gap theorem and variance
+tensorization,
+\[
+                     \en_J\le O(Mn^2)\en_K .
+\]
+Here $K$ uses the whole word, and the factor $M$ comes
+from choosing a window in it. The
+\href{../../papers/transposition_identity_samplers/sections/stationary_critical.tex}
+{critical erasure corollary} thus gives equivalence to B
+when one retains just the component labels of the terminal
+blocks and the remainder. The seven-letter obstruction
+precludes obtaining the same $O(n^2)$ estimate inside
+each block by itself. It gives no lower bound for
+comparison paths allowed to use the exterior.
+\end{document}

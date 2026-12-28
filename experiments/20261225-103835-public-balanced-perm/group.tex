@@ -1,0 +1,129 @@
+\input{preamble}
+\newcommand{\shorttitle}{An oracle with genuine two-orbit group actions}
+\newcommand{\orcl}[2]{\href[page=#1]{separation.pdf}{#2}}
+\newcommand{\CL}{\mathsf{Class}}
+\begin{document}
+\heading{The lower bound survives the group law}{Random names for a free action with two orbits}
+
+\status{Result for review}
+The \orcl{2}{independent-row oracle} can be replaced by an actual
+group action. This supplies a generic classical lower bound
+for the exact structural conditions in the
+\href[page=3]{actions.pdf}{comparison to the two-orbit game}.
+It also gives the same obstruction for independent generic
+reductions to the unmodified Toffoli walk.
+
+Set $N=2^n$, $G=\F^{n-1}$, with addition available publicly.
+Choose uniformly an encoding bijection
+\[
+           F:\{0,1\}\times G\longrightarrow\bits^n
+\]
+conditional on $F(i,0)=p_i$ for two fixed distinct public names.
+The oracle is the action
+\[
+            J(F(i,h),g)=F(i,h+g).
+\]
+Its two orbits are the two classes, each free and transitive
+under $G$. Within each orbit every point has exactly one
+description from a given basepoint. $J$ is the only access to
+the encoding. Forward evaluation at known coordinates is already
+possible by querying $p_i$. Choices are independent at different
+widths. Allow a further fixed oracle independent of the encodings,
+and calls at other widths.
+
+\begin{theorem}
+With probability one, eventually no nonuniform randomized
+classical oracle circuit of size at most $N^{1/100}$ decides the
+orbit index with success at least $1/2+N^{-1/100}$ on every input.
+The same is true with the public representatives supplied.
+\end{theorem}
+
+The action in this theorem is an ideal table accessible to
+both the solver and the input circuit. All input circuit gates
+and their wiring are visible. This result gives no lower bound
+for implementing the oracle by small ordinary Boolean circuits.
+It makes no assertion about quantum queries.
+
+\newpage
+\section{Queries that must agree}
+\begin{proof}
+Use the trials in \orcl{2}{the generic lower bound}, now exposing
+the actual coordinates of every name used in a trial. The named
+locations after each exposure are a partial bijection. Conditional
+on all these coordinates and the transcript, the remainder is a
+uniform bijection. Indeed responses in the transcript are already
+determined by the exposed coordinates. Fix all other oracles
+and a deterministic circuit of size at most $S=N^{1/20}$ rounded
+down. Use $L=\lfloor N^{1/4}\rfloor$ trials. At most
+$B=2+L(2S+1)$ names are assigned throughout.
+
+In a new trial choose the least unused target. Maintain a table
+of known coordinates from earlier trials, called old. Use a
+separate component for the target. Each time the circuit names a
+previously unseen point as a query input start another component
+for it. A new component has relative coordinate zero at its
+root, an independent fair class bit and an independent uniform
+origin in $G$. Keep this bit and origin private. In the ideal
+simulation, answer a query as follows.
+\begin{itemize}
+\item From an old point, compute the requested old absolute
+coordinate. If already represented in the old table, return
+the same name. Otherwise give it a uniformly chosen unused
+name and add it to the old table.
+\item Within a new component, add the query group element to
+the relative coordinate. If already present in this component,
+return the corresponding name. Otherwise draw a uniform unused
+name and assign it to the new relative coordinate in this
+component.
+\end{itemize}
+In particular all forced coincidences along products of group
+elements are implemented. The ideal transcript is independent
+of the new class bits and origins. This remains true for
+adaptively chosen queries and names, since the simulation uses
+only their relative coordinates within each new component.
+Its probability of predicting the target class is $1/2$.
+\newpage
+\paragraph{Coupling to the real action.}
+Disagreement can occur if two distinct components represent the
+same absolute coordinate, including a new component meeting
+the old table. For each new component with origin $h$ and class
+$i$, the relative coordinate $g$ denotes $(i,h+g)$.
+Condition on the entire ideal transcript, with no conditioning
+on absence of intersections. For a point in one new component
+and a point in another or in the old table the probability of
+equal coordinates is $1/N$. Distinct relative coordinates within
+one component cannot coincide. Previous exposures are fixed,
+and at most $2S+1$ new names arise. Thus the loss is at most
+$(2S+1)B/N$ by union bound.
+
+More explicitly, on selecting a fresh root use its independent
+uniform absolute coordinate for the real assignment if unused.
+If it is already assigned, fail the coupling and sample the real
+coordinate uniformly without replacement. This gives the correct
+real marginal. On extending a table from a known relative offset
+the real coordinate is forced. If already represented elsewhere,
+fail the coupling. If unrepresented, its real name is uniform
+unused, so take the ideal name. This construction couples
+successively up to the first intersection. The collision estimate
+on the unconditional ideal transcript covers that first failure.
+
+Thus each trial succeeds with conditional probability at most
+$1/2+(2S+1)B/N<3/5$ eventually. A circuit correct on all inputs
+would pass all trials. As in the previous argument,
+$2^{O(S^2)}(3/5)^L$ is summable. Repeating any randomized solver
+$O(nN^{2/100})$ times, taking majority and fixing the coins
+over all $N$ inputs proves the theorem.
+\end{proof}
+
+\paragraph{Consequences.}
+The public circuit families in \href[page=9]{toffoli.pdf}{the
+correlated walk} and \href[page=6]{sparse.pdf}{both sparse variants}
+are hard in this oracle model. The same proof as in the
+\orcl{4}{defect inequality} gives
+$\|\nu_0-\nu_1\|_1\ge\Delta-4N^{-1/100}$ eventually for any
+fixed independent pair of ordinary samplers and polynomial-size
+forward encodings. In particular imposing the full group law and
+bijective rank representation does not remove that obstruction.
+A transfer may still depend on structure specific to an ordinary
+representation and its relation to the physical gates.
+\end{document}

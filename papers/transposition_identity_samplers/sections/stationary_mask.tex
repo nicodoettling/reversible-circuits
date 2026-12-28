@@ -1,0 +1,169 @@
+% Deterministic canonicalization on all three states of an actual trajectory.
+\subsection{One deterministic simplification on the three actual words}
+\label{subsec:sr-mask}
+
+The preceding arguments can also remove information from the
+\emph{near} pair, without rerandomizing a word before taking the
+near step. We give one explicit rule. It can forget every choice
+of representative in a long interval, including some choices that
+change the wire record. It retains the full order elsewhere.
+
+Fix rational $0<\epsilon<1$ and let $r=\lceil n^\epsilon\rceil$.
+Start the disjoint four-letter blocks at position two. Position
+one stands alone, since $4\mid M-1$. Divide the blocks into $r$
+consecutive groups as evenly as possible. Also partition the $n$
+wire names into $r$ fixed nearly equal parts, and number the two
+partitions in the same order. For a word $x$ use the target name
+of its first gate to select a part $a(x)$. In group $a(x)$ replace
+each block by the lexicographically least quadruple at its product.
+Keep every other letter. Call the resulting word $C_*(x)$.
+The original word and any random coins used in the ordinary step
+remain private.
+
+\begin{theorem}[Three simplified words]\label{thm:sr-mask}
+In the random-order experiment~\eqref{eq:sr-triple} use $C_*$
+on each of the three actual words, with no other data.
+Stretched-exponential security for the single order bit is
+equivalent to B at the original clock.
+The rule is deterministic, polynomial time and idempotent.
+At an iid word it has at least $\exp(\Omega(M/r))$ preimages
+except on mass $\exp(-\Omega(M/r))$.
+\end{theorem}
+
+One may also replace each selected quadruple by the least
+ordering at its four-slot wire record. This version preserves
+the whole wire record. Its output determines $C_*$ by further
+canonicalization, and it is itself a function of the full
+word. Hence the equivalence applies to it too, with the same
+size bound. The two versions illustrate the difference between
+using the actual step and first sampling a new representative
+of a complete record as in Section~\ref{subsec:sr-order}.
+
+\begin{lemma}[Recovering a score from random groups]\label{lem:sr-mask}
+In the stationary pair $X,Y$ separated by $T$ ordinary attempts,
+permit any fixed set of $R\ge r-4$ of the groups.
+Let $E_s$ act on the first word by choosing $s$ permitted groups
+uniformly without replacement and refilling all their four-slot
+blocks independently at the recorded products.
+For $m=\lfloor\sqrt R\rfloor$ there are real weights
+$\sum_{j=1}^m |a_j|\le 2m$ such that every score $|F|\le1$
+of the pair obeys
+\[
+  \left|\mathbb E F(X,Y)-
+       \sum_{j=1}^m a_j\,\mathbb E(E_{j^2}F)(X,Y)\right|
+                      \le e^{-n^\gamma}
+\]
+for a fixed $\gamma>0$ depending only on $\epsilon$.
+\end{lemma}
+\begin{proof}
+Use the projections of Theorem~\ref{thm:sr-dense} on $X$ by
+reversibility. A term $\Pi_S$ meeting $d_S$ permitted groups
+has eigenvalue
+\[
+       \binom{R-d_S}{s}/\binom Rs
+           =\prod_{l=0}^{d_S-1}\frac{R-s-l}{R-l}
+\]
+under $E_s$. The empty product is one. This polynomial in $s$
+has degree at most $|S|$. Interpolate its value at zero from
+$s=1^2,2^2,\ldots,m^2$. The weights are
+\[
+  a_j=\prod_{l\ne j}\frac{l^2}{l^2-j^2}
+       =2(-1)^{j-1}\frac{(m!)^2}{(m-j)!(m+j)!}.
+\]
+Thus $H=F-\sum_j a_j E_{j^2}F$ has conditional mean zero and
+no component on fewer than $m$ blocks, for each second word
+and each record of the first word. Its supremum norm is at
+most $1+2m$. Apply Theorem~\ref{thm:sr-dense} to
+$1/2+H/(2+4m)$ with $\delta=\epsilon/3$ and empty program.
+There are no exceptions. Absorb the polynomial factor by
+slightly decreasing the exponent.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sr-mask}]
+Computing the map costs polynomial size by enumeration. It
+keeps its selector and all the products used in its definition,
+so applying it twice has the same effect. Conditional on the
+first gate, the selected group contains $\Theta(M/r)$ iid
+blocks. Each has twelve distinct names with probability at
+least half eventually, independently. Except for the stated
+tail a constant fraction do, and each has $24$ orders. This
+also proves the size assertion for the wire-preserving version.
+The easy security implication is postprocessing full words.
+
+For the converse, by Theorem~\ref{thm:sr-erasure} it suffices to
+give the remote word only through the phase of four-slot products
+starting at two and its uncovered first gate. Denote this record
+by $c(Y)$. It is computable from $C_*(Y)$. Proposition~\ref{prop:sr-order}
+applies with $c(Y)$ throughout, since its near-word transformations
+only pass on the remote observation. Thus it suffices to bound the
+mean antisymmetric score
+\[
+   h(X,X',c(Y))=f(X,X',c(Y))-f(X',X,c(Y))
+\]
+for every polynomial-size test $f$, where $X'$ is an independent
+ordinary step from $X$ conditional on $X$.
+
+On ties this vanishes. Split the expectation according to the
+nonempty set $D$ of positions where the near words differ.
+It has diameter at most three, so there are $O(M)$ choices.
+For each fixed $D$ forbid the groups meeting the interval from
+$\min D-3$ through $\max D+3$, intersected with the word.
+At most four are forbidden. Apply Lemma~\ref{lem:sr-mask} to
+\[
+ F_D(x,y)=\mathbb E_{x'\gets K(x)}
+           \mathbf1_{\{\mathrm{diff}(x,x')=D\}}h(x,x',c(y)).
+\]
+For a step with this difference set, the entire active window
+avoids the permitted groups. Its probability is determined by
+the window and the hold convention. Consequently $E_sF_D$
+is evaluated in expectation by drawing the actual near pair,
+retaining only difference set $D$, and using the \emph{same}
+fresh representatives in the $s$ selected groups of both words.
+This identity also follows by summing the transition
+probabilities for the possible window starts one at a time.
+
+We detail how a test of the simplified words obtains this last
+signed expectation. Fix $D$ and $s=j^2$.
+\begin{enumerate}
+\item Keep trials where the two visible selector names choose
+the same permitted group $a$. Keep only visible differences
+exactly $D$. This test is exact on the retained trials.
+A visible difference in $D$ is outside the erased group and
+forces any active window to avoid it. Therefore hidden differences
+there are impossible. Conversely a true difference set $D$
+remains exactly $D$ when the same permitted group is erased.
+\item Let $d$ be the number of distinct selector names, one or
+two. If the part for group $a$ has size $n_a$, the probability
+that both names select that particular group under uniform wire
+renaming is $p_a=(n_a)_d/(n)_d$, with falling factorials.
+This is at least $1/(8r^2)$ eventually. Retain the trial further
+with probability $1/(8r^2 p_a)$. Add $s-1$ uniformly chosen
+other permitted groups to $a$.
+\item Rename the visible data by a fresh uniform permutation
+of wires. Use only the products on all selected blocks, so a
+lexicographic choice need not commute with the renaming. Fill
+the selected representatives independently and identically in
+both near words. Use the renamed $c(Y)$ as the remote argument
+and apply $f$ in the displayed order.
+\end{enumerate}
+To verify the weights, first apply an independent uniform
+renaming to the original trajectory \emph{before} simplification.
+This does not change its law. Conditional on the original words,
+each permitted first group now survives with probability
+$1/(8r^2)$, regardless of equality of the selector names.
+The final renaming makes the composite permutation uniform
+independently of that choice. Hence averaging the trajectory
+again gives exactly the desired uniform set of $s$ groups,
+with factor $R/(8r^2)$. All filters and shared draws are
+symmetric under exchanging the near words. The order gap of
+this test is therefore $R/(8r^2)$ times $\mathbb E E_sF_D$,
+up to the usual sampling precision. The loss is polynomial.
+Sum the interpolation weights and the $O(M)$ difference sets
+to finish.
+\end{proof}
+
+Here $C_*$ always suppresses a prescribed number of slots and
+the two near records can be equal. No extra bit is used to
+resolve a tie. The result leaves open the same question when
+one discards the global order everywhere and keeps only the
+three raw whole-wire records.

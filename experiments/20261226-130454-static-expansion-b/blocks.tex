@@ -1,0 +1,165 @@
+\input{preamble}
+\newcommand{\shorttitle}{A faithful implementation in positive-Toffoli blocks}
+\newcommand{\enc}{\operatorname{Enc}}
+\begin{document}
+\heading{An exact DDH example made entirely of positive Toffolis}{The independent sampling unit and the unit of a local move are whole blocks}
+
+\boxnote{\textbf{Theorem for review.}
+Suppose a public family of involutions on $k$ bits has Boolean
+evaluation circuits of size $S$, with the circuit for each
+label available efficiently. There is a common polynomial
+width and a common even polynomial length at which each
+label has a deterministic implementation as a word of
+ordinary positive Toffolis. For every two lists of labels,
+their concatenations have the same product on \emph{all}
+physical states exactly when the original lists have the
+same product on all $k$-bit inputs.}
+
+Apply this construction to the distinct reflections in
+\href{reflection.pdf}{the DDH theorem}. Use a uniform
+choice among these compiled words at each of $M=2n^4+5$
+block positions. The public key, mark and both entire
+positive-Toffoli strings can be exposed. A four-block
+refill uniformly redraws from this alphabet at the exact
+physical product. Under DDH the extra marked refill is
+computationally hidden after $M^3$ ordinary half-lazy
+attempts. The same quantitative distinctions between
+negligible and stretched security apply.
+
+\paragraph{The distinction from original B.}
+In original B every individual position is an iid uniform
+three-wire gate and the moving window covers just four of
+those positions. Here each position is a fixed-length word,
+and only a restricted set of words is sampled. The window
+covers four aligned blocks and the sampler only draws
+four such blocks. The physical width and block length are
+polynomial in the security parameter $n$. We do not
+identify either with the physical parameters of B.
+
+\newpage
+\section{Positive controls and the clean computation}
+A positive Toffoli with controls $i,j$ and target $h$ adds
+$x_i x_j$ to $x_h$ over $\mathbb F_2$. Controls and target
+are distinct. A toggle with $m\ge2$ positive controls
+can be realized with polynomially many positive Toffolis
+and borrowed wires whose initial values are arbitrary.
+For $m>2$, split the controls into $A,B$ with
+$|A|=\lceil(m+1)/2\rceil$. Use a fresh borrowed wire $u$.
+Toggle $u$ on $A$, then the target on $B$ together with
+$u$, and repeat both. The $u$ value cancels and is restored.
+Both smaller routines restore all their internal borrowed
+wires. The largest child has control count minus one at
+most $\lceil(m-1)/2\rceil$, giving $O(m^2)$ elementary gates
+and polynomial space. This construction is exact on all
+states. Adding a further positive control to any two-control
+gate is a constant-size special case.
+
+Use two selector wires $s,t$ left untouched throughout.
+On the slice $s=t=1$ the ordinary reversible computation
+of any Boolean circuit can use just positive Toffolis.
+A copy into a fresh bit is an XOR using $s$ as the second
+control, a negation uses an additional toggle on $s,t$,
+and an AND into a fresh bit uses the two arguments,
+or a copy if they are the same. Constants are handled by
+zero fresh bits and toggles. Compute into work, copy out
+by XOR, and uncompute. Under $s=t=1$ and initially zero
+work this gives $y\gets y\oplus U(x)$ for an arbitrary
+target register $y$, restoring work. Every operation is
+a permutation on every input, regardless of work values.
+
+\paragraph{A reversible preliminary word.}
+With $x,y$ of $k$ bits each, first compute
+$y\gets y\oplus U(x)$, then $x\gets x\oplus U(y)$, and
+swap the registers using three controlled XORs per pair.
+Call this word $B$. Each swap is required on $s=t=1$.
+If $y=0$ and all work is zero there, $B$ sends
+$(x,0,0)$ to $(U(x),0,0)$ because $U^2=\id$.
+
+\newpage
+\section{Removing every dependence on dirty workspace}
+Use an extra flag $f$ distinct from all other wires.
+Control each gate of $B$ by $f$ using the preceding
+construction. Denote the result by $V$. Borrowed wires
+used to add controls are returned exactly. Put
+\[
+           \Omega=\{s=t=1,\quad y=0,\quad\text{work}=0\}.
+\]
+It is independent of $x$, the label, $f$ and all borrowed
+wires. $V$ preserves $\Omega$ since $B$ acts there by $U$.
+By bijectivity it also preserves the complement. On $\Omega$
+it applies $U$ to $x$ when $f=1$ and the identity when $f=0$.
+
+Let $J$ toggle $f$ exactly on $\Omega$. To require zeros,
+conjugate the all-positive multiple-control toggle on $s,t$
+and the workspace by toggling each zero-tested wire with
+controls $s,t$. When either selector is zero the central
+toggle is disabled. Thus $J$ has the asserted action on
+every physical state. Borrowed wires are restored.
+
+Execute chronologically
+\[
+                           J,\quad V,\quad J,\quad V^{-1}.
+\]
+Equivalently the product is $V^{-1}JVJ$, acting rightmost
+first. Off $\Omega$ the $J$ gates do nothing and the other
+two cancel. On $\Omega$ the flag is restored and $x$ is
+acted on by $U$ if the initial flag was zero and by $U^{-1}$
+if it was one. These actions agree. Thus the compiled
+permutation is $U$ on every copy of the clean slice and
+identity everywhere else. This proves both directions
+of the product-equality claim by restriction and composition.
+
+\paragraph{Length and naming.}
+Fix public polynomial bounds on the data, workspace and
+borrowed registers, padding missing work bits in the test
+for $\Omega$. Use the same names at all labels. The word
+has even length $2(|J|+|V|)$, so pad by repeated pairs of
+one positive Toffoli to a common public even bound.
+Changing the clean set with the label would invalidate the
+proof. A common clean set is essential.
+
+\newpage
+\section{The complete cryptographic experiment in this alphabet}
+Fix a public group presentation as in
+\href[page=2]{reflection.pdf}{the reflection construction}
+and let $h$ be its random public key. The logical permutation
+for label $c\in H\sqcup eH$ sends $z$ to $c z^{-1}$
+on group pair codes and fixes invalid codes.
+It is an involution with a compact evaluation circuit and
+the code at the identity determines $c$. Let $B_c$ denote
+its deterministic physical block of length $L$.
+
+The $2q$ blocks are distinct even as permutations.
+Sample each block by choosing a fair bit and uniform
+encryption coins, forming its ciphertext and then $B_c$.
+The block compiler receives only the public label and
+public data. It need not and must not expose the coins
+used to generate that label. Conversely an observer
+of the raw block can recover its label by evaluating
+on the clean slice at the identity. Both maps are efficient.
+
+By the all-state theorem, ordered quadruples of blocks
+with equal physical product correspond bijectively to
+the four-label completions. Thus the exact uniform refill
+from \href[page=3]{reflection.pdf}{the shuffle rule}
+is also the exact physical four-block refill. There are
+$M-3$ legal starts. Hold with probability one half,
+otherwise choose one uniformly and draw that refill.
+The initial extra update is compulsory at the public
+uniform mark. Apply $T=M^3$ attempts in either arm.
+The theorem for both literal strings now follows by
+deterministic postprocessing of the ciphertext challenge.
+The inverse map preserves the statistical lower bound too.
+
+\paragraph{What a transfer would require.}
+Even uniformly efficient recovery of the underlying gate
+labels cannot change the root distribution or enlarge
+the set of allowed starts. Moreover the projected triple
+identity on \href[page=8]{reflection.pdf}{pages 8--9 of the
+reflection proof} quantitatively rules out a product-faithful
+independent translation to iid physical blocks. The present
+compilation preserves the product by keeping structured
+blocks. An equality on all states is proved here. No
+short path of individual four-Toffoli updates is used or
+claimed.
+\end{document}

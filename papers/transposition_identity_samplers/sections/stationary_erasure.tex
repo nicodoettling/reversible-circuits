@@ -1,0 +1,172 @@
+% Full exact-clock security from a record of the terminal word.
+\subsection{How much of the terminal word must remain visible?}
+\label{subsec:sr-erasure}
+
+There is a second use of the entropy estimate behind the list
+bound. It gives a reduction for \emph{arbitrary} efficient tests,
+without a hypothesis on their boundary or their dependence on
+particular letters. The reduction changes the information given
+to the test in the sufficient assumption.
+
+Let $E$ be an efficiently samplable kernel on terminal words, with
+polynomial size in $n$ and allowed uniform total variation error
+$2^{-n^2}$. Write $\mathrm B_E(t)$ for the experiment in
+$\mathrm B(t)$ with one postprocessing step $E$ on the terminal
+word in both arms. Everything else, including the complete initial
+word and the mark, remains public. For a record $C$ that is
+efficient to compute and whose uniform class law is efficient
+to sample, take $E$ to be uniform resampling at fixed $C$. Giving
+only $C(Y)$ is then equivalent to giving $E(Y)$. We write
+$\mathrm B_C(t)$ for this version.
+
+\begin{theorem}[Terminal records at the exact clock]\label{thm:sr-erasure}
+At the original parameters of~\eqref{eq:sr-b}, each of the
+following choices separately satisfies
+\[
+             \boxed{\quad\mathrm B_C(T)\ \Longleftrightarrow\
+                                      \mathrm B(T).\quad}
+\]
+\begin{enumerate}
+\item Keep the ordered list of products of a fixed phase of
+disjoint consecutive four-letter blocks and all uncovered letters.
+\item Fix $0<\epsilon<1$ and $4\le b\le n^{1-\epsilon}$.
+Keep the records of Lemma~\ref{lem:sr-orders-pad} on consecutive
+$b$-letter intervals, with the short end pieces unchanged.
+\end{enumerate}
+The common security exponent may decrease. For
+$b=\lfloor n^{1-\epsilon}\rfloor$, except on iid terminal
+mass $e^{-\Omega(M)}$, at least
+$\exp((1-\epsilon)M\ln n-O(M))$ distinct full words give
+the very same record in the second choice.
+\end{theorem}
+
+For example, the second question gives a test the initial
+order of all gates, the original mark and the exact positions
+and memberships of the terminal order groups. It never gives
+the order within each group. The theorem concerns the ability
+to infer the initial action. It need not be the case that a
+test cannot tell whether an order was resampled.
+
+\begin{lemma}[An erasure criterion]\label{lem:sr-erasure}
+Suppose for some fixed $\lambda>0$, integer
+$1\le L\le n^{10-\lambda}$ and constant $\rho<1$,
+\begin{equation}\label{eq:sr-erase}
+  \max_z \frac1L\sum_{j=0}^{L-1}
+         \|\delta_z K^j(\mathrm{Id}-E)\|_1 \le \rho .
+\end{equation}
+Then $\mathrm B_E(T)$ implies $\mathrm B(T)$.
+No commutation of $E$ with the walk is required.
+\end{lemma}
+\begin{proof}
+Suppose the postprocessed assumption holds with exponent
+$\alpha>0$. First, for any polynomially bounded $l\ge0$ the
+gap with postprocessing at $T+l$ is at most
+$4(l+1)w\,2^{-n^\alpha}$ with polynomial overhead.
+Indeed compare the two prefixes of length at most $l+1$
+at a hardwired mark, before $K^T E$. They are mixtures of
+fixed programs. The prefix comparison
+in~\eqref{eq:sr-drift-telescope} applies with $K^T E$ in place
+of $K^T$, since all changes of variables are at the input.
+This also permits arbitrary efficient postprocessing after $E$.
+
+Take $k=\lceil n^\theta\rceil$ with
+$0<\theta<\min\{\alpha,\lambda\}/3$, and $\Delta=kL$.
+We first compare at time $T+\Delta$.
+After the first $T$ ordinary attempts, draw $k$ independent
+waits $J_r$ uniformly in $\{0,\ldots,L-1\}$. For a fixed list
+set $s_r=\sum_{i\le r}J_i$ and $H_r=K^{J_r}(\mathrm{Id}-E)$.
+Products of kernels below are chronological. Splitting at
+the first occurrence of $E$ gives the exact identity
+\begin{equation}\label{eq:sr-first-erase}
+ K^{T+\Delta}
+ =\sum_{r=1}^k K^T H_1\cdots H_{r-1} K^{J_r} E K^{\Delta-s_r}
+       + K^T H_1\cdots H_k K^{\Delta-s_k}.
+\end{equation}
+Expand the $r-1$ differences in each summand, obtaining at most
+$2^{r-1}$ signed terms. Each starts with $K^{T+l}E$ for
+some $0\le l\le\Delta$, followed by an efficient stochastic
+kernel. Its contribution to the marked gap is bounded by the
+prefix comparison. The first occurrence may be earlier than
+checkpoint $r$. The sum of the absolute coefficients is
+less than $2^k$, which the assumed exponent permits.
+
+For the last term and every signed row $\nu$, independently
+of the next wait,~\eqref{eq:sr-erase} implies
+$\mathbb E\|\nu H_r\|_1\le\rho\|\nu\|_1$ by the triangle
+inequality. Conditional on the previous waits this applies
+to the signed row so far. The final stochastic suffix cannot
+increase its norm, even though its length depends on all the
+waits. Thus the remainder costs at most $2\rho^k$ for the
+two arms together. Sampling precision errors for the signed
+terms cost at most $2^k\operatorname{poly}(n)2^{-n^2}$.
+This proves a gap $e^{-\Omega(k)}$ at $T+\Delta$,
+and at later polynomial clocks by ordinary postprocessing.
+
+To recover time $T$, put $q=\lceil n^{\theta/2}\rceil$
+and let $g(z)$ denote the signed gap for a fixed test with
+$K^z$ in the ordinary part. The disk estimate in
+Lemma~\ref{lem:sr-smoothing} gives $|g(z)|\le8$ for
+$|z-T|\le W=T/(8\sqrt p)$, $p=\lceil16\ln(2d^M)\rceil$.
+Here $q\Delta=o(W)$, since $W$ has order
+$n^{10}/\sqrt{\ln n}$. The degree-$q-1$ Taylor polynomial at
+$T$ thus has error at most $10\cdot8^{-q}$ at
+$T+j\Delta$, $1\le j\le q$, eventually.
+For that polynomial the value at $T$ is the signed sum of
+these values with coefficients $(-1)^{j-1}\binom qj$, by
+the vanishing $q$th finite difference. Consequently
+\[
+      |g(T)|\le 2^q e^{-\Omega(k)}+10\cdot4^{-q}.
+\]
+All clocks and reductions cost polynomial size and the exponent
+choice is uniform over polynomial budgets. This proves B.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sr-erasure}]
+Put $N=d^M$ and $\pi$ uniform on words. For a probability
+row $p$ let $f=Np$, and let $\mathcal H(p)$ denote its
+Shannon entropy using natural logarithms. We show
+\begin{equation}\label{eq:sr-erase-entropy}
+ D_{\rm KL}(p\Vert pE)\le
+ Cw b^2\ln(eb)\big(\mathcal H(pK)-\mathcal H(p)\big).
+\end{equation}
+Indeed, for each refill the entropy increase is
+$D_{\rm KL}(p\Vert pR_i)$. This dominates
+$\langle\sqrt f,(\mathrm{Id}-R_i)\sqrt f\rangle_\pi$,
+by comparison with the squared difference of square roots
+inside each class and then minimizing over constants there.
+Use concavity of entropy over the mixture defining $K$.
+For the order record apply Lemma~\ref{lem:sr-orders-pad}
+on the whole line to $\sqrt f$ with the indicated partition,
+dividing its counting measure by $N$. The left side becomes
+$D_{\rm KL}(p\Vert pE)$. For the four-slot products the
+entropy chain rule and convexity on the independent classes
+give $D_{\rm KL}(p\Vert pE)\le\sum_{i\in\mathcal A}
+D_{\rm KL}(p\Vert pR_i)$, so even the factor $2w$ suffices.
+
+Apply~\eqref{eq:sr-erase-entropy} to $p=\delta_z K^j$ and
+sum. The entropy increases telescope to at most $\ln N$
+from \emph{every} root, even a frozen one. Using
+$\|p-q\|_1\le2\sqrt{D_{\rm KL}(p\Vert q)}$ by Cauchy--Schwarz
+on square roots yields
+\[
+ \max_z\frac1L\sum_{j=0}^{L-1}
+       \|\delta_z K^j(\mathrm{Id}-E)\|_1
+ \le 2\sqrt{Cw b^2\ln(eb)\ln N/L}.
+\]
+Take $L=\lceil n^{10-\epsilon}\rceil$ for the order record
+and $L=n^9$ for four-slot products. Both bounds tend to zero.
+Decrease $\lambda$ slightly for rounding and apply
+Lemma~\ref{lem:sr-erasure}. The reverse implication just
+computes the record. All the indicated resamplings are efficient
+by direct enumeration or independent shuffling. The size claim
+follows from Lemma~\ref{lem:sr-orders-pad} because the terminal
+marginal is iid in both arms.
+\end{proof}
+
+The proof uses the entropy increase to bound the effect of
+\emph{one} erasure by a constant in mean over the wait. The
+signed expansion is what turns this into a security reduction
+with stretched-exponential precision. A direct triangle
+inequality for a single resampling would give only a polynomial
+error. The hard part left by this reduction is to explain
+hiding in the visible record.

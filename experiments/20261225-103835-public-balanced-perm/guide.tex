@@ -1,0 +1,342 @@
+\input{preamble}
+\newcommand{\shorttitle}{Hardness of public circuits with balanced images}
+\newcommand{\ttb}[2]{\href[page=#1]{tables.pdf}{#2}}
+\newcommand{\ly}[2]{\href[page=#1]{layers.pdf}{#2}}
+\newcommand{\rr}[2]{\href[page=#1]{residual.pdf}{#2}}
+\newcommand{\img}[2]{\href[page=#1]{images.pdf}{#2}}
+\newcommand{\route}[2]{\href[page=#1]{routing.pdf}{#2}}
+\newcommand{\tp}[2]{\href[page=#1]{transport.pdf}{#2}}
+\newcommand{\DP}{\mathsf{DI}}
+\newcommand{\cs}{\mathsf{Class}}
+\newcommand{\hbb}{\mathsf{Bit}}
+\newcommand{\ac}{\mathsf{AC}^0}
+\begin{document}
+\heading{When does a public circuit hide its image?}{Research findings for the balanced promise and Assumption B}
+
+\status{Answer}
+There is a natural family with an unconditional average-case
+lower bound against constant-depth AND/OR/NOT tests.
+There is also a family whose hardness for arbitrary
+polynomial-size circuits would follow from a worst-case
+unique search problem. For that family, a structural
+condition connecting the search problem to the actual
+Toffoli tapes remains open. No proof of Assumption B
+or new unconditional construction of iO follows.
+
+\boxnote{\textbf{The most promising reduction.}
+Take two public permutations on $s$-bit names, with
+efficient inverses. Their fair walk $K$ mixes exactly
+in $s$ steps and $K^{s-1}$ has rank two. From a fixed
+start there is one length-$s$ path to every endpoint.
+If the half reached by paths ending in zero balances
+the physical signs, the \href[page=3]{last.pdf}{public circuit}
+for a uniform endpoint is a permutation or a balanced
+double according to its last bit. An average tester
+recovers that bit for \emph{every} target with exactly
+the same success. This auxiliary walk indexes the
+codes. The original Toffoli walk is unchanged.}
+
+\paragraph{Three things we can now prove about the real tapes.}
+\begin{enumerate}
+\item An efficient invertible matching makes the two
+trajectories meet except on $O(n^{-1/2})$ of the random
+tapes. All exceptions fit in \href{packing.pdf}{one deterministically indexed prefix}.
+A \rr{3}{single-subcircuit construction} needs the balance
+equation only there. It uses one idle bit.
+\item With explicitly routed wires, the \route{1}{public
+decision} is complete for logarithmic depth at constant
+width, and for logarithmic space at growing width.
+It has an exact reduction to iid uniform layers.
+\item \href{recognition.pdf}{Testing the full balance
+condition} is $\mathsf C_{=}\mathsf P$-complete.
+Testing the promise and deciding between promised inputs
+have different complexity guarantees.
+\end{enumerate}
+All new arguments are research drafts for review. The
+\href{report.md}{experiment ledger} records dependencies,
+finite checks, and source files.
+
+\newpage
+\section{What exactly must be hard?}
+For even $n\ge26$ put $M=2n^4+5$, $T=M^3$.
+Start with $M$ independent uniform positive Toffolis on
+distinct wires. Products act rightmost first. Pick a
+uniform independent mark $I$ in the $M-3$ nonwrapping
+windows of four. A redraw is uniform over all quadruples
+with that product, including self. Only at label one,
+first redraw at $I$. Then run $T$ independent attempts.
+Each holds with probability $1/2$ and otherwise redraws
+at a fresh uniform window. Display $(X,I,Y)$ with the
+two complete ordered lists. B bounds the absolute acceptance
+gap between the two labels by $2^{-n^\gamma}$, for one
+$\gamma>0$ at every polynomial circuit budget eventually
+at every even width.
+
+Use the \pr{2}{fixed binary approximation} $D_a(r)$
+on $t=n^b$ bits, with variation error $\delta=2^{-n^2}$
+per label. Write
+\[
+  u=(a,r,e_1,e_2),\quad s=t+3,\quad
+  \sigma(u)=(-1)^{a+e_1 e_2},\qquad z(u)=D_a(r).
+\]
+The complete public circuit $C$ maps $s$ bits to $s$ bits.
+\begin{description}[leftmargin=1em]
+\item[YES.] $C$ is a permutation.
+\item[NO.] Each attained output has exactly two preimages
+and for every $z$ one has
+\[
+               \sum_{u\in\im C:z(u)=z}\sigma(u)=0 .
+\]
+\end{description}
+For worst-case hardness use some fixed polynomial description
+bound $n^d$ and common advantage exponent $\eta>0$. At every
+polynomial solver budget, eventually no nonuniform randomized
+classical solver succeeds with probability at least
+$1/2+2^{-n^\eta}$ on \emph{every} promised input.
+
+A test of physical gap $\beta$ would decide this problem
+with success at least $1/2+\beta/12-2^{-n}$ by the
+\pnote{4}{one-call theorem}. It tests a signed function of
+one output of $C$ and centers against a reference sample.
+Thus the public lower bound implies B directly. Only then
+does the project's \compiler\ implication enter the route
+to iO.
+
+\newpage
+\section{From one random instance to every target}
+The \img{1}{complementary Disjoint Images problem} takes
+injections $F_0,F_1,G$ on $s-1$ bits with $s$ output bits.
+The first two partition the universe. The first image is
+balanced. Determine $i$ where $\im G=\im F_i$.
+Just put $F_0,G$ on the two branches of $C$.
+The equation $F_i(x)=G(0)$ gives a unique certificate for
+the correct answer. This decision lies in promise
+$\mathsf{UP}\cap\mathsf{coUP}$, with noninteractive
+perfect zero knowledge on each side.
+
+\paragraph{A specific source of such triples.}
+Let $\pi$ name every vector by an $s$-bit word. Write
+$\boxplus$ for addition on names and $\chi(\pi(x))=x_1$.
+Supply addition and the named basis, so $F_i(v)=\pi(i,v)$
+is efficient. For an iid list with sum $y$, put
+$G(v)=F_0(v)\boxplus y$. The index is precisely $\chi(y)$.
+The code exposes all variable data and all fixed machinery.
+The \ly{4}{randomization} adds $\pi(V)$ for a uniform known
+$V$ to any target, splits the answer into a list of independent
+uniform names, then XORs the predicted bit with $V_1$.
+This loses no advantage.
+
+\paragraph{Search formulation.}
+With one additional public linear operation whose successive
+first rows are independent, every target's full coordinates
+can be recovered using $O(s\log(2s)/\epsilon^2)$ calls to
+an average test of success $1/2+\epsilon$. Coordinates
+are unique and efficiently checkable. A worst-case lower
+bound at success $2/3$ and size $2^{s^c}$ for some $c>0$
+therefore suffices. Polynomial-budget search hardness alone
+gives only the inverse-polynomial version of this conclusion.
+The \href[page=5]{last.pdf}{field construction} realizes the
+two permutations on page 1. Its public interface needs
+no addition of two unknown names. There is also a
+\href{paths.pdf}{flip-and-rotate version} with paths
+of length at most $2s$.
+
+\status{Exact missing step}
+Exhibit small ordinary circuits realizing these operations
+on names such that $\chi^{-1}(0)$ satisfies the sign equation
+on page 2 and search is independently hard. The
+\route{2}{explicit feasible naming} has easy search.
+The \ly{5}{generic model} supplies independent evidence
+about the operations and requires extra evidence to
+obtain the counts.
+
+\newpage
+\section{Why only the exceptional prefix needs new counts}
+When a marked product uses twelve distinct wires its four gates
+commute and the product class consists of their 24 orders.
+A compulsory redraw can then be implemented by at most six
+swaps. For one swap, track the two displaced positions.
+At a redraw touching one, use the same positional permutation
+on both paths. At the first covering both, choose the same
+absolute output. The two words now agree.
+
+\paragraph{Why the cost is small.}
+In the interior the stopped distance between positions is
+a martingale. Stop at distance $\lceil\sqrt n\rceil$, a joint
+hit, a boundary or $(M-3)n$ attempts. The second-moment
+calculation gives $O(\sqrt n)$ expected touches.
+At each such touch failure of disjointness costs $O(1/n)$.
+The key \tp{4}{conditioning argument} fixes the positional
+permutations first and still leaves each physical word
+iid uniform. Including the exceptional stops gives total
+failure $O(n^{-1/2})$. Every rank change acts bijectively
+on the entire field, including arithmetic remainders.
+
+\paragraph{How to make a smaller promise exact.}
+Use \href{packing.pdf}{deterministic indexing by failure events} to put
+all failures inside one $h$-bit prefix with $2^{-h}=\Theta(n^{-1/2})$.
+Write the two indexers $P_a(j,v)$, reserving one idle
+bit $d$. For $j\ne0^h$ the two records agree exactly.
+On the prefix take the residual promise for
+$R_a(v)=D_a(P_a(0^h,v))$. Given a circuit $A$ for it,
+compute $(b,v,e_1,e_2)=A(x)$ on input $(j,d,x)$.
+Return
+\[
+  (a,P_a(j,v),d',e_1,e_2),\qquad
+  (a,d')=\begin{cases}(b,d)&j=0^h,\\ (d,b)&j\ne0^h.\end{cases}
+\]
+Everything after $A$ is invertible. On a matched index the
+two possible labels cancel signs. On the exceptional index
+the residual count is simply doubled. The \rr{4}{equivalence
+for this template} has identical worst-case success in
+both directions. The same residual problem can use the
+\ly{9}{independent-layer construction}.
+
+\status{Caution}
+Every bit of statistical discrepancy can lie in the prefix.
+The exact binary gap for each test is $2^{-h}$ times
+its residual gap. Discarding that prefix would lose the
+whole question.
+
+\newpage
+\section{How far the hardness evidence reaches}
+\paragraph{Unconditional against a specified solver class.}
+The \route{3}{routing circuit} sends one bit through iid
+uniform layers and keeps it exactly when the final wire
+lies in a designated half. The fixed encoder then realizes
+the same physical balance. Randomly renaming the wires at
+internal layers and at both boundaries takes any instance
+to the uniform conditional law. For depth-$d$ unbounded
+AND/OR/NOT tests of size $S$, the
+\route{5}{reduction from parity and H\aa stad's bound}
+give average advantage at most
+$2^{-\Omega_d(n/(\log(2S))^{d-1})}$. A logarithmic-space
+solver follows the bit exactly. This supplies a benchmark
+for a public reduction. Ordinary polynomial solvers remain
+the relevant budget for B.
+
+\paragraph{A criterion in a classical table model.}
+Let $a,r$ be uniform and $z=D_a(r)$. Consider all scores
+$p(a,r)$ given by expected outputs of small randomized
+signed circuits, and arbitrary functions $h(z)\in[-1,1]$.
+For $R=2^{n^\kappa}$ and size at most $R$ impose
+\[
+           \tfrac12\E[(-1)^a h(z)]-\E|p(a,r)-h(z)|\le 1/R .
+\]
+This is stronger than B. At these budgets it is equivalent
+up to decreasing exponents to existence of a single balanced
+half indistinguishable from uniform on one sample, and to
+\ttb{1}{hard public programs with shared table enumerators}.
+It is also equivalent to \ly{5}{hard iid layer programs}
+using public addition and a specified linear operation
+as oracle gates at the current width. These are exact
+model comparisons. No inference that the operations fit
+in small ordinary circuits is justified.
+
+\paragraph{A quantitative obstruction to random choice.}
+Fix any naming. If the statistical distance between the
+two binary label laws is $\Delta>0$, then at most
+$4/\Delta^2-1$ nonzero linear directions, counting both
+orientations, can define a balanced half.
+The \href{directions.pdf}{proof by orthogonality} uses
+a common correlation forced by every record equation.
+It applies even to a naming chosen with knowledge of the
+walk. The \href{separation.pdf}{independent-oracle argument}
+also limits what a generic unrelated hardness premise can
+supply without using the physical representation.
+
+\newpage
+\section{Does publishing the code require a new assumption?}
+There are three different questions.
+\begin{description}[leftmargin=1em]
+\item[A specified template.] For the
+\ly{3}{hidden-coordinate programs}, public-code testing
+and first-bit prediction have exactly the same strength.
+The reduction simply constructs the code from the challenge.
+A \href{classes.pdf}{two-class sampler} gives a related
+result with a factor of two loss, under the integer
+identity on its page 3. See \href{actions.pdf}{the comparison
+to the decisional group action inversion game}.
+\item[Every code for one fixed image.] For a fixed balanced
+half with a small double cover, \pr{5}{the one-sample
+comparison} is necessary and conditionally sufficient.
+Sufficiency uses the project's quantitative release theorem
+after deriving B from one sample, plus an independent
+length-preserving permutation-versus-small-image premise.
+A \href{cosets.pdf}{named subspace problem} suffices for
+that auxiliary input. An \href{aggregate.pdf}{aggregate
+sampler} can implement the half if its hidden bit and
+forward indexing conditions are met.
+\item[The union of all permitted images.] The
+\href{range.pdf}{uniform prediction problem} gives the
+predictor a NO implementation and one fresh uniform
+string and asks whether the string is in the image.
+Public-code hardness implies hardness of prediction,
+which implies B. The converse from prediction uses extra
+regular lossiness and quantitative release. The
+\img{4}{complementary enumeration variant} has an
+analogous comparison to one inverse bit.
+\end{description}
+
+\paragraph{Reordering within a fixed half.}
+The \href{order.pdf}{permutable-key comparison} works for
+orders decomposable by neighboring swaps with small forward
+prefixes. The \href{spare.pdf}{spare-branch result} limits
+a black-box way of extending it. With an auxiliary compression
+premise, \href{arbitrary.pdf}{arbitrary orders} are allowed,
+with an \href{bits.pdf}{improved image threshold} below
+the square root of the address space.
+The \href{components.pdf}{component proof} uses just one
+lost bit under stronger structural and key hypotheses.
+These comparisons randomize which enumeration is printed.
+They do not determine whether its image hides the answer.
+
+\newpage
+\section{Evidence from a nearby walk and a decision}
+The \href{near.pdf}{modified comparison} can keep the
+initial transition and the whole ordinary trajectory as
+exact marginals, and differ by $O(n^{-1/2})$ in the joint
+law. In that version the reference insertion probability is
+$1/8$, which multiplies the independent B gap by exactly
+$1/8$. Another version uses the compulsory insertion and
+retains a joint error of the same order, giving up one
+exact marginal. Both have an actual terminal gap of order
+$n^{-1/2}$ in variation.
+
+For these comparisons, an ordinary full-code family follows
+from the \href{parity.pdf}{graph problem} with no walk in its
+definition. A sufficient premise is that deciding membership
+in two equal classes remains hard given a circuit bijectively
+sampling the class of any point. The \href{join.pdf}{exact
+count construction} uses a last-hit parity visible in the
+terminal word. The earlier \href{toffoli.pdf}{two-sweep}
+and \href{sparse.pdf}{sparse} variants isolate other marginal
+conditions. The joint dependence differs from that in the
+actual sampler. Even a vanishing inverse-polynomial difference
+is too large for transferring B.
+
+\paragraph{Research decision.}
+Keep the original independent experiment. The most useful
+concrete target is the following existence statement.
+\boxnote{On the \rr{2}{residual name space}, find two public
+permutations satisfying the \href{last.pdf}{exact-mixing and
+rank conditions} at that bit length. Require the zero-ending
+paths to give exactly balanced residual signs. Justify a
+worst-case lower bound for recovering the unique path.
+The \ly{2}{named space construction} is one possible source.}
+It is enough to solve the problem for one such family.
+The normalization, public-code reduction and connection
+to B would then require no additional hypothesis. The
+Boolean compiler would still use its own structural
+ingredients. A proof that merely supplies the easy
+matching, a hard public naming without the counts, or
+an oracle operation without small ordinary circuits
+leaves this existence statement open.
+
+\paragraph{Verification.}
+The \href{report.md}{ledger and full file inventory} include
+the deterministic reproductions and precise source links.
+The finite tests check combinatorial identities. They
+are not security estimates. The manuscript, previous
+experiments and sampler implementations are unchanged.
+\end{document}

@@ -1,0 +1,336 @@
+\input{preamble}
+\newcommand{\shorttitle}{Finding one specified partner in a matching}
+\newcommand{\xx}{\mathbin{\oplus}}
+\newcommand{\bip}[2]{[#1,#2]}
+\newcommand{\G}{\mathcal G}
+\begin{document}
+\heading{A search problem with a unique, checkable answer}
+{What an average test for B would give on every promised circuit}
+
+\status{The question}
+A public Boolean circuit gives every vertex of a binary cube a name.
+Exactly two vertices have each name. Find the vertex paired with zero.
+The hidden matching need not have a period. A condition on the
+two lists of names relates the answer to an observable in the
+stationary Toffoli walk. We give an exact version first and
+then weaken that condition to one correlation inequality.
+
+\boxnote{A B advantage $\beta$ yields a worst-case search solver of size
+$\operatorname{poly}(n,1/\beta,\text{input size},\text{test size})$
+when $\beta$ dominates the table error. The solver outputs the
+whole answer. The problem also has a version where every matched
+pair has the same difference, a restriction of Simon's problem.}
+
+\section{Public names}
+For even $n\ge26$ use the iid positive-Toffoli walk of
+\href{cycles.pdf}{\emph{Triangles or hexagons?}}, Section 1.
+Thus $M=2n^4+5$, $T=M^3$, the row $z=(X,I)$ has a complete
+uniform word and an independent uniform mark in $[M-3]$,
+and $p_{zb}$ is the terminal law from this row after the extra
+compulsory marked refill if $b=1$ and then $T$ ordinary attempts.
+Each ordinary attempt holds with probability $1/2$ or refills
+a uniform nonwrapping window of four uniformly at its old product
+including self. Positive gates have two distinct unordered controls
+and a third distinct target. Products act rightmost first on all states.
+
+Write $N=2^n$. Generate $N$ rows and on each row $N$ terminals
+of each type, using the same program for each fixed $(b,r)$
+across rows, as in the cycle note but with $N$ addresses per side.
+Publish the table description $F$. It defines a forward naming map
+\[
+  A(b,j,r)=(j,z_j,Y_{jbr}),\qquad b\in\F,\quad j,r\in\bits^n.
+\]
+Use independent row and program tables. Pairwise independent
+tapes suffice for the first theorem. The conditional list bound
+of the manuscript gives injectivity except with probability
+$\exp(-\Omega(n^4\ln n))$. Indeed even the mean largest terminal
+atom \emph{given the whole row} is $n^{-\Omega(M)}$ in either
+experiment. Apply this bound to each pair of distinct addresses
+in a row, accounting for the rounding error at most $2^{-n^5}$
+from the cycle note. Distinct rows have distinct $j$.
+
+When $A$ is injective, write $\chi(A(b,j,r))=b$.
+This defines a bit on the image. No efficient evaluation of
+$\chi$ from a name alone is assumed.
+For a fixed Boolean test $f$, write
+$f(A(b,j,r))=f(z_j,Y_{jbr})$, ignoring the row index.
+If $\beta=|\E_z(p_{z0}-p_{z1})f_z|$, then
+\begin{equation}\label{eq:adv}
+ \left| \E_{b,j,r}(-1)^b(2f(A(b,j,r))-1)\right|
+                    \ge\beta-O(2^{-n/4})
+\end{equation}
+except with probability $O(2^{-n/2})$ in $F$. Conditional on the
+rows, the $2N$ row-averaged scores for the columns are pairwise
+independent bounded variables. Use Chebyshev at $2^{-n/4}$
+and then the same argument for the row averages of the
+fresh-tape means. The test is chosen before $F$. It may
+be an extremizer for a given polynomial budget.
+
+\section{The matching}
+Put $k=2n+2$. On $\F^k$ use the fixed alternating form
+\[
+ \bip{s}{x}=\sum_{i=1}^{k/2}
+      (s_{2i-1}x_{2i}+s_{2i}x_{2i-1})=(Js)\cdot x.
+\]
+Here $J$ interchanges the coordinates of every consecutive pair.
+In particular $\bip{s}{s}=0$ and $J^2=\mathrm{Id}$.
+
+\begin{definition}[A labelled matching]\label{d:match}
+The input is the full description of a circuit $C$ on $k$ bits.
+It is exactly two-to-one onto the image of $A$.
+Let $s\ne0$ be the unique vertex with $C(s)=C(0)$.
+Require that for some bit $e$ and every vertex $x$,
+\[
+                         \chi(C(x))=e\xx\bip{s}{x}.
+                                                        \tag{1}
+\]
+Output $s$. In the periodic restriction further require
+$C(x)=C(x\xx s)$ for every $x$.
+\end{definition}
+
+The equal name pairs form an implicit perfect matching.
+A candidate answer has the polynomial verification
+$v\ne0,\ C(v)=C(0)$. Each bit of the unique answer
+defines a decision in promise $\mathsf{NP}\cap\mathsf{coNP}$.
+It is possible to express the same search as finding the
+unique zero-energy configuration of the quadratic gate penalties
+of the cycle note. Use a deterministic circuit for this verifier
+with one variable for each input bit, pin acceptance and use
+separate copies connected by equality terms for fan-out.
+Every gate output and port value is forced at zero energy.
+The construction has a unique minimum since the mate is unique.
+This is search for the configuration. The promised minimum value
+itself is always zero.
+
+\paragraph{Consistency.}
+For every $s\ne0$ the two members of a translation pair
+belong to the same side, by
+$\bip{s}{x\xx s}=\bip{s}{x}$.
+More explicitly, extend the nonzero functional $Js$ to a basis
+of $s^\perp$. The $k-1$ corresponding linear outputs have kernel
+$\{0,s\}$. Use the first output, possibly complemented, as $b$
+and the rest as $(j,r)$. Composing with $A$ gives a valid
+periodic circuit of polynomial size. Permuting vertices
+within the sides, while fixing zero and $s$, gives arbitrary
+matchings there and need not preserve periodicity.
+The direct linear description may reveal $s$. This construction
+proves nonemptiness only.
+
+\begin{theorem}[From an average test to search]\label{t:mate}
+For a good table in \eqref{eq:adv}, whenever
+$0<\delta\le\beta-O(2^{-n/4})$, a randomized classical
+solver of size polynomial in $n,|f|,|C|,1/\delta$ finds $s$
+with probability at least $2/3$ on every promised circuit.
+It needs only evaluations of $C$.
+\end{theorem}
+\begin{proof}
+Put $g(x)=2f(C(x))-1$. For a real function on the cube
+write $\widehat g(a)=\E_x g(x)(-1)^{a\cdot x}$.
+Uniform $x$ gives a uniform name by exact two-to-one regularity.
+Consequently
+\[
+ |\widehat g(Js)|
+     =\left|\E_{b,j,r}(-1)^b(2f(A(b,j,r))-1)\right|\ge\delta .
+\]
+Find all coefficients of magnitude at least $\delta$ using
+the elementary list procedure below. For each returned $a$ test
+$Ja\ne0$ and $C(Ja)=C(0)$. This certifies the answer without
+having to decide which large coefficient is the planted one.
+Neither periodicity nor the bit $e$ is needed.
+\end{proof}
+
+\paragraph{List procedure.}
+This is Fourier list recovery in the sense of
+\href{https://www.cs.bu.edu/fac/lnd/pdf/hard.pdf}
+{Goldreich and Levin, \emph{A Hard-Core Predicate for all
+One-Way Functions}}. Here is a self-contained verification.
+For a frequency prefix $p$ of length $l$, the mass
+\[
+         \sum_{a:a_{1:l}=p}\widehat g(a)^2
+    =\E_{u,u',v}g(u,v)g(u',v)(-1)^{p\cdot(u\xx u')}
+\]
+uses independent $l$-bit $u,u'$ and a common independent
+$(k-l)$-bit $v$. This follows by character orthogonality.
+Start with the empty prefix, extend each retained one both
+ways and retain estimated masses at least $\delta^2/2$.
+Abort if a level retains more than $\lceil4/\delta^2\rceil$.
+Thus at most $2k\lceil4/\delta^2\rceil$ estimates are attempted.
+Use fresh independent samples for each estimate. Chebyshev's
+inequality with $O(k/\delta^6)$ samples per estimate and
+a sufficiently large constant makes all errors at most
+$\delta^2/4$ with probability at least $2/3$, including adaptive
+choices. On this event the abort condition cannot occur by
+Parseval, and no prefix of a desired coefficient is lost.
+
+\begin{corollary}[Quantitative assumption]\label{c:mate}
+Fix a sufficiently large exponent $a$ for the input bound
+$|C|\le n^a$. Suppose there is $\xi>0$ such that eventually
+at every even width at least a tenth of $F$ are injective
+tables where every classical nonuniform randomized solver
+of size $2^{n^\xi}$ fails to reach success $2/3$ on some
+promised circuit. Then B holds, even if the assumed hardness
+concerns only the periodic restriction.
+\end{corollary}
+\begin{proof}
+At any fixed polynomial test budget exceeding a gap
+$2^{-n^\gamma}$ infinitely often with $0<\gamma<\min(1,\xi)$,
+take a maximizing test at each such width. Use
+$\delta=2^{-n^\gamma}/2$, or a comparable dyadic number.
+The construction fits the lower-bound budget eventually and
+works for all but a vanishing fraction of $F$.
+\end{proof}
+
+\section{Which part is a quantum problem?}
+With the periodic restriction the matching has the promise
+of \href{https://www.cs.miami.edu/home/burt/learning/csc595.251/s0097539796298637.pdf}
+{Simon, \emph{On the Power of Quantum Computation}, Theorem 3.2}.
+The name may have more bits than the input. The same proof
+applies because only equality of names enters. Measure the
+output of a uniform coherent query. The input state becomes
+$(|x\rangle+|x\xx s\rangle)/\sqrt2$. Applying Hadamards
+samples a uniform $a$ with $a\cdot s=0$. After $k+2$ samples
+the probability of not spanning $s^\perp$ is at most
+$2^{k-1}2^{-k-2}$ by a union bound over nonzero linear
+forms there. Linear algebra recovers $s$ otherwise.
+This restriction therefore cannot support a quantum hardness
+assumption, regardless of the labels. Standard black-box
+hardness results for an arbitrary period labelling also
+do not establish classical hardness under (1).
+
+Without periodicity, the name at the origin still has
+a unique other preimage. The state after a coherent query
+then uses a pair-dependent difference. There is no common
+period promised. We make no quantum lower bound claim
+for this version.
+
+\section{Replacing exact labels by one correlation}
+There is a relaxation allowing even a small advantage in the
+correspondence between the mate and the terminal type. The price
+is a description bound on one table over \emph{addresses}.
+It is not a size bound on the solver.
+
+Use $m=2\lceil n^{a+2}\rceil$-wise independent tapes in each
+of the two public tables as in the cycle note, for fixed
+$a\ge2$. The full input size budget is again any sufficiently
+large fixed polynomial to allow evaluation of $A$.
+Keep exact two-to-one regularity and the unique mate $s$.
+For each address $u=(b,j,r)$ define
+\[
+        w_u=\frac12\sum_{x:C(x)=A(u)}(-1)^{\bip{s}{x}}.
+\]
+These values are in $\{-1,0,1\}$. Require the following.
+\begin{enumerate}
+\item Some Boolean circuit of description size $\le n^a$ computes
+$w_u$ given $u$, using a sign and a zero flag. Its description
+is withheld. This condition is automatic in (1).
+\item For a specified $\rho>0$ the one scalar inequality
+\[
+           \big|\E_u(-1)^b w_u\big|\ \ge\ \rho             \tag{2}
+\]
+holds. The left side is also
+$|\E_x(-1)^{\chi(C(x))+\bip{s}{x}}|$.
+\end{enumerate}
+There is no requirement that all pairs have the same difference,
+or that the two preimages of a particular vertex even agree
+on the displayed character.
+
+\begin{theorem}\label{t:weak}
+For each fixed test of advantage $\beta$, with probability
+$1-O(2^{-n/2})$ in the public tables, the same search
+procedure works on every promised circuit whenever
+$0<\delta\le\rho\beta-O(2^{-n/4})$.
+\end{theorem}
+\begin{proof}
+For a fixed choice of the weights, put $g_u=2f(A(u))-1$
+and $\mu_b=\E_z\E_{y\sim p_{zb}}(2f_z(y)-1)$.
+Uniformly for all the allowed weight circuits we claim
+\[
+               \E_u w_u g_u =\E_u w_u\mu_b+O(2^{-n/4}).
+\]
+To see this condition first on the row table. For each of the
+$2N$ columns $(b,r)$ take the mean over $j$ of $w_u g_u$.
+These quantities are $m$-wise independent across columns.
+The mean with fresh tapes in place of each column is itself
+an average of $N$ functions of the individual row tapes, again
+$m$-wise independent. Rounding costs $O(2^{-n^5})$.
+At each stage use the even moment argument from the cycle note.
+For $R=N$ or $2N$ terms of magnitude at most one, the chance
+of error above $2^{-n/4}$ is at most
+$(2m\,2^{n/4}/\sqrt R)^m$. This pays for all $2^{n^a+1}$
+weight descriptions at both stages. Neither the solver nor
+$C$ must be fixed in advance.
+
+Since $s\ne0$, one has $\E_u w_u=0$ by regularity.
+Also $|\mu_0-\mu_1|=2\beta$. It follows that
+\[
+ |\widehat g(Js)|
+   =|\E_u w_u g_u|
+   \ge\beta\big|\E_u(-1)^b w_u\big|-O(2^{-n/4}),
+ \qquad g(x)=2f(C(x))-1.
+\]
+Apply the same list procedure and verification.
+\end{proof}
+
+This preserves Corollary~\ref{c:mate} for
+$\rho\ge 2^{-n^{o(1)}}$. Even a small inverse-polynomial
+correlation suffices. The weights encode part of the hidden
+wiring and still represent a substantive promise. The argument
+does not transfer hardness from arbitrary matchings.
+
+\section{The opposite direction with a hidden table}
+Here is a precise converse for the exact periodic version
+with classical queries. Choose $s$ uniformly nonzero before
+the queries and $e=0$. Assign the $2^{k-2}$ translation pairs
+of each side to the $N^2$ addresses on that side by independent
+uniform bijections. Use the actual Toffoli naming tables,
+now with fully independent tapes. Allow separate row and program
+queries as in the \href{table.pdf}{graph table note}. Do not give
+the code of the random bijections or of the tables.
+Conditioning on injectivity loses $\exp(-\Omega(n^4\ln n))$.
+
+\begin{proposition}
+Under B, a polynomial-size classical observer with polynomially
+many such queries has stretched-small probability of returning
+$s$. Conversely if that conclusion is true also for observers
+of size $2^{n^\xi}$ for some fixed $\xi>0$, then B holds.
+\end{proposition}
+\begin{proof}
+For the forward direction, answer each \emph{distinct} input to
+the matching oracle as if it were the first of its pair.
+Record a failure if the observer queries two distinct inputs
+whose difference is $s$, or returns $s$. This event is
+detectable by the reduction, which chose $s$. Until a failure
+the responses can be coupled to the real ones. Replace the
+address draws on each side by sampling with replacement,
+at cost $O(q^2/N^2)$ for $q$ queries. A fresh row or column
+index meeting a previous one costs $O(q^2/N)$ in total.
+A later program probe could try to hit the private column.
+Use the private-index simulation of the table note: given
+its side, the unused column number is uniform and independent
+of a simulated fresh answer. The program table is sampled
+separately. Row tapes can be provided given an earlier
+displayed row by sampling conditional on the rounded integers.
+Thus up to $O(q^2/N)$ one may use fresh row-terminal pairs
+of the required color and keep row entries consistent.
+
+Use at most $q$ B hybrids to replace these fresh pairs
+by a common law independent of the side. The observer
+has no information about $s$ in the resulting simulation,
+which continues even after a failure. The probability of
+hitting $s$ in the candidate differences or final answer
+is at most $(\binom q2+1)/(2^k-1)$. The coupling and
+hybrids prove the claim. In the converse,
+Theorem~\ref{t:mate} only needs evaluation queries and
+works for typical fully independent tables as well. If a
+fixed polynomial test budget has gap above $2^{-n^\gamma}$
+infinitely often with $0<\gamma<\min(1,\xi)$, it gives
+constant search success within the stated larger budget.
+\end{proof}
+
+\status{Remaining distinction}
+The sufficient hypothesis in Corollary~\ref{c:mate} concerns
+full public circuits. A hidden random assignment of the
+translation pairs is a different representation. The
+classical query converse uses B and supplies no independent
+proof of the full-description assumption.
+\end{document}

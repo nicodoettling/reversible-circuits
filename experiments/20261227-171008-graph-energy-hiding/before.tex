@@ -1,0 +1,439 @@
+\input{preamble}
+\newcommand{\shorttitle}{Weak prediction with every terminal retained}
+\newcommand{\cp}{\mathsf{\#P}}
+\newcommand{\law}{\widetilde\Lambda}
+\newcommand{\one}{\mathbf1}
+\newcommand{\C}{\mathcal C}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\sign}{\operatorname{sign}}
+\begin{document}
+\heading{Choose the instance before the walk}
+{From a weak fraction of the available advantage to exact graph counting}
+
+\boxnote{A rule that obtains even an inverse-polynomial fraction
+of the optimal arm prediction advantage on each of a family of
+public instances would compute graph counts. Its guarantee
+averages over the entire physical walk, with no conditioning
+on the terminal. The key is to measure the rule on two
+different starting positions for a shorter time. The resulting
+signal is inverse polynomial even when the signal at the
+actual clock is exponentially small. Under a counting
+assumption this gives hard distributions chosen before
+the walk. Their efficient generation remains open.}
+
+\section{The instances and the guarantee}
+Fix a large integer $D>200$, take a graph size $l$ and
+let $n$ be the next even width at least $l^D$.
+Use $d=n\binom{n-1}{2}$ positive Toffolis with distinct
+target and two distinct unordered controls, $M=2n^4+5$,
+$w=M-3$ and $T=M^3$. Products act rightmost first on all
+inputs. Constructions below list gates in execution order
+and reverse them for written products. $R_i$ refills the
+four letters at the nonwrapping start $i$ uniformly at
+the old product, self included. $K$ holds with probability
+half and otherwise applies $R_i$ at a fresh uniform start.
+
+An instance $p=(G,e,N,u)$ is completely public.
+\begin{itemize}
+\item $G$ is simple, $e$ is a distinguished edge and $G-e$
+has no isolated vertices. Write $l=|V|+|E|-1$,
+$L$ for the number of linear extensions of the
+vertex-before-edge incidence order without $e$, and
+$L_+$ for the number with it. These counts are not given.
+\item $N$ lies in $[N_0,2N_0]$, $N_0=\lfloor M/l^2\rfloor$.
+Use the graph prefix and mobile edge gate of
+\href{response.pdf}{Section 2 of the posterior proof} and
+fill all remaining slots using the independent random
+sections of \href{volume.pdf}{the large-spread construction}.
+The component is a product. In the graph part the moving
+gate can be among the graph letters or in positions
+$1,\ldots,N$ beyond the guard. Each latter position has
+exactly $L$ orders of the other graph letters.
+\item $u=(u_0,\ldots,u_3)$ consists of four midpoints of
+the grid of mesh $2^{-n}$ in $[0,1]$. It specifies the
+observation of one bit.
+\end{itemize}
+
+Set $j=\lfloor 9N/25\rfloor$. Use independent uniform orders
+of the graph letters in $G-e$ and of the other sections.
+Choose $i$ uniform in $\{0,1,2,3\}$ and put the moving gate
+at $j-1+i$. The mark is the common window of these four
+positions. Exactly these four fillings are legal there.
+Independently given $i$, show one bit $B_0$ with probability
+$u_i$ of a one. With equal probability run $T$ ordinary
+attempts from the chosen word, or apply the compulsory
+marked refill first. Show the terminal and the initial
+exterior and window product along with the mark, instance
+and bit. Keep every terminal, including those in the graph
+part. This is the \href{coin.pdf}{one-bit observation}
+at a specified graph, start range and table. The choice
+of arm does not affect the initial word, and the extra
+refill resamples $i$ independently.
+
+For a predictor $A$ outputting one for the ordinary arm
+write
+\[
+  a_p(A)=\Pr_0[A=1]-\Pr_1[A=1],\qquad
+  a_p^*=\max_A a_p(A).
+\]
+Its prediction probability is $(1+a_p(A))/2$. A guarantee
+on each instance uses the \emph{same} orientation of the
+output throughout. The maximum is over all observers.
+At fixed $p$ all randomness of the preparation, observation,
+walk and rule is averaged in these definitions.
+
+\begin{theorem}\label{t:weak}
+Suppose for some fixed $b>0$ one polynomial-time predictor
+satisfies
+\begin{equation}\label{eq:assume}
+             a_p(A)\ge n^{-b}a_p^*
+       \quad\text{for every }p\text{ with }a_p^*\ge e^{-l^5}
+\end{equation}
+at all sufficiently large $l$. Then every $\cp$ function
+is computable in randomized polynomial time with success
+at least $2/3$. For polynomial-size nonuniform predictors
+the conclusion permits polynomial advice.
+
+For every specified instance, sampling to variation
+$2^{-n^2}$ takes polynomial time. Conditional on it,
+the maximum initial atom is at most $e^{CM}d^{-M}$.
+For every initial word, every terminal has probability
+at most $(C/n)^M$ in either arm at all sufficiently large
+widths, with $C$ independent of the graph and table.
+\end{theorem}
+
+The last statements are the independent-section count,
+doubly stochastic uniformization and heat bound of
+\href{volume.pdf}{Sections 2, 3 and 5 of the large-spread proof}.
+The same entropy bound there holds even for a prescribed
+graph order and position. Only the section orders need
+averaging for that bound. The graph orders and sections
+can be sampled as in \href{mixture.pdf}{Section 2 of the
+stationary mixture proof}. In particular the sampler does
+not need an estimate of $a_p^*$ or either extension count.
+
+\section{Why a shorter experiment can read a weak rule}
+Let $H=\sum(\mathrm{Id}-R_i)$ and use the graph part of
+this generator. Its initial nonconstant mode $f$ has
+eigenvalue $\lambda$, squared norm $N$ in counting
+measure divided by $L$, and average $m_q$ on the $L$
+orders at position $q$. Use the sign convention
+$m_q=\sqrt2\cos(\pi q/N)+o(1)$ uniformly, and put
+\[
+    \bar u=\tfrac14\sum_i u_i,\qquad
+    B(p)=\tfrac14\sum_{i=0}^3(u_i-\bar u)m_{j-1+i},
+    \qquad
+    \kappa_t=(1-\lambda/(2w))^t .
+\]
+For a global component let $W$ be the product of the
+sizes of the other sections and regard $f$ as constant
+in them. For a fixed exterior $x$, including its initial
+section orders, write $A_x(y,c)$ for the acceptance
+probability on terminal $y$ and observed bit $c$.
+Define the signed projection of the predictor by
+\[
+       C_p(A)=\E_x\frac1{LNW}
+                    \sum_y f(y)\big(A_x(y,1)-A_x(y,0)\big).
+\]
+Here the sum runs over the entire corresponding component.
+The normalization uses $N$, not the total number of
+positions and the graph part before the guard.
+
+\begin{lemma}\label{l:transfer}
+Let $a=T/(2wN^2)=\Theta(l^4)$. Uniformly for every rule,
+\begin{align}
+  a_p(A)&=\kappa_T B(p) C_p(A)+O(e^{-140a}),
+                                                     \label{eq:long}\\
+  a_p^*&=\kappa_T |B(p)|\,c_G+O(e^{-140a}),\qquad
+        0<c\le c_G\le C .                            \label{eq:longstar}
+\end{align}
+Moreover for every fixed $b$ there is a polynomial-time
+sampling experiment estimating $C_p(A)$ up to a known
+positive orientation and an unknown factor in
+$[c n^{-O_b(1)},C]$, to relative-to-that-factor additive
+error $o(n^{-b})$, with failure probability below any
+desired inverse polynomial. It only requires access to
+the predictor, the public instance and ordinary refills.
+\end{lemma}
+
+\begin{proof}
+For fixed $x$, let $x_i$ be its four completions and put
+$D_x(y)=A_x(y,1)-A_x(y,0)$. Subtracting arms gives exactly
+\[
+     \frac14\sum_i(u_i-\bar u)\sum_y K^T(x_i,y)D_x(y)
+\]
+before averaging $x$. The opposite signs for bit zero and
+one are essential.
+
+On a component use counting measure divided by $LNW$.
+Its total mass is $(N+L_+/L)/N=1+o(1)$ and $f$ has norm
+one. By \href{response.pdf}{Lemma 3 of the posterior proof}
+the first two positive eigenvalues scaled by $N^2$ tend
+to $5\pi^2,20\pi^2$. The section eigenvalues in this scale
+tend to infinity by the section gap bound, so the first
+mode is simple on the full product. In particular
+$e^{-61a}\le\kappa_T\le e^{-40a}$ eventually.
+
+At time $T$ replace the other terminal sections by uniform
+ones. For each fixed starting state the total error in any
+bounded payoff is at most
+$d^M e^{-\Omega(n^6/\ln^2 n)}$ by the large-spread proof.
+The graph part is now a matrix on $L(N+L_+/L)$ states.
+Its modes beyond the first contribute at most
+$C\sqrt{LN}e^{-160a}$ by the spectral norm bound on a
+row followed by Cauchy--Schwarz. This is $O(e^{-150a})$.
+The constant cancels. The initial mode value for any
+order in each of the four positions differs from its
+mean there by $e^{-\Omega(l^8)}$. This gives
+\eqref{eq:long}, uniformly in $A$. Its leading term is
+maximized by taking $D_x(y)=\sign(B(p) f(y))$. Thus
+$c_G=(LN)^{-1}\sum_{y_{\rm g}}|f(y_{\rm g})|$ on the
+graph factor. It is bounded above by Cauchy--Schwarz
+and below by $N^{-1}\sum_q|m_q|$, giving \eqref{eq:longstar}.
+
+\paragraph{The second clock.}
+Prepare the exterior $x$ for the predictor as usual.
+For the terminal simulation alone, independently draw
+uniform graph and section orders \emph{in that same
+component}, using the known preparation. Place the gate
+at $q_-=\lfloor N/4\rfloor$ or $q_+=\lfloor3N/4\rfloor$.
+Run the ordinary walk for
+\[
+        t=\lceil 2w N^2 c_b\lceil\log_2 n\rceil\rceil ,
+                    \qquad a'=t/(2wN^2),
+\]
+with a fixed integer $c_b>b+10$. This is shorter than
+$T$ eventually. Evaluate $D_x$ by querying each setting
+of the observed bit, with fresh coins. Subtract the
+expectations for the two starting positions, in the
+order minus then plus. Call the result $Q_p(A)$.
+
+The starting distributions are uniform on the slices
+of the product, so their densities in the displayed
+normalization have norm $\sqrt N$. No exponential
+factor from the order count occurs. Spectral projection
+therefore gives
+\[
+      Q_p(A)=
+       \underbrace{\kappa_t(m_{q_-}-m_{q_+})}_{\zeta_p}
+                    C_p(A)+O(\sqrt N e^{-160a'}).
+\]
+Here $m_{q_-}-m_{q_+}\to 2$ and $\kappa_t\ge e^{-61a'}$.
+In particular $\zeta_p\ge n^{-O_b(1)}$ and the error
+is $o(n^{-b}\zeta_p)$. The estimate uses the whole
+terminal. The input provided to the predictor remains
+the original exterior, mark and table. No assumption
+about its behavior on the modified experiment was made.
+The two projections use the same function $D_x$.
+
+Independent repetitions of bounded samples, with a known
+inverse-polynomial lower bound on $\zeta_p$, give the
+claimed accuracy by the elementary bounded-variable tail
+bound. All samples can be made arbitrarily accurate in
+total variation with polynomial overhead. The arbitrarily
+large constants in the powers are fixed for a given $b$.
+\end{proof}
+
+\section{Use the rule to count}
+\begin{proof}[Proof of Theorem~\ref{t:weak}]
+Use $p$ with $|B(p)|\ge 2^{-2l^3}$. Its optimal
+advantage is at least $e^{-l^5}$ by \eqref{eq:longstar}.
+In \eqref{eq:long} the error is negligible compared with
+$n^{-b}\kappa_T|B(p)|$. Therefore the hypothesized
+predictor satisfies
+\[
+             \sign(B(p)) C_p(A)\ge c' n^{-b}.
+\]
+The second clock of Lemma~\ref{l:transfer} determines
+the sign of $B(p)$ with high probability. Estimating
+$a_p(A)$ directly at time $T$ would require resolving a
+much smaller quantity. This argument uses the oriented
+correct-arm advantage averaged over fresh samples,
+without an oracle for conditional Bayes decisions.
+
+We detail the precision needed to use these signs.
+Write $g_q=m_{q+1}-m_q$. In the interior around $j$,
+$g_q$ is negative of magnitude $\Theta(1/N)$ by the
+sinusoidal recurrence in
+\href{binary.pdf}{Section 2.2 of the binary work proof}.
+Both $r_0=g_{j-1}/g_j$ and $r_2=g_{j+1}/g_j$ tend to one.
+Put $\epsilon=2^{-l^3}$. For $s=0,2$ and $v\in[1/2,3/2]$
+use a table within $\epsilon^2$ in each coordinate of
+\[
+      u^*=\tfrac12\one+\tfrac18(e_{s+1}-e_s-v(e_2-e_1)).
+\]
+For the exact table $B(p)=g_j(r_s-v)/32$.
+For the perturbed table the change is $O(\epsilon^2)$
+by uniform boundedness of the mode means. Whenever
+$|r_s-v|\ge\epsilon$, the new magnitude exceeds
+$\epsilon^2$, and the sign gives the comparison, with
+the known negative orientation of $g_j$. The midpoint
+grid is much finer than $\epsilon^2$.
+
+Bisect each interval to width $\epsilon$. Any wrong
+answer can occur only within $\epsilon$ of the ratio
+except for the separately bounded sampling errors.
+As in \href{coin.pdf}{the equal-prior decision proof},
+the two ratios give $2\cos\theta$ by addition and three
+consecutive differences up to scale. The separated-root
+error here is $e^{-\Omega(l^{12})}$. Propagation to
+the cut and evaluation of the flux ratio lose only
+polynomial factors in $n$. Thus the pre-interpolation
+error is $e^{-\Omega(l^3)}$, which suffices for the
+analytic extrapolation to zero in
+\href{response.pdf}{Section 5.3 of the posterior proof}.
+The absolute sum of interpolation weights is at most
+$l(Cl)^l$. Recover $L_+/L$ to within $1/(4l!)$ and
+reinsert edges in reverse order starting with star forests.
+The polynomial number of adaptive estimates over all
+lengths and successive graphs can have total error
+probability below $1/3$, using direct enumeration below
+a fixed cutoff. This proves the theorem by
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v27i4p48/pdf/\#page=2}
+{Dittmer and Pak, Theorem 2 and Section 3.1}.
+\end{proof}
+
+\section{A hard distribution over public instances}
+There is a distributional consequence with no selection
+on the terminal, the arm, the actual observed bit, the
+section randomness or any of the order randomness.
+
+For each $l$ use a reference distribution $\rho_l$
+on the public instances. Choose $v$ uniformly in
+$[l]$, then $l+1-v$ different edges uniformly on $v$
+labeled vertices, marking one uniformly. Redirect invalid
+choices to any valid size-$l$ example. For large $l$
+one exists, for example use the smallest $v$ with
+$\binom v2\ge l+1-v$, first take a cycle and then add the
+remaining edges, marking one of those added. The number
+of edges exceeds $v$ eventually. Use uniform $N$ and
+four independent uniform entries on the table grid.
+Every eligible graph and length has probability at least
+$\exp(-O(l\ln l))$ before drawing the table.
+Let $\tau_l=2^{-\lceil l^{7/2}\rceil}$.
+
+\begin{theorem}\label{t:mix}
+Suppose $\cp\not\subseteq\mathsf{FP/poly}$.
+Fix $b>0$. At infinitely many $l$ there is a distribution
+$\sigma_l$ on instances, chosen before the experiment, with
+\[
+  \sigma_l(p)\le\tau_l^{-1}\rho_l(p),\qquad
+  a_p^*\ge e^{-l^5}\quad(p\in\supp \sigma_l),
+\]
+such that every test of size at most $n^b$ satisfies
+\[
+         |\E_{\sigma_l} a_p(A)|
+                     \le n^{-b}\E_{\sigma_l}a_p^* .
+\]
+The rule receives $p$ as well as all the stated observations.
+The right-hand expectation without $n^{-b}$ is precisely the
+unrestricted distinguishing advantage, since $p$ is public.
+The pointwise spread and min-entropy bounds of
+Theorem~\ref{t:weak} hold even given the sampled instance.
+\end{theorem}
+
+\begin{proof}
+Restrict to instances in $R=\{|B(p)|\ge2^{-2l^3}\}$,
+which satisfy the stated lower bound. The set supports
+distributions dominated by $\rho_l/\tau_l$ at large $l$.
+Indeed a box of radius $\epsilon^2$ at the first ratio
+comparison with $v=1/2$ lies inside $R$, and even for
+a prescribed graph and length has reference mass at least
+$\exp(-O(l\ln l))c\epsilon^8\gg\tau_l$.
+
+Suppose the conclusion fails at every sufficiently large
+$l$. Then for every distribution with this domination
+supported in $R$ some test has absolute mean gap greater
+than $n^{-b}$ times the mean optimum. Orient the test or
+its complement and apply finite minimax to the payoff
+\[
+                  a_p(A)-n^{-b}a_p^* .
+\]
+The admissible weights form a compact polytope, and we
+use the convex hull of finitely many size-bounded
+tests and their complements. There is a mixture of tests
+whose mean payoff is positive against every admissible
+weighting. In particular the subset of $R$ with nonpositive
+mean payoff has $\rho_l$-mass below $\tau_l$.
+Otherwise conditioning $\rho_l$ on that subset contradicts
+the conclusion of minimax.
+
+Approximate this mixture by a polynomial-size uniform
+list. For each $p\in R$, the random variable
+$a_p(A)/a_p^*$ lies in $[-1,1]$. A sample of
+$O(n^{2b}\ln(2|\supp\rho_l|))$ independent tests, with
+a sufficiently large constant, approximates all these
+means to $n^{-b}/2$ simultaneously for some fixing of
+the list, by a tail bound and a union bound.
+Its size is polynomial since every instance has polynomial
+description length. Sampling a random member, or averaging
+with an extra bit string of power-of-two list length, gives
+a polynomial-size nonuniform predictor. It obtains at least
+half the required relative advantage on $R$ except on
+the indicated exceptional set.
+
+Run the proof of Theorem~\ref{t:weak} with this predictor,
+now drawing the four entries independently and uniformly
+within $\epsilon^2$ of the requested table coordinates.
+Even for a prescribed graph and length, and conditional
+on all previous answers, this costs density at most
+$\exp(O(l\ln l))C\epsilon^{-8}$ relative to $\rho_l$.
+Thus each round lands in the exceptional set with probability
+at most $\exp(O(l\ln l))C\epsilon^{-8}\tau_l$.
+This pays for every query and every successive graph.
+The reduced guarantee still suffices for the shorter-clock
+estimate by increasing its polynomial number of trials.
+As before, randomized polynomial advice can be fixed
+after amplification for all inputs of each length. This
+contradicts the assumed counting hardness.
+\end{proof}
+
+\section{Relation to the stationary and iid experiments}
+The graph distribution just obtained is existential.
+Every instance in it is feasible and efficiently samplable
+given $p$, including the generation of both arms and
+their random terminal. There is no efficient sampler
+proved for $\sigma_l$ itself. Neither theorem chooses
+instances in response to the realized terminal.
+
+One can compare this law with the stationary preparation
+$\law_n$ of the work proof after forgetting the extra
+instance description. To accommodate the redirection of
+invalid choices in $\rho_l$, one can either use the same
+redirection at the selected size in $\law_n$, or simply
+pay another $\exp(O(l\ln l))$ for the least likely valid
+graph. The probability of choosing the desired size and
+length branch is inverse polynomial. In a uniform component
+the probability of one of the four selected positions and
+the indicated mark is $4/(w(N+L_+/L))$. Given these, the
+remaining orders and the position have exactly the desired
+law. The table costs the density bound above. Consequently
+in each arm this mixture, with the extra instance description
+dropped, has density at most
+\[
+        \poly(n)\exp(O(l\ln l))\tau_l^{-1}
+\]
+relative to the corresponding stationary one-bit experiment.
+Relative to iid preparation there is still a further factor
+$e^{O(M)}$ from the initial word law.
+
+For any fixed $\xi>0$, increasing $D$ so that $D\xi>6$
+makes the optimum lower bound larger than $2^{-n^\xi}$
+and the stationary density loss smaller than $2^{n^\xi}$
+eventually. One may diagonalize as in the
+\href{core.pdf}{hard subset theorem}, increasing $b,D$
+along a subsequence. This yields negligible relative
+advantages for every polynomial-size test along that
+sequence. The claim is not a stretched-upper-bound theorem
+at all widths.
+
+\status{Open step for B}
+The independent table in \href{coin.pdf}{Theorem 1 of
+the observation note} preserves B under iid sampling.
+The selected instances here can correlate the table with
+the graph and the mark is prescribed. A successful
+predictor on the original iid law has no known guarantee
+on such inputs. A transfer would have to address the
+signed advantage after this change of distribution.
+Large terminal spread alone does not give that transfer.
+\end{document}

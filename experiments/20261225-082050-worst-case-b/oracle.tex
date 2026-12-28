@@ -1,0 +1,396 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}How much can evaluation alone transfer?}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\sLaw}{\mathcal D}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\hi}{\mathsf{hi}}
+\newcommand{\lo}{\mathsf{lo}}
+\newcommand{\un}{\mathrm{unif}}
+\newcommand{\ww}[2]{\href[page=#1]{lossy.pdf}{#2}}
+\newcommand{\tb}[2]{\href[page=#1]{tables.pdf}{#2}}
+\newcommand{\distB}{\Delta}
+\newcommand{\pcl}[2]{\href[page=#1]{consequences.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A limit on the missing transfer from Lossy\par}
+{\large The difference between evaluating a circuit and using its code\par}
+
+\paragraph{Question.}
+Can we take an arbitrary injective or small-image
+function and convert it into the
+\ww{3}{restricted instance}, just by evaluating
+the function? Suppose it costs $q$ calls in total to
+implement the conversion and sample one row on fair
+input. Allow adaptive choices, arbitrary computation
+between calls, and no restriction on the time taken
+afterward. The last section strengthens the bound
+for transformations that return a reusable program.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+If the conversion is correct up to error $\epsilon$,
+with marginal and symmetry errors $\delta$ in its
+target promise, then the actual marked order laws
+necessarily satisfy
+\[
+  \TV(\sLaw,\tau\sLaw)\ \le\
+    3\delta+4\epsilon+2\binom q2 2^{-k}+2^{1-2s}.
+\]
+In particular a polynomial-query conversion of this
+type at stretched precision would give
+\emph{statistical} B. Under the project compiler this
+implies $\NP=\coNP$ and polynomially bounded Extended
+Frege proofs for circuit unsatisfiability.}}
+\end{center}
+
+This obstruction holds for ordinary black-box access
+to a function on $s$ bits with image bound $2^k$.
+It already holds for a suitable family of polynomial-size
+circuits for every fixed polynomial probe bound. When
+applying it to circuits one must allow the family to fit
+the input size ceiling, as explained on page 3.
+
+\paragraph{Sharpness of the distinction.}
+If the order laws actually are statistically close
+at stretched precision, a one-query transformation
+exists at a possibly smaller exponent. A method that
+reads an arbitrary circuit description is outside
+this characterization. In particular it does not
+exclude a transfer using a computation on the gates.
+\newpage
+\section{A one-row interface}
+Use the \ww{2}{original marked experiment}. At even
+$n\ge26$ use $M=2n^4+5$ positive Toffolis with distinct
+wires and unordered controls, rightmost gate first,
+$T=M^3$ ordinary attempts. An ordinary attempt holds
+with probability $1/2$ and otherwise replaces four
+letters at a uniform nonwrapping window by a uniform
+same-product tuple, allowing self. From an iid uniform
+start $X$ and independent uniform mark $I$, draw $X'$
+by one compulsory redraw there and $Y$ independently
+by $T$ ordinary attempts from $X$. Set
+$\sLaw=\Law(I,X,X',Y)$ and let $\tau$ swap $X,X'$.
+Use $s=n^{b+2}$, $k=\lfloor n^\alpha\rfloor$ with
+fixed rational $0<\alpha<1$ and $t=n^b$ bits for the
+\ww{2}{sampler} $D$ with error $2^{-n^2}$.
+
+\paragraph{Allowed algorithm.}
+Let $A:\bits^s\to\bits^{4s}$ be given by evaluations
+only. A randomized oracle procedure must produce
+\emph{one} marked observation, using at most $q$
+evaluations of $A$ in total, including any preprocessing.
+For each injective $A$, its output law $P_A$ must have
+$\TV(P_A,\sLaw)\le\delta+\epsilon$. For every $A$
+with at most $2^k$ values, require
+$\TV(P_A,\tau P_A)\le\delta+2\epsilon$.
+The bounds hold if a transformation produces a
+promised circuit of the right kind except with
+probability $\epsilon$ on each input. Sample the first
+row on a fresh fair input and marginalize, charging the
+bad branch by variation. Even some transformations
+with no full circuit as output meet this one-row
+specification.
+
+\begin{theorem}\label{or}
+Every such procedure satisfies
+\[
+ \distB_n := \TV(\sLaw,\tau\sLaw)
+ \le 3\delta+4\epsilon+2\binom q2 2^{-k}+2^{1-2s}.
+\]
+\end{theorem}
+\begin{proof}
+Compare two random oracles.
+The high oracle is a uniform random function into
+$4s$ bits conditioned on injectivity. This conditioning
+costs at most $\binom{2^s}{2}2^{-4s}\le2^{-2s}$
+in variation by the union bound.
+\newpage
+The low oracle is $P(H(x))$, where $H$ assigns
+independent uniform $k$-bit values and $P$ assigns
+independent uniform $4s$-bit values to the resulting
+addresses. Repeated inputs are answered consistently.
+On each new query the unused $H$ value is independent
+uniform, even conditional on the previous transcript
+and all exposed $H$ values. Until two distinct inputs
+have the same $H$ value, use the same new reply as
+for the unconditioned uniform function. The chance of
+an address collision is at most $\binom q2 2^{-k}$.
+This coupling includes the algorithm's random coins,
+so it applies even to its adaptively chosen inputs.
+
+Averaging over the two oracle choices gives row laws
+$P_{\hi},P_{\lo}$ at distance at most
+$2^{-2s}+\binom q2 2^{-k}$. By convexity
+$\TV(P_{\hi},\sLaw)\le\delta+\epsilon$ and
+$\TV(P_{\lo},\tau P_{\lo})\le\delta+2\epsilon$.
+Use the triangle inequality along
+\[
+       \sLaw,\ P_{\hi},\ P_{\lo},\ \tau P_{\lo},
+                \ \tau P_{\hi},\ \tau\sLaw.
+\]
+Exchange preserves distance. This proves the claimed
+bound.
+\end{proof}
+
+\paragraph{Compact functions.}
+The same proof uses only $r=\max(2,q)$-wise independent
+random functions before conditioning. Use independent
+random polynomials of degree below $r$ in a binary field
+of degree the smallest power of two at least $4s$.
+Embed inputs by zero extension, then project field
+outputs to the required bits. Interpolation gives
+the required independence, also along adaptive queries
+by fixing a transcript. Pairwise independence suffices
+for the conditioning bound on the high oracle.
+Evaluation by Horner's rule takes size
+$r\,\poly(s)$ with a fixed polynomial and the
+\prior{retraction}{5}{project field convention}.
+Thus for any fixed polynomial query bound there is
+a polynomial description bound for which the theorem
+already applies to compact functions. It is important
+that the description bound cover these implementations.
+This argument alone does not cover a query budget
+of an arbitrary polynomial in a previously fixed
+short description bound.
+
+\newpage
+\section{Connection with proof lengths}
+\begin{proposition}\label{collapse}
+Suppose $\distB_n\le 2^{-n^\rho}$ at all sufficiently
+large even $n$ for some $\rho>0$. Given the project's
+polynomial-length Boolean encoder, its all-state
+readout proof and its exponential path bound, every
+unsatisfiable Boolean circuit has a polynomial-size
+Extended Frege refutation. In particular $\NP=\coNP$.
+\end{proposition}
+\begin{proof}
+We detail the argument for the marked law to avoid
+any assumption on stationarity of wire records.
+Write $P_x=K^T(x,\cdot)$, $d=n\binom{n-1}{2}$,
+$w=M-3$. The redraw is uniform on the product fiber
+at each mark. Hence the joint weight of $I,X,X'$
+is unchanged under exchange, and
+\[
+       \distB_n=\E_{I,X,X'}\TV(P_X,P_{X'}).
+\]
+Fix a four-window edit $u\to v$ in a length-$m$
+prefix on the active wires, $4\le m\le M$.
+The probability of this prefix, mark, and replacement
+is at least $1/(wd^{m+4})$ and does not depend on
+the iid suffix $S$. Consequently
+\[
+         \E_S\TV(P_{uS},P_{vS})\le wd^{m+4}\distB_n.
+\]
+
+For a Boolean circuit of description size $j$, let
+$u$ be its encoding and $v$ the encoding of zero at
+the same format. For an unsatisfiable circuit these
+prefixes have common length $m=\poly(j)$ and are
+joined by at most $H=2^{\poly(j)}$ edits by the
+\prior{release}{5}{project path input}. Take the
+physical width polynomially large in $j$, on otherwise
+idle wires, so that $Hwd^{m+4}\distB_n<1$. This is
+possible since only $d,w$ in the bound depend on the
+physical width once the encoder and path are fixed.
+Telescope at the same suffix and average. Some suffix
+then has overlapping terminal supports. If a fixed
+small format needs more letters, pad it before
+applying the argument.
+
+\newpage
+A common terminal and the two histories give a path of
+length at most $2T$ between $uS$ and $vS$. This path
+proves equality of the encoded outputs in the
+\href[page=2]{endpoint.pdf}{local proof system}.
+Explicitly, feed both words the state obtained by
+applying $S^{-1}$ to the common Boolean initialization.
+The suffix cancels by the involution equations.
+For each path step, certify equality on the constantly
+many affected wires by its truth table and propagate
+through all subsequent gates. Use fresh extension names
+for intermediate values. The
+\pcl{3}{compiler readout derivations} give the supplied
+circuit output equal to zero. This refutes the gate
+equations and output one. The total proof size is
+polynomial in $j$ since the physical width and $T$
+are polynomial in $j$. Handle finitely many exceptions
+by fixed proofs. Short checkable proofs for all
+unsatisfiable circuits give the stated collapse.
+\end{proof}
+
+\paragraph{Scale of the obstruction.}
+Combining Theorem~\ref{or} and
+Proposition~\ref{collapse} gives the claimed consequence
+for any polynomial-query transformation with
+$\delta,\epsilon$ stretched-small. Under the
+\prior{release}{7}{nondeterministic lower bound for
+unsatisfiability} one can state a quantitative version.
+For unsatisfiability of circuits with $j$ inputs and
+size at most $j^{d_0}$ suppose nondeterministic size
+$2^{j^\kappa}$ fails at all large $j$. With the
+linear-length encoder, the proof just given at
+$j=\lceil(C\log_2 n)^{1/\kappa}\rceil$ gives
+\[
+                 \distB_n\ge
+             2^{-O((\log_2 n)^{1+d_0/\kappa})}
+\]
+at all sufficiently large widths. Indeed a smaller
+distance, with a large enough constant in the bound,
+would give the two short histories on every unsatisfiable
+input at that size, recognizable nondeterministically
+in fixed polynomial size in $n$. Choose $C$ larger
+than that degree. For stretched-small target and
+failure errors this forces
+$q\ge 2^{k/2-O((\log n)^{1+d_0/\kappa})}$ in the
+unrestricted function oracle model.
+\newpage
+\section{The converse for evaluation alone}
+\begin{proposition}
+If $\distB_n\le 2^{-n^\rho}$ eventually, then for any
+$0<\lambda<\min(1,\rho)$ the restricted promises with
+tolerance $2^{-n^\lambda}$ admit a transformation with
+one oracle evaluation per input and failure probability
+at most $2^{-n}$.
+\end{proposition}
+\begin{proof}
+Use the notation of \ww{7}{the three programs}. There
+is no release and no pseudorandom tree. Use independent
+uniform affine maps $F$ to $pt$ tape bits and $g$ to
+one bit, with $p=s$. Give the direct program
+\[
+              x\longmapsto\sigma^{g(x)} R(F(A(x))).
+\]
+On a small image, the orbit count and near symmetry
+follow from \ww{8}{the small-image calculation} with
+only pairwise independence. On injective $A$, each
+row's paired tape and sign is uniform and independent
+for any two distinct $x$. The high-case proof applies
+with $t+1$ bits at each row. The target law for the
+row is now the equally weighted mixture of
+$\sLaw$ and $\tau\sLaw$ up to the rounding error.
+Its distance from $\sLaw$ is $\distB_n/2$, which fits
+the relaxed tolerance including the other errors.
+Orbit collision probabilities are unchanged because
+canonicalization forgets the sign. Use the same
+union bounds as \ww{8}{before}, absorbing the extra
+factor $\sqrt 2$ in the marginal estimate.
+\end{proof}
+
+\paragraph{Scope.}
+The obstruction characterizes direct conversions with
+stretched-small error up to exponent changes. It would
+be too strong to conclude that every complexity
+reduction must give statistical hiding. A solver may
+read a circuit, depend on its internal gates, form a
+signed combination of off-promise queries, or have an
+inverse polynomial failure rate. The
+\ww{11}{conditional comparison} already uses
+off-promise terms. The question of a transfer that
+uses the description in an essential way remains open.
+\newpage
+\section{Allowing bounded error on reusable programs}
+If the transformation produces a program that can be run
+again on fresh inputs, the restriction on its failure
+probability can be relaxed in the full function oracle
+model. Here the number of probes required for the lower
+bound proof can itself be exponential.
+
+\begin{proposition}\label{reusable}
+Suppose for every ordinary oracle, with probability
+at least $1/2+\zeta$ the procedure yields a program
+meeting the appropriate restricted promise, allowing
+tolerance $\delta$. Suppose preprocessing plus one
+evaluation always costs at most $q$ calls. If
+$D_*=\distB_n-3\delta>0$, set
+\[
+             r=\left\lceil
+               8D_*^{-2}\ln(2/\zeta)\right\rceil .
+\]
+Then
+\[
+                \zeta\ \le\
+                 2^{-2s}+\binom{rq}{2}2^{-k}.
+\]
+\end{proposition}
+\begin{proof}
+With unrestricted computation choose an event $E$
+with $\sLaw(E)-(\tau\sLaw)(E)=\distB_n$. On the first
+row of a correct high program the score
+$\ind_E(w)-\ind_E(\tau w)$ has mean at least
+$\distB_n-2\delta$. On a correct low program it has
+mean at most $\delta$. Freeze the transformation coins
+and run the resulting program on $r$ independent fair
+inputs. The mean score has error probability at most
+$\zeta/2$ at the midpoint threshold, by Hoeffding on
+$[-1,1]$. Use any fallback on a malformed output.
+Even if every failed transformation gives the wrong
+answer, success on every oracle is at least
+$1/2+\zeta/2$. This gives gap at least $\zeta$ between
+the two oracle distributions. The transcript coupling
+with $rq$ queries proves the assertion.
+\end{proof}
+
+Thus at $\zeta\ge 1/\poly(n)$ and $q=\poly(n)$ the
+quantity $\distB_n$ is at most
+$3\delta+2^{-k/4}\poly(n)$ by rearrangement.
+Stretched-small tolerance alone would imply the
+collapse in Proposition~\ref{collapse}. For compact
+oracles the description ceiling must now accommodate
+$rq$-wise independence. We do not apply this last
+exponential-query conclusion to fixed polynomial-size
+circuit families.
+\end{document}

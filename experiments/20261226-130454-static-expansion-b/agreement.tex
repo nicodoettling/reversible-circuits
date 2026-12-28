@@ -1,0 +1,410 @@
+\input{preamble}
+\newcommand{\shorttitle}{One random circuit, two ways to group its gates}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\T}{\mathcal T}
+\newcommand{\al}{\alpha}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\Pow}{\mathsf{Pow}}
+\newcommand{\vv}{\mathsf V}
+\newcommand{\avg}{\operatorname{av}}
+\newcommand{\A}{\mathsf A}
+\newcommand{\HH}{\mathsf H}
+\begin{document}
+\heading{A static sufficient condition for Assumption B}{One word, four ways to group it, and no secret label}
+
+Draw a uniform word $W$ of $M=2n^4+5$ positive Toffolis. Pick one
+of four offsets uniformly. In that offset replace every disjoint
+block of four gates by its product, leaving the short ends in the
+clear. Call the resulting description $V$. Independently choose
+another offset for the \emph{same} word to get $V'$. A circuit $a$
+sees one description at a time. How often can $a(V)$ and $a(V')$
+agree?
+
+Always saying zero works, as does evaluating the full permutation
+on a fixed input. Remove these exact sources of agreement as follows.
+Two words are adjacent when they have a common description at
+one offset. Let $C$ be the connected component of $W$. Every
+exactly shared bit is constant within each $C$. Write
+\[
+ p=\min_{i=0,1}\Pr[a(V)=i\mid C],\qquad
+ q=\Pr[a(V)\ne a(V')\mid C].
+\]
+Both probabilities use a fresh uniform word within this component.
+
+\boxnote{\textbf{One proposed assumption.}
+For some constants $0<\al<1$ and $0<\xi<2$, at all sufficiently
+large even $n$, with probability at least $1-2^{-n^\al}$ over
+the component of the original iid word, every Boolean circuit of
+size at most $2^{n^\al}$ with $p>0$ satisfies
+\[
+                    q\ \ge\ n^{-4+\xi}\, p\sqrt{\log(1/p)} .
+\]
+The right hand side tends to zero even at the smallest possible
+nonzero mass. The circuit can be chosen for the component.}
+
+\status{Theorem}
+This single assumption implies the original B, with complete
+public words, its compulsory marked redraw, exactly $M^3$ ordinary
+attempts and a common stretched exponent. Neither a compiler
+nor a distributional matching hypothesis is an input.
+
+\status{Open}
+The premise is a new computational restriction on an explicit
+agreement problem. It is not a published hardness conjecture or a
+consequence here of a standard cryptographic assumption.
+The bound without a circuit size restriction would have much
+stronger, implausible consequences.
+
+\newpage
+\section{Precise setup}
+For even $n\ge26$ let $\T$ be all $d=n\binom{n-1}{2}$ gates
+$T(a,b\to c)$ on distinct wires with unordered controls.
+This gate adds $x_a x_b$ to $x_c$ in $\F$. Composition acts
+rightmost first on \emph{all} physical states. Set
+\[
+ \Omega=\T^M,\quad \pi=\un(\Omega),\quad w=M-3,\quad T=M^3.
+\]
+At a nonwrapping window starting at $i$, $R_i$ redraws uniformly
+from all ordered quadruples of equal product including self.
+Take
+\[
+                   K=\tfrac12\id+\tfrac1{2w}\sum_{i=1}^{w}R_i .
+\]
+The two B laws are $(X,I,Y)$ with $X\sim\pi$, $I$ independent
+uniform on the $w$ starts and $Y$ from $K^T(X,\cdot)$ or from
+$(R_I K^T)(X,\cdot)$. Kernel products here act on distributions
+from the right, in chronological order. The extra redraw in the
+second case has no lazy coin. B asks for a common $0<\gamma<1$
+bounding the absolute acceptance gap by $2^{-n^\gamma}$, eventually
+at every polynomial circuit budget. All circuits are classical
+nonuniform and advice precedes the sample.
+
+\paragraph{The four descriptions.}
+For $j=0,1,2,3$ take all windows with start $i\equiv 1+j\bmod 4$.
+Display $j$, the ordered products of these blocks and all remaining
+individual gates in place. For a product use the lexicographically
+first quadruple representing it. This canonical code costs polynomial
+time by enumerating $d^4$ alternatives and comparing truth tables
+on at most 24 affected wires. Denote the map by $V_j$ and take
+$V=V_J(W)$, $V'=V_{J'}(W)$ with independent uniform offsets,
+allowing equality of offsets.
+
+A single legal edit preserves one such description. Two words
+with the same description are connected by individually refilling
+each differing block. Hence the static components coincide with
+the communicating classes of $K$. Two circuits can agree perfectly
+at every common word only through the component label, since
+a perfectly agreeing function propagates across all these edges.
+The conditioning in the hypothesis is a mathematical definition.
+The reduction never needs a uniform sampler for $C$.
+
+\newpage
+\section{From agreement to a boundary bound}
+Fix any component passing the hypothesis. Use its uniform measure
+$\mu$ in all inner products and norms. Write $h=n^{-4+\xi}$.
+Let $B_j$ be conditional expectation given $V_j$, and put
+$B=\frac14\sum_j B_j$. On a fixed description, all its refills
+belong to $C$ and the block choices are independent and uniform.
+Thus $B_j$ is a product of commuting $R_i$ at that offset.
+For a symmetric kernel $P$ put
+\[
+    \EE_P(g)=\langle g,(\id-P)g\rangle
+       =\tfrac12\E_{x\sim\mu,\,y\sim P(x)}(g(x)-g(y))^2.
+\]
+Every $R_i$ and $B_j$ is an orthogonal projection. The scalar
+bound $1-\prod r_i\le\sum(1-r_i)$ on zero-one eigenvalues at
+each offset gives
+\begin{equation}\label{comp}
+                \EE_B(g)\le (w/2)\EE_K(g).
+\end{equation}
+
+\begin{lemma}\label{cut}
+If membership in $A\subseteq C$ is decided on $C$ at size at most
+$2^{n^\al}/2$ and $a=\mu(A)\in(0,1/2]$, then
+\[
+             \EE_B(1_A)\ge (h/8)\,a\sqrt{\log(1/a)} .
+\]
+\end{lemma}
+\begin{proof}
+On a description sample a uniform refill and apply the membership
+test. Its disagreement with $1_A(W)$ has probability
+$e=2\EE_B(1_A)$. Fix sampling coins attaining error at most $e$.
+This is a deterministic circuit $b$ with polynomial overhead.
+Exact coins before fixing can be chosen independently per block
+as uniform residues modulo $(d^4)!$ and reduced to the relevant
+fiber sizes. The bit lengths are polynomial.
+
+If $e\ge a/2$ the conclusion holds since $h\sqrt{\log(1/a)}=o(1)$
+uniformly, using $a\ge d^{-M}$ and $\xi<2$. Otherwise the smaller
+mass for $b(V)$ is at least $a/2$ and the error between $b(V)$
+and $b(V')$ is at most $2e$. The function
+$t\sqrt{\log(1/t)}$ is increasing up to $1/2$. Apply the
+hypothesis to get $2e\ge(h/2)a\sqrt{\log(1/a)}$.
+\end{proof}
+
+\newpage
+\section{Spectral estimates on functions with small level sets}
+The restriction to small circuits must survive each use of the
+boundary estimate. Say a real function on $C$ has readable levels
+when every strict upper level set is decided on $C$ at size at most
+$2^{n^\al}/2$. Complements and tie conventions below can be
+implemented by comparing a finite integer output to a threshold
+with one extra gate of slack. Use natural logarithms and put
+\[
+                         \lambda=\frac{h^2}{64w}.
+\]
+
+\begin{lemma}\label{spectral}
+Let $g\ge0$ have readable levels with support of measure at most
+$a\le1/2$, $a>0$. Then
+\[
+ \EE_K(g)\ge \lambda\log(1/a)\|g\|_2^2.
+\]
+For a signed function $g$ with readable upper and lower levels,
+$\EE_K(g)\ge \lambda\log(2)\Var_\mu(g)$.
+\end{lemma}
+\begin{proof}
+Set $A_t=\{g^2>t\}$ for $t\ge0$. The layer-cake identity and
+Lemma~\ref{cut} give
+\[
+ \tfrac12\E_{\mu B}|g(x)^2-g(y)^2|
+ =\int_0^\infty\EE_B(1_{A_t})\,dt
+ \ge \tfrac h8\sqrt{\log(1/a)}\,\|g\|_2^2 ,
+\]
+where $\mu B$ in an expectation denotes the stationary pair.
+By Cauchy--Schwarz the left side is at most
+$\sqrt{2\EE_B(g)}\|g\|_2$. Squaring and using \eqref{comp} proves
+the first assertion. For signed $g$ subtract a median. The two
+nonnegative parts each have support at most half. Their energies
+sum to at most the energy of $g$ by the scalar difference
+inequality, and their squared norms sum to at least the variance.
+\end{proof}
+
+Since $K$ has spectrum in $[0,1]$,
+\[
+       \|Kg\|_2^2\le\|g\|_2^2-\EE_K(g).
+\]
+The identical inequality for variances follows by subtracting
+the mean. No such inequality with a uniform positive gap for
+\emph{all} functions is assumed. The only functions to which
+we apply Lemma~\ref{spectral} below have short descriptions
+of their level sets.
+
+\newpage
+\section{Making the walk averages readable}
+Fix a polynomial-size Boolean function $f$ of the terminal word,
+with arbitrary advice. Put $f_t=K^t f$, $m=\mu f$ and choose
+\[
+  0<u<\min\{\al,\xi,1\},\qquad
+  \epsilon=2^{-\lceil n^u\rceil},\qquad \delta=\epsilon^4 .
+\]
+For each $0\le t\le T$ there is an integer-output circuit, normalized
+by a fixed denominator, computing $g_t$ with
+$\|f_t-g_t\|_\infty\le\delta$ on \emph{all} words. Indeed use
+$O((M\log d+1)/\delta^2)$ independent walk tapes each of $t$
+attempts, then fix one list of tapes by Hoeffding's inequality
+and a union bound over $d^M$ inputs. Each uniform choice needs
+polynomially many bits as in Lemma~\ref{cut}. The cost
+$2^{O(n^u)}\poly(n)$ leaves room for all comparisons, including
+with the component mean if desired. A level comparison needs
+only a hardwired threshold among the integer output values.
+These circuits are used as existence proofs. No common tape
+or algorithm for finding such a list is required.
+
+\paragraph{First stage.}
+Write $S_t=\sqrt{\Var_\mu(f_t)}$ and $\lambda_0=\lambda\log 2$.
+The variance estimate for $g_t$ gives
+\[
+ S_{t+1}\le\sqrt{1-\lambda_0}\,(S_t+\delta)+\delta
+              \le (1-\lambda_0/2)S_t+2\delta.
+\]
+At $t_0=\lfloor T/2\rfloor$,
+\[
+ S_{t_0}\le \exp(-\lambda_0 t_0/2)+4\delta/\lambda_0
+                                      \le \epsilon^2 .
+\]
+Indeed $\lambda T=\Theta(n^{2\xi})$ while
+$\log(1/\epsilon)=O(n^u)$ and $1/\lambda$ is polynomial.
+
+\paragraph{The pointwise problem.}
+A typical statement under $\mu$ does not let us evaluate $f_T$
+at the same word that the test hardwired into $f$. An additive
+error even as small as $\delta$ in an $L^2$ recurrence could
+swamp $1/|C|$. The next step uses pointwise order to avoid
+accumulating any such error in the tail.
+
+\newpage
+\section{A moving threshold gives pointwise control}
+Let $b_t=4\epsilon(t-t_0)$ for $t\ge t_0$ and define
+\[
+ F_t=(f_t-m-b_t)_+,\qquad v_t=\|F_t\|_2^2,\qquad
+ G_t=(g_t-m-b_t-2\epsilon)_+.
+\]
+Since $\delta\le\epsilon$,
+\[
+ (f_t-m-b_{t+1})_+\le G_t\le (F_t-\epsilon)_+ .
+\]
+Applying Jensen and positivity of $K$ gives
+$F_{t+1}\le KG_t$. The support of $G_t$ has measure at most
+$v_t/\epsilon^2$ and $\|G_t\|_2^2\le v_t$.
+In particular $v_{t+1}\le v_t$ and
+$v_t\le v_{t_0}\le\epsilon^4$.
+
+If the sequence reaches zero it remains there. Otherwise
+Lemma~\ref{spectral} applied only to $G_t$ yields
+\[
+ v_{t+1}
+ \le \left(1-\lambda\log(\epsilon^2/v_t)\right)v_t
+\]
+whenever the next value is positive. The factor must be
+nonnegative in this case, since $G_t\ne0$.
+With $r_t=\log(\epsilon^2/v_t)$ we have
+$r_{t+1}\ge(1+\lambda)r_t$. Hence if $v_T>0$,
+\[
+ r_T\ge(1+\lambda)^{T-t_0}2\log(1/\epsilon)
+                                      > M\log d\ge\log|C|
+\]
+for all large $n$. Therefore $v_T\le\epsilon^2/|C|$, and
+$F_T(x)\le\epsilon$ for \emph{every} $x\in C$. Repeating
+with $1-f$ shows that
+\begin{equation}\label{pointwise}
+           \sup_{x\in C}|K^Tf(x)-\mu f|\le(4T+1)\epsilon .
+\end{equation}
+
+\paragraph{Return to the public pair.}
+For each good component, fixed root $x$ and mark $i$, apply
+\eqref{pointwise} to $f(y)=D(x,i,y)$. Every possible redrawn
+start is still in $C$. Thus the conditional gap is at most
+$2(4T+1)\epsilon$. The remaining components have total mass
+at most $2^{-n^\al}$. Averaging proves B at any fixed
+$0<\gamma<u$, simultaneously in exponent over polynomial budgets.
+The same proof in fact compares either arm to drawing a uniform
+word within $C$ even if that sampler is inefficient.
+
+\newpage
+\section{Exactly the same problem as a static separator}
+Form an unweighted graph on $C$. Two words are neighbors when they
+give the same description at some offset. For $A\subseteq C$
+write $\nu(A)$ for the maximum number of pairwise vertex-disjoint
+edges from $A$ to its complement. At offset $j$ alone let $\nu_j$
+be the corresponding quantity. With $F$ ranging over fibers of
+$V_j$ in $C$,
+\[
+  \nu_j=\sum_F\min(|A\cap F|,|F\setminus A|),\qquad
+           \nu(A)\le\sum_j\nu_j\le4\nu(A).
+\]
+Thus $\nu_j/|C|$ is the least error of a predictor for membership
+in $A$ using that view, with no complexity bound on the predictor.
+
+\begin{proposition}\label{match}
+Up to a constant in the lower bound and a polynomial overhead in
+circuit size, the assumption on page 1 is equivalent to requiring
+for each efficiently recognized $A$ of density $0<a\le1/2$ that
+\[
+                 \nu(A)\ \ge\ h\, |A|\sqrt{\log(1/a)} .
+\]
+In the equivalence one may reduce either positive exponent slightly.
+\end{proposition}
+\begin{proof}
+A uniform refill disagrees with $1_A$ with probability at most
+twice the optimal error on each fiber. Thus
+$\EE_B(1_A)\le\sum_j\nu_j/(4|C|)\le\nu(A)/|C|$.
+Apply Lemma~\ref{cut}.
+
+Conversely, given a circuit $b$ with smaller mass $p>0$, set
+$A=\{x:b(V_0(x))=1\}$. With a random offset $J$ the error
+$e=\Pr[1_A(W)\ne b(V_J(W))]$ is at most $4q$ by retaining
+$J'=0$. If $e\ge p/2$ the desired lower bound on $q$ is
+immediate up to constants. Otherwise both sides have density
+at least $p/2$. For any matching of crossing edges assign to
+each edge a witnessing offset $j$. At least one endpoint
+disagrees with $b(V_j)$ and these charged endpoints are distinct.
+Hence $\nu(A)/|C|\le4e\le16q$. Apply the matching hypothesis to
+the smaller side and use monotonicity on $(0,1/2]$.
+\end{proof}
+
+\newpage
+\section{A local version with four gates at a time}
+The static matching graph allows a simultaneous refill of disjoint
+blocks. An alternative sufficient condition uses only the graph of
+individual legal four-slot edits. Its components are the same.
+A matching in this smaller graph already works in the preceding
+proposition. The following direct calculation explains why one
+does not lose an extra factor of $M$ by reasoning with local edges.
+
+At threshold $t$ let $A_t=\{g^2>t\}$ for $g\ge0$. Every crossing
+edge has a witnessing window. At one of its endpoints, a uniform
+redraw of that window changes membership with probability at least
+$1/2$, because both endpoints use the very same distribution.
+Let $H_t$ be all words admitting such a window. Then
+\[
+   \text{maximum local matching across } A_t
+                                   \ \le\ |C|\mu(H_t).
+\]
+For each $x$ put
+$u(x)^2=\sum_i\E_{y\sim R_i(x)}(g(x)-g(y))^2$.
+If $x\in H_t$, at least one of the opposite-side words in
+the witnessing window has $|g(x)-g(y)|\le\sqrt 2 u(x)$.
+Consequently $|g(x)-\sqrt t|\le\sqrt2 u(x)$ whenever $x\in H_t$.
+Integrating the length of this interval in $t$ gives
+\[
+ \int_0^\infty \mu(H_t)\,dt
+  \le 4\sqrt 2\,\E_\mu gu + 2\E_\mu u^2,\qquad
+                   \E_\mu u^2=4w\,\EE_K(g).
+\]
+In particular a lower bound of $h\,a\sqrt{\log(1/a)}$
+on $\mu(H_t)$ whenever the smaller side has density $a>0$
+gives the same spectral estimate as on page 4 up to an
+absolute constant. Indeed for nonnegative $g$ of support at most
+$a_0\le1/2$ the lower integral is at least
+$h\sqrt{\log(1/a_0)}\|g\|^2$. If $\E u^2\ge\|g\|^2$
+the desired conclusion already holds for large $n$. Otherwise
+apply Cauchy--Schwarz and absorb $\E u^2$ in
+$\|g\|\sqrt{\E u^2}$. The factor $h\sqrt{\log(1/a_0)}$ is
+uniformly $o(1)$ for nonempty supports. This alternative needs
+only a lower bound on the number of such boundary words.
+
+\newpage
+\section{Why this would be a computational result}
+\paragraph{The precision needed for full exposure.}
+The cost of a pointwise test in this proof is
+$2^{O(n^u)}\poly(n)$, not merely polynomial. Thus using the
+same proof with the agreement bound at polynomial circuit sizes
+only gives the negligible version of B. Increasing $T$ in the
+proof without increasing the actual walk length would change
+the experiment. The power $n^{-4+\xi}$ was chosen so that
+$Th^2/w$ grows as a positive power of $n$.
+One could impose the single concrete bound $h=n^{-7/2}$, for
+which this growth is linear in $n$.
+
+\paragraph{What happens with unrestricted sets?}
+If the statement holds with unbounded circuits, all functions
+have readable levels. The same proof gives the statistical
+version of B. Under the project's
+\href{../../papers/transposition_identity_samplers/sections/stationary_rewrites.tex}{Boolean
+path theorem and statistical comparison}, this implies
+$\mathsf{NP}=\mathsf{coNP}$. In outline, for equivalent Boolean
+circuits of common size $S$ the compiler gives a path of at most
+$2^{O(S)}\poly(S)$ legal edits between $\poly(S)$-letter words.
+With the physical width a sufficiently large polynomial in $S$,
+the stretched bound survives the insertion cost and the path length.
+Thus the two padded releases have a common output. Guessing both
+histories certifies equivalence, since different functions cannot
+give that same output. This is the reason to seek a circuit lower
+bound for \emph{recognizing} sparse cuts. It would be inappropriate
+to posit geometric expansion of all cuts without this qualification.
+
+\paragraph{Literature and scope.}
+The noninteractive agreement question is motivated by
+\href{https://arxiv.org/abs/math/0410560}{Mossel, O'Donnell,
+Regev, Steif and Sudakov on noninteractive correlation distillation}.
+Here the source is a component of one word, offsets are public,
+and all smaller masses down to one atom matter. The computational
+mixing objective is related to
+\href{https://www.wisdom.weizmann.ac.il/~oded/VO/prmt.pdf}{Benjamini and
+Goldreich, \emph{Pseudo-Mixing Time of Random Walks}}.
+Their oracle model and constructed graphs do not establish this
+claim for a fixed explicit walk. Neither work is a security
+dependency. The new implication uses only the elementary
+calculations in this note.
+\end{document}

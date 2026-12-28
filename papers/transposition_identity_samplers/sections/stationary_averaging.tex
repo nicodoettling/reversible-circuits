@@ -1,0 +1,402 @@
+% Likelihood ratios under internal reordering.
+\subsection{Hiding when the boundary is rare within an order class}
+\label{subsec:sr-averaging}
+
+The number of possible terminals does not tell us how a test
+divides them. We can make a relative comparison by averaging
+over interchangeable orders. We need to control how much more
+likely an exceptional order can be under the actual walk.
+The following argument extends the crossing-record calculation
+of the \href{../../experiments/20261223-104404-quantitative-hiding-and-search/locality.pdf}
+{local information note, Lemmas 2--4} from one layer of refills
+to growing intervals. We give the proof since the new dependence
+on interval length matters here.
+
+Partition the line into intervals of length $b$ with a possible
+shorter interval at each end, $4\le b\le n$. Let $C(y)$ record
+the order classes from Lemma~\ref{lem:sr-orders-pad} within each
+whole interval of the terminal word, keeping the leftover letters.
+Here and in this subsection $C$ denotes this record, separate
+from the physical component $\mathcal C(x)$. One can also take
+$b=4$ and record the block products instead. Write $U_c$ for
+the uniform law at record $c$. It is a product over the intervals.
+Define a two-sided local variation and its conditional average by
+\[
+  g_x(y)=\max_{y'\sim y}|F(x,y)-F(x,y')|,
+  \qquad h_x(c)=\mathbb E_{y\sim U_c} g_x(y).
+\]
+Call a record exceptional at $x$ when $h_x(c)>e^{-a}$.
+
+\begin{theorem}[A relative boundary bound]\label{thm:sr-relative}
+Let $a\ge b^2 n^\delta$ for a fixed $\delta>0$.
+Allow any scores $F(x,y)\in[0,1]$. Suppose
+\begin{equation}\label{eq:sr-relative}
+  \mathbb E_X\big|\{y\in\mathcal C(X):
+                       h_X(C(y))>e^{-a}\}\big|
+                          \le(n/4096)^M .
+\end{equation}
+For every $M^2\le t\le T$ and $0\le s\le 2T$,
+\[
+   A_s(K^t F)\le e^{-n^\gamma},\qquad
+   A_s(F)\le tD_{s+t}(F)+e^{-n^\gamma}
+\]
+eventually, for some $\gamma>0$ depending only on $\delta$.
+In particular D$_9$ holds for these scores. The same condition
+for every hardwired mark gives the stretched bound in B.
+\end{theorem}
+
+For example, without exceptions it is enough that in \emph{each}
+record the fraction of boundary words of a Boolean decision
+is at most $e^{-a}$. The allowed count then grows with the
+number of different records. In~\eqref{eq:sr-relative} exceptions
+are counted in words, so a large record costs its full size.
+Neither hypothesis imposes an algorithmic restriction on $F$.
+
+\begin{lemma}[Cost of favoring an order]\label{lem:sr-order-cost}
+Take the iid pair law $Y\sim K^t(X,\cdot)$, $M^2\le t\le T$.
+For any fixed $\eta>0$ there is $C_\eta$ such that
+\[
+ Z=\ln\frac{\Pr[Y\mid X,C(Y)]}{U_{C(Y)}(Y)},\qquad
+ \mathbb E\exp\left(\frac{Z_+}
+           {C_\eta b^2\ln(eb)\ln(ed)\,M^\eta}\right)\le 3 ,
+ \qquad Z_+=\max(Z,0).
+\]
+One may replace $X$ in this formula by a fixed bijection of $X$.
+\end{lemma}
+\begin{proof}
+Reverse the experiment. Begin at iid $Y$, and observe $X$ at
+the end of the reversed chain. Every individual refill is
+symmetric. We can also disclose the schedule of starts, with no
+refill coins. Work first with nonholding proposals. For an
+interval $I$ made of whole partition pieces, of length $L$,
+disclose its own crossings, namely the old and new quadruple
+at each proposal meeting both $I$ and its complement. Let $V_I$
+be the full terminal word of the reversed chain, schedule and
+these crossing data. Write $Z_I$ for the log posterior to prior
+ratio for $Y_I$ given its record $C_I$, after observing $V_I$.
+We always have $Z_I\le L\ln d$.
+
+Three properties will be useful. First, any postprocessing of the
+observation can only decrease $\mathbb E e^{\lambda(Z_I)_+}$,
+$\lambda>0$. Under the reference law making $Y_I,V_I$
+conditionally independent given $C_I$ with the same marginals,
+the likelihood ratio becomes its conditional expectation.
+Apply Jensen to $q\mapsto\max(q,q^{1+\lambda})$.
+In particular one can continue the walk and append the further
+crossings. Second, splitting $I$ at partition boundaries and
+giving all child crossings makes the posterior factor over the
+children. Indeed with a fixed schedule the path weight is a
+product of transition probabilities and iid initial masses.
+At every disclosed crossing the factor is fixed and its incident
+letters are prescribed separately in each interval. The remaining
+factors are internal, including the initial record constraints.
+Summing over internal histories proves the factorization. Each
+child posterior depends only on its own record, terminal letters,
+local schedule and crossing data. The enhanced log ratio is the
+sum of the child log ratios.
+
+Third, with independent rate-one Poisson proposal clocks at
+all starts, at duration $u>0$,
+\begin{equation}\label{eq:sr-order-mean}
+  \mathbb E(Z_I)_+ \le
+          C b^2\ln(eb)(L/u+96)\ln(ed)+1 .
+\end{equation}
+To see this take a fixed count $j$ of independent uniform proposals,
+and let $p_y(v)$ be the observation probability given $Y_I=y$,
+with iid exterior. The mean log ratio is the sum over $v$
+of the average entropy of $p_y(v)$ inside the record classes.
+Apply the energy estimate of Lemma~\ref{lem:sr-orders-pad}
+to $\sqrt{p_y(v)}$ on $I$ with iid weights and cancel the
+clock denominator. This estimate uses no size assumption on
+the classes. For the product version at $b=4$ use entropy
+tensorization and the finite entropy bound in the proof of
+\eqref{eq:sr-token}, or directly the conditional entropy
+of each block. This gives
+\[
+   \mathbb E Z_I\le C b^2\ln(eb)\sum_{i:\,[i,i+3]\subseteq I}D_{j,i},
+ \quad
+ D_{j,i}=\mathbb E_y D_{\rm KL}
+       \big(p_y\,\big\Vert\,\mathbb E_{y'\gets R_i(y)}p_{y'}\big).
+\]
+Indeed the Dirichlet term for square roots is bounded by the
+conditional entropy, using
+$z\ln z-z+1\ge(\sqrt z-1)^2$ after normalization on each fiber.
+For the product version use the direct entropy estimate, so
+no $\ln d$ factor is needed here.
+
+Let $J_j$ be the mutual information between $Y_I$ and $V_I$
+without the initial record. Conditioning on the first start gives
+\[
+       J_{j+1}\le J_j-w^{-1}\sum_{i\text{ internal}} D_{j,i}
+                         +96w^{-1}\ln d .
+\]
+An internal start loses $D_{j,i}$ by the chain rule, since its
+private refill redraws the representative independently given
+its product, with iid exterior. An exterior start changes nothing.
+At a crossing let $O$ be the old and new quadruple and $W$
+the remaining observation. Given $O$, the new letters on $I$
+determine the old ones. Thus the contribution is bounded by
+$H(O)+I(\text{new letters on }I;W\mid O)\le2H(O)+J_j$
+by stationarity for that fixed start. There are at most six such
+starts, each with $H(O)\le8\ln d$.
+Each $D_{j,i}$ is nonincreasing by postprocessing. Telescope
+from $J_0\le L\ln d$ to obtain
+$\sum_i D_{j,i}\le(wL/(j+1)+96)\ln d$.
+For the Poisson count of mean $wu$, $\mathbb E[w/(j+1)]\le1/u$.
+The negative part of the log ratio has mean at most one by
+its exponential tail. This proves~\eqref{eq:sr-order-mean}.
+
+Here are details of the exponential moment step. Set
+\[
+  u_L=10^{-6}L,\qquad
+  B_L=C_\eta b^2\ln(eb)\ln(ed)\, L^\eta .
+\]
+We show $\mathbb E\exp((Z_I)_+/B_L)\le2$ at $u_L$.
+Choose a fixed integer $k\ge 8$ so large that $(2/k)^\eta\le1/8$.
+For $L\le C(k)b$ use the deterministic bound, taking $C_\eta$
+large enough. Otherwise split into $k$ pieces of lengths
+$l_j\in[l/2,2l]$, $l=L/k$, moving each cut by at most $b$.
+At the common earlier duration $u=2\cdot10^{-6}l$ expose all
+child crossings. By the first two properties the desired
+moment is at most
+$\mathbb E\exp(\sum_j(Z_j)_+/B_L)$ with these child observations.
+
+To localize one child, allow an extra $\lfloor l/8\rfloor$
+letters at each end, clipped to the line. Use only its expanded
+region's initial letters and the independently marked clocks
+of windows contained there. Call the child bad if there is a
+chain of $q=\lfloor l/100\rfloor$ time-ordered overlapping
+rings there, consecutive windows intersecting, ending at a
+window touching the child. For large $l$ the probability is
+at most $3l\,7^{q-1}u^q/q!$, by integrating the ordered times,
+also for repeated starts. The union over $k$ children costs
+at most $e^{-cl}$ for an absolute $c>0$ and sufficiently
+large $C(k)$. On a good child its terminal letters and all
+its own crossing observations are determined locally.
+Any external influence would require the last $q$ rings of
+such a chain since $3q+7<\lfloor l/8\rfloor$. Hence the
+variables $(Z_j)_+$ set to zero on their own bad events
+are independent on the even children and on the odd children
+separately. The contribution from any bad event before
+truncation is at most
+$e^{-cl+L\ln d/B_L}$, made less than $1/4$ by the choice
+of constants.
+
+Put $U_j=(Z_j)_+/B_{l_j}$. Induction, continuation to $u$
+and~\eqref{eq:sr-order-mean} give
+$\mathbb E e^{U_j}\le2$ and $\mathbb E U_j\le C/C_\eta$.
+For $0\le r\le1/4$, Cauchy--Schwarz gives
+$\mathbb E(e^{rU_j}-1)\le C\sqrt{\mathbb E U_j}$
+by $e^{rz}-1\le z e^{rz}$ and $z e^{z/2}\le C e^z$ on
+$z\ge0$. Use $r=2B_{l_j}/B_L$. By the two independent
+families and Cauchy--Schwarz the truncated moment is at most
+$(1+C/\sqrt{C_\eta})^{k/2}\le3/2$. This proves the induction.
+
+At $L=M$ the Poisson count has mean $10^{-6}wM$.
+The moments at fixed proposal count are nonincreasing by
+continuation, so all counts at least $M^2/4$ have moment at
+most $2/(1-e^{-\Omega(M^2)})$. The lazy count is below
+that cutoff with probability $e^{-\Omega(t)}$. Use the
+deterministic cap on those counts and forget the schedule.
+This proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sr-relative}]
+Write $f_x(c)=\mathbb E_{U_c}F(x,y)$. Within
+$\mathcal C(x)$ enlarge the exceptional list by including
+all records differing from an exceptional one on at most
+two partition intervals, counting each short end as an
+interval. Call records outside this enlargement safe.
+Each record lies entirely in one component, since the
+allowed changes within it are attainable by legal paths.
+The list of \emph{words} grows by a factor at most
+$(M+1)^2 d^{2b}$. Indeed for any word newly listed, choose
+a witness at the exceptional record with the very same
+exterior letters. This is possible by the product form of
+the record. Its mean enlarged size still fits the list
+budget $(\lfloor n/64\rfloor/32)^{M-4}$ eventually, since
+$b\le n$ and the enlargement costs $e^{o(M)}$.
+
+A path reordering a group by adjacent disjoint swaps can
+temporarily leave its order record. To account for these
+steps, fix a safe record and one or two of its intervals
+with total length $r\le 2b$. Sample the other intervals
+uniformly at their records. For each interior visited in
+a reordering path, the resulting record is nonexceptional
+by safety. Its exterior still has this same uniform law,
+and the specified interior has probability at least $d^{-r}$
+in its own record. Thus its mean $g_x$ over the exterior
+is at most $d^r e^{-a}$. There are at most $d^r$ possible
+interiors. Any two allowed interiors in the original
+record can be joined using only these slots by disjoint
+swaps, or by the aligned refills for the product record.
+Taking a simple path, the mean oscillation between such
+interiors is at most $d^{2r}e^{-a}$. In particular the
+mean absolute deviation of $F$ from $f_x(c)$ under $U_c$
+is at most $Md^{2b}e^{-a}$ on a safe record, by changing
+one interval at a time between independent draws.
+
+Run any fixed program $P$ before $t$ ordinary attempts.
+The initial input to the attempts is iid and $X$ is its
+fixed inverse image. Lemma~\ref{lem:sr-order-cost} therefore
+applies with $X$ public. Split at $Z=a/2$ and take
+$0<\eta<\delta/8$. The contribution from safe
+records to the mean absolute deviation under this actual
+law is bounded by
+\[
+       Md^{2b} e^{-a/2}+3\exp(-a/(2B_M))
+                      \le e^{-n^{\gamma_0}}
+\]
+for some $\gamma_0>0$. The ordinary posterior concentrates
+enough for this use of a small uniform fraction.
+
+For adjacent words $y,y'$ whose records $c,c'$ are both
+safe,
+\[
+                     |f_x(c)-f_x(c')|\le 3d^{4b}e^{-a}.
+\]
+Indeed the two affected intervals together have at most
+$2b$ letters. Sample a common exterior in all other intervals.
+Compare each conditional average to its specified interior,
+then compare the two specified interiors by the original edge.
+For the first and last comparisons use connectivity at fixed
+exterior as above. For the middle one use the mean of $g_x$
+at one specified interior, whose conditional probability is
+at least $d^{-2b}$.
+
+Finally compare successive program prefixes by the common
+permutations in Theorem~\ref{thm:sr-targets}, taking $m=4$
+and its spreading scale $\lfloor n/64\rfloor$ independently
+of $b$. The input just before the instruction is iid, the
+root is public, and we use the enlarged list in its
+component. The list argument in that proof
+covers the entire connected union at time $\tau$ and both
+later trajectories. With probability $1-e^{-\Omega(M)}$
+they avoid the list. In this application the connecting
+path has length at most $2t+1$, since the original internal
+edit is a single step and $t\ge M^2\ge\tau$ eventually.
+Sum the last display along this path and use the two
+deviation bounds at the endpoints. Sum over the polynomially
+many prefixes and use~\eqref{eq:sr-drift-telescope}. For B
+at a hardwired mark average the one-instruction comparison.
+\end{proof}
+
+In particular the argument can discard scores concentrated on
+a tiny \emph{fraction} of the orders at each record. It does
+not replace all the terminal orders by independent uniforms
+for an arbitrary decision. Such a replacement would require
+a bound on a signed bias even when both answers are common.
+
+\subsection{A dense decision that changes on almost every order class}
+\label{subsec:sr-dense}
+
+The boundary tests can miss a frequent decision, even one
+that reverses under a single swap at essentially every terminal.
+There is another way to prove hiding in this case.
+Take a fixed phase of disjoint four-letter blocks, record
+their products and the uncovered letters in $c=C(y)$, and
+let $\mathcal A$ be their starts. At fixed $x,c$ use the
+independent representative law $U_c$. Define
+\[
+  G(x,c)=\mathbb E_{U_c}F(x,y),\qquad
+  \Pi_S=\prod_{i\in S}(\mathrm{Id}-R_i)
+                \prod_{i\in\mathcal A\setminus S}R_i .
+\]
+These are orthogonal projections summing to the identity.
+Each term $\Pi_S F$ depends on just the representatives in $S$,
+once $x,c$ are specified. The empty set gives the mean.
+
+\begin{theorem}[Discarding dependence on many representatives]
+\label{thm:sr-dense}
+Fix $\delta>0$ and $0\le F\le1$. Call $(x,c)$ exceptional if
+\[
+    \sum_{1\le |S|\le n^\delta}
+                  \|\Pi_S F(x,\cdot)\|^2_{L^2(U_c)}> e^{-n^\delta}.
+\]
+For iid $X$, any fixed program $P$ and $Y$ after $M^2\le t\le T$
+ordinary attempts from $PX$, for some $\gamma>0$ depending
+only on $\delta$,
+\[
+   \left|\mathbb E F(X,Y)-\mathbb E G(X,C(Y))\right|
+   \le e^{-n^\gamma}+\Pr[(X,C(Y))\text{ exceptional}].
+\]
+The last probability is $e^{-\Omega(M)}$ if at most $(n/4096)^M$
+words of the component have exceptional record on average over $X$.
+In this case D$_9$ and the marked B bound hold for $F$ whenever
+$G(x,C(y))$ satisfies either boundary criterion above, with the
+hypotheses imposed at every hardwired mark for B.
+\end{theorem}
+
+\begin{proof}
+We detail how two input estimates are used. Their proofs, including
+the comparison of fixed and random clocks, are in the
+\href{../../experiments/20261226-192101-spreading-and-hiding/dense.pdf}
+{supplement on dense decisions, Sections 2--3}.
+Reverse the ordinary walk from iid $Y$ to $V=PX$, so
+$X=P^{-1}V$. For $32\le H\le M/32$ and
+$\rho=(1+1/(64H))^{-1}$ there is an entrywise comparison
+\[
+ K^t\ge\theta N_\rho Q,\qquad
+ N_\rho=\prod_{i\in\mathcal A}
+               (\rho\mathrm{Id}+(1-\rho)R_i),
+ \qquad 1-\theta\le CMe^{-c_0 H}.
+\]
+Here $Q$ is stochastic. The positive comparison is obtained by
+extracting a short Poisson prefix, grouping the starts connected
+by its crossing proposals, and removing the independent noise
+by a signed inverse on each short group. Inserting a previously
+absent start before the first crossing bounds the negative terms
+by a strict fraction of the original positive coefficient.
+For $\bar Q_c=\mathbb E_{y\sim U_c}Q(y,\cdot)$, under iid $Y$
+and output $V$ from $Q$, the second estimate is
+\[
+  \Pr\!\left[\ln\frac{Q(Y,V)}{\bar Q_{C(Y)}(V)}>Bu\right]
+    \le 3e^{-u},\qquad B=C_\eta H^2\ln^2(ed)M^\eta
+\]
+for any fixed $\eta>0$. It extends Lemma~\ref{lem:sr-order-cost}
+to a prefix of at most $H$ proposals in each short group.
+The squared change under a sequence of orthogonal projections
+is charged to the sum of their individual energies at the
+original function, which keeps this cost quadratic in $H$.
+
+Draw the record with its iid marginal and then $Y\sim U_c$
+and $V\sim\bar Q_c$ independently. Under this reference law
+let $D_*$ be the ratio in the last display set to zero above
+$e^{Bu}$. The density $\theta N_\rho D_*$ defines a submeasure
+of the actual joint law missing at most $CMe^{-c_0H}+3e^{-u}$
+in mass. Its unsmoothed factor satisfies
+$\mathbb E D_*^2\le e^{Bu}$.
+On nonexceptional $(X,c)$ the centered score $F-G$ has
+$L^2$ norm at most $e^{-n^\delta/2}+\rho^{\lfloor n^\delta\rfloor+1}$
+\emph{after} applying $N_\rho$, since each $\Pi_S$ is multiplied
+by $\rho^{|S|}$. Set the centered score to zero on exceptional
+records. Self-adjointness moves $N_\rho$ onto this score.
+Cauchy--Schwarz then costs at most $e^{Bu/2}$ times that norm.
+Take $H=u=\lceil n^\xi\rceil$, $0<\xi<\min(1,\delta)/8$
+and $0<\eta<\xi/8$. The omitted mass and this last cost
+are stretched-exponentially small. Pay for exceptions under
+the actual law. The list bound applies to the iid root $PX$
+with $X$ public and any four slots as insertion. Transfer
+the diameter after $t$ attempts to $G$ and use the drift
+telescope for $F$ itself.
+\end{proof}
+
+\paragraph{Example.}
+When a block uses twelve distinct wires its representatives
+are exactly the $24$ orders. All twelve wires are essential,
+so they must be used once each. The four targets and their
+quadratic changes then specify the four gates. For $0<\delta<1$,
+select more than $n^\delta$ such blocks as any function of
+$x,c$. In each selected block take a fair bit of its order,
+such as the relative order of two specified gates. Output
+the parity, flipped by an arbitrary function of $x,c$ and
+all unselected representatives. Use a fresh fair bit if
+too few blocks qualify. Now $G=1/2$ and every short projection
+in the theorem vanishes, since at least one selected bit is
+averaged out. Under the iid terminal marginal there are enough
+blocks except with probability $e^{-\Omega(M)}$, by independence.
+Where they are available a single local refill can reverse
+the answer. The comparison thus proves hiding even for some
+decisions with very large boundary. It leaves open a decision
+with substantial dependence on few representatives, or a
+bias in the record of products itself.

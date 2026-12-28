@@ -1,0 +1,373 @@
+\input{preamble}
+\newcommand{\shorttitle}{An honest trajectory with a correlated first redraw}
+\newcommand{\gr}{\mathsf{Graph}}
+\newcommand{\cll}{\mathsf{Class}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\Good}{\mathcal G}
+\newcommand{\bd}{\psi}
+\begin{document}
+\heading{Where independence matters}{A hard public family with an ordinary Toffoli trajectory}
+
+\status{Result for review}
+Keep the original word, uniform mark $I$, positive gates, legal
+four-slot redraws, $T$ ordinary attempts and output $(X,I,Y)$.
+For reference make the initial insertion lazy with probability
+$p=1/8$. With an independent continuation this just multiplies
+every acceptance gap in B by $p$. We change the dependence at
+the insertion. Write $W$ for the word immediately after it.
+
+\boxnote{In the modified experiment the following laws are exact
+in the ideal model, conditional on the public mark and label.
+\begin{itemize}
+\item The initial transition $(X,W)$ has exactly its reference law.
+\item The \emph{entire} trajectory starting at $W$, including
+every hold, location, ordinary rank choice and the terminal $Y$,
+has exactly its reference law.
+\item The law at label zero is unchanged, even jointly with $X$.
+\end{itemize}
+Nevertheless the label has statistical gap at least $1/32-o(1)$
+from just the two ordered words and mark. Hiding it is equivalent
+to hiding one designated preimage bit of any chosen permutation
+in the construction.}
+
+For the \pr{2}{original sign and complete binary tapes}, we give
+a full-description permutation versus balanced double family
+for this experiment. Hardness follows from
+\href{parity.pdf}{the graph decision} with no margin loss.
+With the \href{classes.pdf}{two equal classes} the full-code
+hardness and even the terminal-only hiding statement are
+equivalent to worst-case membership in those classes.
+No obfuscation or separate lossiness premise is required.
+
+\status{Limit}
+The reference samples a new continuation independently of
+the preceding transition given $W,I$. Our two correct marginal
+laws do not guarantee this. We give an exact equation for the
+remaining comparison on the last page. No lower bound is
+claimed for the independent experiment.
+
+\newpage
+\section{First choose when a redraw can be forgotten}
+Use even $n\ge26$, $M=2n^4+5$, $w=M-3$, $T=M^3$.
+Each positive Toffoli has two distinct unordered controls and a
+third target, products acting rightmost first. $X$ has $M$ iid
+uniform gates and $I$ is independently uniform on $[w]$.
+Write $R_j$ for uniform resampling on the four-slot product
+class, including self. The schedule has $T$ independent
+attempts, each with a fair hold and a uniform start in $[w]$
+even if unused. The latter never wraps. The ordinary transition
+kernel is $K=\tfrac12\id+\tfrac1{2w}\sum_j R_j$.
+
+The reference label zero starts from $W=X$. At label one it
+uses $W\sim ((1-p)\id+pR_I)(X,\cdot)$, with $p=1/8$. At
+either label run a fresh $K^T$ from $W$. Write $P_0,P_1$ for
+the original laws with insertion probabilities zero and one.
+The reference laws are $P_0$ and $(1-p)P_0+pP_1$.
+
+\paragraph{The changed rule.}
+Generate the iid schedule first. Let $d_i$ be the number of
+starts within distance three of $i$ in $[w]$, between four
+and seven. In the first $w$ attempts look for the first
+nonhold meeting the marked window. Let $E$ mean that this
+exists and its start is $I$. At $I=i$ its probability is
+\[
+ q_i=\frac{1-(1-d_i/(2w))^w}{d_i}
+ \ \ge\ \frac{1-e^{-7/2}}7\ >\ 1/8.
+\]
+The lower bound follows from monotonicity of
+$(1-e^{-x/2})/x$ for $x>0$. On $E$, activate with probability
+$p/q_i$ using an independent draw. Otherwise do not activate.
+Denote this flag by $A$, generated at both labels.
+
+Use $R_I$ just when $a=1$ and $A=1$ to form $W$. This gives
+the stated $(X,W)$ law since $A$ has probability $p$ independently
+of $X$ given $I$. On each activated schedule the two trajectories
+using identical ordinary ranks agree from the designated hit at
+$I$ onward. Prior nonholds are disjoint in slots from the mark,
+and that hit uses a common absolute order of the product class.
+This holds for every quadruple, with any common rank.
+
+\newpage
+\section{Getting a fair vector from the final word}
+A window qualifies when its four gates use twelve distinct
+wires. This is determined by the product. All twelve wires
+are essential, either as moved coordinates or as controls
+of the moved coordinates. Another four gates realizing this
+product must use all twelve, hence be disjoint as well, and
+the moved coordinates and quadratic monomials specify the
+gates. Its product class consists of the 24 orders. Give it
+a fixed ordering from 0 to 23. Let $\bd$ be the low bit of
+the order index, defined to be zero on nonqualifying windows.
+Use $b(X)=\bd(X_I)$, with the subscript denoting a window.
+
+Put $k=n$, $L=\lfloor w/(8k)\rfloor$. Use starts
+$1+8j$ for $0\le j<kL$, partitioned in order into $k$ groups
+of $L$ candidates. Their seven-start neighborhoods, clipped at
+the boundaries, are disjoint. Define the following \emph{public}
+vector, with no schedule input.
+\[
+          B_g(Y)=\bigoplus_{j\text{ a candidate in group }g}
+                         \bd(Y_j),\qquad 1\le g\le k .
+\]
+
+Call a candidate available if the last nonhold meeting its
+four slots occurs after time $w$ and is at that very start.
+There can be at most one such last hit per candidate. Its output
+cannot affect any later update. Among available candidates
+in each group select the first whose window qualifies. This
+can be decided before supplying the selected low bits. The
+candidates are disjoint, qualification is product-invariant
+and later updates ignore these four slots.
+
+\begin{lemma}\label{last}
+With ordinary independent redraws, conditional on all other
+choices and successful selection in every group, $B(Y)$ is
+an independent uniform $k$-bit word. One can set it to any
+specified $z$ by writing a single order bit in each chosen
+last hit. More precisely, the other choices here exclude
+those $k$ fair order bits.
+\end{lemma}
+\begin{proof}
+Expose every choice except the low bits at eligible qualifying
+hits. Selection depends on none of them. Expose the unselected
+ones too. The XOR of the other bits in a group is now a known
+mask $m_g$. The selected value must be $z_g\oplus m_g$. This
+is a bijection of independent fair bit vectors.
+\end{proof}
+
+
+\newpage
+\section{Use the old order only at those last hits}
+Fix a polynomial-size permutation $P$ of $k$ bits. Let
+$\chi(z)$ be the first bit of $P^{-1}(z)$, and
+$P(b,U)$ the forward value with first bit $b$ and last
+$k-1$ bits $U$. Let $\Good$ be activation, a qualifying
+initial marked product, and successful selection in every group.
+Only at label one on $\Good$ do we modify ordinary rank choices.
+Generate a fresh fair mode $c$.
+\[
+ \begin{array}{ll}
+ c=0&\text{Set }B(Y)=P(b(X),U)\text{ for independent uniform }U.\\
+ c=1&\text{Use the ordinary independent bits, so }B(Y)=Z
+                        \text{ is uniform.}
+ \end{array}
+\]
+Every other step and choice is unchanged. The $k$ designated
+updates are legal ordinary replacements under either rule.
+The algorithm uses $P$ only in the forward direction. A preliminary
+simulation with dummy selected bits suffices to find the required
+positions and masks.
+
+\begin{theorem}\label{marg}
+The two complete marginal laws on page 1 hold. Conditional on
+$I$, $W$ and the whole schedule, the effective ordinary ranks
+have their ordinary joint law, including their independence
+in the usual sequential sampling sense.
+\end{theorem}
+\begin{proof}
+At fixed mark, schedule and activation, $W$ is an iid uniform
+word, since $R_I$ preserves this law. In particular $W$ is
+independent of the schedule. Conditional on these data and $W$
+in the activated label-one case, $X_I$ is uniform on the
+marked product class of $W$. This follows by reversibility,
+or directly by independent resampling there. If that product
+qualifies, $b(X)$ is a fair bit independent of the ordinary
+choices generated from $W$. Qualification at the mark can
+itself be read from $W$. All the other selection conditions,
+bits and masks in Lemma~\ref{last} can be determined from $W$,
+the schedule and those other choices.
+
+Consequently even conditional on these data and $c=0$ the
+vector $P(b(X),U)$ is exactly uniform. Restoring the masked
+bits gives the same joint rank law as before. Outside this
+case no change was made. This proves the claim including
+all intermediate words. Conditioning in addition on the old
+$X$ could fix the very bit used in this argument.
+\end{proof}
+
+\newpage
+\section{How often the construction applies}
+\begin{lemma}
+In the ideal model, on either label, $\Pr[\Good]=
+p(1-O(1/n))$. The loss from the final groups alone conditional
+on activation is exponentially small in $L$.
+\end{lemma}
+\begin{proof}
+Under the ordinary schedule after $w$, a candidate neighborhood
+gets no nonhold with probability at most
+$e^{-(T-w)/(2w)}$. Union bound over the candidates. Conditional
+on the record of which neighborhood, if any, each of these
+attempts uses, the last nonhold in each visited neighborhood
+is at its candidate independently with probability $1/d_j\ge1/7$.
+These choices are independent of activation, which depends
+only on the first $w$ entries and the thinning coin.
+
+By Theorem~\ref{marg}, at each fixed schedule and activation,
+the terminal is an iid uniform list. Each of the disjoint
+candidate windows qualifies independently with probability at
+least $1-54/n$ by a union bound on the six pairs of three-wire
+supports. We use this estimate for sufficiently large $n$.
+Thus the conditional group failure probability is at most
+\[
+  kL\, e^{-(T-w)/(2w)}
+       + k\left(1-(1-54/n)/7\right)^L .
+\]
+The initial marked product fails to qualify with probability
+at most $54/n$, also conditional on activation. No independence
+between that product and final qualification is needed.
+\end{proof}
+
+\paragraph{Observing the terminal only.}
+Let $f$ predict $\chi$ on a uniform point with success
+$1/2+\epsilon$. Test $f(B(Y))=b(X)$. On $\Good$ the original
+order bit is fair and independent of the common information
+after the early hit. Indeed we can first fix the exterior and
+the product at $I$. On both labels that hit erases the old
+order with a fresh, absolute rank. The common later skeleton
+does not involve that order. On the modified mode the pair is
+exactly $(P(b,U),b)$, and on the ordinary mode it is uniform.
+When $\Good$ fails the two terminal observations can be
+coupled identically. Hence the label-one minus label-zero gap
+is exactly $\Pr[\Good]\epsilon/2$. Taking $f=\chi$ gives
+$\Pr[\Good]/4$. No schedule, mode, qualification flag or
+checkpoint was given to the test.
+
+\newpage
+\section{Exact balance including all binary remainders}
+Let $D^*_a$ be this modified sampler. Keep the original $t=n^b$
+binary tape format with sufficient padding, using extra fields
+for thinning, $c$, $U$, an idle fair bit $v$ and a separate
+idle $k$-bit word. Use at least $2n^2$ spare bits per integer
+draw, reducing modulo the desired size. Approximate $p/q_i$
+by rounding down on $2n^2$ bits. The exact rational has
+polynomial bit length. The joint variation error is at most
+$2^{-n^2}$ eventually by sequential coupling. We use the
+\emph{actual} finite sampler, including failed selections,
+for the exact sign equations.
+
+At a qualifying hit with raw rank field $2u+d$ its reduced
+rank is $2(u\bmod 12)+d$. Thus $d$ is an exact fair digit
+independent of the other bits. Fix the label-zero skeleton using
+the tape up to all decisions in Lemma~\ref{last}. At activation
+this skeleton after the erasing hit agrees at label one even
+with the actual finite rank order and any possible compulsory
+field. Mark qualification is unchanged. In particular $\Good$
+is common. Define $Z$ to be the ordinary parity vector on
+$\Good$, and the idle word otherwise.
+
+\paragraph{A common invertible change of coordinates.}
+On $\Good$ exchange the idle word and the $k$ selected low
+bits, adding the masks so the ordinary parity vector takes the
+old idle value. In detail the two fields $(d,z)$ become
+$(z\oplus m,d\oplus m)$. Here $m$ is the vector of the other
+parities from Lemma~\ref{last}. The event, the chosen positions
+and these masks are unaffected. Off $\Good$ do nothing.
+This is a polynomial-time involution $E$ on tapes with
+\[
+                       Z(E(w',z))=z.
+\]
+Only the forward physical simulation of label zero is needed
+to compute it. Put $h_a(r)=\chi(Z(r))\oplus l_a(r)$, with
+\[
+ l_a(r)=
+ \begin{cases}
+ 1\oplus b(X),&\Good,\ a=1,\ c=1,\\
+ v,&\text{otherwise.}
+ \end{cases}
+\]
+This choice makes the graph of $h_a$ an exactly balanced
+half-image, as shown next.
+
+
+\newpage
+\section{Ordinary public code for the promised instances}
+\begin{theorem}\label{bal}
+For these binary samplers,
+\[
+   \{D^*_0(r):h_0(r)=0\}=\{D^*_1(r):h_1(r)=0\}
+\]
+as multisets. Given a description $F$ for
+\href[page=1]{parity.pdf}{$\gr(P)$}, the following circuit
+preserves the two promises, with $|u|=k+1$.
+\[
+ \begin{aligned}
+           (z,e)&=F(u),&r&=E(w',z),\\
+ C_F(a,w',u,e_2)&=(a,r,e\oplus l_a(r),e_2).
+ \end{aligned}
+\]
+\end{theorem}
+\begin{proof}
+Off $\Good$, $D^*_0=D^*_1$ on each common tape by erasure
+if activated and by identity otherwise. The masks coincide.
+On $\Good$ fix all the common data except the selected low
+bits, $v,c,U$. Thus $Z$ is exactly uniform, independent of
+$v,c,U$. At label zero the test $h_0=0$ retains half the
+entries for each value of $Z$ and the printed parity is $Z$.
+At label one with $c=0$ it also retains half independently
+of $U$. The printed parity is uniform in class $b(X)$.
+At label one with $c=1$ it retains precisely the opposite
+class of $Z$ and prints $Z$. Both classes have the same size.
+Hence at label one the selected mass is exactly half and the
+printed parity exactly uniform. Given the printed parity, the
+other data already determine the same terminal in both cases.
+This is equality of integer counts. The schedule can even be
+included in the public record.
+
+The code transformation is a permutation of the output after
+applying $F$ to one factor. For a NO instance its image is
+exactly $\{(a,r,h_a(r),e_2)\}$ with multiplicity two. The signs
+$(-1)^{a+e_1e_2}$ cancel over $e_2$ when $h_a=1$, and otherwise
+the multiset identity gives cancellation across the labels.
+The YES case is a permutation. All ingredients other than
+$F$ in this transformation are ordinary polynomial-size
+circuits independent of the chosen $P$.
+\end{proof}
+A worst-case decision solver on these public descriptions
+therefore decides $\gr(P)$ with its original advantage.
+
+\newpage
+\section{Hardness and the remaining comparison}
+Take the \pr{3}{common stretched-exponent convention}.
+If the inverse bit is hard, the binary sign calculation implies
+computational hiding of the modified terminal. To see the loss
+directly, compare a uniform tape with the uniform graph
+$(a,r,h_a(r),e_2)$. These distributions are obtained from
+$(z,e)$ uniform or $(z,\chi(z))$ by the efficient final encoding
+in Theorem~\ref{bal}. A label gap $\beta$ gives an inverse-bit
+predictor with excess at least $\beta/4-2^{-n^2}/2$ by
+\pr{2}{the sign test} and the \pr{4}{random-guess identity}.
+The terminal test on page 5 proves the converse.
+For the \href[page=4]{parity.pdf}{inner product transform},
+the inverse bit can be supported by a sufficiently strong
+ordinary one-way permutation. That claim alone concerns
+terminal hiding.
+
+If $P(b,u)=J(p_b,u)$ from the \href[page=2]{classes.pdf}{equal-class premise},
+the \href[page=3]{parity.pdf}{public graph theorem}
+supplies the missing decision hardness, giving
+\[
+  \cll\quad\Longleftrightarrow\quad
+  \text{modified terminal hiding}\quad\Longleftrightarrow\quad
+  \text{modified full-code hardness}.
+\]
+In one direction the class decision suffices even for the
+explicit template. In the other, full-code hardness gives
+hiding by the one-call theorem. These arrows do not invoke
+the Boolean compiler.
+
+\paragraph{Exact cost of restoring the independent continuation.}
+For a bit test $f$, write $\beta(f)=\E_{P_1}f-\E_{P_0}f$ for
+the original signed gap. Let $J_1$ be our modified label-one
+law and $L_1=(1-p)P_0+pP_1$ the independent lazy reference.
+Then
+\[
+    \E_{L_1}f-\E_{J_1}f=p\beta(f)-(\E_{J_1}f-\E_{P_0}f).
+\]
+Under inverse-bit hiding this final comparison is equivalent
+to B. In particular marginal correctness alone gives no proof
+of that last comparison. Removing the special parity setting
+while keeping the schedule-dependent activation gives $P_0$
+exactly, by erasure. Restoring independence of this activation
+would by itself require the original gap bound. No claim of
+iO for the modified experiment follows.
+\end{document}

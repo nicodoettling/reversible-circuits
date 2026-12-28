@@ -1,0 +1,306 @@
+% Convert spreading into many statistically hidden bits.
+\subsection{How many bits can be made jointly uniform?}
+\label{subsec:sr-extract}
+
+There is a way to turn the likelihood estimate into a positive
+hiding result. We can choose coordinates in which almost all
+of the information specifying an order within its record is
+jointly close to fresh uniform bits. The map uses only the
+terminal word. The choice of coordinates matters, and a short
+part of the order information is excluded from the guarantee.
+
+Use $C(Y)$ from Lemma~\ref{lem:sr-order-cost}, with either
+$4\le b\le n$ and the dyadic order groups, or $b=4$ and the
+four-slot products. For a record $c$ put
+\[
+ q(c)=\left\lceil\log_2|\{y:C(y)=c\}|\right\rceil,\qquad
+ l(c)=\max\{0,q(c)-\lceil b^2 n^\epsilon\rceil\}.
+\]
+\begin{theorem}[Uniform coordinates within a terminal record]\label{thm:sr-extract}
+Fix rational $0<\epsilon<1$. There are deterministic maps
+computable in polynomial time in $n$ such that
+\[
+  Y\longleftrightarrow (C(Y),B(Y),D(Y)),\qquad
+  |B|=l(C),\quad |D|=q(C)-l(C),
+\]
+with efficient inverse on the image. Let $X$ be iid,
+let $P$ be any fixed program and draw $Y$ after
+$M^2\le t\le T$ ordinary attempts from $PX$. Then
+\begin{equation}\label{eq:sr-extract}
+ \left\|\mathcal L(X,C(Y),B(Y))-
+     \mathcal L(X,C(Y),U_{l(C(Y))})\right\|_{\rm TV}
+        \le e^{-n^\gamma}
+\end{equation}
+for some $\gamma>0$ depending only on $\epsilon$.
+The new bits are independent uniform given their length.
+The same maps work for every program and clock, including
+both arms of B with the mark visible. One may even reveal
+the independent choice of program in the mixture for a
+compulsory step.
+\end{theorem}
+
+For $b=\lfloor n/64\rfloor$ the first size bound of
+Lemma~\ref{lem:sr-orders-pad} on the entire word gives at
+least $M\log_2 n-O(M)$ uniform coordinates except on iid
+mass $e^{-\Omega(M)}$. For the four-slot products the omitted
+part takes at most $\lceil16n^\epsilon\rceil$ bits.
+In either case $D$ is needed for lossless reconstruction.
+An observer of $B$ and $D$ together could detect a relation
+between them that is invisible in $B$ alone.
+
+\paragraph{A short-seed calculation.}
+We include the details of the extractor used here. The method is
+Trevisan's bit-by-bit construction with weak designs as in
+\href{https://people.seas.harvard.edu/~salil/research/trev-abs.html}
+{Raz, Reingold and Vadhan, \emph{Extracting all the Randomness
+and Reducing the Error in Trevisan's Extractors}}.
+The estimates below are proved directly.
+
+\begin{lemma}\label{lem:sr-extractor}
+Let $q\ge l\ge1$ be polynomially bounded in $n$ and let $r$
+be a power of two growing at least as a positive power of $n$.
+One can compute a binary linear map from $q$ bits to $l$ bits,
+specified by $O(r^2\log(2l))$ seed bits, in time polynomial
+in $q,r$. For each seed it can be extended to an invertible
+binary transformation. For any input distribution with point
+probabilities at most $2^{-l-2r}$ and an independent uniform
+seed, the joint law of the seed and output differs from the
+seed and $l$ fresh uniform bits by at most $2^{-\Omega(r)}$
+in total variation.
+\end{lemma}
+\begin{proof}
+First extract one bit. Regard successive $r$-bit pieces of the
+input, zero padding the last, as coefficients of a polynomial
+$P_x$ over $\mathbb F_{2^r}$. On a seed of two field elements
+$a,b$ output the binary inner product of $b$ with $P_x(a)$
+in a fixed basis. Everything is linear in $x$. Arithmetic can
+be constructed by repeated quadratic extensions. In a field
+of size $2^h$ choose a basis element with absolute trace one.
+One exists since $\sum_{i<h}z^{2^i}$ is a nonzero polynomial
+of degree less than the field size, is binary-valued and is
+linear over the binary field. Adjoin a root of $z^2+z+c$
+for that element $c$. The trace of $z^2+z$ is zero, so the
+quadratic is irreducible. This procedure and arithmetic in
+the resulting tower cost polynomial time in $r$.
+
+For a source with largest atom at most $2^{-r}$,
+the mean squared sign bias over $a,b$ is at most
+$(1+\lceil q/r\rceil)2^{-r}$. Indeed take two independent
+inputs. Averaging over $b$ tests equality of the evaluations
+at $a$. The inputs agree with probability at most $2^{-r}$,
+and otherwise the root bound applies to their difference.
+Cauchy--Schwarz gives a one-bit joint distance from uniform
+at most half the square root of the displayed bound.
+
+For $s=2r$ choose $l$ sets of seed positions $S_i$ of size
+$s$ satisfying
+\[
+             \sum_{j<i}2^{|S_i\cap S_j|}\le l .
+\]
+Here is a deterministic construction. While $h$ sets are
+still to be chosen, put $\lceil h/2\rceil$ of them in a
+fresh pool of $4s^2$ positions. Earlier pools contribute
+$l-h$. Within the pool a random $s$-set meets a fixed
+$s$-set in $Z$ points with
+$\mathbb E 2^Z\le(1+s/(4s^2))^s<2$,
+by summing over subsets of the fixed set. Thus the
+conditional expectation method finds each next set
+with the desired bound. At each position the expectation
+after inclusion or exclusion follows by counting subsets
+of the remaining positions by intersection size.
+This uses polynomial time and $O(\log(2l))$ pools.
+
+Output the one-bit map on the $l$ indicated subseeds.
+Compare successive hybrids with the preceding outputs real
+and the following outputs fresh. Fix seed bits outside $S_i$.
+The tables of all preceding outputs as functions of the
+remaining seed bits require in total at most $l$ bits of
+advice about the input. Conditional on the tables the
+remaining bits of seed are still uniform and independent
+of the source. Except on probability at most $2^{-r}$,
+the table value has mass at least $2^{-l-r}$, by counting.
+Thus the conditional source has largest atom at most $2^{-r}$.
+Apply the one-bit result, compute the preceding outputs from
+the tables and seed, and sum over $i$. This proves the
+distance bound before imposing full rank.
+
+Finally, on any seed of deficient row rank, the output lies
+in a proper binary subspace, giving conditional distance at
+least $1/2$. Such seeds therefore have total probability
+at most twice the bound just proved, whenever the indicated
+source exists. On them use the first $l$ identity rows.
+Complete the rows to a basis by elimination. This works
+even when the source condition is vacuous.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sr-extract}]
+It suffices to prove the result for the iid start $V=PX$
+and then apply $P^{-1}$ to that first word. Choose the
+least power of two $r\ge n^{\epsilon/10}$. By
+Lemma~\ref{lem:sr-order-cost} with $\eta=\epsilon/40$,
+except on mass at most $3e^{-r}$ the conditional probability
+of the sampled representative given $V,C$ is at most
+\[
+        2^{-q(C)+1}\exp\!\big(
+               C_\eta r b^2\ln(eb)\ln(ed)M^\eta\big).
+\]
+Except on mass $6e^{-r}$ of the conditioning variables,
+the surviving probability is at least half. Restrict each
+such conditional law to its surviving representatives
+and normalize. If $l>0$, the new largest atom is at most
+$2^{-l-2r}$ eventually, since the logarithmic loss is
+$o(b^2 n^\epsilon)$. The average cost in total variation
+of the discards and exceptional conditions is at most
+$9e^{-r}$. For $l=0$ no extraction is needed.
+
+We describe why the required seed is already present in the
+word, even though its value is public. For order groups
+record for each wire the indicators of being a target in
+each whole interval. For four-letter products use the
+indicators of the corresponding output bit changing
+somewhere under each product. These profiles are readable
+from $C$. Two specified wires differ on one interval
+with probability $\Omega(b/n)$: consider exactly one
+gate targeting the first, with all other names avoiding
+both wires. The probability of avoidance in the remaining
+$b-1$ letters is bounded below for $b\le n$.
+The terminal marginal is iid. Thus the probability that
+any profiles coincide is at most $n^2 e^{-\Omega(M/n)}$.
+
+With distinct profiles sort them and use the ranks as the
+normalized wire names for \emph{both} words. Conditional on
+the normalized pair the permutation back to the original
+names is uniform, since the joint law is invariant under
+simultaneous relabeling and the naming is equivariant.
+In particular, given the normalized initial word and
+record, this permutation is independent of the normalized
+terminal representative. The conditional point probabilities
+are unchanged by normalization when the original naming
+is also given, and independence allows us to drop it.
+The preceding discard test is itself invariant under
+simultaneous renaming.
+
+Take the rank of the normalized terminal in its class,
+in $q$ bits. This is efficient by independent permutation
+ranks or lists of representing quadruples, combined by
+mixed radices. The seed is computed from the rank of the
+permutation back to original names, by reduction modulo
+the required power of two. Its distance from uniform is
+at most $2^{O(r^2\log(2q+2))}/n!$. Conditional on the
+normalized initial word and record, apply
+Lemma~\ref{lem:sr-extractor} to this rank of the terminal.
+The joint conclusion holds also with the full naming
+permutation, since conditional on its seed the additional
+information in the permutation is independent of the
+normalized representative. Restore original names for
+the displayed initial word and record.
+
+Use the $l$ extracted rows for $B$ and the completing rows
+for $D$. With failed profiles use the original names and
+the identity matrix. From the record one can determine
+the branch, naming and matrix, so decoding on the image is
+efficient. All errors are stretched-exponentially small.
+Conditioning on a fixed program in either arm, then
+averaging, proves the last assertion.
+\end{proof}
+
+\paragraph{Consequence for the hiding question.}
+For either record in Theorem~\ref{thm:sr-erasure}, one may
+compare the two arms with $C,B$ public in place of the
+terminal word. Their statistical advantage changes by at
+most a stretched-exponential error from that with $C$
+alone, since a fresh string can be supplied from $C$.
+The same holds for efficient tests. By
+Theorem~\ref{thm:sr-erasure} security with $C,B$ public is
+equivalent to B in those regimes. The statistical assertion
+about $B$ alone given the record does not compare the two
+laws of the record. It is that latter comparison which
+still needs a computational argument.
+
+
+\subsection{One public function that works for all insertions}
+\label{subsec:sr-public-extract}
+
+For a prescribed, possibly very long insertion there need
+not be any useful wire symmetry. Here is a different
+consequence of the target-set argument. It concerns a
+publicly chosen function of the \emph{whole} terminal, with
+no additional terminal record given. The function can be
+chosen before the insertion, and the same function works
+for all insertions. It need not preserve the computed
+permutation.
+
+\begin{theorem}[Simultaneous extraction with public pads]\label{thm:sr-public-extract}
+Take $m,p,b,\tau$ as in Theorem~\ref{thm:sr-targets} and
+put $l=\lfloor p\log_2(b/32)\rfloor$. There is an efficient
+distribution on polynomial-size maps $H$ to $l$ bits.
+Except with probability $e^{-\Omega(p)}$ over the map
+and iid pads, for every inserted word $W$ of length $m$
+and every $\tau\le t\le T$,
+\[
+   \left\|\mathcal L\big(H(Y_t(W))\mid H,P,Q\big)
+              -\operatorname{Unif}(\{0,1\}^l)\right\|_{\rm TV}
+       \le e^{-\Omega(p)} .
+\]
+Here the law in the display is over new ordinary attempts.
+The good event works even for $W$ and $t$ selected after
+seeing the function and pads. No equivalence or connectivity
+promise between different $W$ is required.
+\end{theorem}
+\begin{proof}
+Use the killed pad process and marked interval of
+Theorem~\ref{thm:sr-targets}. Discard trajectories with
+a killing or excessive interval growth by $\tau$.
+The discarded event depends only on the pads and attempts,
+not on $W$. By Markov's inequality, except for
+$e^{-\Omega(p)}$ of pads its conditional probability is
+$e^{-\Omega(p)}$. For each fixed set of pads, insertion
+and time, the subprobability $\lambda$ on remaining
+terminals satisfies
+\[
+        \max_y\lambda(y)\le
+              2(r+1)^2 d^r/(b/16)^p\le 2^{-l-p/2}
+\]
+eventually, where $r=\lfloor p/(100\ln n)\rfloor$.
+This is the single-target pullback for that time, conditioning
+on suffix attempts and then averaging. It is a pointwise
+bound even for pads with large discarded mass.
+
+Encode a word injectively in a binary field of degree a
+power of two between $\lceil M\log_2 d\rceil$ and twice
+that number. Use the first $l$ bits of a random polynomial
+of degree less than $k=2M$ with independent uniform
+coefficients, evaluated at this encoding. The field can
+be built as in Lemma~\ref{lem:sr-extractor}. Values on
+any $k$ distinct words are independent by interpolation.
+
+Fix $z\in\{0,1\}^l$, put $a=2^{-l}$,
+$A=2^{-l-p/2}$ and
+$V=\sum_y\lambda(y)(1_{\{H(y)=z\}}-a)$.
+In $\mathbb E V^k$ any pattern with an index occurring
+just once vanishes. For a pattern with $j\le k/2$
+distinct indices the absolute contribution is at most
+$a^j A^{k-j}$. Indeed each centered indicator has
+absolute moments of order at least two bounded by $a$,
+and $\sum_y\lambda(y)^h\le A^{h-1}$ for $h\ge1$.
+There are at most $k^k$ patterns and $A\le a$. Hence
+\[
+  \mathbb E V^k\le k^k(aA)^{k/2},\qquad
+  \Pr[|V|>a\,2^{-p/8}]\le k^k 2^{-kp/8}.
+\]
+A union bound over all pads, insertions, times and $z$
+costs at most $d^M(T+1)2^l$ at a fixed insertion location.
+The failure probability is still $e^{-\Omega(Mp)}$
+because $p$ grows as a positive power of $n$. Summing
+the deviations over $z$ and restoring the discarded
+trajectories for the good pads proves the claim. The
+polynomial number of possible insertion locations can
+be included in the union bound.
+\end{proof}
+
+The map here can erase the semantics of the entire circuit.
+Theorem~\ref{thm:sr-extract} instead retains a record that
+determines the permutation and discards a short part of
+the data needed for decoding the exact word. Neither result
+proves hiding when the full terminal is shown.
+

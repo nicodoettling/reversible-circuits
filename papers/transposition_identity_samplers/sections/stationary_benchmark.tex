@@ -1,0 +1,190 @@
+% An example of a security proof. The public alphabet and sampling law change.
+\subsection{An independent source for a different reversible alphabet}
+\label{subsec:sr-benchmark}
+
+The following example isolates a property that would help
+with the preceding identity. At some positions the actual
+update can introduce fresh independent randomness while a
+public equation fixes the remaining position. We can then
+use one computational challenge to remove the dependence
+on the initial word, keeping this equation exactly.
+The gate alphabet changes in this section. We give the
+argument also for two chosen words. The reduction can work
+from their public syntax alone.
+
+\paragraph{Public parameters and assumption.}
+Keep $n,M,w,T$ and the same window and holding rules. Draw
+a public description of a cyclic group $G$ of prime order
+$q>M$ with generator $g$. Assume polynomial-bit canonical
+codes and polynomial-time operations and validity checks
+for group elements. Use the decisional Diffie--Hellman
+(DDH) assumption comparing
+\[
+        (h,U,V)=(g^a,g^b,g^{ab})
+        \qquad\text{and}\qquad
+        (h,U,V)=(g^a,g^b,g^c)
+\]
+for independent uniform $a,b,c\in\mathbb F_q$, including
+the public group parameters. Denote the assumed gap bound
+at the reduction's size by $\eta_n$. Advice is fixed before
+setup. For the rate of B use a common bound
+$\eta_n\le2^{-n^\alpha}$ at each polynomial budget,
+for some $\alpha>0$. Ordinary negligible security gives
+only a negligible bound here. The underlying encryption
+convention is the one in
+\href{https://www.cs.utexas.edu/~bwaters/classes/cs346-spring13/cs346_notes.pdf\#page=66}
+{Waters, CS 346, Lecture 18, Theorem 51.1}. We give the
+sampling and quantitative security proofs directly.
+
+\paragraph{Labels and exact refills.}
+In $A=G^2$ put $e=(1,g)$ and
+$H=\{(g^r,h^r):r\in\mathbb F_q\}$. The $2q$ gates are
+\[
+              D_x(z)=xz^{-1},\quad z\in A,\qquad
+              x\in H\sqcup eH .
+\]
+They fix invalid state codes. They are distinct involutions
+by evaluation at the identity and commutativity. Only $x$
+is printed. A uniform letter is sampled by taking a fair
+bit $b'$ and independent uniform $r$ and using
+$x=(g^r,h^r g^{b'})$. No promise of efficient recognition
+of the union of cosets is needed.
+
+For a word write $z_j=x_j$ at odd $j$, $z_j=e x_j^{-1}$
+at even $j$. These changes of variables preserve the
+alphabet. With rightmost action first, the four-letter
+product is translation by
+$x_i x_{i+1}^{-1}x_{i+2}x_{i+3}^{-1}$. Thus at fixed
+start the product constraint is exactly preservation
+of $\prod_{j=i}^{i+3}z_j$, for either parity of $i$.
+The whole word similarly determines $\prod_j z_j$ and
+conversely, since its length is fixed.
+
+Write $z_j=e^{b_j}d_j$ with $b_j\in\{0,1\}$ and $d_j\in H$.
+The coset of $e$ has order $q$ modulo $H$. A window
+therefore fixes the number $k$ of ones and the product
+of the $d_j$'s, giving $\binom4k q^3$ representatives.
+Permute its four adjusted labels uniformly, multiply
+the first three by independent uniform elements of $H$
+and multiply the fourth by the inverse product of the
+multipliers. Undo the adjustment. This is the exact uniform
+refill, since the adjusted bit pattern is uniform at its
+weight and the first three subgroup entries are fresh.
+With the choices fixed it is a bijection. Every operation
+uses the displayed labels and public parameters.
+
+\begin{proposition}[Two prescribed words]\label{prop:sr-reflection}
+Consider a polynomial-size sampler given the public setup
+including $h$, with coins independent of the DDH challenge
+given this setup. Let it give arbitrary side data and
+two valid length-$M$ words with equal physical product.
+It need not supply their adjusted bits or sampling coins.
+Choose either word and apply $t$ ordinary attempts.
+The gap of any polynomial-size observer of the public
+setup, both words, side data and full output is at most
+\[
+                 4\eta_n+2w e^{-t/(2w)}+O(2^{-n})
+\]
+for polynomial $t$. The starts, hold indicators and
+permutations used in all shuffles can also be given to
+the observer. For $t$ compulsory uniform proposals
+replace the coverage term by $2w e^{-t/w}$.
+\end{proposition}
+\begin{proof}
+Condition on the sampler output, proposal schedule and
+shuffles. A nonholding update at $i$ overwrites exactly
+the three prefix products
+\[
+                  \prod_{j\le l}d_j,\qquad l=i,i+1,i+2,
+\]
+by independent uniforms in $H$, independent of the past.
+Indeed the three new subgroup entries are fresh, and
+taking the three prefixes starting at a fixed previous
+prefix is bijective. Every other prefix stays unchanged.
+If every start occurs as a redraw then all $M-1$ internal
+prefixes have been overwritten. This fails with probability
+at most $w e^{-t/(2w)}$, or $w e^{-t/w}$ without holds.
+
+On coverage the first $M-1$ adjusted labels are therefore
+independent uniforms in their respective final cosets.
+Those cosets follow just the published shuffles. Without
+computing the coset bits, apply these shuffles to the
+chosen adjusted input, obtaining representatives $z'_j$.
+Given the one challenge tuple, use independent uniform
+$s_j,t_j\in\mathbb F_q$ and print, in adjusted coordinates,
+\[
+ \widetilde z_j=z'_j\,(U^{s_j}g^{t_j},V^{s_j}h^{t_j})
+       \quad(j<M),\qquad
+ \widetilde z_M=\frac{\prod_j z_j}{\prod_{j<M}\widetilde z_j}.
+\]
+Undo the coordinate change for the actual display.
+In the real challenge these multipliers are independent
+uniform elements of $H$ even given the tuple. The simulated
+law therefore agrees on coverage. In the comparison
+challenge, if $c\ne ab$, the exponent vectors $(b,c)$
+and $(1,a)$ are independent over the field. Thus the
+multipliers are independent uniform elements of $A$.
+The first $M-1$ labels now have a common law and the last
+uses only the common total. The observer is a Boolean
+circuit defined on all strings, including intermediate
+group labels outside the alphabet. The case $c=ab$ has
+probability $1/q$ conditionally on setup and gives the
+real simulation.
+
+Choose the arm by a fair bit and test whether the
+observer guesses it. The signed difference of these
+success probabilities at a fixed setup is the signed
+gap between the two real simulations times $(1-1/q)/2$,
+up to the choice of sign. Run this rule with probability
+$q/(2(q-1))$ and otherwise give a fair answer. The
+multiplier is now $1/4$ before averaging over the setup.
+This gives the claimed cost after paying for coverage in
+both arms. Polynomially many finite choices can be made
+with total error $O(2^{-n})$ using surplus random bits.
+\end{proof}
+
+\paragraph{The drift comparison.}
+In this example take instructions to be public polynomial-size
+rules, fixed before setup, implementing local permutations
+within the adjusted product classes. Each evaluation gets
+the setup and its four labels, with no other input.
+In particular a fixed shuffle and balanced subgroup
+multipliers are such instructions. Keep a common polynomial
+size budget, allowing the elementary refills in this
+budget. Include setup in all expectations and in the test.
+
+Fix $P,Q$ of length at most $s$. With $X$ iid in the new
+alphabet, use $PX,QX$ in Proposition~\ref{prop:sr-reflection},
+giving $X$ as side data and ignoring the two words in
+the final test. For $l=\lfloor n^5/3\rfloor$ compulsory
+steps the two resulting expectations differ by at most
+$4\eta_n+2w e^{-l/w}+O(2^{-n})$.
+Telescope each arm back to its original program.
+Each intervening prefix is a mixture of fixed programs.
+If the group order varies, hardwire the uniform seed
+bits and reduce to the required residue ranges using the
+public parameters, at total error $O(2^{-n})$. Every
+resulting fixed instruction is still a bijection. The
+next fresh proposal in the drift is exactly uniform.
+Hence in this alphabet
+\[
+    A_s(F)\le 2l D_{s+l}(F)+
+                       4\eta_n+2w e^{-l/w}+O(2^{-n}).
+\]
+This gives D$_9$ and even the corresponding coefficient
+$n^5$ under the quantitative source assumption. The
+real and comparison simulations give a common signed
+comparison as in~\eqref{eq:sr-signed-source}, with the
+factor $q/(2(q-1))$ implemented inside the maps.
+One can also obtain the marked conclusion directly by
+sampling $X$ and its prescribed refill as the two words.
+
+\paragraph{Limit of the example.}
+The public equation and the three freshly overwritten
+coordinates are the two ingredients in the security
+proof. A four-gate update on iid positive Toffolis has
+no such description here. Implementing a reflection by
+a circuit of many Boolean gates would give a distribution
+over whole aligned circuits and a different refill law.
+Consequently this example gives neither B for the original
+alphabet nor the compiler premise of Theorem~\ref{thm:sr-io}.

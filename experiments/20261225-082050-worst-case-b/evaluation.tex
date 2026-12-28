@@ -1,0 +1,407 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}What a reduction must hide}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\HHH}{\mathscr{H}}
+\newcommand{\alg}{\mathcal A}
+\newcommand{\TT}{\mathsf{Table}}
+\newcommand{\tb}[2]{\href[page=#1]{tables.pdf}{#2}}
+\newcommand{\ep}[2]{\href[page=#1]{endpoint.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A constraint on worst-case reductions\par}
+{\large Giving a circuit a few evaluations of the public polynomial\par}
+
+\status{Question}
+Can a hard endpoint instance be turned into a program for
+\ms{Question 53.34} simply by letting the program look up
+the public polynomial at its control? How about allowing
+several other adaptive lookups and preprocessing of the
+entire list?
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{Theorem.} Suppose one can construct a promised
+program for the correct side of the manuscript's problem
+at its prescribed public list, in the following form.
+After arbitrary polynomial-time preprocessing it has
+$n^a$ bits of private data. On each control it uses these
+data, a fixed evaluation algorithm and at most
+$\lfloor\sqrt n\rfloor$ adaptive evaluations of the
+public polynomial.
+
+Then the source decision already has a polynomial-size
+bounded-error solver. The same holds for the new
+\tb{5}{two-table decision}, with wider parameter choices
+that allow any prescribed polynomial number of lookups.
+}}
+\end{center}
+
+This is a restriction on \emph{how the reduction supplies
+its outputs}. It uses neither B nor a test of B. The
+algorithm requires access to the reduction's specified
+evaluation procedure so it can run that procedure on a
+modified response. An arbitrary circuit supplied as
+input to the program problem need not present such an
+interface. The large public coefficient list can be
+used jointly with the secret data in the circuit itself.
+Determining whether a small procedure of the stated
+kind even exists for a given function is outside the result.
+
+\status{Proof idea}
+Randomly choose a control and give the evaluation procedure
+both possible values of one bit of the oracle there, in
+two separate runs. A short hidden description cannot fit
+one answer at almost every control while failing on the
+other answer often. The two promised implementations have
+different responses to this change.
+\newpage
+\section{An elementary sampling lemma}\label{sampling}
+Let $R=2^k$ be the number of specified distinct controls
+in some oracle domain. The full answer at a point consists
+of a distinguished bit and other bits. Let $F$ be an
+$m$-wise independent random function with uniform answers.
+In particular, evaluating a uniform polynomial of degree
+below $m$ at field points has this property. One may
+take the full field value in each oracle response.
+
+Fix a deterministic algorithm $\alg^F(r)$ with at most
+$q$ adaptive probes per evaluation, and a template
+$H(r,F(r))$. They may be arbitrary functions, fixed
+independently of the oracle. Later we take unions over
+possible descriptions. Write $\alg_{r,b}^F$ for the
+output obtained when the distinguished bit at control
+$r$ is forced to $b$ at every lookup there. Write
+$F(r)^{[b]}$ for this change in the answer and define
+\[
+  e_b(r)=\ind\{\alg_{r,b}^F\ne H(r,F(r)^{[b]})\},
+     \qquad e(r)=e_{b(r)}(r),
+\]
+where $b(r)$ is the actual distinguished bit.
+One run on an unchanged oracle has error indicator $e(r)$.
+
+\begin{lemma}\label{local}
+Choose an integer $J\ge1$ with $J(2q+1)\le m$ and
+real $0<\rho<1$. Suppose
+\[
+        \exp(-\rho^2J/2)+J^2(2q+1)/R\le1/2.
+\]
+Then
+\[
+ \Pr_F\left[e(r)=0\ \ \forall r,\quad
+      \Pr_{r}[e_0(r)+e_1(r)>0]\ge\rho\right]
+              \le 2^{1-\rho J/2}.
+\]
+\end{lemma}
+\begin{proof}
+After fixing the oracle, independently sample $J$ uniform
+controls with replacement. Call them the sample. On the event
+in brackets the sample has at least $\rho J/2$ controls
+with a bad branch, except with probability
+$\exp(-\rho^2 J/2)$ by Hoeffding. With probability at least
+$1-J^2(2q+1)/R$ the sample is distinct and neither run at
+any sampled control ever queries another sampled control.
+Indeed, for each fixed oracle and each one control there
+are at most $2q$ other queried points in the two runs.
+The other sampled controls are independent of this set.
+\newpage
+We now bound the joint probability of these sample
+conditions and of correctness at all sampled controls.
+Fix the sampled controls first. Stop on duplicates. Read
+all bits except the distinguished bit at each sampled
+control. Simulate both possible runs at each of them.
+Answer self-queries with their forced value. Stop and
+discard on the first query to another sampled point.
+Read every other point only as required, using the same
+answer at all its occurrences.
+
+This process, including a final reading of the missing
+bits, uses at most $J(2q+1)$ distinct points.
+Its distribution is therefore identical to that with
+a full random function. To check this for adaptivity,
+fix any complete transcript. Consistency with this transcript
+only prescribes values on the queried points, possibly
+with some bits left free. Joint uniformity gives exactly
+the random-function probability. In the latter experiment,
+conditional on the transcript before the final reading,
+the distinguished bits are still independent and fair.
+The two branch errors at each sample point are already
+determined. If at least $\rho J/2$ points have a bad
+branch, correctness at all sampled points costs at least
+that many specified bits. Its probability is at most
+$2^{-\rho J/2}$. The first sampling argument paid a factor
+of at most two, as claimed.
+\end{proof}
+
+\paragraph{Finite side information.}
+Allow $2^B$ possible pairs $(\alg,H)$. A union bound
+gives exceptional probability at most
+\begin{equation}\label{union}
+                         2^{B+1-\rho J/2}.
+\end{equation}
+This includes pairs selected after seeing the whole
+polynomial. In particular allow one fixed interpreter,
+a data string of $b_0$ bits and an arbitrary private
+template description of $b_1$ bits. Then we can use
+$B=b_0+b_1+O(1)$ for either of two template types.
+The restriction is on the information supplied to the
+interpreter other than through evaluation probes, even if
+the preprocessing procedure that produces it is nonuniform.
+
+\paragraph{Approximate templates.}
+There is also a version allowing implementation errors.
+Write $d(r)=e_{1-b(r)}(r)-e_{b(r)}(r)$.
+If $J^2(2q+1)/R+\exp(-\rho^2 J/8)\le1/2$ then
+\[
+       \Pr_F[\E_r d(r)\ge\rho]\le 2\exp(-\rho^2 J/8).
+\]
+Indeed on that event the sample mean is at least $\rho/2$
+except with the displayed exponential error. In the
+transcript argument the $d$ values are independent,
+centered in $[-1,1]$. Apply Hoeffding again.
+\newpage
+\section{The manuscript's public program}\label{old}
+Use even $n\ge26$, iid uniform positive Toffolis with
+distinct wires and unordered controls, rightmost first,
+and the lengths $M=2n^4+5$, $T=M^3$.
+$K$ holds with probability $1/2$, otherwise redrawing
+a uniform nonwrapping window of length four uniformly
+at its full product including the original word. Use
+full words. The sampler $D$ prints $(X,X',Y)$ where
+$X'\gets K(X)$ and $Y\gets K^T(X)$ independently given
+the iid $X$. It uses total rounding error at most $2^{-n^2}$.
+Choose the padded implementation in the manuscript,
+leaving at least one unused bit at the end of its
+$t=n^b$ tape. Let $\tau$ swap the two near words.
+
+Use $k=\lfloor n^\alpha\rfloor$ with fixed rational
+$0<\alpha<1$, $a>b+2$ and $m=2n^{a+1}$ coefficients
+in the fixed binary field of degree the smallest power
+of two at least $t$. Use the zero-padded controls.
+Keep the first $t$ bits of each evaluation for the
+templates and write them as $(u,\beta)$. The evaluation
+procedure may use the whole field value. Our distinguished
+bit is $\beta$. The two promises for all controls are
+\[
+  \begin{array}{ll}
+  0 & U(r)=D(F(r)\oplus h(r)),\\
+  1 & U(r)=\tau^\beta V(r,u).
+  \end{array}
+\]
+Here inside $D$ we truncate $F$ to $t$ bits.
+The private description of $h$ or $V$ costs at most
+$n^a$ bits. The disagreement condition at zero in case
+one may be retained. The argument does not use it.
+
+\begin{lemma}\label{distinct}
+Except for a fraction at most $2^{-2n^a}$ of the lists
+at large widths, every allowed case zero template has
+different first two words on at least $1/3$ of the
+controls.
+\end{lemma}
+\begin{proof}
+On a fresh tape the probability is at least
+$(1-54/n)(23/24)/2-2^{-n^2}$ by the
+\tb{3}{disjoint triples calculation} and the hold coin.
+This is greater than $2/5$ eventually. Use the
+\tb{9}{even moment bound} at order $m$ and tolerance
+$1/20$, with a union over all private masks.
+\end{proof}
+\newpage
+\begin{theorem}\label{oldth}
+Let $q\le\lfloor\sqrt n\rfloor$. Use a fixed polynomial-time
+interpreter, given at most $n^a$ bits of data besides $r$
+and oracle access to $F$ at at most $q$ points.
+At the prescribed list, for all sufficiently large widths,
+there is a polynomial-size randomized decision procedure
+with error at most $1/10$ for the label of every promised
+program presented to it in this form.
+The same is true with probability at least $1-2^{-n^a}$
+over a uniform list. The conclusion also holds for
+$q=o(n)$.
+\end{theorem}
+\begin{proof}
+Use $J=\lfloor m/(2q+1)\rfloor$, $\rho=1/100$ and
+$B=2n^a+O(1)$. Then $J/n^a$ tends to infinity and $R=2^k$
+dominates every polynomial. Thus \eqref{union} is at most
+$2^{-2n^a}$ eventually. Combine with Lemma~\ref{distinct}.
+For the prescribed list use the
+\tb{9}{bad-list indexing argument}. All conditions can
+be decided in polynomial space for the given interpreter
+by enumerating data, templates and controls, running the
+two interventions and comparing rational frequencies.
+For an interpreter with a general $o(n)$ query bound one
+can include the actual cap $q(n)$ in the decoder and
+stop simulations on a cap violation. This costs $O(\log n)$
+additional bits. A family of nonuniform evaluation circuits
+also works if each circuit and its data together fit $n^a$
+bits, by taking a fixed universal interpreter.
+
+Sample one control, simulate both interventions and
+record success of the event
+\[
+        \alg^F_{r,0}=\alg^F_{r,1}
+                \quad\text{and this triple has unequal
+                            first two words}.
+\]
+In case zero both templates give the identical triple
+since $D$ ignores the last bit. The event has probability
+at least $1/3-\rho$. In case one the two correct answers
+are exchanged, so the event has probability at most $\rho$.
+Independent trials and a threshold at $1/6$ give the
+claimed error by Hoeffding, for example with $200$ trials.
+The procedure knows neither witness. All simulations are
+polynomial size, since it has the list and the specified
+evaluation interface.
+\end{proof}
+\newpage
+\section{The two-table decision}
+Use the \tb{2}{marked sampler} $D$ with a compulsory
+redraw before the two words are displayed, the same
+$T$ ordinary attempts from the root, and the same iid
+law. In its implementation the first tape bit is exactly
+$\chi_I(X_0)$. Choose the initial quadruple from the
+selected half, then sample the second uniformly in its
+product class by a rank in a fixed \emph{absolute} order
+of gate quadruples. Use the specified pairing of the
+initial ranks across the halves.
+
+Use the \tb{5}{two template promises}
+$U(r)=\tau^i D(F(r)\oplus h(r))$, with the first bit of
+the tape selected as the distinguished one. The degree
+bound is now $m=L$ as in that note, with $L$ the largest
+power of two not exceeding $n^c$.
+
+\begin{theorem}\label{newth}
+For any specified integer $d_0$ one may take $c$
+large enough that Theorem~\ref{oldth} holds for this
+problem with $q\le n^{d_0}$ probes. The small table
+identifies the side. The statement refers to presentations
+by a specified interpreter with at most $n^a$ bits
+of additional data.
+\end{theorem}
+\begin{proof}
+Recall the implementation of the marked sampler
+with the stated binary error. Within the first half
+of $\chi$ enumerate in a fixed order. Match the halves by the
+involutions of \tb{3}{the balance proof}, using the same
+rank for matched quadruples. Thus for four distinct names
+flipping the first tape bit swaps the first two positions
+of the original marked block. Generate the rank of the
+redrawn block in the same absolute order for each product
+class, independent of the starting representative.
+If the original four wire triples are disjoint, the
+two original marked blocks have the same product. The
+two redraws are identical even for binary ranks.
+In both evaluations the mark is identical and the bit
+on the root has changed exactly once. The remote word
+may change. The mask is kept fixed, so the same argument
+applies after its XOR.
+
+The probability that the original triples fail disjointness
+is at most $54/n+2^{-n^2}$ on a fresh tape. The even
+moment argument with tolerance $1/100$ gives a failure
+rate below $1/50$ across the controls for every mask,
+except on at most $2^{-2n^a}$ of the lists eventually.
+\newpage
+Take $c>d_0+a+2$ as well as the earlier requirements.
+Then $J/n^a\to\infty$ in Lemma~\ref{local}, so the same
+bound on failures and the same indexing argument apply.
+For one random control simulate both runs. Identify the
+unique near slot whose marked bit changes, with any
+fallback if this does not happen. Outside the exceptional
+$1/50+1/100$ fraction this is precisely the unexchanged
+root slot transported by $\tau^i$. This proves the theorem.
+\end{proof}
+
+\section{Implications for a reduction}
+Suppose a polynomial-size randomized transformation
+from a source promise problem at parameter $s$ uses
+a width $n$ polynomially related to $s$. It returns
+a presentation of one of the indicated forms at the
+prescribed list, with the correct label on each source
+input except with probability at most $1/10$. The output
+may use a polynomially longer explicit circuit code as
+well, provided the transformation also supplies the
+identified way to evaluate its function with few probes.
+Combine it with Theorem~\ref{oldth} or \ref{newth}.
+The success is at least $(9/10)^2>2/3$ on every source
+input. The polynomial list can be hardwired. For a
+uniform random list instead, sample it and allow its
+negligible exceptional probability in this bound.
+If the transformation promises correctness only on
+average over uniform lists for each input, the same
+last argument applies by a union bound.
+
+In particular, conditional on hardness of the
+\ep{2}{canonical pair for Extended Frege} at bounded
+error against polynomial-size circuits, a label-preserving
+transformation of this type cannot supply the desired
+transfer from $\W_0$. An exact reduction would meet
+the stated correctness threshold. This result is
+independent of how one expresses an endpoint instance,
+including the \ep{4}{single-exchange version}.
+
+\paragraph{Limitations.}
+The original solver sees a Boolean circuit $U$ with
+up to $n^A$ bits, which can substantially exceed $n^a$.
+It has no obligation to supply an evaluation procedure
+with a short description and a modifiable interface.
+An existential small mask is insufficient for this.
+The result also does not preclude reductions using a
+weak bias on the source, several adaptive solver calls,
+or a direct comparison avoiding these program problems.
+It is a constraint on one way of proving security.
+\end{document}

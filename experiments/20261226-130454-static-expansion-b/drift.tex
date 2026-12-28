@@ -1,0 +1,331 @@
+\input{preamble}
+\newcommand{\shorttitle}{One public experiment about fixed local permutations}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\dr}{\operatorname{drift}}
+\newcommand{\DDH}{\mathsf{DDH}}
+\newcommand{\prg}{\mathcal P}
+\newcommand{\src}{\mathcal T}
+\begin{document}
+\heading{Can a score vary without a detectable local drift?}{One hypothesis for the actual B, and the same hypothesis from DDH for reflections}
+
+Use $n$ even, $M=2n^4+5$, $w=M-3$, $T=M^3$.
+Let $X$ be the original iid positive-Toffoli word.
+A program $P$ is a fixed list of local permutations.
+Each acts on four specified consecutive slots and permutes
+quadruples \emph{within} their product classes. Choose the
+program before seeing $X$. The empty program is allowed.
+Write $PX$ for the resulting word. Every $PX$ is itself iid.
+
+Take any ordinary randomized Boolean test $F$ of two whole
+words. Independently of its coins, let $R$ be one uniform
+nonwrapping four-slot refill at an unreported uniform location,
+including self at the chosen product. Define
+\[
+ u(P)=\Pr[F(X,PX)=1],\qquad
+ v(P)=\Pr[F(X,R(PX))=1].
+\]
+Both probabilities average over $X$. Define
+\[
+ A_s=\max_{|P|,|Q|\le s}|u(P)-u(Q)|,\qquad
+ D_s=\max_{|P|\le s}|u(P)-v(P)|.
+\]
+\boxnote{\textbf{Single conjecture for the original alphabet.}
+For some $\alpha>0$, for each polynomial test-size budget,
+eventually at every even width, simultaneously for every such
+test and integer $0\le s\le2T$,
+\[
+                 \boxed{ A_s\le n^5 D_{s+n^5}+2^{-n^\alpha}.}
+                                                               \tag{D}
+\]
+Tests and programs can be nonuniform. The two words and
+their entire syntax are public. There is no conditioning
+on a component or a rare product.}
+
+\status{Proved}
+(D) implies the original fully marked B. Under a quantitative
+DDH assumption, (D) holds for a compact uniform alphabet of
+involutions with a public key. Ordinary DDH gives its
+negligible-error version in that model.
+
+\status{Open}
+There is no established implication from DDH to (D) on
+positive Toffolis. This is a new sufficient assumption.
+
+\newpage
+\section{What exactly is being assumed?}
+A positive Toffoli adds $x_a x_b$ to $x_c$ over $\mathbb F_2$
+with three distinct wires and unordered controls. There are
+$d=n\binom{n-1}{2}$ choices. Products act rightmost first on
+all states. A local permutation uses a fixed start $i\in[w]$
+and a permutation of the $d^4$ ordered quadruples that leaves
+the product of every quadruple unchanged. It reads no exterior
+letter. Thus even a complete table for every operation in
+the program has polynomial bit length. Length counts operations.
+
+The test sees $X$ and the resulting word. It may have any
+polynomial advice chosen before $X$, including any fixed
+programs it likes. Its coins are private fair bits. Its
+description and coin count are included in the size budget.
+When computing $D_s$, use the \emph{same test} in both
+terms and at every program. In particular it need not be
+told which maximizer was selected for $D_s$.
+
+\paragraph{Intuition.}
+Consider the scalar function $P\mapsto u(P)$ on this set of
+programs. A random final permutation implementing $R$ sends
+it in expectation to $v(P)$. Thus $D_s$ measures how far this
+function is from satisfying the discrete mean value equation.
+The conjecture says that if the mean value equation holds
+to very high accuracy on a ball of programs, the function
+must be almost constant on a slightly smaller ball.
+It only asks this about functions arising from efficient
+tests of \emph{words}. A program's length or a feature of its
+text is not automatically an observable of the pair.
+
+\paragraph{Why the additive term matters.}
+There is no rescaling of an exponentially rare acceptance by
+its reciprocal. A test can run another algorithm and check
+an exact match. Its exponentially small acceptance probabilities
+are then subject to the same absolute floor. This avoids
+the specific homogeneous rare-event step in the
+\href{barrier.pdf}{statistical obstruction}. No claim that all
+possible obstructions have been excluded is needed for the
+implication below.
+
+\newpage
+\section{Uniform refills are mixtures of fixed permutations}
+For each start partition the quadruples according to their
+products. Order each class lexicographically. If a class has
+size $m$, cyclically shift it by $j\bmod m$, using the same
+integer $j$ across the classes. The uniform residue modulo
+$(d^4)!$ gives the uniform completion in every class.
+Averaging also over the start realizes $R$ as a mixture of
+the permitted fixed instructions, independent of the word.
+
+All these choices have polynomial bit length. A quadruple
+and a proposed competitor together touch at most 24 wires.
+Comparison on their joint truth table suffices on all states.
+Enumerating the $d^4$ candidates therefore implements an
+instruction and the exact law using polynomially many gates
+with ideal residues. In finite Boolean circuits, $n^2$
+extra bits per residue followed by modular reduction have
+total error $\nu_n\le2^{-n}$ over polynomially many draws for
+large $n$. In particular up to $T$ ordinary attempts fit in
+a fixed polynomial budget. Throughout, the operators act on
+the \emph{second} argument of $F$, and
+\[
+ K=\tfrac12\id+\tfrac12 R,\qquad
+ (K^tF)(x,y)=\E F(x,Y),\quad Y\sim K^t(y,\cdot).
+\]
+Here and below we identify a randomized test with its mean.
+
+\paragraph{A general alphabet.}
+The proof needs an efficient uniform root law, instructions
+that preserve it, and an implementation of a uniform local
+refill as a mixture of fixed instructions independent of the
+root. In a public setup the test sees the setup and all
+averages include it. Instructions are descriptions fixed
+\emph{before} the setup. They may perform prescribed public
+operations using the setup. There must be a mixing distribution
+on these descriptions independent of the setup. Page 7
+specifies the details for the second model.
+
+\newpage
+\section{An elementary smoothing inequality}
+Use $A_s(F),D_s(F)$ to show the test in the notation. For
+all $r,t\ge0$,
+\[
+            D_r(K^t F)\le b_t\,A_{r+t+1}(F),\qquad
+    b_t=\max_j2^{-t}\binom tj\le\sqrt{\frac{2}{t+1}}.        \tag{1}
+\]
+Fix a program $P$ of length at most $r$. Let
+\[
+                   a_j=\E[(R^j F)(X,PX)].
+\]
+Every $a_j$ for $0\le j\le t+1$ is a convex combination of
+$u(Q)$ for programs $Q$ of length at most $r+t+1$. This uses
+the independent-instruction realization. Hence these
+numbers lie in an interval of length at most $A_{r+t+1}(F)$.
+
+Writing $p_j=2^{-t}\binom tj$ on $[0,t]$ and zero otherwise,
+the signed one-step drift after smoothing at $P$ is
+\[
+          \sum_{j=0}^t p_j(a_j-a_{j+1})
+                   =\sum_{j=0}^{t+1}(p_j-p_{j-1})a_j.
+\]
+The positive coefficients sum to $b_t$ by unimodality, as
+do the magnitudes of the negative coefficients. This proves
+(1). For $t=2m$, the central mass is
+$\prod_{i=1}^{m}(1-1/(2i))\le1/\sqrt{m+1}$ by taking
+logarithms. One more fair bit cannot increase maximal mass.
+
+\paragraph{Why this helps.}
+Laziness supplies a factor of order $1/\sqrt{t}$
+\emph{relative to the full earlier variation} of the same
+test. It alone gives only a polynomial gain. Condition (D)
+turns it into a contraction that can be used repeatedly.
+No claim of conditional independence between the two exposed
+words enters (1).
+
+\newpage
+\section{Iterating at the manuscript clock}
+Apply (D) to the polynomial-size randomized implementation
+of $K^t F$. Replacing that implementation by its ideal
+expectation in $A_s$ and $D_s$ costs at most $2\nu_n$ each.
+By (1), for $s\le2T$ and $t\le T$,
+\[
+ A_s(K^t F)\le n^5 b_t A_{s+n^5+t+1}(F)+\zeta_n,\qquad
+ \zeta_n=2^{-n^\alpha}+2(1+n^5)\nu_n .                      \tag{2}
+\]
+Take $b=16n^{10}$, $k=\lfloor T/b\rfloor$ and $r=T-kb$.
+Each full block has $n^5b_b<1/2$. Apply (2) to strip off
+successive blocks of $b$ attempts. The suffix test each time
+is the original test with a shorter fresh walk. The circuit
+size for the entire smoothed test is the original budget plus
+one simulation of at most $T$ attempts. It need not embed any
+maximizing program used at an earlier application.
+
+Start at $s=1$. The last program length required is
+\[
+        1+k(n^5+b+1)\le1+T+(T/b)(n^5+1)\le 2T
+\]
+for sufficiently large $n$. The residual $A_s(K^r F)$ is
+at most one. Iteration gives
+\[
+                    A_1(K^T F)\le 2^{-k}+2\zeta_n .
+\]
+Here $k=\Theta(n^2)$. This calculation uses the additive
+floor at each step exactly once, in a geometric series.
+
+More formally, when $F$ is already an ideal shorter-walk
+test, apply (D) once to the implementation of the combined
+duration, then (1) with that ideal shorter-walk test.
+It is unnecessary to approximate the earlier variation
+by a new conditional sampler. This is why the lower bound
+on circuit size in the premise can remain polynomial.
+
+\newpage
+\section{Recovering the full public mark}
+Fix a terminal distinguisher $D(x,i,y)$. For any fixed
+$i$ set $F(x,y)=D(x,i,y)$. The empty program gives exactly
+its expected value in the no-extra-update arm, conditionally
+on the mark. A mixture of fixed one-instruction programs at
+$i$ gives exactly the expectation in the other arm. Their
+difference in absolute value is at most $A_1(K^TF)$.
+The estimate holds for every $i$ because (D) is simultaneous
+over the polynomial-size tests, including any hardwired
+index. Averaging proves the original B for any
+\[
+                              0<\gamma<\min\{\alpha,1\}.
+\]
+Thus one unreported local update in the drift premise
+suffices to hide the publicly marked update after smoothing.
+This uses the distinction between two different locations
+in the proof. Only the location averaged in $D_s$ is hidden.
+
+\paragraph{An explicit formulation of the outstanding lower bound.}
+Suppose some polynomial-size randomized word test has
+different expectations at two fixed programs of length
+at most $s$, with difference $\delta>2^{-n^\alpha}$.
+Must there exist a third fixed program of length at most
+$s+n^5$ at which one fresh uniform refill changes its mean
+by at least $(\delta-2^{-n^\alpha})/n^5$?
+This is exactly (D). The programs are existential. We
+require no algorithm finding the third program given the
+other two. The first unproved step is this statement for
+all efficient tests at the physical gate set.
+
+\paragraph{Some unconditional cases.}
+For $F$ depending only on either single word, every program
+gives the same expectation by preservation of the iid law.
+If $F$ depends on the second word only through its permutation,
+the value is constant for fixed root. In both cases $A_s=0$.
+These checks do not address joint syntax. A test of joint
+syntax may be highly nonconstant before smoothing.
+
+\newpage
+\section{The same condition from DDH in the reflection model}
+Use the \href{reflection.pdf}{uniform involution alphabet}
+with public $h$, bit-encrypting labels in $H\sqcup eH$
+and adjusted coordinates $z_j$. Choose groups of a prescribed
+public order $q=q(n)>M$ independent of setup. This avoids
+any setup dependence of the mixing weights. One instruction
+chooses a fixed window and shuffles its adjusted labels by a
+fixed permutation, then multiplies them by
+\[
+                  H(r_1), H(r_2), H(r_3),
+                             H(-r_1-r_2-r_3),
+ \qquad H(r)=(g^r,h^r).
+\]
+The three exponents are program constants. The instruction
+is a bijection preserving the exact product on all physical
+states. Uniform choices implement precisely the four-slot
+heat bath by the counting argument on page 3 of the reflection
+proof. For this model use this instruction set in (D).
+
+Fix any program $P$ of the indicated polynomial lengths.
+Apply $R$ repeatedly for $l=\lfloor n^5/3\rfloor$ nonlazy
+steps to $PX$. In this paragraph $R$ always includes the
+independent uniform location. By telescoping,
+\[
+     \left|u(P)-\E[(R^lF)(X,PX)]\right|
+                             \le lD_{s+n^5}(F).
+\]
+Indeed each intermediate mean drift is a convex combination
+of the signed drifts at fixed programs of the appropriate
+length. The estimates hold for programs chosen separately
+at every width before $h$.
+
+Every start occurs in these $l$ steps except with probability
+at most $w e^{-l/w}=\exp(-\Omega(n))$. Every $PX$ has
+the same adjusted total as $X$. On coverage, the first
+$M-1$ adjusted labels are freshly randomized encryptions
+of bits the reduction can simulate by following the prescribed
+shuffles. The last label is determined by the common total.
+The comparison distribution on
+\href[page=5]{reflection.pdf}{page 5 of that proof}
+is independent of the chosen program.
+
+\newpage
+\section{What has and has not transferred}
+Perform the \href[page=6]{reflection.pdf}{one-challenge reduction}
+using programs $P$ and $Q$ in place of the two initial arms.
+Both are fixed public operations. For every polynomial-size
+test the resulting estimate is
+\[
+ \left|\E[(R^l F)(X,PX)-(R^l F)(X,QX)]\right|
+       \le 4\eta_n+2w e^{-l/w}+O(2^{-n}).
+\]
+The DDH advantage budget $\eta_n$ pays for the test,
+one of two programs of length at most $2T$, the root
+and the additional $l$ steps. The maximizing programs can
+be hardwired, since they are chosen before the random key.
+Taking maxima and using the telescoping inequalities gives
+\[
+       A_s\le 2lD_{s+n^5}+4\eta_n+2w e^{-l/w}+O(2^{-n}).
+\]
+Thus (D) follows in this model with any exponent smaller
+than one and the source exponent. Under ordinary DDH the
+same proof gives a negligible additive error for each
+polynomial-size budget. The prescribed order is a
+condition of this fixed-instruction argument. The direct
+reduction for the two arms in the reflection note allows
+the order to depend on the sampled setup.
+
+\paragraph{Comparison with the static cut route.}
+The \href{energy.pdf}{static energy bound} uses tests of one
+word, small exceptional component mass and subexponential
+budgets. The drift route uses ordinary polynomial budgets,
+two words and fixed preselected programs. It has no
+exceptional components or worst-case public-key requirement.
+They are alternative sufficient conditions. Neither is used
+as a premise of the other.
+
+The reflection proof exploits a public subgroup randomization
+that preserves the product. The compatibility obstruction on
+\href[page=8]{reflection.pdf}{pages 8--9} prevents a direct
+blockwise import of this argument. The only open hypothesis
+needed on this route to the original B is (D) on the original
+alphabet. A proof from a standard assumption there is still
+missing.
+\end{document}

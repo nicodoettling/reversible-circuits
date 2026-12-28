@@ -1,0 +1,464 @@
+\input{preamble}
+\newcommand{\shorttitle}{Two equal classes and public circuit descriptions}
+\newcommand{\C}{\mathcal C}
+\newcommand{\gapB}{\mathsf B_{\rm flag}}
+\newcommand{\stepA}{\mathsf A}
+\newcommand{\stepD}{\mathsf D}
+\newcommand{\tagb}{\mathsf{Class}}
+\newcommand{\bind}{\mathsf{Half}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\sg}{\chi}
+\begin{document}
+\heading{A public family from two equal classes}{A worst-case reduction, an exact example and the missing Toffoli identity}
+
+\status{Question}
+Can a single fixed half of the outputs of a circuit be hard to
+recognize as the image of a two-to-one map, even with its entire
+description? Can that half have exactly balanced signs at every
+record of a random walk?
+
+\boxnote{For the lazy heat bath on page 5 we prove equivalence of
+three statements at stretched precision.
+\begin{enumerate}
+\item Worst-case hardness of identifying which of two equal
+classes contains a given point, with public bijective sampling
+inside each class.
+\item Worst-case hardness of permutation versus two-to-one
+testing for an explicit family of public circuits. Every two-to-one
+instance has \emph{the same} balanced half-image.
+\item Computational hiding of a compulsory marked redraw before
+a cubic number of ordinary steps, with both endpoints and the
+mark public.
+\end{enumerate}
+The two walk laws have inverse-polynomial statistical distance
+at least. The proof uses no obfuscation, auxiliary lossiness,
+secret circuit representation or hidden oracle.}
+
+\status{What this gives for the original walk}
+Theorem~\ref{lift} on page 3 applies directly to the
+\pr{2}{original Toffoli problem} if a stated integer identity
+can be met using small circuits. The identity says that two
+efficiently parametrized halves of the random tapes, one for
+each label, give identical \emph{multiplicities} at the public
+records. It has no quantification over tests. Its proof for the
+example uses an extra structure, a rare flag that controls when a
+whole class may change. The Toffoli walk has no supplied such flag.
+The identity there is open. We do not infer hardness for one
+walk from hardness for the other.
+
+\status{Evidence level}
+Author argument for review. The worst-case premise is a separate
+computational hypothesis. We do not claim a concrete hard
+instantiation of it.
+
+\newpage
+\section{An independent worst-case problem}
+Fix an integer $n\ge 2$. Partition $\bits^n$ into two sets
+$\C_0,\C_1$ of size $2^{n-1}$. Write $\sg(x)=b$ for membership
+in $\C_b$. Require a polynomial-size public circuit $J$ such that
+for every $x$,
+\[
+              u\longmapsto J(x,u),\quad u\in\bits^{n-1},
+          \qquad\text{is a bijection onto }\C_{\sg(x)}.
+\]
+There are public representatives $p_i\in\C_i$. A free action
+with two orbits and an efficient bijective encoding of group
+elements would have this sampling property. No group law, inverse,
+or test of whether two inputs are in the same class is assumed.
+One can also take $J$ and the two representatives as the definition
+of the problem, with the displayed promises. These data are fixed at
+each $n$ and may be included in the advice.
+
+\paragraph{Worst-case premise $\tagb$.}
+For some $\eta>0$, at each polynomial circuit budget eventually
+at every even $n$, every randomized nonuniform solver has some
+$x\in\bits^n$ on which it predicts $\sg(x)$ with success
+strictly below $1/2+2^{-n^\eta}$. This decision has a unique
+witness on each side under the public promises. The witness for
+answer $i$ is $u$ with $J(p_i,u)=x$. With uniform public data
+the language is in $\mathsf{UP}\cap\mathsf{coUP}$. With varying
+promised descriptions this gives the analogous promise bound.
+
+\begin{lemma}\label{self}
+An average predictor on a uniform point with success $1/2+\epsilon$
+gives a worst-case predictor with success $1/2+\epsilon/2$ on
+every point. Conversely a worst-case predictor works on average.
+\end{lemma}
+\begin{proof}
+Let $q_i$ be the probability of predicting one on a uniform element
+of $\C_i$. Then $q_1-q_0=2\epsilon$. On $x$ run the predictor on
+$J(x,\U_{n-1})$ half the time, and otherwise complement its answer
+on a fresh uniform point. The probability of answering one at
+class $i$ is $1/2+(q_i-(q_0+q_1)/2)/2$.
+\end{proof}
+This hypothesis is stronger than one-wayness of an arbitrary
+permutation. The extra sampling rule $J$ makes the one bit
+randomly self-reducible. The premise is independent of every
+walk below.
+
+\newpage
+\section{One sufficient identity for the original problem}
+Take any two equally long binary samplers $D_a$ on $t\ge n$
+bits. In particular take \pr{2}{the same $D_a$ as before}, with
+iid positive Toffolis, rightmost-first products, a uniform mark
+on a nonwrapping window of length four and $T=(2n^4+5)^3$ ordinary
+attempts. Both full lists and the mark are in the record. Use
+the original sign $\sigma=(-1)^{a+e_1e_2}$ and $s=t+3$.
+
+Let $E_a(w,y)$ be a polynomial-size permutation on $t$ bits, with
+$|y|=n$. Only forward evaluation is required. Let $l_a(w,y)$
+be any polynomial-size bit. Define
+\[
+ h_a(E_a(w,y))=\sg(y)\oplus l_a(w,y).
+\]
+Our sufficient condition is the following equality of multisets,
+including every occurrence, even at extremely rare records.
+\begin{equation}\label{count}
+ \boxed{\quad
+ \{D_0(E_0(w,y)):\sg(y)=l_0(w,y)\}
+ =
+ \{D_1(E_1(w,y)):\sg(y)=l_1(w,y)\}.\quad}
+\end{equation}
+The total number selected on either label need not be exactly half.
+The output image in the next theorem always has size $2^{s-1}$.
+
+\begin{theorem}\label{lift}
+Under \eqref{count}, consider the family $C_{x_0,x_1}$ below.
+If $\sg(x_i)=1-i$ for both $i$ it is a permutation.
+If $\sg(x_i)=i$ for both it is exactly two-to-one onto
+\[
+             S=\{(a,r,h_a(r),e_2):a,r,e_2\}.
+\]
+This fixed $S$ is balanced. Any full-description solver with
+success $\ge1/2+\epsilon$ on all these promised codes gives a
+solver for $\sg$ on every input with success $\ge1/2+\epsilon/2$.
+\end{theorem}
+
+On input $(a,w,u,d,e,e_2)$ with $|u|=n-1$ and single bits
+$d,e$, let
+\[
+ y=J(k_{d,e},u),\qquad k_{0,e}=p_e,\quad k_{1,e}=x_e,
+ \qquad
+ C_{x_0,x_1}=(a,E_a(w,y),e\oplus l_a(w,y),e_2).
+\]
+This is a fixed ordinary Boolean circuit template. The complete
+description, $J$, both $x_i$, the representatives, all subcircuits
+and every intermediate calculation are public.
+
+\newpage
+\begin{proof}
+First ignore the final encoding. For each fixed $e$, on YES the
+two choices of $d$ print the two classes bijectively and disjointly.
+On NO each prints exactly $\C_e$ bijectively, so the common image
+is the graph $e=\sg(y)$ with multiplicity two. Encoding $w,y$ by
+$E_a$ and adding $l_a(w,y)$ to $e$ is a permutation on the entire
+output space. In $S$, the two choices of $e_2$ cancel their signs
+when $h_a(r)=1$. They contribute $2(-1)^a$ at $D_a(r)$ when
+$h_a(r)=0$. This proves balance by \eqref{count}. The equality is
+also necessary for this image.
+
+Let $Q_{ij}$ be the solver's YES probability on the public code
+when the two constants are independent uniform elements of
+$\C_i,\C_j$. Hence $Q_{10}-Q_{01}\ge2\epsilon$.
+On a worst-case input $x$ sample $U=J(x,\U_{n-1})$ and an
+independent uniform $V\in\bits^n$. With equal probabilities return
+the solver's bit on $C_{U,V}$ or its complement on $C_{V,U}$.
+The probability of returning one is
+\[
+ \begin{cases}
+ 1/2+(Q_{10}-Q_{01})/4,&\sg(x)=1,\\
+ 1/2-(Q_{10}-Q_{01})/4,&\sg(x)=0.
+ \end{cases}
+\]
+The two off-promise means cancel. This works even for a solver that
+parses the constants directly and behaves arbitrarily off promise.
+\end{proof}
+
+\paragraph{Quantitative implication.}
+Write $\bind$ for the worst-case lower bound with the quantifiers
+of $\tagb$ on this template, over the two promised orientations.
+A predictor for $\sg$ works on $x_0$ directly, so
+$\bind\iff\tagb$ up to a change in exponent. The direct
+\pnote{4}{one-call theorem} then gives B under \eqref{count} and
+$\tagb$. For binary samplers of error $\delta$ and a B gap $\beta$,
+the score comparison gives a worst-case membership margin
+at least $(\beta-2\delta)/24$ using one B test, before coin rounding.
+One may implement a probability $2/3$ to within $2^{-n}$.
+Neither the size of the gap nor the off-promise solver responses
+need to be known. This direction uses no compiler.
+
+\newpage
+\section{A stationary benchmark where the identity holds}
+Here we change the state and the two projections, keeping the
+experiment's public interface, initial compulsory step, laziness
+and duration. This is a separate benchmark. Use even $n$ sufficiently
+large, $M=2n^4+5$, $T=M^3$ and
+\[
+        L=2^{\lfloor\log_2(T/1024)\rfloor},\qquad
+        d_*=2(L-1).
+\]
+Take $n$ large enough that $L\ge2$. The state is $(X,F)$ where
+$X\in\bits^n$ and $F\in\{0,\ldots,L-1\}$. Start uniformly.
+Let the two marks, each of probability $1/2$, be the following
+exact heat baths.
+\begin{description}[leftmargin=2em]
+\item[$\stepA$.] Retain $X$ and redraw $F$ uniformly.
+\item[$\stepD$.] Retain $F$. When $F=0$, redraw $X$ uniformly
+on $\bits^n$. Otherwise redraw uniformly within $\C_{\sg(X)}$
+by $J(X,\U_{n-1})$.
+\end{description}
+Thus each is conditional uniform sampling on a partition of the
+state space. Each is symmetric, preserves the uniform law and permits
+self transitions. An ordinary attempt holds with probability $1/2$,
+and otherwise uses the two marks equally. Use two independent bits
+for each ordinary choice, with $00,01$ holds, $10$ for $\stepA$ and
+$11$ for $\stepD$. The separate uniform initial mark $I$ is used
+once compulsorily when $a=1$ and omitted for $a=0$. Both then
+use $T$ ordinary attempts. Publish
+\[
+                          ((X,F),I,(Y,F')).
+\]
+Call stretched hiding here $\gapB$. All distributions are dyadic.
+In the raw tape include separate fields for every draw, used or
+unused. In particular use an independent $n$-bit word for a full
+redraw and a separate $(n-1)$-bit field for a class redraw.
+Include unused independent padding fields $c,v$ of one bit each
+and $W$ of $n$ bits. These are part of the tape, separate from
+$e_1,e_2$, and ignored by the sampler.
+
+\begin{theorem}\label{example}
+For this walk there are polynomial-size $E_a,l_a$ satisfying
+\eqref{count}. In particular $\tagb\Rightarrow\bind\Rightarrow\gapB$.
+Moreover $\gapB\Rightarrow\tagb$, while the statistical gap is
+$\Omega(1/T)$ or larger.
+\end{theorem}
+
+\newpage
+\section{Why two kinds of redraws suffice}
+Split the ordinary schedule into $\lfloor T/3\rfloor$ disjoint
+successive triples, ignoring the last one or two symbols if necessary.
+A triple $\stepA\stepD\stepA$ is useful. The number of useful triples
+has mean $\lfloor T/3\rfloor/64$. Since $d_*\le T/512$, the
+probability of fewer than $d_*$ is $\exp(-\Omega(T))$ by the
+binomial lower tail. There are $N=2^{2T}$ schedules with the two
+hold encodings retained.
+
+Call precisely $B_*=N2^{-n-2}$ schedules bad. Include all schedules
+with too few useful triples and fill with an initial lexicographic
+segment of the others. All the counts and index conversions are
+polynomial in $T$ in bit complexity. For example, count completions
+given a prefix, the two positions of the current unfinished triple
+if any, and the number of successes so far, capped at $d_*$.
+One sums four successor counts at each step. The integers have
+at most $2T+1$ bits. This gives ranks and inverse ranks in either
+list by following or selecting consecutive intervals.
+
+For a good schedule select the first $d_*$ useful triples.
+The first $\stepA$ of each selected triple generates a fresh
+independent flag, used by that $\stepD$ alone. The following
+$\stepA$ erases it. A full redraw in a selected triple is called
+a hit. Let $j$ count hits. Conditional on the schedule, the
+initial state and all flags except these $d_*$ flags,
+\[
+   \Pr[j=0]=(1-1/L)^{d_*}=p,\qquad
+   \Pr[j=1]=\frac{d_*}{L-1}p=2p .
+\]
+An outside hit means any full redraw at an unselected $\stepD$,
+including an applied initial mark. This is determined by the
+conditioned data. The terminal flag is also determined.
+No flag depends on the class coordinate $X$.
+
+\status{Design principle}
+Without an outside hit, zero hits leave the old class intact.
+One hit is twice as likely. If, on half the occasions with one
+hit, selection favors the opposite class completely, its negative
+bias cancels the positive bias of zero hits. The other cases
+can retain their original uniform class. The next two pages
+realize this calculation as an exact graph of one bit.
+
+\newpage
+\section{Define the graph on the actual random tapes}
+A tape is selected when $h_a(r)=0$. The definition below is a
+mathematical description. Computing $h_a$ given a raw tape need
+not be efficient. Page 8 prints the graph by an efficient circuit.
+
+\paragraph{Bad schedules.}
+Set $h_a=1$ identically. These tapes will cancel by $e_2$.
+Every remaining instruction on this page is for a good schedule.
+
+\paragraph{Mode $c=0$.}
+Use $h_a=v\oplus b$ where $b$ is a bit determined independently
+of $v$ and of the used state randomness. Page 8 specifies $b$.
+The selection probability is $1/2$ for each fixed history.
+
+\paragraph{Mode $c=1$.}
+If $j=1$ and there is no outside hit, let $Z$ be the raw $n$-bit
+word of the unique full redraw. Use
+\[
+                     h_a=1\oplus\sg(X)\oplus\sg(Z).
+\]
+This selects the opposite class from the initial one. In all other
+cases let $h_a=v\oplus\sg(W)$. Both rules select half, even
+conditional on the flags and initial state.
+
+\begin{lemma}\label{bal}
+With these choices the two selected multisets agree exactly.
+\end{lemma}
+\begin{proof}
+Fix either label, the initial state, the mark, a good schedule
+and all flags except the selected first flags. Always integrate
+over state redraw ranks. If there is an outside hit, selection is
+independent of state evolution and the final word is uniform,
+since at least one full redraw occurred. Otherwise with zero
+hits the terminal word is uniform in the old class. There has
+been at least one class redraw. With one hit, the two equally
+likely modes give a uniform word and a uniform word in the
+opposite class, respectively, upon selection. Subsequent class
+redraws preserve these laws. With more hits the word is uniform.
+
+All these events retain exactly half of their mass. The excess
+of old over opposite class, conditional on selection and no
+outside hit, is $p-(2p)/2=0$. Thus the terminal word is uniform
+under either condition. The terminal flag is uniform after averaging
+the conditioned flags, since a selected triple ends with a fresh
+$\stepA$ and only fresh flags can replace it. The good schedules
+have equal mass for the two labels. This proves \eqref{count}
+including multiplicity.
+\end{proof}
+
+\newpage
+\section{How to print the graph in polynomial size}
+The purpose of the next construction is to include every bad tape
+in the domain of the permutation $E_a$, even though none of them
+is selected. Dropping them at a small probability would not suffice
+for the exact image promise.
+
+Put $q=2^n$. There are $2B_*$ bad pairs (schedule, mode).
+Make $2B_*$ ordered groups of size $q$. Each has one bad pair,
+at the position $y=p_0$. Fill the other positions bijectively
+using fresh good schedules in mode zero, in increasing order.
+This is possible since $2B_*(q-1)=N/2-2B_*<N-B_*$. Leave all
+other pairs as singletons. Positions are indexed by $n$-bit
+strings $y$. For a grouped pair use
+\[
+      l_a(w,y)=
+         \begin{cases}
+           1,&y=p_0,\\
+           v,&y\ne p_0 .
+         \end{cases}
+\]
+Then $h_a=\sg(y)\oplus l_a$ is one at the bad position and
+realizes the rule of mode zero with $b=\sg(y)$ elsewhere. The
+group index and all other raw fields are encoded by $w$.
+
+For singleton pairs, reserve the $n$-bit variable $y$ for a raw
+field. In the exceptional mode-one case of page 7 it is $Z$.
+In all other cases it is $W$, and we take $l_a=v$.
+This also specifies $b=\sg(W)$ for remaining mode-zero tapes.
+Which field to use is determined by the schedule, initial flag,
+mark, label and flag draws alone, before reading any state words.
+In the exceptional case produce the initial $X$ from an $n$-bit
+part $(i,u)$ of $w$ by $J(p_i,u)$. This is a permutation of the
+$n$-bit strings. Now $l_a=1\oplus i$ is efficient. In particular
+the generator never computes a hidden class of an arbitrary
+given word.
+
+For completeness let $b_0=t-2T-1$ be the number of nonschedule
+bits other than $c$. Each group uses $2^{b_0}$ indices $w$ and
+each singleton $2^{b_0-n}$. The sum is
+\[
+    2B_*\,2^{b_0}+(2N-2B_*q)\,2^{b_0-n}=2^{t-n}.
+\]
+Within a singleton read all flag fields first and then allocate
+the remaining bits in their natural order, leaving the designated
+field for $y$. This is bijective by cases. Each address and field
+conversion takes polynomial time. This proves existence of
+$E_a,l_a$ in Theorem~\ref{example}.
+
+\newpage
+\section{A genuine statistical gap and the converse}
+Consider the event $I=\stepD,F=0$, of probability $1/(2L)$.
+Under label one the entire word is redrawn immediately. The
+terminal word is independent uniform given the initial state.
+Under label zero, conditional on the schedule and flag draws,
+the following are the only possibilities for the conditional
+law of the terminal word given $X$.
+\begin{enumerate}
+\item It is $X$ itself when there is no $\stepD$.
+\item It is uniform in $\C_{\sg(X)}$ if there is at least one
+$\stepD$ and no full redraw.
+\item It is uniform if there is a full redraw.
+\end{enumerate}
+The second case has probability at least
+$\rho=(1-1/L)^T/16$, by requiring the first two attempts
+to be $\stepA,\stepD$ and every $\stepA$ flag to be nonzero.
+Since $T/2048<L\le T/1024$, $\rho$ is bounded below by
+an absolute positive constant for large $n$. The bound is
+asymptotic and its constant is small.
+
+Use any predicate $f$ and let $q_i$ be its mean in class $i$.
+The test requires the specified event and accepts with probability
+$f(X)f(Y)$, using independent coins for the two evaluations.
+In the second case the excess over the independent expectation is
+\[
+        \frac{q_0^2+q_1^2}{2}
+          -\left(\frac{q_0+q_1}{2}\right)^2
+                  =\left(\frac{q_1-q_0}{2}\right)^2 .
+\]
+In the first case it is a nonnegative variance. Thus the overall
+gap is at least $\rho(q_1-q_0)^2/(8L)$. Setting $f=\sg$ gives
+the statistical lower bound. If a worst-case class solver had
+success $1/2+\epsilon$ everywhere, $q_1-q_0\ge2\epsilon$,
+giving a gap at least $\rho\epsilon^2/(2L)$. Taking the class
+margin exponent smaller than the hiding exponent proves the
+reverse implication with the eventual quantifiers.
+
+\status{Conclusion}
+This proves Theorem~\ref{example}. It is possible for the same
+two-to-one image to work against a reader of the entire code, in
+a stationary experiment with a real statistical signal. The source
+assumption is needed. A partition by a visible bit also satisfies
+the sampling rule and is easy.
+
+\newpage
+\section{Where a transfer to positive Toffolis must work}
+The syntax of $C_{x_0,x_1}$ does not depend on the walk. A
+transfer needs only the two forward encodings and the two bits
+in \eqref{count}. The reduction itself survives polynomial
+re-encoding, any number of unused random bits and any changes
+of conductance or irreducibility. The condition concerns the
+specific binary implementation when exact equality is claimed.
+
+\paragraph{What cannot be omitted.}
+Blindly attaching unused hidden bits to two unrelated tapes is
+insufficient. If the bit is fair and independent of the record
+on each side, the two selected multisets agree only when the
+unselected experiment already has equal record laws. In our
+example $Z$ is both an orbit coordinate and a genuine state
+redraw. Its relation to the terminal is why the half-selection
+changes the law. The unused fields only implement neutral choices
+and correct the rare schedules.
+
+\paragraph{What would give B already.}
+Let $\nu_a(z)=2^{-t}\#\{r:D_a(r)=z,\ h_a(r)=0\}$. This is
+a subprobability, without conditioning on selection. A bounded
+defect $\sum_z|\nu_0(z)-\nu_1(z)|\le \epsilon$ suffices for
+computational hiding up to additive $O(\epsilon)$ under $\tagb$.
+Indeed $h_a$ on a uniform tape is hard to predict even given the
+tape. Given the class challenge $y$, draw $w$ uniformly, run the
+predictor on $E_a(w,y)$ and undo the mask. Lemma~\ref{self} applies.
+For a public test $f$, predict zero when $f$ accepts and guess
+fairly otherwise. Its excess equals
+$\nu_a(f)-\E[f(D_a)]/2$. Consequently the label gap is at most
+$2\epsilon$ plus four times the maximal prediction excess, with
+binary sampling errors added separately. This relaxation alone
+does not put the constructed image inside the exact promise.
+
+\paragraph{What remains open.}
+In the physical walk, an update changes four gates at fixed product.
+There is no designated operation supplying a uniform point in a
+whole hidden class or resetting its label. An argument for the
+Toffoli case must realize the integer counts in \eqref{count}
+or justify a different image. Even if the class problem is hard,
+it has not supplied those counts by complexity theory alone.
+\end{document}

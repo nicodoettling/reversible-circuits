@@ -1,0 +1,610 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Worst-case complexity of a swap}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A single exchange encodes the canonical pair\par}
+{\large Worst-case complexity at the width and length of Assumption B\par}
+
+\status{Question}
+Given the complete lists of two Toffoli circuits, decide between
+a short rewrite proof and a state on which they disagree. How
+much of this worst-case question survives if their syntax is
+almost identical?
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{One exchange suffices.} Fix two gates with the same
+two controls and different targets. Given a middle list $W$
+and a suffix $Q$, compare
+\[
+                        a W b Q\qquad b W a Q.
+\]
+The two positions, gate names and the length of $W$ can be
+specified before the instance. Even on this restriction
+the decision is polynomially equivalent to separating
+satisfiability from a short Extended Frege refutation.
+The exchange may span a growing number of positions.
+}}
+\end{center}
+
+This strengthens the \early{decisions}{9}{earlier endpoint comparison}.
+The lower bound uses the project's
+\early{proof}{3}{guarded word theorem}. The swap argument
+also works with the syntactic restrictions on page~\pageref{one}.
+The two lists have exactly the same histogram and can differ
+in just two bits. Changing a single gate could never have this
+property since the common context cancels.
+
+\status{Further results}
+For every pair of NP predicates with short Extended Frege proofs
+of disjointness, four adjacent order choices per input bit
+suffice to generate the common middle list. A second construction
+works with one fixed first word for all inputs. Almost every iid
+first word has this universality property. These are separate
+restrictions.
+
+\status{Scope}
+These are worst-case statements for the endpoint decision.
+Both sides of the actual B experiment always have the same
+permutation. A solver for the endpoint problem need give
+no information about their order. The reduction required in
+\ms{Question 53.34} goes in the other direction.
+\newpage
+\section{Two decisions and the meaning of hardness}
+Use even $n\ge26$, $M=2n^4+5$, $T=M^3$,
+$w=M-3$ and $d=n\binom{n-1}{2}$. The generators are
+ordinary positive Toffolis $T(u,v\to z)$ on distinct wires
+with unordered controls. They add $uv$ to $z$ over $\F$.
+Products act rightmost first. The state space consists of
+all lists of length $M$, with an iid uniform start.
+An attempt holds with probability $1/2$. Otherwise it picks
+one of the $w$ nonwrapping four-slot windows uniformly and
+redraws uniformly from the ordered quadruples at the same
+product, including the old one. Write $K$ for this kernel
+and $R_i$ for the compulsory redraw at $i$.
+
+In B a test sees $(X,I,Y)$ with independent uniform $X,I$.
+Conditionally the terminal is drawn from $K^T(X,\cdot)$
+or $(R_IK^T)(X,\cdot)$. B requires an absolute acceptance
+gap at most $2^{-n^\gamma}$ at each polynomial circuit size
+eventually at every even width, for some common $\gamma>0$.
+Here and throughout use nonuniform classical randomized
+circuits on classical inputs. All polynomial sizes are in
+$n$, the wire count, or in a displayed unary parameter.
+
+\paragraph{Endpoints $\Epair_n$.}
+Receive two valid full lists. The two sides are
+\[
+  0:\ \text{at most $T$ legal edits between them},\qquad
+  1:\ \text{a state on which their products differ}.
+\]
+An edit is a nonwrapping four-slot equal-product substitution.
+All edits are reversible. The two sets are in $\NP$ and disjoint.
+The first witness is checked by computing affected products
+on at most 24 wires per edit. A long-distance equal pair may
+lie outside the promise.
+
+\paragraph{Canonical pair $\mathcal C_s$.}
+Receive a padded conjunction $C$ of bounded truth tables,
+each on at most four variables, with description length at most $s$.
+The two sides are a refutation of size at most $s$ and a
+satisfying assignment. Include $1^s$. For precision we use
+the local calculus of \early{proof}{2}{Definition 1}.
+A refutation may name a fresh bit by any binary Boolean gate
+on earlier bits. It may add any truth-table consequence of
+at most 128 premises with at most 128 distinct bits in the
+whole inference. The last line is false. Count the whole
+explicit proof. All constants are independent of $s$.
+\newpage
+\paragraph{Relation to Extended Frege.}
+The convention for the canonical pair is the one in
+\href{https://users.math.cas.cz/~pudlak/can.pdf\#page=1}
+{Pudl\'ak, Section 1}, reversing the order of the sides if
+needed. We recall the \prior{proofsearch}{12}{calculus comparison}
+because a change of proof system could change the problem.
+
+A local rule is one of finitely many tautological
+implications up to renaming. Fix a Frege proof for each,
+and use legal extension definitions for gate names.
+A proof from the constraints gives a theorem refuting their
+conjunction by carrying that conjunction as antecedent on
+each line. Conversely, name the gates of each formula in a
+fixed finite Frege presentation. A substituted axiom or rule
+now only involves the names of its substitution inputs and
+the names in its fixed skeleton. Use a standard small
+Hilbert basis with modus ponens. Its skeletons fit the
+bound. Larger fixed skeletons can instead be proved by a
+fixed truth-table argument using binary gates and combining
+the branches of a constant-size decision tree. In that case
+one may use a fixed larger local constant in the guarded
+construction, enlarging the bounded subtrees accordingly.
+Reuse identical subterms or prove equality gate by gate.
+An extension axiom names a previous output by a fresh bit.
+A general input formula is supplied via the equations of
+its gates and a required output. These bounded equations
+permit reconstruction of the output under the input variables.
+Both translations have fixed polynomial cost, preserving
+satisfiability on the other side. Thus the padded decisions
+are polynomially equivalent to the usual Extended Frege
+canonical pair.
+
+\paragraph{Stretched worst-case lower bound $\mathsf{Hard}(P)$.}
+For a pair $P$ indexed by $s$ use
+\[
+  \exists \eta>0\ \forall j\ \forall s\text{ sufficiently large}\
+    \forall L,\ |L|\le s^j\ \exists x\in P_{0,s}\cup P_{1,s}:
+       \quad\Pr[L(x)=\side_P(x)]<\tfrac12+2^{-s^\eta}.
+\]
+Here $\side_P$ denotes the prescribed bit. Restrict $s$ to
+the allowed indices. The probability is over the solver alone.
+The same reductions also compare polynomial-time deterministic
+separability and bounded-error separability. The small-bias
+condition is stronger than excluding bounded-error solvers.
+The link to weak automatizability uses ordinary uniform
+polynomial-time separation, as in
+\href{https://eccc.weizmann.ac.il/report/2013/092/download/\#page=9}
+{the canonical pair discussion in Section 1.3}. No proof-finding
+algorithm follows here from a small-bias separator.
+\newpage
+\section{One change of order}\label{one}
+We use the following project input, including its polynomial
+cost guarantee. From $(C,1^s)$ the
+\early{proof}{3}{guarded construction and its proof}
+produce $W$ and $U$ of equal even length $\ell=\poly(s)$
+on $\poly(s)$ wires. $U$ consists of consecutive equal
+pairs. $W$ restores all bits except $j$ and acts by
+\begin{equation}\label{effect}
+       j\ \gets\ j+i\,\sigma\tau\, C(x)
+             \prod_{\nu=1}^s (1+z_\nu).
+\end{equation}
+All displayed groups of wires are disjoint, including the
+selectors $\sigma,\tau$ and source $i$. They are unconstrained
+input bits. A refutation within budget gives a path
+from $W$ to $U$ using $\poly(s)$ edits inside the prefix.
+The construction allows fixed polynomial padding independent
+of $C$, by reserving extra pairs and dummy wires. Use common
+names for the distinguished wires. These path claims depend
+on the \early{proof}{4}{bounded product and rebracketing lemmas}.
+For the algebraic identities below only \eqref{effect} is needed.
+
+\begin{theorem}\label{swap}
+Assume the guarded construction. For each fixed rational
+$0<\lambda<1$ and all sufficiently large $s$ choose
+any even $n\ge s^D$ for a sufficiently large fixed $D$.
+There is a polynomial-time map in $n$ from $\mathcal C_s$ to
+$\Epair_n$ with output
+\[
+             P=aWbQ,\qquad P'=bWaQ,\qquad
+             \ell+2\le n^\lambda .
+\]
+Here $a=T(\sigma,\tau\to i)$ and
+$b=T(\sigma,\tau\to i')$ with an unused target $i'$.
+The suffix $Q$ is arbitrary of the remaining length.
+It may be chosen after seeing $C$. Both labels are preserved,
+and either witness translates in polynomial time.
+\end{theorem}
+\begin{proof}
+On side zero, move the middle $W$ to $U$ using the
+short path. Slide one exterior letter across all pairs by
+$g hh\leftrightarrow hh g$. Interchange $a,b$, which commute,
+and slide back across the pairs. Restore $W$ by the reverse path.
+Each shorter substitution keeps its other slots in a containing
+four-window. If $h_s$ bounds the original path length then
+$2h_s+\ell+1$ bounds the new path length. Choose $D$ large
+enough to fit this within $T$ and the remaining resources as
+claimed.
+\newpage
+On side one, give $aWb$ and $bWa$ a common input with
+$\sigma=\tau=1$, all $z_\nu=0$, and $x$ satisfying $C$.
+Set $i=0$. In the first product $W$ sees $i=0$.
+In the second $W$ sees $i=1$. The two outputs differ at $j$.
+Apply $Q^{-1}$ to the input for the lists with suffix.
+\end{proof}
+
+\paragraph{Consequences for syntax.}
+Take adjacent even and odd target numbers for $i,i'$
+so that they differ in just one bit in the fixed-width
+wire encoding. The two words differ in exactly two bits,
+with identical multiplicities of every named gate.
+For lists differing in only one slot, cancellation reduces
+equality to equality of those gates. For an exchange across
+a bounded number of intervening gates the relevant subword
+acts on only a bounded number of wires. Even $O(\log n)$
+intervening gates allow a polynomial-size truth table.
+An equality test suffices to decide the two promised cases.
+The length of the interval is therefore significant.
+
+\begin{corollary}\label{inverse}
+The restriction in Theorem~\ref{swap} can also require the
+permutations to be inverses, and thus to have identical orbits
+as sets on every state. There is also a complete one-word
+decision with sides
+\begin{enumerate}[label=\arabic*.,leftmargin=2em]
+\item a path of at most $T$ edits to the literal reverse list,
+\item a state $u$ with $P^2(u)\ne u$.
+\end{enumerate}
+On the constructed instances the permutation has order
+exactly two on side zero and exactly four on side one.
+\end{corollary}
+\begin{proof}
+Take $Q$ to consist of repetitions of a fixed gate on three
+unused wires. There is room for these by increasing $D$.
+Its length is odd, since $M$ is odd and $\ell$ is even.
+It commutes with the prefix. By \eqref{effect} $W$ is an
+involution as a permutation, allowing the identity.
+Thus $P^{-1}=P'$ as permutations. Direct composition gives
+\[
+           P^2:\quad j\ \gets\ j+\sigma\tau C(x)
+                          \prod_{\nu=1}^s(1+z_\nu),
+\]
+fixing every other bit. The disjoint last gate ensures that
+$P$ is nonidentity. This proves the order assertion.
+\newpage
+For the literal reversal claim, move $W$ to $U$ on side zero.
+Slide $Q$ to the left by commuting disjoint gates. Reverse
+the order of the pairs in $U$ by four-slot swaps of consecutive
+pairs, and interchange $a,b$ as before. Now lift the reversed
+path on the reversed middle word to restore the literal
+reverse of $W$. Reversal of a legitimate four-slot relation
+is legitimate since every letter is an involution.
+The cost is at most
+\[
+        2h_s+M(\ell+2)+\ell+1+\ell^2 < T
+\]
+eventually. Conversely map any one-word instance to the word
+and its reversal. $P^2(u)\ne u$ is equivalent to
+$P(u)\ne P^{-1}(u)$ on the very same state.
+\end{proof}
+
+\section{Completeness and the size quantifiers}
+\begin{proposition}\label{equiv}
+Under the same input, $\mathsf{Hard}(\mathcal C)$,
+$\mathsf{Hard}(\Epair)$, and the stretched lower bounds
+for both restrictions just proved are equivalent. They are
+equivalent to the manuscript's $\W_0$ for full words.
+\end{proposition}
+\begin{proof}
+For $\Epair_n\to\mathcal C_s$ form $C$ asserting a disagreement
+on an input, with gate equations for the two computations
+and a binary OR of the output differences. A state of disagreement
+gives its satisfying assignment. Given a path, evaluate every
+intermediate list on the same symbolic input with fresh gates.
+An edited block on either side sees equal inputs. On at most
+24 wires the two four-gate computations agree by a finite table.
+To implement this argument, condition equality of each output
+on each of the at most $2^{24}$ input settings, propagate the
+fixed gate values, then combine complementary settings.
+Propagate equality through the rest of each list and along
+the path. The endpoint OR is false. This is a local refutation
+of size bounded by $n^{D'}$ for a fixed integer $D'$.
+It works even for edits across an arbitrary prefix boundary.
+
+To transfer large good budgets $s$ for canonical separation
+to endpoints, take $n=2\lfloor s^{1/D'}/2\rfloor$ and pad
+to $s$. In the other direction a large good width $n$ lets
+us take $s=\lfloor n^{1/D}\rfloor$ and use Theorem~\ref{swap}.
+\newpage
+More generally, if a hard source is indexed by $r$ and the
+available target solver by $u$ with $r^e\le u\le(2r)^e$
+(up to constant factors), then $2^{-u^\xi}\ge 2^{-r^\eta}$
+eventually whenever $e\xi<\eta$. The size $u^j$ stays polynomial
+in $r$. In the contrapositive, failure of hardness supplies
+infinitely many such target solvers for any fixed chosen $\xi$.
+These give infinitely many source solvers, violating its
+eventual bound. This argument also covers the identity
+inclusion of restricted instances in the general problem.
+
+At public list zero the \ms{endpoint reduction}
+takes the first and last words at control zero. The other
+direction presents the constant triple $(P,P,P')$.
+On side zero a private constant tape holds at the near
+step and traces the path, padded by holds, on the remote
+leg. On side one the triple is fixed by the swap of its
+first two entries. This uses full support of the binary
+sampler and polynomial space for the private constant.
+The reduction itself only needs the two words.
+\end{proof}
+
+\paragraph{Unpromised equality.}
+The same two-bit exchange is coNP-complete for unrestricted
+equality. Reduce Boolean unsatisfiability, introducing
+gate equations and an asserted accepting output. A false
+predicate makes $W$ the identity by \eqref{effect} even
+without a short proof, so the two products agree. An input
+assignment gives the earlier disagreement. Membership uses
+a disagreement state for the complement. This proof supplies
+no small upper bound on the refutation length for arbitrary
+unsatisfiable inputs.
+
+\paragraph{Why a coNP reduction into the promise would matter.}
+A uniform polynomial-time many-one map sending every
+unsatisfiable formula to a short path and every satisfiable
+one to a disagreement would give $\NP=\coNP$ by guessing
+the path. A nonuniform version would give the corresponding
+advice containment. Neither argument covers all forms of
+randomized or adaptive reductions.
+\newpage
+\section{Encoding a decision by four order choices per bit}
+\label{projections}
+Let $A_s(v,u)$ and $D_s(v,y)$ be fixed polynomial-size
+verification circuits with a common string $v$ of length $s$
+and separate private inputs. Write these as their bounded
+gate equations and asserted true outputs. Suppose the
+conjunction has a local refutation of size $\poly(s)$.
+The projected sets are disjoint. The labels are
+\[
+        0:\ \exists u\ A_s(v,u),\qquad
+        1:\ \exists y\ D_s(v,y).
+\]
+This is the circuit formulation of an interpolation question.
+For endpoint disjointness itself such a short proof is given
+by \prior{interpolation}{3}{the symbolic path argument}.
+
+\begin{theorem}\label{four}
+Assume the guarded construction with its bounded-factor path
+operations. At a polynomially larger even width the two
+lists of Theorem~\ref{swap} can be produced from $v$
+by a projection. Each output bit is constant, a bit of $v$
+or its complement. In their \emph{common} middle list, each
+input bit selects the order of two adjacent gates in just
+four places. Its two possible settings leave every gate
+multiplicity unchanged. The locations and all gate names in
+the choices are fixed independently of $v$. The same
+projection assertion holds for the full chronological
+gate names on each wire, with no slot dates.
+\end{theorem}
+\begin{proof}
+Introduce $s$ base bits $p_i$ in place of the public
+variables, and write $C_v$ for
+\[
+       D_s(p,y)\ \land\ \bigwedge_{i=1}^s[p_i=v_i].
+\]
+The bounded equations include all the private gate values.
+A witness on side one satisfies $C_v$. On side zero fix $u$
+and the evaluation of $A_s(v,u)$. The unit constraints
+give the public bits. Substitute the private constants of
+$A_s$ into the disjointness proof and derive the specialized
+$A_s$ constraints using those units. Alternatively first
+derive those constraints with names for the constants.
+Extension variables in the original refutation stay fresh
+after renaming. This gives a polynomial budget $L$ for
+refuting $C_v$, fixed before seeing $v$.
+
+We implement all the varying unit constraints without
+copying them once for every occurrence of a leaf in the
+balanced product word.
+\newpage
+Use the notation $E_{ij}(f)$ for an addition of $i f$
+to $j$ on register wires. Reserve distinct intermediate
+registers. Take a balanced product with two equal-sized
+subtrees, adding spare $\sigma$ factors freely at construction
+time. The left subtree $E_{ih}(F)$ contains the
+$D_s$ constraints, selectors, $L$ zero tests on the
+extension wires, and enough spare factors for the guarded
+proof. The right subtree $E_{hj}(G)$ contains the $s$
+factors $\sigma(1+p_i)$ and selector fillers. Both
+subtrees and all padding are fixed. Use the commutator
+$[B,H]=BHB^{-1}H^{-1}$. On three distinct wires beyond
+the selectors define
+\[
+         L_i=T(\sigma,\tau\to k_i),\qquad
+         N_i=T(\sigma,k_i\to p_i).
+\]
+The $k_i$ are fresh and the $p_i$ are base bits.
+For a control string $v$ concatenate the words
+\[
+    A_i(0)= L_iN_i N_i L_i,\qquad
+    A_i(1)= N_iL_i N_i L_i
+\]
+to form $A_v$. The first is a cancellation. The second
+toggles $p_i$ by $\sigma\tau$ and restores $k_i$ since
+$\sigma k_i+\sigma(k_i+\sigma\tau)=\sigma\tau$.
+Use as the middle word, up to fixed pair padding,
+\begin{equation}\label{fourword}
+   W_v=\big[E_{ih}(F),\ A_v E_{hj}(G) A_v^{-1}\big] .
+\end{equation}
+The right entry of the commutator changes $G$ to
+$G(p+v\sigma\tau)$. The commutator adds to $j$ the
+source times the product of the two factors, by the
+identity $(h+Fi)G+hG=iFG$. The selectors in $F$
+therefore give exactly \eqref{effect} for $C_v$.
+There are four written occurrences of $A_v$ or its
+inverse. Reversing an adjacent exchange gives another
+adjacent exchange.
+
+\paragraph{The path is part of the proof.}
+Cancel each $A_i(0)$ and contract each $A_i(1)$ to the
+Toffoli $H_i=T(\sigma,\tau\to p_i)$ by the reversed
+relay. These are temporary operations of the
+\early{proof}{3}{guarded construction}. Conjugate only
+the right subtree, distributing the conjugations letter
+by letter by insertion of inverse pairs.
+\newpage
+A letter $B=T(p_i,u\to z)$ with $u,z$ registers
+is replaced by $E_{uz}(\sigma\tau)B$ because
+\[
+   H_i B H_i B
+    \ =\ [T(\sigma,u\to k),T(\tau,k\to z)]
+\]
+on a fresh $k$. This is an actual four-letter relation.
+Other letters commute. Use inverses of the same
+substitutions for inverse subwords. Thus each varying
+leaf now represents $\sigma(1+p_i+v_i\sigma\tau)$.
+With the additional selector $\tau$ this may be replaced
+by $\sigma(1+p_i+v_i)$. To make the change group the
+leaf with $\tau$ in a bounded subtree and apply the
+\early{proof}{4}{bounded product transformations}.
+Undo the grouping. The fixed product is now the
+guarded implementation for $C_v$, with enough extension
+wires and spare factors. The prescribed refutation gives
+a cancellation to pairs. Extra selector fillers and the
+chosen order of the factors are allowed by the same
+transformations. All temporary costs are polynomial.
+Reserve the fixed even padding before choosing $v$ and
+use the project's conversion to four-slot edits. This
+proves the short-path guarantee required in
+Theorem~\ref{swap}.
+
+For wire records, each variable interval contributes a
+fixed number of names to each affected wire, independent
+of the value of its bit. Earlier choices cannot change
+the offset of a later interval in a record. Each bit in
+any such interval still depends on at most one input bit.
+This proves the final projection claim.
+\end{proof}
+
+\paragraph{Uniformity and size.}
+The circuits and a common polynomial upper bound on the
+refutations suffice to construct the projection. No witness
+or specific refutation enters its outputs. One can use
+nonuniform circuits and bounds for a nonuniform conclusion,
+or uniform circuits and supplied polynomial bounds for a
+uniform conclusion. To apply this to the canonical pair one
+may first use the general endpoint reduction on a padded
+instance, then use the path and disagreement verifiers as
+$A_s,D_s$ on the resulting bit string. This last composition
+need not be a projection in the original formula bits.
+For direct projections use the given verifiers and their
+short disjointness proofs.
+\newpage
+\section{One fixed first list}\label{root}
+Randomizing only the first endpoint does not by itself
+make worst-case separation easy. Here the second list
+will change in more than two slots. We state a simultaneous
+version of the
+\early{proof}{7}{equal-pair insertion construction}.
+
+\begin{theorem}\label{rootthm}
+Fix $0<\lambda<1$. There is an integer $D$ such that at
+each sufficiently large even $n$ one set $\mathcal G_n$
+of iid measure at least $1-e^{-n/4}$ works for all canonical
+inputs of bound $s=\lfloor n^{1/D}\rfloor$ at once. For
+every $X\in\mathcal G_n$ there is a projection from the
+endpoint verifiers of the preceding section at the smaller
+scale, and a polynomial-time reduction from $\mathcal C_s$,
+whose first list is always $X$. The second list may be
+changed by \emph{any} subsequent path of length at most
+$T/2$. The conclusion also holds for a fixed arbitrary
+path of length at most $T/4$ out of $X$ on the first side.
+The paths need not respect the inserted prefix.
+\end{theorem}
+\begin{proof}
+Use a common even padded length $\ell\le n^\lambda$ for
+the guarded implementation, including \eqref{fourword}
+where appropriate. Set $\mathcal G_n$ to the event of at
+least $n$ equal pairs among the disjoint slots
+$(1,2),(3,4),\ldots$. The number of successes is binomial
+of mean $\lfloor M/2\rfloor/d\ge 2n$, so the claimed
+bound follows by the lower-tail Chernoff inequality.
+Remove $\ell/2$ of these pairs by a fixed scan, giving $Q_X$.
+The input to the endpoint solver is
+\[
+                            (X,W Q_X).
+\]
+Move the deleted pairs to the front and recolor them to
+$U$. This costs at most $(\ell/2)(M+1)$ edits. The path
+to $WQ_X$ in the refutation case uses at most another
+$h_s$ edits. Choose $D$ large so the sum is below $T/4$.
+In the satisfiable case the products disagree by cancellation
+of $Q_X$. The subsequent paths preserve each product, and
+the lengths in the first case still sum to at most $T$
+after reversing the path on the first side. The projection
+claim is for the initial pair, before these optional changes.
+\end{proof}
+\newpage
+\begin{corollary}\label{typical}
+Assume the project inputs above and $\mathsf{Hard}(\mathcal C)$.
+For some $\xi>0$, at every polynomial solver budget and
+eventually at every even width, \emph{each} $X\in\mathcal G_n$
+has the following property. Even a solver chosen after
+seeing $X$ cannot attain success $1/2+2^{-n^\xi}$
+simultaneously for all promised second words. The statement
+remains true for one fixed continuation rule that can be
+implemented in polynomial size given $X$ and the reduction
+input, taking success over its independent coins. A fresh
+ordinary $T$-attempt continuation on the second word works
+as well, allowing the exponentially rare exceptions in the
+proof below.
+\end{corollary}
+\begin{proof}
+For a length bound $T/2$ hardwire the chosen $X$ and
+the solver into the reduction. If for infinitely many
+widths even one such root admitted a violating solver,
+the same padding calculation as in Proposition~\ref{equiv}
+would contradict canonical hardness. For the ordinary
+continuation keep the first list $X$ unchanged. There are
+at most $3T/4$ nonholding proposals except with probability
+at most $e^{-T/8}$. This still fits. We can replace the
+exceptional path by holds and round uniform choices using
+$n^3$ bits per draw with total variation at most $2^{-n^2}$
+eventually. The combined loss is smaller than half the
+assumed margin for $\xi<1$. Decrease $\xi$ to absorb it.
+The rule for ordinary continuation does not receive a
+refutation.
+\end{proof}
+
+\paragraph{What remains atypical.}
+This result is uniform over all large enough roots in the
+explicit event. The hard choice of a second word may depend
+on the root and on the solver. No density statement about
+those choices follows. In particular a generic equality
+label does not provide a hidden time-order label. For the
+unmodified order experiment the first and last words always
+agree and a revealed first word after a swap may lie one
+extra edit away. The \ms{worst-case program condition} has
+additional information about evaluations at many controls.
+Removing that requirement is a separate problem.
+\end{document}

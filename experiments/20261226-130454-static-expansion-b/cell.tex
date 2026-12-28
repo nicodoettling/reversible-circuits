@@ -1,0 +1,343 @@
+\input{preamble}
+\newcommand{\shorttitle}{Agreement through one shared factor}
+\newcommand{\T}{\mathcal T}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\Lft}{\mathsf L}
+\newcommand{\Rgt}{\mathsf R}
+\newcommand{\cl}{\mathcal C}
+\newcommand{\HC}{\mathcal H}
+\begin{document}
+\heading{Agreement through one shared factor}{A computer-assisted theorem at every physical width}
+
+Let $A,C$ be independent uniform positive Toffolis on $n\ge3$
+wires, and independently let $B$ be the product of three iid
+uniform positive Toffolis. All gates have distinct wires and
+unordered controls. All products act rightmost first. Let
+\[
+             L=(AB,C),\qquad R=(A,BC).
+\]
+Products are given as permutations, equivalently by canonical
+short representatives. In the bipartite graph of possible lists
+sample a connected component by taking the one containing
+$(L,R)$. Use the actual conditional probabilities there.
+
+\begin{theorem}\label{main}
+There is an absolute $c>0$ such that in \emph{every} such
+component, at every $n\ge3$, all real functions $f,g$ satisfy
+\[
+ \E(f(L)-g(R))^2 \ \ge\ \frac{c}{n}
+ \left(\Var f(L)+\Var g(R)+(\E f(L)-\E g(R))^2\right).
+\]
+In particular two Boolean decisions with left minority probability
+$p$ have disagreement at least $cp/(2n)$. This also holds with
+the same constant for arbitrarily many independent copies with
+their respective components fixed.
+\end{theorem}
+
+\boxnote{The physical gate set is the actual one in B.
+The theorem proves the desired agreement inequality with one
+shared triple, even with no restriction on computation. The
+\href{pair.pdf}{sufficient assumption} uses a chain of
+$n^4/2+1$ triples. Consecutive triples in that problem
+share a boundary gate. They are not independent copies of
+the source above.}
+
+The finite input to the proof is a classification of short
+words through length five, including a deletion property.
+We give both the completeness argument for the enumeration
+and two different exact implementations. All subsequent
+comparisons are analytic. The constants need not be small.
+
+\newpage
+\section{Reducing all widths to finitely many patterns}
+Call a wire essential for $P$ if its output changes on some input
+or if changing that input bit affects the change vector $P(x)+x$.
+This exactly identifies the smallest wire set supporting $P$.
+An inessential used wire is one mentioned by the word but outside
+that set. A \emph{letter} is exactly one positive Toffoli.
+
+\begin{lemma}[Finite input]\label{finite}
+The following statements hold at every width.
+\begin{enumerate}
+\item Every representation of a nonletter by three gates uses
+only essential wires. Three gates cannot give the identity.
+\item A four-gate nonidentity has at most three inessential
+used wires. If its product is a letter, it has exactly one.
+Each fixed letter has exactly $20(n-3)$ representations of
+length four.
+\item In a four- or five-gate word with product neither identity
+nor a letter, if at least two used wires are inessential, then
+deleting two equal gates leaves the product unchanged. They
+need not be adjacent.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Completeness of the check.}
+Temporarily order both controls in every gate. An equality pattern
+of $\ell$ gates is a partition of the $3\ell$ wire occurrences
+into names, with three distinct names in each gate. Traverse the
+occurrences in a fixed order. With $u$ names already seen use any
+of the $u$ existing ones or the one next unused name, subject
+to distinctness. This constructs each equality pattern exactly
+once by naming in order of first appearance. Every labelled word
+on any $n$ wires is obtained by an injection of at most 15 names
+into those wires. The assertions about support and deletion are
+invariant under such injections, including the addition of unused
+wires.
+
+If a pattern uses $u$ names its contribution to the count of
+labelled ordered-control words is $(n)_u$. Divide the total by
+$2^\ell$ for unordered controls. The 160 length-four letter
+patterns all use exactly four names. Wire relabeling is transitive
+on the $d=n(n-1)(n-2)/2$ individual letters, giving
+$160(n)_4/(16d)=20(n-3)$ per letter.
+
+\newpage
+\section{Enumeration and independent representations}
+The first implementation builds the output polynomials over
+$\F$ with $x_i^2=x_i$ and cancels repeated monomials in pairs.
+A wire is essential if its output changes or it occurs in
+a change polynomial. A letter has exactly one change polynomial
+and this is one quadratic monomial on two other wires.
+The second implementation directly computes $P(x)+x$ on every
+assignment, using 64 assignments per machine word. It checks
+whether each variable affects that vector and tests equality
+with a letter directly. It traverses occurrences in the opposite
+gate order, taking controls first. Both enumerate the candidate
+pairs for deletion and compare with the shorter product.
+
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+Length & Patterns & Input rows & Identity & Letter & Other\\
+\midrule
+1 &1&8&--&0&--\\
+2 &34&688&3&--&0\\
+3 &2,971&143,648&--&3&0\\
+4 &513,559&55,778,752&6&1&3\\
+5 &149,670,844&34,937,527,424&4&6&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last three columns give maximum numbers of inessential used
+wires. A dash means the case never occurs. In the following table
+we exclude identities and letters.
+\begin{center}\small
+\begin{tabular}{rrrr}
+\toprule
+Length & Inessential used & Patterns & No equal-pair deletion\\
+\midrule
+4 & 1 & 11,348 & 48\\
+4 & 2 or 3 & 4,288 & 0\\
+5 & 1 & 2,672,728 & 25,584\\
+5 & 2 or 3 & 758,056 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The one-wire row prevents extending the deletion assertion
+without a further argument. The full counts are in
+\href{patterns.csv}{the polynomial calculation} and
+\href{truth.csv}{the truth-table calculation}. The
+\href{deletion.csv}{deletion counts} and their
+\href{deletion_truth.csv}{replay} cover every positive number
+of inessential wires in the lemma. This completes the
+computer-assisted proof of Lemma~\ref{finite}.
+
+\newpage
+\section{The incidence graph of a single product}
+Write $N_i(P)$ for the number of ordered $i$-gate words giving
+$P$. For fixed $i\le5$, if every such word uses at most $b$
+inessential wires then $N_i(P)=O(n^b)$. Indeed each pattern
+has at most $15!$ identifications on the fixed essential set
+and at most $n^b$ choices for the rest. The implied constant
+is independent of the product and width. We will use the
+following consequences.
+\begin{itemize}
+\item $N_4(P)=O(d)$ for $P\ne\id$ and $N_4(\id)=O(d^2)$
+by Lemma~\ref{finite} and page 3.
+\item If $P\ne\id$ and has no two-gate representation, then
+$N_4(P)=O(n)$. This also covers a letter.
+\item If $P\ne\id$ and has no three-gate representation, then
+$N_5(P)=O(n)$. A letter always has a three-gate representation
+by appending an equal pair.
+\end{itemize}
+
+Fix a total product $P=ABC$. It is known from each side. The
+left observation is determined by $c=C$ and the right by $a=A$.
+Join vertices $\Lft_c$ and $\Rgt_a$ with integer multiplicity
+\[
+ m(c,a)=N_3(aPc),\quad
+ \deg(\Lft_c)=N_4(Pc),\quad \deg(\Rgt_a)=N_4(aP).
+\]
+Isolated vertices need not be included. Conditional on $P$ each
+edge copy is uniform. Further condition on one connected component
+and let $W$ be its edge count with multiplicity.
+For a real function $F$ on both sides write
+\[
+   \EE=\sum_{c,a}m(c,a)(F(\Lft_c)-F(\Rgt_a))^2,\qquad
+   D(z)=\sum_v \deg(v)(F(v)-z)^2 .
+\]
+It suffices to prove $\min_z D(z)\le O(n)\EE$. Indeed for the
+two restrictions of $F$, the minimum divided by $W$ is the sum
+of their variances plus half the square of the difference of
+their means. Also $\EE/W$ is their mean squared disagreement.
+
+\newpage
+\section{Small components and the identity product}
+All connected components here have bounded diameter independently
+of $n$. Fix the at most 15 essential wires of $P$ pointwise and
+allow every permutation of the others. Fix also a vertex, by
+fixing pointwise its at most three wires. The remaining group
+preserves the graph, vertex and its component. Its number of
+orbits on vertices is bounded by an absolute constant, since one
+need only specify the side and which gate arguments are among the
+at most 18 fixed wires. The distance from the fixed vertex is
+constant on each orbit and every intermediate distance is attained.
+Call an absolute diameter bound $D_*$.
+
+If $P\ne\id$ and has no three-gate representation then
+$W=O(n)$. For any anchor vertex $v_0$, following a shortest path
+gives $(F(v)-F(v_0))^2\le D_*\EE$ by Cauchy--Schwarz, since each
+edge has weight at least one. Sum with weights of total $2W$.
+
+\paragraph{Identity.}
+At $P=\id$ every vertex has degree $D=20(n-3)$.
+If $D=0$ there is no such component. Wire permutations act
+transitively on vertices of either side, and swapping the sides
+is an automorphism since reversal gives $N_3(ac)=N_3(ca)$.
+Thus each component is vertex transitive under its setwise
+stabilizer. For two independent uniform vertices $u,v$ in the
+component, choose a shortest path and apply an independent
+uniform automorphism from that stabilizer. The resulting endpoints
+are still independent uniform vertices. Conditional on the original
+path, each step has uniform starting vertex. Thus its expected
+squared difference is at most $2\EE/N$ where $N$ is the number
+of vertices in the component. This follows by summing all
+incident squared differences at the starting vertex with their
+integer multiplicities. Cauchy--Schwarz along the path bounds
+$\E(F(u)-F(v))^2$ by $2D_*^2\EE/N$. Taking the uniform mean as
+anchor gives
+\[
+                       \min_z D(z)\le D D_*^2\EE .
+\]
+This covers all identity components without a connectivity
+assumption about the entire product fiber.
+
+\newpage
+\section{Three-letter products with many witnesses}
+Suppose $P$ has a representation $a_0 b_0 c_0$ by three letters,
+but is not a letter. It is not the identity by Lemma~\ref{finite}.
+Call a left vertex high if its index ends some such triple,
+and a right vertex high if its index starts some such triple.
+There are $O(1)$ high vertices by the support bound on triples.
+Every high vertex is joined to \emph{every} opposite index.
+For example $Pc$ has a two-letter representation for high $c$,
+and so $aPc$ has a three-letter representation for any $a$.
+The analogous assertion holds on the right. Thus there is a
+single component, of weight $W=N_5(P)=O(d)$.
+
+Every vertex has degree $O(d)$ since $P$ is not a letter. A
+non-high vertex has degree $O(n)$ by the preceding four-letter
+bound. Use $\Lft_{c_0},\Rgt_{a_0}$ as anchors. The edge between
+the anchors has multiplicity $N_3(b_0)\ge d$ since $b_0gg=b_0$
+for every letter $g$.
+
+From any high vertex to the anchor on the same side there are
+$d$ paths of length two, via all opposite indices. For distinct
+endpoints these paths have disjoint edges. Averaging the squared
+difference bound over the paths gives at most $2\EE/d$.
+The anchors themselves differ in square by at most $\EE/d$.
+Taking the left anchor as $z$ (meaning its value under $F$),
+the total contribution from high vertices is $O(\EE)$.
+
+Each remaining vertex is adjacent to its opposite anchor.
+The sum of squared differences to those anchors weighted by
+the degrees is $O(n)\EE$, since all degrees in this sum are
+$O(n)$ and each chosen edge is used only once. Shifting the
+right anchor to the left one costs at most a constant times
+$W\EE/d=O(\EE)$ in addition to a factor two on the first sum.
+This proves the required bound.
+
+\newpage
+\section{A single letter and independent repetitions}
+If $P=g$ is a letter, every pair of indices is adjacent via
+the triple $agc$. Every edge touching $\Lft_g$ or $\Rgt_g$
+has multiplicity at least $d$ since $agg=a$ and $ggc=c$.
+These anchors have degree $O(d^2)$ and all other vertices have
+degree $O(d)$. Compare the anchors by the $d^2$ walks
+\[
+             \Lft_g,\ \Rgt_a,\ \Lft_c,\ \Rgt_g .
+\]
+The two outer legs each use their edges $d$ times and the middle
+leg uses each edge once. Thus $d^2$ times the squared difference
+between anchors is at most $9\EE$. Use the left anchor value as
+$z$. The summed cost to the opposite anchors for all non-anchor
+vertices is $O(\EE)$ by the degree and edge bounds. Shifting
+the anchor costs $O(\EE)$ since $W=O(d^2)$. This proves the
+one-copy estimate in Theorem~\ref{main}.
+
+\paragraph{Independent products.}
+The conditional expectation $g(R)\mapsto \E[g(R)\mid L]$ on
+mean-zero functions has operator norm at most $1-c/n$, by
+applying the theorem to any two mean-zero unit vectors and
+choosing the sign of one. If a centered space is zero, take the
+norm there to be zero. In independent products with fixed component
+labels the map is a tensor product. Decompose each factor into
+constants and centered functions. On every nonconstant summand at
+least one centered factor incurs the same loss, and all other
+operator norms are at most one. Orthogonality gives the same
+bound on the whole centered space. Expanding the squared difference
+and using $2xy\le x^2+y^2$ proves the assertion for real functions
+on the product. For a Boolean left decision its variance is
+$p(1-p)\ge p/2$, and the squared difference is the indicator
+of disagreement. \hfill$\square$
+
+\newpage
+\section{Sharp dependence on the width}
+For this section write $abc$ for the letter with target $a$ and
+controls $b,c$. On four distinct wires take
+\[
+                        P=(abc)(bad).
+\]
+There is one component at this product for each $n\ge5$.
+Its two sides admit decisions with minority tending to $1/2$
+and disagreement $O(1/n)$. Thus no constant independent of
+the width can replace $c/n$ in a theorem for every component.
+
+\paragraph{Exact check on four and five wires.}
+The short \href{sharp.py}{verification} works directly with
+permutation tuples. It lists $N_3$ by forming every product of
+three gates. The product $P$ has four essential wires and is
+neither a letter nor a product of three. It constructs every
+edge $c',a'$ with multiplicity $N_3(a'Pc')$. The
+\href{sharp.jsonl}{complete table} gives the following counts.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Edge set & Distinct & With multiplicity\\
+\midrule
+Four original wires &17&46\\
+Touching the fifth wire, first piece &11&26\\
+Touching the fifth wire, second piece &11&26\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two pieces on the extra wire are disjoint connected graphs,
+meeting the original connected graph only at $\Lft_{bad}$ and
+$\Rgt_{abc}$ respectively.
+
+\paragraph{Why these tables cover every width.}
+Lemma~\ref{finite} allows at most one exterior wire in the whole
+five-letter word. If both endpoints use only original wires,
+the middle triple uses no exterior wire either. Indeed its product
+cannot be a letter, since then $P$ would have a three-letter
+representation. Thus the original edges have unchanged multiplicities
+and every new wire contributes one fresh copy of the two pieces.
+Take the bit one on all first pieces including their shared anchor,
+and zero elsewhere, on either side. Disagreement can only come
+from the 46 original edge copies. The minority on each side is
+at least $26(n-4)/(46+52(n-4))$. This is an extremal example
+for a short source. Averaging over the long source and its
+components is a separate question.
+
+\end{document}

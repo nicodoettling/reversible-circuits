@@ -1,0 +1,427 @@
+\input{preamble}
+\newcommand{\shorttitle}{A search problem with two public moves}
+\newcommand{\DI}{\mathsf{DI}_{\rm bal}}
+\newcommand{\Rot}{\operatorname{rot}}
+\newcommand{\chart}{\pi}
+\newcommand{\flip}{\mathcal F}
+\newcommand{\shift}{\mathcal L}
+\newcommand{\Q}{\mathsf{Path}}
+\newcommand{\bt}{\mathsf{Bit}}
+\newcommand{\eff}{\mathsf{Code}}
+\newcommand{\Tr}{\mathcal T}
+\newcommand{\er}{\mathcal E}
+\newcommand{\ims}[2]{\href[page=#1]{images.pdf}{#2}}
+\newcommand{\clp}[2]{\href[page=#1]{classes.pdf}{#2}}
+\begin{document}
+\heading{Find any path to a named vertex}{A worst-case search source for public balanced circuits}
+
+On $k$ hidden bits there are just two directed moves.
+One flips the first bit and one rotates all the coordinates by
+one position. Rename every vertex by a $k$-bit string. Give
+the solver the named origin, circuits for both moves on names,
+and a target name. Ask for \emph{any path of length at most
+$2k$ from the origin to the target}. Even without the length
+restriction, any path gives the hidden coordinates by replay.
+
+\boxnote{For any fixed such presentation, a bit predictor on
+uniform names with excess $\epsilon$ yields a worst-case path
+solver using $O(k\log(2k)/\epsilon^2)$ calls. Conversely any
+path finder on a fraction of uniform targets gives a worst-case
+solver by a random translation. The search source does not
+mention the Toffoli walk.}
+
+\paragraph{The condition for our original problem.}
+Take $k=s$, the original binary tape length including the label
+and two sign bits. Use all tapes as vertex names. Require that
+the names whose \emph{first hidden bit} is zero have exactly
+balanced signs at each public record. The following claims
+hold under this one structural condition.
+\begin{itemize}
+\item A full-code solver for a simple family of public balanced
+permutation instances gives a path solver at the above cost.
+This needs no assumption about obfuscation or auxiliary loss.
+\item A B gap $\beta$ gives one too, with
+$\epsilon\ge\beta/4-2^{-n^2}/2$ before centering. This keeps
+the original walk and its two complete public words.
+\end{itemize}
+There is also a version using $k$ much smaller than the full
+tape, with a forward reindexing condition on page 6.
+
+\status{Status}
+We prove an exact reduction and a lower bound with random
+names. We can meet the structural condition with small ordinary
+circuits on the true tapes, but that example is easy. We do
+not know an ordinary presentation satisfying both the structural
+condition and an independently supported search lower bound.
+
+\newpage
+\section{The independent search problem}
+Use a bijection $\chart:\bits^k\longrightarrow\bits^k$,
+$k\ge2$. The public data are $o=\chart(0^k)$ and ordinary
+polynomial-size circuits
+\[
+  \flip(\chart(x))=\chart(x\oplus e_1),\qquad
+  \shift(\chart(x))=\chart(\Rot x),
+  \quad \Rot(x_1,\ldots,x_k)=(x_2,\ldots,x_k,x_1).
+\]
+Here $e_1$ is a unit vector. The circuits may be inspected.
+The promise is that such a naming exists. It is then unique.
+For any $v\in\bits^k$ the word that at round $i$ flips iff
+$v_i=1$ and then rotates, for $i=1,\ldots,k$, implements
+\[
+                       \Tr_v(\chart(x))=\chart(x\oplus v).
+\]
+In particular $\Tr_v(o)=\chart(v)$, proving uniqueness and
+the polynomial cost of forward evaluation. These operations
+need only the two given circuits. Paths are read chronologically.
+
+For each promised target $y$ the coordinate word is a unique
+witness of length $k$, verified by the displayed algorithm.
+This is a total unique search relation on promised instances.
+The first bit decision $\chi(y)=(\chart^{-1}y)_1$ is in
+promise $\mathsf{UP}\cap\mathsf{coUP}$, with the remaining
+coordinates as witness. A correct path produces its coordinate
+word by applying its moves to $0^k$. That word gives a path of
+length at most $2k$ by the rule above.
+
+\paragraph{Worst-case premise.}
+For a sequence of \emph{fixed} ordinary public presentations
+at polynomially related $k=k(n)$ and even $n$, suppose that
+for some $c>0$, eventually at every such $n$, no nonuniform
+randomized classical circuit of size at most $2^{k^c}$ returns
+a valid path with probability at least $2/3$ on every target.
+The complete presentations can be part of the advice.
+One may state a worst case over a family of presentations
+too, provided the reductions and any extra data are given
+uniformly on the family. We use fixed presentations below.
+No correctness is required beyond the graph promise.
+
+\newpage
+\section{From one bit to worst-case search}
+\begin{theorem}\label{search}
+For $0<\epsilon<1/2$, the following implications hold with
+polynomial overhead in $k$, the graph circuit sizes and the
+stated number of calls.
+\begin{enumerate}
+\item A path finder succeeding with probability $\rho$ on a
+uniform target, averaged over its coins as well, gives success
+$\rho$ on every target. It gives a bit predictor with excess
+$\rho/2$ everywhere.
+\item A predictor with excess $\epsilon$ on a uniform target
+gives excess $\epsilon$ on every target and a path with
+probability at least $2/3$ on any target using
+$O(k\log(2k)/\epsilon^2)$ calls.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For part 1 translate a given name by a fresh uniform $v$.
+The new target is exactly uniform. Verify the proposed path,
+recover its coordinate word and undo $v$ by XOR. On failure
+return a fair bit in the prediction problem.
+
+For part 2 choose uniform $v$, predict on $\Tr_v(y)$ and
+XOR the answer with $v_1$. This already gives success
+$1/2+\epsilon$ on each target, since the true bit changes by
+exactly $v_1$.
+For target $y$ use the same procedure with fresh independent
+translations on $\shift^{i-1}(y)$ for each $i$. Its hidden
+first bit is coordinate $i$ of the original target. Majority
+over $\lceil\log(3k)/(2\epsilon^2)\rceil$ calls for each bit
+gives failure at most $1/(3k)$ by Hoeffding, with natural logs.
+Union bound and output the canonical path.
+\end{proof}
+The quantitative implication for B needs the larger search
+budget. For example, an advantage $2^{-k^\xi}$ in polynomial
+size for infinitely many widths would contradict the search
+premise for any $0<\xi<c$. Ordinary polynomial-size search
+hardness alone in this proof only rules out inverse-polynomial
+prediction gaps. With size $2^{k^\xi}$ allowed for the
+predictor, the same search contradiction still holds after
+a decrease in exponent.
+
+
+\newpage
+\section{An exact family of public programs}
+Use any public sign-record pair on $s$ bits. Set $k=s$ and
+assume the structural requirement
+\begin{equation}\label{match}
+      \sum_{u:z(u)=z,\ \chi(u)=0}\sigma(u)=0
+                   \qquad\text{for every }z.
+\end{equation}
+Given a target $y$ construct the enumerators, with $|v|=s-1$,
+\[
+   F_0(v)=\Tr_{(0,v)}(o),\quad F_1(v)=\Tr_{(1,v)}(o),
+        \qquad G_y(v)=\Tr_{(0,v)}(y).
+\]
+The graph circuits, origin, all constants and target $y$
+are visible. The third enumerator has exactly the range
+of $F_{\chi(y)}$, with each element output once. This is
+the \ims{1}{restricted Disjoint Images promise}.
+The ordinary public circuit
+\[
+           C_y(d,v)=
+          \begin{cases}
+           F_0(v),&d=0,\\
+           G_y(v),&d=1
+          \end{cases}
+\]
+is a permutation for $\chi(y)=1$ and a two-to-one map onto
+the same balanced set $S_0$ for every $\chi(y)=0$.
+
+\begin{corollary}\label{family}
+Under \eqref{match} any solver with success $1/2+\epsilon$
+on every such triple or every such circuit supplies worst-case
+search at the cost of Theorem~\ref{search}. In the explicit
+template with the target at a specified location, a path
+finder recovers the answer as well. These are reductions on
+ordinary circuits, even if the solver reads all syntax.
+\end{corollary}
+The construction needs no table of $\chart^{-1}$ and no
+evaluation of the first hidden bit. All the hard instances
+come from varying just one target string in an otherwise fixed
+description. Information about this string may be used freely.
+The graphs can have self loops, for example rotation at the
+origin. This changes neither the path nor the case analysis.
+
+\paragraph{Interpretation.}
+An unconditional reduction from the independent search problem
+on \emph{arbitrary} presentations to the original B would have to
+dispose of \eqref{match}. The random naming calculation on
+page 8 explains why it cannot do so purely by the two-move
+interface under the usual project complexity hypothesis.
+
+\newpage
+\section{The actual tape names and the open lemma}
+In the \pr{2}{original problem}, use even $n\ge26$,
+$M=2n^4+5$, $T=M^3$, iid positive Toffolis, rightmost-first
+products, independent uniform nonwrapping mark and a compulsory
+same-product redraw just at label one. Ordinary attempts hold
+with probability $1/2$ and otherwise independently redraw at
+a fresh uniform window of four including self. Use the actual
+binary implementation on $t=n^b$ bits and put
+\[
+ u=(a,r,e_1,e_2),\quad s=t+3,\qquad
+ z(u)=D_a(r)=(X,I,Y),\qquad \sigma(u)=(-1)^{a+e_1e_2}.
+\]
+Equation~\eqref{match} applies to these exact finite counts.
+Given an oriented B gap $\beta$, the
+\ims{3}{signed bit test} predicts $\chi$ on a uniform target
+with excess at least $\beta/4-2^{-n^2}/2$. Theorem~\ref{search}
+now gives the quantitative search consequence on page 1.
+Alternatively use the public family directly and the prior
+\pnote{4}{one-call theorem}.
+
+\paragraph{Open compatibility question.}
+Can one find a sequence of ordinary polynomial-size presentations
+of this graph on raw names satisfying \eqref{match} and having
+worst-case search hardness in the stated sense? A purely
+structural route would start with a particular independently
+hard presentation and establish the reindexing condition on
+the next page. Hardness on some unrelated presentation
+does not suffice.
+
+\paragraph{Feasibility without hardness.}
+Use the \href{matching.pdf}{efficient matching permutations}
+$P_a$ of the actual $t$-bit tapes. They satisfy
+$D_0(P_0(0,w))=D_1(P_1(0,w))$ for every $w$ eventually.
+Take
+\[
+       \chart(d,a,b',w,e_2)=(a,P_a(b',w),d\oplus b',e_2).
+\]
+Conjugate the two public moves by this permutation and use its
+value at zero for $o$. They are small ordinary circuits since
+the matching is efficiently invertible. Among names at $d=0$,
+the two $e_2$ choices cancel if $b'=1$, and the two labels
+cancel if $b'=0$. This gives \eqref{match} even at all rare
+records. It also gives an easy path algorithm by the same
+inverse. Page 9 shows a structural obstacle even if one tries
+to keep this particular coordinate layout while hiding the inverse.
+
+\newpage
+\section{A smaller graph plus an ordinary encoding}
+One can instead take any $2\le k\le t$ polynomially related to
+$n$ and use a particular hard presentation on $k$ bits.
+Suppose ordinary polynomial-size permutations $E_a(w,y)$ of
+$t$ bits and efficient bits $l_a(w,y)$ with $|y|=k$ satisfy
+the multiset identity
+\begin{equation}\label{small}
+ \{D_0(E_0(w,y)):\chi(y)=l_0(w,y)\}
+  =\{D_1(E_1(w,y)):\chi(y)=l_1(w,y)\}.
+\end{equation}
+All $w,y$ are counted, including remainders. There is no
+requirement to compute the inverses of $E_a$. This is precisely
+the \clp{3}{earlier counting condition}, now with a sufficient
+worst-case search premise in place of a decision premise.
+
+Given a target name $p$, define the public enumeration
+$G_p$ on $(a,w,b',v,e_2)$, where $|v|=k-1$, by
+\[
+ y=\Tr_{(b',v)}(p),\qquad
+     G_p=(a,E_a(w,y),b'\oplus l_a(w,y),e_2).
+\]
+Use the two fixed enumerators $F_0=G_o$ and $F_1=G_{\flip(o)}$.
+For each fixed $a,w$ every $y$ is covered once, and
+$b'=\chi(y)\oplus\chi(p)$. Thus $G_p$ enumerates precisely
+the half of index $\chi(p)$. In the zero half the two $e_2$
+values cancel when the other sign bit is 1, and give
+$2(-1)^a$ otherwise. This is balanced by \eqref{small}.
+The exact same search reduction works for the public programs.
+
+\paragraph{A solved instance with a changed joint law.}
+In the \href{join.pdf}{correlated insertion experiment} take
+$P=\chart$ and $k=n$. The \href[page=6]{join.pdf}{explicit
+binary change of coordinates} satisfies \eqref{small}
+for every such presentation. There the search premise
+directly gives a public-code lower bound. Keeping that
+separate example and the original $D_a$ distinct is essential.
+
+\paragraph{Precision of the identity.}
+For a terminal hiding statement alone an error in the signed
+measure costs its total absolute mass in a bounded score.
+For the public promise every count in \eqref{small} must
+agree exactly. Small variation error would not make those
+programs promised inputs.
+
+
+\newpage
+\section{A generic lower bound including rotations}
+Let $\chart$ be a uniform naming of the $N=2^k$ points
+conditioned on a prescribed name $o$ at zero. Choose
+independently across lengths. Give classical oracle access to
+the moves. We can even answer any one query
+\[
+           (\chart(x),i,v)\mapsto\chart(\Rot^i x\oplus v)
+                \qquad(0\le i<k).
+\]
+An arbitrary independent fixed oracle is allowed in addition.
+
+\begin{theorem}\label{oracle}
+Almost surely, eventually for each $k$, no randomized oracle
+circuit of size at most $N^{1/200}$ predicts the first bit with
+success at least $1/2+N^{-1/200}$ at every target.
+In particular the worst-case search premise holds in this
+classical model.
+\end{theorem}
+\begin{proof}
+Use $S=\lfloor N^{1/40}\rfloor$ and $L=\lfloor N^{1/8}\rfloor$.
+For a fixed deterministic solver of size at most $S$, condition
+on the other widths and other independent oracle. Run $L$
+trials. In each choose a previously unused target name and
+expose to the proof all actual coordinates of the target and
+all query inputs and outputs after that trial. At all times
+there are at most $B=1+(2S+1)L$ such names. The remaining
+naming is uniform after each exposure by deferred decisions.
+
+For clarity here is the extension of the
+\href[page=2]{group.pdf}{free-action argument} to rotations.
+In an ideal trial keep old coordinates as constants and give
+each new root, including the target, an independent uniform
+hidden coordinate $Z_j$. When a new name is supplied as a
+query argument, make it another root. The formal coordinates
+of other reached points in the component of root $j$ have
+the form
+\[
+                       \Rot^a Z_j\oplus v.
+\]
+Use the same name for repeated formal coordinates, and a
+uniform fresh unused name for every different one. Old points
+can also reach further absolute constants, treated in the
+same way. All queries on assigned names operate on the
+associated expressions. The visible ideal transcript is
+independent of the hidden root variables. Thus its bit success
+is $1/2$ even for adaptive choices.
+\newpage
+For distinct expressions involving different roots, or a root
+and a constant, collision probability is $1/N$ given the ideal
+transcript. Within a root the same rotation with different
+translations never collides. For two different rotations an
+equality imposes
+\[
+                  Z_j\oplus\Rot^d Z_j=w,\qquad 0<d<k .
+\]
+The homogeneous kernel consists of strings constant on the
+cycles of rotation by $d$. It has dimension $\gcd(k,d)\le k/2$,
+so collision probability is at most $N^{-1/2}$ at every
+length including composite $k$.
+
+Couple the actual naming to the ideal simulation until the
+first unintended collision. A new root uses its independent
+coordinate unless that coordinate was already assigned,
+in which case resample without replacement and declare
+failure. At a new expression, if its coordinate is new, use
+the same random unused name. A collision with an already
+assigned distinct expression declares failure. This gives
+ordinary deferred decisions up to failure. The unconditional
+ideal transcript bound gives total failure probability at
+most $(2S+1)B/\sqrt N$ per trial. Only pairs involving an
+expression added in that trial need be counted.
+
+Thus conditional success is below $3/5$ for large $k$.
+Union over all solvers gives probability at most
+$2^{O(S^2)}(3/5)^L$ of a deterministic solver correct on every
+target, summable in $k$. Repeating a putative randomized
+predictor $O(kN^{2/200})$ times, applying majority and fixing
+the coins simultaneously over all $N$ targets gives a
+deterministic circuit within $S$, a contradiction.
+A worst-case path finder gives bit prediction immediately.
+\end{proof}
+
+\paragraph{Independence matters.}
+The oracle may include the optimal sign table of any independent
+ordinary physical comparison. Then the \href[page=4]{separation.pdf}{signed defect calculation}
+applies also to \eqref{small}, with an exponentially small error
+in $k$ after decreasing the exponent. On a uniform naming,
+the two selected subprobabilities have $\ell_1$ distance at least
+the physical variation distance minus that error, simultaneously
+for polynomial-size encodings. Unconditional generic hardness
+of the graph thus does not supply the physical counts.
+No ordinary lower bound and no quantum bound is inferred.
+
+\newpage
+\section{A necessary condition for the full coordinate layout}
+Here is a test of what kind of combinatorial proof of
+\eqref{match} could coexist with hard search. Consider a
+subspace $V\subseteq\bits^s$ of dimension $d$ whose vectors
+all have first bit zero. Suppose the signs balance at each
+record already \emph{within each coset of $V$ in the hidden
+zero half}. For example this holds if one pairs opposite
+signs at each record in that half and all differences of
+paired hidden coordinates lie in $V$.
+
+\begin{proposition}
+Under this extra restriction, let $\Delta$ be the statistical
+distance of the two implemented label laws. The expected
+absolute signed mass computed within a uniform coset of
+the one half is at least $\Delta$, while every zero-half
+coset gives zero. Consequently ordinary worst-case search
+hardness at exponent $c$ with $d=o(s^c)$ requires
+$\Delta\le 2^{-\Omega(s^c)}$, allowing absolute constants in
+the exponent.
+\end{proposition}
+\begin{proof}
+At a given name $y$ the coset is enumerated by
+$\{\Tr_v(y):v\in V\}$. Define its discrepancy as the sum of
+absolute signed counts over the record values, divided by
+$2^d$. This lies in $[0,1]$. Averaging over one-half cosets
+dominates the discrepancy on the whole one half by convexity.
+On the full universe the signed measure on $z$ is
+$(\widehat P_0-\widehat P_1)/4$. Its $\ell_1$ norm is
+$\Delta/2$. By \eqref{match} the one half, after normalization,
+therefore has discrepancy $\Delta$.
+
+The indicator of nonzero coset discrepancy has bit prediction
+excess at least $\Delta/2$ on a uniform name. The enumeration
+and comparison cost $2^{O(d)}\poly(s)$, allowing a basis as
+advice. Theorem~\ref{search} gives total size
+$2^{O(d)}\poly(s)/\Delta^2$ when $\Delta>0$. This proves
+the stated necessity, with no restriction when $\Delta=0$.
+\end{proof}
+In the layout on page 5 the two pairing differences flip
+only $a$ or $e_2$. Their span has dimension two, irrespective
+of any nontrivial inverse used in that layout. Thus a difficult
+compatible graph cannot be obtained there by simply making
+the tape permutations difficult to invert, under the
+\href[page=5]{separation.pdf}{compiler inputs and $\mathsf{NP}\ne\mathsf{coNP}$}.
+This test uses the full coordinate action. It need not apply
+to the forward-only encoding of page 6.
+\end{document}

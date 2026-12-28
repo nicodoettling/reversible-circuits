@@ -1,0 +1,223 @@
+\input{preamble}
+\newcommand{\shorttitle}{One smaller circuit on the exceptional prefix}
+\newcommand{\rr}[2]{\href[page=#1]{transport.pdf}{#2}}
+\newcommand{\exc}{\mathsf{Residual}}
+\newcommand{\given}{\mathsf{Template}}
+\newcommand{\Di}{\mathsf{DI}}
+\newcommand{\Bit}{\mathsf{Bit}}
+\begin{document}
+\heading{Only the exceptional prefix needs a balance proof}{A family of fully public circuits for the original walk}
+
+Use the original \pr{2}{Toffoli sign and record}, with
+one unused bit in the prescribed padding. The
+\rr{1}{two-position coupling} gives two indexings of
+the ordinary random tapes that match \emph{pointwise}
+away from a prefix of probability $p=\Theta(1/\sqrt n)$.
+
+\boxnote{Take one unknown circuit $A$ for the problem
+on that prefix. Use it everywhere, including at the
+matched inputs. The resulting public circuit $C_A$
+is a permutation if $A$ is a permutation, and is exactly
+two-to-one with the required signed balance if $A$ is
+a balanced double on the prefix. This is a deterministic
+one-call reduction with \emph{no loss in success}.
+Every gate of $A$ may be exposed. Only one extra idle
+input bit is used.}
+
+The template problem is equivalent to the residual decision
+with the same margin. Its hardness is sufficient for hardness
+of the original unrestricted balanced decision. Moreover the
+actual B comparison and its restriction to the prefix are
+equivalent up to the factor $p$ and binary rounding. Neither
+statement uses iO, a cryptographic assumption, or uniform
+sampling from an unknown conditional distribution.
+
+\paragraph{How much has changed?}
+Balance now needs to be established on just an
+$O(n^{-1/2})$ fraction of the raw tapes. Every record
+still includes both full words and the original mark.
+The number of bits in a circuit input drops by
+$\tfrac12\log_2 n+O(1)$. This is a reduction in the
+mass requiring explanation, not a change from exponential
+to polynomial size. The residual promise remains tied to
+the physical sampler. Its computational hardness is open.
+
+\newpage
+\section{The residual experiment}
+Use even $n\ge26$, $M=2n^4+5$, $w=M-3$, $T=M^3$ independent
+attempts, and the \rr{2}{same kernel} with rightmost-first
+products, iid uniform positive Toffolis, independent uniform
+nonwrapping mark $I$, and a compulsory uniform redraw there
+only at label one. Each ordinary attempt holds with probability
+$1/2$ and otherwise redraws at a fresh uniform window of four
+from all quadruples with that product including self.
+Use the binary implementation on $t=n^b$ bits with rounding
+error at most $\delta=2^{-n^2}$ in variation per label.
+Reserve one unused bit $d$. It does not enter either sampler.
+All other bits are indexed by
+\[
+           P_a(j,v),\qquad |j|=h,\quad |v|=t-1-h,
+           \qquad p=2^{-h}.
+\]
+Use the \href{packing.pdf}{deterministic packing theorem}
+for these indexers. The \rr{7}{offset version} also suffices
+when supplied a good table. Use
+$D_a(r)$ also with the idle bit omitted. Put
+\[
+   R_a(v)=D_a(P_a(0^h,v)),\qquad
+   D_0(P_0(j,v))=D_1(P_1(j,v))\quad(j\ne0^h).
+\]
+In each matched pair the two trajectories already agree at
+time $wn$. The prefix condition uses no later randomness.
+The remaining $T-wn$ attempts of each $R_a$ use their
+ordinary independent binary fields, and the output is $(X,I,Y)$.
+
+\begin{proposition}\label{signal}
+For any bounded acceptance function $f$ the exact binary gap
+is $p$ times the gap between $R_0,R_1$ on $f$. An ideal B gap
+$\beta$ therefore gives a residual gap at least
+$(\beta-2\delta)/p$ with the same orientation.
+\end{proposition}
+\begin{proof}
+Expand each binary expectation over the uniform indices
+$j,v$. All terms with $j\ne0^h$ cancel pointwise.
+\end{proof}
+The same identity holds for total variation by taking the
+full signed measure. Thus B and hiding the residual records
+are equivalent at common stretched exponents, allowing a
+decrease of exponent. There is no assertion that a particular
+record reveals its prefix.
+
+\newpage
+\section{A public template with a single unknown circuit}
+Let $q=|v|+3=s-h-1$, $s=t+3$. The problem $\exc$
+receives the entire code of a map on $q$ bits.
+\begin{description}[leftmargin=1em]
+\item[YES.] $A$ is a permutation.
+\item[NO.] $A$ has exactly two preimages on its image. For
+each record $z$ require
+\[
+ \sum_{\substack{(a,v,e_1,e_2)\in\im A\\R_a(v)=z}}
+                        (-1)^{a+e_1 e_2}=0.
+\]
+\end{description}
+This is a fixed promise before the unknown circuit is supplied.
+It still has immediate examples of both types. For a NO
+instance set $e_1=1$ and ignore its original value.
+For worst-case hardness use \pr{3}{the common stretched
+margins} at a fixed polynomial description bound in $n$.
+
+\paragraph{Algorithm.}
+On $s$ input bits parse $(j,d,x)$ with $|x|=q$. Compute
+$A(x)=(b',v,e_1,e_2)$. Form the physical label $a$ and
+physical idle bit $d'$ by
+\[
+       (a,d')=\begin{cases}
+           (b',d)&j=0^h,\\
+           (d,b')&j\ne0^h .
+          \end{cases}
+\]
+Output the full physical string
+\[
+                C_A(j,d,x)=(a,P_a(j,v),d',e_1,e_2)
+\]
+in its specified order. Thus the output position occupied
+by the label of $A$ on the exceptional prefix becomes the
+idle position on the matched prefixes. This operation
+uses the output of $A$ only once.
+
+\paragraph{Multiplicity.}
+Everything after $(j,d,A(x))$ is a permutation. Indeed read
+$a,d'$ and invert $P_a$ to recover $j,v$, then undo the
+specified swap. Consequently the output multiplicities
+are exactly those of $A$ duplicated $2^{h+1}$ times.
+There is no need to evaluate an inverse of $A$.
+
+\newpage
+\section{The signed count and the two directions}
+For each $j\ne0^h$ and each $(b',v,e_1,e_2)$ in the image
+of $A$, both values of $d$ occur. Their terminal records
+agree by the matching property. Their signs are opposite.
+Both image points are distinct and each is counted once.
+The total signed count is therefore zero at each record
+even before summing over $j\ne0^h$. At $j=0^h$ the signed
+count is twice the corresponding residual count because
+$d$ is idle.
+
+\begin{theorem}\label{template}
+The template $C_A$ is a permutation if and only if $A$ is
+a permutation. It is an exact balanced double if and only
+if $A$ is an exact balanced double for $\exc$. Deciding
+the two cases with the complete template and a fixed
+designated subcircuit for $A$ is equivalent to $\exc$
+with one call and identical success.
+\end{theorem}
+\begin{proof}
+Use the multiplicity computation and the signed count above.
+In one direction construct $C_A$ and call the proposed solver.
+In the other read $A$ from the code and use a solver for
+$\exc$. The designated location is only needed for the latter.
+In particular, hardness for $\exc$ suffices for the unrestricted
+original public decision.
+\end{proof}
+
+\paragraph{Quantifiers and the iO route.}
+The \href[page=3]{packing.pdf}{cover and exchange algorithm}
+computes the prefix and both reindexings uniformly. It uses
+only the width and the public sampler conventions. Thus no
+advice for the indexing is needed even though the hardness
+comparison allows it. At a fixed polynomial bound on $A$ one
+fixed polynomial bound accommodates all the resulting $C_A$.
+If $\exc$ is hard, then the original public decision is hard
+and \pnote{4}{the one-call theorem} gives B. Alternatively
+an ideal B gap $\beta$ directly solves $\exc$ with worst-case
+margin at least $(\beta-2\delta)/(12p)-2^{-n^2}$ by
+Proposition~\ref{signal} and the same centering argument.
+Only afterward would one use the \compiler\ implication.
+The reduction proves no lower bound for $\exc$.
+
+\newpage
+\section{Other decisions on the same small domain}
+The construction is also compatible with the
+\href{images.pdf}{complementary Disjoint Images problem}.
+Let $U_0,U_1,V$ be injections on $q-1$ bits with $q$-bit
+outputs, the first two partitioning all strings, $\im U_0$
+balanced for the residual experiment and $\im V=\im U_i$.
+For any of these maps $U$ define $L(U)$ on $(j,d,x')$ by
+using $U(x')$ in the same algorithm. Its input length is
+$s-1$. Then $L(U_0),L(U_1)$ partition the physical universe,
+$\im L(U_0)$ is balanced, and
+$\im L(V)=\im L(U_i)$. This proves the same reduction for
+the three-code problem. A reordering of the last enumerator
+simply acts on $x'$ while fixing $j,d$.
+
+\paragraph{A fixed hidden bit.}
+For a permutation $F(b,x')=U_b(x')$, the map with two
+branches $L(U_b)$ is a permutation. Its unknown inverse bit
+on a uniform physical string is exactly the corresponding
+inverse bit for $F$ on a uniform residual string.
+Indeed after undoing the public outer permutation the
+data are $(j,d,U_b(x'))$. The two extra fields are
+independent uniform. Thus bit prediction on the two
+distributions is equivalent with identical success.
+
+\paragraph{An obstruction to a shortcut.}
+The original unrestricted balance condition requires a
+cancellation \emph{after} summing over prefixes. It need
+not hold within the exceptional prefix. Also an arbitrary
+permutation on the full domain can mix the inputs of
+different prefixes. Restricting it cannot simply give an
+instance of $\exc$. The equivalence on page 4 is for the
+specified template. Proving that some original hard public
+family must survive this restriction would require another
+argument. Even a small inverse-polynomial exceptional mass
+can support the entire computational question.
+
+\status{First remaining lemma}
+Prove a lower bound for a natural family of ordinary
+residual programs, or construct complementary residual
+enumerations and an independently hard search presentation
+as in the \href[page=6]{paths.pdf}{two-move reduction}. The structural
+work here makes the balance equality automatic outside
+that domain. It leaves every residual count to be proved.
+\end{document}

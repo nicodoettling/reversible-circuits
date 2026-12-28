@@ -1,0 +1,568 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Short paths, common outputs and proof complexity}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\SZK}{\mathsf{SZK}}
+\newcommand{\SD}{\mathsf{SD}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\hi}{\mathsf{far}}
+\newcommand{\lo}{\mathsf{close}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\orac}[2]{\href[page=#1]{oracle.pdf}{#2}}
+\newcommand{\ww}[2]{\href[page=#1]{lossy.pdf}{#2}}
+\newcommand{\sv}[2]{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=#1}{#2}}
+\newcommand{\nm}[2]{\href[page=#1]{names.pdf}{#2}}
+\newcommand{\distB}{\Delta}
+\newcommand{\bal}{\mathsf{A}}
+\newcommand{\im}{\operatorname{im}}
+
+\newcommand{\witness}[2]{\href[page=#1]{witness.pdf}{#2}}
+\newcommand{\ep}[2]{\href[page=#1]{endpoint.pdf}{#2}}
+\newcommand{\guard}[2]{\early{proof}{#1}{#2}}
+\newcommand{\imcap}{\mathsf{Common}}
+\newcommand{\good}{\mathsf{good}}
+\newcommand{\Hard}{\mathsf{Hard}}
+\newcommand{\Dis}{\mathsf{Dis}}
+\newcommand{\erase}{\mathsf{Erase}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A proof problem on the actual random samples\par}
+{\large What it means for a message to have another explanation\par}
+
+\status{Result for review}
+Use the two explicit samplers of the
+\witness{1}{witness encryption note}. Here the comparison
+has no cryptographic premise. In particular it does not
+assume hiding of the initial redraw.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+A bounded Extended Frege refutation ensures that
+\emph{almost every ordinary sample} is also a possible
+output with the other message. This holds separately
+for every qualified starting word. A single shared output
+gives a polynomial-size refutation. If the formula is
+satisfiable the supports are disjoint.
+
+Deciding existence of a common output versus disagreement
+of the compact permutations is polynomially equivalent
+to the Extended Frege canonical pair, using the project's
+guarded construction. Replacing the existence question
+by the question on a single fresh ordinary output
+preserves the worst-case decision complexity.
+}}
+\end{center}
+
+This identifies a proof problem in which the public
+random part can be drawn from the actual stationary
+experiment. The formula or compact pair remains a
+worst-case input. A common output may have very different
+probabilities under the two messages. The support theorem
+does not estimate the advantage of an arbitrary B test.
+
+\paragraph{A second consequence.}
+If one has a sufficiently hard contradiction in the
+specified proof system, B is equivalent to an explicit
+average-case distance question on \emph{equal} permutations.
+The near distribution can be exactly the original iid word
+and its ordinary terminal. No time shift or auxiliary
+hardness of SAT for Boolean circuits is necessary.
+The reverse implication uses the fixed-square theorem
+for the unmarked version.
+
+\newpage
+\section{Distributions, including rare choices}
+Use ordinary positive Toffolis on even $n\ge26$ wires.
+Controls form an unordered pair of distinct wires and
+the target is different. Products act rightmost first.
+Let $M=2n^4+5$, $T=M^3$ and $w=M-3$.
+The kernel $K$ holds with probability $1/2$ and otherwise
+uses a uniform one of the $w$ nonwrapping four-slot
+windows. Replace the window uniformly at its full product,
+including self. Write $R_i$ for the compulsory redraw,
+$P=K^T$ and $\dist$ for the shortest four-slot path
+length at length $M$, infinite when disconnected.
+
+In the original B game $X$ is uniform iid, $I$ uniform on
+$[w]$ independently, and $Y$ has law $P$ or $R_I P$
+from $X$. Reveal $(X,I,Y)$. B requires some
+common $\gamma>0$ giving absolute gap at most
+$2^{-n^\gamma}$ at each polynomial size eventually
+at every even width. Use nonuniform classical randomized
+circuits.
+
+\paragraph{Compact words.}
+Take positive words $U,V$ of common length
+$1\le m\le\sqrt n$ on the $n$ wires. Message zero
+uses the ordinary start $X$ and the ordinary terminal $Y$.
+For message one draw $Z$ by $R_I(X)$ then delete
+$m$ selected adjacent equal pairs giving $L$. Start
+the same $T$ attempts at $UV^{-1}L$. The selected
+positions are the first $m$ equal pairs in the
+alignment $(1,2),(3,4),\ldots$ outside the mark.
+Use the \witness{2}{specified fallback} when needed.
+
+One may instead omit the mark and redraw, set $Z=X$,
+and use the \witness{9}{selection based on target names}.
+For both versions a public start is called qualified
+when selection succeeds on the visible word. This includes
+the fallback word. Every qualified start occurs with
+positive probability. When discussing support, use exact
+finite choices or a finite-bit implementation with
+all legal choices represented. For example reduce a
+sufficiently long random integer modulo the desired range,
+making the total error at most $2^{-n^2}$ and keeping
+the independent fair hold coins exact.
+\newpage
+\section{From paths to mass inside the other support}
+Put $A=UV^{-1}L$. Write $Q_0,Q_1$ for the two laws.
+A history comprises all the legal choices explaining a
+sample, including redraws and holds. It is polynomial
+length in $n$. We can produce a history with specified
+choices by using the ranks of the chosen legal alternatives.
+In particular, on a qualified public $X$ we can always
+use the initial draw $X$ itself.
+
+\begin{lemma}\label{overlap}
+Suppose $U,V$ are joined by $H$ four-slot edits
+at length $m$. Let
+\[
+           a=1+4m(M+m+1)+H.
+\]
+For every qualified start and every legal initial redraw,
+$\dist(X,A)\le a$. If $a\le T/4$ then on every such
+start, for $b=0,1$,
+\[
+   \Pr_{Y\mid b}\,[\,Y\ \text{is possible with bit }1-b
+                   \text{ at the same start}\,]
+                \ \ge\ 1-\exp(-T/16).
+\]
+In fact every ordinary sample with a history using at most
+$T-a$ nonholds has the required second explanation.
+\end{lemma}
+\begin{proof}
+Use at most one edit for the redraw. Slide the selected
+pairs to the front, recolor them and expand them to
+$VV^{-1}$ by reversing successive contractions of its
+central equal pairs. Then change its first half to $U$.
+The \witness{6}{slide construction} costs at most
+$mM+m+m^2$ before the last $H$ edits. The word length
+is always $M$, so even a move at a boundary has a
+containing four-window.
+
+For message zero, choose the identity redraw on the other
+arm. Undo the constructed path and append the nonholds
+in the given history. For message one use the actual
+redraw, follow the path forward and append the nonholds.
+Fill unused attempts with holds. A binomial$(T,1/2)$
+count of holds is below $T/4$ with probability at
+most $\exp(-T/16)$. The proof conditions on the entire
+start, including the redraw in the second direction.
+\end{proof}
+\newpage
+\paragraph{A warning about the conclusion.}
+These inequalities bound $Q_b(\supp Q_{1-b})$.
+They do not lower bound $\sum_z\min(Q_0(z),Q_1(z))$.
+For example probabilities $(1-\epsilon,\epsilon)$
+and $(\epsilon,1-\epsilon)$ on two points have full
+common support for $0<\epsilon<1/2$, and their variation
+distance approaches one. We have specified the
+second tapes constructively when given the original
+history and a path. There is no assertion of a coupling
+preserving the mass of those tapes.
+
+\section{One intersection gives a short refutation}
+\begin{lemma}\label{cross}
+A single common output, with its two histories, gives
+in polynomial time a path from $VQ$ to $UQ$ of length at
+most $2T+1+4m(M+m+1)$ for some common $Q$.
+More generally, on the second arm a path of length $D$
+from $X$ to $Y$ gives such a path of length at most
+$T+D+1+4m(M+m+1)$.
+\end{lemma}
+\begin{proof}
+Use the second history to obtain $Z,L$ and the path
+from $UV^{-1}L$ to $Y$. There is an explicit path
+from $X$ to $VV^{-1}L$ by the construction before
+the $H$ edits in Lemma~\ref{overlap}. Go backwards
+along this path, use the path from $X$ to $Y$, and
+reverse the second history. Set $Q=V^{-1}L$.
+A first history gives $D\le T$. All the joins are
+literal words of length $M$. The choice of fallback
+in one or both histories is immaterial.
+\end{proof}
+
+\paragraph{General extraction.}
+For arbitrary $U,V$ this path gives an Extended Frege
+refutation of the bounded gate equations asserting
+$U(u)\ne V(u)$ for some state. Evaluate the path on
+$Q^{-1}(u)$ and cancel $Q$ at both ends. Intermediate
+gates are named by extensions. Each four-slot edit
+has a bounded truth-table verification on at most
+24 wires. The \ep{6}{endpoint extraction} describes
+the local propagation. Alternatively, keep the same
+common suffix in the endpoint decision with the
+slightly larger length budget.
+\newpage
+\paragraph{Specific extraction for a source formula.}
+We use the \guard{3}{guarded construction} for a conjunction
+$C$ of bounded truth tables with at most four variables
+per table and unary input and refutation budget $s$.
+In the local calculus, refutations use fresh extensions
+by binary gates and bounded truth-table consequences
+with at most 128 premises and variables per inference.
+This is the \ep{3}{Extended Frege convention} of
+the earlier comparison. Write $\EF(C)$ for minimum
+local refutation size, infinite if satisfiable.
+
+Use $U=W(C,s)$ and let $V$ be the equal-pair word
+in that construction. They have common even length
+$\poly(s)$, use $\poly(s)$ wires and are produced in
+polynomial time independently of any proof.
+The action of $U$ is the single toggle
+\[
+    j\ \gets\ j+i\,\sigma\tau C(x)
+                              \prod_{\nu=1}^s(1+z_\nu).
+\]
+Every other wire is restored. The guarded construction
+provides a polynomial-time translation from a refutation
+of size at most $s$ to a path of length at most $h(s)$
+for a fixed polynomial $h$. Conversely the
+\guard{6}{common-suffix extraction} turns any path
+between $VQ$ and $UQ$ into a local refutation of $C$
+with polynomial overhead in the width, total length,
+path length and $s$. It permits additional wires and
+edits across the join. We take these two project
+theorems as inputs.
+
+\begin{corollary}\label{three}
+There are fixed integers $d,e$ such that at every
+sufficiently large even $n\ge s^d$ the following hold
+for these two words.
+\begin{enumerate}
+\item $\EF(C)\le s$ implies Lemma~\ref{overlap} with
+$a\le T/4$. For every qualified start the terminal
+$Y=X$ is possible under both messages.
+\item One common output implies $\EF(C)\le n^e$.
+\item For satisfiable $C$ there is a state of disagreement.
+A satisfying assignment gives such a state and the
+two supports are disjoint.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Choose $d$ to fit the width, $m$ and $h(s)$ constraints.
+For the first part, all holds suffice on arm zero and
+the reverse path works on arm one. Use Lemma~\ref{cross}
+and extraction for the second. For the last part set
+the selectors and source to one and all guards to zero.
+Disjointness follows from $YX^{-1}$ being $\id$ on
+one arm and $UV^{-1}$ on the other.
+\end{proof}
+\newpage
+\section{Exactly which decision is complete?}
+Use the following two disjoint NP sets, indexed by
+even $n$ in unary and the compact words.
+\[
+ \begin{array}{ll}
+ \imcap &\text{some public output has both histories},\\
+ \Dis   &\text{the two compact permutations disagree}.
+ \end{array}
+\]
+The NP witness on the second side is one physical state.
+One may also include a prescribed qualified start,
+requiring $Y=X$ in the first side.
+
+\begin{theorem}\label{canonical}
+Under the guarded construction both versions are
+polynomially equivalent to the canonical pair for
+Extended Frege. This holds for separation by deterministic
+algorithms, bounded-error algorithms and the
+\ep{3}{eventual stretched worst-case margin lower bound}.
+The latter uses a common positive exponent and
+nonuniform polynomial-size randomized circuits.
+\end{theorem}
+\begin{proof}
+Corollary~\ref{three} gives the forward map. A fixed
+constant word and the first mark if needed suffice
+in the prescribed version. Conversely take gate
+equations for the disagreement on a common symbolic
+input, with unary refutation budget a sufficiently
+large fixed polynomial in $n$. Lemma~\ref{cross}
+and general extraction give the refutation.
+A witness of disagreement gives a satisfying assignment.
+These are maps of instances independent of witnesses.
+The chosen budget and width can each be any sufficiently
+large value above the required polynomial. To use
+a solver on a sequence of good target lengths $t$,
+use source lengths $\lfloor t^{1/D}\rfloor$, rounded
+down to even if needed, for $D$ sufficiently large.
+If the desired source lower bound uses exponent $\eta$,
+a target solver with margin $2^{-t^\xi}$ for
+$D\xi<\eta$ suffices eventually. This is the
+\ep{7}{padding argument} with both inputs unary.
+\end{proof}
+
+\paragraph{The quantifier on the start.}
+The prescribed-start lower reduction works for
+\emph{each} qualified start. A public word, even one
+of iid appearance, can be chosen before seeing $C$.
+The input to the decision still includes the compact
+words. Dropping them would change the problem.
+\newpage
+\section{One actual sample}
+For an ordinary output $z$ with public $U,V$, ask
+whether it has a second history, versus a state of
+disagreement of $U,V$. For the worst-case version,
+require $z$ to have a first history as well.
+This restriction is itself a pair of disjoint NP sets
+and the proof of Theorem~\ref{canonical} works verbatim.
+
+For the mixed quantifiers, require the following
+worst-case guarantee on the compact inputs
+\[
+  \begin{array}{ll}
+    0 & U,V\text{ have a path at their length with }
+                1+4m(M+m+1)+H\le T/4,\\
+    1 & U,V\text{ differ on some input}.
+  \end{array}
+\]
+Give the algorithm $(U,V,z)$ for one fresh ordinary
+$z$, sampled as on arm zero. Measure success on
+predicting the compact side, with probability over $z$
+and algorithm coins, separately for every promised pair.
+One may instead measure prediction of membership of
+$z$ in the other support, exchanging labels. The
+scores differ by at most $\exp(-T/16)$ by
+Lemma~\ref{overlap}. One may even omit the fallback
+on the first arm, charging another $\exp(-\Omega(n))$
+for unqualified words.
+
+\begin{corollary}\label{mixed}
+Bounded-error separation of the canonical pair is
+equivalent to bounded-error prediction in this mixed
+experiment. The same holds for the eventual stretched
+worst-case margin lower bound.
+\end{corollary}
+\begin{proof}
+A canonical separator can ignore $z$ and use the
+refutation of disagreement provided by the compact
+path. Conversely apply the predictor to the guarded
+words and sample $z$ independently. Its distribution
+is independent of the formula at fixed format. A
+negligible error change is absorbed by amplification
+for bounded error or by taking a smaller target
+exponent as in Theorem~\ref{canonical}. Rank errors
+are smaller than these margins.
+\end{proof}
+
+This is a completeness statement for a decision with
+additional random data. The data are generated without
+a proof. The task does not become an ordinary average-case
+problem over the formulas by this transformation.
+\newpage
+\section{A corresponding search reduction}
+\begin{proposition}\label{search}
+Suppose an algorithm given guarded $U,V$ and a fresh
+ordinary output finds any second history with probability
+at least $1/p(n)$ for every $C$ with $\EF(C)\le s$,
+for a fixed polynomial $p$. One can find an Extended
+Frege refutation of size $\poly(s)$ on each such
+instance in randomized polynomial time with high
+probability. The implication still holds if the algorithm
+also receives the entire first history, or if it instead
+produces a path from $Y$ to some admissible $UV^{-1}L$
+of polynomially bounded length with the data specifying
+the initial redraw and deletion.
+\end{proposition}
+\begin{proof}
+Use a polynomially padded even width as above.
+Generate the ordinary sample with its history.
+Verify every proposed answer. On success
+Lemma~\ref{cross} with the returned leg and the
+recorded first history gives an extractable path.
+Use the guarded extraction. Independent repetitions
+give failure at most $\exp(-r/p(n))$ after $r$
+trials. The verification is deterministic so incorrect
+refutations need never be reported. Nonuniform
+algorithms give the corresponding nonuniform conclusion.
+\end{proof}
+
+\paragraph{What a converse would need.}
+Given a refutation within the \emph{specified} budget
+and the first history, Lemma~\ref{overlap} produces a
+second history except at the binomial tail. A procedure
+returning longer refutations need not fit the $s$
+preallocated extensions and length. If the history is
+also withheld, one may have to recover some path to
+the observed terminal in addition. Thus we assert
+neither an unconditional equivalence for search nor
+a reduction of this search task to prediction of the
+message. A second history on the first arm does not
+reveal which history was sampled.
+
+\paragraph{The canonical-pair literature.}
+For the definition of the canonical pair see
+\href{https://users.math.cas.cz/~pudlak/can.pdf\#page=1}
+{Pudl\'ak, Section 1}. Deterministic polynomial-time
+separability of that pair is the weak automatizability
+condition in
+\href{https://eccc.weizmann.ac.il/report/2013/092/download/\#page=9}
+{Section 1.3 of ECCC TR13-092}. This convention does
+not specify a stretched randomized margin.
+\newpage
+\section{A distance problem equivalent to B}
+\paragraph{Choose the compact words.}
+Use the guarded construction with the additional
+space reserve of the
+\guard{12}{connectivity argument}. It allows
+a path for every unsatisfiable conjunction of bounded
+tables by expanding all assignments. The path length
+is at most $2^{\poly(s)}$ because each expansion and
+rebalance costs polynomial work at each of at most
+exponentially many nodes, including the simulation
+at fixed length. Alternatively erase loops in the
+finite state space of padded compact lists.
+Reserve sufficient space from the start. The
+short-path and extraction guarantees still hold.
+We use this separate project input only from here on.
+
+Let $D_n\ge2T$ be any fixed polynomially bounded
+integer threshold. Fix a positive rational $\kappa$
+sufficiently small and $s=\lfloor n^\kappa\rfloor$.
+At width $n$, suppose $C_n$ is an unsatisfiable
+instance of budget $s$ with
+\[
+                         \EF(C_n)>n^e
+\]
+for a sufficiently large fixed $e$.
+This premise is quantitative and independent of B.
+Choose $e$ to dominate the extraction cost on paths
+of length at most $T+D_n+1+4m(M+m+1)$.
+A suitable family need not be uniformly computable.
+Use public advice if necessary.
+
+\paragraph{The two distributions.}
+Use the unmarked selection rule of the
+\witness{9}{two-word construction}. In the near law
+use iid $X$ without fallback, and $Y$ after $T$
+ordinary attempts from $X$. In the far law use the
+same rule as in the construction, including fallback
+when needed. Supply only $X,Y$. The compact inputs,
+which are fixed at that width, can be given as advice
+in either case.
+\begin{itemize}
+\item Every near pair has distance at most $T$.
+\item Every far pair has distance greater than $D_n$
+and finite. Both words compute the same permutation.
+\end{itemize}
+The distance lower bound is Lemma~\ref{cross} by
+contraposition. Finiteness follows from connectivity
+and the slide construction. The near law is exact
+in the ideal finite-choice convention. There is no
+conditioning of near samples, cap, extra lag or
+hidden cut.
+\newpage
+\begin{theorem}\label{dist}
+For any such family at every sufficiently large even
+width, stretched hiding of these two specified laws
+implies B under the fixed-square theorem. Conversely
+if B holds then at every sufficiently small fixed
+$\kappa>0$ these laws have stretched hiding whenever
+the family exists. Both statements are uniform over
+the permitted choice of the formula at each width.
+\end{theorem}
+\begin{proof}
+Changing the near fallback costs at most
+$\exp(-\Omega(n))$. The
+\witness{10}{unmarked reverse theorem} needs only
+$m\ge1$ and the selection rule. Thus the reverse
+direction does not need the proof lower bound at all.
+For the forward implication take $\kappa$ small enough
+that $m$ and $\log_2(H+1)$ are bounded by $n^\alpha$
+for a rational $\alpha<\min(1/2,\gamma)$, where
+$\gamma$ witnesses B. This is possible by the
+polynomial length and exponential path bounds.
+Use the \witness{7}{upper estimate and its exponents}.
+The proof lower bound ensures the stated distance
+promise only.
+\end{proof}
+
+\paragraph{Precisely equivalent quantifiers.}
+For a formulation independent of the value of
+$\gamma$, assume availability of the indicated
+hard contradictions at all sufficiently small
+fixed rational powers, eventually at every even
+width. Under that premise B is equivalent to existence
+of one such power and family with stretched hiding.
+Equivalently all sufficiently small fixed powers work
+for every such family, allowing the exponent to shrink.
+If the hardness premise holds on a subsequence only,
+the converse only controls that subsequence.
+The \guard{12}{earlier robust separation} explains
+the difference between all lengths and polynomial
+intervals under weaker hypotheses.
+
+\paragraph{What this adds.}
+The \guard{13}{earlier planted comparison}
+gives a way of obtaining close and distant equivalent
+inputs from an external indistinguishability hypothesis.
+Here the near law is exactly ordinary and the
+\emph{decision advantage in either direction} is
+calibrated against original B. On the distant arm
+there is no short path at all, so verifying any path
+returned on near samples also distinguishes. The
+converse from failure of path recovery to decision
+hardness remains open.
+\end{document}

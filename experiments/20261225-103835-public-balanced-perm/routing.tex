@@ -1,0 +1,360 @@
+\input{preamble}
+\newcommand{\shorttitle}{Public routing networks with balanced images}
+\newcommand{\NC}{\mathsf{NC}^1}
+\newcommand{\AC}{\mathsf{AC}^0}
+\newcommand{\LS}{\mathsf{L}}
+\newcommand{\Sym}{\mathfrak S}
+\newcommand{\bh}[1]{\href{https://people.cs.umass.edu/~barring/publications/bwbp.pdf\#page=3}{#1}}
+\newcommand{\hc}[1]{\href{https://people.kth.se/~johanh/paritycorr.pdf\#page=4}{#1}}
+\begin{document}
+\heading{An unconditional public-code benchmark}{Uniform random layers, worst-case reductions and a sharp limitation}
+
+Use $n$ independent uniform permutations of $w$ wires, one
+per layer, with $w=6$ or $w=n$ even. Publish the entire
+circuit implementing these layers followed by a fixed
+change of output coordinates. Each instance is a permutation
+or an exact two-to-one map with the required signed balance
+for the \pr{2}{original Toffoli walk}. Each answer occurs
+with probability $1/2$. All NO instances have the same image.
+
+\boxnote{\textbf{Results for this family.}
+\begin{enumerate}
+\item A test of the public descriptions on iid uniform
+layers with success $1/2+\epsilon$ gives the same success
+on \emph{every} network of that length and width. One
+call suffices. For fixed random coins, every new description
+bit depends on at most one old layer.
+\item With six wires the decision is complete for nonuniform
+$\NC$ under projections. With $n$ wires it is complete for
+deterministic logspace under logspace reductions. We give
+a projection construction for the variable-width lower bound.
+\item For every fixed depth $d\ge2$ and size $S\ge2$,
+randomized unbounded-fan-in AND/OR/NOT tests on the
+\emph{whole code} have average success at most
+\[
+           1/2+2^{-\Omega_d(n/(\log(2S))^{d-1})}.
+\]
+\end{enumerate}}
+
+\status{Limitation}
+An ordinary solver follows one wire and decides perfectly.
+This result rules out shallow syntactic tests even at
+stretched precision for polynomial size. It cannot give B.
+The obstruction is visible in the exact upper bound. The
+interesting next step is to hide which of two images a
+point belongs to while retaining the randomization.
+
+\newpage
+\section{An actual balanced image with two efficient orders}
+At even $n\ge26$ use the \pr{2}{original binary sampler},
+$t=n^b$, $s=t+3$, $\sigma=(-1)^{a+e_1e_2}$ and
+$z=D_a(r)$. Start from $2n^4+5=M$ independent uniform
+positive Toffolis with distinct wires and rightmost-first
+products. Choose a uniform independent nonwrapping window
+of four. At label one first redraw there uniformly with
+the old product. In either case run $M^3$ independent
+attempts, holding with probability $1/2$ and otherwise
+redrawing uniformly, including self, at a new uniform
+window. Both ordered lists and the mark are in the record.
+
+Use the \href{transport.pdf}{polynomial-time bijection $U$}
+on the $t$ tape bits. Define $P_0=\id$, $P_1=U$ and set
+$h(r)=0$ when $D_0(r)=D_1(U(r))$, and $h(r)=1$ otherwise.
+This predicate is efficiently computable and is zero on
+a $1-O(n^{-1/2})$ fraction of strings. Even the elementary
+choice $U=\id$ works for balance alone. Put
+\[
+    F(b,a,r,e_2)=(a,P_a(r), b\oplus h(r),e_2).
+\]
+This is a fixed permutation of $s$ bits. Its inverse
+recovers $a$ and $r$ before reading $b$. For $b=0$ and
+$h=0$ the two labels have identical records and opposite
+signs for each $r,e_2$. For $b=0$ and $h=1$ the two
+values of $e_2$ have opposite signs for each $a,r$.
+The image of $F_0=F(0,\cdot)$ is therefore exactly balanced,
+including every modular remainder. Almost all the indicated
+pairs cancel across labels.
+
+The rest of the proof works for \emph{any} fixed
+permutation $F$ with that image condition. The simple
+explicit choice above is independent of every random
+routing layer. No advice predicting a physical sign
+or estimating any transition probability is required.
+
+\newpage
+\section{The complete public circuit}
+Let $H=\{1,\ldots,w/2\}$ where $w$ is even. Each layer
+$g_j\in\Sym_w$ sends the bit on wire $i$ to wire $g_j(i)$.
+The chronological product is $g_n\circ\cdots\circ g_1$.
+On input $(b,x)$, $|x|=s-1$, put $b$ on wire 1 and
+zero on the other $w-1$ wires. Apply all the layers.
+Take the XOR $d$ of the wires of $H$, discard the
+other work bits, and return $F(d,x)$. This is an ordinary
+length-preserving Boolean map. Internal constants and an
+output projection are part of the description. A circuit
+of reversible gates with every wire retained would always
+be a permutation.
+
+Fix a common layout. A layer can be given by all its
+one-hot entries, using AND and OR gates to route each
+wire, or by the source wire number for each output.
+The actual Boolean circuit is printed with a fixed number
+of slots for each layer, without simplifying constants.
+Use the one-hot layout below. The layer bits can be read
+back at fixed offsets. The rest of the code, including
+$F$, is fixed independently of the layers.
+\[
+ C_g(b,x)=
+ \begin{cases}
+     F(b,x),&g_n\cdots g_1(1)\in H,\\
+     F(0,x),&g_n\cdots g_1(1)\notin H.
+ \end{cases}
+\]
+Indeed at most one routed bit can be nonzero. The two
+cases give exactly the promised permutation and double.
+With uniform layers the final position is uniform, hence
+the label is fair.
+
+\paragraph{Description model.}
+The decision is on the promised public template. There is
+no task of checking whether a supplied string belongs to it.
+The upper bounds need read only the public routing constants.
+The lower bounds permit inspection of all gates, auxiliary
+constants and wiring. They do not charge a separate cost
+for fixed advice. An oracle that evaluates the entire
+supplied program as a single gate is outside the shallow
+circuit model.
+
+\newpage
+\section{An exact worst-case to average-case reduction}
+For a worst-case list $g$ choose independent uniform
+$\rho_1,\ldots,\rho_{n-1}\in\Sym_w$, put $\rho_0=\id$,
+and choose $\rho_n$ uniformly within the subgroup
+preserving $H$ and $H^c$ setwise. Replace each layer by
+\[
+                           g'_j=\rho_j g_j\rho_{j-1}^{-1}.
+\]
+Condensed products telescope. The answer is unchanged.
+The first $n-1$ new layers are independent uniform since
+the internal changes of coordinates are in bijection with
+those layers. Independently their total extended to $n$
+layers is uniform among permutations for which the
+\emph{preimage of the half $H$} is the same as for the old
+total. This last statement exposes an important subtlety.
+For $w>2$, leaving the input endpoint unchanged preserves
+more than just the answer.
+
+\paragraph{Randomize the input coordinates too.}
+Instead draw $\rho_0$ independently uniformly in the
+stabilizer of wire 1. Now the total is uniform given exactly
+the answer. Indeed the inverse image of $H$ under the
+total becomes a uniform half-subset containing 1 or avoiding
+1 as appropriate. Conditional on it, the left factor
+$\rho_n$ randomizes both bijections onto $H,H^c$ uniformly.
+The internal layers remain uniform independently of the
+endpoints by the same bijection. This proves that the
+new list is an iid uniform list conditioned just on the
+original answer.
+
+To preserve average \emph{success} on every input, first flip
+a fair bit $c$ and if $c=1$ multiply the last layer on the
+left by a fixed permutation exchanging $H$ and $H^c$.
+Run the above randomization and test. XOR the test's answer
+with $c$. The intermediate label is now fair and the test's
+input has the unconditional product law. Its success on
+each original input equals its average success exactly.
+
+For fixed permutations all new one-hot bits are just old
+one-hot bits or fixed bits. Uniform finite choices can use
+rejection with expected polynomial time. With fixed-length
+fair coins use a cutoff, losing at most $2^{-n^2}$ in success
+by polynomially many trials. All exact identities above use
+the ideal uniform choices.
+
+\newpage
+\section{An unconditional average-case lower bound}
+Let $z_1,\ldots,z_n$ be independent fair bits. Put
+$g_j=\tau^{z_j}$ with a fixed transposition $\tau$
+of 1 and one wire outside $H$. The circuit is a permutation
+exactly at even parity. Apply the two-endpoint
+randomization on page 4. A fair parity makes the resulting
+list exactly iid uniform, without the extra label flip.
+Every bit of its public code is a constant, an input bit
+or its negation when the random masks are fixed. In
+particular, making the description longer with a large
+fixed physical encoder gives no new input-dependent bits.
+
+\begin{theorem}
+The correlation of any depth-$d$ size-$S$ AND/OR/NOT
+test with the correct answer on uniform descriptions is
+at most $2^{-\Omega_d(n/(\log(2S))^{d-1})}$ in absolute
+value. The depth counts AND and OR layers with negations
+at the inputs. The bound also holds with random coins.
+\end{theorem}
+\begin{proof}
+Fix the masks and test coins. Substituting these projected
+description bits gives a circuit of at most the stated
+depth and size for even parity, with constants allowed.
+Use \hc{H\aa stad, \emph{On the Correlation of Parity and
+Small-Depth Circuits}, SIAM J. Comput.\ 43 (2014),
+Corollary 3.2, p.\ 1702}. The theorem there uses uniform
+input bits and correlation equal to twice agreement
+minus one. Complementing the output by De Morgan's law
+gives the other orientation. Average the fixed bounds.
+\end{proof}
+For polynomial $S$ and every fixed depth the success
+excess is at most $2^{-n^\gamma}$ eventually for any
+fixed $\gamma<1$. The argument even permits subexponential
+sizes with sufficiently small exponent at fixed depth.
+
+A separate elementary consequence holds for adaptive layer
+queries. Inspecting fewer than $n$ complete layers gives
+zero advantage under the product law, because conditional
+on the transcript at least one layer remains uniform and
+independent. This is a query statement only. The circuit
+lower bound allows the solver to read every layer.
+
+\newpage
+\section{Six wires and logarithmic depth}
+For fixed width the chronological product can be computed
+by a binary tree of constant-size products. This gives
+$\NC$, meaning polynomial size and $O(\log n)$ depth
+with fan-in two. Conversely the decision is hard for
+nonuniform $\NC$ by projections of the input bits, with
+polynomial padding of the network length.
+
+Use \bh{Barrington, JCSS 38 (1989), Theorems 1 and 2,
+pp.\ 152--153} on width-five permutation branching programs.
+His first theorem yields an instruction list of length
+at most $4^d$ for any depth-$d$ fan-in-two AND/OR circuit
+with negations at the inputs. At each instruction one
+input bit selects one of two permutations. The product
+is identity on one answer and a specified five-cycle on
+the other. This gives projections because after the two
+permutations are fixed every entry of the routing matrix
+is a constant or one literal. If a product convention
+lists the left factor first, reverse the list to apply
+the right factor first.
+
+For clarity, the short group calculation behind the
+theorem is also enough here. The complement of a list
+with possible products $\id,c$ can be obtained by
+multiplying the product by $c^{-1}$ and conjugating
+$c^{-1}$ to the desired cycle. All five-cycles are
+conjugate in $\Sym_5$. Choose two products which are
+the identity when their respective bits are zero and
+five-cycles $a,b$ otherwise. The product $aba^{-1}b^{-1}$
+of the chosen values is identity unless both bits are
+one, in which case it can be a five-cycle. For example
+take $a=(1\,2\,3\,4\,5)$, $b=(1\,3\,5\,4\,2)$.
+This gives AND at cost four times the larger length.
+Complement gives OR. Inverses and conjugations preserve
+the single-bit form.
+
+Embed these five positions among six with the distinguished
+cycle sending wire 1 outside $H$. The identity fixes it.
+Choose which Boolean answer gives the identity by
+complementing if necessary. Pad with identity layers to
+a sufficiently large even $n$. The physical part of the
+code has fixed bits at that width, so this is still a
+projection reduction. The construction is stated in the
+nonuniform setting to avoid additional uniformity assumptions.
+
+\newpage
+\section{Growing width and deterministic logspace}
+Set $w=n$. A deterministic logspace solver stores just
+the layer number, current wire and a scan index. The
+one-hot entries determine the next wire. We give the
+lower bound directly, so no hypothesis about uniform
+branching programs is needed.
+
+\paragraph{A forest with input-controlled edges.}
+Take a deterministic logspace computation on $m$ input
+bits. There are polynomially many configurations. Put
+successive configurations at layers of a polynomial
+time bound, padding halted computations. At the end
+direct each configuration to a fixed accepting or
+rejecting sink. Each nonsink has one outgoing edge to
+a later layer. Its choice depends on at most one input
+bit by the usual read-only input model, and unneeded
+configurations can have any such deterministic rule.
+Layering assures acyclicity. The undirected graph is a
+forest because the earliest vertex of any undirected
+cycle would need two outgoing edges. The starting vertex
+is in the component of the accepting sink exactly on
+acceptance.
+
+Allocate a separate port at each endpoint of each
+\emph{possible} edge, keeping both choices if necessary,
+and one dummy port per vertex. Let $R$ be a fixed
+permutation rotating the ports at each vertex in cyclic
+order. Let $E$ swap the two ports for each selected
+edge and fix all others. Every table entry of $E$ is
+a constant or a literal. For $P=R E$ the cycles correspond
+exactly to the connected components. Indeed $R$ begins
+with one cycle per vertex. Inserting a chosen edge by
+a transposition merges two cycles, since no partial
+forest can already connect its endpoints. This applies
+also to inactive and dummy ports, which remain attached
+to their vertex cycles.
+
+Write $D$ for the number of ports and $s_*,t_*$ for
+dummy ports of the start and accepting sink. Acceptance
+is therefore the OR of the $D$ conditions
+\[
+                       P^j(s_*)=t_*,\qquad 0\le j<D.
+\]
+We next implement this OR as a word of polynomially
+many permutations with literal entries. Simply testing
+one fixed power without controlling the cycle length
+would be insufficient.
+
+\newpage
+\section{An explicit permutation word for the OR}
+Use two fresh wires $a,b$ outside the port set, fixed by
+$P$. Form the commutator of
+\[
+        P^j(s_*\,a)P^{-j}=(P^j(s_*)\,a),
+                           \qquad (t_*\,b).
+\]
+Its value is identity unless $P^j(s_*)=t_*$. In that case
+it is a fixed three-cycle on $t_*,a,b$. Each such word
+has length $O(D)$ since $P$ and its inverse use only
+$R,E$ and their inverses.
+
+As on page 6 we can complement a test yielding either
+identity or one designated three-cycle. Conjugation
+transfers the designated three-cycle to any other one.
+Two three-cycles sharing just one point have a three-cycle
+as commutator, for example $(1\,2\,3)$ and $(1\,4\,5)$.
+Use their commutator for AND and De Morgan for OR.
+A balanced tree of depth $O(\log D)$ over the equality
+tests has polynomial word length, since each level
+increases length by at most a constant factor. Choose
+the final cycle and the orientation so that membership
+of the final wire in $H$ gives acceptance.
+
+Choose the physical width and number of layers equal to
+one sufficiently large even polynomial $n=n(m)$, adding
+unused wires and identity layers. This gives projection
+hardness. For uniform logspace machines a logspace
+transducer can print these descriptions. Enumerate
+configurations, edge choices and ports by polynomial
+indices. Products are emitted as lists, with their factors
+reversed to give the chronological convention. Traverse
+the balanced expression tree by its $O(\log D)$-bit
+branch address, recomputing inversions and the constant
+cycle choices along a path. Conjugating permutations
+may be emitted as separate fixed factors. The fixed
+polynomial-time encoder on page 2 can be printed as a
+logspace-uniform Boolean tableau by iterating over time,
+cell and local rule indices. None of its constants
+depends on the input word. The upper and lower bounds
+give the claimed completeness for this promised family.
+
+\boxnote{These lower bounds concern solving ordinary public
+descriptions. Only the stated restricted solver bounds are
+unconditional. The same template has a polynomial-time
+decision algorithm. Its complexity classification supplies
+no general-purpose cryptographic hardness assumption.}
+\end{document}

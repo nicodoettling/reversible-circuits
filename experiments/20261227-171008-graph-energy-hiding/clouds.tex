@@ -1,0 +1,281 @@
+\input{preamble}
+\newcommand{\shorttitle}{A worst-case graph problem from spreading}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\row}{\mathsf{Row}}
+\newcommand{\kk}{\mathcal K}
+\newcommand{\W}{\mathsf W}
+\begin{document}
+\heading{A worst-case graph problem from spreading}
+{The vertices are actual terminal circuits of equal product}
+
+\status{Main result}
+We give a promise problem on a circuit that samples an edge.
+In the first case almost every row is a bipartite graph. In
+the second case the maximum cut is close to half the edges.
+A useful test for the original marked experiment solves \emph{every}
+promised circuit at typical public parameters. No compiler or
+counting conjecture enters this direction.
+
+\status{What this buys}
+The bipartite instances have a perfect cut even if the two native
+endpoint laws agree exactly. Spreading makes this possible.
+There need be no concentration on any short list of likely terminal
+words. The missing lower bound is for finding structure given the
+sampler description. The partition in the first case is special,
+and the theorem records this dependence.
+
+\section{The experiment and the vertex names}
+Use the original Assumption B. Take even $n\ge26$,
+$d=n\binom{n-1}{2}$, $M=2n^4+5$, $w=M-3$ and $T=M^3$.
+The row $z=(X,I)$ has an iid length-$M$ word of uniform
+positive Toffolis and an independent uniform mark in $[w]$.
+Each gate has a target distinct from two unordered controls.
+Words act rightmost first on every state. At a nonwrapping
+start $i$ a compulsory update $R_i$ redraws all four slots
+uniformly at their old product, including self. An ordinary
+attempt $K$ holds with probability $1/2$ and otherwise applies
+$R_i$ at a fresh uniform start. Define the two laws on terminals
+in row $z$ by
+\[
+        p_{z0}=K^T(X,\cdot),\qquad p_{z1}=(R_I K^T)(X,\cdot).
+\]
+The two initial lists are thus $X$ and a random refill of $X$.
+B bounds $|\E_z (p_{z0}-p_{z1})f_z|$ by $2^{-n^\gamma}$ for some
+common $\gamma>0$ at each polynomial nonuniform Boolean test
+budget eventually at all even widths. Here $f_z(y)=f(X,I,y)$
+takes values in $[0,1]$. The coins of any test can be fixed for
+an oriented gap.
+
+\paragraph{Public lists.}
+Choose $k=n$ and $N=2^k$. For each of the two kinds $b=0,1$
+choose a list of $N$ tapes indexed by $r\in\bits^k$. These same
+lists work in every row. They are specified by polynomially many
+bits as detailed below. Write
+\[
+                 A_{zb}(r)=\text{terminal from row $z$ with tape $(b,r)$}.
+\]
+Sample a fixed start or any other uniform integer using $n^6$ bits
+per draw by equal intervals up to one. For a refill, order its
+product class lexicographically and add a nearly uniform cyclic
+shift to the old index modulo the class size. Thus a fixed
+tape for fixed $I$ is a permutation on all words preserving products,
+and is computable with its inverse in polynomial time.
+There are at most $d^4$ alternatives, checked on at most 24 wires.
+The total variation error from rounding on a fresh tape in
+\emph{each} row is at most $e_n=2^{-n^5}$ eventually.
+
+Use pairwise independent uniform tapes for the $2N$ indices. For
+example take an independent uniform affine function of the $k+1$
+index bits over $\F$ for each tape bit. The collection of functions
+is the public string $F$. For distinct indices the augmented
+vectors with final coordinate one are independent over $\F$.
+Only the list generation uses this randomness. Once published,
+$F$ stays fixed.
+
+\section{Two consequences of one short list}
+Call a row good if all $2N$ terminal words in it are distinct.
+For a Boolean test $f$, write
+\[
+ q_{zb}(f)=N^{-1}\sum_r f_z(A_{zb}(r)),\qquad
+ g_F(f)=\E_z\big(q_{z0}(f)-q_{z1}(f)\big),\qquad
+ g(f)=\E_z(p_{z0}-p_{z1})f_z.
+\]
+
+\begin{lemma}\label{l:two}
+Except for probability $\exp(-\Omega(n^4\ln n))$ in $F$, the
+mass of bad rows is at most $2^{-3n}$. For each fixed $f$
+independent of $F$, except for probability $O(2^{-n/2})$ in $F$,
+\[
+                 |g_F(f)-g(f)|\le 2^{-n/4}.
+\]
+\end{lemma}
+\begin{proof}
+For either $b$ and for any choice of one target per row, the
+probability of hitting that target, averaged over $z$, is
+$n^{-\Omega(M)}$. Use the
+\href{../../papers/transposition_identity_samplers/sections/stationary_targets.tex}
+{manuscript theorem on lists and boundaries with public pads}
+with $m=4$, $p=M-4$, block length $\lfloor n/64\rfloor$,
+say $\epsilon=1/4$ and $\eta=1/2$. The inserted interval is
+at $I$, the public data include all of $X$, and the insertion
+component consists of the product class there. The terminal
+at $T$ in either experiment is covered by the simultaneous
+statement. In particular
+\[
+             \E_z\max_y p_{zb}(y)\le n^{-\Omega(M)}.
+\]
+This inference uses the ability to prescribe a list after seeing
+the whole row. A bound on the marginal probability of a fixed
+terminal before exposing the row would not suffice.
+
+For any two distinct indices the collision probability given the
+row, over $F$, is bounded by the largest atom of the first
+rounded law. Average over rows, take a union bound over
+$\binom{2N}{2}$ pairs and use Markov's inequality at $2^{-3n}$.
+This proves the first assertion. For the second, each index yields
+one bounded quantity after averaging $f_z$ over the row. These
+$2N$ quantities are pairwise independent, each of variance at
+most $1/4$. Thus $g_F$ has variance at most $1/(2N)$ and its
+bias is at most $2e_n$. Chebyshev's inequality gives the claim.
+\end{proof}
+
+The lemma uses two different types of information.
+The first conclusion holds simultaneously for the rows of one
+fixed graph description, with a small exceptional mass.
+The second concerns one test fixed \emph{before} the list.
+An assertion of simultaneous approximation for arbitrary
+tests given $F$ would be much stronger.
+
+\section{A promise on an edge sampler}
+The entire Boolean circuit $C(z,u)$ is input. Given a row and
+a uniform bit tape $u$, it returns two terminal names.
+We randomly orient the resulting edge. Use ordered pairs with
+possible loops and count a loop as uncut. For each row let
+$J_z$ be the resulting symmetric probability matrix.
+Fix $\delta=2^{-n}$ and $\lambda=2^{-3n}$. The promises below
+are mathematical conditions on distributions, with no bound
+on the complexity of the cuts appearing in them.
+
+\begin{description}[leftmargin=18mm,style=nextline]
+\item[YES]
+Except on rows of mass at most $\lambda$, the row is good
+and the graph has the $2N$ listed vertices with uniform vertex
+marginals. Every edge crosses between the two lists. For
+$J_z$ oriented from list 0 to list 1, all real scores
+$g,h$ of uniform mean zero on their respective sides obey
+\[
+        |\E_{\rm edge}g(U)h(V)|
+           \le\delta\sqrt{\E g(U)^2\,\E h(V)^2}.
+\]
+That is, the second singular value of the transition across
+the two sides is at most $\delta$.
+\item[NO]
+For every family of cuts, one per row, the mean cut fraction
+is at most $1/2+\delta$. The sampler may use other vertices.
+\end{description}
+
+On exceptions the edge scores may be arbitrary in $[0,1]$.
+Decode malformed names by a fixed convention.
+The two promises are disjoint since the YES graph has a cut
+of mean value at least $1-\lambda$. Their minimum energy
+densities for antiferromagnetic unit interactions under the
+row and edge laws are at most $-1+2\lambda$ and at least
+$-2\delta$ respectively. All cuts include the row as part of
+the vertex name.
+
+\paragraph{Actual instances under both promises.}
+On the high probability event of Lemma~\ref{l:two}, sample a
+uniform independent index on each side for YES. For NO draw
+the two vertices independently from the equal mixture of
+the same two lists. This uses exactly the same vertex marginals
+in every row, even the bad ones. In NO, any cut with one shore
+of mass $p$ in a row cuts $2p(1-p)\le1/2$. The input may
+implement the distributions in any way within the size bound.
+These particular elementary implementations need not be difficult
+to recognize.
+
+\begin{theorem}\label{t:one}
+Let $f$ be a Boolean test with absolute marked advantage $\beta$.
+For any $F$ satisfying the two conclusions of Lemma~\ref{l:two}
+for this test there is a randomized nonuniform solver of size
+polynomial in $n,|C|,|f|$ with worst-case success on every
+promised $C$ of at least
+\[
+          \boxed{\quad\tfrac12+
+          \tfrac1{32}(\beta-2^{-n/4})_+^2-2\delta.\quad}
+\]
+It uses at most one edge from the input and two independent
+reference vertices from the public lists. There is no estimate of $\beta$.
+\end{theorem}
+\begin{proof}
+Put $p=q_{z0}(f)$, $q=q_{z1}(f)$ and $a=(p+q)/2$ in a row.
+For each vertex $v$ imagine independently drawing a vertex
+$D$ from the equal mixture of the two lists. Use a random spin
+of conditional mean $f_z(v)-f_z(D)$, using a fair spin when
+the difference is zero. Its mean at $v$ is
+$s_z(v)=f_z(v)-a$. This conceptual random cut needs just two
+reference draws on one edge. On a loop use the same spin twice,
+so the loop is never cut. This detail allows the unrestricted
+NO promise, including graphs with heavy loops.
+
+On a good YES row the side means of $s_z$ are
+$(p-q)/2$ and $-(p-q)/2$. The spin product on distinct
+endpoints has expectation $s_z(U)s_z(V)$. By the singular
+value bound, its expectation over the edge differs from
+$-(p-q)^2/4$ by at most $\delta$, since both centered
+second moments are bounded by one. Thus the mean probability
+$c$ of cutting the input edge obeys
+\[
+ c\ \ge\ \tfrac12+R-\delta/2-\lambda\quad\text{in YES},
+ \qquad
+ c\ \le\ \tfrac12+\delta\quad\text{in NO},
+ \qquad
+ R=\tfrac18\E_z(p-q)^2.
+\]
+The NO inequality follows by averaging deterministic cuts.
+Jensen gives $R\ge g_F(f)^2/8$.
+
+To center the decision without knowing $R$, produce a reference
+bit of mean $c_* = 1/2+R$. Draw independent vertices from the
+two lists in a fresh row and compare the two randomized spins
+as above. In this calculation draw the spins independently
+\emph{even on a collision}. Their expectations multiply on
+every row, so the displayed expression for $c_*$ is exact.
+Return YES with probability
+\[
+       \tfrac12+\tfrac12(c-\tfrac12)-\tfrac14(c_*-\tfrac12).
+\]
+Use the input experiment with probability $1/2$, the complemented
+reference experiment with probability $1/4$, and otherwise a
+fair bit. The two cases have success at least
+$1/2+R/4-\delta/2-\lambda/2$, before rounding the new row.
+Drawing the row to error at most $e_n$ suffices. Apply
+Lemma~\ref{l:two}.
+\end{proof}
+
+\section{The lower bound that would suffice}
+\begin{corollary}\label{c:lower}
+Fix a sufficiently large integer $a$ to allow the two sampler
+constructions of size at most $n^a$. Suppose there is $\eta>0$
+such that at each polynomial solver budget, eventually at every
+even $n$, at least $1/10$ of the public $F$ have the following
+property. Every solver of that size, even one chosen after seeing
+$F$, has success below $1/2+2^{-n^\eta}$ on some promised
+circuit of size at most $n^a$. Then B holds.
+\end{corollary}
+\begin{proof}
+At any fixed test budget choose a maximizing test before drawing
+$F$. If the gap exceeds $2^{-n^\gamma}$ for some fixed
+$0<\gamma<\min(1,\eta)$, at all sufficiently large such widths
+Theorem~\ref{t:one} gives success exceeding the claimed threshold
+for all but $O(2^{-n/2})$ of the lists. Its size falls within a
+fixed polynomial budget. This contradicts the assumed fraction.
+\end{proof}
+
+One may replace $1/10$ by any fraction dominating $2^{-n/2}$.
+A lower bound at bounded error for circuits of size $2^{n^\xi}$
+for some $\xi>0$ would also suffice by majority repetition,
+taking $\eta<\xi$. The inverse-polynomial analogue follows by
+the same argument at polynomial size but only addresses
+inverse-polynomial advantages.
+
+\paragraph{One public choice per width.}
+Draw $F_n$ independently for the even widths and then freeze
+them. With probability one the bound of Theorem~\ref{t:one}
+holds eventually for the maximizing test at each polynomial
+budget, since the exceptional probabilities are summable and
+there are countably many integer budgets. This does not give a
+uniform, polynomial-time method of choosing a list good against
+all budgets.
+
+\paragraph{Scope.}
+The public catalogue specifies which two sets supply the
+bipartition. The solver receives the entire edge-sampler circuit.
+A lower bound only for edge samples would not supply the stated
+circuit lower bound. Conversely the reduction never reads the
+implementation except by evaluating it. The restriction on the
+names of the YES vertices remains the link to the original
+experiment. Hardness for arbitrary succinct bipartite graphs
+does not transfer through this theorem.
+\end{document}

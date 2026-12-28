@@ -1,0 +1,437 @@
+\input{preamble}
+\newcommand{\shorttitle}{Spreading and memory in the unmodified walk}
+\newcommand{\en}{\mathcal E}
+\newcommand{\one}{\mathbf1}
+\newcommand{\nodes}{\mathcal A}
+\newcommand{\CL}{\mathcal C}
+\begin{document}
+\heading{A wide endpoint distribution can remember many fair bits}
+{Simultaneous list avoidance and order memory for the original Toffoli walk}
+
+\boxnote{At a common time, even lists of size
+$(n/O(\ln^3 n))^{M-4}$ chosen with the whole initial word
+have exponentially small chance of a hit. Yet one can
+recover almost all of $\Theta(n^2)$ initially fair order
+bits. They are fair even given every initial block product
+and the entire physical rewrite component. A single spare
+pair connects the two orders. The result is at an
+\emph{early} time and the bits are not B's hidden bit.}
+
+\section{Experiment and statement}
+Use even $n\ge26$, $d=n\binom{n-1}{2}$,
+$M=2n^4+5$, $w=M-3$, $T=M^3$.
+A gate adds the product of two distinct controls to
+a third bit over $\mathbb F_2$. Words act rightmost first
+and equality tests the whole cube. Start at an iid uniform
+word $X$ of length $M$, with law $\pi$. The ordinary attempt
+$K$ holds with probability $1/2$ and otherwise applies $R_i$
+at a uniform nonwrapping start in $[w]$. Here $R_i$ samples
+a uniform ordered filling of the four letters with the old
+product, including self. Use either $X$ or an extra compulsory
+$R_I X$ at independent uniform $I$ as time zero of this
+walk. Write $Y_s$ for its successive words. The public mark
+is counted even when unused. Set
+\[
+ b_0=\lfloor n/(\ln n)^3\rfloor,\quad
+ t_0=2\lceil wb_0^2(\ln n)^3\rceil,\quad
+ t_1=\lfloor n^6/\ln n\rfloor .
+\]
+In particular $t_0<t_1<T$ for large $n$.
+
+\begin{theorem}\label{t:main}
+There are polynomial-time maps for selecting and reading
+signs with the following properties.
+\begin{enumerate}
+\item From $X$ produce public locations $Z$ and $k$ sign
+bits. With probability $1-o(1)$ we have $k\ge c n^2$
+for an absolute $c>0$. Given $Z$, the products of the
+successive blocks of $n$ positions of $X$, its shorter
+remainder and its connected component under physical
+four-slot moves, the signs are independent fair bits.
+\item With probability $1-o(1)$ all but $o(k)$ of the
+signs are read correctly from $(Z,Y_s)$ simultaneously
+for \emph{every} $0\le s\le t_1$. This holds in either
+arm, even simultaneously for a coupling of the arms.
+\item For every list $\mathcal L$ fixed before the
+ordinary attempts, allowed to depend on $X,I$ and
+the signs, with
+$\E|\mathcal L|\le (b_0/32)^{M-4}$,
+the probability that any $Y_s$ belongs to the list
+for $t_0\le s\le T$ is at most $e^{-\Omega(M)}$.
+This last part uses the manuscript list theorem.
+\end{enumerate}
+\end{theorem}
+
+The probability in part 3 is for each prescribed list rule.
+Part 2 supplies a single set of good indices across all
+the indicated times. In particular at $t_0$ both
+phenomena hold together. The theorem does not require
+a conjecture on computational hardness.
+
+\section{The local equality and its four-letter windows}
+Use either row of the following table, writing $tab$ for
+target $t$ and controls $a,b$.
+\[
+ \begin{array}{c|rrrr|c}
+       &A&R&B&C&\text{number of permutations fixing }A R B C R\\ \hline
+    1&023&108&045&067&8\\
+    2&034&478&145&246&2
+ \end{array}
+\]
+The two signs correspond to
+\[
+                 +:\ A R B C R,\qquad -:\ R B C R A
+\]
+where $B,C$ may trade places. In both rows $A,B,C$
+commute pairwise. The gate $A$ commutes with $RBR$ and
+with $RCR$, as verified by substitution or the
+\href{signs.py}{truth-column check}. Thus the two orders
+have the same product. The repeated $R$ makes the sign
+visible from the order alone. Changing it by a physical
+path after adjoining a pair is particularly simple.
+Insert $RR$ between $B,C$, move $A$ through $RBR$
+and then $RCR$ by separate four-letter moves, and remove
+the inserted pair. This is a fixed-length path by borrowing
+and returning one pair. A pair anywhere else can be slid
+to the site by $ggu\leftrightarrow ugg$ and its gate
+changed arbitrarily. The \href{signs.jsonl}{literal paths}
+include the slides at the ends. Unchanged neighbors
+complete any shorter substitution to four positions.
+
+Here is the local support fact used in the proof. Call a
+word reduced if no equal pair can be commuted together by
+sliding one copy past intervening gates. Form connected
+groups by joining letters that share a wire.
+\begin{lemma}\label{l:four}
+For a reduced four-letter word using at least seven wires,
+\emph{every} legal four-slot substitute has the same
+partition of its used names into connected groups and
+the same number of letters in each. In particular no new
+name can enter. If a window includes a consecutive part
+of one displayed pattern, with its other letters on
+disjoint names, the pattern's order can only undergo
+commutations, provided the window meets these hypotheses.
+\end{lemma}
+
+\begin{proof}
+A connected group with $m$ gates on $s$ names uses
+$3m-s=m-1+r$ repeated occurrences where $r$ is its
+incidence cycle rank. At most five repeats occur in total.
+Hence each connected group has rank zero or one, rank
+two on at most four letters, or rank three on exactly
+three letters. In particular a pair can have rank at
+most two. Each reduced group uses all its names
+essentially, and the graph joining the output of each
+correction monomial to that monomial's input names
+recovers the connected groups. This follows from
+\href{isolate.pdf}{pinning} and the small comparisons
+in \href{larger.pdf}{Lemma 2 of the sparse preparation
+note}. A separate direct check on all reduced four-letter
+words with at least seven names is in
+\href{sealed.py}{the window audit}.
+
+A substitute cannot have fewer used names, and a
+nonreduced substitute would realize the same function
+with at most two letters, on at most six names.
+Thus it satisfies the same hypotheses. The only possible
+difference of connected lengths is on four names, with
+two versus three letters. There cannot be two such
+ambiguous factors with one at the longer length in a
+four-letter word. The total length therefore fixes each
+length. This proves the first assertion.
+
+In the table each consecutive proper segment of at most
+three letters is a tree. It is fixed up to commuting by
+the pinning argument. A segment of length four occupies
+the entire window. The independent
+\href{sealed.jsonl}{two-plus-two check} on all 16 such
+windows, including the two orders of $B,C$, found exactly
+the two commuting variants of each. To see the coverage,
+each name used only once is essential. For a singleton
+target choose enabling inputs at the gate using the
+bijection of the preceding computation. For a singleton
+control start with ones just at its control pair. That
+gate is first to fire. Returning to the original input
+would require the same pair on the last firing too.
+Turning off that singleton instead freezes the word.
+Thus for $r_0$ essential names there are at most
+$\lfloor(12-r_0)/2\rfloor$ additional names.
+On this enlarged alphabet the earlier
+\href{../20261226-192101-spreading-and-hiding/island.py}{literal
+enumerator} tries both initial gates and looks up every
+ordered pair completing the product, checking truth
+columns for every hit. No paths or reserve assumptions
+are used in this verification.
+\end{proof}
+
+
+\section{An unconditional obstruction inside blocks}
+The bits in the table are precisely the two exceptions
+of the \href{larger.pdf}{growing-block result}. Within a
+block with a single such connected group and all other
+groups of rank zero or one, its sign is invariant under
+\emph{every} path of four-slot moves confined to that block.
+
+Indeed any four consecutive members of the block have
+at most five repeated wire occurrences. The part from
+the exceptional group contributes at most its length plus
+one, the other groups at most their lengths. There is
+no commuting cancellation because the two $R$'s have both
+intervening noncommuting letters when present together.
+Apply Lemma~\ref{l:four} to the window. The other groups'
+connected parts are also of rank at most one, so they
+change only by commuting. Thus the original description
+of the block still applies after every step. Induction
+proves the invariance, with no restriction on the
+substitute words other than the physical update itself.
+
+For example, consider rule II of the growing-block note
+on independent blocks of lengths $h$ between $b$ and $2b$,
+$n^{1/2+\epsilon}\le b\le n^{3/5-\lambda}$ for fixed
+$\epsilon,\lambda>0$ with nonempty range. In one block
+the probability of a displayed group is
+\begin{equation}\label{eq:prob}
+        (1+o(1))\binom h5\,\frac{(5/4)(n)_9}{d^5}
+                \sim \frac{h^5}{3n^6} ,
+\end{equation}
+where $(n)_9$ is a falling factorial.
+For a fixed five positions the two signed orders of
+the two rows give $2(1/8+1/2)(n)_9$ labeled words.
+The swaps of $B,C$ are already included by relabeling.
+The stabilizers permute twin controls. The signs are
+disjoint since the repeated gate has different
+positions, and the two types have different target
+multiplicities. This count is checked independently by
+\href{signs.jsonl}{all permutations of the nine names}.
+The other letters avoid these nine names with probability
+$1-o(1)$ and have groups of the required sizes and ranks
+at most one with probability $1-o(1)$ by the per-block
+bounds there. Accepted witnesses are unique per block.
+The conditioning probability of that block tends to one.
+This proves \eqref{eq:prob}.
+
+By independence a typical draw therefore has
+$\Theta(b^4/n^2)$ such blocks, with failure probability
+$e^{-\Omega(b^4/n^2)}$. Given their products each of
+the two orders has two equally likely variants. The
+signs are independent across blocks. In particular with
+$k$ such blocks, the law conditional on the block products
+assigns mass at most $2^{-k}$ to any one component under
+the confined updates. For $b$ of order $\sqrt n(\ln n)^\rho$
+the same lower witness count under the iid law shows
+that rule I has retention probability at most
+$e^{-\Omega((\ln n)^{4\rho})}$, since that rule forbids
+every such witness. The small retention feature of
+the transfer is thus needed even though each individual
+block is very likely to pass.
+
+\section{A sign with small physical energy}
+Now apply the \emph{full} kernel including all crossing
+windows. Use a block $D$ of $h=n$ positions. For a fixed
+nine-element set $S$ of wire labels, call a gate touching
+if it uses a name of $S$. Use the normalized distance $z$
+of a position from the center of $D$, in units of $h$.
+Let $u(z)=1$ on $[0,1/8]$, decrease linearly to zero at
+$1/4$ and stay zero. Let $v(z)=0$ on $[0,1/4]$, increase
+linearly to one at $3/8$ and stay one.
+
+Use only row 1 of the table. If there are exactly five
+touching letters in $z<1/4$, and they have that form
+in either order using exactly $S$, define $f_{D,S}$ as
+their sign times
+\[
+  \min\bigl(\{u(z_j):j\text{ is one of the five}\}
+       \cup\{v(z_j):j\text{ is any other touching position}\}\bigr).
+\]
+Otherwise put $f_{D,S}=0$. In particular a sixth touching
+gate precisely at the boundary gives zero. Positions
+outside $D$ do not affect this observable. Abbreviate it
+to $f$. Let $p_S$ be the sum over five positions in $D$
+of the probabilities of the required five letters on $S$,
+ignoring all exclusions. Thus
+\[
+ p_S=\binom h5\frac{2\cdot9!}{8d^5},\qquad
+                   c_0p_S\le\E_\pi f^2\le p_S .
+\]
+For the lower bound put all five positions in the central
+quarter and require no other touching letter in $D$.
+Avoidance by the other letters has probability bounded
+below by an absolute positive constant for $h=n$.
+The resulting events are disjoint. The involution
+exchanging the two orders shows $\pi f=0$, even conditional
+on the product of $D$, by moving $A$ from one end of the
+list to the other without changing any positions of the
+other gates of the block. The gates between the selected
+positions use disjoint names.
+
+\begin{lemma}\label{l:energy}
+For every $S,D$,
+\[
+                 \en_K(f)\le C\,p_S/(w n^2).
+\]
+\end{lemma}
+\begin{proof}
+Use a stationary pair $x,y$ differing by a compulsory
+refill at a specified window. By reversibility count
+only $|f(x)|\ge|f(y)|$ at cost at most two, and require
+$f(x)\ne0$. Sum the squared jumps over all windows.
+Expose a possible five positions and their letters,
+paying total probability at most $p_S$. The remaining
+letters were iid before the exclusions. For upper bounds
+on exceptional events we can ignore those exclusions.
+
+First consider a window containing none of the five.
+Only $O(n)$ windows can matter. If the set of wire names
+of the window is preserved, the presence of a touching
+gate there is preserved too. The minimum $v$ on the
+window's touching letters changes by at most $24/n$,
+using $v=0$ if a new touching letter enters the middle.
+If there is no such letter there is no change.
+The probability of an old touching letter is $O(1/n)$.
+Also the chance that the set of names changes is
+$O(n^{-3})$. Indeed these four input letters are iid
+before the exclusions. A repeated gate costs $O(n^{-3})$,
+and six or more repeated wire occurrences cost $O(n^{-6})$.
+In all other cases Lemma~\ref{l:four} applies.
+Thus the summed cost from these windows is $O(n^{-2})$
+after factoring out $p_S$.
+
+At most twenty windows meet the five. If $|f(x)|\le 50/n$,
+the chosen ordering of the two magnitudes already bounds
+the squared jump by $O(n^{-2})$. Otherwise the window
+lies wholly in the middle and has no other touching gate.
+Its selected members form a consecutive segment of the
+pattern. With all four selected use the direct window
+calculation. With one to three selected they use respectively
+zero, one or two repeated names and are all distinct.
+The other letters have disjoint names from the segment.
+A duplicate among those other letters has probability
+$O(n^{-3})$. The probability of enough repeats there
+to bring the total to six is $O(n^{-3})$ or smaller.
+Except on these events Lemma~\ref{l:four} applies, so
+the sign is unchanged and the weight varies by at most
+$24/n$. This again costs $O(n^{-2})$ after factoring
+out $p_S$. Average over $w$ starts and include laziness
+and the Dirichlet factor to finish the proof.
+\end{proof}
+
+
+\section{Many fair bits, with the connected component given}
+Reserve the second half of the iid word. Unless it contains
+a pair of equal adjacent letters, report no signs. Testing
+disjoint successive pairs gives failure probability
+$e^{-\Omega(n)}$. Partition the first half into full blocks
+of $n$ positions, leaving a short remainder untouched.
+In each block require exactly one set $S$ forming the
+first row in its central quarter with no other touching
+letter in the entire block. Report this block and set
+as a public location and its order as the sign. Use no
+block with two qualifying sets. This is polynomial in
+$n$ by enumeration, or one can use the connected
+components in the block.
+
+The probability of selection in a block is $\Theta(1/n)$.
+Indeed summing over the $\binom n9$ possible sets gives
+a mean of that order by the preceding estimate. Two
+different qualifying sets must be disjoint, since each
+is a connected group. Dropping the exclusions and counting
+two disjoint copies gives a second factorial moment
+$O(1/n^2)$. The block events are independent, and there
+are $\Theta(n^3)$ blocks. A binomial tail bound gives
+$k=\Theta(n^2)$ with failure probability $e^{-\Omega(n^2)}$
+apart from the reserve check.
+
+For any selected index, move $A$ between the two ends of
+the five-member list without changing the order of its
+other members. This is an involution preserving selection,
+the location data, every block product, the unused slots,
+and the signs at all other indices. It preserves the
+full physical component too. Gather the five through the
+other letters by disjoint swaps, use the reserve pair from
+the second half as above, return it, and undo the gathering.
+Under the uniform law the involutions give equal probability
+to all $2^k$ sign vectors even after conditioning on the
+indicated information. If block boundaries in the first
+half do not fill its last block, one may retain the entire
+unselected tail. Thus all the original length-$n$ block
+products can be given. This proves part 1.
+
+\section{Recovery on an entire interval}
+For a stationary trajectory $(X_j)_{j\ge0}$ with kernel $K$
+and any real function $g$,
+\begin{equation}\label{eq:max}
+ \E\max_{s\le t}|g(X_s)-g(X_0)|^2
+                      \le C t\,\en_K(g).
+\end{equation}
+For a direct proof put $a=(\mathrm{Id}+K)^{-1}g$, possible
+since $K$ has spectrum in $[0,1]$. Write
+$D_j=a(X_j)-Ka(X_{j-1})$ and
+$D_j'=a(X_{j-1})-Ka(X_j)$. These are forward and reverse
+martingale differences by stationarity and reversibility.
+Their difference telescopes to the increment of $g$.
+Each has second moment
+$\langle a,(\mathrm{Id}-K^2)a\rangle_\pi\le\en_K(g)$
+by the spectral theorem. Apply the $L^2$ maximal inequality
+to both martingales, writing a forward partial sum of
+the reverse differences as a difference of two reverse
+partial sums. For completeness, the bound
+$\E (M^*)^2\le4\E |M_t|^2$ follows by stopping at the
+first crossing of $u$ by $|M_s|$, obtaining
+$u\Pr(M^*\ge u)\le\E |M_t|\one_{\{M^*\ge u\}}$,
+integrating in $u$ and using Cauchy--Schwarz.
+This proves \eqref{eq:max}. In the extra-refill arm
+the new time zero is also stationary. Averaging over
+the mark adds only $O(\en_K(g))$ to the bound up to
+a constant, since a compulsory uniform proposal is
+the nonholding half of $K$.
+
+Read a reported sign at time $s$ by the sign of
+$f_{D,S}(Y_s)$, counting zero as a failure.
+Initially its signed value is exactly $1$ or $-1$.
+One error at any time up to $t$ therefore costs at least
+one in the squared maximum. Sum \eqref{eq:max} over
+\emph{all} candidate locations, without conditioning
+on any data-dependent selection. Lemma~\ref{l:energy} gives
+\[
+  \E\#\{\text{selected signs ever lost by time }t\}
+       \le C\frac{t+1}{w n^2}\sum_{D,S}p_S
+       =O\left(\frac{t+1}{n^6}n^2\right).
+\]
+At $t=t_1$ use Markov's inequality, for instance with
+error count threshold $n^2/\sqrt{\ln n}$. The same
+holds jointly by a union bound over the two arms.
+Finally apply the manuscript's
+\href{../../papers/transposition_identity_samplers/sections/stationary_targets.tex}
+{list theorem with public pads} with four inserted
+letters at $I$, $p=M-4$ and $b=b_0$, allowing the entire
+initial word as side information. Its conditions hold
+for a fixed small positive exponent. The compulsory
+refill stays in the insertion component. This gives
+part 3 and completes Theorem~\ref{t:main}.
+
+\section{At the largest list threshold}
+For an ordinary trajectory the same signs even give
+a correlation bound at the manuscript's largest block
+scale. With the original stationary law and $f=f_{D,S}$,
+\[
+ \frac{\E f(X_0)f(X_t)}{\E f(X_0)^2}
+       \ge\left(1-\frac{C}{n^6}\right)^t .
+\]
+This follows from Lemma~\ref{l:energy}, the lower
+second moment and Jensen applied to the spectral measure
+of $f$ for $K$. In particular at $2\lceil w\lfloor n/64\rfloor^2
+(\ln n)^3\rceil$ the ratio is at least $e^{-O((\ln n)^3)}$.
+Even the unnormalized second moment has only a polynomial
+loss. This is a lower bound for remembering a specified
+observable of the initial word, regardless of computation.
+
+\status{What the comparison rules out}
+Having more terminals than the list bound can cover does
+not by itself force loss of information, even for
+product-preserving choices connected by short paths.
+Both arms remember almost all the very same bits at
+the early clock. B asks for the difference between the
+two arms at $T=\Theta(n^{12})$. The recovery estimate
+is vacuous there. Neither hardness of B nor its failure
+follows from this memory.
+\end{document}

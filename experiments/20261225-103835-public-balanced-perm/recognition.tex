@@ -1,0 +1,273 @@
+\input{preamble}
+\newcommand{\shorttitle}{The complexity of verifying signed balance}
+\newcommand{\ceq}{\mathsf{C}_{=}\mathsf P}
+\newcommand{\szk}{\mathsf{SZK}}
+\newcommand{\bal}{\mathsf{Balanced}}
+\newcommand{\sign}{\sigma}
+\newcommand{\yes}{\mathcal E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\vnorm}[1]{\left\|#1\right\|_{1}}
+\begin{document}
+\heading{Checking the promise is counting-complete}{Exact verification for the original Toffoli walk}
+
+Fix the \pr{2}{original sign and binary sampler}. Given an
+ordinary public length-preserving circuit $H$, is it exactly
+two-to-one with a balanced image? This is a question about
+what happens \emph{outside} the two cases of the original
+promise as well as inside them.
+
+\boxnote{Exact verification is $\ceq$-complete under deterministic
+polynomial-time many-one reductions. Hardness holds even when
+\begin{enumerate}
+\item the circuit is guaranteed to be an exact double, obtained
+by overwriting a single bit,
+\item every tape and label still has its exact uniform marginal
+under a uniform point of the image,
+\item signed counts vanish at each initial word and mark, and
+at each terminal word and mark, separately,
+\item the complementary enumerations arise from one explicitly
+invertible involution.
+\end{enumerate}
+A constant fraction of the ordinary tapes can participate in
+the reduction. The size of the \emph{net} imbalance can be much
+smaller.}
+
+An additional normalized version on page 6 is $\szk$-complete.
+It uses exact sampling conditional on a specified event that
+can be exponentially rare. It does not give hardness at constant
+unconditional statistical distance.
+
+\status{Important distinction}
+All the instances in the counting reduction have visible
+collisions. A solver for the original permutation versus
+balanced double problem could safely answer NO on the entire
+family, including when the proposed double is invalid. The
+verification lower bound gives no lower bound for that solver
+and no proof of B. What it explains is why directly deciding
+whether an arbitrary constructed image satisfies the required
+sign identities is a substantial separate problem.
+
+\newpage
+\section{The upper bound and the counting source}
+Use even $n\ge26$ supplied in unary, with description sizes
+counting all the gates, inputs and outputs. The physical sampler
+uses iid positive Toffolis on distinct wires, rightmost-first
+products, $M=2n^4+5$ gates, a uniform nonwrapping mark $I$ in
+$[w]$ with $w=M-3$, and $T=M^3$ independent attempts. Each
+holds with probability $1/2$, otherwise redrawing at a fresh
+uniform window of four from the whole product class including
+self. Only label one first makes a compulsory redraw at the
+mark. Use the fixed binary implementation with identical
+integer rank conventions for all slots, one common absolute
+order on each product class, and unused padding. Write
+\[
+ u=(a,r,e_1,e_2),\quad z(u)=D_a(r)=(X,I,Y),\quad
+ \sign(u)=(-1)^{a+e_1e_2},\quad |r|=t=n^b,\quad s=t+3.
+\]
+Every map used here has polynomial size in $n$.
+
+Use the definition of $\ceq$ by equality of two polynomial
+witness counts, equivalently a zero integer difference of them.
+Such differences are closed under sum, difference, product
+and summation over polynomial-length strings. For products,
+pair the guesses and multiply their signs. For sums, include
+an index and use a unique padding on shorter guesses. Thus
+these facts follow from counting and do not require a circuit
+lower bound assumption.
+
+Let $m(u)=\#\{x:H(x)=u\}$ and
+$d(z)=\sum_{x:z(H(x))=z}\sign(H(x))$. Then
+\[
+       \sum_u [m(u)(m(u)-2)]^2+\sum_z d(z)^2=0
+\]
+is the exact requested property. Use fixed-length strings
+to encode the records and zero counts on unused encodings.
+The first sum forces equal multiplicity two at every attained
+output. In this case the second term uses twice the signed
+image counts. Both sums are differences of witness counts.
+
+For hardness we can use a bit circuit $g$ on $l$ inputs and
+test $D_g=\sum_p(-1)^{g(p)}=0$. Given witness predicates with
+accepting counts $A,B$ on strings of the same length, let one
+branch output the first predicate and the other output the
+complement of the second. Its signed sum is $2(B-A)$.
+This proves completeness of the source directly.
+
+\newpage
+\section{A set of constant measure with two free endpoint bits}
+Choose $n$ an even integer polynomial in the source size and
+large enough for $l$ unused physical tape bits $p$. Write
+$r=(q,p)$, where $q$ includes all other fields. Define
+$\yes$ on $q$ by the following conditions.
+\begin{itemize}
+\item The initial marked window is qualifying, meaning its
+four gates use twelve distinct wires.
+\item In the first $w$ attempts the first nonhold meeting
+the marked window exists and is at the mark itself.
+\item In the last $w$ attempts the last nonhold meeting
+the marked window exists and is at the mark itself.
+Its product class is qualifying too.
+\end{itemize}
+Qualification is product-invariant by the
+\href[page=3]{join.pdf}{twelve-wire argument}. On $\yes$ both
+labels print the same record $Z(q)$. The compulsory step
+preserves the marked product, no earlier ordinary nonhold
+has touched these slots, and the first specified hit uses
+the same absolute rank. From then on both labels are identical.
+This is a pointwise fact for the binary fields.
+
+Use two bits that can be read from the record. Let $i$ be the
+relative lexicographic order bit of the first two gates of
+$X_I$, and $j$ the least significant bit of the rank of the
+order at $Y_I$ in its 24-element class.
+\begin{enumerate}
+\item Swapping the two initial gate fields toggles $i$ and
+keeps $I,Y$ fixed. The gates commute on this event and the
+first specified hit restores the trajectory. The swap is
+an involution of the \emph{raw} fields even with remainders.
+\item Flipping the low bit of the last specified rank toggles
+$j$ and keeps $X,I$ fixed. Indeed
+$(2v+d)\bmod 24=2(v\bmod12)+d$ for $d\in\{0,1\}$.
+No later update reads those slots.
+\end{enumerate}
+Both involutions preserve $\yes$. Neither changes the padding.
+
+The ideal probability of the two timing conditions given $I$
+is at least $1/64$ since the intervals are disjoint and each
+has probability at least $1/8$ by the
+\href[page=2]{join.pdf}{first-hit calculation}.
+Conditional on the schedule the ideal stationary word is uniform
+at every time. Each qualification fails with probability at
+most $54/n$. Therefore the binary event probability is
+$p_*=\Pr[\yes]\ge (1-108/n)/64-O(2^{-n^2})$ for large $n$.
+
+
+\newpage
+\section{Encoding equality while preserving both marginals}
+Let $h_a(r)=0$ exactly on
+\[
+           q\in\yes,\qquad a=g(p)\oplus i(X)\oplus j(Y).
+\]
+Here the notation for $i,j$ suppresses $I$. Compute $Z(q)$
+by the label-zero sampler. Form $H$ by replacing $e_1$ by
+$h_a(r)$ and leaving all other fields alone. The complementary
+enumerations use $e_1\mapsto e_1\oplus h_a(r)$, an involution,
+with the incoming $e_1$ specifying the desired half. In
+particular both enumerations have ordinary explicit small codes.
+Every $H$ is an exact double and even idempotent.
+A uniform image point retains the uniform $(a,r,e_2)$ marginal.
+
+At a fixed $a,r$ with $h_a=1$ the two values of $e_2$ cancel.
+Otherwise they contribute $2(-1)^a$. Thus if $N_*(z)$ counts
+the eligible $q$ with $Z(q)=z$, the signed image counts are
+\begin{equation}\label{exact}
+     v(z)=2N_*(z)(-1)^{i(X)+j(Y)}D_g
+\end{equation}
+with value zero when $N_*(z)=0$. Both involutions on page 3
+preserve eligibility. Flipping $j$ cancels signed counts for
+each fixed $(X,I)$, and flipping $i$ cancels them for each
+$(Y,I)$. The same cancellation works at each fixed $p$.
+Yet the full collection vanishes exactly when $D_g=0$,
+since the eligible set has positive mass for large $n$.
+One can also exhibit an eligible tape using two redraws at the
+mark on a qualifying word and holds elsewhere.
+
+The reduction is deterministic, uses the fixed sampler with
+no edits to its transition rule, and its overhead is polynomial
+in the source description. All checks of a quadruple require
+at most 24 affected wires. This completes the exact lower bound.
+It applies equally to verifying balance of the zero half of
+a promised permutation with an explicitly available inverse.
+
+\paragraph{Quantitative form.}
+Dividing \eqref{exact} by the image size gives
+\[
+       \frac{\sum_z |v(z)|}{2^{t+2}}
+         =\frac{p_*}{2}\left|\frac{D_g}{2^l}\right|.
+\]
+For a single-count difference the right side may be exponentially
+small even though the timing event has constant probability.
+
+\newpage
+\section{Encoding a pair of arbitrary sample distributions}
+Here is another exact family. It gives a more general identity
+at a different scale. Take two arbitrary circuits $A_0,A_1$
+on uniform $l$-bit inputs with $m$ output bits, padding by
+ignored inputs as necessary. Use a sufficiently large even
+$n$ polynomial in the source size and reserve $p=(d,v)$ of
+$1+l$ idle bits. All remaining $c=t-1-l$ tape bits form $q$.
+
+Choose two different orders of four disjoint Toffolis. For
+each $m$-bit string $y$, let $X_i(y)$ use order $i$ at mark
+1, then encode $y$ with two fixed gate letters in the next
+$m$ slots and fill the remaining slots with one fixed gate.
+For each $y,i,j$ choose one specific setting $Q(y,i,j)$
+of the $c$ bits. Set the initial fields to $X_i(y)$, mark
+one, the compulsory field to the index returning the same
+order, and all ordinary attempts to holds except a last one
+at mark one changing that order to $j$. Set every other
+field to a fixed canonical value, including unused fields.
+This injective map is computable and recognizable in
+polynomial time. At either label it gives
+\[
+                       (X_i(y),1,X_j(y)).
+\]
+In this construction let $h_a(r)=0$ exactly if for some
+$i,j$ the following two equalities hold.
+\[
+           q=Q(A_d(v),i,j),\qquad a=d\oplus i\oplus j.
+\]
+Use the same overwrite map as before.
+
+Under a uniform image point let activation mean $e_1=0$.
+Its probability is $\rho=2^{1-c}$, since four $q$ choices
+and one $a$ per choice are active for every $p$.
+Conditioned on activation the quadruple $d,v,i,j$ is uniform,
+the public record encodes $(A_d(v),i,j)$, and the sign is
+$(-1)^{d+i+j}$. It follows that the signed count vanishes
+at each record precisely when $A_0(\U_l)$ and $A_1(\U_l)$
+are identical in law. The two separate endpoint cancellations
+remain true by averaging over the other order bit.
+
+\newpage
+\section{One normalized statistical decision}
+For a promised image of the overwrite type with activation
+probability $\rho>0$, require that the active signs be
+equiprobable. Include exact polynomial-size conditional samplers
+for the public record at either active sign. Alternatively,
+restrict the input syntax to the explicit template on page 5
+with $A_0,A_1$ supplied, so both samplers can be constructed
+directly. The promises are about the supplied descriptions.
+Consider the normalized discrepancy
+\[
+                  D=\frac{\sum_z |v(z)|}{\rho\,2^{t+2}}.
+\]
+Let the two conditional record laws be $\nu_+,\nu_-$.
+Inactive points cancel over $e_2$, hence
+$D=\TV(\nu_+,\nu_-)$. With YES for $D>2/3$ and NO for
+$D<1/3$ the problem is $\szk$-complete by
+\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=13}{Sahai and Vadhan, JACM 2003, Theorem 3.1}.
+We use their Statistical Difference promise with exactly
+these two strict thresholds and uniform binary circuit inputs.
+
+For membership use the two conditional distributions just
+specified. For hardness apply page 5. Conditional on the sign
+choose $i,j$ independently fair, set $d$ to the unique bit
+making the requested sign, and choose $v$ uniformly. For fixed
+$i,j$ the opposite sign interchanges $A_0,A_1$.
+The four order pairs have disjoint observable supports, giving
+\[
+                  D=\TV(A_0(\U_l),A_1(\U_l))
+\]
+exactly. In particular all constructed conditional circuits
+are honest for the promised template, without rejection
+sampling. This also proves completeness for the template alone.
+
+\boxnote{These two classifications concern verification.
+The counting result has the original signed image and no
+normalization. The statistical result divides by a potentially
+exponentially small mass and supplies conditional access.
+Neither proves hardness of deciding a permutation versus a
+valid balanced double. In both reductions the overwriting
+gate witnesses a pair of colliding inputs immediately.}
+\end{document}

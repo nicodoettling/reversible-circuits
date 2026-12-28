@@ -1,0 +1,410 @@
+\input{preamble}
+\newcommand{\shorttitle}{A fixed half-image and the full circuit description}
+\begin{document}
+\heading{When does one fixed half-image suffice?}{A reduction for public circuits, with the original sign bias}
+
+\status{Result for review}
+Fix any polynomial-size exact two-to-one map $H$ with a balanced image $S$ in the
+\pnote{2}{original problem}. Consider the following restriction.
+The input is the full description of a circuit $C$.
+The solver knows $S$ through the public description of $H$.
+\[
+ \begin{array}{ll}
+ \text{YES}& C\text{ is a permutation},\\
+ \text{NO}& C\text{ is exactly two-to-one onto this particular }S .
+ \end{array}
+\]
+The input can implement its function in any way. In particular, a solver
+may inspect its constants and every internal wire.
+
+\boxnote{Assume the project's quantitative Boolean release theorem
+and a worst-case lower bound for \emph{length-preserving}
+permutation versus very small image, defined on page 3.
+Then for this fixed $H$ the following are equivalent.
+\begin{enumerate}
+\item The above problem is hard on worst-case public descriptions.
+\item One uniform sample from $S$ is computationally indistinguishable
+from one uniform string.
+\end{enumerate}
+The second condition implies B directly, with neither of those
+two assumptions. All margins have a common positive stretched
+exponent for their respective polynomial budgets.}
+
+The substantive direction lifts a statement about one sample to
+hardness against unrestricted reading of a succinct program. The
+auxiliary worst-case lower bound makes no reference to reversible
+circuits, random walks, balance or $H$. Its length restriction is
+important. We do not infer it from hardness of general expanding
+lossy functions.
+
+\status{Remaining issue}
+We have no proof of condition 2 for a specific balanced $H$ at the
+Toffoli parameters. Page 4 isolates a family where it is precisely
+a hard-core bit problem. The theorem does not show that hardness
+of the union of all balanced images implies hardness for a single
+fixed image.
+
+\newpage
+\section{The experiment and the exact promise}
+Use even $n\ge26$, $M=2n^4+5$ slots and $T=M^3$ attempts.
+A positive Toffoli has two distinct unordered controls and a third
+target among $n$ wires. Products act rightmost first. Start at the iid
+uniform word $X$ and choose an independent uniform mark $I$ in the
+$M-3$ nonwrapping windows of four gates. A redraw is uniform among
+all quadruples of equal product, including self. An attempt holds
+with probability $1/2$ and otherwise redraws at a fresh uniform
+window. With label $a=0$ run $T$ attempts. With $a=1$ first redraw
+at $I$ and then run $T$ attempts. Release $Z=(X,I,Y)$ with the full
+terminal $Y$. B means a stretched-small acceptance gap.
+
+Use the earlier \pnote{2}{binary implementation} $D_a(r)$ on
+$t=n^b$ bits for a sufficiently large fixed integer $b$. Each law is
+within $\delta=2^{-n^2}$ in variation of its ideal law for large $n$.
+One can use uniform integers reduced modulo the relevant range with
+$2n^2$ spare bits per draw, a fixed order on the quad\-ruples and
+unused padding. All steps are polynomial in $n$ since at most 24
+wires suffice to test one candidate gate equality. Fix this
+implementation throughout. Set $s=t+3$ and
+\[
+ u=(a,r,e_1,e_2)\in\bits^s,\qquad
+ z(u)=D_a(r),\qquad \sigma(u)=(-1)^{a+e_1e_2}.
+\]
+A balanced $S$ has $2^{s-1}$ elements and
+$\sum_{u\in S:z(u)=z}\sigma(u)=0$ for every $z$.
+$H$ maps $s$ bits to $s$ bits with exactly two preimages on $S$.
+
+\begin{lemma}\label{simple}
+A B test with oriented gap $\beta$ gives an acceptance gap
+at least $\beta/4-\delta/2$ between $\U_s$ and $H(\U_s)$.
+\end{lemma}
+\begin{proof}
+For a bit test $f$, use the score $\sigma(u)(2f(z(u))-1)$.
+Its expected value is zero on $H(\U_s)$, by the image counts.
+On a uniform string it equals half the implemented label-zero
+minus label-one acceptance gap, since
+$\E (-1)^{e_1e_2}=1/2$. Accept for a positive score.
+\end{proof}
+In particular the ordered lists are public exactly as in B.
+No oracle, restart, or change in the initial law occurs in this lemma.
+
+\newpage
+\section{How much hardness is needed?}
+All algorithms are classical nonuniform randomized Boolean circuits.
+Write $\U_j$ for uniform on $j$ bits. A stretched gap bound means
+that for some $\gamma>0$, for every polynomial size budget in $n$
+and eventually at every even width, the absolute acceptance gap is at
+most $2^{-n^\gamma}$. Nonuniform advice can contain the fixed $H$
+at any polynomially related widths.
+
+For a decision problem with inputs $(1^n,C)$, write \emph{hard} when
+there are constants $d$ and $\eta>0$ such that at every polynomial
+solver budget eventually at each even width, each solver has some
+promised circuit of description size $\le n^d$ on which it succeeds
+with probability strictly below $1/2+2^{-n^\eta}$. Use common padding.
+The bound is on the worst input and the probability is over the
+solver's coins. Bounded-error hardness for circuits of size $2^{n^c}$
+suffices by repetition with any $\eta<c$.
+
+\begin{description}[leftmargin=1em]
+\item[$\raw(H)$.] $\U_s$ and $H(\U_s)$ have stretched gap.
+\item[$\code(H)$.] The decision on page 1 is hard.
+\item[$\LP_\alpha$.] For $k=\lfloor n^\alpha\rfloor$, the following
+decision on circuits $A:\bits^s\to\bits^s$ is hard.
+\[
+             A\text{ a permutation}
+       \quad\text{versus}\quad |\im A|\le 2^k.
+\]
+\end{description}
+This last hypothesis is independent of the particular experiment.
+For instance one could assume the same bound at every large
+length $s$ with image threshold $2^{\lfloor s^\rho\rfloor}$ for
+arbitrarily small fixed $\rho>0$. Taking $b\rho<\alpha$ and adjusting
+the size and margin exponents gives $\LP_\alpha$ by restriction of
+lengths and inclusion of promises. A lower bound for one specified
+$\alpha$ is enough if it is below the available sample exponent.
+
+Both public decisions are in promise coNP and noninteractive
+perfect zero knowledge. A collision certifies NO. On YES a random
+challenge has a unique inverse. Simulate the challenge and answer
+by evaluating at a uniform input. On NO at most half the challenges
+have any answer. Repetition gives perfect simulation and arbitrarily
+small soundness error. This uses the
+\href{https://eccc.weizmann.ac.il/report/2020/147/download/\#page=6}{PERM protocol, ECCC TR20-147, Section 1.3}.
+The class inclusions supply no hardness.
+
+\newpage
+\section{A natural restriction to one preimage bit}
+Let $P_0,P_1$ be permutations of $t$ bits, with polynomial-size
+forward circuits. Split each input as $(b',w)$ with $b'$ the first
+bit. Suppose the multisets satisfy
+\begin{equation}\label{match}
+ \boxed{\quad \{D_0(P_0(0,w)):w\}
+            =\{D_1(P_1(0,w)):w\} .\quad}
+\end{equation}
+Matching at the same $w$ suffices. The two sides can have different
+pairings. Define
+\[
+ H(a,b',w,c,e_2)=(a,P_a(b',w),b',e_2)
+\]
+where $c$ is one ignored bit. This is a fixed map specifying the
+target image. The unknown circuit given to a solver is \emph{any}
+implementation of a permutation or a two-to-one map onto its image.
+Publishing this particular implementation as every NO instance
+would fail to hide the answer.
+
+\begin{proposition}\label{graph}
+$H$ is exactly two-to-one, with a balanced image precisely under
+\eqref{match}. Moreover $\raw(H)$ holds exactly when the first
+preimage bit of both $P_a$ is hard to predict on uniform outputs
+with stretched-small excess over $1/2$.
+\end{proposition}
+\begin{proof}
+The output fixes every input bit except $c$. The two values of
+$e_2$ cancel for $b'=1$ and contribute $2(-1)^a$ for $b'=0$.
+This proves the first assertion. On the image, $a,r,e_2$ are
+independently uniform and $e_1$ is the first bit of $P_a^{-1}(r)$.
+A predictor can test equality to $e_1$, using a random answer on
+the other label. In reverse, guess a uniform bit, feed it to a
+sample test in place of $e_1$ and retain the guess on acceptance,
+flipping it on rejection. Conditional on $a,r$, the prediction
+excess is half the difference between acceptance on the true and
+false bits. This is exactly the conditional sample gap. Orient by
+advice and choose the better label.
+\end{proof}
+A general one-way permutation need not hide its first bit.
+The matching equation is a separate combinatorial obligation.
+The public-code theorem below applies to all efficiently generated
+regular halves, including ones without this graph form.
+
+\newpage
+\section{Main theorem and dependencies}
+\begin{theorem}\label{main}
+For every balanced $H$ as above, $\code(H)$ implies
+$\raw(H)$, which implies B. Assume $\raw(H)$ with exponent
+$\gamma$, the quantitative Boolean release result of the project,
+and $\LP_\alpha$ for some $0<\alpha<\min(1,\gamma)$.
+Then $\code(H)$ holds.
+\end{theorem}
+
+\begin{proof}[Proof of the first implications]
+If a test on one sample has positive gap $g$ on a uniform string
+versus the fixed image, use the test on $C(\U_s)$ half the time
+and otherwise complement the test on a fresh reference, a fair
+mixture of $\U_s$ and $H(\U_s)$. Output YES for acceptance.
+On either promise success is $1/2+g/4$, independent of the
+implementation. Advice supplies the better orientation. A
+worst-case lower bound at exponent $\eta$ thus implies the sample
+bound with any smaller positive exponent. Use Lemma~\ref{simple}
+for B.
+\end{proof}
+
+\paragraph{How the reverse direction uses the project.}
+Lemma~\ref{simple} already gives B from the sample premise.
+We then invoke \compiler. In particular for any common polynomial
+layout of equal-function programs we can release executable
+Boolean circuits with exact correctness on every input and
+every release tape. The release distributions are indistinguishable
+to within $e=2^{-s^2}$ against each polynomial budget, uniformly
+over the two descriptions, by increasing the physical width by a
+fixed polynomial. Use security parameter at least $2s^2$ in
+the project estimate. Polynomially many advice bits can be used
+in a test.
+
+This ordering matters. The proof of B does not assume obfuscation.
+The theorem about access to code uses the obfuscator \emph{after}
+B is established from the proposed sample premise.
+Alternatively the reverse proof works with any externally supplied
+exact obfuscator with this quantitative guarantee. It also needs
+private random functions with one hidden value. Page 6 constructs
+these directly from the sample premise. The method of changing
+an address is related to
+\href[page=8]{../20261225-082050-worst-case-b/lossy.pdf}{the earlier Lossy comparison};
+the permutation constraint requires a different reindexing step.
+
+\newpage
+\section{A private function from a regular half-image}
+We give details to avoid assuming a stronger running-time guarantee
+than polynomial-size tests with stretched-small gaps.
+\begin{lemma}\label{tree}
+Under $\raw(H)$ there are polynomial-size keyed functions on
+addresses of at most $s$ bits with values up to $s$ bits.
+Their values on distinct pairs are independent uniform.
+At a fixed address $z_*$, one can retain a key evaluating all
+other addresses such that, jointly with this key, the missing
+value and an independent uniform value have gap at most $e$.
+\end{lemma}
+\begin{proof}
+First work at an enlarged even width $N$, of length $v=N^b+3$,
+using $H_N$. Take $v$ independent inputs $x_i$ of $v$ bits and
+independent uniform masks $p_i$ of $v$ bits. Output all the
+$H_N(x_i)$, all masks, and the extra bit
+$\bigoplus_i\langle p_i,x_i\rangle$ over the binary field.
+Conditional on the images, the input choices in their pairs are
+independently fair. Unless every mask is orthogonal to its
+corresponding nonzero pair difference, the extra bit is fair
+even given the masks and images. The exceptional probability
+is $2^{-v}$. After using a fresh bit, replace the $v$ images one
+at a time by uniform at total cost at most $v2^{-N^\gamma}$.
+This gives a one-bit stretching generator on $2v^2$ seed bits.
+
+Iterate it on the seed-length part, retaining one bit each time,
+to double the seed length in $2v^2$ steps. The linear hybrid bound
+follows by replacing steps from the start, always with uniform
+input at the next replacement. Use the halves of a doubled seed
+as the two children in a binary tree, truncating a leaf for the
+required output. A punctured key contains the sibling seeds on
+the path to the specified address. To make the missing leaf
+uniform given those siblings, replace the doubled seed at each
+level along that path by independent uniforms, from root to leaf.
+Then undo those changes for the sibling marginal, retaining a
+fresh missing value. The cost is at most
+$2s(2v^2)(2^{-v}+v2^{-N^\gamma})$. Choose $N$ a sufficiently large
+even polynomial in $n$ to make it below $e$.
+
+Finally XOR an independent uniform binary affine map of the
+address into every value, retaining this map in the punctured key.
+It gives exact pairwise independence and preserves the bound.
+All the enlarged programs may be nonuniform advice.
+\end{proof}
+
+\newpage
+\section{Randomizing a permutation on a small set}
+Write $l=\lfloor s/2\rfloor$ and $r=s-l$. For $z=(L,R)$ of
+the corresponding lengths let
+\begin{equation}\label{feistel}
+ V=R\oplus h(L),\qquad W=L\oplus F(V),\qquad
+ B'=V\oplus G(W),\qquad P(z)=(W,B').
+\end{equation}
+Here $h$ is a uniform binary affine map, and $F,G$ are independent
+instances from Lemma~\ref{tree}. This is a permutation for every
+choice, by reversing the three operations. No general theorem about
+Feistel security is being invoked.
+
+For an arbitrary fixed $A$ put $J=\im A$, $m=|J|$.
+For $Q\in\{\id,H\}$ write $u_Q(A)$ for the acceptance probability
+of any fixed polynomial test on the release of
+\[
+                        x\longmapsto Q(P(A(x))).
+\]
+Average over all internal keys, masks, release coins and test coins.
+Use one common polynomial layout covering all hybrid programs.
+This includes the descriptions of $A$ and $Q$, comparisons to a
+constant, the private functions and at most one puncture per key.
+
+\begin{lemma}\label{replace}
+Let $W_*(z)$ and $B_*(z)$ be independent tree functions on $s$-bit
+addresses with respective output lengths $l,r$. Write $v_Q(A)$
+for the analogous mean using $(W_*(z),B_*(z))$ at $z=A(x)$.
+For $m\le 2^k$,
+\[
+ |u_Q(A)-v_Q(A)|
+ \le \binom m2(2^{-r}+2^{-l})+20(m+1)e .
+\]
+\end{lemma}
+\begin{proof}
+With probability at least $1-\binom m2 2^{-r}$ the map
+$z\mapsto V$ is injective on $J$. Distinct right halves with
+the same left half never collide. For distinct left halves
+the two affine values are independent. Fix a good $h$.
+
+In the order of the elements of $J$, replace $L\oplus F(V)$ by
+$W_*(z)$, still using the resulting $W$ in the last step. A
+threshold test on $z$ implements each hybrid. There is no need
+to compute the list $J$ inside a circuit or in a reduction.
+\newpage
+At one boundary $z_*$ the address $V(z_*)$ is used only there.
+The new tree address $z_*$ is also unique among elements of $J$.
+All inputs with $A(x)=z_*$ use one common value. Puncture the old
+tree at $V(z_*)$ and the new tree at $z_*$, and hardwire the old
+value of $W$ at that boundary, branching on equality before using
+either tree. This implementation computes the same function for
+every input, since only members of $J$ are evaluated. The release
+comparison therefore costs at most $e$. Replace the special $W$
+by a uniform value at cost at most $e$, even with $L$ XORed in.
+Then use the value of the new tree by the reverse puncture
+comparison, and restore the equivalent complete implementation.
+These changes cost at most $4e$ in total, or $5e$ allowing an extra
+comparison between layouts. The second tree and the last step of
+\eqref{feistel} can be evaluated by the reduction from the supplied
+value. All comparisons use polynomial tests, even if a single
+fiber of $A$ has exponential size.
+
+Now $W_*$ is pairwise independent, so except with probability
+$\binom m2 2^{-l}$ it is injective on $J$. Fix its key on this
+good event. The tree $G$ is independent of that event. Replace
+$V\oplus G(W_*(z))$ by $B_*(z)$ in the same way, using uniqueness
+of the address $W_*(z_*)$. Both old and new addresses are fixed
+before drawing their respective tree keys. No conditioning on a
+good event for a tree being punctured has been used. Omitting
+unused keys at the endpoints costs at most a constant number
+of equal-function comparisons. The displayed bound covers them.
+\end{proof}
+
+\begin{lemma}\label{fix}
+For $m\le 2^k$,
+\[
+           |v_{\id}(A)-v_H(A)|\le m(10e+2^{-n^\gamma})+2e .
+\]
+\end{lemma}
+\begin{proof}
+Change how each attained address is printed, from the raw tree
+output to its image by $H$. Puncture the two independent trees
+at the boundary $z_*$. Hardwire their concatenated value there,
+replacing the two parts by independent uniforms as before.
+Insert the challenge at this branch \emph{after} the choice of
+whether to apply $H$. The rest of the program can be constructed
+from the punctured keys. Releasing it and testing it gives a
+polynomial test on the one sample. Its gap is at most $2^{-n^\gamma}$.
+Undo the punctures and sum the costs.
+\end{proof}
+
+\newpage
+\section{A worst-case decision on the auxiliary input}
+\begin{proof}[Conclusion of Theorem~\ref{main}]
+Fix the description bound $n^d$ from $\LP_\alpha$. Fix a bound
+$n^D$ for all released codes in the construction, including exact
+evaluation as Boolean circuits. The parameters $D$ and the enlarged
+widths depend only on $d$ and the given security and size exponents,
+and are fixed before the solver budget is chosen.
+
+If $A$ is a permutation, for every key choice the two circuits
+$P\circ A$ and $H\circ P\circ A$ are a permutation and an exact
+two-to-one onto $S$, respectively. Exact correctness preserves
+these promises. Thus a test succeeding with margin $\tau$ on every
+promised description of size $\le n^D$ satisfies
+\[
+             u_{\id}(A)-u_H(A)\ \ge\ 2\tau .
+\]
+If $A$ has small image, Lemmas~\ref{replace} and \ref{fix} imply
+\[
+ |u_{\id}(A)-u_H(A)|
+ \le 2^{2k+2-l}+ 60(2^k+1)e +2^{k-n^\gamma}.
+\]
+On these inputs the intermediate programs may be off promise.
+The estimate uses the tester only as a Boolean function of a code.
+
+Take $\tau=2^{-\lceil n^\xi\rceil}$ with rational
+$0<\xi<\min(\eta,\gamma,1)$, where $\eta$ is the exponent of
+$\LP_\alpha$. The last bound is $o(\tau)$ since $\alpha<\gamma$.
+To decide the auxiliary problem, with equal probability use the
+tester on the first release or complement its answer on the
+second. This yields acceptance
+$1/2+(u_{\id}-u_H)/2$. With probability $\tau/2$ instead force
+rejection. On permutations acceptance is at least
+$(1-\tau/2)(1/2+\tau)$, and on small images it is at most
+$(1-\tau/2)(1/2+o(\tau))$. Both success probabilities exceed
+$1/2+\tau/8$ eventually. This contradicts $\LP_\alpha$ if the
+postulated test exists at infinitely many widths in one polynomial
+budget. The dyadic rounding suffices for the claimed stretched
+bound. Only the two endpoint releases are sampled by this
+algorithm. None of the exponentially many intermediate thresholds
+is sought.
+\end{proof}
+
+\status{Scope}
+The factor $2^k$ pays for changes of the fixed-width sample.
+The enlarged generator and release parameters handle all other
+changes. This argument needs the permutation promise on the high
+side and a small range on the low side. Ordinary two-to-one
+hardness alone has not supplied the latter.
+\end{document}

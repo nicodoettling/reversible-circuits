@@ -1,0 +1,273 @@
+\section{Reading the response from posterior probabilities}\label{s:read}
+The two steps here are different. First eliminate the
+unknown scale of a column of $K^T$ by local ratios. Then
+isolate the first nonconstant mode. Reading it just by
+discarding the second eigenvalue at time $T$ would only
+give constant accuracy as $l$ tends to infinity.
+
+\subsection{Ratios on the long interval}
+Choose any two extensions $u,v\in\LE$ and take $y=(v,N)$.
+For $j\ge \cutoff/2$ let
+\[
+          V_j=LN\, K^T((u,j),y),\qquad
+          p_j=V_j/V_N .
+\]
+The following bounds hold for \emph{every} such $u,v$,
+for a sufficiently small fixed $\rho$ and all large $l$:
+\begin{equation}\label{eq:flat}
+           1/2\le V_j\le2,\qquad
+                |V_N-V_r|\ge c_\rho>0 .
+\end{equation}
+Indeed, with $\kappa_i=(1-\lambda_i/(2w))^T$ the
+spectral expansion at these two points is
+\[
+        V_j=\frac{N}{N+h}
+             +\sum_{i\ge1}\kappa_i f_i(u,j) f_i(v,N).
+\]
+Since $a=T/(2wN^2)$ is between two positive constants
+of order $\rho^{-2}$, $\kappa_i\le e^{-a x_i}$.
+Modes above $l^4$ in the scaled parameter $x_i$
+contribute at most $LN e^{-a l^4}$ by Cauchy--Schwarz
+and orthogonality. For the other modes use
+Lemma~\ref{l:low}. Their coefficients are at most
+$C(1+x_i)$, and their number up to any $R\le l^4$
+is at most $C(1+\sqrt R)$. For large $l$ we have
+$40\le x_1\le60$ and $x_2\ge160$.
+Thus the contribution of modes $i\ge2$ in this range
+is at most $C'e^{-150a}$ for $a\ge1$, by summing
+over unit intervals. In the first mode $\kappa_1\ge
+e^{-61a}$ eventually and
+$(f_1(u,N)-f_1(u,r)) f_1(v,N)\to4$.
+Taking the fixed $\rho$ sufficiently small proves
+\eqref{eq:flat}. The estimates also hold when the
+deep range starts three slots earlier, by the same
+residual bound.
+
+For each neighboring $j,j+1$ take a containing
+four-slot window in this portion. Its two $R_i$
+averages coincide. The ratio of their posterior odds
+from \eqref{eq:odds} is exactly $V_j/V_{j+1}$.
+The probabilities are bounded away from zero and
+one by \eqref{eq:flat}. Starting with $p_N=1$,
+multiply these ratios to recover the $p_j$ to
+error $O(M2^{-n^\xi})$ under the assumed accuracy.
+This follows by summing the errors in logarithms,
+or by the relative product bound. No logarithms
+are necessary for implementation. Some neighboring
+values from $r$ through $N$ differ by at least
+$c_\rho/N$ in $V$. At least one of the two posterior
+probabilities on their common window differs from
+$1/2$ by $\Omega_\rho(1/N)$. This proves part 2
+of Theorem~\ref{th:main}.
+
+\subsection{Isolating a mode by a polynomial}
+For this calculation scale the position sum by
+$\calQ=N^2 U$. Set
+\[
+       m=l^8,\qquad \tau=l^3,\qquad b=64m.
+\]
+There is a rational polynomial $\filt$ of degree at most
+$m$, constructible in polynomial time, with
+\begin{equation}\label{eq:filter}
+  \sup_{x\ge0} (1+x)^2 e^{-x}
+        |\filt(x)-e^{-\tau x}|\le e^{-\Omega(l^5)}.
+\end{equation}
+For a proof put $s=\tau b/2$, and let $Z$ be the sum of
+a Poisson number of mean $s$ of independent fair signs.
+Then $\E\cos(Z\theta)=e^{-s(1-\cos\theta)}$.
+Write $T_j$ for the Chebyshev polynomial of degree $j$
+and take the sum of
+$\Pr(|Z|=j)T_j(1-2x/b)$ through $j=m$.
+For $0\le x\le b$ the omitted probability is at most
+$2\exp(-c m^2/s)$ by
+$\E e^{tZ}=e^{s(\cosh t-1)}$ with $t=m/(2s)$.
+For $x\ge b$ the magnitude of the polynomial is at most
+$(4x/b)^m$, which the weight in \eqref{eq:filter}
+bounds by $e^{-\Omega(m)}$.
+One can compute rational coefficients by truncating the
+Poisson count at $4s$, using binomial probabilities
+conditional on that count. The omitted mass is $e^{-\Omega(s)}$.
+For example normalize the retained rational weights
+$s^j/j!$ by their sum. This proves \eqref{eq:filter}
+with rational coefficients and polynomial bit lengths.
+
+Compute on the observable portion, for $t=1,2$,
+\[
+           z_t(j)=\big(\calQ^t\filt(\calQ)p\big)_j,
+                                \qquad r\le j\le N .
+\]
+Missing values to the left of $\cutoff/2$ may be
+filled with zero. Each power uses radius at most three
+times its degree. Thus no missing value is read.
+The full absolute row sum bound on each polynomial
+operator is $\exp(O(m\ln N))$, by the three-term recurrence
+for $T_j$ and $\|U\|_{\infty\to\infty}=O(1)$.
+Only polynomial bit lengths are needed, since $m$ and
+$N$ are polynomial and all rational input precisions can
+be chosen polynomially. In particular one may round
+oracle outputs to $l^{30}$ bits before doing rational
+arithmetic. The introduced error after applying the
+operator is still $e^{-\Omega(l^{20})}$.
+
+Here it is important to first compare the queried column
+to its \emph{mean over the graph variable}. The residual
+estimate in the proof of Lemma~\ref{l:low} actually gives
+$e^{-\Omega(l^9)}$ at distance $\cutoff/2$,
+including the $\sqrt L$ cost. The high modes cost
+$LN e^{-a l^4}$ before filtering. This latter bound
+by itself would not pay for the row sums. For this
+particular comparison enlarge the spectral cutoff
+to $x_i\le l^{12}$. The residual proof is unchanged
+since $l^{12}/N^2\ll l^{-2}$. The dimension estimate
+is also unchanged on this range, since every error
+in \eqref{eq:var} and in the cap estimate remains
+$o(N)$ after the same substitution. Alternatively use
+the crude dimension $L(N+h)$ here. The cost of the
+remaining modes is now at most $LN e^{-a l^{12}}$.
+It follows that replacing the column by its order
+mean on the input side costs $e^{-\Omega(l^9)}$
+before applying the polynomial, and at most
+$e^{-\Omega(l^8)}$ afterwards. Keep the same scalar
+denominator $V_N$ in this comparison.
+
+On the mean column the action of $\calQ^t\filt(\calQ)$
+equals the order mean of the action of
+$(N^2 H)^t\filt(N^2 H)$ at these positions. This holds
+power by power since the whole neighborhood is past
+the graph and $G$ has mean zero. We can now use
+\eqref{eq:filter} on the spectrum, with the original
+heat factor $\kappa_i\le e^{-x_i}$ already present.
+The total pointwise error is $O(LN)e^{-\Omega(l^5)}$
+by the same spectral norm argument. The constant term
+is annihilated. Thus uniformly for $r\le j\le N$
+\begin{equation}\label{eq:read}
+ z_t(j)=\frac{\kappa_1}{V_N} x_1^t e^{-\tau x_1}
+          f_1(v,N)\,m_j(f_1)+O(e^{-140\tau}).
+\end{equation}
+For the last error bound use $x_i\ge160$ for $i\ge2$,
+$x_i^2 e^{-(\tau+a)x_i}\le C e^{-159\tau}$ in that
+range and $\ln(LN)=O(l\ln l)$.
+The leading values for $j=r,N$ have absolute value at
+least $c_\rho e^{-60\tau}$. Hence
+\begin{equation}\label{eq:estimate}
+     \widehat\lambda_N=\frac{z_2(N)}{N^2 z_1(N)},\qquad
+     \widehat F_N=-\frac{\sum_{j=r}^N z_1(j)}{z_1(r)}
+\end{equation}
+estimate $\lambda_1$ and $F(\lambda_1)$ respectively to
+$e^{-\Omega(l^3)}$ by Lemma~\ref{l:boundary}. The two
+expressions use only posterior values, the known position
+operator and the sizes.
+
+\subsection{Extrapolating to zero}
+Use \eqref{eq:estimate} as the length varies over all
+integers in $[\rho M,2\rho M]$, with the same graph,
+width and $T$. Write $N_0=\lceil\rho M\rceil$.
+We need $l$ distinct values of $\widehat\lambda_N$ with
+successive gaps at least $c/(l N_0^2)$ in sorted order.
+The two endpoint lengths have scaled values
+$N_0^2\lambda_1$ tending to $5\pi^2$ and $5\pi^2/4$.
+For clarity we verify that downward jumps cannot
+skip a grid of $l$ levels between 20 and 40.
+
+From a first eigenfunction at length $N+1$, restrict
+to the cap and the first $N$ positions. Its energy
+does not increase. In the interior the terms agree,
+and at the right boundary the squares of deviations
+in each averaging class can only decrease on deleting
+the last position, since one minimizes over the center.
+Indeed the position terms are indexed by all four-slot
+intersections, and one may use the same starting offsets
+for both lengths, ignoring empty or singleton intersections.
+The graph terms are unchanged on each retained slice.
+The altered ordinary gate at the far boundary creates no
+other moves. The removed slice has squared norm $O(1)$
+by Lemma~\ref{l:low}. Recentering therefore leaves
+squared norm at least $N-O(1)$. The variational bound
+gives
+\[
+           \lambda_1(N)\le (1+O(1/N))\lambda_1(N+1).
+\]
+The small estimation error does not affect a grid
+of spacing $\Theta(1/l)$ at scale $N_0^2$. Taking
+the first downward crossing of each level suffices.
+
+Interpolate the $l$ values of $\widehat F_N$ at the
+selected \emph{estimated} nodes and evaluate at zero.
+By the product formula for interpolation the sum of
+absolute coefficients is at most $l(Cl)^l$. Changing
+the input node inside the analytic function by its
+estimation error costs at most a polynomial times that
+error by Cauchy's estimate. The Taylor polynomial at
+zero of degree $l-1$ is reproduced exactly, and by
+Lemma~\ref{l:boundary} its error at the nodes is at most
+\[
+                C\cutoff^4\big(C\cutoff^6/N_0^2\big)^l .
+\]
+Together the errors after interpolation are smaller than
+$1/(4l!)$ for large $l$, by the chosen $D$ and $\cutoff$.
+Subtract $\cutoff$ to recover $h$ to that accuracy.
+
+\subsection{Integer recovery and the distribution of queries}
+Repeat the edge deletion until every edge has an endpoint
+of degree one. The remaining graph is a disjoint union
+of stars. Isolated vertices can be set aside with their
+known interleaving factors. For a star with $a$ leaves
+one may count orders by the number $q$ of leaves before
+the center. Its count is
+\[
+       \sum_{q=0}^{a}\frac{a!}{(a-q)!}
+                       \frac{(2a-q)!}{2^{a-q}} .
+\]
+Indeed the remaining constraints are $a-q$ independent
+pairs with their order fixed. Interleave different
+components by the multinomial factor. Reinsert the
+deleted edges in reverse order. At each step $L$ is
+known and $L\le l!$, so rounding $L$ times the estimate
+of $h$ gives the next count exactly. Bounded small
+instances may be enumerated. This proves the deterministic
+oracle reduction.
+
+For the conditional average version choose the input
+and terminal graph orders $u,v$ independently almost
+uniform in $\LE$, once per length. Use the same orders
+throughout that length. The adjacent-exchange coupling
+in \href{count.pdf}{the exact proof} supplies such
+samples with arbitrarily small inverse-polynomial
+variation error in polynomial time.
+Given this component, the iid initial law is uniform
+over $L(N+h)$ states. The mark is uniform and the
+conditional terminal mass in the two-arm mixture
+is at least $c/(LN)$ at each queried pair by
+\eqref{eq:flat} and the identical bound on neighboring
+positions. Thus the law of a single query with
+its specified $j,i$ and terminal position $N$ is dominated
+by $C M^3$ times that conditional experiment, before
+the sampling error. There are $O(M^2)$ queries over
+all lengths for one graph. The prescribed failure
+probability costs $O(M^{-2})$ by a union bound, without
+any independence requirement on correctness across the
+queries. Sampling errors can be made smaller. The sum
+over successive graph sizes past a fixed cutoff is
+less than $1/3$ by increasing the cutoff, since the width
+grows as $l^D$. This proves Theorem~\ref{th:main}.
+
+\section{Relation to the computational assumption}
+The result gives an exact reduction for a numerical problem
+at the same precision scale as the conjecture. The iid
+measure of these components is tiny. Even the whole
+component for a fixed layout has at most
+$L(N+l+1)$ words among $d^M$. Moreover a decision
+procedure with correlation need not estimate \eqref{eq:odds}
+pointwise. On these particular instances a macroscopic
+position already carries information. The reduction
+uses much finer dependence of that information on
+the graph. Neither gap follows just from the number
+of possible terminal words.
+
+The \href{count.pdf}{exact interpolation proof} is independent
+of the analytic argument here. It uses many short intervals
+and strictly finer precision. The \href{slow.pdf}{separated
+long interval} explains why it matters that $A$ can pass
+the guard. When the two parts only share a clock, their
+common extension count cancels from the posterior at
+the accuracy of this theorem.

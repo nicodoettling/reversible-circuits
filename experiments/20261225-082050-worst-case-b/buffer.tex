@@ -1,0 +1,611 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Permutation testing at the original advantage scale}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\SZK}{\mathsf{SZK}}
+\newcommand{\SD}{\mathsf{SD}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\hi}{\mathsf{far}}
+\newcommand{\lo}{\mathsf{close}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\orac}[2]{\href[page=#1]{oracle.pdf}{#2}}
+\newcommand{\ww}[2]{\href[page=#1]{lossy.pdf}{#2}}
+\newcommand{\sv}[2]{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=#1}{#2}}
+\newcommand{\nm}[2]{\href[page=#1]{names.pdf}{#2}}
+\newcommand{\distB}{\Delta}
+\newcommand{\bal}{\mathsf{A}}
+\newcommand{\im}{\operatorname{im}}
+
+\newcommand{\pe}[2]{\href[page=#1]{permutation.pdf}{#2}}
+\newcommand{\bd}[2]{\href[page=#1]{boundary.pdf}{#2}}
+\newcommand{\ro}[2]{\href[page=#1]{raw.pdf}{#2}}
+\newcommand{\expdoc}[2]{\href[page=#1]{exposure.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A worst-case comparison at the original scale\par}
+{\large Polynomial loss with access to actual parts of the trajectory\par}
+
+\paragraph{Result for review.}
+The hidden object is a permutation or an exactly
+two-to-one map with the balance promise below.
+A solver may choose polynomially many arguments,
+adaptively. In the answer at each argument the
+solver can inspect three parts of the data.
+\begin{itemize}
+\item the original B record, its actual B label,
+all auxiliary sign bits and all initialization data,
+\item the first $n^{4-\epsilon}$ ordinary attempts,
+the last $n^{10-\epsilon}$ attempts, their complete
+randomness and all their states.
+\end{itemize}
+Here $0<\epsilon<1$ is any fixed rational number.
+The rest of the history and the code of the map
+are private.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+Worst-case hardness of this decision at stretched
+margin is equivalent to original B at stretched
+precision. Both directions have polynomial loss at the original
+B time, with a stretched-small additive error under
+the time estimate. The numerical comparison is
+on pages 9--10. The result uses the earlier symmetric-chain
+time estimate.}}
+\end{center}
+
+This differs from the \expdoc{1}{longer exposure
+theorem}. We shorten the initial part, hide the
+middle hold indicators and use a different argument.
+We get a polynomial loss by randomly interleaving
+the postponed operations, and construct a fractional
+half-image that meets every balance equality.
+
+\paragraph{Limit.}
+The oracle theorem addresses a worst-case decision
+about arbitrary maps. As in the
+\pe{1}{full circuit problem}, the public balance
+constraint is specific to the B sampler. The result
+does not transfer unrestricted permutation hardness
+to B or give the converse with the complete code.
+\newpage
+\section{The map and promise}
+Take even $n\ge26$, all ordinary positive Toffolis
+with two unordered controls and a third distinct
+wire. Act rightmost first. Let $M=2n^4+5$,
+$w=M-3$ and $T=M^3$. Start with iid uniform gates
+$X$ and an independent uniform mark $I$ in $[w]$.
+For label $a=1$ first redraw the four-slot window
+beginning there. For $a=0$ omit the redraw.
+Run $T$ ordinary attempts with kernel $K$ holding
+with probability $1/2$ and otherwise redrawing
+at a fresh uniform window. Every redraw is uniform
+at its old product including self. Use no wrap.
+Write $P_a$ for the ideal law of $z=(X,I,Y)$,
+including the entire terminal.
+
+As in the \pe{2}{fixed binary implementation},
+use separate blocks of bits on a uniform tape $r$
+of length $t=n^b$ to draw each initial choice,
+window and replacement rank. Use independent hold
+coins. Choose the fixed integer $b$ sufficiently
+large and each rank block sufficiently long that
+each detailed history has probability within a
+relative factor $1\pm2^{-n^2}$ of its ideal one,
+and $Z_*2^{-t}\le2^{-2n^2}$ for the number $Z_*$
+of possible records. This is possible since every
+nonzero one-step rank probability is inverse
+polynomial. For example $3n^2$ bits per rank suffice
+eventually. All unused bits remain independent.
+Denote by $\widehat P_a$ the implemented laws.
+
+A uniform string $u=(a,r,e)$ of length $s$ specifies
+one B history with fair label and independent extra
+bits $e$ of length $j+1$, $j=\lceil 12\log_2 n\rceil$.
+The sign $b(e)$ equals $+1$ on the first $2^j+1$
+ranks and $-1$ otherwise, with mean
+$\theta=2^{-j}$. Put $\sigma=(-1)^a b(e)$.
+Let $N=2^s$. The map
+$C:\bits^s\to\bits^s$ satisfies one of two promises.
+\begin{enumerate}
+\item $C$ is an arbitrary permutation.
+\item $C$ is exactly two-to-one with image $S$ and
+$\sum_{u\in S:z(u)=z}\sigma(u)=0$ for every $z$.
+\end{enumerate}
+The second promise is nonempty by taking one quarter
+of the extra strings from each sign class at
+each fixed $(a,r)$ and doubling each such output.
+\newpage
+For $u=C(x)$ expose the data on page 1 using length
+$L=\lfloor n^{4-\epsilon}\rfloor$ at the start and
+$D=\lfloor n^{10-\epsilon}\rfloor$ at the end.
+Repeated requests have identical answers.
+The solver is a nonuniform classical randomized
+circuit of polynomial size, including all queries.
+The map can be a table with no size bound.
+
+\begin{theorem}\label{top}
+Under the \bd{5}{analytic time estimate}, B is
+equivalent to existence of $\gamma>0$ such that at
+each polynomial budget, eventually at every even
+width, no solver has success at least
+$1/2+2^{-n^\gamma}$ on every promised map.
+\end{theorem}
+
+A B gap $\beta$ gives excess
+$\theta\beta/6-O(2^{-n^2})$ by the
+\pe{4}{one-call centering proof}. It reads just
+the sign and record, ignoring the other data.
+Here B uses its original common stretched exponent
+for absolute acceptance gaps at all polynomial
+budgets. The forward implication from worst-case
+hardness follows since $1/(2n^{12})\le\theta\le n^{-12}$.
+The converse occupies the rest of the note.
+
+\section{A controlled change of schedules}
+In an ideal history, use the first
+$B_*=\lceil M n^{-\epsilon/2}\rceil$ ordinary
+attempts. Regard each nonhold as the interval of
+four slots it updates. Include the marked interval
+itself. Join two intervals when they meet in a slot,
+even if the gate names are different. Call the
+nonholds in the connected component of the mark
+inside. All remaining attempts, including every hold,
+are outside. These definitions use only the ordinary
+schedule and the independent mark.
+
+\begin{lemma}\label{count}
+Except with probability $\exp(-n^{\Omega(1)})$,
+there is an outside hold and the number $m$ of
+inside attempts is at most $m_*=\lceil n^{\epsilon/4}\rceil$.
+\end{lemma}
+\begin{proof}
+If at least $m_*$ inside attempts exist then we can
+grow a connected set from the mark by adjoining
+$m_*$ of them. All their starts lie within
+$3m_*$ of $I$. The number of proposals in this
+fixed band is dominated by a binomial of length
+$B_*$ and parameter $(6m_*+1)/w$.
+\newpage
+The mean is $O(m_* n^{-\epsilon/2})$. The probability
+of at least $m_*$ is at most
+$(O(n^{-\epsilon/2}))^{m_*}$ by a union over the
+chosen times. The probability of no hold is $2^{-B_*}$.
+This argument includes repeated windows and both
+boundaries of the word.
+\end{proof}
+
+\paragraph{Random interleaving.}
+On success, discard the first hold. Retain the
+outside attempts in order and the inside attempts
+in order, in separate lists. Choose uniformly
+$m$ positions among $L+2,\ldots,B_*$ and put
+the inside list there. Put a special step at $L+1$.
+This step is the old compulsory redraw for $a=1$
+and just a hold for $a=0$. Fill all remaining slots
+by the outside list. Use label zero and leave
+the rest of the ordinary history unchanged.
+Since $B_*/L$ tends to infinity and $m_*=o(B_*)$,
+there is always room on success for large $n$.
+
+Call $F_a$ the resulting subprobability measure
+on label-zero detailed histories, starting with
+ideal label $a$ and keeping only success. Let
+$\mu_0$ be the original ideal detailed law on
+label zero. Here a detailed nonhold records the
+chosen window and replacement. A hold records
+only its hold status. In particular a self redraw
+is distinct from a hold.
+
+\begin{lemma}\label{dom}
+Every public record is preserved. For each label,
+\[
+                     F_a\le 2w B_*\,\mu_0
+\]
+pointwise for all sufficiently large $n$.
+\end{lemma}
+\begin{proof}
+All outside windows are disjoint in slots from all
+inside windows and from $I$. The two ordered lists
+can be interleaved freely and the compulsory redraw
+can pass every outside step. Each replacement sees
+its original local gates. Thus the word after
+$B_*$ attempts agrees literally. The ratio of any
+old path probability before the extra random choice
+to its new label-zero path probability is one
+for $a=0$ and $w$ for $a=1$ by the cost of the
+compulsory redraw as an ordinary step and removal
+of one hold.
+\newpage
+Given the new history and old label remove the
+special step at the known slot. The original component
+of the mark can be recovered from the remaining
+nonholds and the fixed marked interval. Thus $m$
+and the two ordered lists are determined. Guess the
+discarded hold's old position and the original inside
+positions. There are at most $B_*\binom{B_*}{m}$
+guesses. The new random interleaving has probability
+$\binom{B_*-L-1}{m}^{-1}$ for its specified positions.
+The ratio satisfies
+\[
+  \frac{\binom{B_*}m}{\binom{B_*-L-1}m}
+     \le\left(1+\frac{L+1}{B_*-L-m}\right)^m
+     \le\exp(O(m_* n^{-\epsilon/2}))\le2 .
+\]
+This proves the bound. Importantly the inside
+positions need not be guessed a second time in the
+new list.
+\end{proof}
+
+\section{Visibility of the transformed histories}
+Lift $F_a$ to binary strings $(0,r)$ by drawing
+the rank bits conditional on the resulting detailed
+history. These are easy to generate from the
+indicated choices. Use modular ranks, drawing a
+uniform representative of each known residue and
+all unused coins independently. Use the same
+notation for the lifted law. By the relative accuracy
+of the implementation,
+\[
+                      F_a\le 4w B_*\,\widehat\mu_0
+\]
+for the genuine conditional binary law at label zero.
+
+\begin{lemma}\label{gap}
+Under B, the expectations of every efficient test
+of the exposed data differ by a stretched-small
+amount between $F_0$ and $F_1$, even with a fixed
+choice of $e$. This holds uniformly over $e$.
+\end{lemma}
+\begin{proof}
+Return zero on discarded trials. The early exposed
+part is determined by the ordinary schedule and the
+first $L$ outside attempts left after the deletion.
+In particular its states can be computed given $X$
+without the old compulsory redraw. It has the same
+coupling for both original labels. The special step
+is never in this exposed part.
+\newpage
+For the final part, supply a fresh terminal from
+$K^{T-B_*-D}$ at the word reached after the first
+$B_*$ ordinary attempts in the original history,
+then simulate the last $D$ attempts from there.
+By the \bd{5}{prefix comparison with all choices
+retained}, replacing that starting word by $X$
+costs a stretched-small gap. The proof there applies
+with $B_*$ instead of $2L$, since
+$B_*+D\le n^{10-\epsilon/2}$ eventually.
+There are at most $B_*+1$ edge comparisons.
+Each one uses the earlier time estimate followed
+by two B tests at that time, simulating the past
+backwards and the future forwards given the edge.
+
+After the change, use common schedules, ranks on
+the outside list, and a common fresh terminal from
+$X$ and common suffix. The exposure is then identical
+for the two labels. Exposed binary ranks can be
+generated from the exposed detailed choices only,
+so their appearance gives no discrepancy. All
+finite simulations can be rounded to variation error
+$2^{-n^2}$ at polynomial size. The block shifts
+and comparisons use the initial and final complete
+words at the original time in their conclusion.
+\end{proof}
+
+\section{An exactly balanced fractional image}
+Let $U$ be uniform on $s$ bits. We construct a law
+$P$ with density at most two relative to $U$, exact
+balance at every record, and exposed marginal
+computationally indistinguishable from that of $U$
+under B. The law need not be efficiently samplable.
+
+\paragraph{First correction.}
+For each label-zero binary history let $E_+$ and
+$E_-$ be uniform distributions of its auxiliary
+bits conditional on signs $+1,-1$, respectively.
+Starting with $U$ make the signed change
+\[
+                 -\frac{\theta}{4}\,
+                      (F_0-F_1)\otimes(E_+-E_-).
+\]
+Call the resulting law $P_*$. This does not change
+the total weight at any history. Each sign has
+probability at least $1/4$ at label zero, and this
+label has probability $1/2$ under $U$. By the
+domination in Section 3, the absolute density change
+is at most $8\theta wB_*$, less than $1/4$ for large
+$n$. Hence $P_*$ is nonnegative. By Lemma~\ref{gap}
+this change is invisible at stretched precision.
+\newpage
+\paragraph{Exact correction of the residual.}
+At a record $z$, let $r_z$ be the difference
+between positive and negative mass under $P_*$.
+By direct subtraction, writing $F_a^Z$ for the
+record projection,
+\[
+ r_z=\frac{\theta}{2}
+   \big(\widehat P_0(z)-\widehat P_1(z)
+                         -F_0^Z(z)+F_1^Z(z)\big).
+\]
+Each $F_a^Z$ differs from $P_a$ by only the
+discarded mass since every record was preserved.
+Thus $\sum_z|r_z|$ is stretched-small by
+Lemma~\ref{count} and binary accuracy.
+The record marginal $U_z$ is unchanged. For each
+nonempty cell and sign $s'\in\{+1,-1\}$, subtract
+$s' r_z/2$ times the uniform probability law within
+that sign and record cell. This leaves zero signed
+mass at each $z$ and costs at most
+$\sum_z |r_z|/2$ in variation.
+
+To check the density constraint even on rare cells,
+note that $F_a^Z(z)\le P_a(z)\le2\widehat P_a(z)$
+and hence $|r_z|\le3\theta U_z$.
+Each sign cell has uniform mass at least $U_z/4$.
+Thus the second absolute density change is at most
+$6\theta$. Combined with the previous bound this
+gives a probability measure $P$ of density between
+zero and two. Empty record cells need no action.
+
+\paragraph{Why two corrections are used.}
+The first moves mass only between sign settings of
+a fixed tape, using two computationally comparable
+laws on complete exposed data. The second may use
+all tapes in a sign cell without any efficient
+implementation. It has stretched-small total mass.
+The pointwise estimate ensures that this final
+step never demands more copies than the allowed
+range capacity.
+
+\section{From fractional images to maps}
+\begin{proof}[Conclusion of Theorem~\ref{top}]
+Set $y(u)=NP(u)/2$. The constraints are
+$0\le y\le1$, $\sum y=N/2$ and equal sums on the
+two signs at every record. By the
+\ro{7}{two-stage rounding proof} there is a mixture
+of balanced half-images $S$ for which the mixture
+of $q$-fold products of uniform points of $S$ is
+within $(4qZ_*+2\binom q2)/N$ of $P^{\otimes q}$.
+The proof first rounds the common counts per record
+and then uses pair rounding inside each cell.
+\newpage
+For YES use a uniform permutation. For NO sample
+such a half-image and assign two copies of each
+point to a uniform random ordering of the inputs.
+Even adaptive queries can be simulated by fresh
+samples for distinct arguments, caching repeats,
+at additional error at most $2\binom q2/N$ across
+the two cases. This is the \pe{6}{occurrence
+sampling argument}. Apply the public exposure
+to the supplied strings. It remains to compare
+the products of $U$ and $P$ after that exposure.
+
+Use a hybrid over the $q$ fresh answers. In any one
+comparison the other answers can be fixed as
+polynomial advice since they have polynomial length
+and are independent of the changed answer. This is
+why efficient sampling of $P$ is unnecessary.
+The contribution from the first correction is at
+most a constant times $\theta$ times the bound of
+Lemma~\ref{gap}, uniformly over that advice and
+the extra sign strings. The remaining variation is
+stretched-small. Multiplying by the polynomial
+$q$ preserves such a bound. Thus the average
+acceptance gap of any solver on the two distributions
+of maps is stretched-small. Success with excess
+$\alpha$ on every map would give average gap at
+least $2\alpha$. Decreasing the common exponent
+as needed proves the converse.
+\end{proof}
+
+\paragraph{Cost accounting.}
+For fixed $\epsilon$ the argument from a B test
+to a worst-case solver loses only $6/\theta$ and
+rounding. The reverse bound costs a factor polynomial
+in $q,B_*,n$ against B gaps \emph{at the shorter
+lag} $T-B_*-D$, plus stretched-small errors.
+Using consecutive interpolation times as in
+the boundary proof already gives the equivalence.
+For a direct numerical comparison at $T$ we
+next bound the absolute coefficient sum by two.
+
+\paragraph{What remains.}
+The map in this argument can have exponential
+description length. The restricted decision for
+an explicit small circuit is a separate sufficient
+condition for B. Removing the balance restriction
+or proving hardness against readers of actual
+small circuit descriptions remains open.
+
+\newpage
+\section{Polynomial loss back to the original lag}
+\begin{lemma}\label{time}
+Fix $0<\delta<1$. For any $1\le j\le n^{10-\delta}$
+a B test at lag $T-j$ with signed gap $g$ gives
+a test at the original lag $T$ of gap at least
+$|g|/2-\exp(-n^{\Omega_\delta(1)})$ with polynomial
+overhead.
+\end{lemma}
+\begin{proof}
+Combine the
+\href[page=7]{../20261223-104404-quantitative-hiding-and-search/products.pdf}
+{quadratically spaced interpolation nodes}
+with the
+\href[page=3]{../20261223-104404-quantitative-hiding-and-search/analytic.pdf}
+{symmetric-chain finite difference bound}.
+Write $t=T-j$, choose $r=\lceil n^{\delta/8}\rceil$
+and take $d_i=j(1+32i^2)$ for $0\le i<r$.
+The Lagrange weights $q_i=\prod_{l\ne i}d_l/(d_l-d_i)$
+evaluate a polynomial of degree below $r$ at zero
+from its values at $d_i$. With $k=r-1$,
+\[
+ q_0\le e^{2/32},\qquad
+ \frac{|q_i|}{q_0}
+ =\frac{1}{1+32i^2}\frac{2(k!)^2}{(k-i)!(k+i)!}
+ \le\frac{2}{32i^2}\quad(i>0).
+\]
+The identity follows by factoring $l^2-i^2$.
+Thus $\sum |q_i|<2$.
+
+Let $F(v)$ be the gap of the fixed test at lag
+$t+v$. For every nonnegative integer $v\le d_k$
+its forward Newton polynomial at zero of degree
+$r-1$ has error at most
+\[
+  12(t+1)\left(\frac{4d_k\sqrt{2+M\ln d}}{t}\right)^r .
+\]
+Indeed the error is bounded by $\binom{d_k}{r}$
+times the maximum $r$th forward difference.
+Use the cited operator estimate at $t$, contracting
+by additional powers of $K$ on each label.
+Since $d_k=O(n^{10-3\delta/4})$, the error is
+$\exp(-\Omega_\delta(r\log n))$.
+The polynomial has value $g$ at zero, so some
+$|F(d_i)|\ge |g|/2$ minus this error. Hardwire
+that index and append $d_i-j$ ordinary attempts to
+the original B terminal. Finite ranks contribute
+only the usual rounding error.
+\end{proof}
+\newpage
+\begin{corollary}
+For every solver in Theorem~\ref{top} with $q\ge1$
+queries and success $1/2+\alpha$ on every promised
+map there is a B test at the original time with
+polynomial overhead and gap at least
+\[
+           \frac{\alpha}{100q(B_*+1)}
+                         -\exp(-n^{\Omega_\epsilon(1)}).
+\]
+\end{corollary}
+\begin{proof}
+Bound the largest original gap at the required
+polynomially enlarged test budget by $\beta$.
+Apply Lemma~\ref{time} at $j=B_*+D$ and
+$\delta=\epsilon/2$. Every shorter comparison used
+in Lemma~\ref{gap} then costs at most $2\beta$
+plus a stretched-small error. Each of the two
+original labels uses at most $B_*+1$ edges, and
+at most two shorter B comparisons per edge.
+For a bit test, $|F_0(f)-F_1(f)|$ on exposed data
+is at most $8(B_*+1)\beta$ plus the errors.
+Integrating the two possible extra sign classes in
+the first correction costs a factor at most
+$2\theta/4\le1$. The hybrid of $q$ queries,
+the exact residual correction and the rounding
+thus bound $2\alpha$ by $8q(B_*+1)\beta$ plus
+a stretched-small error. This gives the stated
+conservative constant, also covering finite
+sampling and conversion of signed tests.
+No algorithm for computing the best interpolation
+index or other hybrid replies is required for
+the nonuniform bound.
+\end{proof}
+
+The constants in the additive error depend on the
+chosen length slack and fixed polynomial budgets.
+The result makes a comparison at the same duration
+and wire count on the two B sides. It does not
+improve the visible information at the oracle or
+supply a circuit description for an arbitrary map.
+
+\newpage
+\section{An explicit half-image with almost uniform auxiliary bits}
+\begin{proposition}
+For the sign length of this note there is a
+polynomial-size exact two-to-one NO circuit leaving
+$(a,r)$ unchanged. On a uniform input the output
+auxiliary bits $e$ are within $2^{-n^2}$ of uniform
+even conditional on $a,X,I$.
+\end{proposition}
+\begin{proof}
+Put $H=2^j$. The $2H$ auxiliary strings have $H+1$
+positive and $H-1$ negative values of $b$. Reserve
+unused independent padding bits of $r$ for cyclic
+rotations. Use the same ordinary tape blocks on
+both labels and reserve an initial redraw rank block
+of length $l\ge3n^2$ even when $a=0$.
+
+For each fixed $X,I$ choose the first $2^l/H$ integers
+of the rank block that would make the compulsory
+redraw a self choice. This many exist since the
+number of choices is at most $d^4\le n^{12}/16$
+and modular ranks give nearly equal cell sizes.
+This event $E$ has exact probability $1/H$
+conditional on $a,X,I$. Membership uses only the
+rank residue and quotient together with $X,I$.
+For every such $r$, $D_0(r)=D_1(r)$ literally.
+
+For each $(a,r)$ choose $H$ allowed auxiliary outputs.
+Off $E$ take $H/2$ of each sign of $b$ in cyclic
+order. On $E$ take $H$ positive strings and no
+negative ones. The rotation offsets in each class
+are separate uniform ranks from the padding, rounded
+to variation error below $2^{-n^2-2}$, identically
+on both labels. The resulting image balances off
+$E$ at each $(a,r)$ and on $E$ by matching the
+two labels at each $r$. Map two input indices to
+each allowed auxiliary output and keep $(a,r)$.
+With perfect rotations the total probability of
+positive $b$ is
+$(1-1/H)/2+1/H=(H+1)/(2H)$ and each sign class
+is conditionally uniform. This proves the claimed
+bound including rotation error.
+\end{proof}
+The special rank event and selected subsets can be
+read from the construction. Indeed with the raw
+output a solver can test whether its auxiliary string
+belongs to the selected subset for its own tape.
+This rules out a marginal objection for the example
+while retaining a simple joint test.
+\end{document}

@@ -1,0 +1,296 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Supplying the expansion from a worst-case bound}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\PR}{\mathsf{Gen}}
+\newcommand{\Lin}{\mathsf{Lin}}
+\newcommand{\lgp}{\log_2}
+\newcommand{\old}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/expansion.pdf}{#2}}
+\newcommand{\ccut}[1]{\href{https://github.com/anthropics/crypto-notes/blob/a9d52cd52f439085d5bcb306a8c318cd258878e9/notes/000079-owf-from-worst-case-max-cut/owf-from-worst-case-max-cut.pdf\#page=9}{#1}}
+\begin{document}
+{\LARGE\bfseries\color{ink}What does a bound for weighted Max-Cut give?\par}
+{\large An auxiliary implication for the two witness languages\par}
+
+\paragraph{Scope.}
+The \href[page=6]{projections.pdf}{linear forms argument}
+needs a uniform polynomial-time doubling generator with
+stretched-small distinguishing gap against nonuniform
+polynomial-size circuits. Denote that premise by $\PR$.
+Here is one route to it. Everything here uses classical
+Boolean circuits.
+
+\paragraph{External input.}
+We use the \emph{statement} of
+\ccut{Crypto Notes 79, Definition 7.1 and Theorem 7.2(a),
+pp.\ 9--10}, at revision \texttt{a9d52cd5}.
+The implication is conditional on that theorem. We have
+checked the relevant statement, scope and parameters.
+We have not independently certified the external proof.
+
+Fix an admissible matrix multiplication exponent
+$\omega<3$ as in the source, constants
+\[
+  \frac{6}{9-\omega}<\gamma<1,\qquad
+  0<c<\frac{(9-\omega)\gamma-6}{6-\omega}
+\]
+and a fixed integer $c_0\ge1$. Suppose that for all large
+$N$, no deterministic fan-in-two Boolean circuit of size
+$2^{\gamma N}$ computes the maximum weight of a cut for
+every weighted graph on $N$ vertices, with integer weights
+of at most $N^{c_0}$ bits as in that definition. Count
+inputs and outputs in the size.
+
+\begin{theorem}\label{t}
+Conditional on the external theorem, this worst-case
+hypothesis implies $\PR$. Consequently, together with the
+specific worst-case separation hypothesis $\Lin$ in
+\href[page=6]{projections.pdf}{the companion note} it
+implies Assumption B for the original walk.
+\end{theorem}
+
+\status{Gap}
+The only use of this Max-Cut bound is to supply $\PR$.
+The separation of the two witness languages is still a
+distinct hypothesis. The comparison with a worst-case
+to average-case theorem would be much stronger if that
+additional hypothesis could be derived independently.
+\newpage
+\section{Parameters and one comparison bit}
+By the cited theorem there is a uniform family of
+polynomial-time functions $f_N$ with inversion probability
+below $S2^{-cN}$ for circuits of size $S$, for the
+specified large $N$. The source allows a preimage, with
+no requirement to return the original one. On an $n$-bit
+input take $N=\lfloor n^{1/D_0}\rfloor$ with $D_0$
+larger than the polynomial degree bounding the input length
+of $f_N$. Apply $f_N$ to the corresponding prefix.
+Encode lengths and pad outputs to a fixed polynomial
+length $Q(n)$. An inverse gives one for $f_N$ by taking
+the prefix. For some fixed $\theta>0$ the resulting
+function $f$ has inversion probability at most
+$2^{-n^\theta}$ for nonuniform circuits of size at most
+$2^{n^\theta}$, eventually at \emph{each} $n$. This
+follows by taking $\theta<1/D_0$ and absorbing all
+polynomial overheads. Random coins can be fixed for the
+average over uniform inputs.
+
+We supply the classical step needed to use the
+\old{4}{earlier independent column argument}. Let
+$X\in\bits^n$ be uniform and $Y=f(X)$. Write $N_y$
+for the number of preimages of $y$ in the domain.
+Set $h=n+2$ and let $A$ be an independent uniform
+binary matrix of $h$ rows and $n$ columns. Set
+$B=AX$ over $\F$ and $d_y=\lfloor\lgp N_y\rfloor+2$
+on the image. For $1\le i\le h$ consider
+\[
+  (Y,A,B_{<i},B_i),\qquad (Y,A,B_{<i},B_i^*),
+\]
+where $B_i^*$ is fresh fair if $i\le d_Y$ and equals
+$B_i$ otherwise. This experiment is used for analysis.
+The generator never counts preimages.
+
+\begin{lemma}\label{bit}
+For every fixed polynomial-size budget the gap in
+each such comparison is at most $\delta=2^{-n^\kappa}$
+at large lengths, for any fixed $0<\kappa<\theta$.
+\end{lemma}
+\begin{proof}
+Suppose the gap is $g>\delta$. Fix a deterministic test
+of at least that gap by averaging. Write $A_-,a,A_+$
+for the rows before, at and after $i$. For fixed
+$y,A_-,A_+$ and earlier bits $v$ let $H_v(a)$ be the
+acceptance difference on last bit zero versus one.
+\newpage
+Put $c_x(v)=\E_a(-1)^{a\cdot x}H_v(a)$ for this choice
+of parameters. The averaged signed difference is
+\[
+  \tfrac12\E_{X,A_-,A_+}
+             \ind_{\{i\le d_Y\}} c_X(A_-X).
+\]
+Its absolute value exceeds $\delta$. Since each coefficient
+has magnitude at most one, the event $i\le d_Y$ and
+$|c_X(A_-X)|\ge\delta$ has probability at least $\delta$.
+
+\paragraph{Finding the large coefficients.}
+For a fixed function $H=H_v$ with values in $[-1,1]$
+and a frequency prefix $\rho$ of length $j$, the sum
+of squares of all coefficients with prefix $\rho$ equals
+\[
+    \E_{b,u,u'}(-1)^{\rho\cdot(u+u')}H(u,b)H(u',b).
+\]
+Here $u,u'$ are independent uniform $j$-bit strings and
+$b$ an independent uniform $(n-j)$-bit string. This is
+Parseval on the suffix coordinates. The total mass at
+each level is at most one. Keep the empty prefix and
+expand each retained prefix by both bits. Estimate the
+displayed mean for each child, keeping estimates at least
+$\delta^2/2$. Impose a cap of $\lceil4/\delta^2\rceil$
+retained prefixes per level, aborting on overflow.
+With fresh samples, $O(\delta^{-4}\log(n/\delta))$
+per estimate suffice by Hoeffding and a union bound for
+error at most $\delta^2/4$ on every estimate, with
+probability at least $3/4$. Conditional accuracy at
+each step suffices for adaptive choices. Then the cap
+holds and every coefficient of magnitude at least
+$\delta$ survives. Rounding the threshold down to a
+dyadic value within a factor two changes constants only.
+
+\paragraph{Using the list.}
+Given $y$, draw $A_-,A_+$, guess $v$ uniformly and form
+this list. Return any entry mapping to $y$ if one exists.
+For fixed $y,A_-,A_+$ with $i\le d_y$, let $r$ be the
+number of good preimages just counted. At each fixed $v$
+at most $\delta^{-2}$ can be good, by Parseval. Hence
+at least $r\delta^2$ choices of $v$ work. Since
+$2^{i-1}\le2N_y$, the conditional success is at least
+$3r\delta^2/(8N_y)$. Average using uniformity on each
+fiber. Success is at least $3\delta^3/8$ at size
+$\poly(n,1/\delta)$ including test evaluations. Both
+bounds contradict the chosen $\theta$ for large $n$.
+\end{proof}
+\newpage
+\section{Combining the comparisons}
+\begin{proof}[Proof of Theorem~\ref{t}]
+Set $J=4nh$, $L=2h^5$ and $\ell=(n+1/2)L$.
+For $1-h\le s\le J$ and $1\le c'\le L$ draw independent
+copies indexed by $(s,c')$ of $(X,A)$. Put $Z_0=Y$,
+$Z_i=B_i$ for $1\le i\le h$ in each copy. Form
+\[
+    V_j=\big(Z_{j-i,c',i}\big)_{0\le i\le h,\ 1\le c'\le L},
+                              \qquad 1\le j\le J.
+\]
+Output all $A$'s, independent uniform binary matrices $H_j$
+of shape $\ell$ by $(Q(n)+h)L$, and $H_jV_j$ for every
+$j$. The seed consists of the $X$'s and all matrices.
+It has polynomial length. Net expansion is
+$J\ell-n(J+h)L=nhL$.
+
+Replace hashed columns by uniform from right to left,
+using the \old{4}{column argument, pp.\ 4--6}.
+Give the analysis all prior blocks of each active sample
+and its matrix, together with independent data of all
+other samples and outputs used in the comparison. Omit
+the current hash matrix from this side information.
+The earlier hashed columns can be computed given the side
+information. Each active sample contributes only one
+current block. Change the $hL$ active bits in that column
+to comparison bits at total cost at most $hL\delta$ by
+Lemma~\ref{bit}, fixing the independent data of all other
+samples nonuniformly. They can include other samples'
+comparison bits. The test on the current sample sees
+only its ordinary previous blocks, matrix and challenge.
+
+The realized mass of a comparison column conditional on
+the side information is bounded above by $2^{-S}$ where
+\[
+ S=\sum_{c'=1}^L (n-\lgp N_{Y_{j,c'}})+
+       \sum_{i=1}^h\sum_{c'=1}^L
+                       \ind_{\{i\le d_{Y_{j-i,c'}}\}} .
+\]
+This follows from independence across samples given their
+separate histories, since an initial block has mass
+$N_y2^{-n}$ and an eligible comparison bit has mass
+$1/2$. Distinct terms use distinct samples.
+Unconditionally their total mean is at least $(n+1)L$
+because $d_y\ge\lgp N_y+1$.
+\newpage
+The mass with $S<(n+3/4)L$ is at most
+$e^{-L/(8(h+1)h^2)}$ by Hoeffding, since each summand
+has range at most $h$. For each realization of the
+side information, restrict to the complementary event
+without renormalization. Write $p_v$ for the remaining
+conditional masses and $p=\sum_v p_v$. The independent
+hash $H$ has collision probability $2^{-\ell}$ on
+two distinct strings, so
+\[
+  \E_H\sum_z\bigg(\sum_{v:Hv=z}p_v-p2^{-\ell}\bigg)^2
+                  \le\sum_v p_v^2\le2^{-(n+3/4)L}.
+\]
+Cauchy--Schwarz bounds the variation from a uniform
+string of mass $p$ by at most $2^{-L/8}$ on average
+over $H$. Restore the omitted mass at its direct cost.
+Hence total gap over all columns is at most
+\[
+ J\left(hL\delta+e^{-L/(8(h+1)h^2)}+2^{-L/8}\right).
+\]
+This has a positive stretched exponent. All remaining
+outputs after the last change are independent uniform.
+
+For arbitrary large seed length $r$, take
+$n=\lfloor r^{1/D}\rfloor$ with integer $D$ larger than
+the degree bounding the constructed seed length. Use a
+prefix, append unused bits unchanged, and truncate to
+$r+1$ output bits. Iterate on the first $r$ bits for
+$r$ iterations, emitting the last bit each time and
+then the final state. In chronological order replace
+each expansion by an independent uniform output. The
+current input is uniform independent of all earlier
+emitted bits when its turn arrives, and the later
+computation costs polynomial size. The factor $r$ in
+gap preserves some common positive stretched exponent
+since $r$ is polynomial in $n$. This proves $\PR$.
+Apply \href[page=6]{projections.pdf}{the linear forms
+implication} for the last assertion of the theorem.
+\end{proof}
+
+\paragraph{Quantifiers.}
+The assertion uses all sufficiently large $N$ in the
+hardness assumption. A bound on just an infinite sparse
+subsequence would not establish the version of $\PR$
+used in the companion note. There is no invocation of
+the uniform-program version of the external theorem,
+and no claim for quantum tests.
+\end{document}

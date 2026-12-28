@@ -1,0 +1,268 @@
+\input{preamble}
+\newcommand{\shorttitle}{Compiling an aggregate of signed tape counts}
+\newcommand{\DI}{\mathsf{DI}_{\rm bal}}
+\newcommand{\CD}{\mathsf{Cond}}
+\newcommand{\BI}{\mathsf{Bit}}
+\newcommand{\tr}[2]{\href[page=#1]{tables.pdf}{#2}}
+\newcommand{\imr}[2]{\href[page=#1]{images.pdf}{#2}}
+\begin{document}
+\heading{A sampler with a hidden residual string}{An ordinary sufficient condition using the original tape distribution}
+
+\status{Aim}
+The \tr{1}{table theorem} gives a fractional law on the actual
+raw tapes. When can one implement it by a polynomial-size
+permutation and publish the two competing enumerations?
+We give a precise sufficient condition. In particular there
+is no requirement that every setting of a private index
+balance the records, or that each private function give
+computational hiding on its own.
+
+\paragraph{Keep the original tape.}
+Use the \pr{2}{specified binary implementation of B} at even
+$n\ge26$. The underlying ideal experiment has $2n^4+5=M$
+iid positive Toffolis, rightmost-first products, a uniform
+nonwrapping mark in the four-slot windows, a compulsory
+same-product redraw just at label one and exactly $M^3$
+independent attempts with half holds, uniform locations and
+uniform same-product redraws including self. The public record
+includes both complete words and the mark. On $s=n^b+3$ bits
+write $z(u)$ for the binary record and $\sigma(u)$ for
+$(-1)^{a+e_1e_2}$. Reserve unused coordinates already allowed
+in the fixed polynomial padding. Call $m$ the length remaining
+after omitting these unused coordinates, retaining the label
+and both sign bits. Use $z,\sigma$ also on these $m$ bits.
+
+\boxnote{Construct a permutation of random tapes whose first
+input bit is $B$ and whose output splits into $U,V$. The
+experiment for the new hypothesis shows only $U$. It must
+be hard to predict $B$ from $U$, and
+\[
+           \E[\sigma(U)\mathbf 1\{B=0\}\mid z(U)]=0 .
+\]
+Then a separate hard-core permutation can protect all the
+missing bits $V$ even though every physical tape bit is
+published. With the stated auxiliary hypotheses this gives
+the full-code lower bound.}
+The missing existence claim is about the indicated sampler.
+The construction is for ordinary circuits, with no table gates.
+
+\newpage
+\section{How little information the sampler has to provide}
+Use positive polynomial length bounds $m,\ell$ in $n$.
+One can also take $\ell=0$ and omit the extra mechanism.
+Let $R$ be a polynomial-size map on $m+\ell$ bits with
+$m$ output bits. If $x$ is uniform put $U=R(x)$ and let
+$B$ be the first bit of $x$. Require
+\begin{enumerate}
+\item $U$ is exactly uniform. There is a polynomial-size
+tag $V(x)$ of $\ell$ bits injective on each fiber of $R$.
+\item At every record $z$ there is exact equality
+\[
+          \sum_{x:B=0,\ z(R(x))=z}\sigma(R(x))=0 .
+\]
+\item Every polynomial predictor given $U$ has success
+at most $1/2+2^{-n^\gamma}$ at predicting $B$, for some
+fixed positive $\gamma$ eventually at every even width.
+Use nonuniform classical circuits with advice, including
+the sampler if desired.
+\end{enumerate}
+Each fiber has size $2^\ell$, so $(R,V)$ is a permutation.
+The tag is a forward index given $x$. It need not be a
+lexicographic rank, and we do not require any way of
+recovering $x$ from $(U,V)$. Uniformity alone is insufficient
+to assert such an efficient tag.
+
+Let $y(u)=\Pr[B=0\mid U=u]$. Then
+\[
+  0\le y(u)\le1,\qquad
+  \sum_u y(u)=2^{m-1},\qquad
+  \sum_{u:z(u)=z}\sigma(u)y(u)=0.
+\]
+These are exactly the \tr{3}{fractional balance constraints}.
+For any bit test $d$, the acceptance gap between the uniform
+law and $U$ conditional on $B=0$ equals the success excess of
+$d(U)$ as a prediction of $B$. Condition 3 thus asks for
+one particular feasible law fooling all small tests. There
+are no public-code comparisons in this question.
+
+Conditions 2 and 3 already imply B via the
+\imr{3}{one-bit sign test}. The next steps concern obtaining
+an ordinary hard family with every extra field exposed. They
+are not needed for this implication to B.
+
+\newpage
+\section{Publishing all bits with exact multiplicities}
+Assume a sequence of polynomial-size permutations $Q$ of
+$q=\poly(n)$ bits with an efficient predicate $h$ such that
+$(Q(X),h(X))$ has stretched-small gap from uniform for uniform
+$X$. One can take a permutation with a hard-core first bit,
+or a suitable \href[page=4]{parity.pdf}{inner product transform}.
+The displayed hypothesis concerns a \emph{fixed} permutation
+at each width. It is not a statement averaged over fresh
+public keys with a possibly revealed generation tape.
+
+\begin{theorem}\label{compile}
+If $s\ge m+\ell+q$, conditions 1--3 and the $Q$ hypothesis give
+a fixed small permutation $F$ of the actual $s$-bit universe
+whose zero half is exactly balanced and whose first preimage
+bit is hard at a common positive stretched exponent.
+\end{theorem}
+\begin{proof}
+Permute coordinates to place $U$ at the active tape and sign
+positions and the remaining strings at unused positions. Put
+\[
+   K(t)=(h(t),h(Qt),\ldots,h(Q^{\ell-1}t)).
+\]
+On inputs $x,t,w$ of lengths $m+\ell,q,s-m-\ell-q$ define
+\[
+       F(x,t,w)=\big(R(x),\,V(x)\oplus K(t),\,Q^\ell(t),\,w\big)
+\]
+in this output layout. It is bijective, since $Q^\ell(t)$
+determines $t$ and hence the tag, and $(R,V)$ is bijective.
+Its zero half has the same signed count as condition 2
+multiplied by $2^{s-m-\ell}$. No statistical rounding or
+assumption about the exact distribution of $K(t)$ was used.
+
+For bit prediction keep the original first bit of $x$.
+Replace $K(t)$ by a fresh uniform string jointly with
+$Q^\ell(t)$. A chronological hybrid costs at most $\ell$
+times the one-step gap. At step $j$ the current secret is
+uniform, all earlier retained bits have been independently
+replaced and the future can be computed from the given next
+state. All $x,w$ can be sampled independently.
+The resulting masked tag is fresh uniform, even given $x$,
+and so are the other idle fields. A predictor's remaining
+advantage is bounded by condition 3. Polynomial factors are
+absorbed by reducing the exponent.
+\end{proof}
+
+
+\newpage
+\section{A collection of permutations suffices}
+Suppose $K$ is a uniform $\ell$-bit word. For each value $j$
+have a permutation $P_j$ of $m$ bits computable by one
+polynomial-size circuit on $j$ and its input. Use
+\[
+  x=(B,u',K),\qquad R(x)=P_K(B,u'),\qquad V(x)=K.
+\]
+Only the counts summed over $K$ must balance, and prediction
+is tested with $K$ withheld. No fixed member needs to satisfy
+either requirement separately. The tag is automatic. This case
+also allows a collection of controlled reindexings of real
+tapes under a fixed label.
+
+\paragraph{Example with no individually balanced member.}
+On the actual tape let $K$ be a bit. The zero half of member
+$j$ consists, at every $(a,r)$, of the sign-coins $11$
+and, only if $a=j$, the two additional choices $00,10$.
+This has half the full cardinality. Enumerate these four
+allowed triples $(a,e_1,e_2)$ and their four complements at
+each $r$ in fixed order, giving a small permutation $P_j$.
+For any nonempty record the signed count is
+\[
+                 (-1)^j\big(N_0(z)+N_1(z)\big),
+ \qquad N_a(z)=\#\{r:D_a(r)=z\}
+\]
+on the active tape. The two counts cancel exactly. Neither
+member balances even one nonempty record. This proves that
+aggregate balance is a genuine relaxation. It is an easy
+example of prediction, since $11$ certifies $B=0$ and $01$
+certifies $B=1$. No hardness is claimed.
+
+\paragraph{From this result to ordinary public circuits.}
+Theorem~\ref{compile} gives a single fixed $F$. Thus the
+\imr{5}{fixed-partition reduction} applies under the
+project's quantitative release theorem, using only
+worst-case permutation versus image size $\le 2^{\lfloor n^\alpha\rfloor}$
+hardness at length $s-1$ for sufficiently small $\alpha>0$.
+This yields hardness for the original $\DI$ and the
+public balanced decision. Alternatively the fixed-image theorem
+can use the length-$s$ auxiliary problem directly on
+$H(d,x)=F(0,x)$. These extra hypotheses concern revealing
+the code after the bit condition has given B.
+
+\newpage
+\section{An independent way to supply both auxiliary inputs}
+Use the \href{cosets.pdf}{named subspace problem} at length
+$s-1$ for arbitrarily small fixed positive image exponents.
+To supply $Q$ also use it at some length $q$ fitting in the
+unused padding, for example $q=n$. Only one basis direction
+is needed there, with subspace dimension at least a fixed
+positive power of $q$ and smaller than $q$.
+
+\begin{proposition}
+For the named space of dimension $q$ with public addition and
+basis, the map $Q$ from binary coordinates to the corresponding
+name is a permutation with a hard-core input coordinate under
+the indicated worst-case membership bound.
+\end{proposition}
+\begin{proof}
+Put the challenging direction first. On a given name from the
+subspace or its translate, add a uniform element of the
+subspace and independent random bits times all other basis
+directions outside it. The resulting point is uniform on the
+chosen input-coordinate half. If a predictor of the first
+coordinate on a uniform name has success $1/2+\epsilon$,
+its means on the two halves differ by $2\epsilon$.
+Center with an independent uniform name, using the predictor
+half the time and complementing the reference prediction
+otherwise. This gives success at least $1/2+\epsilon/2$ on
+every challenged name. The usual random-guess identity gives
+the stated comparison of $(Q(X),X_1)$ with uniform.
+\end{proof}
+This is an abstract sufficient premise. No implementation
+of a secure named space for ordinary circuits follows from
+the generic oracle lower bound.
+
+\paragraph{Parameter accounting.}
+For a previously fixed physical tape this proof uses only
+the idle positions actually present. At the outset one may
+choose the padding exponent $b$ large enough for any stated
+polynomial budgets on $\ell,q$. The ideal B comparison is
+unchanged by adding unused bits. The literal input length of
+the public permutation decision does change if extra positions
+are added after the tape has been fixed. Theorem~\ref{compile}
+is stated with the explicit capacity inequality to avoid
+identifying these two decisions.
+
+\newpage
+\section{A necessary condition on the forward construction}
+Write $b=(-1)^B$ and $m_*(u)=\E[b\mid U=u]=2y(u)-1$.
+Let $\Delta$ be the statistical distance between the two
+implemented label laws. The counts force
+\[
+             \E|m_*(U)|\ge\Delta/2,\qquad
+             \E m_*(U)^2\ge\Delta^2/4.
+\]
+Indeed the total absolute signed mass of the public record
+on uniform $U$ is $\Delta/2$. Condition 2 gives the negative
+of this signed measure after weighting by $m_*$. Taking its
+variation norm gives the first inequality and Jensen the second.
+
+If given $U$ one could sample a new sign with mean $m_*(U)$
+independently of the hidden bit, its correlation with $b$ would
+be exactly $\E m_*(U)^2$. More generally a bounded mean $m'$
+of a fresh signed circuit within $L^1$ error $\delta$ would
+have correlation at least $\Delta^2/4-\delta$. Thus under
+condition 3 such an efficient resampling rule with stretched-small
+error forces stretched-small statistical distance.
+
+In the collection example, efficient inversion of every $P_j$
+by one polynomial-size circuit suffices for exact resampling.
+Choose a fresh uniform $j$ and read the first bit of $P_j^{-1}(U)$.
+Indeed $j$ is uniform even conditional on $U$ by bijectivity.
+An efficient way just to recover the bit on those inputs suffices.
+Under the project's structural inputs the
+\href[page=5]{separation.pdf}{common-suffix argument} would
+then yield $\mathsf{NP}=\mathsf{coNP}$.
+This excludes the simple method of secretly choosing among
+efficiently reversible tape matchings under the usual separation
+hypothesis. It does not exclude forward indexing with a hidden
+inverse.
+
+\boxnote{The open construction task is a forward indexed sampler
+for a suitable fractional law. Merely generating an exactly
+uniform raw marginal, and even explicitly balancing the aggregate,
+are insufficient. The signed conditional mean must be hard to
+reproduce from the raw tape.}
+\end{document}

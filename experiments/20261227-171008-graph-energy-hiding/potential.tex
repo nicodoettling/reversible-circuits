@@ -1,0 +1,303 @@
+\input{preamble}
+\newcommand{\shorttitle}{A single local field and a hard minimum}
+\newcommand{\cP}{\mathsf{\#P}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\one}{\mathbf1}
+\newcommand{\LE}{\mathcal L}
+\begin{document}
+\heading{Optimizing a single energy level}
+{A physical criterion equivalent to B and a worst-case counting reduction}
+
+\boxnote{A controller observes the terminal word and the
+initial word with one window missing. It may raise the
+energy of a single possible filling, let the window equilibrate
+and turn the field off. Small average work for efficient
+controllers is equivalent to Assumption B. Determining the
+best work in a prescribed context is $\cP$-hard to stretched
+accuracy, even with four possible fillings and a fixed rule
+for which level to raise. This leaves an average-case
+question and a gap in the required quality of optimization.}
+
+\section{One control parameter}
+Fix even $n\ge26$, $d=n\binom{n-1}{2}$,
+$M=2n^4+5$, $w=M-3$ and $T=M^3$.
+Each positive Toffoli has a target and two unordered
+controls, all distinct. Products act rightmost first and
+compare all inputs. Draw $X$ iid uniform on $d^M$ words,
+$I$ independently uniform on $[w]$ and $Y\gets K^T(X)$.
+Here $K$ holds with probability $1/2$ and otherwise
+uniformly selects a nonwrapping start $i$ and applies
+$R_i$, uniform redraw of four letters at the same
+product, including self. Use the context
+\[
+        Z=(I,Y,\text{exterior of }X\text{ at }I,
+                               \text{product of its four letters}).
+\]
+Write $P_z$ for the conditional distribution of the missing
+filling and $U_z$ for uniform on its $k_z$ possibilities.
+In B the ordinary arm displays $(Z,A)$ with $A\sim P_Z$.
+The arm with an extra compulsory refill at $I$ before
+the $T$ attempts displays the same context law with
+$A\sim U_Z$. This follows by sampling the initial and
+replacement fillings independently given their product
+and exterior. In particular for the completion $x_a$,
+\begin{equation}\label{eq:p}
+      P_z(a)=\frac{K^T(x_a,Y)}{\sum_b K^T(x_b,Y)} .
+\end{equation}
+
+Set the unit of energy to $k_{\rm B}T_{\rm bath}=1$.
+Given $z$, select one legal filling $a$ and an amplitude
+$t\in[0,1]$. Starting at zero field, switch on the
+energy $t\one_{\{A=a\}}$, redraw from the Gibbs law
+on the same $k=k_z$ fillings, then switch off. The
+read-only context does not change. With $p=P_z(a)$
+the input work and best possible output work for that
+level are respectively
+\[
+ \Phi_{z,a}(t)=t\left(p-\frac1{1+(k-1)e^t}\right),
+ \qquad
+ \W(z,a)=-\min_{0\le t\le1}\Phi_{z,a}(t).
+\]
+Indeed the first switch costs $tp$ in expectation
+and the last returns $t$ times the new Gibbs probability.
+This accounting concerns the idealized cycle only.
+It excludes preparation of the correlated sample, the
+read-only information and the control apparatus.
+
+\begin{theorem}\label{t:eff}
+B is equivalent to stretched-small mean output work
+for every polynomial-size classical nonuniform controller
+that chooses a single $a,t$ from $Z$, with a polynomial-bit
+dyadic amplitude. A controller may abstain by taking
+$t=0$. Stretched-small means bounded above by
+$2^{-n^\gamma}$ for some common $\gamma>0$ at every
+polynomial budget eventually at even widths. The exponent
+may decrease in the equivalence.
+\end{theorem}
+\begin{proof}
+Write $q_k(t)=1/(1+(k-1)e^t)$. Since $q_k(t)\le1/k$,
+the mean output of any controller is bounded by the
+B acceptance gap on the test that accepts exactly on the
+chosen filling with probability $t$, with the appropriate
+orientation. Conversely let a test $f(z,a)$ have positive
+mean gap $\beta=\E(U_Z-P_Z)f_Z$ after complementing
+if needed. Use a uniform proposal among the $d^4$
+ordered quadruples. If it is valid and the test accepts,
+raise that level by $t$. Otherwise abstain. Since
+$|q'_k|\le1/4$, this controller has mean work at least
+\[
+                   t\beta/d^4-t^2/4.
+\]
+At $\beta\ge2^{-n}$ take a dyadic $t$ between
+$\beta/d^4$ and $2\beta/d^4$ as advice. This gives
+at least $3\beta^2/(4d^8)$. The random proposal and
+test coins can be fixed in the mean by nonuniformity.
+The four-letter product check takes polynomial time
+since the two quadruples together use at most 24 names.
+Smaller gaps are already stretched-small.
+\end{proof}
+
+\section{A hard minimum in the same model}
+A fixed choice rule below orders fillings lexicographically
+in execution order with the target the first part of each
+gate label. Reverse the written window for this ordering.
+Let $a_0$ be the least filling and write $\W_0(z)=\W(z,a_0)$.
+
+\begin{theorem}\label{t:hard}
+For every fixed $\xi>0$, estimating $\W_0(z)$ to absolute
+$2^{-n^\xi}$ on supported contexts is $\cP$-hard under
+polynomial-time oracle reductions. The queries have four
+fillings and
+\[
+       1/4-P_z(a_0)=\Theta(1/M),\qquad
+       \W_0(z)=\Theta(1/M^2).
+\]
+They use the prescribed components of
+\href{response.pdf}{the graph count reduction}. A randomized
+reduction still succeeds with probability at least $2/3$
+under either of the conditional accuracy guarantees of
+\href{robust.pdf}{the random measurement theorem}, with
+a sufficiently small failure constant. Here sample $Z$
+under those laws by dropping the initial filling.
+\end{theorem}
+
+We give the proof to specify how much of the information
+in the posterior is really needed. In particular the
+controller is not given a list of odds for all the fillings.
+
+\subsection{Which position has low probability?}
+In the notation of the \href{robust.pdf}{interior
+measurement proof} take $j/N\in[1/4,1/2]$ and terminal
+position $k/N\in[2/3,3/4]$. Number the moving gate's
+target first among all names. Take the window starting
+at the position of this gate when its index is $j$.
+The eligible positions are $j,j+1,j+2,j+3$ and putting
+it in position $j$ gives $a_0$. With $u,v$ the graph
+orders, let
+\[
+       V_j=LN K^T((u,j),(v,k)).
+\]
+Uniformly in the allowed orders and positions,
+$1/2\le V_j\le2$ and
+\begin{equation}\label{eq:slope}
+        c/N\le V_{j+1}-V_j\le C/N,
+\end{equation}
+also for the two following increments. Here the constants
+can be very small and depend on the fixed choice of $\rho$.
+
+To check the sign and size, use the trigonometric
+representation in Section 3 of the interior measurement
+proof. For the first mode the frequency tends to $\pi$.
+The coefficients of cosine and sine tend to $\sqrt2$
+and zero by uniform convergence on the interior, since
+two fixed separated interior evaluations determine them.
+The derivative on the input interval is therefore
+strictly negative and bounded away from zero.
+The factor at the terminal tends uniformly to
+$\sqrt2\cos(\pi k/N)$, also negative and bounded
+away from zero. The first contribution to the derivative
+is at least $c_1 e^{-61a}$ with $a=T/(2wN^2)$.
+The higher retained modes have derivative bounded in
+sum by $C_1 e^{-150a}$, since each frequency costs
+only $O(\sqrt{x_i})$ at $x_i=N^2\lambda_i$ and the
+mode count grows at most polynomially. The omitted
+pointwise errors remain negligible after multiplication
+by $N$. Taking $\rho$ sufficiently small and fixed
+proves \eqref{eq:slope}. The small neighborhoods at
+the ends of the indicated ranges present no issue,
+since both sign bounds hold on slightly larger intervals.
+
+By \eqref{eq:p},
+\[
+          p=P_z(a_0)=\frac{V_j}{V_j+V_{j+1}+V_{j+2}+V_{j+3}}.
+\]
+This gives $1/4-p=\Theta(1/N)$. For $k_z=4$ the
+derivative $-q_4'$ is between two positive constants
+on $[0,1]$. Bounding $q_4(t)$ above and below by the
+corresponding lines through $1/4$ shows that
+$\W_0=\Theta((1/4-p)^2)$. In particular the signal on
+these contexts is inverse polynomial.
+
+\subsection{Recovering one probability from the optimum}
+Write $W(p)=\max_{0\le t\le1}t(q_4(t)-p)$.
+It decreases on $[0,1/4]$ with
+\[
+   W(p_1)-W(p_2)\ \ge\ c(p_2-p_1)^2
+                  \qquad(0\le p_1<p_2\le1/4).
+\]
+For a proof put $\delta=p_2-p_1$ and split at
+$p'=p_1+\delta/2$. At $p'$ the bound
+$q_4(t)\ge 1/4-t/4$ gives output at least
+$(1/4-p')^2$ by taking $t=2(1/4-p')$.
+Any maximizing amplitude is at least $1/4-p'$,
+since the output is at most $t(1/4-p')$.
+Use that amplitude also at $p_1$ and use monotonicity
+from $p'$ to $p_2$.
+
+Computing $W(p)$ at a supplied $p$ takes time
+polynomial in the precision in bits. The derivative
+of the objective is $q_4+t q'_4-p$, strictly decreasing
+since
+\[
+          2q'_4+t q''_4=q'_4(2-t(1-2q_4))<0.
+\]
+Its derivative is bounded away from zero in absolute
+value on the compact range. Use bisection, including
+the two endpoints, and the exponential series on $[0,1]$
+to any required binary precision. If the derivative
+is indistinguishable from zero at working precision,
+the error in the optimizing amplitude is bounded by
+a constant times that precision. The previous quadratic
+separation then allows a second bisection in $p$ to
+recover $p$ from an additive $\varepsilon$ approximation
+to $W(p)$ to $O(\sqrt{\varepsilon})$. For example, stop
+if the two work values agree within three error units.
+This loss preserves the stretched scale.
+
+\subsection{One level determines the profile}
+The numerical data now estimate
+$\sum_{d=1}^3 V_{j+d}/V_j=(1-p)/p$ at the interior
+nodes. The reconstruction in
+\href{robust.pdf}{Lemma 2 of the interior measurement proof}
+adapts as follows. Put $\delta=1/N$ and
+\[
+             \mathcal S V(t)=\sum_{d=1}^3 V(t+d\delta).
+\]
+Use that proof's normalized degree-$q$ polynomial $V$
+approximating the heat profile, with $q=l^{10}$.
+In the first fit use the good pair $\mathcal S V,V$
+times the polynomial vanishing at corrupted nodes.
+In the second fit minimize the residual coefficients
+of $P W-Q\mathcal S W$ with $W(0)=1$ and the same
+penalty. All coefficient and interpolation bounds
+are unchanged up to absolute factors. The exact same
+elimination gives on $[0,1]$
+\begin{equation}\label{eq:cross}
+     \left|V(t)\mathcal S W(t)-W(t)\mathcal S V(t)\right|
+                    \le e^{-\Omega(q\ln q)} .
+\end{equation}
+
+For clarity, a small shifted-sum residual forces the
+functions themselves to agree. Let $R=W/V$ and
+$B=\sup_{[0,1]} |R'|$. Since $R(0)=1$, the polynomial
+$W-V$ has supremum at most $8B$. For a polynomial
+of degree at most $q$ its first and second derivative
+suprema are at most $C q^3$ and $C q^6$ times its
+supremum respectively. Indeed expand on the rescaled
+interval in cosines by $2t-1=\cos\varphi$. Each
+coefficient is at most twice the supremum and the
+$j$th cosine polynomial has derivative at most $2j^2$
+by $|\sin(j\varphi)|\le j|\sin\varphi|$.
+Apply twice. Since $V$ is bounded above and away from
+zero, differentiating $1+(W-V)/V$ gives
+$\sup |R''|\le C q^6 B$.
+Choose a point attaining $B$ and a segment of length
+$3\delta$ inside $[0,1]$ containing it. Throughout this
+segment $R'$ has the same sign and magnitude at least
+$B/2$ when $B>0$, since $q^6/N=o(1)$.
+At its left endpoint $t$, the left side in
+\eqref{eq:cross} is the magnitude of
+\[
+          V(t)\sum_{d=1}^3 V(t+d\delta)
+                                  (R(t+d\delta)-R(t)).
+\]
+All terms have the same sign and this is at least
+$c B/N$. Thus $W$ agrees with $V$ to stretched accuracy
+on the whole interval in the degree parameter.
+
+One now applies the local flux formula, extrapolation
+and integer recovery of the two preceding proofs.
+The pointwise version need not use randomness.
+Take fixed orders and terminal position and any
+regular separated grid in the indicated intervals.
+For the conditional average version, dropping a filling
+is a deterministic map of the previous queries so the
+same domination and sampling argument applies.
+The event of meeting the moving gate has probability
+at most $4/w$ and each such query belongs to it before
+dropping the filling. The estimates require just
+one scalar on each window. The precision loss in
+recovering $p$ is absorbed by the width choice
+$D>100+100/\xi$ of the main proof. This proves
+Theorem~\ref{t:hard}.
+
+\section{The distinction relevant to B}
+The $\Phi$ being minimized is the mean work supplied in
+one cycle. Its minimization is hard because its linear
+term is determined by the conditional state of the
+circuit. A controller with a positive lower bound on
+its \emph{average} gain over iid contexts need never
+approximate this minimum. Indeed on the interior
+contexts used above even a fixed small multiple of
+$1/M$ as amplitude gives order $1/M^2$ work by
+\eqref{eq:slope} and $|q'_4|\le1/4$.
+An approximation of the optimum to stretched precision
+contains substantially more information.
+
+For the converse direction suggested by physics, the
+useful lower bound to seek is therefore against obtaining
+\emph{any} stretched-significant positive mean gain on
+the iid preparation. Theorem~\ref{t:eff} gives the
+exact implication of such a bound. Theorem~\ref{t:hard}
+alone does not give it.
+\end{document}

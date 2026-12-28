@@ -1,0 +1,648 @@
+\input{preamble}
+\newcommand{\shorttitle}{Two public moves on encoded strings}
+\newcommand{\K}{\mathbb K}
+\newcommand{\R}{\mathsf R}
+\newcommand{\Rot}{\operatorname{rot}}
+\newcommand{\Sc}{\mathsf{Scale}}
+\newcommand{\Add}{\mathsf{Add}}
+\newcommand{\bitsk}{\bits^k}
+\newcommand{\kt}{\kappa}
+\begin{document}
+\heading{Public rotation and flip on encoded strings}{A conditional construction and the remaining implementation problem}
+
+For $s=3^d$, $d\ge 1$, set $m=s/3$ and $k=2m$. There are two
+ways to construct the required permutation using ordinary circuits.
+Neither transformation calls an obfuscator. Both need a source
+whose security under full public disclosure remains open.
+
+\boxnote{\textbf{The group route, pages 7--12.}
+Start with any group law on all $k$-bit strings and an automorphism
+of order $s$, both given by small public circuits. These data force
+the algebra needed by the construction on page 3. For this family
+the following are equivalent against nonuniform classical polynomial
+size.
+\begin{itemize}
+\item The constructed $s$-bit permutation is one-way.
+\item Eventually every efficiently recognizable set of density at
+least $1/100$ contains $x,y$ and their product $xy$.
+\end{itemize}
+The second condition concerns one membership test applied separately
+to each name. We prove it for random names in a separate oracle model.}
+
+\paragraph{The hash route, pages 2--6.}
+A public hash compresses $k+1$ bits to $k$ bits. On the zero branch
+it must support addition of one and multiplication by a specified
+field element on the input. Collision resistance gives a one-way
+permutation family with at most one call and no success loss. A
+key-independent zero branch with fixed updates gives a fixed
+permutation at each width. For this minimal fixed version we
+also prove a converse. A compact linearly homomorphic commitment
+would suffice with the special field and representation conditions
+on page 5.
+
+\paragraph{Exact target.}
+Let $x=(x_1,\ldots,x_s)$, $e_i$ denote unit vectors, and set
+\[
+  \R_b(x)=(x_2,\ldots,x_s,x_1+b),\qquad b\in\F.
+\]
+Addition of bits means XOR. Composition is rightmost first. We publish
+ordinary circuits for $P$, $A_b=P\R_b P^{-1}$ and $o=P(0^s)$.
+The original separate rotation and first-bit flip are
+$A_0$ and $A_0^{-1}A_1$, respectively, with $A_0^{-1}=A_0^{s-1}$.
+We require inversion hardness for uniform inputs with all descriptions
+visible. The separate physical balance condition is discussed on the last page.
+
+\newpage
+\section{A small source interface}
+Use the field
+\[
+ \K=\F[X]/(p),\qquad p=X^{2m}+X^m+1,\qquad \alpha=X\bmod p .
+\]
+Page 3 proves the field property. Coefficients give $k$-bit strings.
+Sample a key $\kt$ by an efficient public setup. Give all code and
+constants for a deterministic function
+\[
+ H_\kt:\bits\times\K\longrightarrow\bitsk,\qquad
+                  F_\kt(z)=H_\kt(0,z).
+\]
+On every generated key let public deterministic circuits satisfy
+\begin{equation}\label{update}
+ U_\kt(F_\kt(z))=F_\kt(z+1),\qquad
+ V_\kt(F_\kt(z))=F_\kt(\alpha z) \qquad (z\in\K).
+\end{equation}
+There is no required update for a one opening. There is no assumption
+that two arbitrary unknown hash values can be added.
+The security game is ordinary collision resistance on these keys.
+A win is two distinct inputs with equal digest. Advice may depend
+on the width and is fixed before sampling the key. We work with
+classical circuits and polynomial time in $k$, including setup
+and the entire printed code.
+
+\begin{lemma}[Exact dichotomy]\label{dichotomy}
+For every key, $F_\kt$ is constant or bijective. The first case
+holds exactly when $F_\kt(0)=F_\kt(1)$.
+\end{lemma}
+\begin{proof}
+Drop the subscript. Equality of two values is preserved by
+multiplication of their arguments by $\alpha$ and by adding $1$.
+Since $\alpha^s=1$, the word $V^iUV^{s-i}$ implements addition
+of $\alpha^i$ on the image. These translations for $0\le i<k$
+span all translations. Hence the set of periods
+$D=\{z:F(z)=F(0)\}$ is a binary subspace, and $F(z)=F(w)$
+exactly when $z+w\in D$. If $D$ contains $u\ne0$, it contains
+$u,\alpha u,\ldots,\alpha^{k-1}u$, a basis since multiplication
+by $u$ is invertible. Otherwise $F$ is injective between finite
+sets of the same size.
+\end{proof}
+On a constant key use the identity in place of $F$ and the ordinary
+field updates in place of $U,V$. Write $f,u,v$ for the resulting
+maps in either case. This gives exact correctness on \emph{every}
+key without rejection sampling. A constant key already gives a
+collision on the two zero-branch test inputs.
+
+\newpage
+\section{A rotation with only two thirds encoded}
+\begin{lemma}
+The polynomial $p$ is irreducible over $\F$ and $\alpha$ has order $s$.
+\end{lemma}
+\begin{proof}
+The factorization $X^{3m}+1=(X^m+1)p$ is square-free since $3m$
+is odd. Every root of $p$ has order dividing $3m$ and not dividing
+$m$, hence exactly $3^d$. For $j\ge0$,
+\[
+                 v_3(4^{3^j}-1)=j+1.
+\]
+It starts at $4-1=3$. Cubing $a\equiv1\bmod 3$ multiplies $a-1$
+by $a^2+a+1$, which is $3\bmod9$. Thus the order of $2$
+modulo $3^d$ is $2\cdot3^{d-1}$, since it is even and the
+order of $4$ is $3^{d-1}$. The distinct successive squares of
+a root form an orbit of length $2m$. Every binary polynomial
+vanishing at that root vanishes on the orbit. Its minimal
+polynomial therefore has degree at least $2m=\deg p$.
+\end{proof}
+
+Represent a word $x$ by $q_x=\sum_i x_iX^{s-i}$, and write
+$q_x=aX^{2m}+bX^m+c$ in three $m$-bit blocks. Its residues are
+\[
+ z=q_x\bmod p=(a+b)X^m+(a+c),\qquad
+ w=q_x\bmod(X^m+1)=a+b+c .
+\]
+For $z=hX^m+\ell$, the inverse is especially simple,
+\[
+             a=h+\ell+w,\qquad b=\ell+w,\qquad c=h+w.
+\]
+This change of basis is a bijection. In particular $z,w$ are
+independent and uniform for a uniform word. Define
+\begin{equation}\label{perm}
+ \boxed{\quad P_\kt(x)=(f(z),w),\qquad
+ A_j(y,w)=\bigl(u^j v(y),\,\Rot_m(w)+j e_m\bigr).\quad}
+\end{equation}
+In the quotient by $X^s+1$, $\R_j$ sends $q$ to $Xq+j$.
+Reducing this identity modulo each factor proves
+$A_jP_\kt=P_\kt\R_j$ on every string. Evaluation uses one
+zero-branch hash or one application each of at most two updates,
+plus linear bit work and the public key check. No decoding operation
+on a digest appears in the circuits. At $s=3$ the field is
+$\mathbb F_4$ and the visible rotation is the identity.
+
+\newpage
+\section{Security with the complete public circuits}
+\begin{theorem}\label{cr}
+Let an inverter succeed with probability $\rho$ for a fresh key
+and uniform $s$-bit word. There is a collision finder of success
+at least $\rho$ with at most one call and polynomial overhead.
+If the zero branch and its updates are given by fixed public code
+independent of $\kt$, the same conclusion applies to inversion
+of the single fixed $P$ at that width.
+\end{theorem}
+\begin{proof}
+Given the hash key, test the constant case and return its collision
+if applicable. Otherwise let $y_*=H_\kt(1,0)$. There exists exactly
+one $z_*$ with $F_\kt(z_*)=y_*$, by Lemma~\ref{dichotomy}. The
+algorithm does not know $z_*$. Draw independent uniform
+$t\in\K$ and $w\in\bits^m$. Use the public translations of
+Lemma~\ref{dichotomy} to prepare
+\[
+                        (T_t(y_*),w)=(F_\kt(z_*+t),w).
+\]
+Conditional on this very key the input is exactly uniform. Print
+the full permutation and move circuits by the actual compiler.
+Run the inverter. From a correct answer compute the field residue
+$z$ of its three blocks. Output $(0,z+t)$ and $(1,0)$.
+They have the same digest and different first bits. This works
+at the inverter's exact conditional success on every nonconstant
+key. Averaging proves the bound. For fixed code the simulated
+permutation and moves have no key dependence, with the same proof.
+\end{proof}
+
+\paragraph{Commitment version.}
+When $H_\kt(b,z)$ commits to $b$ with coins $z$, ordinary computational
+binding suffices if $F_\kt(0)\ne F_\kt(1)$ for every key. The proof
+always produces two distinct messages. More generally the binding
+success is at least $\rho-\delta$ if constant keys have probability
+$\delta$. Perfect hiding lets the proof use $(0,0),(1,0)$ on a
+constant key as well, since then both branches are the same constant.
+Hiding is unnecessary on all the other keys. For a fixed target in
+the field the same translation yields worst-case to uniform
+randomization for each fixed public description.
+
+\newpage
+\section{What would supply the hash?}
+For example, consider a noninteractive commitment with messages
+and coins in $\K$, $k$-bit commitments, and public operations
+satisfying the following \emph{exact} laws for each key,
+\begin{align*}
+ \Add(C(a;r),C(b;t))&=C(a+b;r+t),\\
+ \Sc(\lambda,C(a;r))&=C(\lambda a;\lambda r).
+\end{align*}
+Require computational binding and nonconstant $C(0;\cdot)$, or
+perfect hiding and computational binding. Restrict messages to
+$0,1$. Use $U(y)=\Add(y,C(0;1))$ and
+$V(y)=\Sc(\alpha,y)$. This gives the preceding theorem directly.
+If the addition and scaling rules are fixed across keys and
+$C(0;1)$ is a fixed public base, the zero branch is fixed as
+$C(0;r)=\Sc(r,C(0;1))$.
+
+\paragraph{Independent motivation and a limitation.}
+Faonio, Nielsen and Venturi,
+\href{https://www.sciencedirect.com/science/article/pii/S0304397516306119/pdf\#page=6}{\emph{Fully leakage-resilient signatures revisited}},
+Theoretical Computer Science 660 (2017), p.~28, define exactly
+these linear operations on messages and coins immediately before
+Definition 2.1. We use only the definition. It does not supply
+the field, representation size or binding for this application.
+For comparison, the
+\href{https://spylab.ai/teaching/pets-f25/notes/lecture2-3-4_commit.pdf\#page=5}{usual Pedersen example, Definition 3},
+has prime-order arithmetic. A bijective relabeling preserving
+addition would preserve element orders. Here every nonzero
+additive element has order two and $|\K|\ge4$.
+An encoding of a larger ambient set would also require an efficient
+bijection between valid digests and $k$-bit strings in both directions
+for this compiler.
+
+\paragraph{Setup matters.}
+Ordinary binding is a game with a fresh public key. If the entire
+commitment key were fixed per width with a pair of different
+openings, nonuniform advice could simply contain one such pair.
+The fixed-permutation theorem keeps the one branch key-dependent.
+If a sampled key also changes the zero branch, the result is
+a family indexed by a sampled key. We do not choose a favorable
+key and then infer security against advice tailored to it.
+
+\newpage
+\section{How independent is this assumption?}
+Here is a precise converse for the \emph{minimal} interface. It
+explains why the compiler alone does not establish a new foundation
+for one-wayness.
+
+\begin{proposition}
+Fix any permutation $f$ of the $k$-bit field coordinates with
+the two public operations \eqref{update}. There is a keyed,
+perfectly hiding bit commitment with that fixed zero branch.
+Its binding is equivalent, with no loss in success probability,
+to one-wayness of $f$.
+\end{proposition}
+\begin{proof}
+Choose an ordinary uniform $k$-bit string $h$ as the public key.
+Let $T_z$ be the translations built from the two public operations.
+Set
+\[
+            C_h(0;z)=f(z),\qquad C_h(1;z)=T_z(h).
+\]
+For $h=f(a)$ the second map equals $f(a+z)$. Uniform coins give
+the same uniform law and each branch is injective. Any collision
+between $(0,r)$ and $(1,t)$ satisfies $a=r+t$. Conversely given
+$a$ use $(0,a),(1,0)$. The challenge $h$ is uniform in both
+games and the descriptions are computable from the public input.
+\end{proof}
+
+Thus with a fixed zero branch, the minimal hash conjecture is
+equivalent, at the same field widths, to one-wayness with public
+field translation and multiplication by $\alpha$. The construction
+on page 3 converts that interface to the requested cyclic rotation.
+Inversion of the constructed $P$ and of $f$ are themselves
+interreducible by adding an independent $w$ or reading the field
+residue. The source is not proved weaker than the target.
+
+\paragraph{What the stronger linear source adds.}
+In the full linear setting even addition of two unknown digests
+is public. Conversely given such an $f$ with public addition and
+all field scalars, take $h$ uniform and set
+\[
+                   C_h(a;r)=\Add(f(r),\Sc(a,h)).
+\]
+Writing $h=f(t)$ gives $C_h(a;r)=f(r+at)$. Two different message
+openings determine $t$ by division by their nonzero message
+difference. This is precisely the linear version of the same
+equivalence. In particular the linear source still needs a
+concrete presentation of a hard named field line.
+
+
+\newpage
+\section{A worst-case source without a supplied field}
+Here is another route. The public input is a group operation
+on all $k$-bit names and a symmetry. No coordinates, basis,
+hidden permutation or field action are supplied.
+
+\begin{theorem}\label{group}
+Let $G$ be \emph{any} group on $\bitsk$ and $D$ an automorphism
+of order $s=3^d$, where $k=2\cdot3^{d-1}$. Suppose their ordinary
+circuits have size polynomial in $k$. Then $G$ is elementary
+abelian. From any nonidentity name $g$ we can build a bijection
+$f:\K\to G$ with
+\[
+        f(1)=g,\quad f(a+b)=f(a)f(b),\quad f(\alpha a)=D(f(a)).
+\]
+The entire forward map and the two operations in \eqref{update}
+have ordinary polynomial-size circuits obtained efficiently.
+\end{theorem}
+\begin{proof}
+First, any group of order $2^r$ admitting an automorphism of
+order $s$ has $r\ge k$. Argue by induction on $r$. If there
+is a nontrivial proper characteristic subgroup $N$, the restriction
+to $N$ or the action on the quotient has order $s$. Indeed,
+otherwise $D^m$ has order three and acts trivially on both.
+For any $x$, write $D^m(x)=xn$ for some $n\in N$. Iteration
+gives $x=xn^3$, whence $n=1$, a contradiction.
+Induction now gives $r>k$ in this case.
+
+In the other case the group is elementary abelian. To see this,
+a nontrivial finite 2-group has nontrivial center by counting
+conjugacy classes modulo two. The center is characteristic, so
+the group is abelian. Its elements killed by doubling form a
+nontrivial characteristic subgroup, hence the whole group.
+The trivial group has no such automorphism. In the resulting
+binary vector space, $D$ is linear. Its minimal polynomial
+divides $(X^m+1)p$ and does not divide $X^m+1$, so $p$ divides it.
+Thus $r\ge k$.
+
+At equality the minimal polynomial is exactly $p$. Evaluation
+at $D$ turns $G$ into a one-dimensional $\K$-space. Set
+$f(\sum_i a_i\alpha^i)=\prod_{i:a_i=1}D^i(g)$. This is an
+isomorphism because every nonzero scalar acts invertibly.
+Compute the identity as $xx$ for any name, and choose a different
+name for $g$. Take $U(y)=yg$ and $V=D$.
+\end{proof}
+
+\newpage
+\section{Exact worst-case recognition versus average inversion}
+For a fixed presentation $(G,D)$ as above define
+\[
+ L(G)=\min_{\substack{\chi:G\to\F\ \mathrm{homomorphism}\\
+                          \chi\ne 0}}
+     \{\text{Boolean circuit size for $\chi$ correct on every name}\}.
+\]
+This is equivalently the smallest exact circuit for membership in
+\emph{any} subgroup of index two, up to complement. Arbitrary
+advice, including the public code, is allowed in circuit size.
+
+\begin{theorem}\label{hard}
+For the fixed $P$ of Theorem~\ref{group} and \eqref{perm},
+a size-$S$ randomized inverter with uniform success $\rho>0$
+implies
+\[
+             L(G)\le O\big((k/\rho)(S+\poly(k))\big).
+\]
+Conversely a size-$L$ circuit for any such character gives an
+exact inverse of size $O(kL+\poly(k))$. Here polynomial terms
+include the given circuit sizes.
+\end{theorem}
+\begin{proof}
+On a name $y=f(z)$ choose a uniform $t\in\K$, independent
+uniform $w$, and a random seed for the inverter. Feed it
+$(y f(t),w)$. Check its answer by forward evaluation. On success
+read the field residue and add $t$ to recover $z$. Each fixed
+$y$ succeeds with probability $\rho$. Take
+$\lceil(k\log 2+1)/\rho\rceil$ independent triples. The probability
+some name has no success is at most $2^k\exp(-k\log 2-1)<1$,
+where $\log$ is natural. Hardwire a successful list and select
+the first verified answer. Any fixed nonzero binary coordinate
+of $z$ is an exact nonzero character.
+
+Conversely, evaluate $\chi(D^i y)$ for $0\le i<k$. The resulting
+linear tests on $z$ are independent. A nontrivial relation would
+make $\chi$ vanish after composition with multiplication by a
+nonzero field element, which is surjective. Compute the test matrix
+by applying the tests to $f(\alpha^j)$, invert it over $\F$ and
+recover $z$. The explicit block formula gives $P^{-1}$.
+\end{proof}
+
+\status{Conditional consequence}
+A superpolynomial lower bound on $L(G)$ eventually along this
+family gives one-wayness against nonuniform classical polynomial
+size. A bound $L(G)\ge 2^{k^c}$ gives stretched-small success
+at polynomial size. The premise concerns exact circuits on a
+specific efficiently presented family. It is unproved.
+
+\newpage
+\section{A product-free set formulation}
+An independently motivated question about $G$ is whether a small
+circuit can recognize a large set $A$ containing no triple $x,y,xy$.
+Such sets are called \emph{product-free}. They are studied for
+abstract groups, for example in
+\href{https://arxiv.org/abs/0710.3877}{Gowers, \emph{Quasirandom Groups}, introduction}.
+Here a product-free half always exists. The issue is the circuit
+size of its membership predicate in the supplied presentation.
+
+For independent uniform $x,y\in G$ define
+\[
+   p_A=|A|/|G|,\qquad
+   \Delta(A)=\Pr[x,y,xy\in A]-p_A^3 .
+\]
+The same membership circuit runs separately on each name.
+A single joint circuit on all three names would have direct access
+to the multiplication test and would describe a different problem.
+
+\begin{theorem}\label{pf}
+Suppose membership in $A$ costs $S$ and $|\Delta(A)|=\delta>0$.
+Then there is a character circuit correct on all names of size
+\[
+            O\left(k(S+\poly(k))
+                      \left(\frac{p_A(1-p_A)}{\delta}\right)^2\right).
+\]
+In particular a product-free set of density $p_A>0$ gives size
+$O(k(S+\poly(k))/p_A^4)$. Conversely any nonzero character gives
+a product-free half with $\Delta=-1/8$.
+\end{theorem}
+\begin{proof}
+Write $a=1_A$ and expand in the signs $\psi(x)=(-1)^{\chi(x)}$
+of all binary characters, including the trivial one. These are an
+orthonormal basis by cancellation under translation. Write
+$\widehat a(\psi)=\E_x a(x)\psi(x)$. Since $\psi(xy)=\psi(x)\psi(y)$,
+orthogonality on the independent variables gives
+\[
+ \Delta(A)=\sum_{\psi\ne1}\widehat a(\psi)^3,\qquad
+ \sum_{\psi\ne1}\widehat a(\psi)^2=p_A(1-p_A).
+\]
+This is the cubic identity used in the Fourier proof of linearity
+testing, as in
+\href{https://cseweb.ucsd.edu/~slovett/files/survey-higher_order_fourier.pdf\#page=11}{Hatami, Hatami and Lovett, proof of Theorem 2.2}.
+Some nontrivial $\psi$ therefore has
+$|\widehat a(\psi)|\ge\gamma=\delta/[p_A(1-p_A)]$.
+
+\newpage
+For every $u$, a uniform $v$ gives
+\[
+      \E_v a(uv)\psi(v)=\psi(u)\widehat a(\psi).
+\]
+Take $r=\lceil 2(k\log 2+1)/\gamma^2\rceil$ independent samples.
+For fixed $u$ the probability of a wrong sign or tie is at most
+$\exp(-r\gamma^2/2)$ by the one-sided bounded-variable bound for
+variables in $[-1,1]$. A union bound fixes a list that works for
+all $u$. Hardwire each $v_i$, the single sign $\psi(v_i)$ per
+sample and the sign of the coefficient. Thus no oracle for $\psi$
+is needed in this nonuniform circuit. For a product-free set
+$\delta=p_A^3$. Conversely the set $\{\chi=1\}$ has density
+$1/2$ and multiplying two members gives character zero.
+\end{proof}
+
+\paragraph{A concrete hardness statement.}
+For a family of the groups of Theorem~\ref{group}, consider the
+following condition for each polynomial size budget at all
+sufficiently large listed widths.
+
+\boxnote{Every subset of density at least $1/100$ recognized by a
+circuit within budget contains $x,y$ such that $xy$ also belongs
+to the subset. The circuit has access to the full group law and
+the specified automorphism.}
+
+For every such family these statements are equivalent at
+classical nonuniform polynomial budgets.
+\begin{enumerate}
+\item The boxed property holds.
+\item Every efficiently recognized set has negligible absolute
+triple discrepancy $|\Delta|$.
+\item No polynomial-size circuit computes any nonzero character
+exactly at infinitely many widths.
+\item The permutation in \eqref{perm} is one-way.
+\end{enumerate}
+Indeed, an inverse-polynomial discrepancy gives an exact character
+by Theorem~\ref{pf}. A character gives a product-free half.
+Any product-free set of density $1/100$ or more has discrepancy
+at least $10^{-6}$ in magnitude. Theorem~\ref{hard} proves the last
+equivalence. The constant $1/100$ could be replaced by any fixed
+positive density at most $1/2$. This gives a purely combinatorial
+target with an explicit representation cost. It is not a known
+lower bound on ordinary group circuits.
+
+\newpage
+\section{Evidence in a separate oracle model}
+Choose a uniformly random bijection $f:\K\to\bitsk$ and supply
+\[
+       (y,z,a,b,c)\longmapsto
+        f\big(a f^{-1}(y)+b f^{-1}(z)+c\big),\qquad a,b,c\in\K ,
+\]
+as a classical oracle at just this width. This supplies all group
+and symmetry operations, and even forward evaluation by using
+$a=b=0$. Count the oracle gates and all wiring in the circuit
+description. We give an unconditional bound for this model using
+the symbolic argument of the earlier
+\href{../20261225-103835-public-balanced-perm/layers.pdf}{layer note}.
+
+\begin{theorem}
+For every fixed $0<\theta<1/3$, with probability tending to one
+over $f$, no circuit of size at most $2^{\theta k}$ computes
+any nonzero character exactly. This allows nonuniform choices
+after the oracle is fixed.
+\end{theorem}
+\begin{proof}
+Put $N=2^k$, $S=\lfloor N^\theta\rfloor$ and take $L=\lfloor N^b\rfloor$
+for $\theta<b<1-2\theta$. Fix one deterministic circuit and one
+nonzero binary linear form on field coordinates. Run $L$ trials.
+After each, expose all input and answer names used in oracle
+calls and the trial target, together with their coordinates.
+There are at most $B=L(3S+1)$ exposures. Given such a history the
+remaining bijection is uniform, since the partial table determines
+the transcript.
+
+Choose the least unexposed target. In an ideal trial give it an
+independent uniform field variable. Do the same for each new query
+input name. Track affine expressions over $\K$ in these variables
+and the exposed constants. Reuse names for identical formal
+expressions. Give each genuinely new answer expression a uniform
+unused name. The trial transcript is independent of the variables,
+so its prediction of the target bit is correct with probability
+$1/2$.
+
+Couple this to deferred decisions for a uniform bijection until
+distinct expressions evaluate equally. A fresh uniform variable
+colliding with an assigned coordinate can be resampled in the real
+experiment. A new answer at an unused coordinate has a uniform
+unused name in both experiments. Conditional on the ideal symbolic
+transcript, each distinct pair collides with probability at most
+$1/N$, by affine linearity.
+
+\newpage
+At most $3S+1$ expressions in the trial are new, and older
+constants are already distinct. The cost in success probability is
+at most $(3S+1)B/N=o(1)$ per trial, uniformly in the history.
+The chance of perfect computation for this candidate is therefore
+at most $(1/2+o(1))^L$. There are at most
+$2^{O(S\,\poly(k))}$ circuits and fewer than $N$ nonzero forms.
+The union bound tends to zero since $b>\theta$.
+\end{proof}
+
+\paragraph{Consequences.}
+For each fixed density $p_0>0$ and each $\theta<1/3$ with
+$\theta>0$, with high probability every circuit-recognized
+product-free set of density at least $p_0$ costs more than
+$2^{\theta k}$ in this model. Apply Theorem~\ref{pf} and
+use a slightly larger exponent below $1/3$ in the oracle theorem.
+For polynomial-size circuits and each fixed $0<\eta<1/6$,
+the same reasoning rules out discrepancies at least $2^{-\eta k}$.
+For inversion success at least $2^{-\eta k}$ the corresponding
+range is $0<\eta<1/3$, by Theorem~\ref{hard}. These are separate
+fixed-exponent statements.
+
+\paragraph{Why the public group law matters.}
+The oracle allows multiplication of two previously unknown names
+and evaluation of every field scalar on an unknown name. Its
+syntax is only the query interface. A random table is generally
+exponentially long. The counting argument does not give a short
+public program with the same guarantees, nor does it allow the
+circuit to read such a program. That is precisely the gap for
+the ordinary construction.
+
+\paragraph{Checks on transparent names.}
+The included script uses the reversible label change
+$z\mapsto 5z+3\bmod 2^k$ on the integer form of polynomial
+coefficients. It checks every input and move and every full
+path from every start at $s=3,9$, including the rank condition.
+It checks all nonzero characters and all choices of basis
+generator at these widths. The field step is checked on the
+basis and zero through $s=2187$. It also checks the product
+identity on all sets at $k=2$ and selected families at $k=6$.
+All these small instances have easy decoding.
+
+\newpage
+\section{Reach, limits and a direct test of the premise}
+\paragraph{Why this worst case is useful.}
+It is enough to lower bound the size of \emph{any} explicit
+isomorphism $G\to(\F^k,+)$ with respect to the given naming.
+Theorem~\ref{hard} shows that even one nonzero character supplies
+such a map. Conversely any isomorphism supplies a character by
+one coordinate. This is a form of constructive recognition in
+the sense of producing an evaluable isomorphism, as in
+\href{https://www.math.ucla.edu/~pak/papers/recfin.pdf\#page=2}{Bratus and Pak,
+J.~Symbolic Computation 29 (2000), p.~34}.
+Their groups and access model differ. No hardness theorem there
+is used. The lower bound here allows all ordinary circuit
+descriptions and does not charge for finding advice.
+
+\paragraph{A boundary example.}
+Take polynomial-basis names for $\K$, XOR as multiplication in
+$G$ and $D$ multiplication by $\alpha$. This satisfies the
+group and order conditions exactly, yet reading a single bit
+supplies a character. This verifies why the group theorem alone
+does not supply a security assumption backed by a known family.
+Likewise, an arbitrary efficient change of names with an efficient
+inverse gives the same combinatorics. Random tables do not
+establish an ordinary circuit construction.
+
+\paragraph{Other lengths.}
+Multiples $rs$ for polynomially bounded $r$ follow by interleaving
+$r$ lanes of length $s$ by index modulo $r$. Apply $P$ separately
+to each. One global left shift with appended XOR $b$ moves lanes
+$2,\ldots,r$ to the front and applies $A_b$ to the old first
+lane, now last. A uniform challenge in the first lane and independent
+uniform other lanes preserve inversion success as a lower bound.
+This does not cover every prescribed length with a large $s$.
+For any security parameter one can choose a power of three
+between that parameter and three times it.
+
+\paragraph{The auxiliary walk.}
+Choose each bit independently and fairly, with no holding
+probability. There is no block or boundary rule. For $s$ steps
+from $P(x)$ the endpoint is $P(x+w)$ for the chronological
+word $w$ of move choices. Therefore the row-stochastic transition
+$K$ has $K^s=2^{-s}\mathbf1\mathbf1^\top$ and a unique word
+per endpoint. One step earlier the first hidden bit is $x_s$
+and all other bits are uniform. The two rows with disjoint
+supports both occur, so $\rank(K^{s-1})=2$.
+
+\newpage
+\section{What remains for the original application}
+With the construction on page 3, write the field residue of
+$x$ as $hX^m+\ell$, and let $[h]_0$ denote its constant
+coefficient. The last hidden bit of a name $(y,w)$ is
+\[
+  \lambda(y,w)=[h]_0+[w]_0,\qquad
+                   hX^m+\ell=f^{-1}(y).
+\]
+This follows from $c=h+w$. The first hidden bit instead is the
+highest coefficient of $h+\ell+w$. For example, the last-bit-zero
+half is exactly the image of words whose last step from the origin
+uses choice zero. These predicates are statements about the hidden
+coordinates and need not be publicly evaluable.
+
+For the earlier \href{../20261225-103835-public-balanced-perm/last.pdf}{last-bit reduction},
+let $Z$ be the physical record map, $\sigma$ the sign on tapes and
+$J$ a public reversible indexing from the constructed names to
+the tapes. At matching widths the required equality is
+\[
+       \sum_{\substack{y,w:\, Z(J(y,w))=z\\
+                         [w]_0=[h(f^{-1}(y))]_0}}
+                 \sigma(J(y,w))=0\qquad\text{for every }z,
+\]
+where $h(u)$ denotes the high block of the field coordinate $u$.
+No physical mixing or heat-bath assumption was used here.
+Adding independent unused tape bits can adjust width while
+preserving the marginal record laws. It does not prove this
+equality. Neither the hash nor the group premise guarantees it.
+
+\boxnote{\textbf{First open construction problem.}
+Give uniform polynomial-time circuits for a group law on all
+$k$-bit names and an automorphism of order $3^d$ whose
+constructive recognition hardness follows from an independently
+supported assumption. Equivalently for this route, justify a
+superpolynomial lower bound for $L(G)$ on that family. The
+group and order conditions alone are efficiently realizable.
+The missing part is the lower bound for the same presentation.}
+
+\paragraph{Status.}
+The implications and equivalences are proved in this note,
+subject to independent review. The hardness of an ordinary
+source, the signed balance condition and the consequences for
+Assumption B remain unresolved. The accompanying checks concern
+correctness on small transparent examples. They supply no evidence
+of security for a specific implementation.
+\end{document}

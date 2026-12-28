@@ -1,0 +1,212 @@
+\input{preamble}
+\newcommand{\shorttitle}{The complexity of the two optimization problems}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\MA}{\mathsf{MA}}
+\newcommand{\PP}{\mathsf{PP}}
+\newcommand{\mov}{p_{\rm move}}
+\begin{document}
+\heading{Optimizing the two quantities in the drift conjecture}{Complete problems already occur where the proposed inequality is provable}
+
+Use the original positive-Toffoli alphabet, $n$ even,
+$M=2n^4+5$, $w=M-3$, $T=M^3$,
+$d=n\binom{n-1}{2}$. Products act rightmost first. Use
+\href{drift.pdf}{the programs and scores} from the drift
+argument. For an iid word $X$, a fixed program $P$ and a
+randomized polynomial-size word test $F$, put
+\[
+ u(P)=\Pr[F(X,PX)=1],\quad v(P)=\Pr[F(X,R(PX))=1],
+\]
+where $R$ uniformly chooses a nonwrapping window and redraws
+uniformly at its four-slot product including self. Set
+\[
+ A_s=\max_{|P|,|Q|\le s}|u(P)-u(Q)|,\qquad
+ D_s=\max_{|P|\le s}|u(P)-v(P)|.
+\]
+Programs are lists of fixed local product-preserving
+permutations, chosen before seeing $X$.
+
+\boxnote{\textbf{Theorem for review.}
+Given unary $n$, $F$, a rational threshold and $s\le2T$,
+testing if $A_s$ exceeds the threshold is
+$\NP^{\PP}$-complete. So is testing $D_s$.
+With a promised inverse-polynomial gap, both are complete
+for promise $\MA$. These statements hold even for
+hardness examples with $s=n^2$ in which
+\[
+                            A_j\le 4D_{j+n^5}
+                       \quad\text{for every }0\le j\le 2T .
+\]
+Thus \emph{neither optimization classification gives the drift
+inequality for general tests}.}
+
+The completeness assertions are by polynomial-time many-one
+reductions. The promise gap can be specified by a unary
+inverse tolerance. The hardness constructions for that
+version give a constant gap.
+
+\newpage
+\section{Upper bounds}
+A program has polynomial description length even if every
+instruction lists a whole permutation on $d^4$ inputs. One
+can check each table by enumeration and by evaluating the
+original and resulting quadruples on all assignments to
+their at most 24 affected wires. The size of $F$ includes
+its random tape and the number of input slots is explicit.
+
+After guessing the one or two programs and a sign, compare
+the signed difference of expectations with a rational
+threshold. There is a common denominator of polynomial bit
+length. For example take
+\[
+                       d^M\,w\,(d^4)!\,2^r
+\]
+for a test with $r$ random coins. Idle fields may be used in
+the first term. One uniform residue modulo $(d^4)!$ realizes
+every conditional redraw. The numerator is a signed sum of
+Boolean outputs over the valid tapes of a polynomial-bit
+counter. Multiplication by the threshold denominator and
+subtraction of the integer threshold numerator times the
+common denominator still gives the difference of two counts
+of polynomial-length witnesses. Such a strict sign comparison
+is in $\PP$ by balancing the two counts with opposite output
+conventions on the two halves of one fair-coin computation.
+The outer guesses give the asserted $\NP^{\PP}$ upper bound.
+
+For the promise version, the certificate consists of the
+same programs and the sign. Use fresh independent samples
+to estimate the resulting signed difference to accuracy
+smaller than a third of the promise gap. Truncated residues
+can have error far below that tolerance. Chebyshev's
+inequality with polynomially many trials gives completeness
+at least $2/3$ and soundness at most $1/3$. This is an
+ordinary Merlin--Arthur verification with the messages fixed
+before the verifier coins.
+
+\paragraph{One known normalization.}
+Let $\mov=\Pr[R(X)\ne X]$. If $N_4$ is the number of
+distinct four-gate products then $\mov=1-N_4/d^4$,
+because a uniform quadruple returns to itself with average
+probability $N_4/d^4$. This rational is exactly computable
+in polynomial time by enumeration.
+
+\newpage
+\section{Coding an arbitrary witness in local interchanges}
+Let $V(z;r)$ be any Boolean verifier on $k$ witness bits and
+$m$ random bits. Take $n$ even and sufficiently large with
+$k+1,m+1\le n$. Padding further by a polynomial is allowed.
+Write
+\[
+                         q_*=\max_z\Pr_r[V(z;r)=1].
+\]
+Reserve $n$ disjoint quadruples for each of $k+1$ bits.
+The bits are a mandatory leading one and the witness $z$.
+All the positions fit in the prescribed word. A quadruple
+is usable when its first two gates have disjoint wire sets.
+The local instruction swaps these two gates if usable and
+otherwise holds. It is an involution preserving the product.
+
+For an encoding $1z$ apply this instruction in every
+reserved quadruple of each one bit. This is a fixed program
+$P_z$ of length at most $n^2$. Say the root is good if
+each bit has at least three usable copies. The probability
+of failure is at most
+\[
+ \epsilon_n=(k+1)(1+n+n^2)
+                   \left(\frac9n\right)^{n-2}.
+\]
+Indeed each pair is disjoint except with probability at
+most $9/n$ by a union bound, independently in the distinct
+quadruples. For all sufficiently large $n$ this bound is
+less than $2^{-m-6}$ and also less than $1/32$.
+The same availability event implies $\mov\ge(1-9/n)/2$
+by considering one usable quadruple, which has at least two
+completions. In particular $\mov\ge1/3$ for large $n$.
+
+On a good root $x$, two different encodings give words
+at Hamming distance at least six in gate positions. Each
+of the three usable copies for a differing bit changes
+two gates. The same separation holds from the unedited
+word by the leading one. The test $F_V(x,y)$ rejects bad
+roots. Otherwise it checks that $y=P_z x$ for a valid
+encoding, including every untouched position, and if so
+returns $V(z;r)$ with fresh coins. This is efficient.
+Decode from the usable copies, check consistency, and
+reconstruct the entire proposed word.
+
+\newpage
+\section{Both optima recover the verifier value}
+For every $s\ge n^2$,
+\[
+ \begin{aligned}
+           (1-\epsilon_n)q_*&\le A_s(F_V)\le q_* ,\\
+           (\mov-\epsilon_n)q_*&\le D_s(F_V)\le\mov\,q_* .
+ \end{aligned}                                               \tag{1}
+\]
+The value of the test averaged over its private coins
+always lies in $[0,q_*]$. This proves the first upper bound.
+Each program preserves the iid word law. Thus $R(PX)$
+differs from $PX$ with probability exactly $\mov$ regardless
+of $P$. Coupling through the same $X$ proves the second
+upper bound.
+
+Choose an optimal $z$. Its program has success at least
+$(1-\epsilon_n)q_*$, whereas the empty program always has
+value zero. On a good root, any nontrivial four-gate change
+to $P_zX$ destroys the encoding by its minimum distance.
+Consequently the mean signed loss is $q_*$ times the
+probability of a good root and a change. The loss is zero
+on bad roots. This proves both lower bounds in (1)
+without any independence assertion between the success
+of the encoding and the event of a change.
+
+\paragraph{Direct consequence on actual joint tests.}
+For every $j\le2T$ the upper bound $A_j\le q_*$ holds,
+even if $j<n^2$. At radius $j+n^5$ the second lower bound
+holds, with $\mov-\epsilon_n\ge1/4$. Thus $A_j\le4D_{j+n^5}$
+for this whole class, even if $q_*$ is tiny or zero.
+Both complete descriptions matter here. The test compares
+a pattern of distributed interchanges to the input and
+checks the entire exterior as well as running an arbitrary
+verification.
+
+\paragraph{Why this class is limited.}
+The support in the second word has a built-in separation.
+A test of arbitrary syntax or an average of a terminal test
+over a long walk need not have this separation. The
+calculation neither gives a closure property under smoothing
+nor assumes that an optimal witness can be computed.
+
+\newpage
+\section{Reductions and what the classification means}
+For the exact problem use the strict-majority version of
+E-MAJSAT, complete for $\NP^\PP$ by
+\href{https://arxiv.org/pdf/cs/9808101\#page=32}{Littman,
+Goldsmith and Mundhenk, Appendix A, Theorem 15}.
+Here the existential bits give $z$ and the remaining $m\ge1$
+bits are the uniform verifier coins. Add an ignored coin if
+needed. For a strict-majority yes instance
+$q_*\ge1/2+2^{-m}$. In the no case $q_*\le1/2$.
+Take $s=n^2$ and threshold $1/2$ for $A_s$ or
+$\mov/2$ for $D_s$. Equation (1) strictly separates
+both comparisons. In particular this argument never has
+to approximate $\mov$ numerically.
+
+For a promise $\MA$ problem let $V$ be its verifier with
+completeness $2/3$ and soundness $1/3$. Take the same
+two thresholds. The bounds in (1) give constant margins
+on both sides for large $n$. The padding, tables, test
+description and computation of $\mov$ take polynomial
+time in the source instance. This proves the theorem.
+
+\paragraph{A useful distinction.}
+The two optima can encode difficult verification problems
+even when the comparison between them is proved with an
+absolute constant. A general hardness assumption for
+computing either optimum therefore cannot be identified
+with the needed relation merely by completeness. The open
+question is a \emph{uniform inequality on values of the
+same test}, including those tests for which a fresh redraw
+can move from one accepted word to another. The
+\href{filter.pdf}{clock argument} proves that a much
+weaker factor $n^7$ in that relation suffices for B.
+\end{document}

@@ -1,0 +1,296 @@
+\input{preamble}
+\newcommand{\shorttitle}{The last choice before exact uniformity}
+\newcommand{\la}[2]{\href[page=#1]{layers.pdf}{#2}}
+\newcommand{\mA}{\mathsf{A}}
+\newcommand{\mB}{\mathsf{B}}
+\newcommand{\V}{\mathcal V}
+\newcommand{\bit}{\mathsf{Last}}
+\newcommand{\row}{\mathsf{Row}}
+\begin{document}
+\heading{Recover one move of an exactly mixing walk}{A worst-case path source stated entirely in terms of two permutations}
+
+Here is a formulation with no group operation in its
+public interface. Fix two permutations $A_0,A_1$ on $s$-bit
+vertices, supplied by small circuits in both directions.
+A step applies either one with equal probability.
+Let $P_b$ be its row transition matrix at bit $b$ and
+$K=(P_0+P_1)/2$. Suppose
+\[
+           K^s=2^{-s}\mathbf1\mathbf1^\top,\qquad
+                        \rank_{\mathbb R} K^{s-1}=2.
+\]
+Use any fixed vertex $o$. Given an arbitrary terminal name
+$y$, find a word of exactly $s$ choices taking $o$ to $y$.
+This word exists and is unique. The search problem can
+be studied independently of the physical walk.
+
+\boxnote{The two matrix conditions imply there is a fixed
+partition into two equal classes. From any vertex, all paths
+ending with a specified choice run bijectively through one
+class. The two classes may switch roles with the start.
+This gives a public permutation-versus-double family in
+which the only variable constant is $y$. Its answer is
+the last bit of the path from $o$ to $y$.
+An average solver on a uniform $y$ gives exactly its own
+success on \emph{every} target for that bit.}
+
+For the original physical promise impose just one additional
+condition. The law of $s-1$ fair moves from $o$ followed by
+$A_0$ must have zero signed counts at each physical record.
+This is the same condition needed in the
+\la{3}{hidden-coordinate example}. It can also be required
+on the \href{residual.pdf}{smaller exceptional prefix}.
+
+\status{Open}
+There are ordinary examples satisfying all structural
+requirements with easy search, and oracle examples with
+hard search under the stronger history condition.
+Obtaining both properties in ordinary circuits remains open.
+
+\newpage
+\section{Exactly two rows one step earlier}
+Read words chronologically. Write $A_w(x)$ for the endpoint
+on applying $w$ to $x$ and denote by $v0$ the word $v$
+followed by zero. The first equation says that every vertex
+is reached exactly once among all $2^s$ words from any fixed
+start. In particular every prefix of length $s-1$ reaches
+a different vertex from the same start, since appending zero
+preserves any equality. Thus each row of $K^{s-1}$ is uniform
+on exactly half the vertices.
+
+\begin{lemma}
+Under exact mixing, rank two at $s-1$ is equivalent to
+having exactly two distinct supports of these rows, and
+then the supports are complementary.
+\end{lemma}
+\begin{proof}
+The row sums are one. A two-dimensional row span therefore
+cuts the sum-one hyperplane in an affine line. On this
+line a varying entry is an injective affine parameter.
+That entry can be only zero or $2^{1-s}$, so there are at
+most two rows. Rank two requires both. As $K$ is doubly
+stochastic, the average row is uniform. Both supports
+must therefore cover the universe and each is a half.
+Conversely two complementary uniform rows have rank two.
+\end{proof}
+
+Pushing the rows through $A_0$ preserves this pair of
+complementary supports up to a common permutation of names.
+Call the support from $o$ after this push $S_0$, the other
+one $S_1$. Let $\chi$ be the index of a vertex in these
+sets. At any start $x$ appending a one in place of a zero
+enumerates the other half, by exact mixing. Consequently
+\[
+       \chi(A_{vb}(x))=\chi(A_0^s(x))\oplus b
+                           \qquad (|v|=s-1).
+\]
+Here $A_0^s(x)$ means applying the zero permutation $s$
+times. The identity follows since it is one member of
+the zero-ending support. In particular $\chi(y)$ is the
+last bit of the unique path from $o$.
+
+\newpage
+\section{A randomized reduction using just one code test}
+For a name $y$ let $x=A_0^{-s}(y)$. The complete public
+program for that name takes one bit $d$ and $s-1$ bits $v$.
+\[
+        C_y(d,v)=
+         \begin{cases}
+           A_{v0}(o), & d=0,\\
+           A_{v0}(x), & d=1 .
+         \end{cases}
+\]
+Supply the entire move descriptions, inverses, $o$ and
+the literal name $y$. The computation of $x$ can be inside
+the program. Each branch is injective, the first onto
+$S_0$ and the second onto $S_{\chi(y)}$. Thus this is a
+permutation at bit one and an exact double on $S_0$ at
+bit zero. In particular the unknown description has a
+very simple sampler. Only $y$ needs to be random.
+
+\begin{theorem}
+Testing this public code on a uniform target with success
+$1/2+\epsilon$ implies solving the last bit on every
+individual target with the same success. The converse
+holds by reading the target. No fixed advice about the
+two halves is needed by either reduction.
+\end{theorem}
+\begin{proof}
+For a given $y$, start at $x=A_0^{-s}(y)$ and choose a
+uniform word $vb$ of length $s$. Its endpoint $y'$ is
+exactly uniform by the first matrix condition, and its
+bit is $\chi(y)\oplus b$ by page 2. Print the complete
+program $C_{y'}$, apply the test and XOR its output with
+$b$. The two correctness events coincide, including for
+randomized testers using every gate and every constant.
+\end{proof}
+
+The same proof shows that a public B gap $\beta$ would
+give success at least $1/2+\beta/4-2^{-n^2}/2$ on every
+last bit under the physical condition on page 5.
+Indeed the \href[page=3]{images.pdf}{signed bit test} gives
+that excess on uniform $y$. The only use of this
+auxiliary exactly mixing walk is to index ordinary
+circuits. Its transition kernel is unrelated to the
+physical heat bath and has no implication for physical
+mixing.
+
+\newpage
+\section{Recover the whole path, with no fixed-point condition}
+If $A_0(o)=o$, every shorter path from $o$ can be
+padded on the left with zeros. Then the last bit predicts
+the final choice at every shorter length too. Even without
+a fixed point one can recover all bits.
+
+Suppose $z=A_{w_1\ldots w_j}(o)$ for some $1\le j\le s$.
+Begin instead at $A_0^{-(s-j)}(o)$, take $s-j$ zero steps
+and follow that word. It now has length $s$ and ends at $z$.
+The identity on page 2 shows
+\[
+                    w_j=\chi(z)\oplus\chi(A_0^j(o)).
+\]
+For $j=s$ the correction bit is zero. At each stage
+predict both bits, then undo $A_{w_j}$ and repeat with
+$j-1$. The correction bits can also be fixed in
+nonuniform advice. With
+$\lceil\log(6s)/(2\epsilon^2)\rceil$ independent calls per
+bit and majority, each prediction errs with probability
+at most $1/(6s)$. This holds conditional on the previous
+decisions being correct, by fresh independent randomization
+at every call. A union bound gives the whole word with
+success at least $2/3$ at every target.
+
+\paragraph{Quantitative conclusion.}
+The relation is total and unique on the graph promise,
+and verification takes $s$ moves. Each side of the bit
+decision has a unique witness, namely the appropriate
+path prefix. Worst-case search hardness against size
+$2^{s^c}$ at success $2/3$ suffices for stretched-small
+average gaps at polynomial budgets, with a decrease in
+exponent. A worst-case last-bit lower bound with a common
+stretched margin at polynomial budgets also suffices,
+without the majority step.
+
+\paragraph{An ordinary permutation inversion problem.}
+The forward map $w\mapsto A_w(o)$ is a permutation.
+An algorithm inverting it on a fraction $\rho$ of uniform
+outputs gives a bit predictor of excess $\rho/2$ by
+verifying and guessing fairly on failure. Thus it gives
+worst-case inversion with $O(s\log(2s)/\rho^2)$ calls.
+Conversely a public-code test with inverse-polynomial
+excess gives polynomial-time inversion by the same proof.
+These implications concern a fixed public pair of moves.
+They do not follow from one-wayness of arbitrary permutations.
+
+\paragraph{Small widths.}
+At $s=1$, the two conditions say the two maps from
+each start go to different vertices, and the length-zero
+transition is identity of rank two. The path rule and
+the two one-point branches are still correct. There
+is no hardness claim at bounded width.
+
+\newpage
+\section{An explicit source of the graph and its balance}
+Use the field matrix $B$ of the \la{2}{layer theorem}.
+Write $e$ for the field element one. The ordered columns
+\[
+                        B^{s-1}e,\ldots,Be,e
+\]
+form a binary basis. Use this ordered basis for the
+coordinates, putting the coefficient of $e$ in the
+distinguished bit position. For a naming $\pi$ set
+\[
+              A_b(\pi(x))=\pi(Bx+b e),\qquad o=\pi(0).
+\]
+Each move and its inverse are available by public addition
+and field scalars in that model. After $s$ steps the
+coordinate is $B^s x$ plus the linear combination of the
+listed basis vectors with the successive input bits.
+This gives exact uniformity. After $s-1$ steps the
+support is a coset of the span of $B^{s-2}e,\ldots,e$
+with both cosets attained. Hence rank is two. After the
+final zero step from the origin, the support is exactly
+the zero half in the distinguished bit.
+
+In the actual application take $s=n^b+3$ and the
+\pr{2}{original Toffoli map}. At even $n\ge26$ use
+$M=2n^4+5$ iid positive Toffolis on distinct wires,
+rightmost-first products, a uniform nonwrapping window of
+four, and only at label one a compulsory redraw there.
+Use $M^3$ independent attempts, holding with probability
+$1/2$ and otherwise redrawing at a new uniform window
+including self. On a name $u=(a,r,e_1,e_2)$ let
+$z(u)=D_a(r)$ print the initial list, mark and terminal.
+The sole required equation is
+\[
+       \sum_{v\in\bits^{s-1}:z(A_{v0}(o))=z}
+                          \sigma(A_{v0}(o))=0,\qquad
+                   \sigma(u)=(-1)^{a+e_1e_2}
+\]
+for each $z$. The \href[page=2]{routing.pdf}{ordinary
+matched permutation} supplies a naming with this property
+and easy inversion. With the \la{5}{current-width oracle
+theorem} the strong history condition gives hard examples
+in the table model. Indeed finding the path recovers the
+coordinates. Conversely hard last-bit prediction implies
+that ordinary tests cannot tell the indicated half from
+uniform, hence the history condition at the strong scale.
+
+\newpage
+\section{A more local way to express the rank promise}
+The two moves give two predecessors at every vertex once
+exact mixing holds. Define an undirected graph by joining
+$u$ to $v$ whenever there is a start $x$ from which
+both can be reached in $s-1$ steps. Under rank two these
+components are precisely the two halves before the final
+$A_0$. An equivalent purely path-based condition is that
+any two such reachable sets are either identical or
+disjoint. Each has half the size of the universe. Their
+union is the whole universe by double stochasticity,
+so there are exactly two in that case.
+
+\paragraph{Exact mixing alone can fail to give the two classes.}
+For $s=3$ index vertices from 0 to 7 and use these
+two permutations in output-list notation.
+\[
+    A_0=[1,2,0,4,5,3,6,7],\quad
+    A_1=[2,3,5,6,0,7,4,1].
+\]
+Write a set $S$ as the integer $\sum_{i\in S}2^i$.
+The two-step supports, in starting-vertex order, are
+\[
+           [45,113,142,113,142,210,113,142].
+\]
+Each has four elements, and the supports from $A_0(i)$
+and $A_1(i)$ are complementary for every $i$. Thus all
+eight three-step paths from any vertex have different
+endpoints. There are four distinct two-step supports, so
+the rank condition fails by the lemma on page 2.
+In particular exact mixing alone would not have justified
+the two-branch construction.
+
+\paragraph{Finite check.}
+Among all $(8!)^2$ ordered pairs of permutations,
+967,680 mix exactly in three moves. Of those, 322,560
+have two supports one step earlier and 645,120 have four.
+The \href{check_last.py}{enumeration} fixes one representative
+per cycle type of the first move and tests every second
+permutation. Simultaneous relabeling preserves both
+conditions, so each count is multiplied by the size of
+the first conjugacy class. This ratio is specific to
+eight vertices.
+
+\paragraph{The next existence question.}
+It is enough to find a public pair with the matrix
+conditions, physical equality and independently justified
+path hardness. The three roles are separate. The first
+two make the printed inputs valid and give the exact
+randomization. The last supplies the computational lower
+bound. They may also be imposed on just the
+\href[page=2]{residual.pdf}{residual sign-record distribution}
+using its own bit length. In that case the
+\href{packing.pdf}{deterministically constructed prefix}
+and \href[page=3]{residual.pdf}{public lifting algorithm}
+return an ordinary circuit on all the original physical
+tapes. Its full description includes all the graph data.
+\end{document}

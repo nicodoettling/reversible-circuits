@@ -1,0 +1,460 @@
+\input{preamble}
+\newcommand{\shorttitle}{Fresh bits in the wire record}
+\newcommand{\W}{\mathcal W}
+\newcommand{\T}{\mathcal T}
+\newcommand{\R}{\mathcal R}
+\newcommand{\D}{\mathcal D}
+\newcommand{\G}{\mathcal G}
+\begin{document}
+\heading{A linear number of fresh bits in the wire record}
+{Visible after deleting the order of disjoint gates, independent of all gate counts}
+
+\status{Setting}
+Use the model of the \href{colors.pdf}{equal-pair note},
+including all its definitions of $n,M,w,V,Z,t,Y$.
+In particular $V$ is iid and $t\ge M^2$, or more generally
+$t\ge C_1 w n^2$ for a sufficiently large absolute constant.
+An ordinary attempt holds with probability $1/2$ and otherwise
+redraws a uniform nonwrapping window of length four uniformly
+at its product. The rightmost letter acts first and there are
+no initialized spare bits.
+
+On each named wire, $\R(y)$ gives the ordered list of gates
+touching it, with their full names. Let $\T(y)$ be the class
+under adjacent swaps of \emph{commuting} gates, allowing
+shared wires, and let $\sigma(y)$ list the target name at
+each of the $M$ slots. The class $\T$ determines the entire
+gate multiset and the permutation. We need no algorithm for
+testing membership in it.
+
+\begin{theorem}\label{thm:bits}
+There is a deterministic polynomial-time function $B_n$
+of the wire record with $m_n=\Omega(M)$ output bits such that
+\[
+ \left\|\mathcal L(V,Z,\T(Y),\sigma(Y),B_n(\R(Y)))-
+             \mathcal L(V,Z,\T(Y),\sigma(Y),U_{m_n})\right\|_{\TV}
+                    \le e^{-\Omega(n^2)} .
+\]
+Here $U_{m_n}$ is independent and uniform. One can give the
+observer still more, including the complete sequences of gates
+in which each wire is a \emph{control}. In particular the
+result holds with the original word and mark in either arm
+of B, or with the root before an arbitrary fixed program.
+\end{theorem}
+
+\boxnote{These bits are visible in the order of gates with
+the same target. They remain visible after quotienting by
+all disjoint adjacent swaps. The output is a deterministic
+function of the terminal word alone, with no public seed.
+The rest of the record can still carry information.}
+
+\newpage
+\section{An elementary observable}
+
+For a target $v$, read its list of gates in which it is the
+target, in order. Each entry is an unordered pair of control
+names from $[n]\setminus\{v\}$. Fix lexicographic order on
+these control pairs. For each unordered pair of
+\emph{disjoint} control pairs, form the parity of the number
+of inversions of these two types in the list. Count every
+occurrence, so this definition allows repetitions.
+Swapping neighboring entries of those two types in the
+target list toggles exactly that inversion bit, regardless
+of repetitions elsewhere. No other inversion count changes.
+There are $3\binom{n-1}{4}$ such types of bits per target.
+
+Partition these types as evenly as possible into
+$B=\lfloor\lambda n^3\rfloor$ bins at each target, using a
+fixed lexicographic order and a small constant $\lambda>0$.
+Let $P_{v,i}$ be the exclusive-or of the inversion bits
+in bin $i$. We show that on nearly every trajectory there
+are private fair coins that can toggle these $P_{v,i}$
+individually for most $i$. Which bins are available can
+depend on the entire history. A final linear map will give
+a fixed observable independent of that choice.
+
+\begin{corollary}[One inversion parity per wire]\label{cor:one}
+One can also take, for every target simultaneously, the
+parity of \emph{all} inversions of control pairs along
+that target, including types with overlapping controls.
+These $n$ bits are within $e^{-\Omega(n^2)}$ of fresh
+uniform data in the same comparison.
+\end{corollary}
+
+\paragraph{Example.}
+Suppose two gates with target $v$ and control pairs
+$\{a,b\},\{c,d\}$ are in a short interval, and no other
+letter in the interval uses $v,a,b,c,d$. The two gates
+commute, and each commutes with the intervening gates.
+Exchanging the two positions preserves every control
+sequence, the target at every position, and the commutation
+class. The two entries are adjacent in the list of gates
+targeting $v$. The exchange changes one coordinate of $P$
+and the parity at $v$ in Corollary~\ref{cor:one}.
+A possible exchange alone says nothing about its
+probability on a trajectory from a visible starting word.
+We next make the exchanges on the paths themselves.
+
+\newpage
+\section{Several pairs in the same trajectory}
+
+Reverse from iid $Y$ as in Section 2 of the
+\href{colors.pdf}{equal-pair note}. Use its constants
+$b=\lfloor\kappa n\rfloor$, $u=2b^2$, $L=\lceil C_0 b^2\rceil$,
+$D$ and $D'$, decreasing $\kappa$ if needed. In the central
+half of each length-$L$ cell, place length-$b$ intervals
+with centers separated by $\lceil 4Db\rceil$. Use whole
+private neighborhoods of radius $Db$ around the centers,
+well inside the central three quarters of the cell.
+There are $\Theta(L/b)=\Theta(n)$ intervals per cell.
+The neighborhoods enlarged by four slots on each side
+are disjoint.
+
+In each interval mark every unordered pair of slots with
+two distinct gates having a common target, four distinct
+controls, and no occurrence of any of the five wires
+elsewhere in that interval. Call such pairs candidates.
+Different candidates in that interval have disjoint wire
+sets. The rule tests every candidate separately, regardless
+of outcomes of other tests.
+
+Track the two letters through the reversed proposals,
+with the following requirements.
+\begin{enumerate}
+\item Stay in the private neighborhood. At a single-tag
+proposal require that the three companions avoid all five
+wires and together have at least eight distinct wires.
+Require the output to be a permutation of the input.
+Continue at the new position of the unique tracked letter.
+\item At the first proposal containing both tags require
+that the other two letters avoid the five wires. At that
+proposal declare success, with no test of its output.
+Failure of any requirement, or no common proposal by
+the end of the segment, means failure.
+\end{enumerate}
+The test includes positions before and after each single-tag
+movement. As in the equal-pair note the reverse segment is
+eventually the first $\lfloor wu\rfloor$ proposals after
+dropping holds. With too few proposals record no successes.
+
+On a success, interchange the two gate names along their
+two paths of positions up to and including the input
+of their common proposal. Make no changes at its output
+or later in the reversal. Single-tag transitions retain
+the same weight by Lemma 4 of the equal-pair note, since
+each variant is disjoint from all companions. At the
+common proposal the two gates commute past one another
+and the other letters. The product and hence the specified
+transition probability are unchanged.
+
+\newpage
+\begin{lemma}[Simultaneous exchanges]\label{lem:action}
+Each successful exchange preserves the candidates, all
+success or failure decisions, the paths of tracked positions
+on successes, and the weight of the entire trajectory.
+These operations commute, and act freely by independent
+swaps on the initial orientations of the successful pairs.
+\end{lemma}
+\begin{proof}
+The cell tests use the schedule and the words along the
+path, with refill coins integrated out. Changing one pair
+does not change its initial unordered set or interval
+multiset, or the absence condition for any other pair.
+The positions using any of the changed pair's wires in
+that interval are exactly the two exchanged positions
+for its common target, and one position per control.
+A different candidate involving one of those positions
+would have to use that same target and hence the same
+two slots. Candidates elsewhere in the interval involve
+neither position and are unchanged.
+
+By separation, a test from a different interval cannot
+see a change before it would have to fail for leaving
+its own neighborhood. In the same interval all other
+candidates use disjoint names. Follow one of their tests
+until it stops. The changed entries never contain either
+of its tracked letters. The positions of both of these
+letters are unchanged at every step up to stopping. In
+particular a window seeing one or both of them sees
+the same number of them after the exchange.
+
+At a single-tag transition of the exchanged pair, either
+variant is disjoint from the other three gates and from
+the five wires being tested. Hence any companion wire
+count and avoidance test for the other candidate has
+the same answer. The window already undergoes a permutation
+of its entries and still does. At the joint proposal of
+the exchanged pair the old multiset is unchanged, and
+so is the entire output word. The same companion and
+permutation tests are again preserved, including a failure
+of the permutation test. Proposals not meeting the changed
+positions have identical local entries. This proves by
+following the positions successively that even the failed
+tests retain their outcome.
+
+The weight equality for each exchange follows from the
+single and joint calculations above and the uniform start
+in reverse. The end of the reversed path and any side data
+conditional on it can be kept fixed. Paths belonging to
+different successful pairs occupy disjoint sites whenever
+both are being tracked: within a neighborhood their
+letters have disjoint names, and otherwise their regions
+are disjoint. The involutions therefore commute. Any
+nonempty selection of them changes at least one initial
+pair of distinct letters, so the action is free.
+\end{proof}
+
+\newpage
+\begin{corollary}[Fair orientations]\label{cor:orbit}
+Condition on the orbit of a trajectory under its successful
+exchanges, retaining the schedule and all side data.
+The initial orientations of all successful pairs in the
+reversal are independent fair bits. Each toggles exactly
+its indicated inversion parity. Within the orbit, $\T(Y)$,
+$\sigma(Y)$ and all control sequences are fixed.
+\end{corollary}
+\begin{proof}
+Every possible choice of orientations occurs exactly once
+and has the same weight by Lemma~\ref{lem:action}.
+The assertions about the terminal statistics follow from
+isolation in the initial interval and the calculation in
+Section 1.
+\end{proof}
+
+\section{An exchange in a prescribed bin}
+
+First use the isolated cells with independent rate-one
+Poisson clocks at each internal start for duration $u$.
+All the following constants are independent of $\lambda$.
+Fix a target $v$ and a nonempty collection of $s$ bins.
+For a specified interval let $E$ be the event of a
+successful pair of this target in these bins.
+
+\begin{lemma}\label{lem:single}
+For sufficiently large $n$,
+\[
+                 c_1 s/B\le\Pr[E]\le c_2 s/B .
+\]
+Moreover $E$ requires an event on just the initial letters
+of that interval having probability at most $c_2 s/B$.
+\end{lemma}
+\begin{proof}
+The necessary event is that two slots have the prescribed
+target and an unordered pair of control pairs in the
+chosen bins. On two specific slots this has probability
+between constant multiples of $n^{-2}s/B$, since the bins
+differ by at most one type and each type has two orders.
+Sum over the $\binom b2$ pairs for the upper bound.
+
+For the lower bound condition on any specified ordered
+pair of gate names of an eligible type and place them on
+two uniformly chosen distinct sites in the interval.
+The rest of the cell is iid. With probability at least
+an absolute constant the pair is a candidate and succeeds.
+Here are the details of the use of the equal-pair proof.
+
+\newpage
+Replace the two prescribed gates by the two markers in
+Sections 3--4 of that note. Take the forbidden set to be
+just their five wires. The probability of a meeting
+before confinement fails is at least $p_0$ by Lemma 8
+there. The same reversible displacement estimate, using
+the uniform initial sites, excludes any forbidden companion
+up to that meeting, and any other occurrence in the initial
+interval, except with probability
+\[
+   O\left(D^2/(D')^2 + R/n + Ru/n^3 \right),
+               \qquad R=\lceil D'b\rceil .
+\]
+As before, the chance of a single-marker window with
+fewer than eight companion wires is $O(u/n^2)$.
+On the remaining meeting event Lemma 4 there realizes the
+marker process up to the joint proposal by the actual
+refills. No condition on the joint output is needed.
+The constants can be chosen to keep at least $p_0/2$.
+There is no need to test uniqueness of pairs of other
+types. Two successful pairs of the same target in the
+same interval are impossible by isolation. Thus summing
+the successful position probabilities for this target is
+exact, giving the lower bound after averaging the sites
+and both possible orders.
+\end{proof}
+
+\begin{lemma}\label{lem:bin}
+In one isolated cell the probability of at least one
+success for this target and these bins is bounded below by
+\[
+                   c_4\min(1,ns/B).
+\]
+\end{lemma}
+\begin{proof}
+Let $W$ count intervals having the indicated success.
+The previous lemma gives $\E W\ge c ns/B$. For distinct
+intervals the two necessary events on just their initial
+letters are independent, even when their success tests
+are dependent. Hence
+$\E W^2\le C(ns/B+(ns/B)^2)$. Cauchy--Schwarz gives
+$\Pr[W>0]\ge(\E W)^2/\E W^2$ as desired.
+\end{proof}
+
+There are $\Theta(n^2)$ independent cells, so the chance
+of no hit in these $s$ bins is bounded by
+\begin{equation}\label{eq:nohit}
+              \exp\big(-c_5\min(n^2,n^3 s/B)\big).
+\end{equation}
+This holds before the single common localization and
+exact-count transfer. In particular with $s=B$ a union
+bound over $v$ gives at least one hit per target except
+on mass $e^{-\Omega(n^2)}$. After transfer,
+Corollary~\ref{cor:orbit} proves Corollary~\ref{cor:one}.
+
+\newpage
+\section{Fixing the output bits in advance}
+
+We give a short construction of the binary matrix used
+to combine the observable parities. It lets us lose an
+arbitrary small constant fraction of the coordinates in
+a block. The test does not have to know which ones were lost.
+
+\begin{lemma}\label{lem:code}
+For all sufficiently large $m$ one can construct in time
+polynomial in $m$ a binary matrix $H_m$ with $m$ columns
+and at least $\alpha m$ rows, for an absolute $\alpha>0$,
+such that every nonzero linear combination of the rows
+has at least $m/16$ nonzero entries.
+\end{lemma}
+\begin{proof}
+Take $r$ the least power of two at least
+$\lceil\log_2 m\rceil$. Use $\mathbb F_{2^r}$, constructed
+by successive quadratic extensions. At each step choose
+a basis element of absolute trace one and adjoin a root
+of $z^2+z+c$ for this element $c$. The trace polynomial
+is nonzero of degree less than the field size, so some
+basis element works by linearity. The quadratic has no
+root since $z^2+z$ has trace zero. The resulting operations
+are polynomial in $r$.
+
+Use binary blocks of length $l=32r$. Greedily choose $r$
+binary vectors, avoiding Hamming distance less than $l/4$
+from the span of the preceding vectors at each choice.
+Such a vector exists: the fraction within this distance
+of any fixed vector is at most $e^{-l/8}$ by the binomial
+tail, and there are at most $2^r$ vectors in the span.
+Exhaustive search over $2^l$ strings is polynomial in $m$.
+By construction the resulting linear encoding of a
+nonzero field element has at least $l/4$ ones.
+
+Put $a=\lfloor m/l\rfloor$. Use the coefficients of a
+polynomial of degree less than $\lfloor a/2\rfloor$
+over this field as the message and evaluate at $a$ distinct
+points. Encode each value by the binary blocks just
+constructed and append zeros to reach length $m$.
+A nonzero polynomial has at least $a/2$ nonzero evaluations,
+so its encoding has at least $al/8\ge m/16$ ones.
+The $r\lfloor a/2\rfloor$ binary coordinates of the
+message give the claimed rows. This proves the lemma.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{thm:bits}]
+Take $\lambda>0$ sufficiently small and
+$m=\lfloor\lambda n^2/2\rfloor$. Break each target's
+$B$ bins into consecutive blocks of $m$, dropping a
+short remainder. Use the same matrix $H_m$ on each
+block of inversion parities and concatenate the outputs.
+All operations, including enumeration of the bin types
+and counting inversions, are polynomial time in $n$.
+One can fix small rational constants throughout. There
+are $\Theta(n^2)$ whole blocks across the $n$ targets,
+so $m_n=\Omega(n^4)=\Omega(M)$.
+
+A block with at least $\lceil m/16\rceil$ unhit bins has
+a set of that size with no hit. By~\eqref{eq:nohit} and
+a union bound, the probability for a given block is at most
+\[
+  2^m\exp\left(-c_5\min\left(n^2,
+                     n^3\lceil m/16\rceil/B\right)\right)
+                            \le e^{-\Omega(n^2)} .
+\]
+Indeed the minimum is at least $n^2/64$ eventually,
+and $\lambda$ can be chosen independently after $c_5$.
+Take a union bound over blocks. Couple all cells to the
+actual Poisson process as in Section 5 of the equal-pair
+note. Every test stays well inside the cell. The probability
+that any outside proposal influences any of these tests is
+$e^{-\Omega(n^2)}$. Condition once on the exact proposal
+count and allow ordinary holds as in that proof. This costs
+only a polynomial factor in the error plus $e^{-\Omega(t)}$.
+
+Given a trajectory orbit with fewer than $m/16$ unhit bins
+per block, expose every orientation except one per hit bin.
+The unexposed orientations remain independent and fair.
+Each toggles its bin parity and no other one. In each block
+the columns at the hit bins span the whole output space:
+a nonzero linear functional vanishing on them would give
+a nonzero row combination supported on fewer than $m/16$
+columns. Thus the resulting output bits are exactly uniform
+on this orbit, independently across the blocks. All the
+other data in the theorem are fixed there.
+Averaging and paying for exceptional orbits proves the
+total variation claim.
+\end{proof}
+
+\boxnote{The only use of a code is to handle the unknown
+locations of the available fair bits. Neither the circuit
+computing the output nor an observer needs to recover
+a sequence of proposals.}
+
+\newpage
+\section{Consequences and limits}
+
+\paragraph{Projected lists.}
+On a good orbit every value of the wire record has conditional
+probability at most $2^{-m_n}$, since the output bits are
+computed from the record. Any list of at most $2^{m_n/2}$
+wire records, even chosen from the retained data in
+Theorem~\ref{thm:bits}, is hit with probability at most
+$2^{-m_n/2}+e^{-\Omega(n^2)}$. The additive term can
+dominate. This gives spreading on a quotient where every
+change of order of disjoint gates is already identified.
+
+\paragraph{Combining order and multiplicity.}
+The equal-pair note gives a vector of uniform residues,
+up to stretched error, even with $V,Z$ and the parities
+of all the terminal gate counts present. The inversion
+output here is fresh even given the full count vector,
+which is determined by the commutation class.
+Consequently the two outputs jointly can be replaced
+by independent uniforms with the sum of the two errors
+when retaining $V,Z$ and the count parities, provided
+the buckets are chosen from those data. This uses
+successive replacement of laws. It does not assert that
+the two kinds of trajectory edits commute with each other.
+
+\paragraph{Public pads and D$_9$.}
+The error $e^{-\Omega(n^2)}$ accommodates changes of
+starting density bounded by $e^{c n^2}$ for sufficiently
+small $c>0$, as in Section 6 of the equal-pair note.
+In particular arbitrary prescribed interiors of length
+at most $c' n^2/\ln n$ with iid exteriors are allowed.
+The failure cost is paid only once, on the exceptional
+orbits. At the stationary parameters this gives the
+D$_9$ inequality directly for any score of the starting
+word and these bits. It also permits any Boolean decision
+balanced over the bits given the other retained statistics.
+Compare two programs after $M^2$ ordinary attempts by
+conditional uniformity, then telescope the fresh drift
+for the original score.
+
+\paragraph{What remains.}
+Even after the inversion output is replaced by independent
+uniform bits, the conditional mean of a general test may
+depend on the class under all commuting swaps, or on
+other order information. The theorem does not release
+the rest of the wire record alongside the fresh bits.
+Nor does it prove B for the comparison of the two complete
+words. The \href{inversions.py}{finite checks} address
+the path symmetries and the output map, separately from
+the asymptotic probability argument.
+
+\end{document}

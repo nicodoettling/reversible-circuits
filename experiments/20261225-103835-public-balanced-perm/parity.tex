@@ -1,0 +1,266 @@
+\input{preamble}
+\newcommand{\shorttitle}{A permutation and one preimage coordinate}
+\newcommand{\cl}[2]{\href[page=#1]{classes.pdf}{#2}}
+\newcommand{\ttt}[2]{\href[page=#1]{sparse.pdf}{#2}}
+\newcommand{\CC}{\mathsf{Graph}}
+\newcommand{\SP}{\mathsf{Sample}}
+\newcommand{\CL}{\mathsf{Class}}
+\newcommand{\sg}{s}
+\begin{document}
+\heading{A source question with no random walk}{From the graph of one preimage bit to exactly balanced circuits}
+
+\status{Source.}
+Fix a sequence of public, efficiently computable permutations
+$P$ on $k$ bits. Let $\chi(y)$ be the first bit of $P^{-1}(y)$.
+Given the entire code of a length-preserving circuit on $k+1$
+bits, distinguish
+\[
+  \begin{array}{ll}
+   \text{YES}&\text{a permutation},\\
+   \text{NO}&\text{a two-to-one map with the fixed image }
+                      \{(y,\chi(y)):y\in\bits^k\}.
+  \end{array}
+\]
+Call this problem $\CC(P)$. It is a restriction of the
+\href{https://eccc.weizmann.ac.il/report/2020/147/download/\#page=6}{PERM problem}.
+It lies in promise coNP and noninteractive perfect zero knowledge
+by the ordinary inverse-challenge protocol. It does not contain
+a sampler, a walk or a balance condition. We use the same
+nonuniform worst-case quantifiers as on
+\pr{3}{page 3 of the fixed-image theorem}, at the length $k$.
+
+\boxnote{For any pair of binary samplers for which the integer
+identity on page 2 holds, $\CC(P)$ reduces by a single
+description transformation to public balanced-image testing.
+The transformation preserves the solver's success margin.
+It requires only a forward permutation and a binary mask on
+each side of the identity.}
+
+This note also gives a two-sweep experiment for which the
+identity holds for \emph{every} $P$. There the computational
+security of an actual release with the checkpoint public is
+equivalent to hiding the first bit of the inverse on a uniform
+point. This is a genuine distinction between a cryptographic
+hypothesis on an ordinary permutation and the separate question
+of reading an arbitrary public description.
+
+\newpage
+\section{Which part of the proof depends on the experiment?}
+Use arbitrary $D_a$ on $t$ bits, $k\le t$, including the
+\pr{2}{original Toffoli map}. Assume polynomial-size permutations
+$E_a(w,y)$ on $t$ bits with $|y|=k$, and polynomial-size bits
+$l_a(w,y)$. Require equality of the following multisets.
+\begin{equation}\label{match}
+ \{D_0(E_0(w,y)):\chi(y)=l_0(w,y)\}
+ =
+ \{D_1(E_1(w,y)):\chi(y)=l_1(w,y)\}.
+\end{equation}
+This is the \cl{3}{two-class equation} without the within-class
+sampling hypothesis. Given an input $A$ to $\CC(P)$ print the
+circuit
+\[
+ \boxed{\quad C_A(a,w,u,e_2)=(a,E_a(w,y),e\oplus l_a(w,y),e_2),
+                      \qquad (y,e)=A(u). \quad}
+\]
+Here $u$ has $k+1$ bits, and both endpoints have $t+3$ bits.
+The circuit contains the original code $A$ at a fixed location.
+
+\begin{proposition}
+On YES the resulting circuit is a permutation. On NO it is
+exactly two-to-one with a fixed balanced half-image under the
+original sign $(-1)^{a+e_1e_2}$ and records $D_a(r)$.
+The computational decision on this public family is equivalent
+to $\CC(P)$ including the code access. If $k$ and $t$ are
+polynomially related the costs are polynomial in both.
+\end{proposition}
+\begin{proof}
+The output recoding is bijective. On NO its image contains just
+$e_1=\chi(y)\oplus l_a(w,y)$ at each $a,r=E_a(w,y),e_2$.
+The sum over $e_2$ vanishes for $e_1=1$ and equals $2(-1)^a$
+otherwise. This gives exactly \eqref{match}. The solver can read
+the subcircuit at its designated location. Conversely one can
+print the whole circuit given that subcircuit. All structural
+data can be hardwired independently of $A$.
+\end{proof}
+The lower bound for this subfamily would suffice for the
+unrestricted balanced promise. The existence of \eqref{match}
+for a hard $P$ in the actual experiment remains open.
+
+\newpage
+\section{What would independently support the graph problem?}
+\paragraph{I. An orbit sampler.}
+If the classes are two equal orbits with the
+\href[page=3]{actions.pdf}{stated indexing conditions}, take
+$P(b,u)=J(p_b,u)$. The template in
+\cl{4}{the class argument} without $a,w,e_2$ gives the reduction
+directly. Given two public points $x_0,x_1$, on input $d,e,u$
+print $(J(k_{d,e},u),e)$ with $k_{0,e}=p_e,\ k_{1,e}=x_e$.
+Thus the worst-case class premise gives $\CC(P)$ with at most
+a factor of two in the margin. Conversely a class solver
+tests an output of the unknown circuit at a uniform input.
+Because uniform graph and uniform string have the same $y$
+marginal, testing agreement with the printed bit gives gap
+equal to the average prediction excess. Center using fresh
+reference samples, as in \pr{5}{the one-sample argument}.
+Consequently for these $P$,
+\[
+       \CC(P)\text{ hard}\quad\Longleftrightarrow\quad
+       \CL\quad\Longleftrightarrow\quad
+       \text{first preimage bit hard}.
+\]
+
+\paragraph{II. Any permutation with a hard-core first bit.}
+In general a public-code lower bound implies that the first
+bit is hard by the same test. For a conditional reverse
+implication use the \pr{7}{small-image reindexing theorem}
+on the fixed exact map
+\[
+                  H(b,u,d)=(P(b,u),b).
+\]
+Its one-sample property is exactly the hard-core predicate
+condition. The generic proof uses externally supplied exact
+quantitative obfuscation and the length-preserving very-small-image
+premise at a sufficiently small exponent. If \eqref{match}
+is proved for the original Toffoli sampler, the hard-core
+predicate condition already gives B by the
+\cl{10}{sample argument}, so that the project compiler can supply
+the required obfuscation afterward. For a modified experiment,
+substituting its hiding statement into the project compiler
+has not been justified.
+
+These two routes have different extra hypotheses. One-wayness
+of an arbitrary permutation does not protect a designated input
+bit without further work.
+
+\newpage
+\section{Making the protected bit explicit}
+For a length-preserving permutation $F$ of $d$ bits, consider
+the following permutation of $k=2d+1$ bits.
+\[
+      P(b,x,v)=\big(F(x),v,b\oplus\langle x,v\rangle\big).
+\]
+On a uniform output the first preimage bit is the inner product
+of $F^{-1}$ of the first field with the second, masked by the
+last bit. Prediction with advantage $\epsilon$ is equivalent
+to predicting the Goldreich--Levin bit given $F(x),v$, with the
+same advantage. In one direction supply a fresh fair last bit
+and undo it. In the other direction mask the answer. Extra idle
+coordinates are possible for even lengths.
+
+For the quantitative dependency use the
+\href{https://theory.stanford.edu/~trevisan/books/crypto.pdf\#page=66}{Goldreich--Levin bound in Trevisan, Lecture 9, Lemma 44}
+and its immediate application there. The hypothesis on the
+permutation is efficient evaluation and uniform independent
+arguments. The application uses cost polynomial in the
+predictor size, the length $d$ and $1/\epsilon$, with success
+at least a constant times $\epsilon$. For randomized predictors
+one may first fix coins with at least the mean advantage.
+Only this computational implication is needed here. We use
+the proved polynomial dependence in Lemma 44, without imposing
+a particular optimal power of $1/\epsilon$.
+
+Thus one sufficient external hypothesis is a permutation that
+is one-way against size $2^{d^\alpha}$ with inversion success
+at most $2^{-d^\alpha}$ at all sufficiently large lengths, for
+some $\alpha>0$. At polynomial predictor sizes, choosing any
+strictly smaller positive exponent absorbs the polynomial losses.
+Ordinary polynomial one-wayness yields ordinary negligible
+prediction advantage in the standard model of that theorem.
+It does not by itself give the common positive stretched exponent.
+No general-purpose obfuscation is needed for this hard-core claim.
+
+If using a theorem stated in uniform algorithm language, require
+the corresponding nonuniform form here. The hard-core reduction
+has black-box access to the predictor, and each fixed polynomial
+query construction can use its circuit at that length.
+
+\newpage
+\section{A modified Toffoli example for every permutation}
+Take either of the two \ttt{2}{sparse positive-Toffoli constructions}
+on $n$ wires. The active interval consists of $k$ disjoint
+four-gate windows with the mark in the group. One may take
+$k=2\lfloor n^{\delta/2}/2\rfloor$ with $0<\delta<1$ fixed and use
+one idle bit for the preceding construction. Keep the two sweeps
+and all schedule rules. At a qualifying group, let
+\[
+ B(W)=\bigoplus_{j=1}^k y_j(W),\qquad
+       y(V)=
+       \begin{cases}
+           P(B(W),\U_{k-1}), & c=0,\\
+           Z\gets\U_k, & c=1 .
+       \end{cases}
+\]
+The two modes are fair. This uses the \emph{visible parity}
+of the input order bits. The initial label-one redraw makes it
+fair even conditional on $X,I$ and qualification. At stationarity
+that parity is fair at either label. The target word therefore
+has the uniform product marginal required for the single-step
+pair proof. The first and second sweeps go through a fresh
+temporary word independent of the two endpoints given the
+active products. No reversibility of the completed two sweeps
+as one big transition is required or claimed.
+
+\begin{proposition}
+Every $P$ satisfies \eqref{match} for this variant, with
+polynomial forward encodings for any polynomial forward $P$.
+Hence $\CC(P)$ suffices for the public balanced problem for
+this experiment. Hiding with the checkpoint public is equivalent
+to the hard-core predicate condition on $P$ at polynomially
+related sizes, and the statistical gap there is at least
+$1/4-o(1)$.
+\end{proposition}
+\begin{proof}
+Use the good rows and grouping of \ttt{5}{the sparse construction}.
+Choose the exceptional group position to be a known class-zero
+point $P(0,0^{k-1})$. At mode one on a qualifying row use
+$h_a=1\oplus B(W)\oplus\chi(Z)$, with $y=Z$ the hidden coordinate
+and $l_a=1\oplus B(W)$. This bit is efficiently computable
+from the actual tape without any change of the starting word.
+\newpage
+The remaining modes use the same dummy and exceptional rules as
+before. A selected zero mode outputs the uniform class $B(W)$,
+a selected one mode the opposite class. The exact counts agree
+by the same calculation even on individual good rows.
+This proves the structural requirement. The full-code implication
+is Proposition 1.
+
+On the ideal successful qualifying event, given $X,I$, the
+label-zero checkpoint bits follow the mixture of the class of
+$B(X)$ with weight $1/2$ and the uniform law with weight $1/2$.
+The label-one checkpoint bits are uniform. The remaining fields
+have identical conditional laws since the mark is inside the
+active interval. Thus testing $\chi(y(V))=B(X)$ has conditional
+gap $1/4$. The failure probabilities are $o(1)$, proving the
+statistical statement.
+
+More generally if a predictor $f$ for $\chi$ has average success
+$1/2+\epsilon$, the same test with $f$ has gap $\epsilon/2$
+on the good event, since the starting parity is fair.
+There is no need to subtract the failure probability in this
+computational comparison. Reject on failed qualification and
+failed timing, which can be included in the strengthened release
+and are independent of the label. Thus after ideal-to-binary
+rounding the loss is a constant plus an exponentially small
+additive error.
+
+In reverse, given a challenge $(y,b)$ sampled either from
+$(P(b,u),b)$ on independent fair inputs or from uniform, supply
+$y$ as the special target and generate the initial active
+orders conditioned on $B(X)=b$. One may first sample all active
+orders and, if necessary, flip the designated order bit in one
+window. Qualification, exterior and all residual ranks are
+unchanged. This is the exact fair conditional law. For the
+unselected cases one may use the general
+\cl{10}{one-sample argument} instead. In particular with the
+binary maps the latter argument holds verbatim for any hidden
+preimage predicate: its prediction test draws $w$ uniformly,
+evaluates $E_a(w,y)$ and undoes $l_a(w,y)$. It needs no public
+within-class sampler. This yields the common stretched exponent
+and proves the reverse implication.
+\end{proof}
+
+\status{Limit}
+The changed coupling of the two sweeps is used to prove
+\eqref{match} for every permutation. No such universal encoding
+is known for the original independent-rank walk.
+\end{document}

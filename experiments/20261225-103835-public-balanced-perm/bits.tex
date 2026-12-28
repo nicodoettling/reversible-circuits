@@ -1,0 +1,128 @@
+\input{preamble}
+\newcommand{\shorttitle}{One bit per reversible indexing step}
+\newcommand{\Rel}{\mathcal R}
+\newcommand{\arb}[2]{\href[page=#1]{arbitrary.pdf}{#2}}
+\begin{document}
+\heading{Up to the square root of the address space}{Randomizing an arbitrary ordering of a fixed image}
+
+\status{Improved threshold}
+In both variants of the \arb{1}{arbitrary-order theorem}
+replace $0<\rho<1/4$ by any fixed $0<\rho<1/2$.
+The low image may have $K\le2^{\rho m}$ points with
+arbitrary multiplicities. There is no need to test membership
+in it. Neither the order $F_i^{-1}G$ nor its inverse needs
+an efficient circuit. The cost of the new comparison is
+\[
+  \frac{4m}{2^m-1}\binom K2+100m(K+1)e.
+\]
+Use the \arb{2}{same physical experiment, promises, precision,
+layouts and implications}, enlarging the common polynomial
+layout for the new reversible indexing procedure.
+
+\paragraph{Construction.}
+Write $N=2^m$, $e=2^{-n^D}$. Draw a random invertible binary
+matrix $B$ of order $m$. Use $8\lceil n^D\rceil$ independent
+trials with fair bits, taking the first invertible matrix or
+the identity if they all fail. Each trial succeeds with
+probability $\prod_{j=1}^m(1-2^{-j})\ge1/4$, since the
+product after the first factor is at least
+$1-\sum_{j=2}^m 2^{-j}\ge1/2$. Failure costs at most $e$.
+Draw a uniform offset $c$ independently.
+Initialize $w=Bz\oplus c$. For $j=1,\ldots,m$ in order set
+\[
+                   w_j\gets w_j\oplus T_j(w_{-j})
+\]
+with a fresh private one-bit tree on the other $m-1$ bits.
+Return $P(z)=w$. Each update is an involution, hence the
+indexing is a permutation on all inputs even on trial failure.
+
+\paragraph{Why use one bit?}
+With a half-word update the internal address has only half
+the bits. With the new updates the address retains all but
+one bit. Earlier bits will be independent fresh values on
+each pair of distinct inputs in the comparison below.
+
+\newpage
+\section{Address collisions during the comparison}
+Use a fixed $A$ and inner permutation $J$ as in
+\arb{4}{the comparison proof}. The distinct addresses $z=A(J(x))$
+form a fixed set of size $K$. Write $Z_1,\ldots,Z_m$
+for independent fresh one-bit trees on the original $z$.
+They have the \pr{6}{pairwise independence and puncture property}
+at precision $e$. Replace the $j$th update in order by setting
+$w_j=Z_j(z)$. Before replacing step $j$ its address consists of
+\[
+ \bigl(Z_1(z),\ldots,Z_{j-1}(z),
+                    (Bz\oplus c)_{j+1},\ldots,(Bz\oplus c)_m\bigr).
+\]
+
+Condition only on the success of the matrix sampler. For any
+two distinct $z,z'$ the difference $B(z\oplus z')$ is uniform
+nonzero by invertible linear symmetry. Equality of suffixes
+therefore has probability $(2^j-1)/(2^m-1)$. The prefix is
+independent of this event, and its equality has probability
+$2^{1-j}$. Thus the probability of an address collision at
+step $j$ is at most
+\[
+        \binom K2\,\frac{(2^j-1)2^{1-j}}{2^m-1}
+                           \le\frac{2}{2^m-1}\binom K2 .
+\]
+This covers $j=1$ and $j=m$, including an empty prefix or
+suffix. We pay the probability separately for the comparison
+at each $j$. There is no conditioning of a fresh tree on
+success at a later step.
+
+Fix the earlier trees, $B,c$ with no collision at this step.
+In increasing order of attained $z$, change the bit at
+that address. The hybrid needs one threshold, never a table
+of attained points. Puncture $T_j$ at this particular
+$m-1$ bit address and $Z_j$ at $z$. Use one literal bit at
+the boundary for all preimages of $z$. The XOR of the old
+bit and its masked tree value may be exchanged for uniform
+and then for $Z_j(z)$ at cost at most $2e$. The two
+equal-function changes cost at most $2e$ more. Subsequent
+updates compute on the modified word. They make no other
+use of the two punctured keys.
+
+\newpage
+\section{Changing the final enumeration}
+For each of $G,F_i$ the preceding comparison exchanges
+$P$ for the vector $Z$ at total cost bounded by
+\[
+           e+\frac{2m}{N-1}\binom K2+10m(K+1)e ,
+\]
+including harmless layout changes. The single $e$ accounts
+for matrix failure by first conditioning all comparisons
+on success and bounding the net failed comparison by one.
+
+It remains to compare the release of $G(Z(z))$ and
+$F_i(Z(z))$. At a boundary $z_*$ puncture all $m$ fresh trees
+at $z_*$. Print the final literal output of the selected
+enumeration there, using the punctured keys everywhere else.
+Replacing each missing value by a fair bit costs at most
+$me$ by independence of trees. For the resulting uniform
+index the two literal outputs have the identical distribution,
+since $G,F_i$ are bijections onto the same image. All other
+parts of the program can be made identical. Restore the keys
+and change the boundary. All $K$ replacements cost at most
+$(2m+6)(K+1)e$. This proves the claimed total bound.
+
+For fixed $\rho<1/2$, the first term is at most
+$O(m)2^{-(1-2\rho)m}$ and the remaining term has the
+\arb{3}{prescribed higher precision}. Thus either reindexing
+argument on \arb{5}{pages 5--6} goes through unchanged,
+including the stated worst-case margin from an average
+test. This improvement is specific to reindexing an image
+whose two uniform samples are identical in law.
+
+\paragraph{Limitation of the comparison.}
+When $K$ reaches the order of $\sqrt N$, this union bound
+no longer suffices. For genuinely independent random words
+the probability of at least one collision on $K$ points
+is $1-(N)_K/N^K$, bounded below by
+$1-\exp(-K(K-1)/(2N))$. In contrast a permutation never
+collides. This calculation describes an obstacle to a
+statistical replacement by independent words. The
+\href{components.pdf}{component proof} avoids that replacement
+under additional hypotheses and handles one lost bit.
+\end{document}

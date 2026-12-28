@@ -1,0 +1,506 @@
+\input{preamble}
+\usepackage{tikz}
+\newcommand{\shorttitle}{Spreading, the first move and Assumption B}
+\newcommand{\paper}[1]{\href{../../papers/transposition_identity_samplers/main.pdf}{#1}}
+\begin{document}
+\heading{Can a walk explore many circuits and still remember its first move?}
+{A reader's guide to Section 53 of the \paper{main manuscript}}
+
+\status{The question}
+Imagine drawing a million independent random bits and appending
+their parity plus a hidden bit modulo two. Every set of a billion
+strings has tiny probability. Even the first million bits give no
+information at all. The parity of the whole string nevertheless
+reveals the hidden bit. This is the logical gap between avoiding
+small target sets and hiding one decision.
+
+\status{What changed}
+We have a precise version of that question for our own walk.
+No change to the input law or walk is required. Start the
+ordinary walk at a random list of gates. Give just its two
+endpoints. Ask which half of the possible positions contained
+the \emph{first proposed window}. For one fixed partition
+this prediction problem is equivalent to Assumption B, at the
+original clock and security rate, up to a change in the positive
+exponent. A second theorem allows us to delete much of the
+order and many pairs of gates from both displayed lists.
+
+\boxnote{The equivalence is a proof about reductions. The
+hardness of predicting the bit is open. We do not have a
+proof of B from a standard computational assumption.}
+
+\paragraph{Reading paths.}
+\begin{itemize}
+\item Pages 2--3 give the exact bit, including the convention
+for a hold, and explain the proof.
+\item Page 4 gives a different, sufficient condition on
+one random step after fixed programs, called D$_9$.
+\item Pages 5--6 give unconditional results on the actual
+compact walk. They cover small targets, large decisions
+with small boundaries, wire histories and count parities.
+\item Page 7 asks how much of the walk's own history
+can be hidden at once.
+\item Page 8 explains a count whose precision makes a difference.
+\item Pages 9--10 discuss spin, longer words and iO.
+\end{itemize}
+
+These are author proofs for review. The computational
+claims concern classical nonuniform polynomial-size circuits.
+
+\newpage
+\section{One actual trajectory and one bit}
+Take even $n\ge26$. The alphabet consists of all
+$d=n\binom{n-1}{2}$ positive Toffolis. A gate flips its
+target when both distinct controls are one. The target
+differs from both. Read products rightmost first and
+require agreement on all inputs. Put
+\[
+           M=2n^4+5,\qquad w=M-3,\qquad T=M^3.
+\]
+Choose all $M$ gates of $X$ independently and uniformly.
+An ordinary attempt draws a uniform nonwrapping start
+$i\in[w]$. Hold with probability $1/2$. Otherwise redraw
+the four gates there uniformly among all ordered quadruples
+with the same product. The old quadruple is allowed.
+Write $R_i$ for the compulsory redraw and $K$ for an
+ordinary attempt.
+
+\paragraph{Assumption B.}
+Draw a uniform public $I$ independently of $X$. Give
+$(X,I,Y)$ with $Y$ obtained by $T$ ordinary attempts
+from either $X$ or $R_I X$. The extra initial redraw is
+compulsory in the second case. For some common $\gamma>0$
+and every polynomial bound on circuit size, eventually
+at every even width, the absolute acceptance gap should be
+at most $2^{-n^\gamma}$.
+
+\paragraph{Equivalent prediction question.}
+Run $T$ ordinary attempts from $X$ to get $Y$. Let $I_1$
+be the first start, drawn even on a hold. With $a=w/2$,
+color $I_1$ by the following rule.
+\[
+ \begin{array}{c|rrrrrr}
+  (I_1-a)\bmod6&0&1&2&3&4&5\\\hline
+  \sigma(I_1)&-&+&+&+&-&-
+ \end{array}
+\]
+Give the observer only $(X,Y)$. The claim is that predicting
+the sign has success at most $1/2+2^{-n^\gamma}$ with the
+same quantifiers, allowing a different exponent.
+
+Both signs occur equally often, by reflection $i\mapsto w+1-i$.
+Either endpoint alone is independent of the bit, since
+every prescribed start preserves the iid distribution. The
+only possible information is in their joint law.
+
+\newpage
+\section{Why this particular bit suffices}
+Fix one sign, say plus. Conditional on it, the first attempt
+has a kernel $S$ that only acts inside disjoint pieces of
+at most six slots. Cut after slots congruent to $a$ modulo
+six. Each full piece has three possible internal starts.
+Thus repeatedly using plus can forget any one of these
+three starts by mixing on just the six letters.
+
+\paragraph{Why can the proof repeat a single attempt?}
+Let $\mu_t$ be the law of the two ends of an ordinary
+stationary trajectory of length $t$. Reversibility moves
+the first selected step to the displayed initial word.
+Hiding its color means
+\[
+                    \mu_{T-1} S_x \simeq \mu_{T-1}K_y .
+\]
+The right side advances the other endpoint by one
+ordinary attempt. These two operations commute because
+they are on different words. This is exactly what permits
+a telescoping comparison between their powers. No two
+overlapping updates on the same word have to commute.
+
+The argument needs room for those powers. A time
+interpolation bound first gives the comparison a little
+earlier, at $T-l$ with $l=\lceil n^{19/2}\rceil$.
+The resulting comparison is
+\[
+                 \mu_{T-l} S_x^l \simeq \mu_T .
+\]
+The local gap on every connected component of a piece is at
+least $c n^{-5}$. Each piece gets order $l/w$ proposals.
+The left law is therefore nearly invariant under each
+internal refill. Repeating for minus covers all starts,
+including those at the ends. This proves B. In the other
+direction B one attempt earlier suffices, again by time
+interpolation.
+
+\paragraph{Reducing the visible data.}
+The same bit suffices if both words keep only the record
+in the manuscript's theorem on two shortened records.
+It retains a few literal blocks and short strips. Inside
+regular blocks it forgets commuting orders and removes
+isolated equal pairs. To simulate a long sequence of
+one color, the proof uses the fact that inside regular
+pieces every such step merely reorders commuting letters.
+A short interpolation on the other word needs only a few
+specified windows.
+
+\newpage
+\section{\texorpdfstring{D$_9$}{D9} and a response to one fresh step}
+An instruction specifies one location and a permutation
+of each local four-letter product class there. It has no
+access to the exterior. A program fixes a list of these
+instructions before drawing $X$. Every program preserves
+both the physical permutation and the iid word law.
+Let $F(x,y)\in[0,1]$ be the acceptance mean of an efficient
+test. Write
+\[
+ \begin{aligned}
+ u(P)&=\E F(X,PX),&
+ v(P)&=\E F(X,R(PX)),\qquad R=w^{-1}\sum_i R_i,\\
+ A_s&=\max_{|P|,|Q|\le s}|u(P)-u(Q)|,&
+ D_s&=\max_{|P|\le s}|u(P)-v(P)|.
+ \end{aligned}
+\]
+The uniform location in $R$ is private. D$_9$ asks for
+one common $\alpha>0$ with the size and width quantifiers
+of B such that for every $0\le s\le 2T$,
+\[
+                 \boxed{A_s\le n^9 D_{s+n^9}+2^{-n^\alpha}.}
+\]
+If two fixed programs give visibly different answers,
+some program inside the enlarged length bound must have
+an appreciable response to one random step. It need not
+be either of the original programs. We need no algorithm
+for finding it.
+
+\paragraph{What is proved?}
+Writing $\B(t)$ for B with $t$ ordinary attempts, we have
+\[
+          \B(n^9)\quad\Longrightarrow\quad
+            \mathrm D_9\quad\Longrightarrow\quad\B(T).
+\]
+In the first direction telescope $n^9$ steps and change
+variables using inverse programs. In the second apply
+the inequality to a test that waits before deciding.
+Its drift is twice a difference at consecutive times.
+Analytic smoothing makes this difference a small fraction
+of an earlier range of responses. Iterating shrinks the
+range to the required accuracy.
+
+The reverse implication from $\B(T)$ to D$_9$ is open.
+A two-trial version in the main manuscript replaces the
+difference by its square. Nonnegativity then permits a
+real proof by averaging random waits. This version is
+also a conjecture.
+
+\newpage
+\section{When a large set of targets does help}
+Insert an arbitrary word of $m$ gates into $p=M-m$ iid
+uniform padding gates. Expose both pads. Use the same
+random permutation tables in the ordinary attempts for
+all choices of the insertion. This coupling gives the
+correct walk separately for each choice.
+
+\paragraph{A common bound for all insertions.}
+Take $m\ge4$, $n^\epsilon\le b\le n/64$ and
+$p\ge n^\epsilon b^2$ for a fixed $\epsilon>0$. After
+$2\lceil wb^2(\ln n)^3\rceil$ attempts, through time $T$,
+a list of $(b/32)^p$ words misses every outcome in the
+chosen internal component except with probability
+$e^{-\Omega(p)}$. The list may use the pads, the initial
+alternatives and side data sampled before the walk.
+At constant padding fraction its log size can be
+$p\ln n-O(p)$.
+
+\paragraph{From a list to a decision.}
+A Boolean decision can accept and reject very many words.
+Consider just the words incident to a legal edit that
+changes its value. This is the two-sided boundary.
+If the boundary within the reachable component fits in
+the list budget, all the coupled outcomes give the same
+answer except with the stated small probability.
+
+Why does this follow? First run updates away from the
+insertion. They give a common random exterior. During the
+early part of the walk only a short interval near the cuts
+can be affected by the insertion. A connected set of early
+paths joins the alternatives while agreeing elsewhere.
+Later trajectories attach to it. A change of answer must
+occur on this connected set, and the proof controls the
+whole set at once. There is no charge proportional to the
+length of an internal proof.
+
+\paragraph{Even after projection.}
+For $m\le c n^2/\ln n$, a different argument also works
+if the boundary projects to a short list of histograms
+or wire records. One may list $n^{c' n^2}$ histograms per
+gate-parity vector or $2^{c'' M}$ wire records per
+commutation class, target sequence and control histories.
+Each list is allowed to depend on the public data.
+
+\newpage
+\section{Some dense decisions really are hidden}
+All results on this page hold at the original width and
+length, with the entire initial word and mark public.
+They concern joint total variation and allow unlimited
+computation on the specified information.
+
+\paragraph{Order information.}
+Group nearby gates that can change order by disjoint
+swaps. Let $C(Y)$ remember the groups and their memberships.
+One can deterministically and invertibly encode the final
+list as $(C,B,D)$. With blocks of length $\lfloor n/64\rfloor$
+one gets at least $M\log_2 n-O(M)$ bits in $B$ except on
+very small mass. Given $C$ and the public input, these
+bits are jointly close to uniform. The remaining $D$ has
+at most $\lceil b^2 n^\epsilon\rceil$ bits for fixed
+$0<\epsilon<1$. The guarantee does not reveal $D$.
+
+\paragraph{Visible even on the wires.}
+A separate construction produces $\Omega(M)$ almost fair
+bits from the per-wire gate lists, even given the entire
+histogram, target sequence, class under commuting swaps
+and all control histories. Follow two commuting gates with
+the same target backward until a proposal sees them both.
+In favorable cases their order can be exchanged along the
+two paths while keeping the original circuit fixed.
+The \href{inversions.pdf}{inversion proof} turns many such
+exchanges into a fixed collection of parity bits.
+
+\paragraph{How about just counting gates?}
+The \href{colors.pdf}{equal-pair proof} gives the second
+binary digit of every target count except one, given the
+parities. It also gives odd moduli up to $n^{1/2-\epsilon}$
+for fixed $0<\epsilon<1/2$. The
+\href{triples.pdf}{three-gate proof} gives the actual
+parities for a partition into parts each of fraction
+at least $n^{-1+\delta}$ for fixed $0<\delta<1$.
+It also gives $\Omega(n/\ln n)$ jointly fresh linear
+combinations of individual target parities. The single
+target case for the lowest bit remains open.
+
+One can test any function of the stated fresh output and
+the initial word. An unrestricted test can also combine
+it with the omitted terminal data. That is where the
+general problem remains.
+
+\newpage
+\section{Almost the whole list of early locations}
+The location result is easy to misread. We can hide
+many bits of the history statistically while still being
+unable to prove that the first color is hidden.
+
+\paragraph{A change of coordinates.}
+Write down the first $w$ proposal locations, subtracting
+one to obtain numbers modulo $w$. Include a uniformly
+chosen location at every hold. Fix any small constant
+$\delta>0$. There is an efficient invertible linear change
+of coordinates with output
+\[
+             (I_1-1,\ H,\ L), \qquad |L|\le\lceil n^\delta\rceil .
+\]
+Here length counts numbers modulo $w$. Thus $H$ comprises
+almost all the new coordinates. We proved
+\[
+            (X,Y,I_1,H) \quad\text{is statistically close to}\quad
+            (X,Y,I_1,U_{|H|}),
+\]
+with stretched-exponentially small error. These are
+linear combinations of the starts. The theorem leaves
+the distribution of $I_1$ with $X,Y$ unchanged.
+
+\paragraph{How can so much be fresh?}
+Two estimates work together. Given both words, a list
+occupying a tiny fraction of the choices for the first
+$w$ attempts has very little chance to contain the
+actual choices. The proof splits the line and charges
+the information that crosses each cut. Also on a hold,
+the proposed start leaves no trace at all. The rows
+defining $H$ have the property that every nontrivial
+combination involves many starts. Averaging over the
+holds suppresses these combinations together in a
+single sum of squares.
+
+\paragraph{The exact gap.}
+Even giving $H$ to the observer leaves the first-color
+question equivalent to B. Equivalently, one can ask
+whether all the remaining coordinates $(I_1-1,L)$
+look like fresh uniforms given $(X,Y,H)$. B gives this
+by replacing the entire first $w$ attempts with fresh
+ones in the displayed history. Conversely it is enough
+to look at the first color. No proof of this final
+replacement follows from the small number of coordinates
+left over.
+
+\newpage
+\section{One count at two resolutions}
+Take the sign on page 2. In the first $h=n^4$ attempts
+count how many starts have sign plus. Call the answer
+$C$. Generate a fresh $C^*$ by flipping $h$ independent fair
+coins and counting heads. Both numbers have the same
+binomial distribution. Display the endpoints and just
+one of the two residues
+\[
+           C\bmod q \qquad\text{or}\qquad C^*\bmod q .
+\]
+Can an observer tell which was used?
+
+\paragraph{Below the square root scale.}
+For every fixed $\lambda>0$, if $2\le q\le n^{2-\lambda}$
+the advantage is stretched-exponentially small even for
+an unlimited observer. A typical run has many holds.
+Their proposed locations leave no trace in either
+endpoint. Even if every other start is known, the count
+of plus signs on the holds spreads almost uniformly
+modulo such a $q$.
+
+\paragraph{At the square root scale.}
+At $q=n^2$ the computational assertion with the same
+precision is equivalent to B. The residue now wraps
+around on the scale of a typical fluctuation of $C$.
+The fresh reference must still be a binomial residue.
+In particular its first Fourier coefficient has magnitude
+approaching $e^{-\pi^2/2}$.
+
+The proof goes through a proposal whose index is private
+and uniform among the first $h$. Hiding the residue implies
+hiding its sign. The information estimate on page 7 lets
+us recover this average from a few frequencies of the
+residue. Sliding the average forward gives approximate
+periodicity. Smoothness far enough along the trajectory
+forces the first sign to be hidden too.
+
+\boxnote{Even the exact count $C$ has statistical distance
+$O(\ln n/n^2)$ from a fresh count when both endpoints
+are displayed. The open question is whether efficient
+observers have advantage at most $2^{-n^\gamma}$ at
+modulus $n^2$. A trace of inverse polynomial size would
+matter for that question.}
+
+\paragraph{Why compare to a fresh count?}
+At $n=32$ the fresh count has $1{,}048{,}576$ trials and
+standard deviation $512$. The bars give the magnitude
+$\cos(\pi/q)^h$ of the first Fourier coefficient of
+$C^*\bmod q$. A uniform residue gives zero.
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=0.56cm,font=\small]
+\foreach \x/\lab in {0/0,2.5/0.25,5/0.50,7.5/0.75,10/1}{
+  \draw[ink!17] (\x,0.65)--(\x,4.35);
+  \node[below,text=ink] at (\x,.53) {\lab};
+}
+\foreach \y/\q/\v/\txt/\col in
+ {4/512/.00000002675/{2.7\times10^{-9}}/ink,
+  3/1024/.071918/{0.0072}/accent,
+  2/2048/2.91213/{0.2912}/ink,
+  1/4096/7.34603/{0.7346}/ink}{
+  \node[left,text=\col] at (-.08,\y) {$q=\q$};
+  \fill[\col] (0,\y-.27) rectangle (\v,\y+.27);
+  \node[right,text=\col] at (\v+.04,\y) {$\txt$};
+}
+\end{tikzpicture}
+\end{center}
+This variation is present before looking at either endpoint.
+The question is how much additional information the
+endpoints give.
+
+\paragraph{Can one bit of the count suffice?}
+Yes. Look at $n^4-1$ proposals so the count has no fixed
+point under reflection. Theorem 53.83 gives an explicit
+rounding rule and its mirror. Applied to the count alone,
+it returns a fair bit whose prediction from the endpoints
+is equivalent to B. The rule uses the random variation
+from the holds to average away rounding errors.
+
+\newpage
+\section{What spin and the larger windows tell us}
+In the supplied note the allowed replacements may use
+arbitrary gates on at most three bits and omit a wire.
+Our model uses only positive Toffolis and four-slot
+replacements. The appropriate comparison permits adding
+the same number of spare equal pairs to both ends of a
+proposed equality.
+
+\paragraph{The stabilized classification.}
+On $n\ge8$ wires the invariants are exactly the action on
+the strings of weight at least two, the spin lift and
+length parity, after allowing sufficiently many spare
+pairs. At four through seven wires the spin factor drops
+out. See the \href{presentation.pdf}{presentation proof}
+and the \href{uniform.pdf}{quantitative argument}. At
+the widths of B the two alternatives already agree on
+all three invariants. Even so, at fixed length there can
+be isolated words in a large stabilized class.
+
+\paragraph{What if every update uses five gates?}
+The \href{seven.pdf}{reserve calculation} proves that
+seven spare pairs always suffice to realize a five-gate
+equality on at least six wires by the actual four-gate
+edits. Sometimes three are necessary. Two cuts of the same
+ten-letter identity require exactly two and three pairs
+respectively. This yields a comparison of the two
+computational questions when polynomial changes of the
+duration are allowed. The same-time implication remains
+open.
+
+\paragraph{Where all tests can be treated.}
+For sufficiently long words one component contains almost
+all the mass at each stabilized value. There is also
+an \href{fixed.pdf}{averaged convergence bound} with
+$A_n=\exp((2^n)^{O(1)})$.
+At $T=M^3$ its error is at most
+\[
+                   A_n M\exp(-M^{2/3}/A_n).
+\]
+This gives a stretched bound in $M$ at fixed width and
+even for $n\le c\log_2\ln M$ with sufficiently small $c$.
+It is vacuous at $M=2n^4+5$. The argument does not solve
+the regime $M=2^n$ either.
+
+\newpage
+\section{The route to Boolean obfuscation}
+The current positive reductions can be read as
+\[
+ \begin{array}{ccc}
+  \B(n^9)&\Longrightarrow&\mathrm D_9\\
+  &&\Downarrow\\
+  \text{first location bit is hidden}&\Longleftrightarrow&\B(T)\\
+  &&\Downarrow\ \text{with the Boolean paths}\\
+  &&\text{Boolean iO}.
+ \end{array}
+\]
+The last step uses the manuscript's compiler and its
+bound on the number of local edits connecting equivalent
+outputs. The obfuscator uses a single walk. It never has
+to construct such a path.
+
+\paragraph{Why the precision matters.}
+For a compiled insertion of length $m$, each exact
+prescription can cost $d^m$ relative to an iid starting
+word. Selecting a mark costs up to $w$. The path theorem
+can cost another $2^k h$ for $k$ Boolean inputs and a
+polynomial $h$. The required exponent lets us choose
+$n$ polynomial in the source size and security parameter
+$\lambda$ so that
+\[
+          n^\gamma\ge m\log_2 d+\log_2 w+
+                            k+\log_2 h+\lambda+2.
+\]
+Ordinary unspecified negligible advantage would not
+justify these losses by the same calculation.
+
+\paragraph{What would finish an independent proof?}
+For D$_9$, one sufficient calculation would write the
+difference between the two program laws as a signed sum
+of fresh-step changes with total absolute coefficient at
+most $n^9$, plus efficient images of an independently
+hard pair of distributions and a small error. The main
+manuscript spells out the lengths, rates and coefficient
+budgets. The construction of those images on the actual
+iid positive-Toffoli alphabet remains open.
+
+Section 53.44 gives an example for a different alphabet.
+Under quantitative decisional Diffie--Hellman, reflected
+group elements hide even a chosen change of word.
+Transferring that proof to positive Toffolis remains open.
+For the original walk it would suffice to hide just the
+first location bit given the two shortened records.
+
+\end{document}

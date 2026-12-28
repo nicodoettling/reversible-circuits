@@ -1,0 +1,289 @@
+\input{preamble}
+\newcommand{\shorttitle}{Hard search with the physical count constraint}
+\newcommand{\ppp}[2]{\href[page=#1]{paths.pdf}{#2}}
+\newcommand{\ttp}[2]{\href[page=#1]{tables.pdf}{#2}}
+\newcommand{\Rot}{\operatorname{rot}}
+\newcommand{\Or}{\mathcal O}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\one}{\mathbf 1}
+\begin{document}
+\heading{Impose the count constraint before drawing names}{When the physical tapes can be the vertices of a hard graph}
+
+Use the original \pr{2}{Toffoli tape map}, including all unmodified
+attempts, and the \ppp{2}{two-move search problem}.
+We answer one question left by the two independent models.
+Can search remain hard if the vertex naming is deliberately
+constrained to map the first-coordinate zero half onto an
+exactly balanced half of the \emph{actual} physical tapes?
+
+\boxnote{At budgets $2^{n^c}$ for some $c>0$ the following
+statements are equivalent, with changes of exponent.
+\begin{enumerate}
+\item The \ttp{2}{single-history condition} on ordinary circuits.
+\item A choice of balanced half $S$ at each width with a
+uniform point indistinguishable from a uniform string by
+ordinary circuits.
+\item There are presentations by two oracle moves at each width,
+with those exact balances, for which finding a path of length
+at most $2s$ from the named origin to an arbitrary target
+is worst-case hard.
+\end{enumerate}
+In part 3 the solver may query the entire action at the current
+width. It may inspect all the public programs and use arbitrary
+nonuniform advice fitting in its size.}
+
+The substantive direction is $2\Rightarrow3$. It generates
+the moves themselves, keeping all the relations between them.
+Only the two specified circuit gates for the moves are supplied
+as oracles. The presentation can be used in the ordinary
+\ppp{4}{two-branch public template} in that model. Unlike
+the \ttp{5}{independent enumeration oracle}, this theorem
+does not allow arbitrary queries at other widths.
+
+\status{Scope}
+This proves compatibility in a model of tables under a
+stronger ordinary history-score condition. It gives no
+implementation of the two moves by ordinary small circuits.
+Page 6 supplies an ordinary example testing a different
+necessary condition, with explicitly easy search.
+
+\newpage
+\section{Fixed sets, random bijections within them}
+Use $s=n^b+3$, $N=2^s$ as in the \ttp{2}{table theorem}.
+Write $S_0=S$, $S_1=S^c$ and let $\chi$ be their index.
+Part 2 at $R=2^{n^\kappa}$, $0<\kappa<1$, says that
+for every ordinary circuit of size at most $R$ the gap
+between uniform $S_0$ and uniform names is at most $1/R$.
+The same is true for $S_1$. Hence a predictor on a uniform
+name for $\chi$ has excess at most $1/R$. The equivalence
+of parts 1 and 2 is proved in the \ttp{3}{minimax argument}.
+
+Draw $\pi$ uniformly among bijections on $s$-bit words
+mapping first bit $i$ to $S_i$. Reveal $o=\pi(0)$ and
+permit the moves of \ppp{2}{the path note}, or even one
+query for
+\[
+           \Or(\pi(x),a,v)=\pi(\Rot^a x\oplus v)
+\]
+for arbitrary $a$ modulo $s$ and $v\in\bits^s$. The latter
+operation already has polynomial cost using the two moves.
+All vertices are real physical tape names, with their actual
+signs and records available. No other access to $\pi$ or
+the predicate $\chi$ is supplied. The ordinary circuits in
+part 2 have neither of these oracle gates.
+
+Put $B=\lfloor2^{n^{\kappa/2}}\rfloor$ and $L=B^3$.
+For any deterministic size-$B$ solver, run $L$ tests of
+the first bit on independently uniform target names, always
+using the same oracle. Before the tests expose $o$ and its
+coordinate. After each test reveal the true coordinates of
+the target, query arguments and answers to the proof.
+At most
+\[
+                         D=1+(2B+1)L
+\]
+names have been exposed. The remaining bijection is uniform
+within each of the two halves, conditional on all exposures.
+Earlier correctness events are known from the exposures.
+The choice of solver is fixed for this analysis, before
+the later union bound.
+
+\newpage
+\section{Simulating relations without supplying a class test}
+\paragraph{Ideal experiment at one trial.}
+Keep previous exposed names as constants with known hidden
+coordinates. Draw the new target uniformly. If it is old,
+charge at most $D/N$ error. For a fresh target and for each
+new argument name $u$ supplied by the solver create a root
+$j$ with coordinate variable $Z_j$. Its first bit is fixed
+to $\chi(u)$ and its other bits are independent uniforms.
+Each component uses the expressions
+\[
+                      \Rot^a Z_j\oplus v .
+\]
+An operation on known constants yields a constant. Return
+an old name on formally equal expressions, and otherwise
+choose a new name uniformly without replacement from the
+class corresponding to the first bit of the expression.
+Use the same rule for new constants.
+
+There is one subtlety. The class of a fresh answer can reveal
+a bit of a hidden variable. Thus unlike the unrestricted
+\ppp{7}{random-name proof}, the ideal transcript cannot
+simply be conditioned on while claiming the hidden coordinates
+remain random. We use a bound that does not make that inference.
+
+
+\paragraph{Enlarge the collision event.}
+Presample $s-1$ independent suffix bits for every potential
+fresh root in order of creation. Call a transcript bad if
+any two different expressions for assigned names, at least
+one added in this trial, could coincide for \emph{some}
+settings of the first bits of the roots involved, with those
+presampled suffixes. A pair uses at most two roots. Try at
+most four settings, using one common bit for two expressions
+of the same root. Earlier coordinates are constants.
+
+The enlarged event contains every unintended coincidence in
+the ideal experiment, including insertion of a root whose
+coordinate was previously assigned. Crucially it can be checked
+by an ordinary circuit of size $\poly(B,D,s)$ from the formal
+transcript and the presampled suffixes. There is no need to
+evaluate $\chi$ on a new solver-supplied argument. A comparison
+with guessed first bits only affects the check. It never
+determines which names are equal in the formal simulation.
+
+\paragraph{Coupling to the real action.}
+For a new root, use the ideal coordinate unless already assigned.
+In that case declare a failure and resample uniformly among
+the unused coordinates of the correct first bit. At a new
+expression with a genuinely fresh coordinate, choose the
+same fresh name of the correct class. An already assigned
+coordinate in a different formal expression declares failure.
+These are the deferred decisions for the real bijection up to
+failure. The enlarged event in the ideal law bounds the first
+failure probability, without conditioning the original suffixes
+on any absence of coincidences.
+
+\newpage
+\section{Replacing fresh responses in reverse order}
+Consider two events in the ideal trial, the solver's correct
+answer and the enlarged collision event. Change every fresh
+response to an independent uniform unused name from the full
+universe, still respecting all formal repeats. Do this from
+the last fresh response backward, padding unused opportunities
+up to a fixed bound $B$. Each event probability changes by at
+most
+\[
+                        B(1/R+4D/N).
+\]
+Here is the justification. At the changed slot fix the entire
+past, the target including its true bit, the root suffixes,
+previous exposures and all solver data. The class for this
+particular fresh response is now fixed, whether efficiently
+computable or not. It may be treated as an advice bit.
+Replacing a uniform unused name of that class by a uniform
+one of that class costs at most $2D/N$. The corresponding
+cost for the full universe is at most $D/N$.
+
+The future computation uses only formal equalities and fresh
+uniform names from the full universe. It need not learn
+\emph{any} first bit of a later solver-supplied root.
+Indeed the enlarged check tries both first bits locally, and
+correctness of the solver's output uses only the target bit
+fixed at the boundary. All other fresh draws can be made by
+taking independent uniform words and returning any unused
+word on a collision. If needed, use the first unused word in
+a list of $D+1$ fixed distinct words. To avoid a cumulative
+rounding cost, preselect instead a uniform rank among unused
+names at each future draw, for each possible current table
+size up to $D$. This independent advice is of size
+$\poly(B,D,s)$. Convert a rank to a name by skipping the
+sorted used names, with polynomial costs. Fixing this advice
+gives an ordinary circuit of size less than $R$ eventually,
+so the remaining change is bounded by $1/R$. Average over
+the advice and past. This proves the claimed bound.
+
+In the resulting full-universe simulation, the visible
+transcript is independent of every presampled suffix.
+The test for the target bit itself, including all its fixed
+old constants and independent unused-rank randomness, is
+an ordinary test of the target name of size less than $R$.
+For this last comparison the test is given \emph{no}
+advice depending on the new target. Its average prediction
+excess is at most $1/R$, allowing the $D/N$ old-target
+exception separately.
+
+\newpage
+\section{Completing the compatibility theorem}
+For the enlarged event in the full-universe simulation
+condition on the ordinary visible transcript. It fixes the
+formal expressions independently of the suffixes. For fixed
+guesses of the involved first bits, two expressions with
+different roots, or one root and a constant, agree with
+probability at most $2/N$. For the same root and two
+different rotations the difference has kernel dimension
+at most $s/2$ by \ppp{8}{the rotation calculation}. A
+prescribed first bit increases the unconditional bound by
+at most a factor two. Equal rotations with unequal shifts
+never agree. Hence the enlarged event has probability at most
+\[
+                   8(2B+1)D/\sqrt N.
+\]
+Using both reverse comparisons and coupling, conditional
+success in one real trial is bounded by
+\[
+   \frac12+\frac1R+\frac{2D}{N}
+        +2B(1/R+4D/N)+\frac{8(2B+1)D}{\sqrt N}<\frac35
+\]
+eventually. Every error vanishes with the stated lengths.
+A solver correct on every name must succeed on all trials.
+Union over deterministic solvers gives summable failure
+probability $2^{O(B^2)}(3/5)^L$. A randomized solver of
+size $2^{n^{\kappa/4}}$ with worst-case bit advantage
+$2^{-n^{\kappa/4}}$ could be amplified and its coins fixed
+simultaneously on the $2^s$ names within size $B$, as in
+the \ppp{8}{independent proof}. A successful path gives the
+bit. This proves part 3, with a decrease in exponent.
+
+Conversely, an ordinary bit predictor of excess $\epsilon$ on
+a uniform name for the partition in part 3 gives search at
+size $\poly(s,1/\epsilon)$ times the predictor size by
+\ppp{3}{random translation and rotation}, using the supplied
+moves. This gives part 2 at a smaller exponent.
+
+\paragraph{Oracle conventions.}
+For a single unrestricted oracle one can keep this construction
+along a sufficiently sparse infinite subsequence of widths.
+For example choose the next $s'$ above $2^s$ and set all
+intervening formats to a fixed default. With unary widths,
+larger presentations are unreachable at the given budgets,
+and all smaller tables can be supplied literally as polynomial
+advice at the current width. This gives an infinitely-often
+result only. The \ttp{5}{independent row argument} had different
+relations and does give one oracle at all widths.
+
+
+\newpage
+\section{An ordinary example requiring many directions}
+The \ppp{9}{small-subspace obstruction} has a one-sided
+converse issue. Can one give an ordinary presentation on
+actual tapes in which \emph{no} low-dimensional subspace
+balances each coset separately? Yes, even with easy search.
+
+Start from the \ppp{5}{matched permutation} on $s$ bits.
+In its zero half $S$, the sign is
+$(-1)^{a+b'e_2}$. The positive and negative names can each
+be indexed bijectively and efficiently in both directions
+by $s-2$ bits. Indeed the free parameters are $b',w,e_2$
+and the sign determines $a$. Keep the other half unchanged.
+Reorder $S$ in the following manner on $D=s-1$ input bits.
+Let $h=\lfloor(D-1)/2\rfloor$. Split off a prefix $x$ of
+$h$ bits, leaving $K=2^{D-h}$ possible suffixes. At each $x$
+put positive names first with the following counts.
+\[
+    p_0=K/2+2^h-1,\qquad
+    p_x=K/2-1\quad (x\ne0).
+\]
+These integers fit between zero and $K$ because $K\ge2^{h+1}$.
+Their sum is exactly $2^{D-1}$. Index the positive and negative
+slots separately by their order. Prefix sums have one special
+case and are otherwise arithmetic progressions, hence both
+directions of this ordering have polynomial-size circuits.
+Conjugation supplies the two ordinary moves. The balanced
+set is identical, and the known inverse is still efficient.
+
+Write $f(x,u)$ for the sign of the name in this new zero
+half. For every nonzero $h$-bit word $v$,
+\[
+ \sum_{x,u}(-1)^{v\cdot x} f(x,u)
+     =\sum_x(-1)^{v\cdot x}(2p_x-K)=2^{h+1}.
+\]
+If a subspace of dimension below $h$ balanced every record
+in each coset, some nonzero $(v,0)$ would annihilate that
+subspace. Its character would be constant on each coset,
+forcing the sum to vanish. This contradiction proves the
+claim. The existence of a physical matching and even a linear
+lower bound on the dimension of any such certificate do not
+guarantee hard search.
+\end{document}

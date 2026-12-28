@@ -1,0 +1,393 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A worst-case decision on lists of words}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\nuis}{\mathcal H}
+\newcommand{\Enc}{\mathsf{Enc}}
+\newcommand{\sep}{\mathsf{Sep}}
+\newcommand{\ct}{\mathsf{ctr}}
+\newcommand{\hop}{\mathcal P}
+\newcommand{\tp}[2]{\href[page=#1]{tables.pdf}{#2}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Which starting word produced the list?\par}
+{\large A worst-case sufficient condition on explicit inputs\par}
+
+\status{Goal}
+Remove the program from the \tp{5}{truth-table question}.
+Even if writing down polynomially many rows loses a
+stretched-small statistical signal, one can exploit
+concentration \emph{at an earlier time} in the same walk.
+
+\begin{enumerate}
+\item Choose two starts $u_0,u_1$ as the two ends of a
+stationary trajectory of length $2nM^2$. They compute
+the same permutation.
+\item Fix a public list of independent binary strings
+$R_1,\ldots,R_L$. Give the solver the starts, these strings,
+and an explicit list of $L$ endpoint words $y_j$.
+\item A secret $s$ specifies corrections $h_j(s)$.
+On each row, $y_j$ is computed from \emph{the same} start
+$u_i$ by $M^2$ ordinary attempts with tape
+$R_j\oplus h_j(s)$. Decide $i$. One can also allow
+a small fraction of arbitrary rows.
+\end{enumerate}
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+If B fails, on a specified fraction of pairs of starts,
+for almost every public list, all the following hold.
+The two sets of possible word lists have large relative
+Hamming distance. A bounded-error solver succeeds on
+\emph{every} such list, even after corruption, with cost
+polynomial in the inverse B advantage and the predictor
+size. The corrections can come from any fixed family
+with at most $2^{L/1000}$ members.
+}}
+\end{center}
+
+This gives a sufficient lower bound for B at the original
+$T=M^3$. It concerns a pair of finite images in promise
+$\NP\cap\coNP$ when the corrections are efficiently evaluated.
+It uses no obfuscation, proof search or hidden program code.
+There are still random public data and a new hardness premise.
+All widths and costs refer to the number of wires.
+\newpage
+\section{Model and explicit decision}
+Use even $n\ge26$, positive Toffolis with distinct wires
+and unordered controls, rightmost first. Let
+$d=n\binom{n-1}{2}$, $M=2n^4+5$, $w=M-3$,
+$T=M^3$, and $\pi$ the iid uniform law on length-$M$ words.
+Write $K=\tfrac12\mathrm{Id}+(2w)^{-1}\sum_{a=1}^w R_a'$
+where $R_a'$ uniformly redraws the nonwrapping window of
+four gates at $a$ at its full product, including self.
+These symmetric kernels preserve $\pi$.
+B compares $(X,I,Y)$ with independent uniform $X,I$ and
+$Y$ from $K^T(X,\cdot)$ or $(R_I'K^T)(X,\cdot)$.
+It requires absolute gap at most $2^{-n^\gamma}$ for
+some fixed $\gamma>0$ at every polynomial circuit budget
+eventually at every even width.
+
+Take the block parameters
+\[
+ b=M^2,\quad r=M,\quad k=n,\quad P=K^b,\qquad
+    \lambda(u_0,u_1)=\pi(u_0)K^{2kb}(u_0,u_1).
+\]
+Use any fixed polynomial-time binary sampler $S(u,p)$ of
+$P_u=P(u,\cdot)$ with error at most $2^{-n^2}$ uniformly
+in $u$ and only legal choices. One example uses $n^3$
+bits per finite rank, partitioned as evenly as possible.
+Comparing four-gate products needs only 24 wires.
+Pad the tapes to length $t=\poly(n)$ with $t\ge n$.
+
+\paragraph{Public data.}
+Choose an integer $h\ge n$ polynomial in $n$. Let
+$L=1000h$. At a pair $z=(u_0,u_1)$ fix a rule
+\[
+        s\in\bits^h\quad\longmapsto\quad
+        (h_1(s),\ldots,h_L(s))\in(\bits^t)^L .
+\]
+It can depend on $z$, but is fixed before the public
+offsets are drawn. Choose $R=(R_j)_{j\le L}$ uniformly
+in $(\bits^t)^L$. The two maps are
+\[
+          \Enc_i(s)_j=S(u_i,R_j\oplus h_j(s)).
+\]
+A simple example uses $h=t$ and $h_j(s)=s$ for every
+$j$. Another uses fixed binary matrices $A_j$ and
+$h_j(s)=A_js$. A general version takes $s$ to describe
+a circuit on row indices with a fixed default on
+invalid codes. None of these examples has a proved
+lower bound.
+\newpage
+\paragraph{Problem at this setup.}
+Call the setup separated when
+\begin{equation}\label{cross}
+    \forall s,s'\in\bits^h:\qquad
+       \dist_{\rm Ham}(\Enc_0(s),\Enc_1(s'))\ge .80L,
+\end{equation}
+counting different whole words. Use the promise only
+at separated setups. Given an explicit list $y$,
+decide whether it agrees with $\Enc_0(s)$ or with
+$\Enc_1(s)$ on at least $.95L$ rows for some $s$.
+In particular, the secret may be chosen after all the
+public data. The two sides are disjoint by \eqref{cross}.
+Each side has a polynomially checkable certificate $s$
+for the indicated efficient rules. The verifier need not
+check the setup promise. Public data can be hardwired
+even before the solver is chosen.
+
+\begin{theorem}\label{main}
+Let $0<\eps\le1$ and put
+\[
+       \xi=\frac{\eps^2}{100wk},\qquad p_*=\frac{\xi}{r}.
+\]
+Suppose $(1+1/k)^{-(r-k)}\le \xi$ and
+$\eps\ge2^{-n}$, at sufficiently large $n$.
+If there is a size-$s_0$ B test with gap at least $\eps$,
+then on more than $p_*$ mass of $z\sim\lambda$ there
+is a solver of size $\poly(n,h,s_0,1/\eps)$ with the
+following property for \emph{every} fixed correction rule.
+Except on probability at most $2^{-h}$ over $R$,
+the setup is separated and the solver succeeds with
+probability at least $2/3$ on every promised list.
+The solver itself ignores the rule and $R$.
+\end{theorem}
+
+The rule is quantified before the offsets. There is
+no claim about simultaneous success for all rules at
+one offset list, unless the total number of distinct
+correction vectors is itself within the stated bound.
+The theorem allows either clean or corrupted lists.
+The solver is a nonuniform classical randomized circuit.
+It has advice depending on the pair of starts. We give
+the proof in detail because the order of quantifiers
+distinguishes this statement from ordinary average-case
+success.
+\newpage
+\section{Finding pairs with a concentrated score}
+We use the variance argument from the
+\prior{selector}{5}{earlier sampler-selection theorem}.
+For completeness take a test $D$, expose $X,I$, then
+successively $r$ blocks of $b$ attempts starting at $X$.
+Leave one final attempt private and evaluate $D$ with
+the terminal obtained that way. Let $d_j$ be the
+expected square of the change in conditional acceptance
+mean on revealing block $j$. These quantities are
+nonnegative and sum to at most $1/4$ by orthogonality
+of the successive mean-zero increments.
+
+On revealing just the first attempt one can hold, with
+probability $1/2$, or redraw at the specified mark,
+with probability $1/(2w)$. The remaining $T$ attempts
+give precisely the two conditional B means in these
+cases. The two-copy expression for variance, keeping
+these two cases in both orders, and Jensen's inequality
+give
+\begin{equation}\label{first}
+                     d_1\ge\eps^2/(4w).
+\end{equation}
+Revealing the rest of the block cannot decrease the
+explained variance.
+
+Choose $J$ uniformly among $k+1,\ldots,r$.
+Run the history through block $J-k-1$. From its last
+state, run two independent branches of $k$ blocks to
+$u_0,u_1$. Conditional on $J$, their joint law is
+$\lambda$ by reversibility and stationarity. Let $f(y)$
+be the acceptance mean of $D$ on this fixed $X,I$ after
+$(r-J)b+1$ additional attempts starting at $y$. Define
+\[
+  m_i=\E_{P_{u_i}}f,\qquad v_i=\Var_{P_{u_i}} f,\qquad
+  B_*=(m_0-m_1)^2-\frac{k}{2}(v_0+v_1).
+\]
+Then
+\[
+           \E[B_*\mid J=j]=2\sum_{a=j-k}^{j-1}d_a-kd_j.
+\]
+Indeed each $m_i$ is the conditional mean after block
+$j-1$ on its branch. The two means are conditionally
+independent copies from the earlier history. Each
+next-block variance averages to $d_j$.
+\newpage
+If $\Pr[B_*>\xi]\le p_*$, at each fixed $j$ this
+probability is at most $r p_*=\xi$. Since $B_*\le1$,
+we obtain
+\[
+             \sum_{a=j-k}^{j-1} d_a\le(k/2)d_j+\xi .
+\]
+Put $A_j=\sum_{i=1}^{k}(i/k)d_{j-k-1+i}$ for
+$k<j\le r+1$. Then
+\[
+ A_{j+1}-A_j=d_j-k^{-1}\sum_{i=j-k}^{j-1}d_i
+               \ge A_j/k-2\xi/k .
+\]
+Use $A_{r+1}\le1/4$ and $A_{k+1}\ge d_1/k$. Iteration
+gives
+\[
+ d_1\le(k/4)(1+1/k)^{-(r-k)}+2k\xi
+          \le(9/4)k\xi < \eps^2/(4w),
+\]
+contradicting \eqref{first}. Projecting the event
+$B_*>\xi$ onto $z$ proves that for more than $p_*$
+mass of pairs one can fix a history and score with
+\begin{equation}\label{var}
+    \Delta=|m_0-m_1|>\sqrt{\xi},\qquad
+                    v_0+v_1<2\Delta^2/k .
+\end{equation}
+The advice for the score needs only $X,I,J$,
+the test and the orientation of its means. A dyadic
+approximation to the midpoint with error at most
+$\sqrt{\xi}/32$ fits polynomial length.
+
+\section{Controlling every correction at once}
+Fix one of these pairs. The sets
+\[
+         A_i=\{y: |f(y)-m_i|\le\Delta/4\}
+\]
+are disjoint. By \eqref{var} and Chebyshev's inequality,
+each has $P_{u_i}$-mass at least $1-32/k$.
+The rounded sampler gives each of them mass at least
+$.99$ for all sufficiently large widths.
+
+Fix a side and a secret $s$ before drawing the offsets.
+Then the rows are independent, with the rounded sampler's
+law. The probability that fewer than $.90L$ rows lie
+in $A_i$ is at most $\exp(-2(.09)^2L)$.
+Taking a union bound over the $2^{h+1}$ choices gives
+failure at most $2^{-h}$ since $L=1000h$.
+\newpage
+On success of the union bound every opposite pair of
+codewords differs in at least $.80L$ rows, by intersecting
+their good rows. Even after $.05L$ arbitrary changes a
+uniform row falls in the correct $A_i$ with probability
+at least $.85$.
+
+For that one row, estimate $f$ to absolute error
+$\sqrt{\xi}/8$ with failure at most $1/20$.
+Use $O(1/\xi)$ independent trials with binary rounding
+at error below $\sqrt{\xi}/32$ per mean. The assumed
+lower bound on $\eps$ ensures that the earlier
+$2^{-n^2}$ accuracy suffices. Comparing to the advised
+midpoint decides the side on $A_i$ when the estimate
+succeeds. The sum of the three deterministic tolerances
+and $\Delta/4$ is less than $\Delta/2$.
+The resulting success is at least $.85-1/20$ before
+negligible row-selection rounding. The computed cost
+proves Theorem~\ref{main}. In particular the solver
+does not read the inputs to the row computations.
+
+\section{A sufficient worst-case bound}\label{wc}
+Fix an efficient correction family, $h$ as above and
+$0<\sigma,\eta<1$. For a separated setup write
+$\mathsf{Easy}(z,R)$ for existence of a solver of size
+$2^{n^\sigma}$ attaining $2/3$ success simultaneously
+on all promised lists, with fresh private coins on each
+input. Set this predicate to false at other setups.
+Consider the following hypothesis at every sufficiently
+large even $n$.
+\begin{equation}\label{prem}
+ \Pr_{z\sim\lambda}\left[
+     \Pr_{R}[\mathsf{Easy}(z,R)]\ge 1-2^{-h}
+                      \right]\ \le\ 2^{-n^\eta}.
+\end{equation}
+This bounds the frequency of setups at which worst-case
+decoding is possible. It does not ask for computational
+hiding of two sampled lists. Equivalently, on almost
+every pair of starts, on more than $2^{-h}$ of the
+offsets there is either overlap at the prescribed
+distance or a worst-case lower bound, even for
+setup-specific solvers.
+
+\begin{corollary}
+Hypothesis \eqref{prem} implies B at any fixed
+$0<\gamma<\min(\sigma,\eta)$.
+\end{corollary}
+\begin{proof}
+Take $\eps=2^{-n^\gamma}$. The first numerical condition
+of Theorem~\ref{main} holds eventually since
+$(r-k)/k$ grows on the order of $n^3$.
+\newpage
+For a polynomial test the solver fits within
+$2^{n^\sigma}$ and $p_*>2^{-n^\eta}$ eventually.
+The theorem contradicts \eqref{prem} at every large
+violating width.
+\end{proof}
+
+Since the solver in the proof is independent of the
+offsets, even the weaker requirement that a \emph{single}
+circuit ignoring the offsets cannot succeed for the
+specified fraction of offset lists suffices. One can
+also weaken the lower bound to the class of solvers
+reading only one random row and using the other public data.
+That version is much closer to a distributional assumption.
+
+\paragraph{Statistical versus computational content.}
+For orientation, if $\TV(P_{u_0},P_{u_1})\ge .995$
+then there are disjoint sets of probability at least
+$.995$ on the respective sides, by taking a maximizing
+set and its complement. The same row argument, independently
+of B, shows separation at the prescribed rate for this
+pair. On those pairs a lower bound is the significant
+alternative. If the two starts are identical the two maps
+coincide and the premise holds at that pair for free.
+There is no assertion that a large fraction of arbitrary
+pairs are statistically far apart.
+
+\paragraph{What changed relative to the earlier argument.}
+The \prior{cover}{2}{earlier transfer criterion} used a
+map from each independent source instance to a distribution
+hitting every set of high reference probability.
+The \prior{selector}{3}{sampler formulation} gave the
+solver a program sampling approximate laws at many
+supplied addresses. Here the solver receives only finite
+lists at one pair of starts. Each list may have tiny support
+compared with either reference distribution. The proof uses
+a union over the allowed corrections for a \emph{fixed}
+score instead of comparing empirical distributions in
+total variation.
+
+\paragraph{Where a further reduction is needed.}
+For a proof from a known worst-case problem, it would
+suffice to reduce it to these explicit images at the
+required pairs and offsets on which they are separated.
+The reduction must produce rows given just a source
+input. Access to the secret or to the correct side
+would trivialize the required construction. Generic
+hardness of finding a secret does not supply a lower
+bound for deciding the image. No implication from
+ordinary linear-code problems is used or claimed.
+\end{document}

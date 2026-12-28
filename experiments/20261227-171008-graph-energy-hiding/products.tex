@@ -1,0 +1,458 @@
+\input{preamble}
+\newcommand{\shorttitle}{Products of growing blocks at the original clock}
+\newcommand{\en}{\mathcal E}
+\newcommand{\Bad}{\mathcal D}
+\newcommand{\one}{\mathbf1}
+\newcommand{\eff}{\operatorname{ess}}
+\newcommand{\cost}{\operatorname{rep}}
+\begin{document}
+\heading{Products of growing blocks suffice}
+{A reduction to independent sparse initial blocks and one final refill}
+
+\status{The question}
+What if the observer can see one endpoint of the walk only
+through the functions computed on successive intervals?
+We show an equivalence with B even when the interval length
+grows as a power of the width. Dense products need not be
+encoded. There is also a version that samples only from a
+restricted family of products at one endpoint.
+
+\section{Two experiments}
+Use the full model of Section 1 of
+\href{dispersion.pdf}{the transfer theorem}. In particular
+$n\ge26$ is even, $M=2n^4+5$, $w=M-3$, $T=M^3$,
+$d=n\binom{n-1}{2}$. Positive Toffolis have two distinct
+unordered controls and a third distinct target, and products
+act rightmost first on all states. Each of the $T$ ordinary
+attempts uses $K$, holding with probability $1/2$ and
+otherwise choosing a uniform nonwrapping start in $[w]$
+and uniformly refilling the four letters at the old product
+including self. B gives the initial iid word $X$, an independent
+uniform mark $I\in[w]$ and the whole terminal $Y$, with or
+without a compulsory refill at $I$ just before the $T$ attempts.
+
+Use full blocks of $b$ slots and leave a final shorter piece
+literal throughout. For a block product $P$, call a wire
+essential if its output can change or if it can influence
+a different output. Write $e(P)$ for their number.
+Define the following record $C(Y)$, separately on each block.
+\begin{itemize}
+\item Keep its exact product if $3b-e(P)\le 12$.
+\item Otherwise report a common symbol $*$ for that block.
+\end{itemize}
+Section~\ref{s:encoding} gives an efficient canonical encoding
+on word inputs. Only the function on all states determines
+the result. This record never requires a truth table on $n$
+wires.
+
+For the other experiment, connect any two letters in a block
+sharing a wire, and call the connected components groups.
+For a set of $m$ letters put
+$\cost=3m-\#\{\text{distinct wire names}\}$.
+Call a block \emph{simple} if
+\begin{enumerate}
+\item its total repeat count is at most six,
+\item each group has repeat count at most four, and
+\item there is at most one unordered pair of identical letters.
+\end{enumerate}
+Write $G$ for the event that every full block is simple.
+A raw word is uniform conditional on $G$ if its full blocks
+are independent uniform simple blocks and its final piece is iid.
+
+\begin{theorem}\label{t:block}
+Fix $0<\lambda<1/5$ and any efficiently specified
+$4\le b\le n^{1/5-\lambda}$. Up to changing the common positive
+exponent, each of the following is equivalent to B at the
+original clock.
+\begin{enumerate}
+\item Compare $(X,I,C(Y))$ under the actual two arms of B.
+\item Sample a uniform word $Y$ conditional on $G$.
+Publish the exact product on each block, the literal remainder
+and a uniform independent mark $I$. From $Y$ run $T$
+ordinary attempts. Give the entire resulting word or the
+entire word after one additional compulsory refill at $I$.
+\end{enumerate}
+The computational requirement is an absolute gap at most
+$2^{-n^\gamma}$ for some $\gamma>0$ at every polynomial
+classical nonuniform size budget in $n$, eventually at
+all even widths. The second version has no rejection event
+in its definition after the walk starts.
+\end{theorem}
+
+\status{Intuition}
+The observer in part 2 sees many disjoint small products,
+then one full circuit. Each product comes from letters
+that mostly use distinct wires. One can sample a uniform
+simple realization efficiently from its product. A different
+problem is whether the displayed complete word retains a
+computational trace of the final change. The theorem leaves
+this latter question open.
+
+\section{Which terminals need attention?}
+For a length-$l$ interval the probability of at least $j$
+repeats is at most $(O(l^2/n))^j$ for fixed $j$, by exposing
+each wire successively and choosing the repeated slots.
+For a connected group, order the letters starting with one,
+adding each of the others along a shared wire. Every addition
+costs at least one repeat. A violation of condition 2 therefore
+has a witness of at most six letters with at least five
+repeats. Two different equal pairs require either two
+disjoint coincidences or a triple of equal letters. The
+probability of either for prescribed positions is $d^{-2}$.
+A union bound over the blocks consequently gives
+\begin{align*}
+ \sum_B\Pr_\pi[B\text{ is not simple}]
+ &\le O\left(\frac{M}{b}\left[
+       (b^2/n)^7 + b^6/n^5 + b^4/n^6\right]\right)\\
+ &=O(n^{-3}b^{13}+n^{-1}b^5+n^{-2}b^3)=o(1).
+\end{align*}
+Every nonsimple block has two letters sharing a wire.
+The combination of the \emph{local weight} proposition and
+the \emph{relative error} theorem in the transfer note
+therefore allows us to discard this event. Its probability
+need not be stretched-small.
+
+\section{The algebra of the retained words}\label{s:algebra}
+Call a word reduced if it has no identical pair with all
+letters between them commuting with that letter by the
+target-control test. The test allows a swap if neither
+target is a control of the other gate. A pair passing this
+test can be moved together and deleted in an algebraic
+calculation. Physical moves will always keep the two slots.
+
+\begin{lemma}[Finite classification]\label{l:sparse}
+For every reduced connected word with at most four repeats,
+all its names are essential. Its product does not split into
+products on two nonempty disjoint subsets of its names.
+Among such words the product determines the entire word
+up to swaps of neighboring letters passing the target-control
+test, including when lengths are allowed to differ.
+\end{lemma}
+
+\begin{proof}
+A connected word has at most five letters. We give an
+exhaustive finite proof using \href{sparse.py}{the classification}
+and its \href{sparse.jsonl}{counts}. The code names wires in
+order of first appearance, taking a target before its controls.
+For each target use any earlier or the next new name. For
+the controls use two distinct names other than the target,
+in increasing order, old before new, adding new names
+consecutively. Two new controls can be named in either
+order, since all assignments of later incidences are tried.
+Subtract one from the repeat budget for each earlier name.
+This covers every word modulo wire renaming, with possible
+duplication. The first letter has three wires. The minimum
+loss at length $l$ is $l-1$ by connectivity, and the maximum
+tested is $\min(4,3l-3)$.
+
+For the product, use square-free polynomials over $\F$ and
+initialize with the input variables. At a gate add the
+product of the two current control polynomials to the target.
+Each monomial is a subset, multiplication takes unions and
+addition toggles membership. At the end subtract the inputs.
+These polynomials are unique Boolean function representations,
+as seen by evaluating on subsets in increasing size.
+For every monomial of a correction draw a hyperedge joining
+its variables and its output name. The program checks that
+this family covers all names and is connected. These two
+tests establish the first two claims.
+
+To compare products, refine name colors from one common color.
+Record the old color and the multiset of incident terms with
+the output color, multiset of variable colors and incidence
+role. Renumber colors in sorted order and repeat until stable.
+A relabeling preserving the product data must preserve all
+these signatures. Try every permutation within the tied
+classes, retaining all renamings yielding the least sorted
+term list. For each, repeatedly emit the least letter
+commuting with every preceding unprinted letter. This is
+the least topological order for the precedence relations
+between noncommuting letters. Pairs of identical letters
+may be kept in occurrence order without changing the result.
+A greedy step is realized by commuting swaps. The code checks
+that for each least product list there is just one such
+output word, across all ties, all lengths and all patterns.
+An equality of labeled products can use the same minimizing
+relabeling on both sides, so this suffices for the labeled
+claim as well.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Letters&Repeats&Connected&Reduced&New product classes\\ \midrule
+1&0&1&1&1\\
+2&1&6&6&4\\
+2&2&9&9&5\\
+2&3&3&2&1\\
+3&2&87&87&23\\
+3&3&306&306&75\\
+3&4&360&345&105\\
+4&3&2,109&2,109&169\\
+4&4&12,555&12,555&1,081\\
+5&4&72,846&72,846&1,470\\ \bottomrule
+\end{tabular}
+\end{center}
+The middle columns count generated representatives before
+removing residual naming symmetries. All $2,934$ product
+classes passed.
+\end{proof}
+
+A reducible simple block has exactly one cancellable pair.
+Delete it, leaving a reduced word. Connected groups of the
+remaining word still have at most four repeats, by monotonicity
+under taking subwords. They use disjoint names. The components
+of the product's correction hypergraph are therefore exactly
+the groups of this reduced word by Lemma~\ref{l:sparse}.
+In particular the labeled product determines the reduced
+length, either $b$ or $b-2$, the multiset of remaining
+letters and their order within each group up to commuting swaps.
+All interleavings of these groups are possible. The reduced
+word uses exactly the essential wires. Every simple word
+satisfies $3b-e(P)\le12$ since each inessential name must
+occur at least twice, as justified in Section~\ref{s:encoding}.
+
+
+\section{A path estimate within a simple class}
+Fix one block, the exterior and its product. Let $U$ be
+uniform on the nonempty set of simple realizations and
+write $D_i(x)=|f(x)-R_i f(x)|^2$ for internal starts.
+We claim
+\begin{equation}\label{eq:path}
+      \Var_U f\le C b^6\sum_{i\text{ internal}}\E_U D_i .
+\end{equation}
+For two words related by a legal move at $i$, their common
+refill mean bounds the squared jump by twice the sum of the
+two incident $D_i$. Paths below stay within the simple class,
+although the mean uses the whole four-letter product class.
+
+\paragraph{No pair removed.}
+The uniform representatives are a uniform interleaving
+and independent uniform legal orders within the groups.
+Each group has at most five slots. At most six groups have
+size at least two by the repeat budget.
+Take a uniform initial word. First choose a fresh
+uniform interleaving using a random permutation of the
+group symbols, implemented by at most $b^2$ adjacent swaps,
+doing nothing at equal symbols. The conditional law stays
+uniform at each step by bijectivity. The letters of
+different groups have disjoint supports. The length bound,
+Cauchy--Schwarz and the incident energy charge give cost
+$O(b^4)$ times the sum on the right of \eqref{eq:path}.
+
+Next choose independent uniform orders within the new groups.
+For a group of size at most five, any two such orders can
+be linked by at most ten adjacent swaps within its subsequence.
+Indeed insert the desired letters from the front by moving
+each past the intervening incomparable letters. Identical
+letters can be matched in order. To swap successive group
+members in slots $p,q$, move the left one up to the right,
+swap and move the former right one back. The intervening
+letters are from other groups, and the length is at most
+$2b$. At a fixed step of one such exchange a visited word
+and $p,q$ recover the word just before the exchange by
+undoing the prescribed slot permutation. Given that word,
+there are at most $5!$ possible original orders of the
+selected group, with other orders unchanged. More explicitly
+one can tensorize the conditional variance over groups
+given the interleaving, replacing only one group at a time,
+then average over interleavings. Summing over the at most
+six groups (indexed by their wire sets), the ten exchanges,
+$p,q$ and the at most $2b$ steps, and paying $O(b)$ by
+Cauchy--Schwarz, costs $O(b^4)$ again. The interleaving
+variance is bounded by the first operation by Jensen,
+or one can combine the operations into a route between
+independent uniform words. This also proves the same
+estimate on a reduced part with a fixed pair at the end,
+using a containing window in the full block for any swap.
+
+\paragraph{One pair removed.}
+Let $\mathcal U$ be the set of allowable reduced words and
+$D$ the set of letters disjoint from all essential names.
+All reduced interleavings and allowable orders occur, since
+a pair of any letter in $D$ can be inserted anywhere and
+always makes a simple word. The total repeat count then
+equals that of the reduced word plus three, at most six.
+There are no equal letters in the reduced word.
+Since $|D|/d=1-O(b/n)$, the size $V$ of the simple class obeys
+\[
+  |\mathcal U|\,|D|\binom b2\le V
+                       \le |\mathcal U|\,d\binom b2 .
+\]
+The lower count has no duplication since the pair is unique.
+For the upper count, the reduced word, the two positions and
+their common letter recover the initial word.
+
+Move the two copies together, then to the end by slides
+$aa x\to x aa$, and replace the last pair by an independent
+uniform pair from $D$. This is a path of length $O(b)$.
+Before replacement the position pair and step number
+recover the starting word by undoing slot permutations.
+All words have the same multiset along the slides. After
+replacement the law on the end-padded set
+\[
+                    \{Uaa:U\in\mathcal U,\ a\in D\}
+\]
+is bounded by $d/|D|$ times uniform on that set. Indeed
+any given reduced word has at most $d\binom b2$ predecessors.
+This uniform law in turn has density at most $O(b^2)$
+relative to the full simple law. The path charge is thus
+$O(b^4)$ times the sum in \eqref{eq:path}.
+
+On the end-padded set use the preceding interleaving and
+order bound for $\mathcal U$, and one direct refill for
+the last pair. Under the uniform law there these are independent
+coordinates. Paying the $O(b^2)$ density factor gives
+\eqref{eq:path}, by centering at the mean on the end-padded
+set and bounding the two squared differences through the
+random end-padded word. There is no factor $d$ for choosing
+the fresh pair.
+
+\section{Computing and resampling the records}\label{s:encoding}
+A wire used just once must be essential. For a target,
+choose an enabling input using invertibility of the suffix.
+For a control, choose an input enabling the other control
+and vary this wire. Before the gate the other wires agree.
+Afterwards the other wires differ and their further evolution
+is an invertible permutation independent of that input bit.
+Hence if $s$ names are used then
+$s-e(P)\le 3b-s$. The count of repeats can be computed
+from the given word first. If it exceeds twelve the recorded
+answer must be $*$. Otherwise each connected group has at
+most thirteen letters. Compute truth tables on each group's
+at most 39 names and the correction hypergraph, discarding
+inessential names. Use the actual sorted wire names and
+the truth table on each connected component of this
+hypergraph, in a fixed order. This depends only on the
+function, and exactly specifies it. Output $*$ instead
+if $3b-e(P)>12$. The constants can be very large. Only
+polynomial size in $n$ is claimed.
+
+Here are explicit enumeration bounds for uniform conditional
+resampling. At any recorded product with $3b-e(P)\le12$,
+every possible realizing word has at most twelve repeats.
+There are at most 24 letters belonging to nonsingleton
+groups, since each group of $r\ge2$ letters costs at least
+$r-1$ repeats. All isolated letters must appear as single-gate
+components of the correction hypergraph of the product.
+Conversely a singleton gate component of the product could
+come from a larger group. Enumerate as follows.
+\begin{enumerate}
+\item Choose which of the product's single-gate components
+are realized by isolated letters. Enumerate by listing the
+omitted ones. Their number is bounded by a constant since
+all must use wires from at most 24 remaining letters.
+\item Choose the positions of at most 24 remaining letters
+and enumerate all their ordered values from the actual
+alphabet. Check that they are disjoint from the chosen
+isolated letters, have no isolated letter among them,
+meet the count bound and give the required product together
+with those isolated letters. Use the encoding above for
+the product check. In the simple experiment also check
+simplicity. Neither test depends on the order of the
+isolated letters.
+\item Each passing choice counts as many words as there are
+permutations of the isolated letters, which are distinct.
+Sample proportionally to this count, then permute uniformly.
+Every admitted word is counted once by the uniqueness of its
+isolated positions.
+\end{enumerate}
+For the $*$ class one can use rejection from iid blocks.
+If $b\le4$ it is empty. For $b\ge5$, prescribing five
+identical consecutive gates may leave three essential
+names from these slots. Instead prescribe the first five
+letters to be a fixed five-letter identity, such as
+$ABABC$ for $A=t_{zx;t},B=t_{tx;y},C=t_{zx;y}$
+on four distinct wires. Then $e(P)\le3(b-5)$, giving $*$
+with probability at least $d^{-5}$. A polynomial cutoff
+therefore suffices. Simple blocks themselves can also be
+sampled by rejection, with acceptance tending to one.
+Use enough trials and surplus bits for finite integer samples
+to make the total error smaller than $2^{-n^2}$ on the
+whole word. For classes known to be empty use an arbitrary
+output on invalid input. The encodings, counts, samplers and
+tests have polynomial size in $n$.
+
+
+\section{Proof of the reduction}
+Let $A$ leave a nonsimple block literal and otherwise
+sample a uniform simple realization of its product,
+independently over the blocks. In particular $A$ is a
+symmetric conditional projection. By variance tensorization,
+\eqref{eq:path} and $\sum_i\en_{R_i}=2w\en_K$,
+\begin{equation}\label{eq:good}
+                 \en_A(f)\le O(w b^6)\en_K(f).
+\end{equation}
+This holds unconditionally. Indeed on a nonsimple block
+the projected variance is zero, and averaging the other
+charges under the iid law uses their ordinary refill energies.
+The power of $n$ here is at most $4+6/5<6$.
+
+\begin{proof}[Proof of Theorem~\ref{t:block}]
+For part 2 use the symmetric operation $E$ equal to $A$
+on $G$ and killing on $G^c$. Since $A$ preserves $G$,
+\[
+                 \en_E(f)\le \en_A(f)+\pi(\one_{G^c} f^2).
+\]
+The local weight proposition of the transfer note applies
+with $r=\one_{G^c}$ and local weights the indicators of
+nonsimple blocks. The relative error theorem thus gives B
+from the marked experiment restricted to $G$ and displaying
+only the block products of $Y$ and the literal remainder.
+Indeed one can apply $E$ on success from that record alone.
+The converse uses retention probability $1-o(1)$ as in the
+conditional corollary of the transfer note.
+
+Finally reverse the trajectory. The kernels $R_i$ and $K$
+are individually symmetric. Conditional on $Y\in G$, the
+reverse chain starts uniformly on $G$ and first performs the
+$T$ ordinary attempts. The optional initial refill becomes
+a final refill. Each fixed mark has the same retention
+probability, so remains uniform and independent of $Y$.
+This gives exactly the second experiment.
+
+For part 1 use instead the uniform conditional projection $E$
+on every record $C$, including the $*$ entries.
+It is a symmetric stochastic product kernel. In the energy
+sum on pairs both in $G$, the row weights are bounded by
+those of $A$, since the class now includes all realizations
+and a simple word cannot have a $*$ entry. In the remaining
+pairs use $(f(x)-f(y))^2\le2(f(x)^2+f(y)^2)$ and symmetry:
+\[
+ \en_E(f)\le \en_A(f)+2\pi(r f^2),\qquad
+                  r=\one_{G^c}+E\one_{G^c}.
+\]
+The weight is bounded by the sum of the corresponding
+block weights $r_B=\one_{\mathrm{bad}\ B}+E_B\one_{\mathrm{bad}\ B}$
+where $E_B$ is the single-block projection. Each vanishes
+on disjoint blocks. Such a product has all $3b$ wires
+essential, forcing every expression of that length to
+be disjoint. Also $\pi r_B=2\Pr_\pi[B\text{ is not simple}]$
+by stationarity. The same two results of the transfer note
+therefore apply. A test seeing $C(Y)$ can independently
+resample from that record. B itself gives part 1 by
+postprocessing.
+\end{proof}
+
+\paragraph{What has and has not been erased.}
+Part 1 also implies the equivalence for any efficient
+representation of the actual block products from which
+$C$ can be computed, with literal leftover letters. Part 2
+gives iid simple blocks of the prescribed length and keeps
+a short end piece. The two comparisons are separately
+equivalent to B. The proof does not identify their joint
+laws. In particular it never asserts that replacing a
+terminal by an independent representative is itself
+indistinguishable. A $*$ entry can even combine distinct
+physical actions.
+
+\paragraph{Checks at the boundaries.}
+At four letters the exact product is always kept.
+At five letters a product identity has no essential names
+and is censored. Just ignoring such cases by their
+probability would not justify the requested rate.
+At seven letters and above, a single local component can
+relax too slowly for the elementary block comparison at
+power two. The proof here uses simple realizations and
+spreading of the exceptional sets, with no bound on
+relaxation inside those exceptional components.
+\end{document}

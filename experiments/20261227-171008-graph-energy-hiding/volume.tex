@@ -1,0 +1,369 @@
+\input{preamble}
+\newcommand{\shorttitle}{Counting hardness despite large pointwise spread}
+\newcommand{\gate}[3]{[#1\,;\,#2,#3]}
+\newcommand{\PP}{\mathsf{\#P}}
+\newcommand{\Work}{\mathcal W_0}
+\begin{document}
+\heading{Large spread and a hard numerical observable}
+{How much of the iid law can the graph reduction use?}
+
+\boxnote{The graph measurements can be made with the original
+clock in components where, from every start, each terminal
+has probability at most $(C/n)^M$. The query distribution
+can also be spread over many different components. Its
+density relative to the original iid experiment is at most
+$e^{CM}$, compared with $d^M=e^{(3+o(1))M\ln n}$ for
+prescribing a single initial word. This improves the
+quantitative link to the original preparation. The remaining
+loss is exponential.}
+
+\section{Main result}
+Let $n\ge26$ be even, $d=n\binom{n-1}{2}$,
+$M=2n^4+5$, $w=M-3$ and $T=M^3$.
+The initial word $X$ has $M$ independent uniform positive
+Toffolis with distinct target and two distinct unordered
+controls. Products apply the rightmost gate first on the
+entire cube. For descriptions we use execution order,
+then reverse slots in written products. $R_i$ refills
+four consecutive letters uniformly at the old product,
+including self. An ordinary attempt $K$ holds with
+probability half and otherwise performs $R_i$ at
+a uniform nonwrapping start in $[w]$. With independent
+uniform mark $I$, draw $Y$ after $T$ ordinary attempts
+from $X$ or from a compulsory $R_I X$, equally likely.
+The original observations are the full $(X,I,Y)$.
+
+Consider either the posterior $\theta$ of the first arm
+in \href{response.pdf}{the numerical reduction} or the
+best work $\Work$ of the fixed level in
+\href{potential.pdf}{the energy reduction}.
+For the latter drop the initial filling from the public
+context, retaining its product, the whole exterior,
+mark and terminal. The laws of that context in the two
+arms coincide.
+
+\begin{theorem}\label{t}
+Fix $\xi>0$. There is an absolute constant $C$ such
+that if a polynomial-time procedure for either number
+has error at most $2^{-n^\xi}$ except with probability
+at most $e^{-CM}$ in the original experiment at every
+sufficiently large even width, then all $\PP$ functions
+can be computed in randomized polynomial time with
+success at least $2/3$. For nonuniform procedures the
+conclusion is likewise nonuniform. The errors can
+include internal randomness.
+
+Every component used in the reduction satisfies,
+uniformly at all initial words $x$ in it, marks $i$
+and terminals $y$,
+\begin{equation}\label{eq:spread}
+            \max\{K^T(x,y),(R_iK^T)(x,y)\}\le(C/n)^M .
+\end{equation}
+In particular the hardness implication still holds if
+the accuracy guarantee excludes other components,
+provided the bound on the probability of errors within
+these components is measured in the original law.
+\end{theorem}
+
+For example, given the entire initial word and mark,
+any prospective list of at most $(n/(2C))^M$ terminals
+has hit probability at most $2^{-M}$ here. This conclusion
+is pointwise in the input, without needing the general list
+theorem. The failure guarantee in Theorem~\ref{t} is much
+more stringent than stretched exponential in the wire count.
+
+\section{Putting many independent orders inside the word}
+Use the graph reduction with $l$ gates after deleting one
+edge, $L$ extension orders without it, $L_+$ with it and
+$h=L_+/L$. The reduced graph has no isolated vertices.
+The moving gate $A$ for the deleted edge can be in the
+graph or in one of $N$ positions after the guard. Use
+the same even $n$ just above $l^D$ for fixed
+$D>100+100/\xi$. This time use
+\[
+           N_0=\lfloor M/\ln n\rfloor,\qquad
+                  N_0\le N\le 2N_0 .
+\]
+Finish the ordinary tail of that construction with five
+ordinary gates after the last boundary reading the target
+of $A$. Its total length including the graph is $l+N+7$.
+All the following slots are used to provide many choices
+of words. Except for reading the last ordinary target
+at the interface, their names are disjoint from the
+preceding part.
+
+Use eight colors indexed cyclically. For each color $j$
+take two disjoint pools $Y_j,P_j$ of $B=\lfloor n/100\rfloor$
+names each, with all pools disjoint. Reserve separate
+names of every color for guard targets, final common
+targets and guard controls. Put $b=\lceil 8\ln n\rceil$.
+One section consists of a guard and $b$ layers of $B$
+gates each. Number the layers and guards consecutively
+across sections, each with color its number modulo eight.
+For each step of color $j$ the letters are of the form
+\[
+               \gate y x p,\qquad
+        x\text{ of color }j-1,\quad
+        y\text{ of color }j,\quad p\in P_j
+\]
+with a separate reserved $p$ at each guard color.
+A guard is a single gate reading the previous common
+target and writing its own reserved target. For the
+very first guard the previous target is the last
+ordinary target of the graph construction.
+\begin{itemize}
+\item Every gate of the first layer reads the guard
+target. Its $B$ second controls form an arbitrary
+permutation of $P_j$.
+\item In each later layer the $B$ values $x$ read
+the preceding layer's $B$ targets in arbitrary order,
+each once. Choose every $p$ independently subject to
+never using the same pair $(x,p)$ twice in this
+section. At least $B-b$ choices are available for
+each such gate. The first guard's target is separate
+from all ordinary layer targets.
+\item In every layer except the last, the targets
+are an arbitrary permutation of $Y_j$. In the last
+layer every gate writes to one common reserved
+target of its color.
+\end{itemize}
+Repeat complete sections as long as they fit.
+Fill any residual slots with a forced chain of the
+ordinary kind used in the graph construction,
+starting by reading the last common target and
+using a separate 16-cycle of names. All pools,
+reserved names and graph names fit for large $n$.
+One may keep a final nonempty residual by using
+one fewer section.
+
+\begin{lemma}\label{l:traces}
+Every such word has component equal to the direct
+product of the graph component and the individual
+section traces. A trace uses adjacent swaps of
+commuting gates. The guard slots and the residual
+chain are fixed. Each section trace contains at
+least $(B!)^b$ distinct orders. No four-slot
+projection changes two factors at once.
+\end{lemma}
+\begin{proof}
+For a four-slot window inside one section the control
+pairs differ, and the graph of dependencies from
+controls to target has no directed cycle. Each directed
+path along targets advances a color and cannot wrap
+in four steps. The $P$ names are never targets.
+Also on input with ones only at a particular pair,
+there is just one firing. A second firing using the
+new target would require a control from the next
+$P$ pool. Thus the
+\href{native.pdf}{multiset lemma} applies, even to
+windows formed from widely separated layers.
+
+At fixed multiset, consider a noncommuting pair
+$\gate y x p,\gate z y q$ within the window.
+The coefficient of $xpq$ in the correction of $z$
+determines which is first. Indeed any substitution
+path of three or more letters contains at least
+three distinct $P$ inputs and one starting $Y$ input,
+so cannot contribute to this cubic. In a two-letter
+path the colors tell $p$ and $q$ apart, and the
+control pair $(x,p)$ determines $y$ and then $(y,q)$
+determines the second gate. The same proof includes
+the reserved names. Hence a four-slot refill is
+exactly a reordering of the covered trace, and
+incomparable letters can be swapped.
+
+Every layer gate is reached along a chain of
+noncommuting comparisons from its own guard.
+Every gate has a path forward to the next guard
+or the first residual letter, because each intermediate
+target is read in the next layer and each final gate
+writes the common target. Consequently only the
+first three or last three layers can meet a window
+crossing a section boundary. The adjacent color
+calculation still applies. Distinct reserved targets
+are used at the two ends of a section. At either
+interface with ordinary letters, their controls
+and targets are separate fresh names within four
+slots, with just the indicated contact. The same
+two-one and cubic tests therefore fix their order.
+In the graph interface at least five ordinary
+gates separate this contact from the moving interval.
+These facts prove closure under refills and force
+the guard and section positions. A window meeting
+gates on both sides of a fixed guard has at most
+three free slots and can reorder at most one side.
+The graph generator is unchanged, and no move can
+couple two factors. Finally all orders of each
+separate layer in the original list are possible,
+since every letter in that layer commutes with
+every other. There are no repeated letters in
+a section. This proves the lower count.
+\end{proof}
+
+\section{Uniform terminal orders and pointwise spread}
+Let $W$ be the product of the section trace sizes.
+The total number of non-layer slots is
+$O(M/\ln n+n\ln n+M/(n\ln n))$, including the
+graph interval, residual and guards. Since
+$\ln(B!)\ge B\ln B-B$, Lemma~\ref{l:traces} gives
+\[
+                        W\ge \exp(M\ln n-O(M)).
+\]
+Write $P_{\rm g}$ for the graph transition matrix with
+the \emph{full} clock denominator $2w$ and all
+non-graph starts acting as holds. This is precisely
+the graph matrix of the posterior proof.
+On each section the sum of residual projections has
+gap at least $c/(Bb)^2$ by the adjacent-exchange
+variance comparison in Section 3 of
+\href{count.pdf}{the exact proof}. On functions
+orthogonal to constants in at least one of the
+section coordinates, the full $K$ therefore has
+eigenvalues at most $1-c/(w(Bb)^2)$, all nonnegative.
+The product decomposition here is for generators,
+with only one start at each ordinary attempt.
+
+For any endpoints $(x,s),(y,t)$ in the component,
+using $s,t$ for the section orders, the pointwise
+difference satisfies
+\[
+ \left|K^T((x,s),(y,t))-\frac{P_{\rm g}^T(x,y)}{W}\right|
+                       \le \exp(-\Omega(n^6/\ln^2 n)).
+\]
+On the section-constant subspace the first expression
+in the kernel is exactly the projected second one.
+The complement is bounded by the operator norm.
+A compulsory update averages the same bound, replacing
+the graph term by its corresponding projection if
+applicable. Since the error is smaller than
+$\exp(-10M\ln n)$ eventually, this proves
+\eqref{eq:spread}, including unattainable terminals
+outside the component. At the interior queries
+$P_{\rm g}^T(x,y)\ge c/(LN)$ as below.
+Even after dividing by $1/(LNW)$, the error is
+negligible for the required accuracy of the reduction,
+since $LNW\le d^M$. Thus the ratios needed in the
+proof are unchanged up to this error. The optimal
+one-level work is also Lipschitz in the corresponding
+conditional probability, as the amplitudes are at most
+one.
+
+\section{What changes in the numerical reduction}
+The graph proof used $N$ proportional to $M$ for a
+convenient lower bound on the signal. With the new
+choice the eigenvalue estimates, the analytic function
+at the cut, the interpolation nodes and the degree
+bounds apply without change. They use $N$ tending
+to infinity much faster than the fixed powers of
+$l$ in the proof. Only the time weight changes.
+Now $a=T/(2wN^2)=\Theta(\ln^2 n)$, so for large $n$
+the first mode has coefficient at least $e^{-61a}$,
+whereas higher modes have total coefficient at most
+$C e^{-150a}$. The normalized interior heat column
+is between $1/2$ and 2 as before. After applying the
+polynomial filter the first mode is bounded below
+by $c\exp(-60l^3-61a)$ at the required positions.
+Since $\ln^2 n=o(l^3)$ this still dominates the errors
+$e^{-140l^3}$. For the work version the slope is at
+least $c e^{-61a}/N$, preserving the sign used for
+the least filling. The inversion argument in
+\href{potential.pdf}{the one-level proof} needs no
+constant lower bound on that slope. Here we do not
+claim an inverse-polynomial lower bound on its size.
+
+In particular it suffices to query fixed prescribed
+graph orders and any of the separated positions used
+by the \href{robust.pdf}{interior measurement proof}.
+One may independently randomize the section words in
+\emph{every} query, since their normalized contribution
+cancels to the error just bounded. Similarly one may
+supply an independent almost uniform section order
+at the other endpoint. Uniform linear extensions can
+be sampled to arbitrarily small inverse-polynomial
+error by the coupling in the exact proof. It can
+be used separately in each bounded-length section,
+with the per-section error divided by the number of
+sections and by the total query count as necessary.
+The procedure is polynomial in $n$.
+
+\section{Cost of changing the input distribution}
+For each query choose all the layer data independently
+between sections. Inside each section use independent
+uniform permutations for targets and for the source
+order, and uniform choices from the available second
+controls. There is no need to hide these choices from
+the algorithm preparing the queries. The actual
+initial word lists the layers in their original order.
+Every choice can be read from it. The $Y$ and $P$
+roles of an unordered control pair are distinguished
+by their disjoint name pools.
+
+For one section every possible literal sample has
+probability at most
+\[
+            (B!)^{-(2b-1)}(B-b)^{-B(b-1)} .
+\]
+There are $b-1$ ordinary target permutations, $b-1$
+source permutations and one first-layer control
+permutation. The last layer also has freely chosen
+second controls. The negative logarithm of this bound is
+at least
+\[
+           (3b-2)B\ln n-O(bB).
+\]
+Using $b\ge8\ln n$ and the non-layer slot count,
+every complete initial word in the experiment has
+query probability at most
+\[
+            \exp(-3M\ln n+O(M))\le e^{C_1 M}d^{-M}
+\]
+with an absolute $C_1$. This bound holds even when
+the whole graph prefix and the moving position
+are specified beforehand.
+
+The query fixes a mark at cost at most $w$. Given the
+initial word it samples uniform compatible section orders
+at the terminal, with a prescribed graph order and
+terminal position, at cost at most $C_2 LN$ by the
+heat-column bound. Both factors are absorbed by
+$e^{C_3 M}$ since $\ln L=O(l\ln l)$. Thus each query
+law is dominated by $e^{C_4 M}$ times the original
+iid marked law, plus the separately budgeted total
+variation of approximate sampling. Dropping the
+initial filling preserves domination. The ideal
+query locations can be fixed in advance for every
+length and graph, before any answers are available.
+For work use the regular interior grid in the last
+proof. For the posterior one may use the same grid
+or all positions from the interior proof.
+
+Choose $C>C_4+1$. A union bound over the polynomial
+number of queries at each graph size now gives failure
+at most $\poly(n)e^{-M}$ before sampling error. As in
+the original proof, choose all sampling errors small
+enough in total and enumerate the bounded small graph
+sizes directly. Reinsert deleted edges using the
+recovered ratios. This proves Theorem~\ref{t} by
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v27i4p48/pdf/\#page=2}
+{Dittmer and Pak, Theorem 2}.
+
+\section{Remaining gap}
+The entropy of the input law is within $O(M)$ nats of
+the iid entropy, and the output avoids every specified
+small list. The structured inputs can nevertheless
+be extremely atypical. For example, on essentially
+all layer slots the target lies in a fixed small subset
+of the wire names, a constraint of probability at most
+$e^{-\Omega(M)}$ under iid sampling. Thus a test
+of the input alone can recognize the unusual ensemble.
+The theorem controls numerical estimates with a very
+small failure probability on the original law.
+It does not establish a lower bound against a test
+with a weak average correlation in B.
+
+The \href{fabric.py}{literal checks} examine four-letter
+products and their orders across sections and inside
+layers, including eleven layers with color reuse.
+The \href{fabric.jsonl}{data} also record the complete
+small interleaving counts 20, 1,680 and 12,870.
+\end{document}

@@ -1,0 +1,524 @@
+% Information in the actual proposed starts.
+\subsection{How many of the first locations can the endpoints reveal?}
+\label{subsec:sr-trace}
+
+Consider again the single trajectory of Theorem~\ref{thm:sr-location}.
+We can prove a hiding result for nearly as many bits as there
+are proposals. The choice of bits matters. In particular the
+proof does not hide the sign of the first start.
+
+Let $B_j\in\mathbb F_2$ encode the sign $\sigma(I_j)$ at the
+$j$th attempt, including holds. For an integer $h$ with
+$1\le h\le T$, write $B_{[h]}=(B_1,\ldots,B_h)$.
+These bits are independent and fair before seeing the endpoints.
+Use the actual joint law of $(X,Y)$ throughout, and let $\TV$
+compare joint distributions including the displayed endpoints.
+
+\begin{theorem}[Almost all the bits by a linear map]\label{thm:sr-many-signs}
+Fix $\delta>0$ and let
+\[
+  k=\left\lceil n^\delta
+             \min\{1+h/w,M\}\right\rceil .
+\]
+For some $\gamma>0$ depending only on $\delta$, the following
+hold uniformly in $h$, eventually at even widths.
+\begin{enumerate}
+\item Choose a binary matrix $D$ after seeing $(X,Y)$,
+even by unlimited computation. Suppose every nonempty
+sum of rows has weight greater than $k$. Then
+\[
+  \TV\big((X,Y,DB_{[h]}),\ (X,Y,U_{\#\mathrm{rows}(D)})\big)
+                  \le e^{-n^\gamma},
+\]
+where the new bits are independent given the endpoints.
+One can also display $D$, including any independent
+randomness used in selecting it.
+\item A fixed polynomial-time choice has at least
+$h-k\lceil\log_2(h+1)\rceil$ rows. A negative lower
+bound is vacuous. For example take $h=w$ and
+$0<\delta<1$. One may keep $w-O(n^\delta\ln n)$
+jointly fresh bits of the first $w$ colors.
+\item With the same loss of order $k\ln(h+1)$ there is
+a fixed choice giving fresh bits even when the first
+color $B_1$ is also displayed. Its actual joint law
+with the two endpoints is retained.
+\end{enumerate}
+All three conclusions hold also for a trajectory consisting
+entirely of compulsory proposals at independent uniform starts.
+\end{theorem}
+
+A single parity of $r$ prescribed colors has a much easier
+bound in the lazy chain. Even revealing the hold pattern leaves
+it fair if one of those $r$ attempts was a hold. This gives
+error at most $2^{-r}$. Adding such estimates over $2^{h-o(h)}$
+different parities need not give anything useful. We will
+instead bound the cost of conditioning on the endpoints,
+then use a single squared-norm calculation for the whole output.
+This also gives another target-set statement, now for histories.
+
+\paragraph{Which randomness is included?}
+Let $U$ be the complete independent choices for the first
+$h$ attempts, including the starts, lazy coins when present,
+and coins selecting representatives. For definiteness a
+uniform independent permutation table as in
+Section~\ref{subsec:sr-drift} suffices at each start.
+One can instead use independent uniform shifts, one for
+each possible four-slot product, in fixed lists of representatives.
+The data $X,U$ determine the word after these attempts. The
+law of $U$ is denoted by $Q$. This is an exact finite
+probability space, without a rounding convention for fair tapes.
+
+\begin{lemma}[Lists of prefix choices]\label{lem:sr-prefix-info}
+In either experiment of Theorem~\ref{thm:sr-many-signs}, for
+any $\epsilon>0$ put
+\[
+                  a=n^\epsilon\min\{1+h/w,M\}.
+\]
+The joint law of $(X,Y,U)$ has a submeasure of mass at least
+$1-e^{-n^\xi}$ dominated pointwise by
+\[
+                  e^a\ \mathcal L(X,Y)\otimes Q
+\]
+for some $\xi>0$ depending only on $\epsilon$. In particular
+if lists $S_{x,y}$ of possible prefix choices satisfy
+$\mathbb E Q(S_{X,Y})\le e^{-2a}$, then the chance that the
+actual prefix is listed is at most $e^{-a}+e^{-n^\xi}$.
+The same is true for lists of starts, colors or any functions
+of the prefix and initial word, using the corresponding
+fresh probabilities.
+\end{lemma}
+
+\begin{proof}
+A general bound is $M\ln d+v$ on the log density ratio
+apart from mass $e^{-v}$. Indeed given $X$ there are only
+$d^M$ possible outputs $Y$ and the ratio is at most
+$1/\Pr(Y\mid X)$. This proves the claim when $1+h/w\ge M$.
+Assume henceforth $u=h/w<M$ and $t=T-h\ge M^2$.
+The harder case is a short prefix. To control this case we
+must charge the information about its choices separately in
+different parts of the line.
+
+\paragraph{A common clock for the two portions.}
+Choose $0<\eta<\min(\epsilon/10,1/10)$ and
+$J=2^{\lceil n^\eta\rceil}$. At each tick let every start
+ring independently with probability $1/(wJ)$. Execute the
+rings in increasing order, with fresh choices, using either
+ordinary attempts throughout or compulsory proposals throughout.
+Take $hJ$ ticks for the prefix, and for now a variable number
+$s$ of ticks for the suffix. Write $V$ for the word between
+them. Every individual update preserves the iid law, so
+$V$ is iid. We will take $s=tJ$ and condition on counts at
+the end. Large clocks here are a tool for the proof only.
+Write $\Lambda=1+\ln(wJ)+\ln d$.
+
+For an interval $I$ of $L$ letters let $U_I$ consist of
+all independent prefix choices at starts wholly inside $I$,
+including which ticks rang. Let $E_I$ consist of the other
+prefix choices, including the crossing starts. Record at
+each crossing ring the start, tick, old and new quadruple.
+Write $A_I$ for the prefix crossing record and $O_s$
+for the suffix crossing record together with the whole
+final word. Dependence on $I$ is implicit in $O_s$.
+Let $Z_I(s)$ be the log posterior to prior ratio of
+$U_I$ given
+\[
+                         X,\ E_I,\ A_I,\ O_s .
+\]
+Take natural logs. Its positive exponential moments
+$\mathbb E e^{\lambda(Z_I(s))_+}$ for $\lambda>0$
+are nonincreasing in $s$. Indeed one can continue the walk
+given the observation. The density ratio under the law
+making the secret and observation independent is replaced
+by its conditional expectation. Apply Jensen's inequality
+to $\max(z,z^{1+\lambda})$. The same argument applies to
+forgetting parts of an enhanced observation.
+
+Two elementary facts will be used. Given a crossing
+record, the old and new letters on each side are
+individually prescribed. In the suffix the probabilities
+of the crossing transitions are then constants. All
+other factors, including the ring indicators at internal
+starts, split by side. Thus $V_I,V_{\bar I}$ are conditionally
+independent given $O_s$ by the iid prior. In the prefix
+the crossing transition is deterministic given its coins
+and the prescribed old letters. In particular the posterior
+of $U_I$ above depends only on the initial and final
+letters inside $I$ and the two crossing records. The
+exterior factor cancels. These statements follow by
+multiplying the factors in tick order and summing the
+undisclosed internal histories separately on each side.
+
+\paragraph{Mean information for a short prefix.}
+Write $J_I(s)=I(V_I;O_s)$ for mutual information in nats.
+We claim
+\begin{equation}\label{eq:sr-prefix-mean}
+     \mathbb E Z_I(s)\le J_I(s)-J_I(s+hJ)+C u\Lambda .
+\end{equation}
+Set $D_0=(X,E_I,A_I)$. The expected number of prefix
+crossings is at most $6u$, so $H(A_I)\le C u\Lambda$.
+For the tick indicators use binary entropy
+$H_2(p)\le p\ln(e/p)$, and each realization of a ring
+adds at most $8\ln d$ nats of letters. Here $H$ denotes
+entropy. Since $U_I$ is independent of $(X,E_I)$, disclosing
+$A_I$ costs at most this much information.
+Given $D_0$ all exterior letters of $V$ are determined.
+Given $D_0,U_I$ the whole $V$ is determined. Therefore
+\[
+\begin{aligned}
+ I(U_I;O_s\mid D_0)
+    &= I(V;O_s)-I(D_0;O_s)\\
+    &\le I(V;O_s)-I(V_{\bar I},X_I;O_s)\\
+    &\le J_I(s)-I(X_I;O_s)+I(X_I;V_{\bar I}).
+\end{aligned}
+\]
+The last step uses independence of the two parts of $V$
+both before and after conditioning on $O_s$.
+Also $I(X_I;V_{\bar I})\le H(A_I)$, since the exterior
+is determined by $X_{\bar I},E_I,A_I$ and the first two
+are independent of $X_I$. Finally
+$J_I(s+hJ)=I(X_I;A_I,O_s)$ by concatenation at a fixed
+tick. This proves~\eqref{eq:sr-prefix-mean}.
+
+Telescope the inequality at multiples of $hJ$ up to $s$.
+The left side is nonincreasing by continuation, and
+$J_I(0)\le L\ln d$. With
+$s_L=\lfloor 10^{-7} w L\rfloor J$, we have
+\[
+          \mathbb E(Z_I(s_L))_+\le C(1+u)\Lambda .
+\]
+Indeed the negative part of a log density ratio has mean
+at most one. This calculation charges information loss
+while keeping all crossings of the suffix, even though
+the starts inside an interval are private.
+
+\paragraph{A bound for small intervals and exceptional events.}
+For $0<r\le1$ with $r\ln d\le1$, we have
+\begin{equation}\label{eq:sr-prefix-cap}
+    \mathbb E e^{r(Z_I(s))_+}
+             \le 1+\exp(Cr(L+u)\ln d).
+\end{equation}
+Enhance the observation by giving $V_I$. Given $X,E_I$,
+the pair $(A_I,V_I)$ is a deterministic function of $U_I$
+with at most $d^{8N+L}$ possibilities, where $N$ is the
+number of crossing rings fixed by $E_I$. No further
+information comes from the suffix. The enhanced ratio
+is the reciprocal of the conditional probability of this
+pair. Its $r$th moment is at most $d^{r(8N+L)}$ by concavity
+of $z^{1-r}$, with the support convention at $r=1$.
+Use the binomial generating function for $N$ of mean at
+most $6u$. In fact the enhanced log ratio is nonnegative,
+so the initial $1$ in~\eqref{eq:sr-prefix-cap} may be omitted.
+
+\paragraph{From a mean to a tail.}
+Put $B_L=C_\eta(1+u)\Lambda L^\eta$. We prove
+\[
+           \mathbb E e^{(Z_I(s_L))_+/B_L}\le2 .
+\]
+Choose a fixed integer $m\ge8$ such that
+$(2/m)^\eta\le1/16$. For $L\le C(m)(1+u)$ use the
+sharper version of~\eqref{eq:sr-prefix-cap}, increasing
+$C_\eta$ as necessary. Otherwise split into $m$ consecutive
+intervals of lengths $l_j$ between $l/2$ and $2l$ for
+$l=L/m$. Use continuation from
+$s=\lfloor 2\cdot 10^{-7} w l\rfloor J$, so
+$s_{l_j}\le s\le s_L$. Disclose the extra crossing records
+of the children in both portions.
+
+The enhanced ratio now factors into the child ratios
+and a factor for the prefix starts inside $I$ crossing
+the new cuts. Indeed their ring indicators have been
+disclosed. At each such ring their other coins are
+conditioned just on making the specified transition,
+of prior probability at least $1/(2d^4)$. Other
+constraints factor by the same prescribed-letter argument
+as before. Thus the positive part of the enhanced log
+ratio is at most
+\[
+               C m u+C N_*\Lambda +\sum_j(Z_j(s))_+ ,
+\]
+where $N_*$ counts these new prefix crossings and $Z_j$
+denotes the respective child log ratio. The first cost
+is for absent indicators, using $-\ln(1-p)\le2p$ at
+$p=1/(wJ)$. The binomial moment bound with
+$\mathbb E N_*\le 6mu$ shows that the exponential moment
+of the first two costs at $2/B_L$ is at most
+$\exp(Cm/C_\eta)$.
+
+For the child terms use the locality argument of
+Lemma~\ref{lem:sr-order-cost} across \emph{both} portions.
+Expand each interval by $\lfloor l/8\rfloor$ on each
+side, clipped at the endpoints. Declare it bad if
+$q=\lfloor l/100\rfloor$ successively intersecting
+rings in chronological order occur in the expanded
+region ending at a window meeting the child. For
+large enough $C(m)$ the probability per child is at most
+\[
+   3l\,7^{q-1}\binom{hJ+s+q}{q}(wJ)^{-q}\le e^{-c l}.
+\]
+Indeed $u\le10^{-7}l$ by choice of $C(m)$, and the
+binomial coefficient allows weakly increasing tick
+numbers. Only distinct tick-start pairs can occur in an
+actual sequence. On the good event the local observations,
+the internal secret and their likelihood calculation
+are determined inside the expanded region. An influence
+from outside requires at least $q$ final intersecting
+rings there. The likelihood uses a fixed local function
+of the observed letters and crossing records, with no
+need to infer unobserved exterior events. Hence the child
+terms set to zero on their respective bad events are
+independent separately for even and odd children.
+
+For clarity apply Cauchy--Schwarz first between the crossing
+cost and the child sum, and then between the even and odd
+truncated terms. For $V_j=(Z_j(s))_+/B_{l_j}$ we have
+$\mathbb E e^{V_j}\le2$ by induction and continuation,
+and $\mathbb E V_j\le C/C_\eta$ by the mean estimate.
+Thus for $0\le r\le4B_{l_j}/B_L\le1/4$,
+$\mathbb E(e^{rV_j}-1)\le C/\sqrt{C_\eta}$, by
+Cauchy--Schwarz as in Lemma~\ref{lem:sr-order-cost}.
+The contribution on all good events is at most
+$\exp(Cm/C_\eta)(1+C/\sqrt{C_\eta})^m$.
+For any bad event use Cauchy--Schwarz with its probability
+and the second moment of the enhanced exponential. The
+latter is at most $\exp(C_m(L\ln d+u\Lambda)/B_L)$ by
+the same cap argument as before, now disclosing also the
+new crossing indicators and old and new quadruples.
+More explicitly, after fixing $X,E_I$ and these new
+indicators, the entire prefix transcript disclosed at
+all cuts and the final $V_I$ have at most
+$d^{L+8(N+N_*)}$ possibilities. The extra indicator
+cost is bounded by $Cmu+C N_*\Lambda$, and the suffix
+gives no further information once $V$ is known.
+Averaging these bounds using the two binomial counts
+gives the displayed second-moment bound.
+Thus the contribution is at most
+\[
+   \sqrt{m}\exp\left(-cl/2+
+        C_m(L\ln d+u\Lambda)/B_L\right).
+\]
+Choose $C(m)$ and then $C_\eta$ sufficiently large. The
+two contributions sum to at most two, completing the
+induction.
+
+\paragraph{Exact counts.}
+Apply the moment bound to the full interval and continue
+to $tJ$ suffix ticks. We have
+$B_M=O_\eta((1+u)n^{5\eta})$. Thus except on mass
+$e^{-\Omega(n^\eta)}$ the joint law of the whole prefix
+and the endpoints is dominated by $e^{a/4}$ times the
+product of their marginals. Condition on exactly $h$
+prefix rings and $t$ suffix rings, with no simultaneous
+rings in either portion. This costs a polynomial factor.
+Indeed the two binomial counts have integer means
+$h,t$ and mass $\Omega(1/\sqrt{h+1})$ and
+$\Omega(1/\sqrt{t+1})$ there, by the mode and variance
+bounds. Given these counts uniform subsets of tick-start
+pairs give collision probability $O((h+t)/J)$.
+Conditional on success the chronological starts are
+independent uniforms. This gives exactly the desired
+two segments, including the independent local coins.
+
+To check the reference law in this conditioning, first
+restrict the true submeasure to the successful event
+in the underlying process and divide by its probability.
+Project the prefix to its $h$ chronological choices,
+using independent fresh choices as fallback on incorrect
+prefix count or a collision. Under the original product
+reference the projected prefix has law $Q$, independent
+of a possibly different endpoint marginal $P_0$.
+Under the conditioned law the endpoint marginal is the
+desired $P=\mathcal L(X,Y)$. The set where
+$P_0>e^{a/4}P$ costs at most $e^{-a/4}$ under $P$.
+Outside this set the polynomial conditioning cost and
+both factors $e^{a/4}$ fit the claimed budget. This
+proves the lemma.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sr-many-signs}]
+Mark some colors for erasure. In the lazy walk mark
+each hold. In the compulsory walk use the following rule.
+Call a word good if in each color at least half the starts
+see twelve distinct wires. An iid word fails with probability
+$e^{-\Omega(M)}$ by partitioning the starts into four
+disjoint-window families and using a binomial upper tail
+on the failures, each of probability $O(1/n)$.
+Every intermediate word has the iid marginal. On a
+good word the conditional chance $p$ of leaving the word
+unchanged given the proposed color is at least $1/48$.
+Indeed a window with twelve distinct wires has exactly
+$24$ representatives as in Section~\ref{subsec:sr-dense}.
+Mark an unchanged step with probability $c/p$ where
+$c=1/96$, and never mark a change. On a bad word mark
+independently with probability $c$. For the lazy walk
+take $c=1/2$.
+
+Let $E$ be the set of marked times. Before conditioning
+on $Y$, even given $X$, this is a product of Bernoulli
+marks of density $c$, independent of the iid colors.
+At every step, given the past and the next color the
+mark has probability $c$. Discard paths visiting bad
+words in the compulsory case, at total cost
+$e^{-\Omega(M)}$. In the remaining sublaw, given
+$X,Y,E$ and the colors outside $E$, the erased colors
+are perfectly fair and independent. To see this,
+sum over paths with specified intermediate words.
+A marked transition on a good word has kernel
+$c\,\mathrm{Id}$ given either color, including in
+the lazy case. No restriction on those paths depends
+on which color it was.
+
+Take Lemma~\ref{lem:sr-prefix-info} at $\epsilon=\delta/2$
+and postprocess using the masking rule, keeping just
+the endpoints, $E$ and the unerased colors. The rule
+uses only $X$, the prefix and fresh randomness.
+Intersect the dominated submeasure with the good paths
+before this projection. Restore fresh independent
+erased colors after projection. This gives a submeasure
+of the true good law, with the same missing-mass bound.
+It is important to restore those colors \emph{after}
+truncation, since truncating the full law by a likelihood
+cut could have biased them.
+
+Let $f_{x,y}$ be any bounded score of the $h$ colors of
+absolute value at most one with all Fourier coefficients
+of degree at most $k$ zero, possibly chosen using both
+endpoints. Its mean under this submeasure has magnitude
+at most
+\[
+ e^{a/2}
+ \left(\mathbb E_{X,Y}
+       \sum_{S\subseteq[h]}(1-c)^{|S|}
+                      |\widehat f_{X,Y}(S)|^2\right)^{1/2}
+        \le e^{a/2}(1-c)^{k/2}.
+\]
+Indeed the projected density relative to the product
+reference has squared integral at most $e^a$.
+Apply Cauchy--Schwarz after averaging the score over
+erased colors. Under the reference law a Fourier
+character survives just when all its coordinates are
+unerased. Orthogonality gives the displayed sum.
+This and the missing mass are stretched-exponentially
+small.
+
+For any test of $DB_{[h]}$ subtract its mean on uniform
+output. Its nonconstant characters pull back to nonempty
+row sums, so this score has precisely the required
+vanishing coefficients. This proves part one. If $B_1$
+is displayed, subtract the uniform-output mean separately
+at each $B_1$. The possible characters are now nonempty
+row sums and those sums plus the first unit vector.
+It suffices to use minimum weight greater than $k+1$.
+
+Finally take $r=\lceil\log_2(h+1)\rceil$ and distinct
+$\alpha_j\in\mathbb F_{2^r}$. Impose the checks
+$\sum_j v_j\alpha_j^i=0$ for $0\le i<k$ on a binary
+vector $v$. Their binary rank is at most $rk$.
+No nonzero solution has weight at most $k$, by the
+Vandermonde determinant on its support. Use a basis of
+the solution space as the rows of $D$. One can find
+an irreducible polynomial of degree $r$ by trial in
+time polynomial in $h$, or use the field construction
+in Section~\ref{subsec:sr-extract}. Increase $k$ by one
+for part three. If $k\ge h$ use no output bits.
+\end{proof}
+
+\paragraph{The small remaining part.}
+At $h=w$ a very short list of extra linear coordinates
+would complete this map to a bijection. The first
+coordinate alone can be chosen among the missing ones.
+By part three a test of that bit gains at most a stretched
+error from the displayed linear output, even with no
+limit on computation. Its prediction from the endpoint
+pair itself is exactly the question of
+Theorem~\ref{thm:sr-location}.
+
+More precisely, for any polynomially specified
+$1\le h\le n^{10}$, B is equivalent to computational
+indistinguishability of
+\[
+       (X,Y,B_{[h]})\qquad\text{and}\qquad
+       (X,Y,U_h)
+\]
+at the common stretched rate, in the ordinary walk.
+Necessity follows from Lemma~\ref{lem:sr-earlier}
+at $T-h$ and the prefix comparison~\eqref{eq:sr-drift-telescope}.
+Fix all first $h$ choices as a program and append
+the remaining walk. Replace the program by an independent
+one while keeping the displayed data of the original
+program. The comparison is uniform in both programs
+and in their hardwired bits, so averaging proves the
+claim. Conversely use the first bit alone. The same
+proof works for the complete independent prefix choices
+in place of the colors. The statistical results give almost all the colors through
+a linear map. The computational conjecture for the
+entire list remains open.
+
+\begin{corollary}[Complete proposed starts]\label{cor:sr-whole-starts}
+In the ordinary walk put $h=w$ and fix $0<\delta<1$.
+Identify a start with its index minus one in $\mathbb Z/w$.
+There is an invertible linear change of coordinates of
+the first $w$ starts, computable in time polynomial in $n$,
+whose output can be written as $(I_1-1,H,L)$, where
+$1+\dim L\le 1+\lceil n^\delta\rceil$. For some $\gamma>0$,
+\[
+ \TV((X,Y,I_1,H),\ (X,Y,I_1,U_{\dim H}))\le e^{-n^\gamma}.
+\]
+Here each uniform symbol is in $\mathbb Z/w$.
+We obtain two equivalent computational questions.
+\begin{enumerate}
+\item B is equivalent to hardness of predicting
+$\sigma(I_1)$ from $X,Y,H$ at the stated stretched rate.
+\item B is equivalent to computational indistinguishability
+of $(I_1-1,L)$ from fresh independent uniform symbols
+given $(X,Y,H)$ at that rate.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Work on the last $w-1$ starts of this prefix. In the
+lazy walk the marked holds erase their entire locations.
+Apply the proof of Theorem~\ref{thm:sr-many-signs}
+with the exponent $\delta/2$, using the characters of
+$\mathbb Z/w$ in each position. Their orthogonality follows
+from the geometric sum. Whenever a character is nontrivial
+in at least $k+1$ of these positions the squared-norm
+estimate is unchanged, whatever its dependence on the
+first start. Center a test over the proposed uniform
+$H$ separately for each value of that first start.
+
+We give the change of coordinates because $w$ need not
+be a prime power. Factor $w$ by trial division. For each
+prime $p\mid w$, put $r_p=\lceil\log_p w\rceil$.
+The same $k$ Vandermonde checks as above over
+$\mathbb F_{p^{r_p}}$ yield a subspace of
+$\mathbb F_p^{w-1}$ of codimension at most $kr_p$ and
+minimum nonzero weight greater than $k$. The field can
+be found by trial division of monic polynomials in
+polynomial time since $p^{r_p}\le pw$. Take the same
+number $w-1-k\lceil\log_2 w\rceil$ of independent rows
+for every $p$, and extend each list to a basis. Lift
+each basis by integer representatives to the corresponding
+prime power and combine entrywise by the Chinese remainder
+theorem. The determinant is a unit modulo $w$. Put the
+outputs of the common initial rows in $H$ and the remaining
+outputs in $L$, so $\dim L\le\lceil n^\delta\rceil$ eventually.
+
+Any nonzero combination of the initial rows has a nonzero
+coefficient vector at some prime power. Remove its common
+power of that prime and reduce modulo the prime. Every
+nonzero coordinate there must have been nonzero modulo
+the original prime power. This proves the required weight
+bound for all nonconstant characters of the output. The
+first assertion follows by adding or simulating $H$ in
+Theorem~\ref{thm:sr-location}. For the second, B permits
+replacing the first $w$ starts by fresh starts as in the
+prefix argument, and an invertible map preserves uniformity.
+Use the statistical comparison to restore the actual law
+of $H$ with the endpoints. Conversely testing just the
+first color suffices.
+\end{proof}
+
+These are many \emph{linear combinations} of locations.
+They are not a list of that many literal proposed windows.
+The conditional statement preserves the actual first
+start and does not infer a stretched bound for it from
+the small dimension of the complement.

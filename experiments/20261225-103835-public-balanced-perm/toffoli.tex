@@ -1,0 +1,514 @@
+\input{preamble}
+\newcommand{\shorttitle}{Public balanced circuits on positive Toffoli words}
+\newcommand{\cl}[2]{\href[page=#1]{classes.pdf}{#2}}
+\newcommand{\CL}{\mathsf{Class}}
+\newcommand{\Fld}{\mathcal F}
+\newcommand{\Nn}{\mathcal N}
+\newcommand{\A}{\mathcal A}
+\newcommand{\anch}{\mathsf{H}}
+\newcommand{\ch}{\chi}
+\newcommand{\one}{\mathbf{1}}
+\begin{document}
+\heading{An exact family on positive Toffoli words}{A worst-case reduction when the first two sweeps share randomness}
+
+\status{Main result for review}
+Consider the original marked-redraw experiment on $M=2n^4+5$
+positive Toffolis, $T=M^3$ attempts and both gate lists public.
+We construct a variant and an explicit family of ordinary Boolean
+circuits for the permutation versus balanced two-to-one problem.
+
+\boxnote{The full-description decision on this family is equivalent
+to the independent worst-case problem of \cl{2}{membership in two
+equal classes with public sampling inside each class}. Every NO
+circuit has the same half-image. A solver with success
+$1/2+\epsilon$ on all the promised public codes gives a class
+predictor with success $1/2+\epsilon/2$ on every point.
+No obfuscator, generator or auxiliary lossiness is assumed.}
+
+\paragraph{What the variant preserves.}
+The gate alphabet, iid start, uniform independent mark,
+compulsory first redraw, public record, number of attempts,
+nonwrapping four-slot moves and laziness are unchanged.
+In the ideal model, conditional on the initial mark and either
+label, \emph{each individual attempt} has the correct joint law
+of its before word, hold decision, location on a redraw and after
+word at stationarity. Every state computes the initial permutation.
+The hold decisions are iid. From time $8(M-3)$ onward all attempts
+are ordinary independent steps.
+
+\paragraph{What changes.}
+Within a prefix of at most $8(M-3)$ attempts the window locations
+and the replacements are correlated across time. This uses
+memory and a new public sampler $J$. Single-transition marginals
+do not determine the joint law from the initial word to the
+terminal. The balanced family here applies to the variant's exact
+binary map. It has not been shown to satisfy the original map's
+balance equations.
+
+\paragraph{A stronger release for the variant.}
+Even the checkpoint at the end of the correlated part and the
+entire independent continuation may be disclosed. For this
+release the statistical gap is at least $\Omega(1/M)$, and
+computational hiding is equivalent to the two-class premise.
+
+\newpage
+\section{An independent computational input}
+Use a public partition of $\bits^n$ into two equally large classes
+of hidden index $\ch(y)$, with representatives $p_i$ in class $i$.
+The data specify a polynomial-size circuit $J$ such that
+$u\mapsto J(x,u)$ bijects $\bits^{n-1}$ onto the class of $x$.
+This specifies the classes without providing a class decision
+algorithm. At every size the solver may have all these data in
+its advice. The separate \cl{2}{premise $\CL$} is worst-case
+hardness of deciding $\ch$, with a common margin exponent
+$2^{-n^\eta}$ for some $\eta>0$ over all nonuniform randomized
+classical polynomial sizes at every sufficiently large even $n$.
+More precisely, every such solver then has an input with
+success below $1/2+2^{-n^\eta}$. This is a new assumption.
+The \href{actions.pdf}{comparison to two-orbit group actions}
+explains its relation to a published decision game.
+
+\paragraph{Target.}
+Use even $n\ge26$, all positive Toffolis with distinct target and
+two distinct unordered controls and products acting rightmost
+first. Write $w=M-3$ and $R_i$ for uniform resampling of four
+consecutive letters at $i\in[w]$ among the quadruples of equal
+product on all states, including self. The original kernel is
+\[
+                   K=\tfrac12\id+\tfrac1{2w}\sum_i R_i .
+\]
+Draw $X$ iid uniform and $I$ independently uniform in $[w]$.
+For label zero leave $X$ as is. For label one first apply $R_I$.
+Call the resulting word $W$. Apply the variant for $T$ attempts.
+The ordinary public record is $(X,I,Y)$ with full terminal $Y$.
+In the stronger release include the checkpoint time, the complete
+checkpoint word, and the subsequent trajectory. The subsequent
+locations and fresh coins may be included. The temporary writes,
+padding and choices of the prefix generator stay private.
+
+For the comparison alone $J$ is the only extra circuit used by
+the walk. In particular neither generating nor running this
+experiment requires computing a hidden index of an arbitrary input.
+The binary circuit family uses the representatives as well.
+
+\newpage
+\section{One phase and a vector of order bits}
+A phase consists of all starts congruent to $I$ modulo four.
+Write its ordered list as $i_1,\ldots,i_m$. These $m$ windows are
+disjoint in their \emph{slots}. There are four possible phases,
+and $m$ can depend on the phase. Given it, $I$ is uniform over
+the $m$ windows.
+
+Retain the exterior letters outside the phase and the product
+of every phase window. Call these data $B$. Conditional on $B$
+and the mark, an iid word consists of independent uniform
+representatives of those products. The compulsory redraw
+does not change $B$.
+
+A window qualifies when its four gates use twelve distinct wires.
+Its entire product class then consists of exactly their 24 orders.
+Every one of the twelve wires is essential. Any other four-gate
+realization must use all twelve and hence again have disjoint
+supports. The moved coordinates and their control pairs identify
+the gates. Thus qualification is determined by $B$. This test
+does not require distinct wire sets across windows.
+
+If there are at least $n$ qualifying windows among the first $2n$
+phase windows, designate the first $n$ of them. Otherwise use
+the fallback below. In each designated window factor the order
+into a bit and a number in $\{0,\ldots,11\}$. For example, the
+bit indicates the relative order of the two lexicographically
+smallest gates, and the number ranks the residual order within
+this choice. Write $y(W)\in\bits^n$ for these bits. Given $B$ they
+are uniform independent, also independent of the residual ranks
+and all undesignated orders. The designated list is determined
+by $B$ and phase alone, before choosing which of its windows is
+the mark.
+
+\paragraph{A target word $V$.}
+Always keep $B$. Redraw all undesignated phase windows independently
+from their product classes, and independently redraw all designated
+residual ranks. With a fair bit $c$ set the designated bits to
+\[
+       y(V)=
+       \begin{cases}
+          J(y(W),U),&c=0,\quad U\gets\U_{n-1},\\
+          Z,&c=1,\quad Z\gets\U_n.
+       \end{cases}
+\]
+If designation fails, redraw every phase window independently.
+Given $B$, averaging over a uniform $W$, $V$ has exactly the same
+product law as $W$, even at fixed $c$.
+
+\newpage
+\section{Putting the target into ordinary four-slot moves}
+Generate independent fair hold indicators for the $T$ attempts.
+If the first $8w$ attempts have fewer than $2w$ nonholds,
+use the original independent walk with these hold indicators.
+Declare the checkpoint at $8w$. Otherwise use the following rule
+until the $2w$-th nonhold, whose time is the checkpoint $\tau$.
+After $\tau$ use entirely ordinary transitions including fresh
+independent locations and ranks. The event of success is decided
+when this stopping time occurs.
+
+\paragraph{Two sweeps.}
+Draw a temporary word $U_*$ on the same $B$, independently and
+uniformly conditional on $B$. Make a queue of $2m$ writes. The
+first $m$ write the phase windows of $U_*$ into $W$, in an
+independent uniform cyclic shift of their order. The second $m$
+write the corresponding windows of $V$ in another independent
+uniform cyclic shift. No outside slot changes in these writes.
+One write always means changing just one four-letter window.
+
+\paragraph{Other windows.}
+Group the $2w$ nonholds into $w$ consecutive pairs, ignoring
+holds between them. Traverse all $w$ starts in a fresh uniform
+cyclic shift. On a phase start take the next two writes from
+the queue. On a start $j$ outside the phase apply a fresh $R_j$
+and then restore the just replaced quadruple in the second
+nonhold. The restoration is a legal step even if the two
+realizations differ. It leaves no change at the next pair.
+The queue may cross the seam between the sweeps inside a pair.
+At the checkpoint the word is exactly $V$.
+
+\begin{proposition}\label{steps}
+In the ideal model, conditional on either label, the initial
+mark and even the entire hold pattern, the word at any attempt
+is iid uniform marginally. At a nonhold the location is uniform
+independent of the before word. Conditional on the before word
+and that location the after word has its ordinary $R_j$ law.
+\end{proposition}
+
+The conditioning in this proposition does not include the
+earlier words. The visible process need not be Markov.
+\newpage
+\begin{proof}
+Fix the shift choices. Given the phase product record $B$,
+$W$ and $U_*$ are independent with the product law, as are
+$U_*$ and $V$. The second assertion follows because the private
+randomness for $U_*$ is independent of everything choosing $V$.
+At a write on either sweep, the mixed word before it has this
+product law and the incoming value is an independent uniform
+representative. Integrating over the original $B$ gives exactly
+the stationary heat-bath pair at that location. This reasoning
+does not condition on the original $W$.
+
+At an intervening pair outside the phase, the first step is the
+ordinary heat bath on an iid word. The reverse pair has the
+same law by symmetry of $R_j$. The input to the next queue write
+is restored literally. At each nonhold number, the outer shift
+assigns probability $1/w$ to any particular outside location
+and $m/w$ to taking from the queue. Conditional on that outer
+assignment, the queue index is known, and its own sweep shift
+gives probability $1/m$ to each phase location. All the fixed
+schedule laws just considered have the same uniform before
+marginal. Holds and the unmodified part are immediate.
+\end{proof}
+
+\paragraph{Binary implementation.}
+Keep the original independent integer fields for $X,I$ and
+the unused or applied compulsory redraw. Sample each finite
+rank, including cyclic shifts, by reduction modulo the range
+with at least $2n^2$ spare bits. Hold bits, $c$ and all binary
+strings for $J$ and $Z$ are exact. Use separate fields for every
+potential draw. Unused fields remain uniform. Reserve a further
+unused fair bit $v$ and a separate unused $n$-bit word $D$.
+The complete tape length $t$ is a fixed polynomial in $n$ after
+padding. Each rank enumeration costs polynomial time, by testing
+all gate quadruples on at most 24 affected wires for each
+comparison.
+
+Every sample path is legal even on remainder strings.
+The total variation error of the full ideal process is at most
+$2^{-n^2}$ eventually, by a union bound over the polynomial
+number of choices. The subsequent exact balance proof uses
+the binary process itself. It does not discard an error term.
+
+\newpage
+\section{A single fixed image for the binary sampler}
+Let $D_a^*(r)$ print the variant's public record on a $t$-bit tape.
+We construct two permutations $E_a(w',y)$ of those tapes, with
+$y$ an $n$-bit string, and two efficient bits $l_a$ as in
+\cl{3}{Theorem 2 of the two-class note}. The actual graph bit is
+\[
+                 h_a(E_a(w',y))=\ch(y)\oplus l_a(w',y).
+\]
+Call a tape selected if $h_a(r)=0$. We require exact equality
+of the two counts of selected tapes at every public record.
+
+\paragraph{The exceptional rows.}
+A row consists of the raw initial gate fields, the mark field,
+the compulsory quadruple rank field and the first $8w$ hold
+bits. The field for $c$ is separate. A row is good if
+\begin{enumerate}
+\item the hold pattern supplies at least $2w$ nonholds, and
+\item the gate and mark fields lie in full cycles of their
+respective ranges, and the compulsory rank lies in full cycles
+of 24, regardless of the actual class size.
+\end{enumerate}
+A full cycle for $b$ bits and modulus $d$ means an integer
+below $d\lfloor2^b/d\rfloor$. The last restriction is only used
+to encode the compulsory draw when the mark is designated.
+It is valid as a restriction on the field on all other rows
+as well. The same row set is used on both labels.
+
+With $N$ rows let $b_*$ be the number of bad rows.
+By the binomial tail with mean $4w$ and the small remainder
+probabilities, $b_*/N\le 2^{-n-3}$ for large $n$. On any bad
+row set $h_a=1$. At the level of signs $(-1)^{a+e_1e_2}$
+the two values of $e_2$ will cancel exactly there.
+Both good and bad rows admit polynomial-time ranking. Use
+ordinary mixed radices for the field intervals and suffix
+binomial counts for prefixes of the hold pattern. Count bad
+completions by subtraction from all completions. All ranks
+have polynomial bit length.
+
+\newpage
+\paragraph{Rule on good rows.}
+If $c=0$, let $h_a=v\oplus b$ where $b$ depends only on the row
+or on unused $D$ as specified on page 8. If $c=1$ and designation
+fails, take $h_a=v\oplus\ch(D)$. If $c=1$ and the $n$ designated
+windows exist, take
+\[
+                  h_a=1\oplus\ch(y(W))\oplus\ch(Z).
+\]
+Selection in the last case requires the opposite class. The
+definition of $h_a$ as a mathematical function is allowed to
+use $\ch$. The circuit implementing the image will not be given
+a membership test.
+
+\begin{lemma}\label{equal}
+For every record $z$, including the strengthened one if used,
+\[
+     \#\{r:D_0^*(r)=z,\ h_0(r)=0\}
+       =\#\{r:D_1^*(r)=z,\ h_1(r)=0\}.
+\]
+\end{lemma}
+\begin{proof}
+Condition on a good row. The physical $W$ may differ across
+labels but its phase products, exterior and designation agree.
+For $c=0$, the unused $v$ selects exactly half independently
+of the trajectory. The checkpoint vector is uniform in the old
+class. For $c=1$ on a designated chart exactly half of $Z$'s
+are selected, and these give the opposite uniform class. Thus
+the two equally weighted selected branches together make the
+checkpoint vector exactly uniform on the full cube, independent
+of the old class. Each other checkpoint field has the same law
+on both labels since only its product or its residual alphabet
+is used. The residual ranks and all other window redraws are
+independent of the designated vector. This is exact even under
+modular reduction, because the enumerations depend on the same
+product and have the same field widths. On fallback both modes
+select independently of these ordinary product redraws.
+
+The selected mass is exactly one half per good row. The time
+of the checkpoint is fixed there. All later randomness, except
+for any hold indicators already fixed by the row, is fresh.
+The same deterministic or stochastic continuation applied to
+the common law preserves equality, even if fully disclosed.
+Bad rows contribute zero selected tapes. Multiplying the equal
+finite probabilities by $2^t$ proves the count.
+\end{proof}
+
+\newpage
+\section{Producing the graph without computing the class}
+We give the promised forward permutation on all rows, with exact
+counts on the remainder strings. Put $q=2^n$. Make $2b_*$
+groups of $q$ row-mode pairs each. In each group put one bad
+pair at the position $y=p_0$. Fill the other $q-1$ positions
+in order with distinct good rows in mode zero. This uses
+$2b_*(q-1)\le N-b_*$ good rows. The rank operations on page 6
+implement the grouping without listing the rows.
+
+For a group, all other tape bits and the group number come from
+$w'$. Use $l_a=1$ at $y=p_0$ and $l_a=v$ otherwise. This gives
+$h_a=1$ on the bad pair and uses $b=\ch(y)$ on the good pairs.
+On the remaining individual good rows in mode zero use $y=D$
+and $l_a=v$, so $b=\ch(D)$. These set assignments use disjoint
+contiguous ranges of $w'$ indices. If the nonschedule fields
+outside the row and $c$ have length $f$, a group uses $2^f$
+indices and an individual row-mode pair uses $2^{f-n}$.
+The total count is $2^{t-n}$.
+
+\paragraph{Mode one.}
+All the good rows in this mode are still available together.
+First use their row ranks in $w'$ to obtain a provisional row.
+On fallback fill the unused $D$ from $y$ and take $l_a=v$.
+Otherwise take $Z=y$ and use $w'$ for all remaining fields.
+It remains to express the old class bit $\ch(y(W))$.
+
+Within the provisional row, the vector $y(W)$ is a freely
+replaceable $n$-bit coordinate. For every designated ordinary
+window use the order bits of its four initial gates, retaining
+each field's quotient and its residual ordering rank. When a
+designated mark is actually redrawn, take its bit instead from
+the compulsory residue modulo 24, leaving the initial gates
+there intact. The four gates use the same alphabet, so their
+residues can be assigned in any order on the full cycles. At
+the compulsory draw all orders occur within the same full
+cycle. Every replacement preserves the qualification pattern,
+mode, exterior, good status and the identity of the designated
+windows.
+\newpage
+Thus read the provisional vector as $(i,u)$ and overwrite just
+this coordinate by $J(p_i,u)$. The free coordinate is acted on
+by a permutation, since the two sampled classes are disjoint
+and cover the cube. All other coordinates are retained. The
+final row now gives $\ch(y(W))=i$, so set $l_a=1\oplus i$.
+This defines $E_a$ and $l_a$ by polynomial-size Boolean circuits
+using only forward calls to $J$. The mapping on mode one is
+bijective even though an efficient inverse need not be available.
+
+\begin{theorem}\label{full}
+The family $C_{x_0,x_1}$ from \cl{3}{the two-class reduction}
+with these particular $E_a,l_a$ has the following promises for
+the variant. Write $s=t+3$ and
+\[
+                    S=\{(a,r,h_a(r),e_2):a,r,e_2\}.
+\]
+Opposite orientations $\ch(x_i)=1-i$ give a permutation on $s$
+bits. Matching orientations $\ch(x_i)=i$ give an exact two-to-one
+map onto $S$. Its image balances at every record $D_a^*(r)$.
+With the full descriptions public, the worst-case hardness of
+this family is equivalent to $\CL$.
+\end{theorem}
+\begin{proof}
+With $|u|=n-1$, $|w'|=t-n$ and single bits $a,d,e,e_2$, print
+\[
+ (a,E_a(w',y),e\oplus l_a(w',y),e_2),\qquad
+ y=J(k_{d,e},u),\qquad k_{0,e}=p_e,\quad k_{1,e}=x_e .
+\]
+For each $e$, varying $d,u$ covers the whole cube once or its
+class $e$ twice. The final encoding is a permutation on outputs.
+Lemma~\ref{equal} and cancellation over $e_2$ give balance.
+The public constants are at fixed positions. A membership
+solver works on $x_0$. Conversely use the one-call comparison
+on \cl{4}{page 4}, with no change to the loss or access.
+\end{proof}
+
+Consequently $\CL$ implies computational hiding of the variant.
+A gap $\beta$ on the ideal view gives worst-case class success at
+least $1/2+\beta/24-2^{-n}$ eventually. Even access to all the
+random tape outputs of the input circuit is allowed. No new
+premise about the temporary gates being kept secret in the code
+is required.
+
+\newpage
+\section{How much signal survives at the checkpoint?}
+Work first in the ideal law. For either label the phase data and
+the mark have the same distribution. At any one phase window the
+chance that two of the four gate supports intersect is at most
+$54/n$. By linearity and Markov's inequality, designation exists
+with probability at least $1-108/n$. The short hold-pattern event
+has probability $\exp(-\Omega(w))$.
+
+Write $s(y)=(-1)^{\ch(y)}$ and let $P_j$ average a function over
+coordinate $j$ of a bit string. Use the uniform inner product
+on the cube. Conditional on $B$, the phase and a successful
+schedule, let $x=y(X)$ and $z=y(V)$. On a designated mark $j$,
+the bit vector before the sweep is $x$ at label zero, and $x$
+with coordinate $j$ redrawn at label one. For a test function
+$f$ on the checkpoint bits with mean $\bar f$ and correlation
+$a_f=\langle f,s\rangle$,
+\[
+       \E[f(z)\mid y(W)]=\bar f+\tfrac12 a_f s(y(W)).
+\]
+Thus comparing a bounded score $g_j(x)f(z)$ across labels gives
+\[
+             \tfrac12 a_f\,\langle g_j,(\id-P_j)s\rangle .
+\]
+Use zero score on nondesignated marks and on failure of either
+condition. Both can be checked in the strengthened release.
+
+\paragraph{Statistical statement.}
+Take $g_j=f=s$. Sum over the $n$ designated marks with weight
+$1/m$ each. The result is at least $1/(2m)$, since
+$\sum_j\langle s,(\id-P_j)s\rangle\ge\|s\|^2=1$ by the cube
+variance inequality. For example, each nonconstant parity of
+the binary coordinates is counted at least once and $s$ has
+mean zero. A signed score of magnitude at most one gives half
+this gap as a bit test. Averaging over the good events and phases
+gives $\Omega(1/M)$ in variation, also after the binary error.
+
+\newpage
+\paragraph{Computational converse.}
+Take $f$ to be the signed answer of a class predictor, so success
+$1/2+\epsilon$ on uniform inputs gives $a_f=2\epsilon$.
+Use $g_j=P_1\cdots P_{j-1}f$, implemented by redrawing the
+first $j-1$ bits independently before calling the predictor.
+Use independent coins for the two calls. Then
+\[
+ \sum_{j=1}^n\langle g_j,(\id-P_j)s\rangle
+       =\langle f,(\id-P_1\cdots P_n)s\rangle=a_f .
+\]
+The individual signs need no advice. The weights $1/m$ are equal
+within each phase, since the mark is uniform and the designation
+uses $B$ alone. The acceptance gap is at least
+$\Omega(\epsilon^2/M)$ in the ideal model, with the binary
+errors subtracted in the implemented one. Together with
+Theorem~\ref{full}, this proves the claimed equivalence of the
+class lower bound and hiding with the checkpoint public.
+
+\paragraph{A version observing only the terminal.}
+One may retain exactly $T$ attempts but replace the independent
+continuation by consecutive pairs of nonholds at fresh uniform
+locations, each pair redrawing and restoring its window. Use
+an ordinary independent redraw at a final unpaired nonhold.
+This change preserves Proposition~\ref{steps} and the exact
+balance argument. On the good event the terminal equals $V$
+except for possibly one uniform-window change. Use the same
+score on the terminal instead of $V$ and ignore the failure
+schedule, at an additive cost $\exp(-\Omega(w))$. For the
+statistical statement a difference is possible only if the
+mark was designated and the last redraw strikes the $2n$
+candidate blocks. This costs $O(n^2/M^2)=o(1/M)$ in the signed
+score. If a resulting order cannot be decoded, set the score
+to zero. This proves an inverse-polynomial statistical signal
+with just the two full lists and the mark for this alternative
+continuation. The error estimate alone would not prove the
+computational converse at stretched precision.
+
+\newpage
+\section{What would transfer to the original experiment?}
+The equality of the one-step laws is a statement at stationarity.
+The original experiment requires a fresh update conditional on
+the entire past. For example an intervening restore takes the
+word back to its original value with probability one.
+After two ordinary redraws at the same window that probability
+can be $1/24$ even for the common disjoint case.
+
+The main variant changes at most $8w$ of the $T$ attempts. The
+physical word at the checkpoint has the correct marginal
+conditional on $I$ and the label, and later transitions are
+ordinary. Thus the whole path from the deterministic cutoff $8w$
+onward, omitting the initial list, already has exactly its usual
+stationary law in the ideal model. Its relation to the initial
+list is the substantive question.
+
+\paragraph{A quantitative sufficient step.}
+Let $\mu_{a}$ be the original public law and $\mu^*_{a}$ the
+ordinary public law of the main variant at $T$. For any test $f$
+write $\delta(f)=(\mu_0-\mu_1)f$ and
+$\delta_*(f)=(\mu_0^*-\mu_1^*)f$. It would suffice to write
+$\delta(f)$ as a polynomial-cost sum of gaps $\delta_*(g)$
+with stretched-small residual, at comparable budgets. A bound
+on both $\mu_a-\mu_a^*$ separately would also suffice, but is
+stronger. Neither follows from the individual transition marginals.
+
+There is a specific limitation even to this proposal. For a mark
+outside the designated set the sweep erases the entire initial
+mark dependence. On a designated mark the only surviving
+dependence at the checkpoint is through the hidden class.
+Consequently the variant's signed law cannot serve as a generic
+statistical substitute for every local direction. The
+\href{separation.pdf}{independent-oracle argument} rules out a
+transfer valid for arbitrary shared oracles under the project
+compiler inputs and $\mathsf{NP}\ne\mathsf{coNP}$.
+It remains open to obtain a balanced image for the actual
+independent rank choices from a suitable concrete class problem.
+
+\status{Scope of the result}
+This is a full-code security proof for a modified experiment.
+It uses the original physical alphabet and local rewrites.
+It is not a proof of Assumption B or of its iO consequence.
+\end{document}

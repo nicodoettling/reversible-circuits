@@ -1,0 +1,324 @@
+\input{preamble}
+\newcommand{\shorttitle}{The whole balanced promise and a random range question}
+\newcommand{\Rng}{\mathsf{Range}}
+\newcommand{\Full}{\mathsf{Full}}
+\newcommand{\Reg}{\mathsf{Regular}}
+\begin{document}
+\heading{Ask for one image bit on a uniform string}{The circuit is promised two-to-one before the question is asked}
+
+Keep exactly the \pr{2}{binary tape map} of the original independent
+Toffoli walk. Let $\mathcal H_n$ consist of \emph{all} length-preserving
+two-to-one circuits on $s=n^b+3$ bits whose images have sign sum
+zero separately at each public record. The exponents in the size
+bounds are fixed before the solver budget. All circuit descriptions
+and every gate in them are public.
+
+\begin{description}[leftmargin=1em]
+\item[$\Full$.] Given $C$, distinguish a permutation from a member of
+$\mathcal H_n$, on every promised description.
+\item[$\Rng$.] Given $H\in\mathcal H_n$ and an independent uniform
+$s$-bit string $y$, predict $\mathbf 1\{y\in\im H\}$.
+Require an advantage for every $H$, averaged over $y$ and coins.
+\end{description}
+
+\boxnote{For the actual walk, with the original sign bias,
+\[
+ \Full\text{ hard}\ \Longrightarrow\
+ \Rng\text{ hard}\ \Longrightarrow\ \B .
+\]
+These two implications use no additional hardness assumption.
+Under the project's quantitative Boolean release theorem and
+an independent regular lossiness hypothesis on ordinary
+length-preserving circuits, the first arrow reverses.
+The reverse implication allows the hard image to depend on
+the proposed predictor.
+}
+
+This changes the task substantially. Both answers to the image
+question refer to \emph{one known type} of function. The string
+is exactly uniform, the bit exactly fair. Membership has two
+witnesses whenever true. The hard part left in this formulation
+is an average-case lower bound in the argument $y$ with a
+worst-case choice of a small circuit $H$. There is no requirement
+to sample this circuit, find a hard one, or exhibit one common
+hard circuit for every predictor.
+
+\status{Unresolved}
+No independent lower bound for $\Rng$ for the original walk is
+established here. In particular hardness of ordinary range
+membership without the sign equations does not suffice in this
+proof. The theorem isolates the extra cost of revealing the code.
+
+\newpage
+\section{Quantifiers and the direct implications}
+Use the \pr{3}{nonuniform classical model}, with all sizes
+polynomial in the even wire count $n$. The consequence $\B$
+refers to the actual iid start, mark, optional compulsory
+redraw and independent $M^3$ attempts with hold probability
+$1/2$, for $M=2n^4+5$. Products act rightmost first. Both
+ordered words and the nonwrapping mark are visible.
+
+Hardness of $\Rng$ means there exist $h,\gamma>0$ such that
+for every polynomial budget, eventually at every even $n$,
+each randomized predictor in that budget has some
+$H\in\mathcal H_n$ of padded size at most $n^h$ with
+\[
+ \Pr_{y\gets\U_s,\,\mathrm{coins}}[p(H,y)=\mathbf 1\{y\in\im H\}]
+                  < 1/2+2^{-n^\gamma}.
+\]
+For $\Full$ use the same definition with worst case over the
+two types of descriptions and only random coins in the
+probability. Size and advantage exponents may differ between
+the statements.
+
+Write $f=1-p$ for the prediction that $y$ lies outside the image.
+For every $H$, exact two-to-one multiplicity gives
+\begin{equation}\label{identity}
+ \Pr[p\text{ correct}\mid H]-1/2=
+ \E f(H,\U_s)-\E f(H,H(\U_s))=:g_f(H).
+\end{equation}
+This holds even if $f$ analyzes every wire of the program.
+If $g_f(H)\ge \tau$ on every allowed $H$, evaluate this same
+difference at $C$. Its value is exactly zero for any permutation.
+Use $f(C,C(\U_s))$ half the time and complement $f(C,\U_s)$
+otherwise. The YES probability is $1/2-g_f(C)/2$.
+Force YES instead with probability $\tau/2$, for dyadic
+$0<\tau\le1/2$. This gives success at least $1/2+\tau/8$ on
+both sides. A smaller positive advantage exponent absorbs
+the constant and dyadic rounding. This proves the first arrow.
+
+For the other arrow, ignore $H$ and use the sign score of
+\pr{2}{Lemma 1}, choosing the orientation by advice. A physical
+acceptance gap $\beta$ gives $g_f(H)\ge\beta/4-2^{-n^2}/2$
+simultaneously for all the allowed images. The polynomial cost
+of evaluating $D_a$ is included.
+
+\newpage
+\section{Independent input to the reverse implication}
+Choose $\alpha\in(0,\min(\gamma,1))$, $k=\lfloor n^\alpha\rfloor$.
+Assume two polynomial-size randomized samplers for public circuits
+$A:\bits^s\to\bits^s$. Common padding is understood.
+\begin{description}[leftmargin=1em]
+\item[High.] Every output is a permutation.
+\item[Low.] Every output has exactly $2^k$ image points,
+each with $2^{s-k}$ preimages.
+\item[Security.] Every polynomial test of the entire description
+has absolute gap at most $2^{-n^\eta}$ for some common $\eta>0$,
+eventually at each even width.
+\end{description}
+Call this $\Reg_\alpha$. No information for inverting a permutation
+is needed. No circuit is required to satisfy any walk conditions.
+This is a distributional hypothesis, stronger in its formulation
+than the worst-case auxiliary hypothesis of \pr{3}{the fixed-image theorem}.
+
+\begin{proposition}
+The \href[page=1]{cosets.pdf}{named binary subspace premise}
+at these parameters suffices for $\Reg_\alpha$.
+\end{proposition}
+\begin{proof}
+Use exactly the two samplers of \href[page=2]{cosets.pdf}{the column proof}
+with all columns translated or none translated. Both have the
+required ranks pointwise. Any positive mean gap $g$ in their codes
+gives, by changing one column at a time, an index $i$ and
+an oriented mean gap at least $g/(s-k)$ for the two cosets
+of direction $i$. Randomizing the input within its coset and
+centering at a reference gives worst-case success at least
+$1/2+g/(4(s-k))$. Allow the index and orientation as advice.
+Decrease the exponent to absorb the loss.
+\end{proof}
+
+\begin{theorem}\label{reverse}
+Assume $\Rng$ hard at $(h,\gamma)$, $\Reg_\alpha$ as above,
+and the \compiler\ implication from B to exact quantitative
+Boolean obfuscation. Then $\Full$ is hard. The hard inputs may
+be restricted to released circuits of the forms
+\[
+            P\circ A,\qquad H\circ P\circ A,
+\]
+with $A$ high, $P$ a three-step permutation specified below,
+and $H$ ranging over $\mathcal H_n$ of size at most $n^h$.
+\end{theorem}
+The use of the compiler is after deriving B from $\Rng$.
+Alternatively assume the same exact release guarantee externally.
+
+\newpage
+\section{Why no extra private-function premise is needed}
+Here is a self-contained replacement for the first part of the
+\pr{6}{private-tree construction}. Use enlarged even width $N$
+and $v=N^b+3$, $j=\lfloor N^\alpha\rfloor$. For a high circuit
+$A'$ and an independent uniform mask $p$ of length $v$, consider
+the public header $(A',p)$ and expansion of a secret $v$-bit seed
+\[
+             x\longmapsto (A'(x),\langle p,x\rangle).
+\]
+On a uniform seed its output has gap at most
+$2\cdot 2^{-N^\eta}+2^{-(v-j)/2}/2$ from uniform given the
+header. Indeed, change the header to low on both sides. A test
+can generate everything else from the code. On the low side
+condition on $A'(x)=y$. This leaves a uniform string on one
+set $S$ of size $2^{v-j}$. Orthogonality gives
+\[
+ \E_p\big(\E_{x\in S}(-1)^{\langle p,x\rangle}\big)^2=1/|S|.
+\]
+Cauchy--Schwarz bounds the mean bias from a fair bit by
+$1/(2\sqrt{|S|})$. To be precise, the intermediate comparison
+on the other side uses $(A'(x),\U_1)$, which equals a uniform
+string for every high $A'$.
+
+Keep the header. Iterate $v$ times retaining a bit each time.
+Replace in chronological order, so the input at the next
+replacement is uniform independent of the header. Apply the
+same binary tree and sibling argument as in
+\pr{6}{the fixed-image proof}, with a fresh header per tree,
+truncating for shorter values and adding a uniform affine mask
+to obtain pairwise independence. A punctured key includes its
+header. The cost at a fixed address is bounded by
+\[
+     2sv\left(2\cdot 2^{-N^\eta}+2^{-(v-j)/2}/2\right).
+\]
+Take $N$ a sufficiently large even polynomial in $n$ so this
+is at most $e=2^{-s^2}$. Products of auxiliary sizes and the
+test budget are still polynomial. A different tree's header
+can be sampled independently. No header is conditioned to be good
+while its own tree is being punctured.
+
+\status{Quantifier check}
+This construction does not use a fixed $H$ believed to have
+a hard image. Such a choice would require interchanging the
+predictor and circuit quantifiers in $\Rng$.
+
+\newpage
+\section{One boundary serves all the circuits}
+Release programs with a single common polynomial layout and
+equal-function error at most $e$. This is available from the
+quantitative theorem as in the \pr{5}{fixed-image proof}.
+Use the \pr{7}{three-step permutation} $P$ there. For a solver
+$D$ for $\Full$ accepting YES, let $u_Q(A)$ be its mean
+acceptance on a release of $Q(P(A(\cdot)))$ with $Q=\id$ or
+$Q=H$. This averages over all independent keys and coins.
+
+Suppose it achieves worst-case advantage
+$\tau=2^{-\lceil n^\xi\rceil}$ on the stated restriction at
+infinitely many widths in one polynomial budget, for rational
+$0<\xi<\min(\eta,\gamma,1)$. Then for \emph{each} $H$,
+\[
+ \E_{A\ {\rm high}}(u_{\id}(A)-u_H(A))\ \ge\ 2\tau.
+\]
+Replace high by low in both terms at total cost at most
+$2\cdot2^{-n^\eta}$. This is uniform in $H$, since any single
+exceptional $H$ can be supplied as advice to a code test.
+
+Put $Z(z)=(W_*(z),B_*(z))$ with independent private trees
+as in \pr{7}{Lemma 3}. Replace $P(A(x))$ by $Z(A(x))$.
+For any low $A$, $m=2^k$, $\ell=\lfloor s/2\rfloor$, the cost
+in each term is at most
+\[
+             b_*=\binom m2(2^{-\ell}+2^{\ell-s})+20(m+1)e.
+\]
+The injectivity checks in that lemma apply to each fixed image
+and the fresh headers satisfy precisely its puncture and
+independence hypotheses. Thus the mean change in going from
+printing $Z(z)$ everywhere to printing $H(Z(z))$ everywhere
+is at least $2\tau-2\cdot 2^{-n^\eta}-2b_*-2e$, measured as
+initial minus final acceptance. The $2e$ allows for the
+endpoint layouts.
+
+\paragraph{The point where regularity helps.}
+There are $m$ changes, in increasing order of the attained
+strings $z=A(x)$. One can sample a uniform such string by drawing
+$x$ uniformly and evaluating the low circuit. No list, inverse
+or choice based on the unknown $H$ is required.
+
+\newpage
+\section{Constructing the single predictor}
+Given $H,y$, the test $f$ samples low $A$ and $z_*=A(\U_s)$.
+It draws two fresh private trees, retains just their punctured
+keys at $z_*$, and releases a program computing
+\[
+ x\longmapsto
+ \begin{cases}
+ H(Z(z)),&z< z_*,\\
+ y,& z=z_*,\\
+ Z(z),&z>z_*,
+ \end{cases}
+ \qquad z=A(x).
+\]
+It applies $D$ and returns its answer. The special value is
+printed literally, even if $H$ is complicated. This is a
+polynomial circuit given the input description, using a fixed
+layout. It does not choose advice depending on $H$.
+
+For a fixed $A,z_*$, the change in mean acceptance at that
+boundary equals the difference between using $y=\U_s$ and
+$y=H(\U_s)$ up to $10e$. Indeed branch to the literal value
+before the two missing evaluations. First hardwire their
+actual outputs, using equal-function release security. Replace
+each by a fresh value under the punctured-key guarantee.
+In the second comparison apply $H$ to that value before
+printing the literal. Reverse the changes on the other side.
+Every input in one fiber uses the \emph{same} value.
+
+Averaging over the exactly uniform attained address telescopes,
+with a factor $1/m$. Thus \emph{the same} $f$ satisfies, for
+every eligible $H$,
+\[
+ g_f(H)\ \ge\
+ \frac{2\tau-2\cdot2^{-n^\eta}-2b_*-2e}{2^k}-10e
+ \ \ge\ 2^{-n^\gamma}
+\]
+eventually at the widths in question, since $\xi,\alpha<\gamma$.
+Equation~\eqref{identity} contradicts $\Rng$ hardness. A fixed
+description exponent covers every high endpoint before the
+solver budget is chosen. Taking a smaller margin exponent if
+needed for rounding proves Theorem~\ref{reverse}.
+
+\boxnote{The proof uses an efficient sampler for a low description
+and a uniform point of its image. A regular small image is one way
+to provide it. With arbitrary multiplicities, drawing a uniform
+input would weight different boundary changes differently.}
+
+\newpage
+\section{A distributional refinement}
+For an arbitrary family $\mathcal H_n$ of allowed doubles, let
+$\mu$ be a distribution on its small descriptions, with no
+efficiency requirement. Suppose every polynomial $f$ has
+$|\E_{H\sim\mu}g_f(H)|\le 2^{-n^\gamma}$ at all sufficiently
+large even widths. With the same release and regular lossiness
+premises, two distributions of actual programs are hard to
+distinguish. Draw $A$ high, $P$ fresh and $H\sim\mu$ independently,
+then release $P\circ A$ or $H\circ P\circ A$.
+
+Indeed the preceding predictor gives, after averaging in $H$,
+absolute gap at most
+\[
+       2^k(2^{-n^\gamma}+10e)+2\cdot 2^{-n^\eta}+2b_*+2e
+\]
+for the endpoint distributions. The proof works in either
+orientation. If $\mu$ is efficient then so are the two
+distributions. For the original balance relation the direct
+sign test yields B even under this distributional premise.
+
+Conversely, from \emph{any} indistinguishable pair of YES and
+NO code distributions take $\mu$ to be the NO distribution.
+Apply $f(C,\cdot)$ to a uniform string and separately to
+$C$ on a uniform input. Their gap on every YES equals zero,
+so on the NO distribution its absolute mean is bounded by twice
+the original code gap. This direction needs no extra hypotheses.
+
+\paragraph{What this does not assert.}
+A distributional hardness statement immediately implies the
+corresponding worst-case statement with a change in exponent.
+We have made no converse assertion across these quantifiers.
+A mixture over arbitrary deterministic circuits need not have
+a polynomial-size sampler to stretched accuracy. The proof
+on the previous page avoids that issue. It constructs one
+polynomial randomized predictor for all $H$ directly.
+
+\paragraph{One known range.}
+For a singleton family this recovers the implication in the
+\pr{5}{fixed-image theorem}, which already works with a weaker,
+worst-case lossiness premise. The present theorem keeps the
+original union of balanced images. Its direct implications
+continue to hold with no changes to the walk length, sign
+bias, or reporting convention.
+\end{document}

@@ -1,0 +1,155 @@
+\input{preamble}
+\newcommand{\shorttitle}{A weaker drift assumption at the same clock}
+\begin{document}
+\heading{Seven powers of the width suffice in the drift premise}{A polynomial in the transition matrix with a small sum of absolute coefficients}
+
+Use the original positive Toffolis, rightmost-first products,
+even width $n$, $M=2n^4+5$, $w=M-3$, $T=M^3$,
+$d=n\binom{n-1}{2}$ and $N=d^M$ literal words. Write $R$ for
+the uniform nonwrapping four-slot equal-product refill at an
+unreported uniform start, $K=(\id+R)/2$. For the exact
+definitions of fixed programs, $A_s$ and $D_s$ see
+\href{drift.pdf}{the drift proof}. Both functionals use
+an iid uniform root, both entire words and a randomized
+Boolean test $F$. Programs are fixed in advance.
+
+\boxnote{\textbf{Single sufficient hypothesis.}
+For some $\alpha>0$, eventually for every polynomial-size
+budget and every test in that budget, require
+\[
+             \boxed{\quad A_s(F)\le
+                      n^7D_{s+n^7}(F)+2^{-n^\alpha},
+                            \quad 0\le s\le 2T .\quad}     \tag{$D_7$}
+\]
+The threshold width may depend on the polynomial budget.
+This strictly relaxes the numerical demand of the version
+with $n^5$ in both places. No separation of the two
+hypotheses is claimed.}
+
+\status{Proved}
+$(D_7)$ implies original B. Any fixed exponent strictly
+between five and eight works as well with the rounding below.
+The \href[page=7]{reflection.pdf}{statistical separation}
+and the DDH proof of the stronger drift bound apply to the
+other alphabet described in \href{reflection.pdf}{that note},
+with a public setup as in \href[page=7]{drift.pdf}{the drift proof}.
+
+\status{Open}
+The physical premise is a new lower bound on local drift.
+The argument below is a reduction. It does not derive this
+lower bound from an existing cryptographic assumption.
+
+\newpage
+\section{A scalar polynomial estimate}
+Choose integers $h,L\ge1$ and $t=4hL$. We claim that there
+are real coefficients $c_j$ supported on
+$[t-hL,t+hL]$ with
+\[
+ \sum_j c_j=0,\qquad
+ \sum_j |c_j|\le 8/h,\qquad
+ \sup_{0\le x\le1}\left|(1-x)x^t-\sum_j c_j x^j\right|
+                                                    \le 9\,2^{-L}.
+                                                               \tag{1}
+\]
+For $x>0$ put $z=(x^h-x^{-h})/2=\sinh(h\log x)$.
+Expand $1-\exp(\operatorname{arsinh}(z)/h)$ at zero and
+retain degrees through $L$. Multiply by $x^t$ and substitute
+the expression for $z$ to obtain the desired polynomial.
+
+The series for $\operatorname{arsinh}(z)$ follows by
+integrating the binomial series of $(1+z^2)^{-1/2}$.
+Its sum of absolute coefficients is $\arcsin(1)=\pi/2$
+by the same calculation with minus in place of plus and
+monotone convergence on $[0,1]$. Thus the full series
+before truncation has absolute coefficient sum at most
+$e^{\pi/(2h)}-1\le 8/h$. Each substituted power $z^j$ has
+Laurent coefficient sum in absolute value at most one.
+The power $x^t$ removes all negative indices and the
+polynomial vanishes at one.
+
+If $-h\log x\le1/3$, then $|z|\le\sinh(1/3)<1/2$.
+The discarded terms cost at most $(8/h)2^{-L}$.
+Otherwise the polynomial and target have total absolute
+value at most $(1+8/h)x^{t-hL}\le9e^{-L}$. At $x=0$
+all powers are positive and both sides vanish. This proves
+(1). The coefficients are used only in an inequality.
+They are never gates in the test circuit.
+
+\newpage
+\section{From the spectrum to a bound on mean drift}
+$K$ is self-adjoint with spectrum in $[0,1]$. On the uniform
+word space the residual operator in (1), with $x$ replaced
+by $K$, has $L^2$ norm at most $9\,2^{-L}$. For each root
+$a$, the response $f_a(y)=\Pr[F(a,y)=1]$ has $L^2$ norm at
+most one. Even at an arbitrary specified $y$, residual
+evaluation therefore costs at most $9\sqrt N\,2^{-L}$.
+This estimate does not need a component sampler, and
+$F$ may read all of $a$.
+
+The operator defining drift is $\id-R=2(\id-K)$.
+For a program $P$ of length at most $r$ the quantities
+$\E (K^j F)(X,PX)$ for every $j$ in (1) lie in an interval
+of length at most $A_{r+t+hL}(F)$. Indeed each is an
+average of responses at fixed programs of at most this
+length. Since the coefficients have zero sum, their
+positive mass is at most $4/h$. We conclude that
+\[
+        D_r(K^t F)\le
+                 (8/h) A_{r+t+hL}(F)+18\sqrt N\,2^{-L}.     \tag{2}
+\]
+In particular this use of the spectral theorem does not
+assume a spectral gap. It works even when the kernel has
+multiple components.
+
+\paragraph{Choice of scales.}
+Let $b=n^7$, $h=32b$,
+$L=\lceil 4\log_2 N\rceil$ and $t=4hL$.
+Then $8b/h=1/4$ and $t=O(n^{11}\log n)=o(T)$.
+Replacing $b$ by $\lceil n^p\rceil$ for fixed $5<p<8$
+gives $t=O(n^{p+4}\log n)$.
+We pay for the number of literal words only through
+its logarithm in the time and through the exponentially
+small discarded part in (2). The interval needed for
+the earlier variation ends at time $5t/4$.
+
+\newpage
+\section{Iteration and the public root}
+Use $(D_7)$ on the simulated randomized test, as on
+\href[page=5]{drift.pdf}{page 5 of the elementary proof}.
+For any remaining duration $j\ge0$ with $j+t\le T$ this gives
+\[
+ A_s(K^{t+j}F)\le \tfrac14 A_{s+b+5t/4}(K^jF)+\xi,
+ \quad
+ \xi=2^{-n^\alpha}+18b\sqrt N\,2^{-L}+2(1+b)2^{-n}.
+\]
+Each application requires a single circuit for the full
+duration $j+t$, up to error $2^{-n}$ in every response.
+Its size is bounded by the terminal size plus one fixed
+polynomial. This holds uniformly over $j$, the root, and
+the input word at the end of the fixed program.
+
+Start with $s=1$ and use $k=\lfloor T/t\rfloor$ iterations.
+At all stages the radius needed is at most
+\[
+                 1+k(b+5t/4)\le 1+T(b/t+5/4)\le 2T .
+\]
+The remaining oscillation is at most one, so
+\[
+                  A_1(K^T F)\le 4^{-k}+\tfrac43\xi .
+\]
+Here $k=\Omega(n/\log n)$, or
+$\Omega(n^{8-p}/\log n)$ at exponent $p$. Hardwire each
+public mark in turn and compare the empty program to the
+mixture of one instruction at that mark. This proves B
+with any $0<\gamma<\min(1,\alpha,8-p)$.
+
+\paragraph{Tradeoff.}
+There is a second way to state (2). For any test and radius,
+if the smoothed test has substantial variation over fixed
+programs but almost no drift at any of them, this is a
+witness against the conjectured lower bound. Conversely
+the exact-clock reduction needs only the indicated radii
+and tests of ordinary polynomial complexity. The calculation
+gives no reason on its own why all such witnesses should be
+computationally difficult to realize on the original words.
+\end{document}

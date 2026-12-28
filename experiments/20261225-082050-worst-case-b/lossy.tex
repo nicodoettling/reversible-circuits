@@ -1,0 +1,692 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A worst-case image-size question for the Toffoli walk}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\LL}{\mathsf{L}}
+\newcommand{\LW}{\mathsf{W}}
+\newcommand{\sLaw}{\mathcal D}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\yes}{\mathsf{YES}}
+\newcommand{\no}{\mathsf{NO}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\un}{\mathrm{unif}}
+\newcommand{\nis}{\mathsf{NISZK}}
+\newcommand{\epsi}{\epsilon}
+\newcommand{\tb}[2]{\href[page=#1]{tables.pdf}{#2}}
+\newcommand{\refpaper}[1]{\href{https://ieee-focs.org/FOCS-2025-Papers/pdfs/FOCS2025-4pLZMZRP5BPG9n0GSua5T9/713200a585/713200a585.pdf\#page=25}{#1}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Is this circuit injective or is its image small?\par}
+{\large A worst-case restriction of the Lossy problem for original B\par}
+
+\paragraph{Decision.}
+The input is one Boolean circuit. It prints a list
+of marked Toffoli observations on each input string.
+Identify every list with the list obtained by reversing
+all its near pairs at once. Is the resulting function
+injective, or does it have a very small image?
+
+\paragraph{The restriction.}
+In the injective case a uniform input produces, in
+each coordinate, almost exactly the actual marked
+walk distribution. In the small-image case the list
+distribution is almost invariant under reversing all
+near pairs. Both cases use only equivalent circuits.
+There is no assumption of independence between list
+coordinates. No private explanation, public parameter
+chosen by the reduction, or hardness test on the code
+is part of the promise.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+Let $\LW$ denote worst-case hardness with small bias
+on the restricted instances, and $\LL$ the same
+hardness on ordinary Lossy. For the exponents on
+page 3,
+\[
+   \LW\ \Longrightarrow\ \B\land\LL
+   \qquad\text{and, with the project inputs,}\qquad
+   \B\land\LL\ \Longrightarrow\ \LW .
+\]
+The problem belongs to promise $\coNP$ and to
+noninteractive statistical zero knowledge.
+The first implication uses just a single ordinary
+B test and elementary reductions. The converse uses
+obfuscation obtained \emph{from B}.}}
+\end{center}
+
+\status{The missing implication}
+Does hardness of ordinary Lossy survive the two
+distributional restrictions? Even assuming ordinary
+Lossy hard, this is exactly the missing content of B
+in the calibration above. A hardness proof for ordinary
+Lossy alone would leave this step open. The equivalence
+does not claim completeness for either upper-bound class.
+
+\newpage
+\section{The problems}
+Use even $n\ge26$, positive Toffolis with two unordered
+controls and a distinct target, products acting rightmost
+first, $M=2n^4+5$ and $T=M^3$. $R_i$ replaces four
+letters at a nonwrapping window $i$ uniformly among
+quadruples with the same product, including self. $K$
+holds with probability $1/2$ and otherwise applies $R_i$
+at a uniform window. Independent of a uniform iid word
+$X$, take a uniform mark $I$. Let $\sLaw$ be the law
+of
+\[
+              (I,X,X',Y),\qquad X'\gets R_I(X),
+                      \qquad Y\gets K^T(X),
+\]
+conditionally independently given $I,X$. Let $\tau$
+exchange $X,X'$. Assumption B compares $(I,X,Y)$ with
+and without applying $R_I$ before $T$ ordinary attempts.
+Every B test is a test of $\sLaw$ versus $\tau\sLaw$
+with the same gap by ignoring one near word. A test of
+the latter gives a B test with at least half the gap,
+by \tb{2}{the marked comparison}.
+
+Use a polynomial-size binary sampler $D$ with $t=n^b$
+coin bits for some sufficiently large fixed integer $b$,
+error at most $2^{-n^2}$ in variation and legal outputs
+on every branch, as on \tb{4}{page 4 of the table note}.
+Set
+\[
+    s=n^{b+2},\qquad p=s,\qquad
+    k=\lfloor n^\alpha\rfloor,\qquad 0<\alpha<1
+\]
+for a fixed rational $\alpha$. Thus every quantity of
+polynomial size in $s$ is polynomial in $n$. An input
+is a padded circuit description along with $1^n$.
+
+\paragraph{Ordinary Lossy.}
+Given $A:\bits^s\to\bits^m$, decide
+\[
+ \yes:\ A \text{ injective},\qquad
+ \no:\ |\im A|\le 2^k.
+\]
+Use any allowed polynomial output length, padding with
+zeros to a common length. This is the decision in
+\refpaper{Definition IX.4 of \emph{Cryptography Meets
+Worst-Case Complexity}, FOCS 2025}, with this choice
+of input lengths, image bound and quantitative hardness.
+We use its question, without invoking its construction.
+\newpage
+\paragraph{Restricted Lossy.}
+The solver sees the whole circuit
+$C:\bits^s\to(\text{marked observations})^p$.
+Write $\sigma=\tau^{\otimes p}$ for the simultaneous
+exchange. For $w=C(x)$ put $[w]=\min(w,\sigma w)$
+in lexicographic order, and $Q_C(x)=[C(x)]$.
+In both cases every row of every output is in
+$\supp(\sLaw)\cup\supp(\tau\sLaw)$. On a fair $s$-bit
+input $U$ the promise is
+\begin{align*}
+ \yes:\quad &Q_C\ \text{injective},\qquad
+ \TV(\Law(C_j(U)),\sLaw)\le2^{-n}
+                         \quad(1\le j\le p),\\
+ \no:\quad &|\im Q_C|\le 2^k,\qquad
+ \TV(\Law(C(U)),\Law(\sigma C(U)))\le 2^{-n}.
+\end{align*}
+The answer is simply the Lossy answer for $Q_C$.
+Equivalently give a Boolean circuit for $Q_C$ with
+a designated final canonicalization subcircuit, and
+allow reading all its internal wires. There is no
+obligation to check promise membership.
+
+\paragraph{Hardness quantifiers.}
+For a fixed $\alpha$ write $\LL_\alpha$ or $\LW_\alpha$
+for the following statement for the indicated problem.
+There exist an integer $a$ and $\eta>0$ such that at
+each fixed polynomial size and all sufficiently large
+even $n$, no nonuniform randomized classical Boolean
+solver has success at least $1/2+2^{-n^\eta}$ on
+\emph{every} promised input of description length at
+most $n^a$. Allow a common padding convention within
+each bound. Write $\LL$ and $\LW$ for these statements
+at arbitrarily small fixed positive rational $\alpha$.
+Smaller $\alpha$ gives fewer NO instances, so this is
+equivalent to requiring them at every such $\alpha$.
+The constants can depend on $\alpha$. The stronger
+ordinary $2/3$ hardness against size $2^{n^\xi}$ for
+some $\xi>0$ implies the corresponding small-bias bound
+by repetition with any $\eta<\xi$.
+
+Assumption B asks for absolute gap at most $2^{-n^\gamma}$
+for some $\gamma>0$, eventually at every even width
+for each polynomial budget in the same model.
+\newpage
+\section{The unconditional direction and class upper bounds}
+\begin{theorem}\label{forward}
+For every fixed $\alpha$, $\LW_\alpha$ implies both
+$\LL_\alpha$ and B. An ordinary B advantage $\beta$
+gives a solver on \emph{all} restricted inputs with
+success at least $1/2+\beta/8-2^{-n}$.
+\end{theorem}
+\begin{proof}
+A solver for ordinary Lossy applies directly to $Q_C$
+at polynomial overhead. Now take an oriented B test
+$f$ on a row, ignoring its second near word, with
+$\E_{\sLaw}(f-f\circ\tau)=\beta\ge0$. Use the first
+row $w=C_1(U)$ and the score $f(w)-f(\tau w)$.
+Its expected value is at least $\beta-2^{1-n}$ on
+YES and at most $2^{-n}$ on NO. Indeed on NO the
+two first-row marginals differ in variation by at most
+the whole-list error.
+
+For a centered comparison, independently produce a
+reference row by using the implemented $D$ half the
+time and a fair exchange of its output otherwise.
+Its expected score differs from $\beta/2$ by at most
+$2^{-n^2}$. For any row $z$ obtain a sign with expectation
+equal to its score by testing a fair order and reversing
+the sign on the exchanged order. More precisely, for a
+fair bit $d$ take $(-1)^d(2f(\tau^dz)-1)$. With
+probability $1/2$ use this sign for $w$ and otherwise
+the negated sign for the reference. Answer YES for a
+positive sign. The success excess on either side is at
+least $(\beta/2-2^{1-n}-2^{-n^2})/4$. Thus just one
+invocation of the test suffices. The common exponent
+in B follows by decreasing $\eta$ below one and absorbing
+constants.
+\end{proof}
+\begin{proposition}\label{classes}
+Both problems belong to promise $\coNP$ and $\nis$.
+Each hardness premise implies the project's quantitative
+worst-case circuit SAT premise $\HH$.
+\end{proposition}
+\begin{proof}
+A collision of two distinct inputs certifies NO.
+A single circuit SAT instance encodes such a collision.
+Apply the \tb{9}{SAT padding argument} at the resulting
+fixed polynomial cost. For clarity, if the encoding fits
+size $n^c$ including padding, a solver at SAT size $v$
+would apply at the largest even $n$ with $n^c\le v$.
+For any exponent below $\eta/c$ its SAT bias would
+suffice there. This is the requisite eventual bound.
+\newpage
+Here is a direct statistical zero knowledge protocol
+for ordinary Lossy. Put $l=\lfloor s/2\rfloor$.
+The common random string gives a uniform binary
+$l$-by-$m$ matrix $H$ and a uniform independent
+$l$-bit string $z$. The prover sends $x$ satisfying
+$HA(x)=z$ if possible. Check this equation. On NO
+the probability any such input exists is at most
+$2^{k-l}$, independently of the prover. On YES the
+distribution $(H,HA(U))$ has variation distance at
+most $2^{(l-s)/2}/2$ from uniform by the elementary
+pairwise collision bound. Indeed distinct inputs have
+distinct images, so after hashing they collide with
+probability $2^{-l}$. Subtract $2^{-l}$ from the
+expected output collision probability and use
+Cauchy--Schwarz. This also bounds the chance of an
+empty fiber in the real protocol. An unbounded honest
+prover samples uniformly in a nonempty fiber and uses
+a default otherwise. A simulator draws $H,x$ uniformly
+and sets $z=HA(x)$. Given any common string of positive
+simulated probability the conditional proof is exactly
+the honest one. Thus the same variation bound holds
+for full transcripts. This proves membership and also
+applies after computing $Q_C$.
+\end{proof}
+
+\paragraph{Why simultaneous exchange?}
+A sign may double the raw number of outputs of a
+small-image circuit, even if it is almost perfectly
+balanced. Taking the two-element orbit costs exactly
+zero image bits, including at the boundary $2^k$ and
+in the presence of fixed points. In the high case a
+list of rows makes unintended orbit collisions very
+unlikely despite an input length greater than a single
+row's randomness.
+
+\paragraph{Why use more than one row?}
+Having $s>t$ gives good statistical accuracy for each
+marginal by elementary hashing. With one row and a
+fixed $t$-bit sampler image, an injective map on $s$
+bits would be impossible. The list supplies enough
+output entropy, while the average-case implication
+still uses one row.
+\newpage
+\section{Inputs for the converse}
+\begin{theorem}\label{reverse}
+Assume the project's quantitative Boolean compiler
+and release inputs. If B holds with exponent $\gamma$,
+then for every fixed rational $0<\alpha<\min(1,\gamma)$,
+\[
+                 \LL_\alpha\ \Longrightarrow\ \LW_\alpha .
+\]
+In particular $\LW\iff\B\land\LL$ under those inputs.
+\end{theorem}
+
+\paragraph{Dependencies.}
+Use $\LL_\alpha$ to obtain $\HH$ by
+Proposition~\ref{classes}. As in the
+\prior{public}{8}{two disjoint samplers and hashing
+argument}, B and $\HH$ under the project inputs give
+a polynomial-time length-doubling generator with a
+positive stretched exponent against nonuniform
+polynomial-size circuits. B also yields exact Boolean
+release with small gap for any two equal functions on
+a common padded layout by the project
+\prior{compiler}{1}{compiler} and the
+\ms{main walk argument}. The earlier disjoint samplers
+are used only to obtain a generator. No different
+permutation appears in the restricted Lossy promise.
+
+We use the following two consequences at enlarged
+polynomial parameters. Let $e_s=2^{-s^2}$.
+\begin{itemize}
+\item Two deterministic implementations of the same
+function on the common input domain have released
+descriptions indistinguishable with gap at most $e_s$
+at each fixed polynomial budget. Exact functionality
+holds for every release. Choose a large enough physical
+width for the common polynomial layout.
+\item A private binary tree on each polynomial-length
+address returns sufficiently many pseudorandom bits.
+At one fixed address the leaf can be changed to fresh
+uniform bits even given the sibling keys on its path,
+at gap at most $e_s$. This follows by the
+\tb{12}{two passes along the path} using a sufficiently
+large polynomial generator key. All off-address outputs
+can be computed using those keys.
+\end{itemize}
+Choose key lengths first, then the release width to
+fit all compared programs. All the indicated costs
+are against polynomial tests, even when the comparisons
+are summed exponentially many times.
+\newpage
+\section{Three programs made from an ordinary instance}
+Write $R(v)$ for the list obtained by using $pt$ tape
+bits in $p$ separate copies of $D$. Let $F(z)$ be $pt$
+bits from a private tree at $z$ plus an independent
+uniform affine map of $z$, added by XOR. Let $g(z)$
+be one bit from a separate tree plus a fresh affine
+bit. All seeds are private. At any two distinct
+addresses, conditional on the corresponding tree key,
+the two masked values are independent uniform by the
+affine masks. The tree comparison still holds, since
+a uniform challenge may be XORed with a fixed mask.
+Use independent keys for each program draw.
+
+For an arbitrary ordinary instance $A$, form and release
+the three programs below on $x\in\bits^s$. All released
+descriptions use the same format including padding.
+\begin{align}
+  P_0(A)(x)&=R(F(A(x))),\label{p0}\\
+  P_1(A)(x)&=\sigma^{g(A(x))} R(F(A(x))),\label{p1}\\
+  P_2(A)(x)&=\sigma^{g(x)} R(F(A(x))).\label{p2}
+\end{align}
+The index of the sign is the only difference between
+the last two programs. Their distributions on full
+codes will be compared when $A$ is injective.
+The first two will be compared when $A$ has small image.
+We require the restricted promise only at $P_0$ on
+injective inputs and $P_2$ on small-image inputs.
+
+\begin{lemma}\label{high}
+If $A$ is injective, then except with probability
+at most $2^{-n}$ the release of $P_0(A)$ is a YES
+instance of restricted Lossy.
+\end{lemma}
+\begin{proof}
+For each row, $2^s$ pairwise independent uniform
+$t$-bit tapes give an empirical distribution $\nu$
+satisfying
+\[
+  \E\sum_v(\nu(v)-2^{-t})^2\le2^{-s},\qquad
+  \E\TV(\nu,\un_t)\le 2^{(t-s)/2}/2 .
+\]
+This follows by summing the variances and applying
+Cauchy--Schwarz. Markov's inequality and a union bound
+over all $p$ rows give failure at most
+$p2^{n+(t-s)/2}$ for tolerance $2^{-n-1}$. Push the
+laws through $D$ and include $2^{-n^2}$ rounding.
+\newpage
+For distinct $x,x'$ the two entire vectors of tapes
+are independent uniform by the same mask. For one
+ideal row its first near word has point probabilities
+at most $d^{-M}$ where $d=n\binom{n-1}{2}$. The first
+near word therefore bounds every atom of the row by
+$d^{-M}$, and for $D$ the bound becomes
+$d^{-M}+2^{-n^2}\le1/16$ eventually. Independent
+coordinates in one vector give probability at most
+$2\cdot16^{-p}$ for equality of the two vectors modulo
+$\sigma$. Union over fewer than $2^{2s}$ pairs gives
+at most $2^{1-2s}$. Together these bounds prove the
+claim, using exact correctness of release.
+\end{proof}
+
+\begin{lemma}\label{low}
+If $|\im A|\le 2^k$, except with probability at most
+$2^{-n}$ the release of $P_2(A)$ is a NO instance
+of restricted Lossy.
+\end{lemma}
+\begin{proof}
+Modulo exchange the value depends only on $A(x)$.
+For fixed $A$ put $S_z=\{x:A(x)=z\}$ and
+$\Delta_z=\sum_{x\in S_z}(-1)^{g(x)}$.
+By pairwise independence $\E\Delta_z^2=|S_z|$.
+For any fixed $F$ the variation between the signed
+list law and its exchange is bounded by the variation
+between $(A(U),g(U))$ and $(A(U),1-g(U))$. Its
+expectation is at most
+\[
+        2^{-s}\sum_z\E|\Delta_z|
+       \le 2^{-s}\sum_{z:S_z\ne\varnothing}\sqrt{|S_z|}
+       \le 2^{(k-s)/2}.
+\]
+Markov's inequality gives failure probability at most
+$2^{n+(k-s)/2}<2^{-n}$ eventually. All outputs have
+legal support even at exceptional keys.
+\end{proof}
+
+\paragraph{The point of the two signs.}
+At a small image, $g(A(x))$ is constant over a fiber
+and can be changed along with its single row list.
+It would not necessarily give symmetry. In contrast
+$g(x)$ gives near balance across each fiber in aggregate.
+It would be invalid to change its values together by
+one application of B. The proof uses the corresponding
+property only in the comparison where it holds.
+\newpage
+\section{The high and low comparisons}
+Fix any proposed restricted solver $V$, with output
+one interpreted as YES. Let $u_i(A)$ be its mean
+acceptance given the release of $P_i(A)$, over all
+private coins and solver randomness. These means
+are defined also on off-promise codes.
+
+\begin{lemma}\label{reindex}
+On every injective $A$ one has
+$|u_1(A)-u_2(A)|\le 2^s\cdot 10 e_s$ eventually.
+\end{lemma}
+\begin{proof}
+Use independent trees and affine masks on the two
+sign domains. Hold the list function fixed. Change
+which sign is used one $x$ at a time in lexicographic
+order. A threshold and a branch use only polynomial
+size. The initial and final implementations can omit
+the unused key by an equal-function comparison.
+At a single boundary $x_*$ neither sign address
+$A(x_*)$ in the first tree nor $x_*$ in the other
+is needed for any other input. This is precisely where
+injectivity is used.
+
+On the first side, replace the tree for the special
+sign by its sibling keys, testing $x=x_*$ separately
+to use a hardwired sign. This circuit is functionally
+identical for each fixed key. Its release costs at
+most $e_s$ in gap to substitute. Change the hardwired
+sign to a uniform one at cost $e_s$. Now the two
+threshold implementations using the respective
+punctured keys for the special sign can be matched by
+an equal-function comparison. Couple full keys to
+their sibling keys by using the same seeds on both
+sides for this comparison. Both implementations compute
+the prescribed values away from $x_*$ and have the
+same fresh sign there. Restore the other sign by
+the reverse two comparisons. This costs at most
+$5e_s$ per input plus at most $2e_s$ at the endpoints.
+The stated bound allows slack.
+\end{proof}
+
+The input-by-input argument is related to
+\refpaper{Claim IX.7 in the FOCS paper}. Here it
+is needed only for a single bit. The release width
+can be enlarged independently of the walk width.
+There is no loss of $2^s$ multiplying the assumed B
+gap at the original width in this lemma.
+\newpage
+\begin{lemma}\label{image}
+On every $A$ with $|\im A|\le2^k$, eventually
+\[
+    |u_0(A)-u_1(A)|
+       \le 2^k\left(10e_s+
+                  p(2\cdot 2^{-n^\gamma}+2^{1-n^2})\right).
+\]
+\end{lemma}
+\begin{proof}
+Sort the distinct attained values of $A$ and insert
+a threshold in the image space changing the sign rule
+from zero to $g(A(x))$ one value at a time. Thresholds
+are polynomial-length strings. The list of attained
+values need never be generated by an algorithm. This
+is a telescoping bound on a finite sequence of
+distributions, with uniform security over all polynomial
+advice. At a single value $z_*$, use an equality test
+$A(x)=z_*$ to substitute a hardwired list. Use sibling
+keys of $F$ at $z_*$ for all other inputs. Changing to
+this equal implementation and making the list tape
+uniform cost at most $2e_s$. All inputs of the fiber
+receive the very same list. The sign function is
+independent.
+
+If $g(z_*)=0$ there is no change. Otherwise exchange
+the $p$ rows on a uniform tape, one at a time. Other
+rows can be resampled independently. Insert the
+challenge row into the special list, build the released
+program using it, and apply $V$. This is a polynomial
+test on one row, irrespective of how many inputs of
+the circuit map to the special address. Its gap is
+at most $2\cdot2^{-n^\gamma}+2^{1-n^2}$ by the marked
+comparison, including the tape implementation error.
+Private sign keys can also be fixed for that bound.
+Restore the original tape and implementation at cost
+$2e_s$. Include any changes at endpoints for unused
+keys. Summing over at most $2^k$ nonempty fibers
+proves the lemma.
+\end{proof}
+
+\paragraph{The two different costs.}
+Only the fixed-width comparison in Lemma~\ref{image}
+uses B directly on an observed row. The count $2^k$
+there requires $\alpha<\gamma$. All cost involving
+$2^s$ in Lemma~\ref{reindex} uses the generator and
+the equal-function release at freely enlarged parameters.
+There is no need to test all $2^s$ inputs of any circuit.
+\newpage
+\section{One call gives a solver for ordinary Lossy}
+\begin{proof}[Conclusion of Theorem~\ref{reverse}]
+Assume $\LL_\alpha$ with parameters $a,\eta$ for
+ordinary Lossy. Fix a polynomial bound for all released
+descriptions just constructed, for ordinary inputs of
+length at most $n^a$. Take
+\[
+           0<\xi<\min(\eta,\gamma,1).
+\]
+Suppose at infinitely many widths a polynomial-size
+solver $V$ succeeds on all promised restricted inputs
+at that bound with probability at least $1/2+\delta$,
+where $\delta=2^{-n^\xi}$. The comparison errors in
+Lemmas~\ref{reindex} and~\ref{image} are $o(\delta)$.
+So are the failure probabilities in
+Lemmas~\ref{high} and~\ref{low}. Consider
+\[
+                  S(A)=u_0(A)-u_1(A)+u_2(A).
+\]
+On every injective input, $S(A)$ differs from $u_0(A)$
+by $o(\delta)$, hence $S(A)\ge1/2+\delta-o(\delta)$.
+On every small-image input, $S(A)$ differs from
+$u_2(A)$ by $o(\delta)$, hence $S(A)\le
+1/2-\delta+o(\delta)$. The solver has no obligations
+on the canceled terms.
+
+Use two random bits to choose one of four branches.
+Run $V$ on \eqref{p0}, complement its answer on
+\eqref{p1}, run it on \eqref{p2}, or output a fair bit,
+respectively. This means generating just the selected
+released description. The YES probability is
+\[
+            \frac{u_0+(1-u_1)+u_2+1/2}{4}
+                     =\frac12+\frac{S(A)-1/2}{4}.
+\]
+Thus every ordinary input is answered with success at
+least $1/2+\delta/8$ eventually along those widths,
+contradicting $\LL_\alpha$. This proves
+$\LW_\alpha$. Taking arbitrarily small fixed exponents
+and using Theorem~\ref{forward} gives the equivalence.
+\end{proof}
+
+\paragraph{Exactly what is conditional.}
+The forward implication, the class upper bounds and
+all statistical estimates are independent of any
+compiler or cryptographic premise. In the converse,
+the generator and the release comparison are dependencies.
+A proof of restricted hardness would give B before
+one had to construct any obfuscator.
+\newpage
+\section{Comparison with the other routes}
+\paragraph{What ordinary hardness must accomplish.}
+The ordinary lower bound may hold because all hard
+instances have an irregular distribution on their image.
+If that happened, the extra promises could remove all
+the hard instances. It would suffice, for example,
+to have a polynomial-time transformation of every
+ordinary input giving a promised restricted input
+with the same label except with error $2^{-n}$.
+Allow polynomial changes of width with the usual
+exponent adjustment. This is a new open reduction
+problem. The converse in this note gives such a
+transfer of \emph{hardness} assuming B, through a
+signed combination of three tests. It does not supply
+this unconditional transformation.
+
+\paragraph{Why the restrictions are substantive.}
+On promised YES instances every first row reproduces
+the actual marked observation up to small variation.
+On NO instances the corresponding law is almost
+exchangeable. Thus \emph{any} order bias would decide
+the image question there. A general hard Lossy instance
+has neither property. Both promises concern distributions
+of ordinary circuits on uniform inputs. The high and low
+cases cannot overlap regardless of the statistical
+distance of $\sLaw$ and $\tau\sLaw$, by the image counts.
+
+\paragraph{Earlier comparisons.}
+The \prior{converse}{3}{earlier program problem}
+uses closeness to one of two full distributions, at
+widths where those laws are separated. Its first
+converse used a quantitative lossy function primitive.
+The \prior{entropy}{4}{entropy version} uses an auxiliary
+worst-case entropy versus support bound to obtain
+a related converse. In this note ordinary Lossy is
+itself a necessary consequence of the new lower bound.
+The proof of sufficiency with B handles one arbitrary
+ordinary instance throughout. It neither samples a
+hard distribution of instances nor assumes keys for
+an injective mode. Every row on both sides uses the
+original marked experiment up to reordering as a
+support condition.
+
+\paragraph{A second route.}
+The \href[page=1]{minimization.pdf}{single-circuit
+size problem} instead encodes the label in the
+complexity of a Boolean output. It requires a different
+promise, including high description complexity of some
+coefficients. The present problem has no such
+coefficients and uses the conventional image question.
+Both still need a hardness proof on the particular
+promised inputs.
+
+\newpage
+\section{An actual single step with a canonical representation}
+The same reduction applies to the
+\prior{retraction}{1}{one-step experiment}.
+Here the row contains no mark. Start at the iid word,
+run the ordinary lazy chain without any intervention
+and retain times
+\[
+                       0,\ 1,\ 1+T.
+\]
+At each of the three times apply the same deterministic
+representation from that note. It retains the full
+ordered list of gate names on each wire, and selects
+one of at most two interleavings. Use its chronological
+triple as $\sLaw$ and exchange the first two entries
+by $\tau$. The prior order theorem equates hiding that
+exchange to B, allowing a decrease in exponent. Use
+$t=n^b$ large enough for both sampler implementations.
+
+\begin{corollary}
+Under that one-step equivalence, the restricted Lossy
+lower bound for these rows implies B and $\LL$.
+The converse holds under the project release inputs.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{forward} applies to any test of the two
+orders and gives hiding. For the converse, the only
+row-specific ingredients are legal sampling with error
+$2^{-n^2}$, a positive stretched exponent for exchange,
+and an upper bound $1/16$ on each atom of the rounded
+row distribution. Increase $b$ and the coin precision
+for the first. Use the prior order theorem for the
+second, taking $\alpha$ below its exponent. For the
+third, a specified first representation fixes the
+target wire of every occurrence, hence the number of
+targets in the first half of the wires. That count
+has the binomial distribution with $M$ trials and
+parameter $1/2$ before rounding. Its largest atom is
+$O(M^{-1/2})$, and rounding costs at most $2^{-n^2}$.
+All other steps of the proof apply unchanged.
+\end{proof}
+
+This variant uses the extra choice retained by the
+prior representation. We make no equivalence claim
+for the pure wire record alone at these three times.
+The \href[page=1]{oracle.pdf}{oracle obstruction} is stated
+directly for the marked version.
+\end{document}

@@ -1,0 +1,496 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}What is gained by reading a complete random tape?}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\SZK}{\mathsf{SZK}}
+\newcommand{\SD}{\mathsf{SD}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\hi}{\mathsf{far}}
+\newcommand{\lo}{\mathsf{close}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\orac}[2]{\href[page=#1]{oracle.pdf}{#2}}
+\newcommand{\ww}[2]{\href[page=#1]{lossy.pdf}{#2}}
+\newcommand{\sv}[2]{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=#1}{#2}}
+\newcommand{\nm}[2]{\href[page=#1]{names.pdf}{#2}}
+\newcommand{\distB}{\Delta}
+\newcommand{\bal}{\mathsf{A}}
+\newcommand{\im}{\operatorname{im}}
+
+\newcommand{\perm}[2]{\href[page=#1]{permutation.pdf}{#2}}
+\newcommand{\gapB}{\mathsf B}
+\newcommand{\opt}{\mathop{\rm opt}}
+\newcommand{\Score}{\mathsf{Score}}
+\newcommand{\Pair}{\mathsf{Pair}}
+\begin{document}
+{\LARGE\bfseries\color{ink}Which functions of a history matter?\par}
+{\large An exact dual for a worst-case permutation problem\par}
+
+\paragraph{The question.}
+A solver receives a single \emph{raw} value of an unknown
+permutation or two-to-one map of the
+\perm{1}{balanced image problem}. It learns all the
+coins used to generate a displayed walk. It can choose
+the argument of the map. What would let such a solver
+work on every instance?
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+There is an equivalent question on the
+\emph{original two laws} with fair label $a$.
+Let $z$ be the whole public record and let $r$ be
+the sampler tape. Find a bounded score $p(a,r)$
+efficient on the tape and a bounded function $h(z)$,
+possibly inefficient, such that
+\[
+  \boxed{\quad
+     \tfrac12\E[(-1)^a h(z)]-\E|p(a,r)-h(z)|>0 .
+  \quad}
+\]
+The positive amount is the advantage parameter
+up to absolute factors. The exact proof uses a
+finite sorting argument. No conditional sampler,
+minimax exchange of computational classes or
+cryptographic hypothesis is needed.}}
+\end{center}
+
+Taking $p=h$ efficiently computable from $z$ recovers
+the original B question up to constants. Merely
+reading $a$ from the tape gives no certificate of
+this inequality. The error is measured \emph{relative}
+to how much information the public score has about
+the label.
+
+The same reduction handles polynomially many adaptive
+raw queries for inverse-polynomial gaps. We give
+the explicit cost for smaller gaps. It does not settle
+the question with access to the full input circuit.
+\newpage
+\section{Setup and three types of access}
+Use the \perm{2}{fixed map and rank sampler} at even
+$n\ge26$. The two labels start with an iid length
+$M=2n^4+5$ list of ordinary positive Toffolis with
+unordered controls and a third distinct wire, acting
+rightmost first. Mark a uniform nonwrapping window
+of four slots and use a compulsory redraw there
+just when $a=1$. Then use $M^3$ independent attempts,
+each holding with probability $1/2$ and otherwise
+redrawing at a fresh uniform window. Every redraw
+is uniform at the old product including self.
+The public record $z=D_a(r)$ comprises the initial
+word, mark and terminal. Use the fixed binary
+implementation of total error at most $2^{-n^2}$ per
+law. The theorems below are exact for this implementation,
+since the additional tapes refer to a particular sampler.
+
+Let $a$ be a fair bit, $r$ the independent $t$-bit
+tape, and $e$ an additional independent string.
+Let $b(e)$ be a sign with known positive mean
+$\theta$, $0<\theta\le1/2$, and write
+\[
+ u=(a,r,e),\qquad \sigma(u)=(-1)^a b(e),\qquad
+     G(u)=(\sigma(u),z).
+\]
+Use $b(e)=(-1)^{e_1 e_2}$ and $\theta=1/2$ unless
+otherwise specified. The argument also permits
+smaller positive dyadic means by a threshold on
+additional bits. Put $s=|u|$, $N=2^s$.
+
+The unknown map $C:\bits^s\to\bits^s$ is a permutation
+or exactly two-to-one with image $S$ of size $N/2$,
+balanced in sign separately at each record. The three
+models give the solver different information.
+\begin{enumerate}
+\item requests for $G(C(x))$, characterized in
+\perm{6}{the observation theorem},
+\item requests for $C(x)$, studied below,
+\item a polynomial-size description of $C$, as
+in the \perm{4}{full-code implication}.
+\end{enumerate}
+In the first two models $C$ can be an arbitrary
+function table. Solvers are nonuniform classical
+randomized circuits. A score means the expected
+output of a bounded randomized circuit, with signed
+outputs in $[-1,1]$ or probabilities in $[0,1]$ as
+indicated. An exact computation of this expectation
+is never required of a solver.
+\newpage
+\section{A finite optimization identity}
+For $d:\bits^s\to[0,1]$ put
+\[
+  J(d)=\E_U d(U)-\max_S\E_{u\in S}d(u)
+\]
+where $U$ is uniform and $S$ runs through all balanced
+half-images. Every such $S$ is the image of some
+exact two-to-one map. A YES score on a single raw
+value should have positive $J$.
+
+\begin{lemma}\label{dual}
+For every such $d$,
+\begin{equation}\label{exact}
+ J(d)=\max_{c,h}\left\{
+       \E[\sigma h(z)]-\E|d(u)-c-\sigma h(z)|\right\},
+\end{equation}
+where $0\le c\le1$ and $h$ is any function to
+$[-1,1]$ of the public record alone.
+\end{lemma}
+\begin{proof}
+For a balanced $S$ the sign $x=2\ind_S-1$ satisfies
+$\E x=0$ and $\E[\sigma h(z)(1+x)]=0$.
+Consequently
+\[
+   \E_U d-\E_S d=-\E[d x]
+    =\E[\sigma h(z)]-\E[(d-c-\sigma h(z))x].
+\]
+This proves one inequality for all $c,h$.
+
+To attain equality, at each $z$ sort the $d$ values
+in the positive cell in decreasing order $a_1,a_2,\ldots$
+and those in the negative cell in decreasing order
+$b_1,b_2,\ldots$. Form pairs of the same rank for as
+many ranks as possible. Choosing $k_z$ of each sign
+is optimized by taking the first $k_z$ pairs. Choose
+the largest $N/4$ pair sums $a_i+b_i$ across all
+records, breaking ties in prefix order. There are
+enough pairs since for each $(a,r)$ at least a
+quarter of the extra-bit strings have each sign.
+This selection attains the maximum. Take $2c$ equal
+to the smallest selected sum.
+\newpage
+For a record with $k$ pairs selected, seek thresholds
+$c+h$ and $c-h$ between selected and unselected
+scores in each cell. Such thresholds exist precisely
+when
+\[
+       a_{k+1}+b_{k+1}\ \le\ 2c\ \le\ a_k+b_k
+\]
+using $a_0=b_0=+\infty$ and a missing next entry
+equal to $-\infty$. These inequalities follow from
+the choice of pair sums. More explicitly take $h$
+in the interval
+\[
+ [\max(a_{k+1}-c,c-b_k),\,\min(a_k-c,c-b_{k+1})].
+\]
+It intersects $[-1,1]$ since all finite scores
+lie between zero and one. For the selected set $S$,
+$x$ is now a sign of $d-c-\sigma h(z)$, with arbitrary
+tie choices. The absolute-value inequality is exact.
+\end{proof}
+
+The proof in particular gives integrality for the
+relaxation using weights $0\le y(u)\le1$ with
+$\sum y=N/2$ and $\sum_{u:z(u)=z}\sigma(u)y(u)=0$
+for all $z$. The first inequality still holds with
+$x=2y-1$, and the integral optimizer attains equality.
+
+\section{Agreement between histories and public records}
+Write
+\[
+   A(h)=\E[(-1)^a h(D_a(r))],\qquad
+   L(p,h)=\E_{a,r}|p(a,r)-h(D_a(r))|,
+   \qquad B_\theta(p,h)=\theta A(h)-L(p,h).
+\]
+These definitions use one fair choice of $a$ and
+a uniform tape, with no mark hidden or time randomized.
+\begin{theorem}\label{one}
+The following two implications hold with polynomial
+cost, allowing arbitrary advice for the reduction of
+polynomial bit length.
+\begin{enumerate}
+\item A one-query raw-value solver with success
+$1/2+\alpha$ on every map gives an efficient score $p$
+and some $h$ with $B_\theta(p,h)\ge2\alpha-\epsilon$.
+\item Efficient $p$ and any $h$ with
+$B_\theta(p,h)\ge v>0$ give a one-query raw-value
+solver with success at least $1/2+v/8-\epsilon$.
+\end{enumerate}
+Here $\epsilon$ can be $2^{-n^2}$ or any desired
+positive rounding error with polynomial bit precision.
+\end{theorem}
+\newpage
+\begin{proof}
+On a random permutation the answer to any one query
+is uniform even after the choice of query. For each
+fixed balanced $S$ put its two copies of each point
+on a uniformly random permutation of the argument
+slots. The answer is uniform in $S$. Simulate the
+solver supplying $u$ as the only answer, padding
+ignored queries as necessary. Let $d(u)$ be the
+probability of answering YES. Taking expectations on
+both sides gives $J(d)\ge2\alpha$.
+
+Use Lemma~\ref{dual}, and observe
+$\E[\sigma h(z)]=\theta A(h)$. Set
+\[
+                  p(a,r)=\E_e[\sigma(u)(d(u)-c)] .
+\]
+This is the mean of a bounded efficient score using
+a fresh $e$ and the solver's coins. Rounding $c$
+needs only polynomial advice bits. By the triangle
+inequality $L(p,h)\le \E|d-c-\sigma h|$ before
+rounding, proving the first implication.
+
+Conversely, on a raw value compute a bit with mean
+$d(u)=(1+\sigma(u)p(a,r))/2$. Lemma~\ref{dual} with
+$c=1/2$ and $h/2$ gives $J(d)\ge v/2$.
+Ask at a uniform argument. Center the score at
+$t_0=\E_U d-v/4$ by returning YES with probability
+$(1+d(u)-t_0)/2$. The threshold lies in $[0,1]$
+by the lower bound on $J$. Its rounded value may be
+advice, or one may use an independent public uniform
+sample for its mean with the usual scaling. With
+advice this gives the displayed success.
+\end{proof}
+
+\paragraph{Relation to B itself.}
+If the public score is efficient, take $p(a,r)$
+equal to its expectation on $D_a(r)$, giving zero
+error. The score $h=2f-1$ has $A(h)$ precisely the
+B acceptance gap on the implemented laws. In the
+opposite direction we possess only the history score.
+The step of obtaining an efficient public test with
+a comparable gap remains open. There is no assumption
+that a history conditional on a supplied record is
+efficiently samplable.
+\newpage
+\section{An intrinsic test of agreement}
+We can also remove $h$ at a cost in the threshold.
+For an efficient history score $p$ let
+\[
+      V(p)=\E[(-1)^a p(a,r)],\qquad
+      R(p)=\E|p(a,r)-p(a',r')|,
+\]
+where the second history is drawn independently from
+the conditional law of the fair-label experiment given
+the \emph{same} exact public record as the first.
+Neither the two hidden labels nor their tapes are
+required to differ.
+
+\begin{proposition}\label{agreement}
+If $B_\theta(p,h)\ge v>0$, then
+\[
+ V(p)\ge (1-\theta)v/\theta,\qquad
+ R(p)\le \frac{2\theta}{1-\theta}V(p).
+\]
+Conversely, if $V(p)>0$ and
+$R(p)\le \theta V(p)/(2(1+\theta))$,
+then some $h$ has $B_\theta(p,h)\ge\theta V(p)/2$.
+\end{proposition}
+\begin{proof}
+For any $h$, $|V(p)-A(h)|\le L(p,h)$ and
+$R(p)\le2L(p,h)$. Thus $L\le\theta A-v$ gives
+both inequalities. Conversely choose
+$h(z)=\E[p\mid z]$. Then $L\le R$ by averaging
+inside the absolute error, and
+$B_\theta\ge\theta V-(1+\theta)R$.
+\end{proof}
+
+For example, with $\theta=1/16$, a solver at positive
+margin must yield a score with disagreement at most
+$2V/15$. A score with disagreement at most $V/34$
+suffices. One may require a smaller ratio using
+a smaller fixed $\theta$. These are two different
+thresholds. The exact criterion is
+Theorem~\ref{one}. One cannot use a zero disagreements
+test on an arbitrary pair of paths to infer an upper
+bound on this expectation.
+
+\paragraph{The sign bit alone.}
+The history score $p=(-1)^a$ has $V=1$, but
+$|(-1)^a-h|=1-(-1)^a h$ gives
+$B_\theta=(1+\theta)A(h)-1$. It cannot help at
+small statistical gap. This illustrates the role of
+the relative agreement requirement.
+\newpage
+\section{More than one query}
+Let $Z_*$ bound the number of possible public records.
+Use $s$ large enough that $Z_*/N$ is exponentially
+small, by increasing the fixed tape polynomial.
+This is possible since records have length
+$O(M\log n)$, much smaller than the chosen rank tape.
+Take $q\ge1$ polynomially bounded and put
+\[
+         e_q=10(q^2+q Z_*)/N .
+\]
+\begin{theorem}\label{adaptive}
+Suppose an adaptive raw-value solver makes $q$ calls
+and has success at least $1/2+\alpha$ on every map
+for $\alpha>e_q$. Then there is a score $d$ with
+$J(d)\ge\alpha/(2q)$ of size polynomial in $n$,
+the original solver size, $q$ and $1/\alpha$. Thus
+there is a history score with $B_\theta(p,h)\ge
+\alpha/(2q)-2^{-n^2}$ at the same overhead.
+\end{theorem}
+
+\paragraph{First step.}
+For a feasible fractional $y$ as on page 4 let
+$\nu_y(u)=2y(u)/N$. We show that the law
+$\nu_y^{\otimes q}$ differs by at most
+\[
+                 4qZ_*/N+2\binom q2/N
+\]
+from a mixture of $\nu_{\ind_S}^{\otimes q}$.
+At each $z$ the common positive and negative weight
+sum is $k_z$, with $\sum k_z=N/4$. Round these sums
+to floors or ceilings keeping their total, rounding
+up exactly as many fractional entries as needed.
+Within each sign cell adjust the entries monotonically
+to reach the new sum while keeping all entries in
+$[0,1]$. There is room, since each capacity is integral.
+The sum of absolute changes is at most $2Z_*$, giving
+one-sample variation at most $2Z_*/N$ and the claimed
+slack for the product.
+
+Now round within each cell independently. While
+fractional entries remain choose two, move one up
+and the other down keeping the sum fixed, going
+to one or the other boundary of the allowed interval.
+Choose probabilities preserving their individual
+means. Integer total ensures there is never a single
+fractional entry left.
+\newpage
+For every fixed set of distinct indices the product
+of their weights has nonincreasing expectation at an
+update. If the set contains both changed entries, the
+product of those two is concave in the change. With
+one or zero entries the product has constant expectation.
+Thus for a tuple of distinct indices the new mixed
+probability is no greater than the product probability
+before this last rounding. The total positive difference
+is bounded by the mass of repeated indices under the
+mixed law, at most $2\binom q2/N$. This gives the
+first step.
+
+\paragraph{Second step.}
+Take a test $F$ of $q$ strings obtained by running
+the solver and supplying a fresh string for each new
+request. Reuse earlier responses at repeated inputs.
+For a randomly ordered permutation or a randomly
+ordered two-to-one map with fixed image $S$, the
+replacement error is at most $\binom q2/N$ by
+\perm{6}{the fresh query argument}. By the first
+step and the assumed uniform success, for every
+feasible $y$,
+\[
+               \E_{U^{\otimes q}} F
+                    - \E_{\nu_y^{\otimes q}} F
+                    \ \ge\ 2\alpha-e_q\ \ge\alpha .
+\]
+By changing one slot at a time there is a test
+$d_i$ using $F$ with every other slot fixed such
+that
+\[
+                   \E_U d_i-\E_{\nu_y}d_i\ge\alpha/q .
+\]
+The index $i$ includes the fixed slots. The test size
+is polynomial in the indicated resources without
+dependence on how $\nu_y$ was chosen.
+
+\paragraph{Third step.}
+There is a distribution over these finitely many
+tests with the same bound simultaneously for all
+$y$. Here is the finite minimax argument. The vector
+with coordinates $\E_U d_i-\E_{\nu_y}d_i$ ranges
+over a compact convex polytope. It is disjoint from
+the open box with all coordinates below $\alpha/q$.
+A separating linear form has nonnegative coefficients,
+as the box is unbounded below in each coordinate.
+Normalizing their sum to one gives the desired
+distribution.
+\newpage
+For completeness, one may get the separating form
+by taking the closest points of the polytope and
+the closed box with upper endpoints $\alpha/q-\epsilon$
+for $\epsilon>0$. The line between them is normal
+to a separating hyperplane by taking directional
+derivatives of squared distance. Normalize as above
+and take a convergent subsequence as $\epsilon$
+decreases to zero.
+
+Take a power of two of order $O((s+1)q^2/\alpha^2)$
+independent tests from that distribution, with a large
+enough absolute constant. By Hoeffding and a union
+bound over $N=2^s$ strings, their empirical mean can
+be chosen within $\alpha/(4q)$ of the exact mean
+at every string. Hardwire such a list and evaluate
+a uniform entry to realize the score $d$.
+Then $J(d)\ge\alpha/(2q)$. The history conclusion
+uses the first part of the proof of
+Theorem~\ref{one} beginning with $J(d)$.
+This completes the proof of Theorem~\ref{adaptive}.
+
+\paragraph{Resource accounting.}
+At inverse-polynomial advantage all overhead is
+polynomial. At $2^{-n^\gamma}$, the list may have
+stretched-exponential length. Thus the original
+stretched B formulation has an exact one-value
+characterization for the stronger raw problem, and
+only a parameter tradeoff from many raw values.
+The \perm{6}{observation-only converse} has no such
+loss even for adaptive requests.
+
+\paragraph{What remains.}
+The precise issue for one exposed history is whether
+an efficient score can approximate a public score
+to better than $\theta$ times its signed advantage
+even when every efficient public score has negligible
+advantage. The score need only be close under the
+actual distribution of histories. Worst-case agreement
+on every possible pair of histories would be a
+different demand. Neither the finite optimization
+identity nor the adaptive argument decides this
+question. Both leave access to the full input
+description as a further independent step.
+\end{document}

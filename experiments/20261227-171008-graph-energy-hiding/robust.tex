@@ -1,0 +1,323 @@
+\input{preamble}
+\newcommand{\shorttitle}{Reading a graph count from random interior measurements}
+\newcommand{\CapSet}{\mathcal C}
+\newcommand{\LE}{\mathcal L}
+\newcommand{\coeff}[1]{\|#1\|_{\rm coef}}
+\newcommand{\one}{\mathbf1}
+\begin{document}
+\heading{Random measurements away from the boundary}
+{How much accuracy is needed on each graph component?}
+
+\boxnote{It suffices to estimate the posterior on most
+random examples in a specified component when the marked
+window meets the mobile gate. A small fixed fraction can
+be arbitrarily wrong. The terminal need not have the
+gate at a prescribed position. We recover the number
+of graph orders using probes only in the interior.
+Accuracy of the individual numbers, and the choice of
+the component, remain essential restrictions.}
+
+\section{Statement}
+Use the graph and all constants of
+\href{response.pdf}{the posterior reduction}, including
+$M=2n^4+5$, $w=M-3$, $T=M^3$ and even width $n$.
+Products of positive Toffolis apply the rightmost gate
+first and compare all inputs. Lists here are chronological
+and converted by reversal. Under the original iid preparation
+each gate has a uniform distinct target and unordered pair
+of distinct other controls. $R_i$ refills the four nonwrapping
+slots at $i$ uniformly at their old product, including self.
+$H=\sum_i(\mathrm{Id}-R_i)$ and $K=\mathrm{Id}-H/(2w)$.
+The mark $I$ is independently uniform on $[w]$.
+With equal prior, from $X$ or from a compulsory $R_I X$
+take $T$ ordinary attempts to get $Y$. The numerical
+target at a supported triple is
+\[
+           \theta(x,i,y)=\frac{K^T(x,y)}
+                    {K^T(x,y)+(R_iK^T)(x,y)}.
+\]
+
+For each graph and length in the reduction, condition
+on $X$ belonging to its specified component. This gives
+a uniform initial word there. The component consists
+of graph orders before the guard and states $(u,j)$
+with $u$ one of $L$ orders and $j\in[N]$ the moving
+gate's position after the guard. We have
+$N\in[\rho M,2\rho M]$ for a fixed sufficiently small
+$\rho>0$. Let $E$ be the event that the mark contains
+the moving gate of $X$.
+
+\begin{theorem}\label{t}
+For every fixed $\xi>0$ the graph extension counts
+can be computed with success at least $2/3$ by
+a polynomial-time randomized reduction to either
+of the following accuracy guarantees, for a sufficiently
+small absolute $c>0$ with $\rho$ fixed.
+\begin{enumerate}
+\item On each constructed component the posterior estimate
+has absolute error at most $2^{-n^\xi}$ except with
+probability $c/M$.
+\item On each constructed component further conditioned
+on $E$ the estimate has this accuracy except with
+probability $c$.
+\end{enumerate}
+The exceptions may include the algorithm's internal
+randomness. The oracle is queried only at inputs with
+the moving gate in the middle half of its interval in
+$X$ and in its last third in $Y$.
+\end{theorem}
+
+Earlier, the \href{response.pdf}{full proof} used a failure
+budget of $M^{-7}$ on a component and measured all the
+way to the final position. In this strengthening we first
+interpolate a smooth function of the input position.
+The sampled data are \emph{ratios} of consecutive values.
+A fitted numerator and denominator may both vanish at
+locations of interest. The next lemma deals with this
+problem, including arbitrary failures.
+
+\section{A rational reconstruction lemma}
+Use the coefficient maximum norm on ordinary univariate
+polynomials. Write $q$ for a degree budget, $\delta=1/N$,
+and $\epsilon=2^{-\lfloor q\log_2(q)/32\rfloor}$.
+Suppose $q\to\infty$ and $N$ is polynomially bounded
+in $q$ with $N/q\to\infty$.
+Take $12q$ rational nodes in $[1/4,1/2]$ separated
+by at least $1/(200q)$. The data are rational $r_j$
+bounded in absolute value by 100. Polynomial time
+here includes their bit lengths.
+
+\begin{lemma}\label{l:fit}
+Suppose a real polynomial $V$, of degree at most $q$,
+has $V(0)=1$, $1/8\le V\le8$ on $[0,1]$ and
+$\coeff V\le e^{O(q)}$. Suppose all but at most
+$q$ data points satisfy
+\[
+       |r_j-V(t_j)/V(t_j+\delta)|\le \epsilon^4 .
+\]
+There is a polynomial-time rational computation of a
+degree at most $q$ polynomial $W$ such that
+\[
+       \max_{0\le i\le N}|V(i/N)-W(i/N)|
+                                    \le e^{-\Omega(q\ln q)} .
+\]
+\end{lemma}
+\begin{proof}
+Whenever a polynomial of degree $b=O(q)$ is bounded
+by $a$ at $b+1$ of the separated nodes, its coefficient
+norm is at most $a e^{O(q)}$. Indeed in Lagrange
+interpolation the numerator has sum of absolute coefficients
+at most $2^b$, while the $i$th denominator in sorted
+order has magnitude at least $i!(b-i)!/(200q)^b$,
+numbering from zero. The same coefficient bound from
+the supremum holds by using a regular grid in $[0,1]$.
+These estimates apply also to complex coefficients.
+
+First find polynomials $P,Q$ of degrees at most $2q$
+with maximum combined coefficient one and
+\[
+           |P(t_j)-r_j Q(t_j)|\le\epsilon^3\quad
+                                     \text{at every node}.
+\]
+To see existence take $V(t),V(t+\delta)$ times the
+polynomial $\prod_{j\ {\rm bad}}(t-t_j)$. Its constant
+term has absolute value at least $4^{-q}$, so normalizing
+the pair and allowing the good errors costs at most
+$\epsilon^4 e^{O(q)}$.
+To compute a suitable pair, fix in turn one coefficient
+to $1$, allowing a common sign change. Minimize the
+sum of squared residuals by rational linear equations
+and take the least of these minima. Divide by the
+largest absolute coefficient, at least one.
+The factor $\sqrt{12q}$ is absorbed by the available
+slack. If a promise fails, the same computation can
+return an arbitrary bounded answer.
+
+At the good nodes the polynomial
+$P(t)V(t+\delta)-Q(t)V(t)$ is bounded by
+$\epsilon^3 e^{O(q)}$. Its degree is at most $3q$.
+Interpolation shows its coefficients are at most
+$\epsilon^{5/2}$ eventually. Next, among $W(0)=1$ of
+degree at most $q$, minimize
+\[
+      \|P(t) W(t+\delta)-Q(t) W(t)\|_{\rm coef,2}^2
+                      +\epsilon^2\|W\|_{\rm coef,2}^2 ,
+\]
+where the norms are Euclidean on coefficients. The
+positive penalty makes this an invertible rational
+linear system in the free coefficients. Comparing
+with $V$ gives $\coeff W\le e^{O(q)}$ and residual
+coefficients at most $\epsilon e^{O(q)}$. Both fits
+use polynomial arithmetic by determinant bounds,
+including the case of singular normal equations in
+the first fit where a free variable can be set to zero.
+
+Eliminating $Q$ gives the bound $\epsilon e^{O(q)}$
+on the coefficients of $P(t)A(t)$, where
+\[
+         A(t)=V(t+\delta)W(t)-W(t+\delta)V(t).
+\]
+Eliminating $P$ gives the same bound on $Q(t)A(t)$
+up to sign. Take the factor with coefficient maximum
+one. At most $2q$ nodes can have its absolute value
+below $e^{-Cq}$ for large fixed $C$, by the first
+interpolation estimate. On the rest $|A(t_j)|$ is
+at most $\epsilon e^{O(q)}$. Interpolate again to
+give that bound on all of $[0,1]$. Thus adjacent
+values of $W/V$ on the $1/N$ grid differ by at
+most $64\epsilon e^{O(q)}$. Telescope from zero.
+\end{proof}
+
+\section{Why this lemma applies away from the ends}
+Use $l$ for the number of graph gates without the moving
+edge, $J=l^{12}$, $q=l^{10}$ and the width choice
+$n\ge l^D$ of the main proof. Fix two graph orders
+$u,v$ and a terminal position
+$k\in[2N/3,3N/4]$. Consider the profile
+\[
+           p_j=LN\, K^T((u,j),(v,k)).
+\]
+For interior $j/N\in[1/5,3/5]$, this profile agrees with
+a polynomial $V_0(j/N)$ of degree $\le q$ to error
+$\epsilon^5$. The polynomial has $1/2\le V_0\le 2$
+on $[0,1]$. At positions $J/2\le j\le 2J$ the same
+estimate holds with error $e^{-\Omega(l^9)}$.
+Here and below the small $\rho$ can be decreased
+by an absolute constant factor. We give details
+because bounds in the middle alone do not control
+extrapolation on an arbitrary function.
+
+Use Lemma 3 and the recurrence of Section 4 in
+\href{response.pdf}{the main proof}. In its notation
+restrict to $x_i=N^2\lambda_i\le l^{12}$, using the
+enlarged cutoff justified in Section 5.2. The remaining
+modes contribute $LN e^{-c l^{12}}$. Each retained
+mode has order mean bounded by $C(1+\sqrt{x_i})$.
+The order-dependent part at positions whose distance
+from the graph is $d$ is at most
+\[
+            C l^2\sqrt{NL}\,e^{-c d/l^3}
+\]
+by the inverse series in the low-mode proof. This
+is smaller than the required errors both in the
+middle and at $J/2$. This estimate is also valid at $k$.
+
+For a nonconstant retained mode the two roots near
+one in the scalar recurrence are $e^{\pm i\omega_i}$,
+where
+\[
+       \lambda_i=2\sum_{d=1}^3 a_d(1-\cos(d\omega_i)),
+              \qquad a_d=(4-d)/4,\qquad
+       N\omega_i=(1+o(1))\sqrt{x_i/5}.
+\]
+This follows from the Taylor expansion with positive
+quadratic coefficient five. The separated roots
+contribute at most $C(1+\sqrt{x_i})e^{-c d'}$
+at distance $d'$ from the nearer endpoint, by the
+two propagation directions in the main proof.
+On the remaining two-dimensional space the mean is
+a combination of $\cos(N\omega_i t)$ and
+$\sin(N\omega_i t)$ at $t=j/N$, with coefficients
+bounded by $C(1+\sqrt{x_i})$. Indeed take two positions
+near $N/4$ and $N/4+\pi/(2\omega_i)$.
+Their separation in phase is $\pi/2+o(1)$, and
+$N\omega_i\ge\pi-o(1)$ by the first eigenvalue bound.
+Both positions stay in the interior. This bounds
+the coefficients without a factor $1/\omega_i$.
+
+Extend the resulting trigonometric expressions on
+the input side over the whole unit interval and
+retain the actual terminal factors. The sum after
+multiplication by the heat weights differs from the
+constant $N/(N+h)$ uniformly by at most $1/4$ for
+small fixed $\rho$, by the same mode count and
+absolute bound as in Section 5.1 of the main proof.
+All frequencies are at most $C l^6$. The ordinary
+degree-$q$ Taylor polynomials on $[0,1]$ give a
+uniform error at most
+\[
+            e^{O(q)}(C l^6/q)^q\le\epsilon^6
+\]
+after summation, by the factorial bound, since $q=l^{10}$.
+This proves the claims on $V_0$. In particular $V=V_0/V_0(0)$
+satisfies the size conditions of Lemma~\ref{l:fit}.
+
+\section{Random queries and recovery}
+Divide $[1/4,1/2]$ into $12q$ equal bins. Choose
+$t_j$ uniformly on the $1/N$ grid in the central
+half of each bin. The separation is at least $1/(200q)$
+eventually. At adjacent input positions $Nt_j$ and
+$Nt_j+1$ choose the same four-slot window starting at
+the former position. Query the two posteriors and take
+their odds ratio in that order. Clip the result to
+$[0,100]$ with a default on undefined odds. Accurate
+answers are away from zero and one and the window
+mean cancels. Their ratio differs from
+$V(t_j)/V(t_j+\delta)$ by at most $\epsilon^4$
+for large $l$. This uses the error on $V_0$ in the
+middle and $n^\xi\gg q\log q$. One can use $l^{30}$
+binary digits throughout the input rounding.
+
+Choose the orders $u,v$ independently almost uniformly
+and $k$ uniformly on the stated grid segment, once per
+trial. Across the uniformly chosen node index, a
+single query has probability at most $C/(N^2 L^2)$
+on any particular $(u,j,i,v,k)$ before sampling error.
+Under stationarity on the specified component the
+probability of that triple is at least
+$c_0/(N^2 L^2 M)$ by the interior bound, also after
+averaging over the compatible positions. The query
+law is therefore dominated by $CM$ times the component
+law. Since $E$ always holds for these queries and
+$\Pr(E)\le4/w$, domination costs only a constant under
+the second hypothesis. With sufficiently small failure
+constant in Theorem~\ref{t}, the expected number of
+bad pairs per trial is at most $q/10$. Markov's
+inequality suffices even for errors correlated across
+nodes by the common order and terminal. The small
+extension sampling error can be paid once per trial.
+
+Use Lemma~\ref{l:fit} to reconstruct the normalized
+profile on the grid. Around $r=J+1$ its error relative
+to $p_j/V_0(0)$ is at most $e^{-\Omega(l^9)}$.
+Apply the polynomial operators of Section 5.2 of the
+main proof only within three positions of $r$.
+Their total radius is $3(l^8+2)$ and their absolute
+row sums are $\exp(O(l^8\ln N))$. All required
+positions are in $[J/2,2J]$. Formula (7) of that
+argument, namely the single-mode approximation for
+$z_t$, holds with the new common normalization and
+terminal value $f_1(v,k)$. The latter stays bounded
+away from zero by the limiting cosine. In particular
+one can use just these local estimates:
+\[
+    \widehat\lambda=\frac{z_2(r)}{N^2 z_1(r)},\qquad
+    \widehat F=
+     \frac{\sum_{d=1}^3 a_d
+                \sum_{j=r-d}^{r-1}(z_1(j)-z_1(j+d))}
+                    {\widehat\lambda z_1(r)}.
+\]
+The second equation uses the exact flux identity
+$Q=\lambda S$ proved in the boundary lemma.
+The factor $1/\lambda=O(N^2)$ in the error costs
+only a polynomial. Both estimates have error at most
+$e^{-\Omega(l^3)}$ with probability at least $4/5$.
+
+Take coordinatewise medians of $O(\log M)$ independent
+trials at each length, allowing failure $M^{-4}$ by
+the binomial tail bound. Trials on a randomized algorithm
+use fresh randomness. Sum this error over lengths and
+edge deletions above a fixed size cutoff. The node selection,
+analytic extrapolation to zero and integer recovery of
+Section 5.3--5.4 of the main proof apply unchanged.
+This proves Theorem~\ref{t}.
+
+\paragraph{Limit.}
+The numerical measurements concern a positive fraction
+of a specified type of mark on a prescribed component.
+Those components are still extremely rare at the iid
+preparation. Moreover a useful prediction of a single
+bit need not give a single one of these accurate
+measurements. The result is a worst-case reduction
+with randomization inside each graph instance.
+\end{document}

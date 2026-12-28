@@ -1,0 +1,259 @@
+% First-attempt color with the same deterministic encoding on both words.
+\subsection{The location bit after deleting order and multiplicities}
+\label{subsec:sr-location-records}
+
+The previous prediction problem can use the same deterministic
+representation on both words. There is a difficulty with
+discarding the final order. The proof of
+Theorem~\ref{thm:sr-location} used continuations of a fully
+specified terminal, which a record need not make available.
+We will need only a few more specified windows on that side.
+On the initial side we may need many updates, but they will
+all have the same color.
+
+\begin{theorem}[Two shortened records]\label{thm:sr-location-records}
+There is a deterministic polynomial-time record $D$ such
+that B is equivalent to stretched-exponentially small
+prediction excess for the following single bit.
+\[
+ \boxed{\quad X\sim\pi,\quad Y\gets K^T(X),\qquad
+       \text{predict }\sigma(I_1)\text{ given }D(X),D(Y).\quad}
+\]
+The walk, first start on holds and color are those of
+Theorem~\ref{thm:sr-location}. The record specifies the whole
+physical permutation by a word. Except on iid mass
+$e^{-\Omega(n^2)}$, each word's record forgets at least
+$c n^2$ equal pairs and is shared by at least
+$\exp(M\ln n-O(M))$ words, with at least $n^{c' n^2}$
+different gate-count vectors. There are no additional
+public parameters sampled in this experiment.
+\end{theorem}
+
+\paragraph{The record.}
+Use the same whole $b=\lfloor n/64\rfloor$ blocks as for
+$C_{\rm del}$. The first block and short final remainder
+are always kept literally. Let $B$ be the number of whole
+blocks, $p=\lceil\log_2 B\rceil$ and
+$k=\lceil n^{1/4}\rceil$. Keep some additional whole
+blocks literally by the following rule.
+\begin{itemize}
+\item From the first block list the distinct target names
+in order of first appearance. Encode a name $u\in[n]$
+by $u-1$. Read the low bit of each of the first $p$ names
+as one $p$-bit integer. Also read the second-lowest bit
+of each of the first $kp$ names in successive groups of
+$p$ as $k$ further integers. Pad missing bits by zeros.
+\item Each integer, reduced modulo $B-1$, selects an
+adjacent pair of whole blocks to retain literally, using
+zero-based indices for these pairs. For small widths where
+this is undefined, keep the full word.
+\end{itemize}
+Keep a whole block literally also if any six consecutive
+slots meeting it use fewer than seventeen distinct wires.
+Call the remaining blocks regular. For each regular block
+keep the six slots at either end literally. In its interior
+delete all equal pairs whose three wires are disjoint from
+every other gate in the block \emph{and} the up to six
+slots just outside each end. Keep their number and the
+commutation class of the remaining interior. As usual the
+class is represented by the lexicographically first linear
+extension with equal copies ordered. Include the indications
+of which whole blocks are literal. Deletion preserves the
+product, and the record itself gives a word by concatenating
+the surviving pieces. This full specification of $D$ is
+independent of the security exponent.
+
+\paragraph{What can be computed.}
+For a pair $U$ of adjacent whole blocks, let $C_U$ keep
+the first whole block and $U$ literally, with the short
+remainder, and give $C_{\rm del}$ in all other blocks.
+Suppose $U$ is among the literal blocks of $D(x)$. Fix
+a color and any sequence of its updates. We can simulate
+$C_U$ of the resulting word from $D(x)$ alone.
+
+Indeed all updates in the color stay within its fixed
+pieces of length at most six. In a piece meeting a
+regular block the letters have at most one repeated
+wire, by extending to six slots if necessary. Every refill
+there only permutes the letters within their commutation
+class. The argument for eleven wires in the
+\href{../../experiments/20261226-192101-spreading-and-hiding/colors.pdf}
+{equal-pair supplement, Lemma 4} gives the same multiset,
+and the only possible directed dependency is ordered by
+its cubic term. This property persists throughout the
+sequence. Simulate all pieces meeting a literal block or
+crossing any block boundary directly. Those pieces are
+fully known. Internal pieces of regular blocks need no
+simulation, since these swaps do not change the trace of
+the block under commuting interchanges. They are disjoint
+from the simulated pieces.
+
+Every deleted pair stays in its own block, is disjoint
+from all possible incoming letters, and remains isolated.
+Both its copies belong to internal pieces. We can thus
+use the stored residual interior with the updated ends,
+delete any further isolated pairs, and add their number
+to the recorded number. Removing the previously erased
+pairs cannot create another isolated pair since their
+wires were disjoint from every remaining letter. This
+computes the required $C_U$. The same procedure permits
+one extra prescribed refill of the given color at the end.
+
+On the other side, $D(y)$ determines $C_{\rm del}(y)$.
+If $j$ specified future starts touch only literal blocks
+or the short remainder, we can compute $C_{\rm del}$ after
+those $j$ attempts. The blocks left unobserved undergo
+no change, and the ordinary deletion rule is internal to
+each block.
+
+\paragraph{Joint access to the needed blocks.}
+For any $U$ and any ordered list of $j\le k$ terminal
+starts, request $U$ on the first word and one pair of
+blocks covering each terminal start on the second.
+Use the last pair also for the short remainder.
+An arbitrary overlap of the two words' lists of target
+names must be allowed. To obtain these blocks it suffices
+to prescribe the low bits of $p$ distinct target names
+on the first word and the next bits of $jp$ distinct
+target names on the second. The two requirements never
+conflict, even for the same name.
+
+In either conditional first-color law both marginal words
+are iid. Insufficiently many distinct targets in either first
+block costs $e^{-\Omega(n\ln n)}$ by the union bound
+$2\binom n{kp}(kp/n)^b$. Otherwise let $m$ be the length
+of the union list of these names in order of appearance,
+scanning the first word and then the second. Greedily choose
+the first unused name satisfying the bit requirements
+for each item in this list. Each two-bit pattern has
+at least $\lfloor n/4\rfloor$ representatives, and
+$m\le(j+1)p=o(n)$. Retain the trial only if its actual
+names are exactly this prescribed tuple, then with
+additional probability $(n)_m/n^{(j+1)p}$.
+
+Averaged over a uniform simultaneous renaming of the two
+words, this rule retains each eligible trial with probability
+exactly $n^{-(j+1)p}$. Every quantity needed in the rule
+is visible in the first literal blocks. Apply a fresh
+uniform simultaneous renaming to the retained data
+\emph{after} selection and before the computations above.
+The composite renaming is now uniform regardless of
+selection. Commutation classes can be canonically recorded
+again after renaming. Both original laws are invariant
+under these simultaneous permutations. The resulting signed
+expectation therefore equals the desired one times the
+specified probability, up to the missing-name error and
+polynomial sampling errors. This argument never assumes
+independence of the two lists of target names.
+
+\begin{proof}[Proof of the equivalence]
+Necessity follows by postprocessing Theorem~\ref{thm:sr-location}.
+For sufficiency let $\alpha$ be a common exponent for the
+record predictor. Fix a color, put $A=(S_\pm)_x$,
+$P=K_y$, $l=\lceil n^{19/2}\rceil$ and $t_*=T-1$.
+Fix a start $i$ of this color and a pair $U$ as above.
+Use any efficient test on $C_U(x),C_{\rm del}(y)$,
+with either the identity or $(R_i)_x$ applied just before
+taking the records. Write $f$ for the resulting acceptance
+mean on full words. For $0\le r<l$ consider
+\[
+             g_r(z)=\mu_z(A-P)A^r f .
+\]
+Choose $0<\eta<\min(1/8,\alpha/4)$ and $q=\lceil n^\eta\rceil$.
+At the first $q$ consecutive times starting with $t_*$,
+\[
+           g_r(t_*+j)=\mu_{t_*}(A-P) A^r P^j f,
+                       \qquad 0\le j<q .
+\]
+The right side is a first-color comparison, since
+$\mu_{t_*}P$ is the average of the two conditional laws.
+Use the preceding simulations and selection, drawing the
+$j$ terminal starts first. The cost of division is at most
+$n^{qp}=\exp(O(q\ln^2 n))$. Thus these values are
+$e^{-\Omega(n^{\min(\alpha,1)})}$ uniformly over the choices,
+decreasing $\alpha$ first to be below one if necessary.
+
+We need these bounds earlier by up to $l$ attempts.
+Here the nodes are only one step apart, so we keep track
+of two separate Taylor errors. Lemma~\ref{lem:sr-smoothing}
+bounds $|g_r|$ by eight on a disk of radius
+$W=\Theta(n^{10}/\sqrt{\ln n})$ about $t_*$.
+Interpolate the degree-$(q-1)$ Taylor polynomial on the
+$q$ consecutive nodes to $t_*-r$. The sum of absolute
+coefficients is at most $(C(l+q)/q)^{q-1}$ by the factorial
+denominators. This cost can be paid on the measured gaps.
+The remainder at the nodes is $O((q/W)^q)$, so after
+interpolation its cost, as well as that of the remainder
+at the desired point, is at most $(C'(l+q)/W)^q$.
+This is stretched-exponentially small. Consequently
+\[
+   \mu_{T-l}A^l f-\mu_T f
+          =\sum_{r=0}^{l-1}g_r(T-1-r)\simeq 0 ,
+\]
+where the notation on scalars means a stretched bound.
+This identity uses commutation only between opposite sides.
+Lemma~\ref{lem:sr-six} now removes the extra $(R_i)_x$
+on the left as in~\eqref{eq:sr-location-telescope}.
+Thus for every fixed $U$ we have the marked comparison on
+$C_U(x),C_{\rm del}(y)$ at the original time.
+We obtain the comparison of Theorem~\ref{thm:sr-both-delete}
+by summing over $U$ with the indicator that the visible
+first block selects $U$ in the definition of $C^\circ$.
+Average over the mark. That theorem gives B.
+\end{proof}
+
+\paragraph{Size of the records' fibers.}
+For either word, first ignore the selector and keep the
+first block and remainder literal. Among every third
+whole block the tests for a six-slot coincidence are
+independent, with failure probability $O(b/n^2)=O(1/n)$.
+By an exponential binomial tail the number of blocks
+kept literally for this reason is $O(n^2)$ except on mass
+$e^{-\Omega(n^2)}$. In an interior take pairs of sites
+separated by at least six. A particular pair agrees and
+is disjoint from all other letters including the outside
+strips with probability $\Theta(1/d)$. Given this event,
+every six consecutive slots meeting the block still
+have probability $O(n^{-2})$ of two repetitions, since
+they contain at most one of the specified sites and the
+other letters independently avoid the three given names.
+Thus the expected number of deletable pairs in a regular
+block, counting zero on failure, is $\Theta(1/n)$.
+The second factorial moment is $O(1/n^2)$ as before.
+Again using every third block gives $\Omega(n^2)$ blocks
+with a deletion except on mass $e^{-\Omega(n^2)}$.
+The selector costs only $O(k)$ blocks. In a fixed
+$\lfloor c n^2\rfloor$ of the others vary one erased
+label per block among $\Omega(d)$ choices avoiding all
+other letters there and in the strips. This preserves
+the tests on six slots and all stored data, since the
+varied sites lie in the interior, separated from one
+another and disjoint from the other names. As in
+Theorem~\ref{thm:sr-cancel} this yields at least
+$n^{c' n^2}$ different count vectors.
+
+Finally there are $O(n^2)$ pairs in the usual
+$C_{\rm del}$ deletion except on mass $e^{-\Omega(n^2)}$.
+Indeed $s$ simultaneous isolated pairs have disjoint
+positions, so the probability of at least $s$ is at most
+$\binom{Mb}{s}d^{-s}$. Given $C_{\rm del}$, on the good
+set it suffices to add the erased labels and positions,
+the literal blocks and end strips, and their locations.
+The full commutation class is recovered by inserting
+the deleted labels, which commute with all the others.
+Removing the known strips from its two ends gives the
+interior class, using the order of occurrences of equal
+gates. The new deletion rule then uses just this class
+and the known strips. Thus there are at most
+$\exp(O(n^3\ln n))=\exp(o(M))$ good refinements per
+ordinary record. Conditional on the original record the
+iid word is uniform on its fiber. The fraction in good
+refinements smaller than $e^{-M}$ times the original
+fiber size is at most $\exp(-M+o(M))$. Theorem~\ref{thm:sr-cancel}
+gives the claimed size.
+
+This reduction allows the same literal blocks to be
+available to an arbitrary predictor. They were used in
+the proof to simulate short continuations. We have no
+such conclusion for predicting the first location from
+just $C_{\rm del}(X),C_{\rm del}(Y)$.

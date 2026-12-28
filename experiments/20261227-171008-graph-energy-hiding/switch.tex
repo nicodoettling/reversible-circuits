@@ -1,0 +1,228 @@
+\input{preamble}
+\newcommand{\shorttitle}{Where subgroup hardness meets the Toffoli walk}
+\newcommand{\xx}{\mathbin{\oplus}}
+\newcommand{\law}{\mathcal L}
+\begin{document}
+\heading{The same terminal circuits, with one matching switched}
+{A conditional hardness result for public graph circuits and an exact missing condition}
+
+\status{Main distinction}
+There is a choice of wiring on the actual Toffoli terminal lists
+for which the graph energy problem inherits subgroup membership
+hardness, even with the whole program supplied. A different
+wiring admits the worst-case solver from a B test. One can quantify
+the difference by a single mean sign. The independent reduction
+produces a mean of zero, where the direct transfer loses its signal.
+
+\section{Six vertices in a cell}
+Use the original iid positive-Toffoli model of
+\href{cycles.pdf}{\emph{Triangles or hexagons?}}, Sections 1--2.
+In particular $z=(X,I)$ is the complete initial word and mark,
+$p_{z0}$ is the terminal law at $T$ ordinary attempts and
+$p_{z1}$ first makes the additional compulsory marked refill.
+Use $2^n$ rows $z_j$ and take cells $t$ in a finite set $D$
+with
+\[
+             2^n\le |D|\le 2^{n^2}.
+\]
+Each $t$ has an injective public binary encoding of polynomial
+length. For each $(i,b,t)$ with $i=0,1,2$ and $b=0,1$ use a
+four-wise independent table of tapes shared by the rows, sampled
+independently of the pairwise independent row table. By this we
+mean \emph{one} table indexed by all triples. Let
+\[
+            V_{ibtj}=(j,z_j,Y_{ibtj})
+\]
+with $Y$ the actual terminal from the corresponding tape and
+initial choice $b$. The public $F$ describes both tables.
+All names are distinct with probability
+$1-\exp(-\Omega(n^4\ln n))$, by the same conditional spreading
+argument as in Lemma 1 of the cycle note. The extra cost is
+only $O(n^2)$ in the logarithm of the number of pairs.
+Membership of a vertex in one of the two lists is not
+printed in the name.
+
+For a fixed function $h\colon D\to\F$ and hidden bit $c$,
+take the following three matchings in each cell and row,
+suppressing $t,j$ in the display:
+\[
+ \begin{array}{ll}
+    0\leftrightarrow1 & V_{0,b}\sim V_{1,b\xx1\xx h(t)},\\
+    1\leftrightarrow2 & V_{1,b}\sim V_{2,b\xx c\xx h(t)},\\
+    2\leftrightarrow0 & V_{2,b}\sim V_{0,b\xx1}.
+ \end{array}                                                     \tag{1}
+\]
+The graph is obtained from the unswitched graph simply by
+interchanging the two names in layer one when $h(t)=1$.
+Both switches cancel on a full turn. Thus $c=0$ always gives
+two triangles, $c=1$ always gives one hexagon. The two
+antiferromagnetic ground energies per edge remain $-1/3$
+and $-1$. Graphs are simple and all degrees equal two.
+All edges stay inside a single row of equal physical product.
+
+The decision input is any circuit that samples a uniform
+edge of the promised graph, or just a uniform edge of its
+middle matching. We specify which version is used.
+The whole description is public. A variation error $\epsilon$
+in a sampled edge costs at most $\epsilon$ in any of the
+one-sample conclusions. For exact enumeration allow a public
+index interval rather than requiring a power of two.
+
+\section{A solver for any fixed imbalance}
+Let $\rho=\E_{t\in D}(-1)^{h(t)}$, for uniform $t$.
+Choose $h$ independently of the random lists. For a Boolean test
+$f(z,y)$ define $p=p_{z0}f_z$, $q=p_{z1}f_z$,
+\[
+ \beta=|\E_z(p-q)|,\qquad
+ C=\E_z(p+q-2pq),\quad W=\E_z(p(1-p)+q(1-q)),\quad
+ Q=C-W\ge\beta^2.
+\]
+
+\begin{theorem}\label{t:tilt}
+Except on a fraction $O(2^{-n/2})$ of the public tables,
+the following worst-case guarantees hold for the fixed test.
+One may use the sign of $\rho$ as advice.
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+Available circuit & Success on every implementation, up to $O(2^{-n/4}+\epsilon)$\\
+\midrule
+Middle matching only & $\displaystyle \tfrac12+|\rho|\beta^2/4$\\[2pt]
+Uniform edge of (1) & $\displaystyle \tfrac12+|\rho|\beta^2/12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The overhead is polynomial in the circuit description, $|f|$ and $n$.
+\end{theorem}
+\begin{proof}
+Use the disagreement of $f$ on the two endpoint names.
+For the middle matching the expected cut fraction, before
+the finite-table error, is
+\[
+                  (C+W)/2+(2c-1)\rho Q/2.
+\]
+At a fixed $t$ the two values of $b$ use both colors on
+each side. When the bits agree their average is $W$ and
+when they differ it is $C$. Averaging over the three
+matchings gives instead
+\[
+             \frac{2C+W}{3}+\frac{\rho Q}{6}
+                                +(2c-1)\frac{\rho Q}{6}.        \tag{2}
+\]
+Indeed the other two matchings contribute $(C+W+\rho Q)/2$
+and $C$, respectively. For each matching and phase separately
+the edge pairs over addresses are disjoint, giving pairwise
+independent test indicators conditional on the row table.
+Average the contribution of an address over all rows first.
+Its variance is at most one. Chebyshev at $2^{-n/4}$
+and the row concentration from the cycle note give simultaneous
+error $O(2^{-n/4})$ outside the stated exceptional set.
+
+To simulate the constant term of either display, draw a fresh
+row and two fresh terminals, sampling opposite types with
+probability $1/2$ or $(4+\rho)/6$, respectively, otherwise
+a common fair type. In the full graph version the second
+probability can be implemented with advice giving $\rho$
+to $n$ bits, or with one sample of the switch if available.
+Take the observed cut bit with probability $1/2$ and otherwise
+the complemented reference cut bit. Reverse the answer for
+negative $\rho$. The two probabilities give the asserted
+success bounds by subtraction.
+\end{proof}
+
+At $h=0$ one recovers the previous template. More generally
+any $|\rho|\ge 2^{-n^{o(1)}}$ preserves an implication to B
+at the common stretched scale from the corresponding worst-case
+hardness, with sufficiently small sampling errors. For $\rho=0$
+the expected cut calculation gives no such implication.
+
+\section{The independent reduction on the very same names}
+Let $G$ be a finite group with a subgroup $H$ of index two,
+$\chi\colon G\to\F$ the quotient homomorphism, and $g\notin H$
+public. Assume efficient public multiplication and uniform
+sampling on $H$. For exact enumeration assume a public
+bijection from an index interval onto $H$, as in
+\href{names.pdf}{the note on two naming schemes}.
+Use $D=G$ and $h(t)=\chi(t)$ in (1). The public table $F$ is
+sampled independently of the challenge. The row and terminal
+procedures are unchanged. No wire or terminal name needs to
+be a group element, since the table accepts the binary
+encoding of $t$ as part of its address.
+
+\begin{theorem}\label{t:switch}
+If distinguishing the two uniform cosets is hard, then so
+is deciding the two cycle types for (1) with this switch,
+including from the complete descriptions of the constructed
+samplers. The implication also holds for the middle matching
+alone. It uses only a group sampler, the public tables and
+the original walk computation.
+\end{theorem}
+\begin{proof}
+For challenge $u$, put $c=\chi(u)$. We give the code without
+computing $c$. Choose a uniform row $j$, a uniform bit $b$,
+a uniform bit $d$ and $v$ uniform in $H$. The following
+table describes which cell to use and the change to $b$ when
+printing the second endpoint. Print the two actual vertex
+names at those addresses.
+\[
+ \begin{array}{c|c|c}
+  \text{layers}& t & \text{change to the bit}\\\hline
+   0,1 & g^d v      & 1\xx d\\
+   1,2 & u g^d v    & d\\
+   2,0 & g^d v      & 1
+ \end{array}
+\]
+Every row of this table samples a uniform cell. On the middle
+row $\chi(t)=c\xx d$, so $c\xx h(t)=d$ as required.
+The other rows use $h(t)=d$. For a full graph sample choose
+the matching uniformly. With the extra enumeration assumption
+one may instead run once over all indices including the layer
+index. Each edge occurs exactly once. On finite bit tapes one
+can round the integer draws to stretched-small error with full
+support.
+
+For every fixed collision-free $F$ the description construction
+is public and polynomial in $n$ and the group representation
+parameters. Hence any solver successful on the two families
+would give the corresponding success for a fair coset
+challenge. For a random $F$ independent of the challenge
+one may pay its collision probability, or use a fixed good
+table as nonuniform advice under a fixed-parameter hardness
+assumption. The transfer compares the success margins directly,
+with no statistical assumption on the Toffoli walk beyond
+the proved spreading statement.
+\end{proof}
+
+\section{Why a small change is difficult}
+The switch in Theorem~\ref{t:switch} is perfectly balanced.
+There is an elementary reason that adding an inverse-polynomial
+imbalance would be a new result.
+
+\begin{proposition}[Address information]\label{p:addresses}
+Suppose an implementation for the middle matching chooses
+the two actual forward addresses itself, with a distribution
+within variation $\epsilon$ of the required address law
+for each phase. Knowing those addresses gives a phase predictor
+of success at least
+\[
+                   1/2+|\rho|/2-\epsilon .
+\]
+\end{proposition}
+\begin{proof}
+The XOR of the two bits in the addresses is $c\xx h(t)$.
+Take this value or its complement according to the sign of
+$\rho$. Under a uniform cell this has the asserted success
+before the variation error.
+\end{proof}
+
+This is a limitation on a particular type of reduction.
+An efficient map from an independent hard bit to middle
+edges with nonnegligible imbalance cannot simply select
+and record the two correct forward addresses. A transformation
+acting on the \emph{names} without supplying both addresses
+is a different possibility. The group-named example in
+\href{names.pdf}{the companion note} does precisely that
+for a different representation. We have no such construction
+on native Toffoli outputs. The two conditional theorems above
+therefore do not compose to prove B.
+\end{document}

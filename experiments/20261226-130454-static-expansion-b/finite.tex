@@ -1,0 +1,266 @@
+\input{preamble}
+\newcommand{\shorttitle}{Finite evidence on the overlapping positive-Toffoli lists}
+\newcommand{\en}{\mathcal E}
+\newcommand{\mg}{\operatorname{mass}}
+\begin{document}
+\heading{Nine gates with two shared triples}{Exhaustive counting, integer gap certificates and the omitted starts}
+
+Use $n=3,4$ positive Toffolis, $d=n\binom{n-1}{2}$,
+an iid uniform word of nine letters, and rightmost-first
+products on all states. These are deliberately short tests.
+We use two observations
+\[
+  L=(D_1,D_2,A_3),\quad R=(A_1,E_1,E_2),\qquad
+  D_i=A_i B_i,\quad E_i=B_i A_{i+1}.
+\]
+The $A_i$ are single letters. Each $B_i$ is the product
+of three letters. Each observation consists of two disjoint
+four-gate products and a boundary singleton. Join $L,R$
+with weight equal to their number of literal words.
+An ordinary four-gate heat bath on this length would also
+use starts 3 and 4, missing from the two lists.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Quantity&Three wires&Four wires\\
+\midrule
+Literal words&19,683&5,159,780,352\\
+Distinct products&12&15,594,841\\
+Left labels&432&534,347,148\\
+Right labels&432&534,347,148\\
+Incidence edges&3,888&1,507,431,168\\
+Two-list components&12&123,519,291\\
+All-start components&12&74,796,841\\
+Products with multiple all-start components&0&12,388,637\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\status{Finite computation}
+On each two-list component with both sides nontrivial the
+normalized Laplacian gap is above $2^{-3}$ and $2^{-14}$
+respectively. In the four-wire case 72 components lie in
+the last dyadic bin. A second calculation using all six
+starts gives a bound for joint tests on page 6.
+These certificates do not establish an asymptotic inequality
+or hardness assumption at the length in B.
+
+\newpage
+\section{Reconstructing the graph}
+All states of weight zero or one are fixed. Encode a product
+on the remaining states in increasing order using four bits
+for each image index, least significant digit first. The
+active set has size 4 or 11. The table for three-letter
+products stores the multiplicity $m(B)$. For every four-letter
+product $D$ enumerate its possible first letters $a$ with
+weights $m(aD)$, since $a$ is an involution.
+
+The \href{two.cpp}{enumerator} iterates $D_1,D_2,A_3$.
+For every pair of chosen first letters $A_1,A_2$, its
+right label follows from $A_1,E_2=A_2D_2 A_3$ and the
+total product $P$. The multiplicity is
+$m(A_1D_1)m(A_2D_2)$. There is no ambiguity after both
+labels are fixed. Indeed $B_1$ follows from $A_1,D_1$
+and $A_2$ from $B_1,E_1$. Each edge is counted once.
+The analogous reconstruction from either end applies
+to longer lists.
+
+\paragraph{Symmetry reduction.}
+Simultaneously permute all physical wire names. First
+restrict $D_1$ to the least member of each orbit and
+enumerate all $D_2,A_3$. Move every resulting triple to
+the least member of its total-product orbit. Expand by
+the full stabilizer of that total and deduplicate the
+triples. This produces every left label there, since any
+two ways of moving the total to that representative differ
+by a stabilizer. Weight its counts by the total orbit size.
+All counts in the first table use actual words or actual
+labels after restoring this factor.
+
+\paragraph{Independent small replay.}
+\href{replay.py}{Python} uses all physical states, no wire
+symmetry, and literal permutations. At width three it
+recovers every edge and all component counts. At width four
+one can fix a total and recover $D_2=D_1^{-1} P A_3$.
+For the total with code 3334930014790 there are 9,513
+words and 57 two-list components. The largest has 1,219
+vertices. For 3463796001040 the 19,651 words have 86
+two-list components and 39 all-start components.
+
+\newpage
+\section{A one-sided certificate for the normalized gap}
+For a connected weighted graph write $D$ for the degree
+diagonal, $W$ for the symmetric weight matrix and
+$\lambda$ for the second eigenvalue of
+$\id-D^{-1/2}WD^{-1/2}$ in increasing order.
+The threshold $2^{-k}$ can be tested by counting the negative
+eigenvalues of
+\[
+                       B=(D-W)-2^{-k}D.
+\]
+We describe the exact integer verification in
+\href{certificate.hpp}{the certificate code}. Multiply
+by $u=2^{42}$, with smaller powers used on range failure.
+Use a fill order selected by current degree and symmetric
+elimination. For a pivot $p$ and its active column $v$ on
+$t$ remaining neighbors, the Schur correction is $vv^\top/p$.
+Truncate each entry toward zero and subtract an extra $t$
+on each affected diagonal with $v_j\ne0$. All entries of
+the rounding error before this extra subtraction have
+magnitude below one and are supported on the nonzero
+coordinates. By diagonal dominance the perturbation lies
+between $-2t\,\id$ and zero on these coordinates. If a
+pivot vanishes subtract one on its diagonal before using it.
+
+An error in the trailing Schur block is equivalent to exactly
+the same perturbation in the trailing original coordinates.
+Indeed in the congruence eliminating the pivot, a matrix
+supported on that trailing block is unchanged. The same
+holds successively for all earlier pivots. Thus the sign
+count is exact for a matrix between
+$uB-\operatorname{diag}(c)$ and $uB$, with $c_j$ the accumulated
+charges just described. Multiplications and divisions
+use signed 128-bit intermediates with range tests.
+
+One negative and all remaining pivots positive certify
+$\lambda>2^{-k}$. As soon as a second negative pivot is
+present one has
+\[
+           \lambda\le2^{-k}+\max_j c_j/(uD_{jj})
+\]
+by restriction to the two negative directions.
+The recorded upper allowance is rounded up in millionths
+of the threshold. In the original two-list batches it is
+at most three millionths. The size of an eigenvector or
+its numerical residual is never used for these tests.
+
+\newpage
+\section{From the graph to the projections}
+For the unaugmented bipartite graph, normalized adjacency
+has off-diagonal blocks $S,S^\top$. Each entry of $S$
+is its edge mass divided by the geometric mean of the
+endpoint masses. Constants give the top singular value
+one. The maximal correlation $\rho$ of the two observations
+on a component is the next singular value, or zero when
+one side is trivial. On a component with both sides
+nontrivial, $1-\rho=\lambda$. Thus the dyadic bin $k\ge1$
+means
+\[
+                   2^{-k}<\lambda
+                 \le 2^{1-k}(1+\text{recorded allowance}).
+\]
+Bin zero is reserved for trivial sides. On the independently
+replayed 1,219-vertex graph, exact rational elimination
+confirms one negative at $k=14$ and two or more at $k=13$.
+The largest pivot numerator among the two checks has 8,503
+bits. On three wires the same exact check at $k=3$ covered
+all twelve components.
+
+Let $P_L,P_R$ be the projections onto the two observations.
+On each component, for any centered $f$,
+\[
+ \langle f,(\id-P_L)f\rangle+
+ \langle f,(\id-P_R)f\rangle\ge(1-\rho)\|f\|^2.
+\]
+To see this use $a=P_L f,b=P_R f$. Then
+$\|a+b\|^2\le(1+\rho)(\|a\|^2+\|b\|^2)$
+and $\langle f,a+b\rangle=\|a\|^2+\|b\|^2$.
+Each projection averages two disjoint refills, so the sum
+of its individual window energies bounds its projection
+energy from above. This proves an inequality on literal
+words including their correct multiplicities.
+
+\paragraph{Why the other two starts matter.}
+In the four-wire tally, just 261,468,840 words belong to
+two-list components that stay intact when both missing
+starts are added. The other 4,898,311,512 words are in
+components that merge. The length-nine calculation therefore
+cannot identify the two graphs with one another.
+
+\newpage
+\section{Adding the two missing starts}
+At fixed total product group literal words by their five
+exterior letters for each missing start separately. These
+are exactly the four-slot refill fibers by cancellation.
+The \href{all_starts.hpp}{first computation} checks sizes
+against the independent four-product table. At width four
+it checks 10,319,560,704 word-window occurrences, including
+the orbit factors. There are 3,320,911,872 distinct fibers
+across the two starts.
+
+For a function $g$ constant on the old components, the
+two energies on a new component of mass $W_0$ sum to
+$W_0^{-1}\sum_{a<b} c_{ab}(g_a-g_b)^2$. A fiber with $m_a$
+words in part $a$ contributes $m_a m_b/\sum_i m_i$ to
+$c_{ab}$. Use shortest path lengths with edge length
+$1/c_{ab}$. The weighted pair expression for variance
+and Cauchy--Schwarz give inverse gap at most
+\[
+           W_0^{-1}\sum_{a<b}m(a)m(b)\operatorname{dist}(a,b),
+\]
+where $m(a)$ counts all words in part $a$. Rounding
+capacities down and lengths up at scale $2^{32}$ certified
+an upper bound $2^{14}$ at width four. There are at most
+103 old parts in a merged component.
+
+\paragraph{A sharper comparison avoiding multiplication of losses.}
+Retain the original bipartite graph. In each omitted
+fiber order its literal words by left label and connect
+successive words through their left vertices when they
+belong to different old components. Retain at most the first
+16 such edges per unordered pair of old components at a
+fixed total. The \href{augmented.hpp}{second computation}
+uses unit weights for these links. Every joining pair still
+has a witness and a path through a fiber visits every old
+part it meets. Thus the components are exactly the merged ones.
+Each literal word is charged at most two path edges in each
+omitted start. When there is only one part no link is needed.
+The normalized graph gap including the links is above
+$2^{-16}$ at width four by the same directed elimination,
+using the augmented degree. One-sided old graphs handled
+separately are stars and require no elimination.
+
+\newpage
+\section{All-start estimate for joint tests}
+Fix a merged component of size $m$. Let
+$a=P_L f,b=P_R f$ and write $E_L,E_R$ for the two projection
+energies. Let $E_m$ be the sum of omitted window energies,
+and $D_f$ the sum of all six individual energies.
+The original edges on the lifted values $(a,b)$ contribute
+at most $2m(E_L+E_R)$ to the squared edge differences.
+On each added path subtract the fiber mean of $a$.
+The degree-two bound charges at most four times the fiber
+sum of squares about this mean. Therefore all added edges
+contribute at most $4m E_m(a)$, where
+$E_m(a)\le 2E_m(f)+4E_L$. The total is at most $18mD_f$.
+
+For any constant $c$, the original degree-weighted sum
+of squares of the two lifts about $c$ dominates
+$m(\Var a+\Var b)=m(2\Var f-E_L-E_R)$.
+The augmented degrees only increase this lower bound.
+Taking the best constant for the augmented graph gives
+\[
+                \Var f\le(9\cdot2^{16}+1/2)D_f.
+\]
+For the average nonlazy refill $R$ this gives inverse gap
+$B_0=6(9\cdot2^{16}+1/2)$. The estimate is valid on every
+merged component, even at a rare product.
+
+\paragraph{Application to the drift calculation.}
+Use the \href{drift.pdf}{joint-test notation} at these
+finite dimensions. Since $R$ is a positive semidefinite
+average of projections, from any literal initial word
+the response of any $[0,1]$ test after $l$ nonlazy steps
+is within $\sqrt m\, e^{-l/B_0}$ of its component mean.
+This follows by evaluation of the centered $L^2$ estimate
+at a single atom. Both fixed programs preserve the original
+component. Telescoping their responses as on
+\href[page=7]{drift.pdf}{page 7 of the drift proof} gives
+\[
+                  A_s\le 2lD_{s+l}
+                       +2\sqrt{1{,}822{,}476}\,e^{-l/B_0}.
+\]
+This is a finite inequality. The constant here is too large
+to support a conclusion at a cubic clock for nine positions.
+\end{document}

@@ -1,0 +1,218 @@
+\input{preamble}
+\newcommand{\shorttitle}{The effect of independent class samplers}
+\newcommand{\cl}[2]{\href[page=#1]{classes.pdf}{#2}}
+\newcommand{\CL}{\mathsf{Class}}
+\newcommand{\D}{\mathcal D}
+\begin{document}
+\heading{When independence prevents a transfer}{An oracle lower bound and a quantitative obstruction for the physical tapes}
+
+\status{Result for review}
+The \cl{2}{two-class problem} can be exponentially hard with
+public class samplers in an oracle model. This justifies that
+premise against generic uses of these samplers. It also shows
+why an unrelated hard class problem by itself is insufficient in
+the same model.
+
+Let $D_0,D_1$ be any fixed ordinary samplers with equal tape
+length $t=\poly(n)\ge n$. Let $\Delta$ be the variation distance
+of their uniform-tape laws. Take independently a balanced hidden
+partition of the $n$-bit strings with public representatives, and
+an oracle $J$ that enumerates the class of any point bijectively.
+Use $E_a,l_a$ as in the \cl{3}{matching equation}, with
+$h_a(E_a(w,y))=\chi(y)\oplus l_a(w,y)$. Define subprobabilities
+\[
+          \nu_a(z)=2^{-t}\#\{r:D_a(r)=z,\ h_a(r)=0\}.
+\]
+\boxnote{For almost every choice of oracle, eventually at every
+width, simultaneously for all polynomial-size nonuniform oracle
+encodings,
+\[
+                 \sum_z|\nu_0(z)-\nu_1(z)|
+                      \ \ge\ \Delta-2^{-\Omega(n)} .
+\]
+An unused $n$-bit field, when present, attains $\Delta$ simply
+by selecting on its class. Thus even a nearly optimal encoding
+typically gains at most an exponentially small additive amount
+from an independent random partition.}
+
+The bound also permits any one fixed oracle independent of the
+class data, including the optimal decision table for the two
+ordinary samplers. It does not apply when the sampler itself
+depends on the partition, as it does in the \cl{5}{positive example}.
+No unrelativized lower bound for Boolean circuits follows.
+
+\newpage
+\section{A generic public sampling problem}
+Put $N=2^n$. Give two fixed distinct names $p_0,p_1$ opposite
+colors, in that order. Draw a uniformly random balanced coloring
+$\chi$ subject to these choices. Conditional on it draw, independently
+for each $x$, a uniformly random bijection $J(x,\cdot)$ from
+$\bits^{n-1}$ onto the color class of $x$. Make the choices
+independent across widths. All algorithms may ask for complete
+row values, access other widths, and use an additional fixed
+oracle independent of these choices. Count input and output wires
+in the circuit budget. No assumptions on the time for a table
+lookup inside the oracle are needed.
+
+\begin{lemma}\label{lower}
+With probability one, eventually for each $n$ there is no
+deterministic circuit of size at most $S=\lfloor N^{1/20}\rfloor$
+correct on every $x$.
+\end{lemma}
+\begin{proof}
+Fix the circuit and condition on all the other widths and the extra
+oracle. Run $L=\lfloor N^{1/4}\rfloor$ trials on fresh names.
+After each trial expose to the analyst the colors of the target
+and every name queried as a row or returned as a reply, and the
+row entries used. The circuit itself need not receive these
+additional colors. The unexposed colors remain uniform with
+fixed counts. Indeed each exposed response is from the color of
+its row and the probability of given distinct replies in a row
+depends only on their number, since each class has size $N/2$.
+All unseen slots in a row use the remaining members without
+replacement. Past correctness events are decided by the exposed data.
+
+Choose as target the least as yet unseen name, and evaluate the
+circuit anew. Throughout the trials at most
+$B=2+L(2S+1)$ names can be exposed. Within this trial compare
+the actual answers to the following process.
+Assign the fresh target and each newly requested row name an
+independent fair color when first needed, unless its color has
+already been assigned. At a previously unqueried slot, return a
+uniform name not yet touched and give it the row color. Reuse
+the answer to a repeated query. Previously revealed slots
+always retain their answers.
+\newpage
+The target color in this comparison process is independent of the
+visible transcript. No reply at a fresh slot has identified the
+target with an old name. The choices of new names do not use
+the hidden colors. Previously fixed data and the other oracles
+are independent of this fair bit.
+
+The conditional actual probability for any newly assigned name
+to have color one differs from $1/2$ by at most $B/(N-B)$ when
+the name is chosen by the circuit or is the target. For a fresh
+slot in a row, the probability of touching an already assigned
+name is at most $B/(N/2-B)$. Conditional on a new name it is
+uniform over the unused names by symmetry, and takes the row
+color. These estimates apply successively even to adaptive
+queries. Thus the conditional success in a trial is at most
+\[
+       \frac12 + \frac{(2S+1)B}{N/2-B}<\frac35
+\]
+eventually. Given all prior exposures this bound remains valid.
+The probability of correctness everywhere for this circuit is at
+most $(3/5)^L$.
+
+Use a conventional explicit encoding with $2^{O(S^2)}$ possible
+circuits of size at most $S$, including advice and oracle
+wiring. The union bound $2^{O(S^2)}(3/5)^L$ is summable in $n$.
+This proves the claim without any dependence assumption on the
+events for different circuit sizes.
+\end{proof}
+
+\begin{corollary}\label{rand}
+At almost every oracle, eventually no randomized oracle circuit
+of size at most $N^{1/100}$ attains success
+$1/2+N^{-1/100}$ at every input. Nor can an average predictor
+have excess $2N^{-1/100}$.
+\end{corollary}
+\begin{proof}
+Independent repetitions and majority with $O(nN^{2/100})$ trials
+would give error below $1/(2N)$ on each input. A common fixing of
+all coins would be correct on all inputs and fit the previous
+size bound. The \cl{2}{centering argument} gives the average
+conclusion for polynomial sizes. For sizes at the precise cutoff
+use the same proof with twice the circuit bound before repetition,
+which still fits $S$.
+\end{proof}
+
+\newpage
+\section{The cost of a sampler-independent encoding}
+Fix the extra oracle to contain one bit $f(z)\in\{-1,1\}$ with
+sign matching the difference between the two sampler
+probabilities, ties arbitrary. In particular
+$\E f(D_0)-\E f(D_1)=2\Delta$.
+This table is independent of all the class data.
+
+Suppose a polynomial-size pair $E_a,l_a$ is chosen even
+\emph{after} seeing the class oracle. For each label put
+\[
+ b_a=\E_{w,y}
+     (-1)^{\chi(y)+l_a(w,y)} f(D_a(E_a(w,y))).
+\]
+On a uniform class challenge $y$, sampling $w$ and returning
+$(-1)^{l_a(w,y)} f(D_a(E_a(w,y)))$ with the better fixed
+orientation predicts the requested sign with excess $|b_a|/2$.
+The uniform lower bound over circuits in Corollary~\ref{rand}
+applies, including all the nonuniform choices of $E_a,l_a$.
+Thus $|b_a|\le4N^{-1/100}$. Because each $E_a$ is bijective,
+\[
+ \sum_z f(z)(\nu_0(z)-\nu_1(z))
+       =\Delta+\frac{b_0-b_1}{2}
+       \ge\Delta-4N^{-1/100}.
+\]
+This proves the asserted lower bound. If a separate uniform
+$n$-bit field is unused, take $y$ equal to it and $l_a=0$.
+Then $\nu_a$ is half the original law, giving equality at $\Delta$.
+
+\paragraph{Consequences for full code.}
+The \cl{3}{explicit family} for the benchmark has oracle circuits
+of polynomial size. The reduction from reading their code is
+valid with the shared oracle, since it simply constructs ordinary
+descriptions that contain $J$ gates. Hence those public decisions
+are hard in this model. Meanwhile, for the two fixed physical
+samplers the extra oracle gives the full statistical gap. This
+distinction is independent of the previous
+\pnote{8}{separation for ordinary two-to-one testing}.
+
+A reduction transferring arbitrary two-class hardness to B
+that remained valid with all shared oracles would therefore give
+statistical B for the physical walk. The same holds for any
+transfer requiring the matching defect to be stretched-small.
+The obstruction concerns independence. A theorem using additional
+structure of the ordinary coding of the partition need not apply
+to the random oracle.
+
+\newpage
+\section{Why statistical B would have a strong consequence}
+This page recalls the \href[page=4]{../20261225-082050-worst-case-b/oracle.pdf}{common suffix argument}
+with the original full-list distance. Use the actual Toffoli walk
+of \pr{2}{the public-code note} and its parameters.
+Let $P_x=K^T(x,\cdot)$ and $Q_{x,i}=(R_i K^T)(x,\cdot)$.
+If $X$ is iid uniform, $I$ uniform independent and $X'$ is
+a redraw at $I$, then $Q_{X,I}=Q_{X',I}$ and
+$(I,X')$ has the same law as $(I,X)$. Therefore the ideal
+original gap in variation $\Delta_{\rm ideal}$ satisfies
+\[
+      \E_{I,X,X'}\TV(P_X,P_{X'})\le 2\Delta_{\rm ideal}.
+\]
+The two $2^{-n^2}$ binary sampling errors affect the ideal
+comparison only additively. For any one prescribed four-letter
+edit $u\to v$ in a prefix of $m$ letters, conditioning on that
+prefix, mark and replacement costs at most $(M-3)d^{m+4}$,
+where $d=n\binom{n-1}2$ is the gate count. The common suffix
+remains uniform. For that suffix $S$ we get
+\[
+   \E_S\TV(P_{uS},P_{vS})
+          \le 2(M-3)d^{m+4}\Delta_{\rm ideal}.
+\]
+
+Under the project's \compiler, a Boolean circuit of size $j$
+and zero have common encodings of length $m=\poly(j)$, and for
+unsatisfiable inputs there is a path of $2^{\poly(j)}$ edits
+between them, independent of the added suffix. At a sufficiently
+large polynomial physical width, a stretched-small statistical
+gap times the prefix cost times this path length is below one.
+The triangle inequality then gives some suffix with overlapping
+terminal supports. Guess the suffix and the two polynomial
+histories meeting there. Local verification uses at most 24
+wires per comparison. For a satisfiable circuit the two padded
+permutations differ, since the common suffix is cancellable,
+so such a certificate is impossible. Thus this would give
+$\mathsf{NP}=\mathsf{coNP}$ under the stated compiler input.
+
+All the samplers and certificates in this last argument are
+ordinary computations. No collapse for an oracle complexity
+class is being asserted.
+\end{document}

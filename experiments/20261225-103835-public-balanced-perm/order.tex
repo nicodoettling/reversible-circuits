@@ -1,0 +1,333 @@
+\input{preamble}
+\newcommand{\shorttitle}{Hiding the order of public enumerations}
+\newcommand{\ssz}[2]{\href{https://opencryptology.org/2025/486/versions/20250716T143701Z.pdf\#page=#1}{#2}}
+\newcommand{\DI}{\mathsf{DI}}
+\newcommand{\OR}{\mathsf{Order}}
+\newcommand{\RE}{\mathcal R}
+\newcommand{\Test}{\mathcal D}
+\newcommand{\UP}{\mathsf{UP}}
+\newcommand{\Comp}{\mathsf{Release}}
+\newcommand{\IDX}{\mathsf{Index}}
+\newcommand{\RefProg}{\mathsf{Ref}}
+\newcommand{\Eval}{\mathsf{Eval}}
+\newcommand{\key}{\mathsf{Key}}
+\begin{document}
+\heading{Randomizing a worst-case public program}{What permutable PRPs buy for balanced Disjoint Images}
+
+Fix two small injective circuits $F_0,F_1$ enumerating
+complementary halves of the original tape universe. The first
+half must have the exact physical sign counts. Given an
+injective $G$ with image one of the halves, decide its index
+$i$. Write $G=F_i\circ\Gamma$ as functions. The circuit $G$
+can have arbitrary syntax. The unique change of order
+$\Gamma$ is \emph{not supplied}.
+
+\boxnote{Suppose $\Gamma$ can be built from neighboring swaps
+with small forward circuits for its prefixes. Then under the
+specified quantitative hypotheses a test of the two random
+public programs
+\[
+           \Comp(F_0\circ\Pi_K),\qquad \Comp(F_1\circ\Pi_K)
+\]
+with gap $\beta$ gives a solver on \emph{every} such $G$ with
+success $1/2+\beta/4$ up to stated errors. The solver forms
+$\Comp(G\circ\Pi_K)$. It need not find $\Gamma$, a swap, a
+prefix circuit or an inverse.}
+
+Here $\Pi_K$ is one random permutation from an output-permutable
+family, and $\Comp$ is an exact release of an executable
+Boolean program. We spell out the dependence on iO. The
+reverse implication from worst-case hardness can invoke
+the project's iO theorem after deriving B. The forward
+implication from hardness of the two random programs to B
+needs only correctness, with no hiding guarantee for $\Comp$.
+
+\status{Significance}
+This is a worst-case to average-case reduction over the
+\emph{code of the third enumerator}, for each fixed partition.
+It leaves the choice of a hard balanced partition open.
+It also explains which technical part of the old analogy
+with decomposability can be implemented exactly.
+
+\newpage
+\section{Which worst-case inputs?}
+Use the \href[page=2]{images.pdf}{exact problem on physical tapes}.
+At even $n\ge26$ take $M=2n^4+5$, $T=M^3$, iid positive
+Toffolis with rightmost-first products, uniform nonwrapping
+mark on four slots, initial compulsory same-product redraw at
+label one, and $T$ independent attempts with half holds and
+otherwise fresh uniform locations and uniform redraws including
+self. Both full lists and the mark are public. Use the fixed
+binary tape and sign $(-1)^{a+e_1e_2}$ on $s=n^b+3$ bits.
+Let $m=s-1$ and $N=2^m$. At each width fix two polynomial-size
+enumerations $F_i:\bits^m\to\bits^s$. Their ranges are
+complementary, with zero signed image sums for $F_0$ at every
+record. The circuits are fixed public data. If they require
+nonuniform advice, the average samplers below are nonuniform too.
+
+\paragraph{Decision $\OR(F)$.}
+Given $G:\bits^m\to\bits^s$ as in the
+\href{images.pdf}{complementary Disjoint Images problem},
+decide which image is enumerated. Require that there exist
+small ordinary circuits computing permutations
+\[
+     \Gamma_0=\id,\quad \Gamma_1,\ldots,\Gamma_L=\Gamma,
+       \qquad G=F_i\circ\Gamma,\qquad
+       \Gamma_{j+1}=\Gamma_j\circ\tau_j ,
+\]
+where $\tau_j$ is the identity or a neighboring swap of
+integer positions modulo $N$. The exponents in
+$|G|,\max_j|\Gamma_j|\le n^d$ and $L\le2^{n^d}$ are fixed
+before the solver budget. These requirements constrain the
+functions, not the implementation. No uniformity of the
+list of prefixes is required.
+
+For comparison \ssz{54}{Shmueli and Zhandry, July 2025,
+Definition 38} requires small inverse circuits as well.
+The version here only uses forward circuits. In particular
+each of their nonuniform decompositions with the appropriate
+length and size bounds suffices. We make no assertion that
+every efficient permutation admits either decomposition.
+Use \pr{3}{the project's worst-case quantifiers}, with
+a common positive stretched exponent. All costs are in
+$n$, hence polynomial in the actual number of wires.
+
+\newpage
+\section{The assumptions used in each direction}
+\paragraph{An average comparison $\RefProg(F)$.}
+Sample a key $K$ and release an ordinary executable Boolean
+circuit for $F_i\circ\Pi_K$, using common public sizes for
+both cases. Give the complete code and $F_0,F_1$ to the
+test. Hardness means absolute gap at most $2^{-n^\gamma}$
+at every polynomial test budget for some $\gamma>0$
+eventually at each even width. The outputs in the two cases
+always have the indicated images, for every choice of coins.
+The actual quantitative compiler of \compiler\ is one
+possible release algorithm. Its exact functionality can be
+specified before assuming B.
+
+\begin{proposition}\label{easy}
+$\RefProg(F)$ hard implies the full public balanced lower bound
+and B. If the indexing permutations $\Pi_K$ themselves have
+forward decompositions within some fixed polynomial size
+and exponential length bounds, then $\OR(F)$ is hard too.
+\end{proposition}
+\begin{proof}
+A uniform margin $\tau$ on every relevant worst-case instance
+gives gap $2\tau$ between the average cases. The
+\href[page=2]{images.pdf}{two-branch circuit} for the full
+balanced decision uses $F_0$ on one branch and the released
+$G$ on the other. The reduction from B follows by the
+\pnote{4}{one-call theorem}. These arguments require only
+exact correctness of the release and the indexing permutation.
+\end{proof}
+
+\paragraph{Additional assumptions used in the converse.}
+Take the bounds $d$ for the worst-case premise.
+Require equal-function release gap and output-permuted key gap
+at most $e=2^{-n^{d+2}}$ at all relevant polynomial budgets,
+including polynomial advice. Use an overall common polynomial
+layout big enough for all composition programs on pages 4--5.
+The parameters may be increased by a fixed polynomial before
+the solver budget is chosen. We only require security for
+the $m$-bit domain at those parameters.
+
+If $\OR(F)$ is hard, then B already follows by restriction
+and the one-call theorem. Subject to the project path and
+compiler inputs this supplies the release comparison at
+the required precision. The permuted-key property is a
+separate hypothesis. We do not assume the project's ordinary
+polynomial-size B bound automatically supplies all stronger
+time-security assumptions in the external construction.
+
+\newpage
+\section{The only key transition needed}
+Use \ssz{53}{Shmueli and Zhandry, Definition 37}, in the
+classical nonuniform quantitative form just stated and only for
+neighboring swaps. For a fixed neighboring swap $\tau$ there
+are transformed keys $\key(K,\tau,c)$ with forward evaluation
+\[
+ \Eval(\key(K,\tau,c),x)=
+   \begin{cases}
+     \Pi_K(x),&c=0,\\
+     \tau(\Pi_K(x)),&c=1 .
+   \end{cases}
+\]
+The two distributions of \emph{the transformed key itself}
+must have acceptance gap at most $e$. A game success excess
+of $\delta$ corresponds to acceptance gap $2\delta$, allowing
+both orientations. We have specified the bound on gap.
+The usual definition provides inverse evaluation too.
+The two distributions are required only for a swap fixed
+independently of the fresh key, which can be chosen by advice.
+
+\begin{lemma}\label{step}
+For a fixed $G$ of index $i$ and any test, the gap between
+releases of $G\circ\Pi_K$ and $F_i\circ\Pi_K$ is at most
+\[
+                             E=(3L+2)e.
+\]
+\end{lemma}
+\begin{proof}
+At step $j$ consider the ordinary program
+$x\mapsto F_i(\Gamma_j(\Pi_K(x)))$.
+Use the transformed key for $\tau_j$ with bit zero in place
+of $\Pi_K$. This is an equal-function release change, of cost
+at most $e$ even after averaging over keys. Switch the bit to
+one, at cost at most $e$, since a test of a transformed key
+can construct the rest of the circuit, release and test it.
+Restore ordinary evaluation with $\Gamma_{j+1}$ after the
+indexing permutation. This equality holds at every input
+and the cost is at most $e$. Identity steps need no key switch.
+The endpoint descriptions cost at most two further equivalent
+releases. All auxiliary data in any single step are fixed
+polynomial-size strings independently of the fresh keys.
+Nonuniformity makes the bounds uniform over these choices.
+The triangle inequality gives the result.
+\end{proof}
+This is the forward-only use of the method of
+\ssz{57}{Lemma 40}. We include the full short proof to specify
+where the exponentially many costs are paid.
+
+
+\newpage
+\section{A worst-case solver from the reference test}
+\begin{theorem}\label{main}
+For every test separating the two reference program
+distributions with gap $\beta$, there is a randomized solver
+for $\OR(F)$ with success at least
+\[
+                         1/2+\beta/4-E/2
+\]
+on every promised input, under the assumptions of
+Lemma~\ref{step}. It uses one call to the test and one
+ordinary release. Thus $\OR(F)$ hard implies $\RefProg(F)$ hard
+for the indicated parameters. With decomposability of the
+actual indexing family, Proposition~\ref{easy} gives the
+other direction, allowing larger description bounds.
+\end{theorem}
+\begin{proof}
+Orient the test to have mean $q_i$ on reference $i$, with
+$q_1-q_0=\beta\ge0$. On $G$ half the time run the test
+on the release of $G\circ\Pi_K$. Otherwise choose a random
+reference index, sample its program and complement the test.
+In case $i$ the output-one probability lies within $E/2$
+of
+\[
+                  1/2+(q_i-(q_0+q_1)/2)/2.
+\]
+Use that bit as the answer. No estimate of $\beta$ is needed.
+Since $E\le(3\cdot2^{n^d}+2)2^{-n^{d+2}}$ the reduction
+preserves the required stretched precision after decreasing
+the exponent.
+\end{proof}
+
+There is an ordering to this equivalence. Given an existential
+hardness bound $d$ for $\OR(F)$, choose the large release and
+key parameters for this $d$. In the reverse implication the
+new worst-case size exponent can accommodate all outputs of
+those parameters and the decompositions of their indexing
+permutations. No claim is made about equality at a fixed
+literal size cutoff.
+
+\paragraph{Exact scope of the published result.}
+\ssz{57}{Theorem 39} addresses output-permutable PRPs from
+subexponentially secure iO and one-way functions. Here the
+transformed keys, their quantitative precision for the chosen
+domain, and optional decompositions of the indexing family
+are stated directly. No new instantiation is claimed from
+that external theorem. In particular, hiding a relabeling
+does not by itself hide the choice of a half-image.
+
+\newpage
+\section{Two applications of the reindexing condition}
+\paragraph{One hidden translation.}
+For the \href[page=4]{paths.pdf}{two-move presentation},
+suppose the target has hidden coordinates $(i,w)$. The
+unknown enumeration is $G_y(v)=F_i(v\oplus w)$.
+Its relative order is an involution with a linear-size
+circuit even when the solver knows no way to compute $w$.
+Thus the theorem applies under the presentation's balance
+condition. In this example a random XOR translation already
+randomizes the within-half target exactly. The more general
+theorem permits arbitrary syntax for $G$ and longer sequences.
+
+\paragraph{Two paired orders on a genuine idle bit.}
+Put one unused tape coordinate aside. Let $\widehat F_i$ be
+fixed complementary enumerations on the remaining universe
+with the first one balanced. Include the unused bit $d$
+in the output to define $F_i(d,x)=(d,\widehat F_i(x))$,
+up to the fixed position of this bit. Both halves remain
+complementary and the zero counts are doubled.
+Require that a public $G$ implements
+\[
+       G(0,x)=(0,\widehat F_i(\Lambda x)),\qquad
+       G(1,x)=(1,\widehat F_i(\Lambda^{-1}x))
+\]
+for some permutation $\Lambda$ having small forward and
+inverse circuits. Neither those circuits nor $i$ have to be
+given. The order used here is always decomposable, since
+\[
+       \Gamma(d,x)=
+        \begin{cases}(0,\Lambda x),&d=0,\\
+                      (1,\Lambda^{-1}x),&d=1\end{cases}
+           =J\circ A(d,x)
+\]
+where $J$ flips $d$ and $A$ interchanges $(0,x)$ with
+$(1,\Lambda x)$ for every $x$. Both $J$ and $A$ are small
+involutions. All inputs are used. This requires the indicated
+two branches of $G$ to be available together. From an
+arbitrary single enumeration no such second branch is assumed.
+
+For completeness, to decompose any involution apply its
+disjoint swaps one by one in order of increasing larger
+endpoint. At threshold $h$ apply the involution exactly
+when both arguments of the pair are at most $h$. This gives
+small prefixes in both directions. Each swap $(a,b)$ with
+$a<b$ expands by moving from $a$ to $b$ through neighbors
+and back to $a$ except for the last swap. Every partial
+string is a product of at most two cyclic interval shifts.
+This gives $O(N^2)$ elementary steps of small prefix size.
+
+\newpage
+\section{When the unknown order is arbitrary}
+Dropping injectivity of the intermediate released program
+permits another statement. Suppose $G=F_i\Lambda$ with small
+$\Lambda,\Lambda^{-1}$ and no supplied complementary branch.
+Define the program on an extra \emph{input} bit
+\[
+    B_G(0,x)=(0,G(x)),\qquad
+    B_G(1,x)=(1,0^s).
+\]
+Use the analogous two reference programs $B_{F_i}$ and index
+them on the expanded domain. With $\Gamma$ from page 6,
+$B_G=B_{F_i}\circ\Gamma$. Thus the proof of Lemma~\ref{step}
+applies exactly. A gap $\beta$ on these random reference
+descriptions gives the same worst-case solver on the
+arbitrary-order problem. The whole code is public.
+
+In reverse, indistinguishability of these two released
+reference programs implies B directly under exact correctness.
+Evaluate on a uniform input. Half the time the flag is zero
+and the value is uniform in the indicated half. On that
+branch use the signed physical acceptance test. On the other
+branch use an independent coin. By the
+\href[page=3]{images.pdf}{sign calculation} a B gap $\beta$
+gives a reference acceptance gap at least
+$\beta/4-2^{-n^2}/2$. There is no need to find a preimage of
+a chosen flag. This variant does not give the strict
+two-to-one promise via the two-branch construction because
+half the inputs share one output.
+
+\paragraph{What remains open.}
+The original $\OR(F)$ theorem needs an independently hard
+fixed partition, as well as an order hypothesis. It is
+compatible with the picture in which a modest class of
+reorderings suffices. The two-move example already fits inside
+the involutions. The theorem does not prove that the fixed
+partition exists with the physical count property and hardness
+in ordinary circuits. Nor does it replace a general-purpose
+obfuscator by an output-permutable key alone. These dependencies
+are why the reduction should be used to analyze the public
+interface, not as a proof of B from the existence of PRPs.
+\end{document}

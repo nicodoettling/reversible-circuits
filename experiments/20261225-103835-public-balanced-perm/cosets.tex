@@ -1,0 +1,173 @@
+\input{preamble}
+\newcommand{\shorttitle}{A sufficient premise for length-preserving loss}
+\newcommand{\CC}{\mathsf{Coset}}
+\newcommand{\LL}{\mathsf{Small}}
+\begin{document}
+\heading{Why consider permutation versus a small image?}{A reduction from a membership problem with no walk in its definition}
+
+The \pr{5}{fixed-image theorem} used hardness of deciding
+whether a length-preserving circuit is a permutation or has
+image size at most $2^k$. This note gives a sufficient independent
+premise on encoded vector spaces, including a classical generic
+lower bound. It addresses only the cost of publishing the code
+after sample indistinguishability has been justified.
+
+\paragraph{Public data.}
+Let $s>k\ge1$, $d=s-k$. Use the group of an $s$-dimensional
+binary vector space written additively, with exactly one
+$s$-bit name for each point. A public circuit adds named points.
+The names $h_1,\ldots,h_k,b_1,\ldots,b_d$ of a basis and the
+origin are public. Put $H=\langle h_1,\ldots,h_k\rangle$.
+No efficient algorithm for decoding arbitrary coordinates is
+required. Vectors are named by strings, not necessarily by
+their binary coordinates.
+
+\paragraph{Decision $\CC_i$.}
+An input is the name of a point promised in $H$ or in $H+b_i$.
+Decide which. Require worst-case hardness at a common positive
+stretched exponent for \emph{each} $i$ at each large length.
+The index can be hardwired by the solver. Hardness for just
+one unspecified direction would be insufficient for the proof.
+A unique coefficient list certifies each side under the promise.
+
+\paragraph{Decision $\LL_{s,k}$.}
+Given an ordinary Boolean circuit $A$ from $s$ bits to $s$ bits,
+decide permutation versus image size at most $2^k$. All gates
+are public. Both decisions use polynomially related parameters
+and the nonuniform quantitative model of
+\pr{3}{the public-code note}.
+
+This is a special binary version of the general idea of using
+subgroup membership to get loss, also studied by
+\href{https://ink.library.smu.edu.sg/sis_research/9186/}{Xue et al.}
+No theorem from that construction is required. In particular
+the strong encoding and simultaneous direction assumptions
+here are additional hypotheses.
+
+\newpage
+\section{The reduction}
+\begin{theorem}
+A solver for $\LL_{s,k}$ with success $1/2+\epsilon$ on
+every promised description at the size needed below gives,
+for at least one $i$, a solver for $\CC_i$ with success
+at least $1/2+\epsilon/(2d)$ on every input. The constructed
+small images have exactly $2^k$ points and equal multiplicities.
+\end{theorem}
+\begin{proof}
+For points $v_1,\ldots,v_d$, give the solver the full code of
+\[
+           A(u,x)=\sum_{j=1}^k u_j h_j+
+                   \sum_{i=1}^d x_i v_i,
+      \qquad u\in\bits^k,\quad x\in\bits^d .
+\]
+If $v_i\in H+b_i$ for every $i$ the columns are a basis and
+this is a permutation of all $s$-bit names. If $v_i\in H$ for
+every $i$, the image is $H$ and each point has $2^d$ preimages.
+The program needs $O(s)$ additions and multiplexers on names,
+hence polynomial size when addition has polynomial size.
+
+Start with independent uniform $v_i$ in $H$, then replace
+them in order by independent uniform elements of $H+b_i$.
+The total change of mean YES acceptance is at least $2\epsilon$.
+Some single change contributes at least $2\epsilon/d$. Fix its
+index as advice. Other columns are samplable using the basis.
+Intermediate codes may be off promise, but their acceptance
+probabilities are well defined.
+
+For a worst-case challenge $z$ in the two indicated cosets
+add a fresh uniform element of $H$ to make the column uniform
+in its coset. The acceptance gap is at least $2\epsilon/d$.
+As reference, draw this column instead uniformly in a random
+one of the two cosets. Use the actual acceptance half the
+time and complement the reference acceptance otherwise.
+The resulting success is at least $1/2+\epsilon/(2d)$ on
+every input.
+\end{proof}
+At $s=n^b+3$, $k=\lfloor n^\alpha\rfloor$ the loss is
+polynomial. This supplies the length-preserving premise of
+the fixed-image theorem under $\CC_i$ hardness, with a decrease
+in the stretched exponent.
+
+\newpage
+\section{A generic test of the premise}
+Let $k$ grow at least as a fixed positive power of $s$.
+Choose a uniform independent naming bijection from the binary
+vector space to $s$-bit strings conditional on the displayed
+basis names and origin. Give the circuit and solver the same
+addition oracle. Other lengths use independent tables. There
+may also be an arbitrary fixed independent oracle.
+
+\begin{proposition}
+Almost surely, eventually for every $i$, no randomized classical
+oracle circuit of size at most $2^{k/100}$ attains success
+$1/2+2^{-k/100}$ on every promised $\CC_i$ input.
+\end{proposition}
+\begin{proof}
+Fix $i$ and a deterministic circuit of size
+$S=\lfloor2^{k/20}\rfloor$. Use $L=\lfloor 2^{k/4}\rfloor$
+trials. Reveal to the proof all used names and coordinates after
+each trial, including the challenge coordinate. The exposed
+partial table leaves a uniform bijection on unused points
+because every previous query is determined by the exposures.
+The total number of exposed names, including the basis and
+the names of both inputs of an addition, is at most
+$B=s+1+(3S+1)L$.
+
+In each trial sample a fresh fair coset bit and a point of that
+coset uniformly, using its actual name as input. Use the same
+idea as in the \href{group.pdf}{two-orbit proof}, now with
+formal affine expressions. In the ideal trial start with all
+old names represented by constants. The new challenge name
+is uniform unused and represents a fresh variable $Z_0$ with
+coordinate in the chosen coset. When a new name is supplied
+by the circuit without a prior assignment, give it its own
+variable $Z_j$ with independent uniform coordinate in the
+whole space. For addition, add the two formal expressions.
+If the resulting expression already has a name, use it.
+Otherwise assign a uniform unused name. Expressions include
+a binary vector constant and a binary coefficient for each
+fresh variable. Only equality of these formal data determines
+repeated answers. The visible ideal transcript is independent
+of the trial's coset bit and all the fresh coordinates.
+\newpage
+Two distinct expressions with identical variable coefficients
+have different constants and cannot agree. Otherwise their
+difference contains a fresh variable. Conditional on the
+entire ideal transcript, each such equality has probability
+at most $2^{-k}$, by exposing all fresh coordinates except
+one with nonzero coefficient. This remains true with the
+coset bit fixed. Every possible intersection involving an
+expression added in this trial therefore costs a total
+probability at most $(3S+1)B2^{-k}$.
+
+Couple to the actual bijection by using the independent
+challenge coordinate unless its name is already assigned, in
+which case the coupling fails. At a new supplied name draw
+its variable independently, resampling without replacement
+after a clash and declaring failure. At a new computed sum
+use the uniform unused name unless the absolute coordinate
+was already assigned to a distinct expression. Conditional
+on no earlier failure these are the ordinary deferred
+decisions for a uniform encoding. The union bound on the
+unconditioned ideal transcript controls the probability of
+the first failure. Thus each trial has conditional success
+below $3/5$ eventually.
+
+Union over all $i$ and circuits. The failure probability
+$s\,2^{O(S^2)}(3/5)^L$ is summable. Standard repetition with
+$O(s2^{2k/100})$ independent trials and majority would turn
+the stated randomized success into error below $2^{-s-1}$
+per input. One common fixing of the coins would give a
+deterministic circuit within $S$ correct on the whole
+promise, a contradiction.
+\end{proof}
+
+\status{Scope}
+The proof applies to random names and classical oracle access.
+It is evidence about the abstract interface. It supplies no
+efficient ordinary encoding with the asserted hardness.
+The additional oracle may contain an optimal sign table for
+the unmodified physical comparison, so this argument cannot
+establish the missing physical sample premise. This is
+consistent with the \href{separation.pdf}{independence obstruction}.
+\end{document}

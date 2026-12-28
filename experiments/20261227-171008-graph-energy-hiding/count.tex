@@ -1,0 +1,404 @@
+\input{preamble}
+\newcommand{\shorttitle}{The exact posterior of the hidden arm is hard to compute}
+\newcommand{\edge}[3]{[#1\,;\,#2,#3]}
+\newcommand{\one}{\mathbf1}
+\newcommand{\cP}{\mathsf{\#P}}
+\newcommand{\PP}{\mathsf{PP}}
+\newcommand{\posterior}{\theta}
+\begin{document}
+\heading{Counting from the posterior of a single refill}
+{Worst-case complexity for the actual four-slot kernel at the exact clock}
+
+\boxnote{Given a full pair of words and a mark, ask for
+the posterior probability that the extra refill was omitted.
+Evaluating this number exactly is $\cP$-hard even on a
+single connected component for each graph instance. The
+normalization is important. Our proof recovers a partition
+function using only ratios of neighboring transition masses.
+It works even though a constant answer approximates the
+posteriors of these instances to extremely high accuracy.}
+
+\section{The probability being computed}
+Fix even $n\ge26$, $d=n\binom{n-1}{2}$,
+$M=2n^4+5$, $w=M-3$ and $T=M^3$.
+A positive Toffoli $\edge tab$ has distinct target $t$
+and two other unordered distinct controls. Products apply
+the rightmost gate first on the entire cube. For the
+construction we display lists in \emph{execution order}.
+Reverse them and map the start $i$ to $w+1-i$ in the
+written-product convention.
+
+At a nonwrapping start $i$, $R_i$ samples four consecutive
+letters uniformly at their old product, including self. Put
+$K=\mathrm{Id}/2+\sum_i R_i/(2w)$.
+Draw iid uniform letters $X$, an independent uniform mark
+$I$ and a fair bit $B$. From $X$ if $B=0$ and from a
+compulsory $R_I X$ if $B=1$, take $T$ ordinary attempts
+and call the terminal $Y$. The question is to evaluate
+\[
+  \posterior(x,i,y)=\Pr[B=0\mid X=x,I=i,Y=y]
+   = \frac{K^T(x,y)}{K^T(x,y)+(R_iK^T)(x,y)} .
+\]
+Require positive denominator. For unrestricted inputs one
+can specify zero when both masses vanish.
+
+\begin{theorem}\label{t:main}
+Under polynomial-time Turing reductions the following hold.
+\begin{enumerate}
+\item Exact evaluation of $\posterior$ is $\cP$-hard and
+belongs to $\mathsf{FP}^{\cP}$. It remains hard when both
+numerator and competing mass are strictly positive.
+\item Comparing $\posterior$ with a supplied binary rational
+threshold is $\PP$-complete under these reductions, with
+strict inequality and the indicated convention at zero.
+\item On the family used for the hardness proof, for every
+pair in its component and every mark,
+\[
+               |\posterior(x,i,y)-1/2|\le e^{-\Omega(n^6)}.
+\]
+Thus these exact worst-case results do not give an average
+lower bound on the size of decision circuits in B.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Counting upper bound.}
+For a four-letter window enumerate the $d^4$ possibilities
+and check their products on the union of the names of the
+two words, at most 24 wires. This is polynomial in $n$.
+One common denominator for all $R_i$ and $K$ entries is
+$D=2w(d^4)!$ with polynomially many bits. The two masses
+scaled by $D^{T+1}$ are counts of accepting paths of
+polynomial length. Guess a fixed number of bits for each
+integer in $[D]$, rejecting out-of-range values. Use one
+extra identity step when there is no compulsory update.
+Therefore they are $\cP$ functions. Clearing a nonnegative
+threshold's denominator gives a strict comparison of two
+such counts. This is in $\PP$ by equalizing the numbers
+of guessed bits, complementing the second acceptance test
+and taking a fair mixture. Thresholds outside $[0,1]$
+are immediate.
+
+Binary search with strict comparisons recovers a rational
+of denominator bounded by $2D^{T+1}$ in polynomial time.
+For example locate an interval shorter than one fourth the
+inverse square of this bound and test the continued-fraction
+convergents of its midpoint. Distinct possible answers
+are separated by at least the inverse square. This also
+explains the precision needed by this argument. Any
+$\PP$ language is decidable given counts of accepting
+paths, so hardness for the exact value implies the threshold
+claim under Turing reductions. We make no assertion about
+$\PP$-hardness at the single threshold $1/2$.
+
+\section{A graph and several independent moving letters}
+We reduce from the number of linear extensions of a graph
+incidence poset. The source is
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v27i4p48/pdf/\#page=2}
+{Dittmer and Pak, Theorem 2}, with the construction in
+Section 3.1. Their hard graphs are simple. The edge elements
+there are below their endpoints. Reverse every order here,
+so the vertices are below the incident edges. This is a
+bijection of extensions. Remove isolated vertices, multiplying
+the final count by the known falling factorial for inserting
+them. The edgeless case is immediate.
+
+Let $l=|V|+|E|$ and let $L$ be the number of extensions.
+Choose $n$ even, at least $3l+50$ and sufficiently large,
+linear in $l+1$. Use one gate per vertex and one per edge,
+with the indicated shared target $z$,
+\[
+       U_v=\edge{x_v}{a_v}{b_v},\qquad
+       C_{uv}=\edge z{x_u}{x_v}.
+\]
+All names are private unless explicitly identified.
+Use any linear extension as the first $l$ gates.
+Follow by a guard $\edge t z h$ on fresh $t,h$.
+
+Next use a fixed sequence of letters each reading the
+preceding target, starting at $t$, and a second input.
+Write their targets cyclically using 16 names, and use
+a separate disjoint cycle of 16 names for the second
+inputs. At designated boundaries only, replace the
+second input by $a$ where $A=\edge a p q$ uses three
+fresh names. At least six ordinary letters follow the
+guard before any such boundary. One interval consists
+of the following.
+\begin{itemize}
+\item Put down a boundary, five ordinary letters and
+another boundary.
+\item Insert one copy of $A$ into any of the six gaps
+between the boundaries. Its position is an integer from
+1 through 6.
+\item Add four ordinary letters before the next interval.
+\end{itemize}
+Reuse the same $A$ in each interval. Take $k=\lfloor M/16\rfloor$
+intervals and finish with ordinary letters to reach $M$.
+This fits for large $n$. The guard, cycles and moving
+letter use 37 names in addition to the graph's $3|V|+1$.
+In particular $n\ge 3l+50$ accommodates all of them.
+
+\begin{lemma}\label{l:shape}
+The component of this word is exactly
+\[
+      \{\text{extensions of the graph poset}\}\ \times\ [6]^k.
+\]
+Every four-slot redraw acts on at most one factor. On
+the first it redraws uniformly the order of the covered
+graph letters subject to the poset. On a moving letter
+it redraws its position uniformly in the intersection of
+its six slots with the window, provided its old position
+was in that intersection.
+\end{lemma}
+\begin{proof}
+First truncate at the guard and include up to the first
+three ordinary letters after it. The control pairs differ,
+the dependency graph from controls to targets is acyclic
+and weight-two inputs at control pairs change just the
+indicated target. The last condition holds because each
+possible secondary firing needs either a different
+vertex bit or a further fresh control. Lemma 1 of the
+\href{native.pdf}{recognition note} fixes the multiset
+in any realization of that length, even on extra names.
+Every order of an incident vertex and edge is fixed
+by the cubic coefficient of $a_v b_v x_u$ in the
+correction of $z$ for edge $\{v,u\}$. The cubic
+coefficient of $h x_u x_v$ in the guard's target
+forces every edge before the guard. All vertices
+have a neighbor. Each subsequent ordinary letter
+is forced after its predecessor by the product of
+the predecessor's controls times its own second input
+in the correction of its target. The remaining orders
+are exactly the extensions and are all legal by
+adjacent commuting swaps. Cancelling common exteriors
+proves the local statement for windows that meet
+the graph or guard.
+
+For any other four-slot window, the cycles have no
+local repetition of labels and at most one boundary
+can be present. The same multiset lemma applies directly
+to that window. Consecutive backbone letters in it,
+ignoring $A$, are fixed in order by the same cubic
+comparison. If $A$ and a boundary both occur, the
+coefficient of $pq$ times the preceding target's
+original bit in the boundary output fixes their order.
+All other local comparisons with $A$ are free. The
+ordinary second inputs are separate from the targets
+and from $p,q,a$, so the weight-two check used in the
+lemma still holds. Every permitted order gives the
+same product by commuting. This proves closure for
+every window and also proves connectivity by adjacent
+swaps. No shortest-length assertion is needed for
+the whole padded word.
+\end{proof}
+
+\section{The clock on one component}
+Let $G$ be 12 times the sum of $\mathrm{Id}-R_i$
+on the extension factor, over starts meeting it,
+and let $D_j$ be the corresponding contribution on
+moving letter $j$, with $D_*=\sum_{j=1}^k D_j$.
+Identities on other factors are implicit. With $c=24w$,
+\[
+          K=\mathrm{Id}-(G+D_*)/c.
+\]
+For length six, each $D_j$ is a copy of the matrix
+\[
+ D_6=\begin{pmatrix}
+ 23&-13&-7&-3&0&0\\
+ -13&32&-10&-6&-3&0\\
+ -7&-10&35&-9&-6&-3\\
+ -3&-6&-9&35&-10&-7\\
+ 0&-3&-6&-10&32&-13\\
+ 0&0&-3&-7&-13&23
+ \end{pmatrix}.
+\]
+To obtain it sum 12 times identity minus the averaging
+projection, meaning $12(\mathrm{Id}-R)$, over every
+intersection of the interval with a four-slot window.
+All intersections of size one contribute zero.
+
+We record the mixing estimates. On uniform extensions
+and adjacent incomparable exchanges $S_i$,
+\[
+       \Var f\le C l^2\sum_{i<l}\E(f-f\circ S_i)^2 .
+\]
+Here is the
+\href{https://www.math.cmu.edu/~af1p/Teaching/MCC17/Papers/linext.pdf\#page=3}
+{Bubley--Dyer argument, Section 3, pp.\ 83--85}.
+Give an exchange of two positions $a<b$ that gives
+another extension cost $b-a$. Use the shortest path
+metric of these exchanges. Choose $i$ with probability
+$p_i=i(l-i)/B_0$, $B_0=(l^3-l)/6$, and attempt $S_i$
+with a fair coin. Couple two neighbors by the same
+site and coin except flip the second coin if $b=a+1$
+and $i=a$. Inward moves work on both since both
+orders are legal. An outward move increases distance
+by at most one, even if only one side moves.
+The expected change is at most
+$(p_{a-1}-p_a-p_{b-1}+p_b)/2=-(b-a)/B_0$ with
+$p_0=p_l=0$. Gluing along paths contracts Lipschitz
+constants by $1-1/B_0$ and hence gives that chain
+gap at least $1/B_0$. Its Dirichlet form and
+$B_0\max_i p_i\le l^2/4$ give the variance estimate.
+The one-element case is immediate. Each exchange
+preserves the average in its containing window,
+so its squared change costs at most four times the
+squared residual at the window. Assign no more than
+three exchanges to any window.
+
+Thus every nonconstant graph mode has eigenvalue
+at least $c_0/l^2$ for $G$ with absolute $c_0>0$.
+The connected six-position system has a constant
+positive gap. The factors commute and $K$ is positive
+semidefinite by laziness. All nonconstant eigenvalues
+of $K$ are at most $1-\Omega(1/(w l^2))$.
+Consequently
+\[
+ \left|K^T(x,y)-\frac1{L6^k}\right|
+                \le \exp(-\Omega(n^6)).
+\]
+This bound comes from the operator norm on the
+orthogonal complement of constants. Since
+$\ln(L6^k)=O(n^4)$ it also gives relative error
+$\exp(-\Omega(n^6))$. It proves the last assertion
+of Theorem~\ref{t:main}. On the graph alone, for
+a chosen extension $u$, put
+\[
+    F(s)=\left[\left(\mathrm{Id}-
+                       (G+s\,\mathrm{Id})/c\right)^T\right]_{uu}.
+\]
+Then $|F(0)-1/L|\le\exp(-\Omega(n^6))$. Knowing
+$F(0)$ exactly determines $L$ by rounding $1/F(0)$,
+since $L\le l!$. Bounded exceptional graph sizes may
+be counted directly.
+
+\section{Recovering the normalization with only posterior queries}
+Fix $y=(u,\mathbf 1)$, where $\mathbf 1$ has every
+moving letter in position one. Write
+\[
+             v(x)=K^T\big((u,x),y\big),\qquad x\in[6]^k.
+\]
+At a given $i$, the odds $\posterior/(1-\posterior)$
+are the ratio of this value to the mean over the
+corresponding four-slot class. If $x,x'$ differ by
+one permitted change of a moving letter at that
+window, the two means are identical. Dividing the
+two odds gives $v(x)/v(x')$. All values here are
+positive also directly by paths and holds.
+
+Because $K$ is a sum of identical interval terms and
+the final vector is symmetric in the intervals, $v$
+depends only on the six counts of the positions.
+There are $\binom{k+5}{5}$ such histograms. Use at
+most $5k$ adjacent changes from $\mathbf1$ for each
+representative, and normalize the recovered ratios
+by summing over histograms with their multinomial
+multiplicities. This recovers the vector $v/\sum_x v(x)$
+exactly in polynomial time. The tensor expression for
+$K$ gives
+\[
+          v=F(D_*)\,e_{\mathbf1},\qquad
+          \sum_x v(x)=F(0).
+\]
+Here $e_{\mathbf1}$ denotes the point indicator.
+We now know a normalized vector, with no absolute
+transition probabilities supplied by the oracle.
+
+\begin{lemma}\label{l:cyclic}
+The columns $D_*^j e_{\mathbf1}$, $0\le j\le T$,
+are linearly independent for all sufficiently large $n$.
+\end{lemma}
+\begin{proof}
+Split the six positions by reflection. On the antisymmetric
+and symmetric subspaces the characteristic polynomials
+of $D_6$ are respectively
+\[
+ t^3-102t^2+3156t-26640,\qquad
+ t(t^2-78t+1494).
+\]
+The cubic is irreducible modulo 7, with residues
+$2,5,6,4,5,1,5$ at $0,\ldots,6$. Write its three
+roots as $\lambda_1,\lambda_2,\lambda_3$. Together
+with $\lambda_4=39+3\sqrt3$ they are linearly
+independent over $\mathbb Q$. Indeed the transitive
+Galois action on the cubic roots contains a three-cycle.
+Lift that action to the common splitting field and
+square the lift if needed so that it fixes $\sqrt3$
+while cycling the roots. A rational relation and its
+two rotations imply its first three coefficients are
+equal. To see this, the orbit of a nonzero vector
+in the rational plane of coordinate sum zero spans
+that plane, since a three-cycle has no real eigenline
+there. Otherwise subtracting rotations forces the
+three roots equal. The sum of the three roots is
+102 and $\lambda_4$ is irrational, proving the claim.
+
+The first coordinate vector projects nontrivially on
+each of these eigenspaces and on the constants.
+Indeed its rational antisymmetric part is nonzero
+and the irreducible cubic forces its annihilating
+polynomial to contain the cubic. Its symmetric
+part is nonconstant, so likewise requires the
+irreducible quadratic. Taking tensor products gives
+a nonzero projection of $e_{\mathbf1}$ for every
+eigenvalue
+\[
+       a_1\lambda_1+\cdots+a_4\lambda_4,\qquad
+       a_j\in\mathbb Z_{\ge0},\quad\sum_j a_j\le k .
+\]
+There are $\binom{k+4}4>T$ distinct such values
+eventually, since $k=\lfloor M/16\rfloor$ and $T=M^3$.
+A nonzero polynomial of degree at most $T$ cannot
+annihilate the column.
+\end{proof}
+
+Evaluate the columns in Lemma~\ref{l:cyclic} on the
+histogram representatives. For each old position
+multiply the corresponding six matrix entries by the
+number of letters in that position and use the new
+histogram after moving one of them. This is the action
+of $D_*$ on symmetric functions. Restricting to these
+coordinates loses no information about the columns.
+Solve the rational linear system with these columns
+and right-hand side $v/F(0)$. Its unique coefficients
+are exactly those of $F(s)/F(0)$. The coefficient of
+$s^T$ equals
+\[
+                             \frac{(-1)^T}{c^T F(0)} .
+\]
+This determines the unknown absolute normalization
+and hence the graph extension count.
+
+The integer column entries have $O(T\ln(2k))$ bits
+up to a constant factor. The rational query answers
+have polynomial bit length as above. Products of
+polynomially many ratios and sums of polynomially many
+fractions still have polynomial bit length. Rational
+elimination is polynomial by the ordinary determinant
+bounds on the cleared system. Computing eigenvalues
+or enumerating the graph's extensions is unnecessary.
+This completes the proof.
+
+\section{Boundary cases and scale}
+The \href{count.py}{exact audit} uses a direct
+squarefree test on all permutations of each encountered
+window, after the multiset check. It includes a periodic
+wrap, two separated intervals, and the graph with just
+one edge. Extension counts include 2, 16, 48, 272 and
+1,088. The \href{count.jsonl}{five small interpolation runs}
+use shorter clocks and one to three intervals, where
+the complete rational calculation fits. Since local
+extension counts need not divide 24, the audit uses
+exact rational weights. At each tested clock the leading
+coefficient recovered exactly the return probability
+computed by direct evolution.
+
+\status{Limitation}
+All probes have the ordinary B support and use its
+native $M,T$. They select a highly exceptional initial
+word. Moreover the reduction reads very small deviations
+from $1/2$. Computing a typical sign with nonnegligible
+correlation does not provide these odds. The
+\href{slow.pdf}{companion construction} addresses
+precision for point masses, whose normalizer has
+different behavior.
+\end{document}

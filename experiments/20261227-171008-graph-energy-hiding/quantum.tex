@@ -1,0 +1,332 @@
+\input{preamble}
+\newcommand{\shorttitle}{Quantum search for one specified partner}
+\newcommand{\xx}{\mathbin{\oplus}}
+\newcommand{\KB}{\mathsf{B}_{\rm q}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\bip}[2]{[#1,#2]}
+\begin{document}
+\heading{Quantum search for a mate without a common period}
+{A quantitative equivalence with a private matching oracle}
+
+\status{Why drop periodicity?}
+If the same difference relates every pair, Simon's procedure
+finds it efficiently regardless of how the names are written.
+Here the graph is a random matching with a single specified
+pair. A B test gives a quantum search procedure in one Fourier
+sample. Conversely we show that a successful quantum observer
+with evaluation queries to the random matching would imply a
+test for B at polynomial cost, even at stretched precision.
+The public-description lower bound is still a separate hypothesis.
+
+\section{The interface}
+Use the full stationary experiment in Section 1 of
+\href{mate.pdf}{the matching note}. Denote by $D_b$ the
+joint law of $(X,I,Y)$ with $T=M^3$ half-lazy four-gate
+attempts from the iid word $X$ for $b=0$, or from its
+additional compulsory refill at the uniform nonwrapping
+mark $I$ for $b=1$. Here $M=2n^4+5$ for even $n\ge26$,
+and the alphabet is all positive Toffolis with distinct target
+and two unordered controls. Products act rightmost first on
+all states. All names and tapes have polynomial bit length
+in $n$. We write $\KB$ for the same stretched computational
+bound as B, against polynomial-size nonuniform quantum
+circuits with classical advice and a classical input sample.
+Use a fixed gate model admitting reversible classical
+computation, Hadamards and adjoints.
+
+Put $N=2^n$, $k=2n+2$, and write $\bip{s}{x}=(Js)\cdot x$
+where $J$ swaps each consecutive coordinate pair.
+Choose $s\in\F^k\setminus\{0\}$ uniformly and form the two sides
+$\{x:\bip{s}{x}=b\}$. Each has $2N^2$ vertices.
+In side zero prescribe the pair $\{0,s\}$. On the remaining
+vertices of each side take an independent uniform perfect
+matching. Assign the pairs in each side to the $N^2$ addresses
+$(j,r)$ by independent uniform bijections.
+
+The names on the two ends of each such pair are the same:
+\[
+                       A(b,j,r)=(j,X_j,I_j,Y_{jbr}).
+\]
+Use independent row tapes and independent program tapes, one
+per $(b,r)$ across all rows, with all the cyclic-shift and
+rounding conventions of the matching note. Denote the map
+on vertices by $C$. Condition on $A$ being injective at a
+cost $\exp(-\Omega(n^4\ln n))$ by spreading.
+Only the unitary query
+$|x,z\rangle\mapsto |x,z\xx C(x)\rangle$ is supplied.
+The tables and the description of $C$ remain private.
+The goal is to output $s$, the mate of zero.
+
+\begin{theorem}\label{t:eq}
+$\KB$ is equivalent to stretched-small probability of returning
+$s$ at every polynomial quantum circuit budget in this experiment,
+allowing a smaller common exponent. In the direction from a B test
+of advantage $\beta$ the success is at least
+$(\beta-O(2^{-n/4}))_+^2$ on all but $O(2^{-n/2})$ of the
+name tables, for \emph{every} matching and address assignment
+respecting the labels. That direction also holds with the
+whole input circuit given, whenever it has polynomial size.
+\end{theorem}
+\begin{proof}[From a test to search]
+Use the mean acceptance $f$ of the quantum test.
+The table concentration proof of the matching note still applies.
+On a uniform superposition of $x$, compute $C(x)$ and the test,
+apply phase $+1$ on acceptance and $-1$ on rejection, and
+uncompute. In the subspace where every workspace bit has
+returned to zero the amplitude at $x$ is
+$2^{-k/2}(2f(C(x))-1)$. Apply Hadamards to the input.
+The amplitude at $Js$ with zero workspace is the Fourier
+coefficient of this sign expectation at $Js$.
+By regularity its magnitude is at least
+$(\beta-O(2^{-n/4}))_+$ on good tables. Apply $J$ to the
+measured frequency. This uses two evaluations of the
+matching map, regardless of the size of the advantage.
+\end{proof}
+
+The rest of the proof gives the reverse implication.
+It is useful to isolate the polynomial estimates, since a
+simulation whose size depends on the inverse advantage could
+lose the rate needed for B.
+
+\section{Three polynomial estimates}
+For $q\ge1$ queries put $d=2q$.
+An acceptance probability, including the probability of a
+particular classical output, is a real polynomial of degree
+at most $d$ in the indicators of individual answers.
+Indeed one query multiplies amplitudes by a matrix linear in
+the indicators. Squaring final amplitudes doubles the degree.
+Intermediate measurements may be deferred. For a fixed $s$
+this applies to success in our experiment.
+
+For a polynomial $p$ of degree at most $d$ on an interval of
+length $L$,
+\[
+                 \|p'\|_\infty\le B\|p\|_\infty/L,\qquad
+                       B=4(d+1)^3 .
+\]
+On $[-1,1]$ expand $p(\cos t)$ in cosines. Each coefficient
+is bounded by twice the supremum by integration, and the
+derivative of $\cos(j\arccos x)$ is at most $j^2$ by
+$|\sin jt|\le j|\sin t|$, including the limiting endpoints.
+Rescale and sum. In particular if a grid is within $L/(2B)$
+of every point, the maximum absolute value on the interval
+is at most twice the grid maximum.
+
+\begin{lemma}[Reciprocal grid]\label{l:grid}
+Let $R=4B$ and let $p$ have degree at most $d$. Then
+\[
+  \max_{0\le t\le 1/R}|p(t)|
+       \le 2\max_{R\le r\le R^2,\ r\in\mathbb Z}|p(1/r)|.
+\]
+If that grid maximum is at most one, then for every $L\ge R$,
+$|p(1/L)-p(0)|\le 2BR/L$.
+\end{lemma}
+\begin{proof}
+The gaps between consecutive points, including the unobserved
+interval at zero, are at most $1/R^2$. Apply the derivative
+bound twice, first to bound the maximum and then the difference.
+\end{proof}
+
+\paragraph{Small pools.}
+If a set of inputs independently chooses one of $r$ indices,
+then on any $l\le d$ distinct inputs the probability of
+one specified equality pattern with $a$ blocks is
+\[
+              \frac{(r)_a}{r^l}
+                 = t^{l-a}\prod_{i=0}^{a-1}(1-it),
+                    \qquad t=1/r .
+\]
+Conditional on the pattern, the different indices can be
+given independent random data or a uniform selection without
+replacement from a larger population. Provided this conditional
+law is independent of $r$, the expected acceptance probability
+is a polynomial in $t$ of degree at most $d$. This statement
+concerns each monomial separately and at $t=0$ uses just the
+all-distinct pattern. When $a>r$ the falling factorial gives
+zero. We use $r$ no larger than the available population
+whenever sampling without replacement.
+
+\begin{lemma}[Removing a random pairing]\label{l:pairs}
+Let $L$ be even and sufficiently large compared with $B^2$.
+On a fixed set of $L$ inputs, compare independent labels of
+one common law with labels shared within the pairs of a
+uniform perfect matching, independently between pairs.
+All other oracle entries may be fixed. The difference in
+expected acceptance for $q$ queries is $O(B^2/L)$.
+\end{lemma}
+\begin{proof}
+For integers $r\ge1$ and $L'\ge L$ divisible by $r$,
+put the $L$ inputs into uniformly chosen distinct slots of
+a table of $L'$ slots in blocks of size $r$. Each block
+gets an independent label. For $l$ inputs, the probability of
+a specified partition into $a$ blocks of sizes $l_i$ is
+\[
+      \frac{(L'/r)_a\prod_i(r)_{l_i}}{(L')_l}
+    = \frac{\prod_{i=0}^{a-1}(L'-ir)
+          \prod_{i=1}^{a}\prod_{j=1}^{l_i-1}(r-j)}
+           {(L')_l}.
+\]
+It is the partition of the \emph{slots into common blocks},
+so distinct blocks may still receive equal labels.
+At fixed $L'$ the formal expected acceptance $p(L',r)$
+is polynomial of degree at most $d$ in $r$, using this
+expression even at nondivisors for its algebraic extension.
+
+With $r$ fixed, set $u=L/L'$. Multiply the expectation by
+$\prod_{i=0}^{d-1}(1-iu/L)$ to get a polynomial in $u$ of
+degree at most $d$, as follows by clearing each monomial's
+denominator. Its magnitude is at most one on the grid
+$u=L/(rj)$, $j\ge\lceil L/r\rceil$. The mesh on $[0,1]$
+is at most $r/L$, including the gap at the right endpoint.
+For each integer $1\le r\le\lfloor L/(4B)\rfloor$
+the polynomial thus has magnitude at most two at $u=1$.
+There its multiplier is at least $1/2$ for $L\ge d^2$.
+Consequently $|p(L,r)|\le4$ at every integer in this range,
+including nondivisors. Applying the derivative bound on the
+entire $r$ interval gives $|p(L,2)-p(L,1)|=O(B^2/L)$.
+These are exactly the two genuine laws.
+\end{proof}
+
+\section{Turning the matching into independent samples}
+We give all comparisons on the probability of outputting a
+fixed $s$, conditional on this choice of $s$. First drop
+conditioning on injectivity and account for its exceptional
+probability at the end. For polynomial $q$ we have $N\ge R^2$
+eventually. All pools introduced here are auxiliary comparisons.
+They need not themselves define valid matching instances.
+
+\paragraph{Sampling addresses with replacement.}
+Fix the matching. For each side let every pair independently
+select a uniform element of $[r]$ and randomly inject $[r]$
+into the $N^2$ addresses on that side. The two sides use
+independent selections and injections. On any queried monomial
+one can first condition on its two equality patterns. The
+conditional distribution of the distinct addresses on each
+side is uniform without replacement and independent of $r$.
+Hence expected success is a polynomial in $1/r$ of degree
+at most $d$. At zero its value is success with the two
+bijections. At $1/N^2$ it is success with independent addresses.
+Lemma~\ref{l:grid} bounds the cost by $2BR/N^2$.
+
+\paragraph{Sharing a visible row.}
+Address choices now split into independent row and column
+coordinates. Draw the row numbers of the pairs using independent
+indices in $[r]$ and a common uniform injection into $[N]$,
+across both sides. Compare one row tape for each distinct
+row number with a fresh row tape per pair, even when two
+pairs have the same visible number. Leave the program table
+unchanged. Both acceptance polynomials have the same value
+at zero, since there all row numbers touched by a monomial
+on distinct pairs are distinct. There is no need to have
+enough rows to inject the entire matching at zero. There
+are enough for any one monomial. The two values at $1/N$
+therefore differ by at most $4BR/N$.
+Similarly, for program columns use independent injections for
+the two sides, and replace the shared program table by
+a fresh program per pair at cost $4BR/N$. These comparisons
+are uniform in the fixed matching and can be averaged over it.
+
+\paragraph{Removing the rest of the matching.}
+Now the labels of distinct pairs are independent. Their
+law on side $b$ is a uniform visible $j$ together with the
+rounded law $D_b$. Apply Lemma~\ref{l:pairs} separately
+on side one and on side zero outside the distinguished pair.
+The sizes are $2N^2$ and $2N^2-2$. This costs $O(B^2/N^2)$
+in total. Keep $0$ and $s$ tied, and replace the rounded
+laws by the exact $D_b$ using the total variation bound
+$2^k 2^{-n^5}$. Apart from the one mandatory equality,
+all inputs now get independent names. No information about
+an address other than the visible row number is supplied.
+
+\section{The cost of replacing one side}
+The following argument is related to
+\href{https://mzhandry.github.io/files/Thesis.pdf\#page=65}
+{Zhandry's thesis, Section 4.6, Theorem 4.17} on oracle
+indistinguishability. We give the estimates directly to
+specify the circuit budget at stretched precision.
+Write $\beta_{\rm q}(n,S)$ for the maximum absolute difference
+in acceptance between $D_0,D_1$ at quantum circuit size $S$.
+
+Keep the visible row numbers independently uniform per input
+with $s$ using the entry for zero. Give each side a pool
+of $r$ independent samples and select an independent uniform
+pool index per input, again treating $0,s$ as one. In one
+experiment the pool on side $b$ uses $D_b$, in the other
+both use $D_0$. Let $p(1/r)$ be the difference of the two
+success probabilities. By the small-pool calculation it is
+a polynomial of degree at most $d$ whose value at zero is the
+desired change with independent samples at all distinct inputs.
+
+For every integer $R\le r\le R^2$, rewrite the second pool
+one entry at a time. In each comparison one B sample suffices,
+and all other pool entries are sampled by the reduction.
+To see that this is efficient even for a quantum query, use the
+following implementation.
+\begin{itemize}
+\item Hardwire $s$, use zero as the representative for $s$,
+and compute the side by $\bip{s}{x}$. Use $d$-wise independent
+random bit strings for visible numbers and pool choices
+at the representatives. The polynomial interpolation construction
+over a binary extension field in Section 2 of the cycle note
+gives polynomial-size circuits. Round pool choices from $n^6$
+bits. For genuinely independent strings the error is at most
+$2^k r 2^{-n^6}$ by a union bound, and for the rounded model
+the $d$-wise version has exactly the same expected acceptance
+by the monomial calculation.
+\item Use the supplied challenge at the changed entry.
+The other polynomially many B samples may use rounded samplers.
+Implement lookup reversibly, copy the answer by exclusive or,
+and clean all work registers. Measure success by equality to
+the hardwired $s$. This is a quantum test of one classical
+sample of size $S'$ polynomial in $n$ and the original size,
+uniformly for all $s,r$ and changed entries. The fresh classical
+coins can be averaged or fixed in the nonuniform bound.
+\end{itemize}
+Thus on the entire finite grid $|p(1/r)|\le
+R^2\beta_{\rm q}(n,S')+2^{-n^2}$ eventually. By
+Lemma~\ref{l:grid} the same holds at zero with a factor of two.
+In particular the budget $S'$ is independent of the reciprocal
+of the distinguishing advantage.
+
+\section{The single prescribed equality}
+The remaining oracle is obtained from a full iid table
+independent of $s$ by setting the answer at $s$ equal to the
+answer at zero. For a fixed table let $|\psi_i\rangle$
+be the state just before query $i$ to the unmodified table
+and let $\Pi_s$ project onto query input $s$. Replacing
+queries from last to first bounds the distance of final
+vectors by
+\[
+                    2\sum_{i=1}^q \|\Pi_s|\psi_i\rangle\|.
+\]
+Its average over $s$ is at most $2q/\sqrt{2^k-1}$
+by Cauchy--Schwarz. This bounds the change in success
+up to a constant. For the unmodified table mean success is
+at most $1/(2^k-1)$ by independence. Adding all errors gives
+\[
+  \Pr[\text{output }s]\le
+      2R^2\beta_{\rm q}(n,S')+O\left(\frac{(q+1)^6}{N}\right)
+              +\exp(-\Omega(n^4\ln n))+O(2^{-n^2}).
+\]
+The case of no queries is immediate. The polynomial factors
+are absorbed by decreasing a common stretched exponent.
+Together with the one-sample lower bound this proves
+Theorem~\ref{t:eq}.
+
+\boxnote{For \emph{public} circuits the forward implication is
+useful on its own. If, on a positive fraction of the finite
+public tables, every polynomial-size quantum solver has
+some promised input on which it finds the mate with at most
+stretched-small probability (a common exponent), even
+classical B follows. The reverse proof for a private oracle
+does not give this lower bound.}
+
+\status{Scope}
+In that public statement one fixes a polynomial bound on
+the input size and quantifies over each polynomial solver
+budget, eventually in even $n$. The bad input may depend on
+the solver. The forward proof also applies to the relaxed
+promise of the matching note, replacing $\beta$ by $\rho\beta$
+and using the higher independence there. The reverse proof
+uses the exact, privately randomized version only.
+\end{document}

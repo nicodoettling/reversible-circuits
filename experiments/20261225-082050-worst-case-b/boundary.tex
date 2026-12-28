@@ -1,0 +1,479 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Agreement on long initial and final trajectories}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\SZK}{\mathsf{SZK}}
+\newcommand{\SD}{\mathsf{SD}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\hi}{\mathsf{far}}
+\newcommand{\lo}{\mathsf{close}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\orac}[2]{\href[page=#1]{oracle.pdf}{#2}}
+\newcommand{\ww}[2]{\href[page=#1]{lossy.pdf}{#2}}
+\newcommand{\sv}[2]{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=#1}{#2}}
+\newcommand{\nm}[2]{\href[page=#1]{names.pdf}{#2}}
+\newcommand{\distB}{\Delta}
+\newcommand{\bal}{\mathsf{A}}
+\newcommand{\im}{\operatorname{im}}
+
+\newcommand{\agr}[2]{\href[page=#1]{agreement.pdf}{#2}}
+\newcommand{\ho}[2]{\href[page=#1]{holds.pdf}{#2}}
+\newcommand{\ana}[2]{\href[page=#1]{../20261223-104404-quantitative-hiding-and-search/analytic.pdf}{#2}}
+\newcommand{\hh}{\mathsf H}
+\begin{document}
+{\LARGE\bfseries\color{ink}A long part of the proof tape can be read\par}
+{\large From the original B assumption to conditional agreement\par}
+
+\paragraph{Main result.}
+Consider an efficient score on the walk history,
+including its hidden label. Suppose it agrees to
+stretched precision on independent histories conditional
+on the same public start, mark and terminal.
+Does B imply that it has small correlation with the
+label, even though its value might be hard to compute
+on the public record alone?
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+\textbf{Yes for the following access.}
+If the mean disagreement is at most $2^{-n^\kappa}$,
+$0<\kappa<1$, the score may inspect
+\[
+ \underbrace{\text{first } M n^c\text{ attempts}}_{2c<\kappa}
+  \quad \cdots \quad
+ \underbrace{\text{last } n^{10-\epsilon}
+                                  \text{ attempts}}_{0<\epsilon<1}.
+\]
+It receives the intermediate states too. These are
+two parts of the \emph{actual} history of length
+$T=M^3$, with no change to the experiment.
+One may also allow all hold indicators and a limited
+number of indices in the middle under the
+\ho{3}{reader conditions}. The conclusion uses the
+earlier analytic time estimate for symmetric chains.
+}}
+\end{center}
+
+The initial length includes more than a constant
+number of ordinary attempts per window on average if
+$c>0$. Requiring every one of them to be a hold
+could cost $2^{\Omega(M)}$. Instead we postpone only
+operations that depend on the initial marked window,
+without changing the terminal. The typical number
+of postponed operations is much smaller.
+
+\status{Limit}
+The proof still needs a long intervening segment
+on which the score has restricted access. It does
+not prove the complete \agr{2}{agreement hypothesis}.
+\newpage
+\section{Setup and bounds}
+Use even $n\ge26$, all $d=n\binom{n-1}{2}$ ordinary
+positive Toffolis with two unordered controls and a
+third target. Products act rightmost first. Let
+$M=2n^4+5$, $w=M-3$ and $T=M^3$. For the nonwrapping
+four-slot window at $i$, $R_i$ means a uniform redraw
+at the old product, including self. Use
+\[
+                 K=\frac12\id+\frac1{2w}\sum_i R_i.
+\]
+Independently draw $X$ iid uniform, $I$ uniform on
+$[w]$ and a fair label $a$. If $a=1$ first redraw
+at $I$. In either case run $T$ ordinary attempts.
+Write $Z=(X,I,Y)$ with $Y$ the final word.
+Assume original B for these public records with
+stretched gap $2^{-n^\gamma}$ for some $\gamma>0$
+eventually at each polynomial budget for nonuniform
+classical circuits.
+
+A detailed attempt is a hold or else a specific window
+and the selected quadruple. States can be recorded
+before and after each attempt. A nonhold with the old
+quadruple is distinct from a hold. An efficient
+score $p$ takes values in $[-1,1]$ and is the mean
+of a polynomial-size randomized circuit on its allowed
+data. Take
+\[
+        h(Z)=\E[p\mid Z],\quad
+        V=\E[(-1)^a p], \quad
+        R=\E|p-p'|,
+\]
+where the histories for $p,p'$ are conditionally
+independent given $Z$. In particular
+$\E|p-h(Z)|\le R$.
+
+\begin{theorem}\label{top}
+Fix $0<\kappa,\epsilon<1$ and $0\le c<\kappa/2$.
+Let $L=\lceil M n^c\rceil$ and let
+$0\le D\le\lfloor n^{10-\epsilon}\rfloor$.
+Give $p$ the label, public record, optional compulsory
+step, first $L$ and last $D$ detailed ordinary attempts
+including their boundary states. If $R\le2^{-n^\kappa}$
+then under B and the symmetric-chain time estimate
+$|V|$ is stretched-small uniformly at each polynomial
+budget. The result also allows the middle observations
+specified on page~\pageref{middle}.
+\end{theorem}
+\newpage
+\section{Postponing the influence of the marked window}
+For every history consider just the first $2L$ ordinary
+attempts. Use an interval of \emph{slots} initially
+equal to the marked window. Scan these attempts in
+order. A hold goes on a list $A$. For a nonhold
+whose proposed window intersects the current
+interval, put the attempt on a list $B_*$ and
+enlarge the interval to the union. All other
+attempts go on $A$. Preserve order within each list.
+The choice uses only the schedule and $I$. It does
+not look at any ranks, gates or the hidden label.
+
+\begin{lemma}\label{speed}
+Fix any $2c<\lambda<1$. Except with probability
+$\exp(-n^{\Omega(1)})$ the list $B_*$ has at most
+$k_*=\lceil n^\lambda\rceil$ entries and $A$ has
+a hold. In particular $|A|-1\ge L$ for large $n$.
+\end{lemma}
+\begin{proof}
+Choose $c<v<\lambda/2$. At any stage an interval
+extension requires a start in at most six possible
+positions near its two boundaries. Thus the number
+of extensions is dominated by a binomial of length
+$2L$ and parameter $6/w$, of mean $O(n^c)$.
+The probability of more than $n^v$ such extensions
+is $\exp(-\Omega(n^v))$ by the binomial tail bound,
+or a union bound on the specified times. Each
+extension adds at most three slots.
+Until that many extensions, all intersecting window
+starts are inside a fixed set determined by $I$
+of size $O(1+n^v)$, even at the ends. Their count
+is dominated by a binomial of mean $O(n^{c+v})$.
+Since $c+v<\lambda$, the desired tail follows.
+The absence of any hold has probability $2^{-2L}$.
+\end{proof}
+
+\paragraph{Transforming histories.}
+On this successful event, discard the first hold
+in $A$, obtaining $A'$. Use the following new list
+of exactly $2L$ ordinary attempts, with \emph{label zero}:
+\[
+           A'\quad\text{then}\quad
+           \begin{cases}
+              \text{one hold} & a=0,\\
+              \text{the old compulsory redraw at }I & a=1,
+           \end{cases}
+       \quad\text{then}\quad B_* .
+\]
+Keep the original initial word and mark, and leave all
+ordinary attempts after the first $2L$ as they were.
+\newpage
+\begin{lemma}\label{push}
+This transformation preserves every public record.
+For each fixed original label the resulting
+subprobability law on detailed histories, restricted
+to success, is dominated pointwise by
+\[
+                 F=2w(2L+1)^{k_*+2}
+\]
+times the genuine law at label zero. Moreover the
+first $L$ new attempts including their states can
+be generated from $X,I$ and the ordinary schedule and
+ranks of the original first $2L$ steps, without
+the optional redraw.
+\end{lemma}
+\begin{proof}
+An entry of $A$ that moves past an earlier entry of
+$B_*$ acts on disjoint slots, since at the time of
+the scan the interval contains all the previously
+postponed windows. It also avoids the initial window.
+Thus the two replacements commute and each uses
+the very same current quadruple as before. Disjointness
+of physical wires is unnecessary. The same argument
+applies past the compulsory redraw. Removing and
+inserting a hold does not change any values. The
+word after $2L$ steps therefore agrees literally.
+The first $L$ new attempts use only $A'$ and so can
+be simulated without the optional choice. The
+replacement ranks used for $A'$ can be shared under
+both labels.
+
+For a fixed label and resulting history, guess the
+number of postponed attempts, their original positions
+among $2L$ and the old location of the discarded
+hold. Reading the final part of the new list recovers
+the special step and the two ordered lists, so there
+is at most one original detailed history for these
+choices. There are at most $(2L+1)^{k_*+2}$ guesses.
+All ordinary weights in a reordering are unchanged.
+For label zero the path weight is identical. For
+label one the new ordinary realization of the
+compulsory step carries the factor $1/(2w)$, and
+the removal of a hold recovers the factor two.
+The old to new ratio is $w$, bounded by $2w$.
+These estimates apply also to self redraws.
+\end{proof}
+
+\paragraph{Why the cost fits.}
+Taking $2c<\lambda<\kappa$ gives $\log_2 F=
+O(n^\lambda\log n)=o(n^\kappa)$. The failure event
+from Lemma~\ref{speed} is charged once under the original
+sampling, without multiplying by $F$.
+\newpage
+\section{Moving the start of the remote continuation}
+We use two earlier facts, giving the second proof
+here to specify the exposure of the prefix.
+
+\paragraph{Time estimate.}
+By the \ana{3}{finite difference theorem} and
+\ana{6}{backward time corollary} for symmetric
+lazy kernels, the B guarantee at $T$ also holds
+at $t=T-2L-D$ with a smaller common exponent.
+Indeed $2L+D\le n^{10-\epsilon/2}$ eventually.
+For a fixed test at the desired time, increasing
+the terminal time is just efficient postprocessing.
+Thus all its forward values at $T,\ldots,T+r-1$
+are bounded by B. The analytic input bounds the
+operator at time $t$ by
+\[
+ \|K^t(\id-K)^r\|_{\infty\to\infty}
+       \le 6(t+1)\,r!\left(\frac{4\sqrt{2+M\ln d}}{t}\right)^r .
+\]
+Take $r=\lceil n^\xi\rceil$ with
+$0<\xi<\min(1,\gamma)$. The backward Newton remainder
+is bounded by the right side times
+$\binom{2L+D+r-1}r$ and an absolute constant.
+This is stretched-small since
+$(2L+D+r)\sqrt{2+M\ln d}/t=O(n^{-\epsilon/2}\sqrt{\ln n})$.
+The sum of absolute coefficients at the forward
+values is at most $(3(2L+D+r+1))^r$.
+This fits the B exponent. The mark and the two
+starting laws merely give two averages of bounded
+test functions, so the operator estimate applies.
+No complete trajectory needs to be sampled at a
+negative time.
+
+\begin{lemma}\label{joint}
+Draw the original prefix, including the optional
+redraw and $2L$ ordinary steps. Give a test all its
+detailed choices, states, label, and a fresh terminal
+from $K^t$ started at the end of the prefix. Changing
+the starting point of that terminal to the initial
+word $X$ changes the expectation by a stretched-small
+amount.
+\end{lemma}
+\begin{proof}
+Move the start across one prefix edge at a time.
+For a nonhold ordinary edge the pre-state is iid
+uniform and its mark uniform. For the extra redraw
+the same is true. Given that edge, the past can be
+generated in reverse, the future forward, with the
+proper number and kinds of attempts. For a past
+compulsory edge the public mark is independent
+uniform at its endpoint, by stationarity at each
+fixed mark. Holds require no comparison.
+\newpage
+Indeed all specified redraw matrices are symmetric
+at the uniform law, even retaining window names.
+For a single edge let $x,x'$ be the two representatives.
+Their conditional joint law given the mark, exterior
+and product is independent uniform on that fiber.
+Given a fresh terminal from $x$ or $x'$, compare to
+a terminal from a third independent representative.
+Each comparison costs one B gap at lag $t$: simulate
+the unused other representative from the exposed
+one, then generate the rest of the prefix on the two
+sides of that edge. The test can reconstruct the
+entire proposed prefix from these data. Reverse
+ranks are the ranks specifying the forward endpoints,
+or are sampled conditionally on those ranks when
+auxiliary coins are needed. Summing over the
+polynomial number of edges proves the lemma.
+\end{proof}
+
+\section{Eliminating the history score}
+\begin{proof}[Proof of Theorem~\ref{top} without extra reads]
+On success evaluate the score on the transformed
+history of Lemma~\ref{push}, and use zero on failure.
+Call this bounded score $f$. Conditional on either
+original label the mean absolute deviation of $f$
+from $h(Z)$ is bounded by
+\[
+                     2F R+\Pr[\text{failure}].
+\]
+Indeed on genuine label-zero histories the error
+has expectation at most $2R$. On the good event
+apply the domination to that nonnegative error,
+using preservation of the actual public record.
+Consequently
+\[
+           |V-\E[(-1)^a f]|
+            \le R+2FR+\Pr[\text{failure}] .
+\]
+This is stretched-small with the chosen $\lambda$.
+
+Now $f$ only needs the original detailed prefix,
+the state at time $T-D$ of the ordinary attempts
+and the last $D$ transitions. The last part can be
+sampled from the supplied state. Apply
+Lemma~\ref{joint} conditional on each label to
+replace that supplied state by a fresh $K^t$
+continuation of $X$. This alters the signed mean by
+a stretched-small amount.
+\newpage
+After this replacement the signed mean is exactly
+zero. Couple the ordinary schedules and replacement
+ranks for the two labels, and use the same new
+continuation from $X$ and final suffix. The success
+event depends only on the ordinary schedule.
+The simulated initial $L$ attempts agree in the
+two cases by Lemma~\ref{push}. The simulated label
+is zero in both, and the test sees the same final
+part. All its allowed data have therefore been
+coupled identically. This proves the claim.
+\end{proof}
+
+\section{Additional observations in the middle}\label{middle}
+We can combine this argument with the
+\ho{1}{hold-pattern result}. In the middle of
+length $T-L-D$ allow either of the
+\ho{3}{two adaptive reader models}, with
+$k\le n^{\kappa'}$ for any fixed $0\le\kappa'<\kappa$.
+In particular one may reveal all the hold indicators,
+all unused coins at holds and up to $k$ other
+window and self-first replacement indices. The
+reader restrictions there apply to the mean over
+any output randomization. They need hold only for
+these extra reads. The two boundary pieces are
+fully available.
+
+\begin{proof}
+Choose $2c<\lambda<\rho<\kappa$.
+Apply the simulation of the
+\ho{7}{forced answers proof} to the middle, keeping
+the label and the entire original beginning. Its
+starting word is uniform iid by stationarity. In
+the binomial comparison of that proof use
+$u=n^\rho$ instead of $n^{\kappa/2}$ and replace $T$
+there by $T-L-D=\Theta(T)$. All estimates used there
+hold for this $u$, since $0<\rho<1$. No extra
+compulsory step is used in the middle.
+The comparison retains both middle endpoints.
+To retain the full earlier prefix, condition it
+on the first middle endpoint in both measures.
+To retain the later suffix, use the same kernel
+from the second middle endpoint. The Markov
+property justifies both operations. The
+approximation target is the same $h(Z)$ throughout.
+
+Explicitly the simulated mean $p_*$ using only the two
+boundary pieces, label and public data then satisfies
+\[
+          \E |p_*-h(Z)| \le
+          2^{O(n^\rho+k\log n+\log n)}
+              (R+2^{-n^2/2})+O(\exp(-c_0 n^\rho))
+\]
+for a constant $c_0>0$. This follows from the
+nonnegative-error estimates before taking the
+signed label difference in the earlier proof.
+\newpage
+Apply the boundary proof to $p_*$, using this error
+in place of $R$ in the domination step. Multiplication
+by $F$ is harmless since $\lambda<\rho<\kappa$
+and $\kappa'<\kappa$. Importantly the middle
+simulation has been replaced by a function of
+the retained endpoints and external data before
+the prefix is reordered. Thus the actual middle
+hold pattern gives no coupling obstruction when
+comparing the two labels in the last step.
+\end{proof}
+
+\paragraph{Raw implementations.}
+With fixed binary blocks implementing finite ranks
+to total variation error $2^{-n^2}$, a reader
+of the complete boundary tapes can be treated by
+first taking its conditional mean given the detailed
+boundary histories. Rank coins conditioned on each
+selected outcome can be sampled efficiently from
+the known range, including for self redraws. Hold
+coins unused in transitions are independent.
+Averaging these coins can only decrease the
+mean absolute error from $h(Z)$. For extra middle
+reads, first use the middle simulation conditional
+on the boundary coins, then average the boundary
+coins as just described. This ordering preserves
+the restrictions on the adaptive reader. The
+\ho{9}{rank coupling} charges the change to the
+joint law once, before the error amplification.
+Every use of a conditional circuit mean can be
+implemented in the signed expectation by one
+independent evaluation.
+
+\paragraph{What is still missing.}
+A general efficient history score can examine
+the dense middle schedule, or even evaluate the
+circuit at many intermediate times. Agreement
+on common endpoints alone has not been shown to
+remove this access. The initial interval bound
+comes from the number of postponed proposals
+and the final one from the time comparison.
+The restriction $2c<\kappa$ allows the former
+count to be paid for by the agreement error.
+A proof for unrestricted scores would complete
+the implication $\B\Rightarrow\mathsf A$ of the
+\agr{3}{worst-case comparison}. Even such a
+proof would still leave the separate issue of
+reading the succinct description of the input
+map.
+\end{document}

@@ -1,0 +1,592 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}The statistical problem when the starting sampler is input}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\SZK}{\mathsf{SZK}}
+\newcommand{\SD}{\mathsf{SD}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\hi}{\mathsf{far}}
+\newcommand{\lo}{\mathsf{close}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\orac}[2]{\href[page=#1]{oracle.pdf}{#2}}
+\newcommand{\ww}[2]{\href[page=#1]{lossy.pdf}{#2}}
+\newcommand{\sv}[2]{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=#1}{#2}}
+\newcommand{\nm}[2]{\href[page=#1]{names.pdf}{#2}}
+\newcommand{\distB}{\Delta}
+\newcommand{\bal}{\mathsf{A}}
+\newcommand{\im}{\operatorname{im}}
+
+\begin{document}
+{\LARGE\bfseries\color{ink}A complete problem for statistical zero knowledge\par}
+{\large Same Toffoli walk, public mark, full start and full terminal\par}
+
+\paragraph{One input circuit.}
+A circuit samples a word $X$ and a private bit $B_0$.
+Choose an independent uniform mark $I$. Under label $a$,
+redraw there first exactly when $B_0\oplus a=1$.
+Then run the usual $T=M^3$ ordinary attempts and show
+$(X,I,Y)$, keeping $B_0$ private. The statistical
+question asks if the two laws are close or far. Taking
+$X$ iid uniform and $B_0=0$ gives precisely the two
+original B laws. Only the starting sampler varies.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+\textbf{Theorem for review.} At the inverse polynomial
+thresholds on page 2 this worst-case promise problem
+is $\SZK$-complete under deterministic polynomial-time
+many-one reductions. Hardness holds even when
+\begin{itemize}
+\item the private bit is fair and, conditional on either
+value, the starting word has a stationary law,
+\item all words used in both cases compute the same
+permutation at the chosen width, and
+\item each used component has just $M$ states. Its
+entire transition matrix and all $T$-step probabilities
+can be computed exactly in polynomial time.
+\end{itemize}
+}}
+\end{center}
+
+An alternative keeps the bit fixed, samples just the
+initial word and asks for the order at times $0,1,1+T$.
+It is also complete, with a different restriction on
+the starting laws. The two games are equivalent for
+the original iid law. No equivalence for arbitrary
+initializations is assumed.
+
+\status{Scope}
+These are worst-case statements about unrestricted
+statistical advantage. The hard input circuits choose
+particular laws. Neither result proves computational
+hiding at the prescribed iid initialization. The
+\ww{1}{restricted Lossy reduction} goes in that
+latter direction, conditional on a separate lower bound.
+\newpage
+\section{Definition and upper bound}
+Use even $n\ge26$. The word has $M=2n^4+5$ positive
+Toffolis on distinct wires with unordered controls.
+Products act rightmost first. For a mark
+$i\in\{1,\dots,w\}$, $w=M-3$, let $R_i$ replace the
+nonwrapping window of length four uniformly at its
+entire product, including self. Set
+\[
+     K=\tfrac12\id+\tfrac1{2w}\sum_i R_i,\qquad
+     T=M^3,\qquad P=K^T.
+\]
+Write $\pi$ for the iid uniform word law. Each $R_i$
+is a symmetric averaging projection. All experiments
+use these exact kernels.
+
+The input includes $1^n$ and a polynomial-size Boolean
+sampler, with a fixed sufficiently large polynomial
+size cap in $n$. Besides random bits, allow uniform
+draws from finite ranges specified with polynomially
+many bits, such as a uniform position or a gate. These
+are just convenient for exact stationary laws. They
+are simulated in the statistical reduction by binary
+rounding to total variation error $2^{-n^2}$ or less.
+Use fixed legal defaults for malformed word outputs.
+In the first problem the sampler prints $(X,B_0)$,
+and the two laws are those on page 1. In the second
+it prints $X$, and the laws show
+$(X_0,X_1,X_{1+T})$ starting at $X_0=X$ in an
+ordinary walk, or the same triple with its first
+two entries exchanged. No mark is given in the
+second problem.
+
+For either problem let $\distB$ denote the total
+variation of the displayed laws. Adopt the promise
+\[
+   \hi:\quad \distB\ge M^{-8},
+       \qquad
+   \lo:\quad \distB\le M^{-24}.
+\]
+Accept the far case. The optimal success on a fair
+label is $(1+\distB)/2$. The particular exponents
+give slack for rounding. The constructions below can
+be run at any sufficiently large polynomial width.
+
+\begin{theorem}\label{both}
+Both problems are $\SZK$-complete with the restrictions
+on the first page for the first problem. In the second,
+a single pair of neighboring orders per data string
+suffices. Its starting law need not be stationary.
+\end{theorem}
+\newpage
+\begin{proof}[Membership]
+We use \sv{13}{Sahai and Vadhan, JACM 2003,
+Theorem 3.1}, with $\SD$ accepting distance $>2/3$
+and rejecting distance $<1/3$. In particular two
+sampling circuits in this promise can be used as a
+complete problem for $\SZK$. The probabilities of a
+single window update are computable by enumerating
+the polynomially many gate quadruples and checking
+at most 24 affected wires. All other finite samplers
+can also be simulated within the error stated above
+by assigning nearly equal ranks to the outcomes.
+
+Make two circuits, each drawing $r=\lceil 200 M^{16}\rceil$
+independent copies from one implemented law. In the
+close case telescoping gives distance at most
+$r(M^{-24}+2^{1-n^2})<1/3$. In the far case take an
+event realizing the implemented one-copy distance, at
+least $M^{-8}/2$. There is no need to find the event.
+Its frequency separates the product distributions at
+the midpoint threshold with both errors at most
+$\exp(-rM^{-16}/8)$ by Hoeffding. Thus the product
+distance exceeds $2/3$. All sizes are polynomial in $n$.
+One can increase precision for exceptional small
+widths, or treat finitely many formats directly.
+\end{proof}
+
+\paragraph{Normalization of the source.}
+For hardness start with any pair of binary sampling
+circuits in the promise of $\SD$. By
+\sv{14}{Sahai and Vadhan, Lemma 3.3}, with unary
+parameter $r_0$ at least the source description size,
+obtain polynomial-size samplers $D_0,D_1$ on a common
+alphabet of binary strings with
+\[
+  \TV(D_0,D_1)>1-2^{-r_0}
+       \quad\text{or}\quad
+  \TV(D_0,D_1)<2^{-r_0}
+\]
+respectively. We use $D_i$ also for its output law.
+Take $r_0$ equal to the source size plus a sufficiently
+large fixed constant. Choose $n$ even, polynomial in
+$r_0$, sufficiently large for all layouts and for
+the fixed asymptotic inequalities below. In particular
+$2^{-r_0}<M^{-25}$. No superpolynomial padding is needed.
+\newpage
+\section{The signed comparison and the original B}
+For a test $f$ on the displayed word, mark and terminal,
+and a law $\mu$ of the start, write
+\[
+  \beta_f(\mu)=\sum_{x,i,y}\frac{\mu(x)}w
+     \big(P(x,y)-(R_iP)(x,y)\big) f(x,i,y).
+\]
+Assumption B bounds $|\beta_f(\pi)|$ at a common
+stretched exponent for all nonuniform polynomial-size
+tests, eventually at every even width.
+
+For a general sampler write
+$h(x)=\Pr[X=x,B_0=0]-\Pr[X=x,B_0=1]$.
+If the bit is fair and the two conditional laws are
+$\mu_0,\mu_1$, the displayed acceptance difference
+is $(\beta_f(\mu_0)-\beta_f(\mu_1))/2$.
+Put
+\[
+        \rho(x)=\frac1w\sum_i
+              \TV\big(P(x,\cdot),(R_iP)(x,\cdot)\big).
+\]
+For unrestricted tests direct summation gives
+\begin{equation}\label{signed}
+ \boxed{\quad\distB=\sum_x|h(x)|\rho(x),\qquad
+    \sup_f|\beta_f(\pi)|=\E_{X\sim\pi}\rho(X).\quad}
+\end{equation}
+Indeed, for each fixed $x,i$ the signed difference
+of the two row measures is $h(x)/w$ times the
+parenthesized term in the definition of $\beta_f$.
+The observation includes both $x$ and $i$, so the
+absolute values add. This also proves the formula
+when either conditional law is undefined.
+
+\paragraph{Why the bit is important.}
+The original B case $B_0=0$ averages the nonnegative
+numbers $\rho(x)$. Allowing a private bit introduces
+an absolute difference of two samplable masses
+\emph{at the same $x$}. That is where the first
+hardness proof will place an arbitrary $\SD$ input.
+The mark, initial word, terminal and number of
+ordinary attempts are unchanged. The stronger claim
+of completeness for a variable sampler of $X$ alone
+in the marked B formulation is not proved here.
+\newpage
+\section{A stationary component with one movable gate}\label{component}
+Use a common enable wire $z$ and the shorthand
+$[a,b]=T(z,a\to b)$ on distinct data wires $a,b$.
+A directed path with all vertices distinct contributes
+the list
+\[
+                 [v_0,v_1]\,[v_1,v_2]\cdots[v_{r-1},v_r].
+\]
+The only additional letter will be $G=[p,q]$ on
+vertices disjoint from all these vertices.
+
+\begin{lemma}\label{rigid}
+For a length-four window consisting of edges of a
+simple directed path in this order, with optionally
+one $G$ interleaved, the possible redraws are exactly
+all placements of $G$ if present, or just the given
+path otherwise.
+\end{lemma}
+\begin{proof}
+This is the \href{../20261210-toffoli-local-moves/proof.md}
+{short-path rigidity argument} with an isolated edge.
+All four different targets have final values
+$x_b+zx_a$ for their respective edges, since the right
+end executes first. Any four-letter realization has
+to target each once and every other wire zero times.
+On $z=0$ each target is unchanged in the end, hence
+also throughout its single update. Thus every gate
+must use $z$. On $z=1$ an already targeted wire is
+the sum of two distinct original variables, while an
+untargeted one is its original variable. The required
+second control for each update must be the unchanged
+predecessor. These facts force all gates and the
+displayed order along the path. They allow every
+placement of the isolated edge.
+\end{proof}
+
+\paragraph{Putting the source in a rigid chain.}
+Use a cycle of length five with successive vertices
+$v_0,v_1,v_2,v_3,v_4,v_0$. Use either of two physical
+wires $v_2^0,v_2^1$ in position two. The word $V_d$
+for $d=0,1$ is the list of the five edges in this
+order with that choice. Put $W_d=V_d^{21}$. Both
+$W_d$ compute the identity. For example, on $z=1$
+one sees the same five-bit linear map for either
+choice of the middle vertex, as detailed on the next
+page. On $z=0$ all gates are inactive.
+\newpage
+In fact the linear map sends $x$ to
+\[
+  (x_0+x_4,\ x_1+x_0+x_4,\ x_2+x_1,\ x_3+x_2,\ x_4+x_3).
+\]
+Its characteristic polynomial over $\F$ is
+$(u+1)^5+u=u^5+u^4+1=(u^2+u+1)(u^3+u+1)$.
+The distinct factors divide $u^3+1$ and $u^7+1$,
+respectively. Cayley--Hamilton gives the identity.
+An independent five-vector check is
+\begin{verbatim}
+for i in 0..4:
+    x = the ith basis vector over GF(2)
+    repeat 21 times:
+        for j in 4,3,2,1,0:
+            x[(j+1) mod 5] ^= x[j]
+    assert x == the ith basis vector
+\end{verbatim}
+For a source data string $a=a_1\cdots a_l$ put
+$W_{a_1}\cdots W_{a_l}$ at the start of the chain
+and fill its remaining slots with an initial segment
+of $V_0V_0\cdots$. The total chain length is $M-1$.
+Choose $n$ so that $105l\le M-1$. Any four successive
+edges use five consecutive vertex residues, all
+different, even at any join. Hence Lemma~\ref{rigid}
+applies in every window after inserting the single
+$G$ anywhere.
+
+For fixed $a$, deleting the unique $G$ always gives
+this fixed chain. Adjacent shifts of $G$ are all legal
+under some four-slot window. This proves there are
+exactly $M$ states in the component. Their products
+are independent of $a$ and of the slot of $G$.
+The data can be read from the chain by inspecting
+the choices in the full blocks. The word can also
+be recovered from its pure wire record since every
+gate touches the same enable wire $z$.
+
+\paragraph{Position chain.}
+Let $H_i$ average the coordinate of the inserted gate
+on slots $i$ to $i+3$ and act as identity elsewhere.
+By the lemma the exact kernel on its position is
+\[
+        L=\frac12 I+\frac1{2w}\sum_{i=1}^w H_i .
+\]
+Every such component has the uniform stationary law
+on its $M$ positions. Since $L$ has denominator $8w$,
+all entries of $L^T$ can be computed exactly with
+$O(T\log M)$-bit integers and polynomially many
+arithmetic operations.
+\newpage
+\section{An inverse polynomial effect at precisely the native time}
+Let $U$ be uniform on $1,\ldots,M$ and put
+\[
+       c_n=\E_{j\sim U}\frac1w\sum_i
+                \TV(L^T(j,\cdot),(H_iL^T)(j,\cdot)).
+\]
+We need an effect visible at $T=M^3$. Positivity of
+a single finite distance would not give the needed
+complexity bound.
+
+\begin{lemma}\label{signal}
+There is an absolute $c>0$ such that $c_n\ge cM^{-3}$
+eventually at every width.
+\end{lemma}
+\begin{proof}
+Use the uniform inner product on positions.
+For mean-zero $f$, the sum of squared adjacent
+differences controls the variance, since the range
+squared is at most $M\sum_{j<M}(f(j+1)-f(j))^2$.
+Each adjacent pair occurs in some window and each
+four-slot deviation sum is one quarter of the sum
+of squared differences over unordered pairs. Thus
+\[
+ \langle f,(I-L)f\rangle
+ \ge\frac{1}{8wM}\sum_{j<M}(f(j+1)-f(j))^2
+ \ge\frac{1}{8M^3}\langle f,f\rangle .
+\]
+For $f(j)=(2j-M-1)/(M-1)$ the variance is
+$(M+1)/(3(M-1))\ge1/3$. The sum of squared
+deviations within each window is $20/(M-1)^2$.
+The Rayleigh quotient of $I-L$ on this function
+is therefore at most $40/M^3$ for all large $M$.
+By ordinary symmetric matrix diagonalization there
+is a mean-zero eigenfunction $g$ of $L$ with eigenvalue
+$\lambda$ satisfying
+\[
+          (8M^3)^{-1}\le1-\lambda\le40/M^3 .
+\]
+To avoid losing a factor in normalizing $g$, work
+with $f$ itself. At least half the squared norm
+of $f$ is carried by eigenvalues with
+$1-\lambda\le80/M^3$ by the same Rayleigh bound.
+All eigenvalues lie in $[1/2,1]$.
+\newpage
+Hence
+\[
+       \langle f,(I-L)L^T f\rangle
+         \ \ge\ \frac{1}{48M^3}(1-80/M^3)^T
+         \ \ge\ \frac{e^{-160}}{48M^3}.
+\]
+On a marked observation with initial and final
+positions $j,y$ use the acceptance probability
+$(1+f(j)f(y))/2$, ignoring the mark. Its signed gap is
+exactly the displayed inner product, because
+$I-\frac1w\sum_i H_i=2(I-L)$. The unrestricted
+advantage is at least this large.
+\end{proof}
+
+\begin{proof}[Hardness for the marked comparison]
+Take a fair bit $B_0$. Sample $a\gets D_{B_0}$ and
+use the uniform position for the corresponding chain.
+For each value of the bit, the law is a mixture of
+the uniform laws of these closed components and thus
+stationary. Each individual word determines the pair
+$(a,j)$, and $\rho(x)$ in \eqref{signed} depends only
+on the position $j$. Consequently the exact identity is
+\[
+           \boxed{\quad\distB=c_n\,\TV(D_0,D_1).\quad}
+\]
+Lemma~\ref{signal} gives the required far threshold after
+polynomial padding, and the close threshold follows
+since $c_n\le1$. This proves the first hardness result.
+\end{proof}
+
+\paragraph{A computable source of the difficulty.}
+No difficult transition probabilities were used. A test
+of the source index using the string $a$ can be combined
+with the sign of the position comparison to get its gap
+times $c_n$, by complementing the answer on the opposite
+sign. Conversely an observation test can be simulated
+given $a$ by sampling the position, mark and a fair
+choice of redraw, and complementing the answer on
+the redraw branch. Its source acceptance gap equals
+the observation gap. Binary approximations change
+these statements by at most $2^{-n^2}$ with sufficiently
+many coins. On this family distinguishing the circuit
+outputs is the only potential computational difficulty.
+\newpage
+\section{An order question with no private comparison bit}
+The second problem in Theorem~\ref{both} uses a
+single circuit just to sample $X$. Start it by the
+following three gates, in the indicated order or with
+the first two exchanged.
+\[
+    A=[p,x],\qquad B=[q,y],\qquad E=T(x,y\to v_0).
+\]
+Here $p,q,x,y$ are four fresh wires. Append the
+chain of Section~\ref{component} of length $M-3$,
+starting at $v_0$, without the isolated gate, with
+enough space for all data. Call the two words with
+data $a$ the states $(a,0)$ and $(a,1)$, respectively.
+They have the same product for every $a$ at this
+width and data length.
+
+\begin{lemma}\label{two}
+Each such pair is a closed two-state component.
+Only selection of the first window can change a word.
+Conditional on its redraw the order is a fresh fair bit.
+\end{lemma}
+\begin{proof}
+A window inside the chain is rigid. In a window touching
+the prefix, the targets are all distinct, and on each
+target the toggle is the product of its two original
+controls, since later letters in the written word
+execute first. A competing implementation uses those
+four targets once each. Suppose a gate in it uses
+controls $u,v$. Just before it, these wires are their
+initial values or those values plus the specified
+quadratic increments. Set all other initial variables
+to zero. Any completed increment at $u$ or $v$ vanishes
+because it is squarefree quadratic and avoids its own
+target. Thus the intended toggle on this gate's target
+must equal one at $u=v=1$ with all other initial
+variables zero, forcing the original pair of controls.
+
+Every target used by the next gate as a control must
+still be unchanged when used. Along the chain and for
+the first chain gate using $v_0$ this follows by taking
+$z=1$ and the earlier possible increment equal to one.
+For $E$ the two possible extra increments on its controls
+are $zp,zq$. If either is present, set the other extra
+increment to zero, the unchanged other control to one
+and the present increment to one. This violates its
+required toggle. These arguments apply also to the
+short windows at the interface. Thus the only free
+order is that of $A$ and $B$ when both are present.
+\end{proof}
+\newpage
+\begin{proof}[Hardness for order in Theorem~\ref{both}]
+Choose a fair bit $b_0$, draw $a\gets D_{b_0}$ and
+start at $(a,b_0)$. Run precisely the usual lazy
+chain. The transition matrix on the two states has
+flip probability $r=1/(4w)$, independent of $a,b_0$.
+Its other eigenvalue is $1-2r$. From either state
+after $T$ attempts the distance from a fair bit is
+$(1-2r)^T/2$.
+
+Temporarily use a fresh fair order for the third word.
+Both display laws change by at most that distance.
+When the first two words are equal, exchange produces
+no difference. When the states flip, the pair
+identifies the first bit and its complement. At the
+two orders the differences of their weights, before
+the fresh last bit, are $\pm r(D_0(a)-D_1(a))/2$.
+Hence
+\[
+       \left|\distB-r\,\TV(D_0,D_1)\right|
+                  \le(1-2r)^T\le \exp(-T/(2w)).
+\]
+This gives the required gap, completing the proof.
+All occurrences of $A$ and $B$ are ordered on $z$.
+In fact the whole word can be reconstructed from
+its wire record in this family, since $E$ is at
+the fixed third position and the order of every
+other gate is visible on $z$.
+\end{proof}
+
+\paragraph{The distinction from the native order problem.}
+The second reduction would work even with the remote
+word removed. It uses a failure of exchangeability of
+the near pair under a nonstationary joint law of data
+and initial order. For the iid start the near pair is
+exactly exchangeable. In the first reduction with the
+mark, the observation $(X,I)$ has the same distribution
+under the two labels, and any information about the
+label must use the remote word.
+
+\paragraph{Support under the iid law.}
+All the displayed examples are legal, and their
+components use a fixed number of wires. Their mass
+under $\pi$ is tiny. Even the event that the same
+specified wire belongs to all but one of the $M$
+independent triples has probability at most
+$M(3/n)^{M-1}$. Worst-case completeness alone cannot
+give a reduction to a predictor that is useful on
+a different part of the iid distribution.
+\newpage
+\section{How far can these promises be strengthened?}
+\paragraph{Both starting laws close to iid.}
+In the first reduction, with probability
+$1-\theta$ replace the construction by an iid word
+and an independent fair private bit. Conditional on
+each bit the input law remains stationary, has full
+support and is within $\theta$ of $\pi$. The iid
+part contributes zero to $h$, so the distance is
+exactly $\theta c_n\TV(D_0,D_1)$. Choose for example
+$\theta=M^{-2}$. The thresholds on page 2 still hold
+at all sufficiently large widths. The common product
+restriction and fixed component size are no longer
+claimed for the iid part. Any desired fixed inverse
+polynomial proximity can be obtained by adjusting
+the thresholds and repetition count.
+
+\paragraph{Pure wire records.}
+On the stationary family, the full word and its pure
+wire record are interchangeable since the enable wire
+touches every gate. On the two-state family the
+reconstruction was given on the preceding page.
+Pushing the distributions forward to the records
+therefore preserves hardness for each problem, keeping
+the mark when given. Membership uses the same sampling
+argument. This observation is about the worst-case
+families only.
+
+\paragraph{What a test sees in the first reduction.}
+If the measured variation is large, almost all of the
+work of an efficient observer lies in telling whether
+the chain data came from $D_0$ or $D_1$. For the
+unrestricted observer this is accounted for exactly
+by $\TV(D_0,D_1)$. If $D_0,D_1$ are computationally
+indistinguishable, the resulting two marked laws are
+also computationally indistinguishable regardless of
+the native B bound. Conversely a noticeable test on
+the data gives a noticeable marked test on these
+special inputs via Lemma~\ref{signal}. This is a
+distributional reduction for a sampler chosen by the
+construction.
+
+\paragraph{Using the actual iid geometry.}
+The \nm{1}{wire-name comparison} gives a different
+complete problem preserving the entire iid distribution
+modulo simultaneous renaming. It keeps track of the
+size of the native signal, which might be much smaller
+than inverse polynomial. There the original B and the
+difficulty of identifying the source can be separated
+algebraically.
+\end{document}

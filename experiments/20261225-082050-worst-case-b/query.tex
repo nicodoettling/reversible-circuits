@@ -1,0 +1,576 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}One of two truth tables has a small circuit}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\mc}{\mathsf{MCSP}}
+\newcommand{\QQ}{\mathsf Q}
+\newcommand{\near}{\mathsf{Near}}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\tabdoc}[2]{\href[page=#1]{tables.pdf}{#2}}
+\newcommand{\WS}{\mathsf{K}_{\rm space}}
+\newcommand{\addr}{\mathsf{Addr}}
+\begin{document}
+{\LARGE\bfseries\color{ink}A worst-case truth-table characterization\par}
+{\large No public coefficient list, program code or additional hardness premise\par}
+
+\status{Question}
+Given access to two Boolean truth tables, one computed by
+a small circuit and the other hard to approximate even
+with much larger circuits, which one is small? A query
+also gives the marked circuit observations for that row.
+The position in question is an ordinary bit of the nearby
+gate lists.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+\textbf{Theorem.} In the random-access model below, the
+worst-case lower bound for this problem is equivalent to
+Assumption B, with stretched precision on both sides.
+If the terminal word is omitted, the lower bound holds
+unconditionally even with unlimited computation between
+queries. Both conclusions allow adaptive choices of rows.
+}}
+\end{center}
+
+All instances are explicit arrays of words. We impose
+an incompressibility promise on the remaining coins that
+could have generated the array. This identifies a set of
+inputs, with no sampling of the instance in the lower
+bound. The promise makes concentration simultaneous
+for all short tests without fixing a special coefficient
+list. It is not necessary to recognize the promise.
+
+\status{The resource distinction}
+With $n$ wires there are $L=2^n$ rows.
+The solver's size and query count are polynomial in $n$,
+hence polylogarithmic in the number of rows. The
+verification problem on full arrays is in promise
+$\NP\cap\coNP$ and reduces to approximate Gap-MCSP.
+The equivalence is for the stated query budget.
+A separate implication on page~\pageref{ordinary} uses
+ordinary polynomial size in the explicit input length.
+
+\status{Interpretation}
+The extra information is decisive. The unconditional
+lower bound without terminals survives the addition of
+the terminals exactly if B holds. This locates the
+remaining assumption and gives no proof of B by itself.
+\newpage
+\section{Definition of the inputs}
+Fix rational $0<e<1/3$. For the main statement put
+$k=n$, $L=2^k$. For the last section one can instead
+take $k=\lfloor n^\alpha\rfloor$ with any fixed
+rational $0<\alpha\le1$. All asymptotics concern even
+$n\ge26$. The scales $k$ and $n$ are polynomially
+related. The input is indexed by $v\in\bits^k$.
+
+\paragraph{The row calculation.}
+Take iid uniform positive Toffolis with three distinct
+wires and unordered controls on $n$ wires. Products act
+rightmost first. Let $M=2n^4+5$, $T=M^3$.
+An ordinary attempt $K$ holds with probability $1/2$,
+otherwise choosing a uniform nonwrapping window of length
+four and replacing it by a uniform representative of
+its product, including self. $R_i$ performs the compulsory
+redraw at $i$. Use the \tabdoc{2}{marked sampler} $D$,
+whose ideal output is
+\[
+  (I,X_0,X_1,Y),\qquad X_1\gets R_I(X_0),\qquad
+                   Y\gets K^T(X_0).
+\]
+Here $X_0$ is iid, $I$ is uniform and independent,
+and the two draws are conditionally independent.
+Write $\tau$ for the swap of $X_0,X_1$.
+B compares $(X_0,I,Y)$ with and without a compulsory
+redraw at $I$ before the $T$ ordinary attempts.
+It is equivalent to hiding the swap of $D$ by the
+\tabdoc{2}{marked comparison}.
+
+Use a fixed $t=n^b$ bit implementation with fair-tape
+law $\cD$, error $\le2^{-n^2}$ and legal outputs on every
+tape. Its first tape bit is exactly $\chi_I(X_0)$,
+where $\chi$ is inversion parity of four different gate
+names, using a fixed order. With repetitions use the
+indicator that the first target is in the first half
+of the wire names. The \tabdoc{3}{matching argument}
+makes this a fair bit in the ideal law. Select the
+initial window uniformly in the chosen half using separate
+coins. Conditional on the original four wire triples
+being disjoint the new window is a uniform reordering,
+and hence its bit is fair. Disjointness fails with
+probability at most $54/n$ before rounding.
+\newpage
+\paragraph{The promise on an explicit array.}
+For each row give $(I_v,W_{0,v},W_{1,v},Y_v)$.
+There are no other public data. For some bit $i$ there
+exist a Boolean function $b_0(v)$ and a concatenation
+$w$ of the other $t-1$ bits per row with the following
+properties.
+\begin{enumerate}
+\item $b_0$ has a binary circuit of size at most
+$L^e$ and its fraction of ones differs from $1/2$
+by at most $\delta=2^{-\lfloor k/8\rfloor}$.
+\item With $J=(t-1)L$ and the segments $w_v$ in
+lexicographic order, the array is given by
+\begin{equation}\label{array}
+      (I_v,W_{0,v},W_{1,v},Y_v)=\tau^i D(b_0(v),w_v).
+\end{equation}
+\item The $J$-bit string $w$ cannot be printed and halted
+on by a binary program shorter than
+$J-\lceil\sqrt L\rceil$ bits given $n$, using at most
+$J^3$ work bits.
+\end{enumerate}
+Use a fixed universal machine with a read-only program,
+write-only output, and standard simulation of each
+fixed algorithm with linear or logarithmic-factor space
+overhead. A fixed decoder can have arbitrary trailing
+data with constant description overhead. All parameters
+are fixed for the problem. A configuration counter
+makes the space-bounded convention decidable, though
+the decision procedure is not part of the solver.
+
+\paragraph{The question.}
+Write
+\[
+       z_0(v)=\chi_{I_v}(W_{0,v}),\qquad
+       z_1(v)=\chi_{I_v}(W_{1,v}).
+\]
+Which of $z_0,z_1$ has a circuit with at most $L^e$ gates?
+Use integer floors for size bounds. At exceptional small
+widths require also the explicit gap on the next page.
+With no terminal on the input require the existence of
+a completion satisfying the same promises. This uses
+exactly the same function of the visible bits.
+
+\paragraph{Input size.}
+The array has $L\poly(n)$ bits. A request at an address
+returns its whole row. The problem only asks for the
+index. It gives no access to the witnesses $b_0,w$ or to
+the internal gates of a circuit for $b_0$.
+\newpage
+\section{Why this promise works}\label{typical}
+\begin{lemma}\label{sim}
+For all sufficiently large widths the following hold
+for \emph{every} array meeting the three conditions.
+\begin{enumerate}
+\item $z_i=b_0$, whereas every circuit of size
+$L^{1-e}$ agrees with $z_{1-i}$ on at most
+$1/2+100/n$ of the inputs.
+\item For every deterministic test $f$ of at most
+$L^{1/4}$ gates on a row,
+\begin{equation}\label{mean}
+ \left|L^{-1}\sum_v f(I_v,W_{0,v},W_{1,v},Y_v)
+                 -\E_{\tau^i\cD} f\right|\le 2\delta.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Temporarily draw $w$ uniformly, fixing one allowed
+$b_0$. The rows are independent, though their first
+tape bits are prescribed. The first table identity
+follows from the implementation. For a fixed prescribed
+first bit the probability of failure of disjointness
+in the ideal law is at most $108/n$ by conditioning.
+The conditional tape implementation error is at most
+$2^{1-n^2}$ since the first bit is visible and fair.
+Thus conditional on each $b_0(v)$, the other bit agrees
+with either prescribed guess with probability at most
+$1/2+54/n+2^{1-n^2}$. For any fixed comparison circuit,
+Hoeffding bounds the failure probability of the first
+conclusion by $\exp(-2L/n^2)$ with slack.
+
+For the second conclusion the average of the row means
+differs from the fair-tape mean by at most $\delta$,
+since the row means are a mixture with the two
+first-bit frequencies. A further deviation greater than
+$\delta$ has probability at most $2\exp(-2L\delta^2)$.
+
+A circuit on $p$ inputs with $s$ binary gates has
+$O(s\log(p+s)+\log(p+s))$ description bits.
+In the first calculation the union cost in log probability
+over $b_0$ and comparison circuits is
+$O((L^e+L^{1-e})\log L)=o(L/n^2)$.
+In the second calculation it is
+$O((L^e+L^{1/4})\log L)=o(L^{3/4})$.
+Include both labels. Thus the number of $w$ bad for
+even one allowed choice is at most
+$2^{J-3\lceil\sqrt L\rceil}$ eventually.
+\newpage
+Enumerate these bad strings lexicographically by scanning
+all strings and the finite descriptions in the two tests.
+All comparisons are exact. In \eqref{mean} the reference
+mean is obtained by enumerating the $t$-bit tapes with
+a binary accumulator. Storing one $w$, a running index,
+the relevant circuits, and counters costs $O(J^2)$
+work bits or less before universal simulation.
+Hence its index and the fixed decoder print any bad
+string using at most $J-3\lceil\sqrt L\rceil+O(1)$
+program bits and at most $J^3$ work bits eventually.
+This contradicts condition 3. In particular the
+counting argument is uniform over all circuits and
+does not give the decoder a large nonuniform test for free.
+\end{proof}
+
+\paragraph{Complexity when the whole input is available.}
+On the full input each side is certified by an ordinary
+small circuit checked on all $L$ rows. The promise
+makes the certificates incompatible. The same holds
+for the version with no terminal. Outputting $z_0$ gives
+a polynomial-time reduction to ordinary approximate
+Gap-MCSP with YES bound $L^e$, zero error, NO bound
+$L^{1-e}$ and error $1/4$ at sufficiently large widths.
+Use the convention in
+\href{https://www.dcs.warwick.ac.uk/~igorcarb/documents/papers/CHOPRS20.pdf\#page=13}
+{Chen et al., Definition 6}. The inclusion concerns
+verification on the promise. No claim is made that the
+incompressibility promise is verifiable in polynomial time.
+\section{Worst case and average case}\label{wc}
+A solver is a nonuniform classical randomized circuit with
+row gates, allowing adaptive requests. Count ordinary
+gates and address and reply wires. Let $\QQ$ mean that
+for some $\eta>0$, for each fixed polynomial budget in
+$n$ and all sufficiently large even widths, each solver
+of that size has some promised array on which it is
+correct with probability below $1/2+2^{-n^\eta}$.
+The array is fixed before the solver tosses its coins.
+Use the same model for B on its ordinary observations.
+\newpage
+\begin{theorem}\label{iff}
+With the terminal word, $\QQ$ is equivalent to B.
+The implication to B uses only one uniformly chosen
+row on every promised array.
+\end{theorem}
+\begin{proof}
+Suppose B has a test with gap $\beta$ at polynomial
+size. Ignoring the second displayed word gives a test
+of the ordered row laws with oriented gap
+$g\ge\beta-2^{1-n^2}$ after fixing its coins and
+orienting it by advice. Choose a uniform row $x$ and
+an independent fair bit $B'$. Return zero when
+\[
+                (-1)^{B'}(2f(\tau^{B'}x)-1)=1.
+\]
+The mean sign is the difference of the two test
+expectations. Apply \eqref{mean} to $f$ and $f\circ\tau$,
+each within the size bound eventually. Success on
+every promised array is at least
+\[
+         1/2+g/2-2\delta.
+\]
+This proves B from $\QQ$ with any smaller exponent
+below $\min(\eta,\alpha)$.
+
+For the converse fix any polynomial solver using at
+most $q$ queries. Generate candidate hard inputs in each
+orientation by taking $w$ uniform and $b_0$ a random
+$q'$-wise independent function, $q'=\max(2,q)$. For
+example take one bit of a random polynomial of degree
+below $q'$ over a binary field of degree the smallest
+power of two at least $k$, evaluated at the zero-padded
+inputs. Its evaluation circuit has size $\poly(q',k)$,
+below $L^e$ eventually. Its rows have pairwise independent
+fair bits. Chebyshev and counting programs give
+\begin{equation}\label{bad}
+       \Pr[\text{an input promise fails}]
+       \le 1/(4L\delta^2)+2^{-\lceil\sqrt L\rceil}
+       =:\nu .
+\end{equation}
+Use the generated arrays without conditioning. The
+answer on every good input is the sampled orientation
+by Lemma~\ref{sim}.
+
+In any adaptive transcript, a repeated address returns
+its earlier answer. At each new address the answer
+has law $\tau^i\cD$ and is independent of the past.
+Indeed, for each fixed sequence of at most $q$ distinct
+addresses all underlying tape values are independent.
+Conditioning on a particular answer prefix fixes the
+choice of the next address. The same calculation applies
+after fixing the solver's coins.
+\newpage
+A solver with success at least $1/2+\rho$ on every
+promised array must therefore have acceptance gap at
+least $2\rho-2\nu$ between two simulations with
+independent new-row answers. Use an array of $q$
+fresh rows indexed by order of first request, storing
+the queried addresses and answers. Replacing these
+rows one by one gives one row test with gap at least
+$(2\rho-2\nu)/q$ if $q>0$ and the numerator is positive.
+All other rows are efficiently sampled and the lookup
+cost is polynomial in $q,n$.
+A zero-query solver cannot achieve a positive margin
+since both labels occur. By the marked comparison this
+contradicts B for $\rho=2^{-n^\eta}$ with any fixed
+$0<\eta<\min(\alpha,\gamma)$ at large widths.
+The same reasoning converts ordinary negligibility
+between the two formulations.
+\end{proof}
+
+\begin{theorem}\label{unconditional}
+Without the terminal, the worst-case lower bound is
+unconditional. In fact for some constant $c_0>0$
+every solver with at most $L^{c_0}$ queries has an
+input of success at most $1/2+\nu+L^{c_0}2^{-n^2}$, even with unlimited
+computation between queries.
+\end{theorem}
+\begin{proof}
+Take $c_0$ small enough that the polynomial evaluation
+circuit of the preceding proof at $q'=\lceil L^{c_0}\rceil$
+still fits $L^e$. The two near-slot laws are exchangeable
+in the ideal experiment, by symmetry of $R_I$ at
+stationarity. The binary implementation may introduce
+slight asymmetry. For each orientation the total variation
+on the first $q$ new replies is at most $q2^{-n^2}$
+from the common ideal law, by a union bound in the
+adaptive simulation. Thus a solver with success
+$1/2+\rho$ on every promised array satisfies
+\[
+                    \rho\le \nu+q2^{-n^2}.
+\]
+This proves the claim without any assumption on
+computational power.
+\end{proof}
+
+\paragraph{Side information.}
+In particular the lower bound applies if only the two
+bits $z_0(v),z_1(v)$ are returned. The rest of the two
+near words and the mark are harmless for this purpose.
+The reduction singles out what has to be proved about
+the last word.
+\newpage
+\section{Ordinary polynomial size in the entire input}\label{ordinary}
+There is a second use of the same family. Let $\QQ_{\rm all}$
+be the lower bound against all nonuniform randomized
+circuits polynomial in the \emph{full array length},
+with direct access to every bit and success threshold
+$2/3$. Here one fixed rational $0<\alpha<1$ and one fixed
+$e$, for example $1/10$, suffice.
+
+\begin{proposition}\label{poly}
+If $\QQ_{\rm all}$ holds at even one fixed $\alpha$,
+then B holds with any fixed positive exponent below
+$\alpha$. This direction requires no cryptographic
+hypothesis.
+\end{proposition}
+\begin{proof}
+The one-row argument gives bias $\beta/2-2\delta-2^{-n^2}$
+on every instance. For $\beta>2^{-n^\gamma}$ with
+$\gamma<\alpha$ this is eventually at least
+$2^{-n^\gamma}/4$. Repeating independently
+$O(2^{2n^\gamma})$ times costs $\poly(L)$ including
+multiplexing the selected rows. It gives bounded error
+on each fixed input. In fact the same argument works
+for $\beta\ge L^{-1/10}$ at large widths.
+\end{proof}
+
+\paragraph{A stronger converse with independent hypotheses.}
+For clarity, assume B with gap $2^{-n^\gamma}$ against
+size $2^{n^\gamma}$ for some $\gamma>0$. Assume also
+a pseudorandom function on $k$-bit inputs with a one-bit
+output whose evaluations have size at most $L^e$ and
+whose oracle gap against every $\poly(L)$ circuit is
+$o(1)$. This latter assumption is stronger than ordinary
+security against $\poly(k)$ oracle circuits. For example
+a family at security parameter $n^C$ with polynomial
+evaluation and stretched-size and stretched-gap security
+can be used for suitably large $C$, restricting the
+input domain. We assume this property explicitly.
+
+For $0<\alpha<\min(1,\gamma)$ these premises imply
+$\QQ_{\rm all}$. Use a random keyed function instead
+of the $q'$-wise independent function. The stated balance
+condition is checkable with $L$ queries and polynomial
+work in $L$, so \eqref{bad} holds up to $o(1)$.
+A solver on the explicit array can now be given its
+entire input by the oracle reduction, first from the
+keyed function and then from a truly random function.
+The cost in advantage is $o(1)$ on each side.
+\newpage
+For truly random functions the rows are independent
+copies of the implemented observation, in the chosen
+order. A bounded-error worst-case solver would have a
+constant gap, hence a one-row test with gap
+$\Omega(1/L)$ by replacement of the $L$ independent
+rows. Its size $\poly(L)$ fits the stronger B premise
+and its gap contradicts that premise after the marked
+comparison. This is a separate statement from the
+unconditional equivalence of Theorem~\ref{iff}.
+
+\paragraph{Why the two sizes should not be confused.}
+At $k=n$ a full-array circuit has exponential resources
+in $n$. The one-row forward proof would give exponentially
+small B gaps even for quite large tests from that lower bound.
+No ordinary full-array lower bound at $k=n$ is suggested
+by the random-access theorem. The smaller $\alpha$ is
+useful in Proposition~\ref{poly} because it permits a
+corresponding choice of security parameter in the stronger
+converse.
+
+\paragraph{What independent work remains.}
+The truth-table question has two parts. A query solver
+has little chance of recognizing the small circuit from
+the two near words alone. This is an information-theoretic
+fact for the specified query budget. Giving it the
+additional endpoint is exactly the missing computational
+condition. It may read that entire endpoint at every
+address it asks for. Proving that this information
+preserves the lower bound would prove B. General hard
+instances of circuit minimization may have no representation
+by the three conditions on page 3, and a reduction from
+ordinary Gap-MCSP would have to cope with those conditions
+and the extra observations.
+\newpage
+\section{An exact version using each tape once}\label{exact}
+There is a second, elementary way to dispense with the
+public list, this time also dropping the description-length
+condition. It uses longer addresses and concerns only
+the query model.
+
+Use $k=t$ and $L=2^t$, where $t=n^b$ is the actual
+padded tape length in $D$. Index the rows by $t$ bits.
+Promise that for a single unknown orientation the
+array is a permutation of the multiset
+\[
+                     \big(\tau^i D(p):p\in\bits^t\big).
+\]
+In that orientation require $z_i$ to have circuit size
+at most $L^e$ and every size-$L^{1-e}$ circuit to have
+agreement at most $1/2+100/n$ with $z_{1-i}$.
+There is no incompressibility condition. The row permutation
+and the implementing circuit are not supplied.
+
+\begin{theorem}\label{exactthm}
+The worst-case query lower bound for this version is
+also equivalent to B. Without the terminal, the query
+lower bound again holds unconditionally. These statements
+use polynomial resources in $n$ and stretched-small bias
+at scale $n$.
+\end{theorem}
+\begin{proof}
+A uniform index gives the exact fair-tape law in the
+promised order. Hence the one-row reduction of
+Theorem~\ref{iff} has zero empirical error.
+
+For the converse we need a balanced small circuit that
+looks fair at queried addresses, including adaptively
+chosen ones. Fix a polynomial query budget $q$.
+Select a uniform nonzero $\Delta\in\bits^t$ and pair
+each $v$ with $v\oplus\Delta$. At the lexicographically
+first member of each pair use the bit of a random
+$q'$-wise independent function on that address, with
+$q'=\max(2,q)$. At the other member use its complement.
+Call the resulting function $b_0$. It is exactly
+balanced. Computing it uses the comparison, one XOR,
+and the polynomial construction of Theorem~\ref{iff}.
+Thus its circuit size fits $L^e$ eventually.
+
+Independently within each class $b_0=c$, assign the tapes
+with first bit $c$ by a uniform bijection. This produces
+the required multiset. The other table is hard with
+overwhelming probability, as we now verify.
+\newpage
+For each class, the list of other bits is a uniform
+permutation of a fixed binary string with fraction of
+ones within $54/n+2^{1-n^2}$ of $1/2$, by the same
+conditioning used in Lemma~\ref{sim}. Relative to a
+fixed Boolean comparison table the expected total
+agreement is at most that fraction above $1/2$.
+Expose the two permutations successively, one bit at
+a time. The conditional expectation of the final
+number of agreements changes by at most two per
+revelation. Indeed two possibilities can be coupled
+by a swap, affecting at most two positions.
+The bounded-difference martingale inequality gives
+tail at most $\exp(-L/(8n^2))$ for excess $L/n$.
+Union over the comparison circuits as before. Thus
+the required second size property fails with probability
+at most $\exp(-\Omega(L/n^2))$. This calculation holds
+for every fixed balanced $b_0$.
+
+For an adaptive solver, compare first with independent
+fair new-row bits for $b_0$. Stop the comparison on
+querying two distinct paired addresses. Until then the
+independence construction gives exactly the independent
+answers. In the independent simulation the addresses
+are independent of $\Delta$, so that the probability
+of stopping is at most $\binom q2/(L-1)$. Next compare
+the two within-class bijections to independent tapes
+of the required color. The additional variation costs
+at most $2\binom q2/L$, by stopping at a repeated tape
+on two distinct queried addresses of the same color.
+To couple both comparisons at once, produce
+independent bits and tapes on new addresses,
+reuse replies to repeated addresses, and stop at either
+kind of collision. Until a stop, the exposed answers
+have the required joint laws. Fixing the solver's coins
+covers adaptive queries.
+
+Thus each of the two transcript laws is within
+$O(q^2/L)$ of its independent new-row law. The hybrid
+and no-terminal arguments of Theorems~\ref{iff}
+and~\ref{unconditional} apply with the additional
+variation and promise error. Both are negligible
+at the required stretched precision after decreasing
+the exponent.
+\end{proof}
+
+\paragraph{Scope.}
+Here the multiset itself publicly specifies a sampler
+distribution. The lower bound concerns accessing it
+through very few chosen locations. There is no assertion
+of hardness in time polynomial in $2^t$. One can enumerate
+all the candidate tapes within that much time.
+\end{document}

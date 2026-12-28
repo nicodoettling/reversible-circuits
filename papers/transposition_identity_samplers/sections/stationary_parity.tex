@@ -1,0 +1,217 @@
+% Count parity and the two-dimensional return calculation.
+\subsection{Which count parities are fresh?}
+\label{subsec:sr-parity}
+
+Changing a repeated pair preserves every gate-count parity.
+To change a parity while keeping the initial word fixed,
+we instead follow three gates whose two possible orders
+of wire names give the same product. The price is a
+logarithmic factor in the chance of a common meeting.
+
+\begin{theorem}[Count parities and even moduli]\label{thm:sr-triples}
+Use $V,Z,Y,t$ as in Section~\ref{subsec:sr-counts}.
+Fix $0<\delta<1$.
+\begin{enumerate}
+\item Partition the alphabet into $k\ge2$ parts with
+smallest fraction $p\ge n^{-1+\delta}$. For any integer
+$q\ge2$ with $n^2p/q^2\ge n^\delta$, one can replace
+\[
+           (N_i(Y)\bmod q)_{1\le i<k}
+\]
+by independent uniform residues given $V,Z$, with joint
+total variation cost at most $\exp(-n^{\delta/2})$
+eventually. The partition and $q$ may be selected using
+$V,Z$ from a fixed family of at most $\exp(n^{\delta/2})$
+choices. This includes $q=2$ with just the stated bound on $p$.
+\item A deterministic polynomial-time linear map of
+the $n$ target-count parities gives $\Omega(n/\ln n)$
+bits jointly within $e^{-\Omega(n/\ln n)}$ of independent
+uniform bits given $V,Z$.
+\end{enumerate}
+\end{theorem}
+
+For example, the parity of the number of occurrences of
+gates targeting the first half of the wires is close to
+fair even with the whole initial circuit exposed.
+A single target has fraction $1/n$, which misses the
+first threshold. The linear map in the second assertion
+combines many targets in each output coordinate.
+
+\begin{proof}
+We give the argument here and the detailed trajectory
+estimates in the
+\href{../../experiments/20261226-192101-spreading-and-hiding/triples.pdf}
+{three-gate supplement, Sections 1--6}.
+For distinct $u,v,s,r$ set $A=t_{vs;u}$ and $D=t_{us;v}$.
+There are two identities $ABA=DCD$,
+\[
+ \begin{array}{c|cc}
+     &B&C\\ \hline
+ \text{change a target} &t_{rs;v}&t_{rs;u}\\
+ \text{change a control}&t_{us;r}&t_{vs;r}
+ \end{array}
+\]
+where $t_{ij;l}$ has controls $i,j$ and target $l$.
+Indeed all gates are inactive when $s=0$. When $s=1$
+the first row adds $r$ to $u,v$ and the second adds
+$u+v$ to $r$. Each replacement changes the parity vector
+of individual gate counts by $e_B+e_C$ over $\mathbb F_2$.
+
+\paragraph{Meeting probability.}
+Take $b=\lfloor\kappa n\rfloor$ with small constant $\kappa$.
+In a $b$-interval start from a uniform three-subset.
+Ring every internal quadruple at rate one and permute
+its positions uniformly. With probability at least $c/\ln b$
+a ring sees all three before time $2b^2$ and before any
+marker comes within four positions of either end.
+
+To see the logarithm, let $Q$ be minus the generator on
+subsets and let $f$ indicate three consecutive positions
+in the middle half. In the uniform inner product,
+\[
+ \int_0^\infty e^{-u/b^2}\langle f,e^{-uQ}f\rangle\,du
+   = \langle f,(b^{-2}\mathrm{Id}+Q)^{-1}f\rangle
+   \le C b^{-2}\ln b .
+\]
+Indeed sort three independent coordinates in $[b-2]$
+and add $0,1,2$ in order. Each subset has one to six
+preimages, with just one for a consecutive triple.
+A unit move of one coordinate induces an adjacent move
+into an empty slot, available at rate at least $1/24$
+with bounded edge multiplicity. Lifting functions therefore
+increases squared norm and energy by at most a constant.
+In the variational formula for the inverse quadratic form
+this bounds the expression by a constant times the
+corresponding one for the full diagonal of three independent
+path walks. From a diagonal point the chance of a return
+to the diagonal at time $u$ is at most
+$\max_{i,j}P_u(i,j)^2\le C((1+u)^{-1}+b^{-2})$ for the
+one-coordinate kernel, by the cosine expansion. Integrate
+and use that the diagonal has probability $O(b^{-2})$.
+
+Count the identity permutations ringing at the leftmost
+marked position while $f=1$, through time $c_0 b^2$.
+These clocks are independent of the motion. The count has
+constant mean and second moment $O(\ln b)$ by the integral
+bound. Given such a position at a specified time, the
+reversed markers move as the same process by stationarity.
+Each named marker has bounded variance rate and zero drift
+until near an end. The maximal inequality thus discards
+only an $O(c_0)$ fraction of the mean by requiring the past
+to stay in the interior. Take small fixed $c_0$ and use
+Cauchy--Schwarz.
+
+\paragraph{Embedding the meeting in an actual path.}
+As in Lemma~\ref{lem:sr-pair-exposure}, use independent
+cells of length $L=\lceil 10^5 b^2\rceil$ for this segment
+of the reversed walk. In disjoint $b$-intervals in the
+middle half seek a triple as displayed above, in order,
+using four names absent from the rest of its interval.
+Require exactly one such triple in the cell. Track it
+up to a joint proposal in the interior. At a single or
+double encounter require the companions to avoid the
+four names and have at most one wire repetition among
+themselves. The occupied positions then resample as a
+uniform subset, keeping the order of the markers.
+For two markers the adjacent members in the ordered
+triple have forms $t_{xs;y},t_{ys;z}$ in either order.
+Their increments force these controls and this order
+by writing each required toggle in the current coordinates.
+Two companions sharing a target must use it twice,
+since its increment has density $3/8$, impossible with a
+single toggle. The remaining cases are detailed in
+Lemma 2 of the supplement. At a joint proposal require
+the last companion to avoid the four names.
+
+Here is why conditioning on a meeting still leaves
+a constant chance of suitable companions. Use the
+marker process above, retaining iid background by
+shuffling companions at their product and refilling
+elsewhere. Expose the starts meeting the interval and
+the marker movements, leaving exterior starts uniform.
+At time $\tau=2b^2$ the numbers of proposals in total,
+intersecting the interval and touching markers are at
+most $CL\tau,Cb\tau,C\tau$ except with exponentially
+small probability. Given a retained schedule, two
+companion coincidences cost $O(\tau/n^2)$ in total.
+For the four protected names use distance to the
+nearest other occurrence, clipped to $[2b,R]$ for
+$R=\lceil D_0 b\rceil$ with $D_0$ large. Reject changes
+in presence within an unmarked window near the center,
+at cost $O(R\tau/n^3)$ as in the two-marker argument.
+Both the clipped distance and its drift under a uniform
+exterior step are unchanged at every exposed start.
+The forward and reverse martingale proof therefore still
+telescopes, bounding the expected squared maximum change
+by $O(1+\tau)$ conditionally. Initial proximity costs
+$O(R/n)$. Taking $D_0$ large and then $\kappa$ small
+bounds the combined cost below $1/2$. A second isolated
+candidate costs $O(Lb^2 n^4/d^3)=O(1/n)$ unconditionally.
+Thus for each prescribed triple, averaged over its sites
+in an interval, the success probability is at least
+$c'/\ln b$.
+
+On success exchange $u,v$ along the three paths up to
+the input of the joint proposal. All probabilities,
+the candidate and the success decision are preserved.
+The output of that proposal and the rest of the reversal,
+including $V$, are unchanged. The two orientations of each
+successful triple are independent fair choices conditional
+on the resulting orbit and $Z$.
+
+\paragraph{Spanning the parities.}
+Color the gates in two colors with smaller fraction $a$.
+At least a constant times $a$ of the $2(n)_4$ possible
+ordered triples give an edge $B,C$ between the colors.
+Indeed order the controls of two independent uniform
+gates at random. Move from one gate to a fresh ordered
+triple disjoint from both and then to the second gate,
+changing one coordinate at a time. At each change the
+four names are uniform distinct by symmetry, so a union
+bound over six changes proves the claim. Each cell offers
+$\Theta(Lb^2)$ site triples, each prescription has
+probability $d^{-3}$, and successes in a cell are disjoint.
+Across $\Theta(M/L)$ independent cells, the probability
+of no crossing is therefore at most
+\[
+            \exp(-c\,a M b^2/(n^5\ln b))
+                    \le \exp(-c'\,a n/\ln n).
+\]
+The usual propagation estimate costs $e^{-\Omega(L)}$
+to transfer the observations to the full process.
+A successful edge persists upon extending the segment.
+Thus we may take $\lceil 2w\tau\rceil$ proposals, which
+cover the Poisson segment and fit in the actual reversed
+attempts except with exponentially small probability.
+
+For a partition, each cut with smaller side of size $l$
+has both fractions at least $lp$. Sum over $\binom kl$
+choices and over the family. The graph on bins is connected
+for every choice except with probability
+$e^{-\Omega(n^\delta/\ln n)}$. On such an orbit the edge
+vectors span the even vectors by addition along paths.
+This proves the parity statement. For $q=2q'>2$ first
+use Theorem~\ref{thm:sr-counts} for the halved counts
+modulo $q'$ given all parities. Then retain and replace
+just the required parities. Odd $q$ follows directly
+from the same theorem.
+
+Finally take $\lfloor c'' n/\ln n\rfloor$ independent
+generator rows of the binary code in the proof of
+Theorem~\ref{thm:sr-inversions} on $\lfloor n/2\rfloor$
+targets, padding by zeros to $n$. Every nonzero combination
+of rows has both color fractions at least $1/40$.
+Sum the crossing bound over the combinations with $c''$
+small. The edge images then span all the outputs except
+with probability $e^{-\Omega(n/\ln n)}$, giving the second
+assertion.
+\end{proof}
+
+This proves D$_9$ and the marked bound for arbitrary
+tests of $X$ and these statistics by the same telescoping
+as in Section~\ref{subsec:sr-counts}. The uniform bits
+from Theorem~\ref{thm:sr-inversions} can be included in
+the observation by replacing them first given the counts.
+The conditioning in these arguments matters. Arbitrary
+further information about the terminal word could reveal
+the choices giving the fresh bits.

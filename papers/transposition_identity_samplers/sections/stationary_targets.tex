@@ -1,0 +1,334 @@
+% Exact spreading and a restricted hiding theorem. All logarithms are natural.
+\subsection{How far the terminal word spreads}
+\label{subsec:sr-targets}
+
+A large set of possible histories need not give many different terminal
+words. Even many different terminals may all give the same answer to
+a particular question about the initial rewrite. We first bound the
+mass on any prescribed list of terminals. Then we use that bound on
+the words where an answer can change.
+
+Keep the kernel and parameters of~\eqref{eq:sr-b}, with rightmost
+gate acting first. Put $w=M-3$, $K=K_M$ and use natural logarithms.
+Fix an interval of $m\ge4$ slots for a word $W$ and put $p=M-m$.
+Fill the two remaining intervals with independent iid uniform pads
+$P,Q$ as in~\eqref{eq:sr-release}. The position may also be sampled
+independently. We allow additional public data $Z$, including the
+pads, position, proposed circuits and any side information drawn
+before the ordinary attempts. Conditional on the position, the
+\emph{marginal} law of the pads must still be iid. Write $Y_t(W)$
+for the outcome after $t$ attempts from $PWQ$. The cuts are public,
+so a test of the release may be written $f_Z(Y_T(W))$.
+
+\begin{theorem}[Lists and boundaries with public pads]\label{thm:sr-targets}
+Fix $\epsilon>0$. Choose an integer $b$ with
+$n^\epsilon\le b\le n/64$ and $p\ge n^\epsilon b^2$. Set
+\[
+  \tau=2\lceil wb^2(\ln n)^3\rceil,\qquad
+  L_0=(b/32)^p .
+\]
+Let $\mathcal C$ be any one connected component of length-$m$ words
+under legal edits inside the inserted interval. It may depend on $Z$.
+Use the same random local permutations at each ordinary attempt for
+all $W\in\mathcal C$. Then the following hold for the exact walk.
+\begin{enumerate}
+\item For arbitrary lists $S_Z$ of complete terminals with
+$\mathbb E|S_Z|\le L_0$,
+\[
+  \Pr[\exists\,W\in\mathcal C,\ \tau\le t\le T:
+                 Y_t(W)\in S_Z]\le \exp(-\Omega_\epsilon(p)).
+\]
+\item For any scores $0\le f_Z\le1$, let $C_Z$ be the full length-$M$
+component containing $PWQ$ for $W\in\mathcal C$ and let
+\[
+    g_Z(y)=\max_{y'\sim y}|f_Z(y)-f_Z(y')|.
+\]
+Here $y'\sim y$ allows one legal four-slot redraw, including self.
+If $\mathbb E\sum_{y\in C_Z}g_Z(y)\le L_0$, then
+\[
+ \mathbb E\left[\max_{W\in\mathcal C,\ \tau\le t\le T} f_Z(Y_t(W))
+            -\min_{W\in\mathcal C,\ \tau\le t\le T} f_Z(Y_t(W))\right]
+                 \le \exp(-\Omega_\epsilon(p)).
+\]
+\end{enumerate}
+For fixed $\eta>0$, replacing $L_0$ by $b^{(1-\eta)p}$ improves
+both error bounds to $n^{-\Omega_{\epsilon,\eta}(p)}$.
+No restriction on computation or on the length of connecting paths
+inside $\mathcal C$ is needed.
+\end{theorem}
+
+For Boolean scores the second hypothesis counts the boundary on
+\emph{both} sides of the decision. There is no bound on the number
+of accepting words or on the number of rejecting words separately.
+For a fixed positive fraction of random padding one can take
+$b=\lfloor n/64\rfloor$. The list then has logarithm
+$p\ln n-O(p)$ even when more than a third of the word is prescribed.
+When $m=4$, one may reveal the entire initial word and mark in $Z$.
+The component of the four letters is exactly their product class.
+Thus both arms of~\eqref{eq:sr-b} participate in the same comparison.
+
+\paragraph{The proof in two steps.}
+First run the chain on the pad slots alone, suppressing any attempt
+that touches the insertion. We show that, except for small discarded
+mass, every point probability on the pads is at most $2/L$ for
+$L=(b/16)^p$. Second, couple all inserted words to this same pad
+process. At time $\tau$ they agree with the pad process except near
+the two cuts. We connect them by legal paths with the same agreement.
+For the remaining attempts we pull sets back through permutations.
+This lets us charge a single list even for a very long connecting path.
+
+\begin{lemma}[Many independent orders]\label{lem:sr-orders-pad}
+Partition each pad into whole intervals of $b$ slots and leave
+remainders of fewer than $b$ slots fixed. There is a partition of
+pad words into classes $\mathcal I$ of interchangeable orders with
+the following properties.
+\begin{enumerate}
+\item Except on iid mass $\exp(-\Omega(p))$, the class size is at
+least $(b/16)^p$. For any fixed $\delta>0$ the exceptional mass for
+size $b^{(1-\delta)p}$ is $n^{-\Omega_{\epsilon,\delta}(p)}$.
+\item Let $K_\partial$ denote the pad process just described, keeping
+the original denominator $2w$ for each permitted start. For every
+real $h$ on pad words,
+\[
+ \sum_{\mathcal I}|\mathcal I|\operatorname{Ent}_{\mathcal I}(h^2)
+       \le B\langle h,(\mathrm{Id}-K_\partial)h\rangle,\qquad
+            B=O(wb^2\ln b).
+\]
+The inner product uses counting measure. Entropy in a class uses its
+uniform law and $\operatorname{Ent}(u)=\mathbb E[u\ln(u/\mathbb E u)]$
+with the zero convention.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Bisect each whole interval recursively as evenly as possible.
+Assign each letter to the largest node on its branch in which it
+shares no wire with any other letter. A singleton always works.
+Record the slots assigned to every node and their unordered set
+of letters. Permutations within one group preserve the record.
+Indeed the moved letters stay isolated there and all ancestors
+keep their multisets. Other letters below the node are disjoint
+from the moved ones. Hence the class is a product of independent
+orders, of size $\prod_A k_A!$ for group sizes $k_A$. Letters in
+a group are distinct. Their permutations are legal by adjacent
+swaps past disjoint letters.
+
+Let $D_i$ be the depth of the assigned node of slot $i$ and use
+depth zero at a whole interval. In one interval let $r_A=k_A/b$.
+A node at depth $j$ has a prefix code of length $2j+1$ bits
+(one continuation and one branch bit per edge, then a stop bit).
+The entropy bound for this code follows from the log-sum inequality.
+Using $\ln(k!)\ge k\ln k-k$ gives
+\[
+  \sum_A\ln(k_A!)\ge b\ln b-b+b\sum_A r_A\ln r_A
+         \ge b(\ln b-1-\ln2)-2\ln2\sum_i D_i .
+\]
+To bound the depths, expose letters from left to right. At slot $i$
+let $V_i$ count, over depths $j\ge0$, how many of its three wires
+occurred earlier in its depth-$j$ node. Missing nodes contribute
+zero. At a node each wire used $r\ge2$ times accounts for at most
+$r\le2(r-1)$ nonisolated positions. Consequently
+$\sum_i D_i\le2\sum_i V_i$.
+Conditional on the past, the depth-$j$ contribution has mean at most
+$9b/(n2^j)$, since fewer than $b/2^j$ earlier positions in that
+node each specify three wires. Thus $\mathbb E[V_i\mid\text{past}]
+\le18b/n\le9/32$. The conditional tails are uniformly exponential:
+$V_i>3j$ requires a repetition at depth $j$, by nesting.
+For a sufficiently small fixed $\lambda>0$, Taylor expansion with
+this tail bound gives
+$\mathbb E[e^{\lambda V_i}\mid\text{past}]\le e^{0.29\lambda}$.
+Iteration and Markov's inequality give
+$\sum_iD_i\le0.6p$ except on mass $e^{-\Omega(p)}$, and
+$\sum_iD_i\le c p\ln b$ except on mass $n^{-\Omega_{\epsilon,c}(p)}$
+for any fixed $c>0$. Use $1+2.2\ln2<\ln16$ and
+$b\ln b=o(p)$ for the first size conclusion. Taking $c$ small
+in terms of $\delta$ gives the second.
+
+For the energy estimate, a uniform permutation on $r$ symbols obeys
+\begin{equation}\label{eq:sr-token}
+  \operatorname{Ent}(h^2)\le\frac{\ln r+3}{r}
+      \sum_{i<j}\mathbb E(h-h^{ij})^2 ,
+\end{equation}
+where $ij$ exchanges slots. Here is a proof. Take $h\ge0$ by absolute
+values. Condition on the label at slot $i$, and let $q(a)$ be the
+conditional root mean square at label $a$. On $r$ uniform labels,
+$\operatorname{Ent}(q^2)\le(\ln r+3)\operatorname{Var}q$.
+Indeed normalize $\mathbb E q^2=1$ and expand $z^2\ln z^2$ about
+$\mathbb E q\le1$ using the upper second derivative bound
+$2\ln r+6$ on $(0,\sqrt r]$ and continuity at zero.
+Coupling two labels by a swap and applying the reverse triangle
+inequality to the two norms gives
+$\operatorname{Var}q\le(2r)^{-1}\sum_{j\ne i}\mathbb E(h-h^{ij})^2$.
+Use the entropy chain rule, induction from $r=1$, and average over
+$i$. The coefficient is bounded by
+\[
+   \frac{r-2}{r}\frac{\ln(r-1)+3}{r-1}+\frac{\ln r+3}{r^2}
+                   \le\frac{\ln r+3}{r}.
+\]
+
+Apply~\eqref{eq:sr-token} in each group and sum by entropy
+tensorization (the chain rule and convexity of entropy).
+For slots $i<j$ in a group assigned to a node of length $l$,
+move the letter at $i$ to $j$ by adjacent exchanges, then the
+original letter at $j$ back to $i$. There are at most $2l$ steps.
+Each traversed pair is disjoint. We detail the counting since the
+intermediate orders need not have the same record.
+
+Fix a node, an intermediate word just before a step, an adjacent
+index and a direction of travel. For given $i,j$ there is at most
+one original word, since the partial route is a fixed permutation
+of slots. The set of letters assigned to this node is unchanged
+under any permutation inside it, by isolation there and in its
+ancestors. In particular its size $k$ is known. Slot $j$ still
+holds a letter assigned to the node, first the original right
+letter and then the original left one. Thus there are at most
+$lk$ choices of $i,j$, cancelling the denominator $k$ in
+\eqref{eq:sr-token}. Cauchy--Schwarz along the route, including
+both directions, now costs at most $4l^2(\ln l+3)$ times the sum
+of adjacent squared differences in the node, over all pad words.
+The squared node lengths at any adjacent index sum to $O(b^2)$
+by bisection. The adjacent map swapping disjoint letters and
+holding otherwise is an involution within each containing
+four-slot fiber. Subtracting the fiber mean bounds its sum of
+squared differences by $4\langle h,(\mathrm{Id}-R_i)h\rangle$
+at a containing start $i$. Choose starts inside the whole interval,
+capping at the last start, so at most three indices use any one.
+This proves the claimed energy bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sr-targets}]
+Keep classes of size at least $L=(b/16)^p$ and let $G$ be their
+union. Kill the pad chain on leaving $G$, including a start outside
+it. Its substochastic matrix $H=1_G K_\partial 1_G$ is symmetric
+with eigenvalues in $[0,1]$ by compression. For a point mass in $G$,
+let $h$ be its column after $j$ killed steps, $a_j=\sum h^2$,
+$a_{\mathcal I}=\sum_{\mathcal I}h^2$, $s_{\mathcal I}=\sum_{\mathcal I}h$,
+where the last two sums are within a class. Dropping zero terms,
+\[
+ \sum_{\mathcal I}|\mathcal I|\operatorname{Ent}_{\mathcal I}(h^2)
+  \ge \sum_{\mathcal I} a_{\mathcal I}
+          \ln\frac{L a_{\mathcal I}}{s_{\mathcal I}^2}
+  \ge a_j\ln(L a_j).
+\]
+Indeed the entropy of probabilities $h^2/a_{\mathcal I}$ is at most
+$2\ln(s_{\mathcal I}/\sqrt{a_{\mathcal I}})$ by Jensen's inequality.
+Then use log-sum and $\sum s_{\mathcal I}^2\le1$.
+Lemma~\ref{lem:sr-orders-pad} gives
+\[
+ a_j-a_{j+1}=\langle h,(\mathrm{Id}-H^2)h\rangle
+ \ge\langle h,(\mathrm{Id}-K_\partial)h\rangle
+ \ge B^{-1}a_j\ln(L a_j).
+\]
+While positive, $\ln(L a_j)$ contracts by a factor at most $1-1/B$,
+and $a_j$ never increases. Since
+$\exp(-\tau/(2B))\ln L=o(1)$, we get $a_{\tau/2}\le2/L$.
+Symmetry and Cauchy--Schwarz give $H^\tau(u,v)\le2/L$ uniformly.
+The unconditional probability of any killing by $\tau$ is at most
+$(\tau+1)\Pr_{\rm iid}[G^c]$ by stationarity. This last charge is
+averaged over the pads, even when the list depends on them.
+
+Implement each redraw by a random table permutation, for instance a
+uniform cyclic shift of every product class. Couple all words using
+the same attempts and tables. In the first $\tau$ attempts start
+with the insertion as a marked interval. Whenever a nonholding
+window meets the marked interval, mark its entire extent. Otherwise
+call the attempt exterior. At most six starts can enlarge the
+interval at any step, each by at most three slots. With
+$r=\lfloor p/(100\ln n)\rfloor$, the probability of adding more
+than $r$ pad slots is at most
+\[
+ \Pr[\operatorname{Bin}(\tau,3/w)>r/3]\le e^{-\Omega_\epsilon(p)} .
+\]
+This follows from the binomial tail bound since
+$r/(\tau/w)\ge n^\epsilon/O((\ln n)^4)$.
+
+Every exterior attempt commutes past all earlier marked attempts,
+by disjointness. Perform the exterior attempts first in their old
+order. They act identically on every inserted word and avoid the
+initial insertion. Followed by the remaining attempts in order they
+give the exact coupled outcomes. At time $\tau$, take the union
+of the exterior images of all $PWQ$, $W\in\mathcal C$, and all the
+paths from these images through the remaining attempts.
+It is connected: the exterior images inherit the original internal
+edits, and all subsequent steps are legal. Outside the final marked
+interval every word of this union agrees with the pad process at
+time $\tau$. Indeed a discrepancy with that process can first arise
+only at a window meeting the insertion and can propagate only
+through subsequently marked windows. The exterior images and
+partial paths all agree there with the completed outcomes.
+
+For $t>\tau$ let $U_t$ be the common permutation of full words
+from attempts $\tau+1$ through $t$ and set $U_\tau=\mathrm{Id}$.
+For any list $S_Z$, pull it back by each $U_t$, project to the pad
+slots and allow up to $r$ changes at the two cuts. The combined
+list of pad words has size at most
+\[
+             (T+1)(r+1)^2 d^r |S_Z| .
+\]
+We have allowed all possible lengths of the two affected ends.
+This list is fixed given $Z$ and the suffix tables and schedule.
+We do \emph{not} condition on the early marked interval.
+Except on interval growth failure, any hit at a late time, or
+any hit by the connected union at time $\tau$, forces a pad-list
+hit. The surviving probability is at most
+$2(T+1)(r+1)^2d^r L_0/L$ after averaging. This is $e^{-\Omega(p)}$
+since $d^r\le e^{0.03p}$ and $L_0/L=2^{-p}$.
+Together with the two failure probabilities this proves part one.
+
+Attach all the actual later trajectories to the connected union.
+For a Boolean score, if two outcomes disagree this enlarged connected
+set must meet the boundary in $C_Z$. The preceding calculation
+already covered such hits. For a general score choose an independent
+uniform threshold $u\in[0,1]$ and use $1_{\{f_Z>u\}}$. The mean
+boundary size in $C_Z$ over thresholds is at most
+$2\sum_{y\in C_Z}g_Z(y)$, since the incident values lie within
+$g_Z(y)$ of $f_Z(y)$. The probability over $u$ that the outcomes
+disagree is exactly their range. The harmless factor two proves
+part two without paying for the length of any path.
+
+For the last assertion take $0<\eta<1$ by decreasing it if necessary,
+$L=b^{(1-\eta/2)p}$ and $r=\lfloor \epsilon\eta p/100\rfloor$.
+Use the second size bound of Lemma~\ref{lem:sr-orders-pad}. Now
+$d^r L_0/L\le n^{-\Omega_{\epsilon,\eta}(p)}$ and the same binomial
+tail has this strength as well.
+\end{proof}
+
+\begin{corollary}[Restricted hiding and drift]\label{cor:sr-boundary}
+For a pair of words in Theorem~\ref{thm:sr-boolean} and the ideal
+release~\eqref{eq:sr-release}, the boundary hypothesis of
+Theorem~\ref{thm:sr-targets} gives its stated advantage bound
+directly, without the path-length or $d^m$ factors of~\eqref{eq:sr-loss}.
+For~\eqref{eq:sr-b}, put $b=\lfloor n/64\rfloor$. For a test
+$F$ of two words let $C(x)$ be the physical rewrite component of $x$.
+If
+\[
+   \mathbb E_X\sum_{y\in C(X)}
+      \max_{y'\sim y}|F(X,y)-F(X,y')|\le(n/4096)^M ,
+\]
+then for all $s\le2T$,
+\[
+      A_s(F)\le \tau D_{s+\tau}(F)+e^{-\Omega(M)} .
+\]
+In particular D$_9$ holds for these tests. The same condition at
+every hardwired mark gives the bound $e^{-\Omega(M)}$ in B.
+\end{corollary}
+\begin{proof}
+For the release, use the internal component from the compiler
+path, assuming its connectivity conclusion and the pad size in
+Theorem~\ref{thm:sr-targets}. For the second claim compare successive
+prefixes of a program. Just before an instruction its input is iid.
+Use the instruction's four slots as insertion, with the original
+root and the input in $Z$. Here $p=M-4$ and
+$(n/4096)^M\le(b/32)^p$ eventually. Both choices of the insertion
+are in the same class. Part two thus gives an error $e^{-\Omega(M)}$
+after $\tau$ attempts for each pair of successive prefixes.
+Sum over both programs, then remove the attempts using the
+ordinary drift telescope~\eqref{eq:sr-drift-telescope}.
+At a fixed mark use part two at time $T$ directly.
+\end{proof}
+
+A score supported on a list has small boundary after allowing a
+polynomial factor for all possible incident edits. In contrast,
+the boundary criterion also allows two large regions joined through
+few words. The restricted release result uses a condition on the
+test, and gives no obfuscation theorem for general observers.
+

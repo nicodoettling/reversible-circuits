@@ -1,0 +1,349 @@
+\input{preamble}
+\newcommand{\shorttitle}{Reordering via components of a partial permutation}
+\newcommand{\Rel}{\mathcal R}
+\newcommand{\Pair}{\mathsf{Pair}}
+\newcommand{\Aux}{\mathsf{Loss}}
+\newcommand{\opr}[2]{\href[page=#1]{order.pdf}{#2}}
+\newcommand{\arb}[2]{\href[page=#1]{arbitrary.pdf}{#2}}
+\begin{document}
+\heading{A single lost bit suffices for reordering}{A conditional reduction without decomposing the order}
+
+Fix the \href{images.pdf}{two complementary enumerations}
+$F_0,F_1$ for the original signed Toffoli problem. Given an
+injective $G$ onto one of the halves, decide its index $i$.
+Require only that the relative permutation
+$\Lambda=F_i^{-1}\circ G$ and its inverse have small circuits.
+Neither circuit is supplied. The full code of $G$ is available.
+
+\boxnote{Assume quantitative equal-function release and
+neighboring output-swap key security in both directions.
+For the auxiliary decision it suffices to assume hardness of
+distinguishing a decomposable permutation from an exact
+two-to-one map with an image recognizable by a small
+\emph{private} circuit. No compact decomposition of
+$\Lambda$ is needed. A test of two fixed random reference
+programs with gap $\beta$ then gives success at least
+$1/2+\beta/4$ up to stretched-small error on every such $G$.}
+
+The proof also permits arbitrary multiplicities in the low
+case, with only an inverse-polynomial fraction of the range
+missing from a privately recognizable superset of the image.
+The auxiliary decision has no walk, sign, balance condition
+or unknown partition.
+
+\paragraph{Idea.}
+Compare two independent ways to name the same half. Switching
+them separately at each active address can introduce duplicate
+names. Instead connect addresses whose two proposed names
+conflict, and switch each entire component at once. The holes
+in the low image stop the components from getting large. The
+argument uses only short traversals, even though there are
+exponentially many possible names.
+
+\status{Scope}
+This proves a worst-case to average-case statement about
+the third public code for each fixed partition. It does
+not supply a hard balanced partition, or a proof of the
+auxiliary premise. There is a separate
+\href{bits.pdf}{larger-loss theorem} for completely arbitrary
+orders, including orders without small inverse circuits.
+
+\newpage
+\section{Parameters and hypotheses}
+At even $n\ge26$ use the \pr{2}{specified binary experiment}
+for $M=2n^4+5$ iid uniform positive Toffolis, rightmost-first
+products, a uniform nonwrapping mark on four gates, and
+$M^3$ independent attempts. Each holds with probability $1/2$
+and otherwise redraws at a fresh uniform window from all
+equal-product quadruples. Only label one first makes a
+compulsory redraw at the mark. Both complete lists and the
+mark are public. Put $s=n^b+3$, $m=s-1$, $N=2^m$. Both
+$F_i$ map $m$ bits injectively to $s$ bits. Their ranges
+partition the universe. The first is balanced with sign
+$(-1)^{a+e_1e_2}$ at every record. The switching proof
+itself works for any two injections with identical range.
+
+Use classical nonuniform circuits with the
+\pr{3}{usual stretched margins}. The worst-case problem
+$\Pair(F)$ on $G$ on page 1 uses fixed polynomial size
+bounds on $G,\Lambda,\Lambda^{-1}$. The following
+\emph{additional} problem $\Aux$ is on a public
+$m$-bit to $m$-bit circuit $A$ of size at most $n^d$.
+\begin{description}[leftmargin=1em]
+\item[High.] $A$ is a permutation with a forward
+\opr{2}{neighboring-swap decomposition} of length at most
+$2^{n^d}$ with prefixes of size at most $n^d$.
+\item[Low.] $\im A\subseteq S$ where
+$|S|\le (1-n^{-a_0})N$ for a fixed integer $a_0\ge1$.
+Membership in $S$ has a circuit of size at most $n^d$.
+\end{description}
+The proof works for a smaller promise, in particular exact
+two-to-one low maps with $S=\im A$. Assume that on the
+chosen promise for some $\eta>0$ no polynomial-size solver
+has success $\ge1/2+2^{-n^\eta}$ on \emph{every} input,
+eventually at each width for each budget. The set $S$
+can vary with $A$. Supplying the test for $S$ would make
+the problem easy by sampling. A single fixed $S$ at each
+width would have the same problem with advice.
+
+\newpage
+\section{How to account for a change of keys}
+Assume the exact release $\Rel$ with equal-function gap
+at most $e=2^{-n^D}$ and the
+\opr{4}{neighboring output-swap key property} with gap $e$.
+We need the transformed evaluation in both directions.
+Choose $L=\lceil 4n^{a_0}(m+n)\rceil$ and a fixed
+$D>\max(d+2,2b+a_0+4)$, so that
+$2^{n^d}e+N^{O(L)}e$ is negligible even compared with $2^{-n}$.
+Take common polynomial layouts for the fixed input bounds
+and all the programs below. Security includes all polynomial
+advice and polynomial tests at the scaled parameters.
+
+Let $P,Q,J$ be independent fresh keyed permutations on $m$
+bits. We use tests that first check a Boolean condition on
+$P,Q$ through polynomially many evaluations in either
+direction, then if it holds test a release whose program
+uses the same two permutations. All other data can be fixed,
+including $J$. No keys or inverse oracles are given to the
+outside test of the release.
+
+\begin{lemma}\label{guard}
+For two fixed permutations $\delta,\delta'$ supported
+on at most $2L$ names each, replacing $(P,Q)$ by
+$(\delta P,\delta'Q)$ in such a guarded test changes
+its mean by at most $O(LN)e$.
+\end{lemma}
+\begin{proof}
+Write each as at most $2L$ point swaps. Each point swap
+uses fewer than $2N$ neighboring swaps, with small circuits
+in both directions for every partial string by the
+\opr{6}{interval construction}. Keep a completed prefix
+on the left, so the next neighbor acts directly on the
+fresh key's output. In each step use the bit-zero transformed
+key everywhere, including the guard and each inverse call.
+The guard computes the identical answer and the released
+function is identical. Switch the bit to one by key security,
+then restore the direct implementation with the new prefix.
+This costs at most $3e$ per step, as in the
+\opr{4}{one-key proof}. Polynomial-size implementation
+changes at the endpoints add at most $2e$. We have used
+unconditional expectations, with no division by the
+probability of the guard.
+\end{proof}
+
+\newpage
+\section{Where a low image matters}
+For fixed low $A$ and $G=F_i\Lambda$ define two assignments
+on the vertex set $S$ by
+\[
+            l(x)=\Lambda P(x),\qquad r(x)=Q(x).
+\]
+Put an arc $x\to y$ exactly when $l(x)=r(y)$.
+Each vertex has at most one incoming and one outgoing arc.
+Components are paths, isolated vertices or cycles, allowing
+loops and opposite arcs. A component larger than $L$
+contains a directed path on $L+1$ distinct vertices.
+
+\begin{lemma}\label{short}
+The probability of any such large component is at most
+\[
+             2N(1-n^{-a_0})^L+N^{O(L)} e .
+\]
+\end{lemma}
+\begin{proof}
+For any fixed $L$ distinct inputs, two ordered tuples of
+distinct outputs of $Q$ have point probabilities differing
+by $O(LN)e$. Indeed a point test can use a transformed key
+directly. A fixed sequence of $O(LN)$ neighboring output
+swaps carries one tuple to the other. Compare the probabilities
+of the successive tuples. Their average over all tuples is
+$1/(N)_L$ where $(N)_L=N(N-1)\cdots(N-L+1)$. Thus each
+point probability is at most $1/(N)_L+O(LN)e$.
+
+Fix $P$ and any $L+1$ distinct vertices of $S$ in order.
+They form a directed path only if the $Q$ values on the last
+$L$ equal a specified tuple of distinct values. Union bound
+over at most $|S|^{L+1}$ choices and use
+$N^L/(N)_L\le2$ eventually, since $L^2=o(N)$.
+\end{proof}
+
+The proof programs can follow the graph in either direction
+by evaluating $Q^{-1}\Lambda P$ or $P^{-1}\Lambda^{-1} Q$
+and checking membership in $S$. Starting from an attained
+address, visit neighbors until the search finishes or
+$L+1$ distinct vertices have been found. A list of this
+length and polynomially many operations suffice. Thus
+one can recognize a short component and find its minimum.
+This is the only use of the private membership and relative
+order circuits in traversing the graph.
+
+\newpage
+\section{Switching one component}
+For thresholds $t=-1,0,\ldots,N-1$ compute $z=A(J(x))$
+and release the program returning $F_i(r(z))$ if the
+component containing $z$ has size at most $L$ and minimum
+at most $t$. Otherwise return $F_i(l(z))$.
+At $t=-1$ this agrees with $G P A J$. At $t=N-1$ it
+agrees with $F_i Q A J$ except possibly on keys with a
+large component. The exceptional probability is paid once.
+
+\begin{lemma}\label{match}
+For fixed low $A$ and any code test, the gap between the
+releases of $G P A J$ and $F_i Q A J$ is at most
+\[
+           2N(1-n^{-a_0})^L+N^{O(L)}e .
+\]
+\end{lemma}
+\begin{proof}
+Fix $t$ and compare its program with that at $t-1$.
+If there is no short component with minimum $t$ the two
+functions coincide. Otherwise split this event into at
+most $N^{3L+O(1)}$ cases by the sorted vertex list $C$
+and the two ordered lists $l(C),r(C)$ of that component.
+This is a polynomial-time guard by the previous page.
+
+For one fixed case choose the permutation $\alpha$ of the
+common names sending $l(x)$ to $r(x)$ for every $x\in C$.
+Make it the identity outside their union and complete the
+remaining mapping between the unused elements of the union
+in sorted order. The completion with the lists interchanged
+is its inverse. Transform the underlying permutations by
+\[
+       P'=(\Lambda^{-1}\alpha\Lambda)P,\qquad
+       Q'=\alpha^{-1}Q.
+\]
+Both multipliers are fixed by the case and have support
+at most $2L$. No decomposition of $\Lambda$ occurs. The
+new assignments on $C$ are $r,l$ in that order. On any
+vertex of $S$ outside $C$ both assignments are unchanged.
+A same-side intersection would violate injectivity and a
+cross-intersection would imply an arc to $C$.
+\newpage
+All arcs internal to $C$ have reversed. Its minimum, size
+and vertex list are unchanged and there are no new arcs
+leaving or entering $C$. Thus the guard for this case on
+$P,Q$ is equivalent to the guard for the paired case with
+the lists exchanged on $P',Q'$. The reverse implication
+uses the inverse transformation with the paired lists.
+This is an identity of tests on permutations, with no
+assumption that a transformed permutation is an ordinary key.
+
+On the specified case the program at $t-1$ with $P,Q$ and
+the program at $t$ with $P',Q'$ compute the same function.
+Indeed the new right assignment on $C$ is exactly the old
+left assignment. The choices away from $C$ are unchanged.
+The difference of the following two \emph{unnormalized}
+expectations is therefore at most $e$, writing $V_t$ for
+mean acceptance over release and outside test coins and
+$B,B'$ for the two guards.
+\[
+ \E[1_{B(P,Q)} V_{t-1}(P,Q)],\qquad
+ \E[1_{B'(P',Q')} V_t(P',Q')].
+\]
+By Lemma~\ref{guard} replace the latter permutations by
+$P,Q$ at cost $O(LN)e$. Sum over cases, which are paired
+bijectively. Add $e$ for the event of no change, and sum
+over $N$ thresholds. The two endpoint implementation changes
+and the exceptional event from Lemma~\ref{short} give the
+claimed bound. Averaging over the independent $J$ is valid.
+\end{proof}
+
+\paragraph{Edge cases.}
+An isolated vertex can carry distinct proposed names and
+then requires a swap. A loop carries identical names. On
+a cycle the proposed sets of names already agree and only
+their order changes. A large component causes no failure
+of the intermediate equalities. It always stays on the left,
+which is why its probability occurs only at the last endpoint.
+When $S$ is the full domain the probability bound loses
+its force. A long cycle is then possible.
+
+\newpage
+\section{The reduction on ordinary descriptions}
+Define $u_H(A)$ as the acceptance probability on
+$\Rel(H\circ P\circ A\circ J)$, averaged over all fresh
+keys and coins. For a fixed $G$ of index $i$ and any
+polynomial test the previous lemma gives
+\[
+              |u_G(A)-u_{F_i}(A)|=O(2^{-n})
+                      \qquad(A\text{ low}).
+\]
+Here $P$ and $Q$ have identical marginal key laws.
+For each high $A$, removing it by the
+\opr{4}{forward neighboring-swap comparison} on $J$ gives
+$|u_H(A)-u_H(\id)|\le(3\cdot 2^{n^d}+2)e$
+for $H=G,F_i$. No prefix of $G$ or its relative order is
+needed. The low-case auxiliary data never enter the solver.
+
+\begin{theorem}
+Under the stated hypotheses take $0<\xi<\min(1,\eta)$ and
+$\tau=2^{-\lceil n^\xi\rceil}$. At any fixed polynomial
+test budget, eventually for every $G$ of index $i$,
+\[
+                 |u_G(\id)-u_{F_i}(\id)|<2\tau .
+\]
+An acceptance gap $\beta$ between the two random references
+$\Rel(F_i P J)$ yields a worst-case solver for $\Pair(F)$
+with success at least $1/2+\beta/4-\tau$.
+\end{theorem}
+\begin{proof}
+Otherwise take $G,F_i$ and an orientation in advice at an
+exceptional width. The oriented difference on input $A$
+is then at least $2\tau-o(\tau)$ on every high and at
+most $o(\tau)$ on every low. Test one term half the time
+and complement the other otherwise. Force rejection with
+independent probability $\tau/2$. This gives success at
+least $1/2+\tau/8$ eventually on either side, contradicting
+$\Aux$ hardness at infinitely many such widths.
+For the second assertion orient the reference gap positively
+in favor of index one. Use the test on $\Rel(G P J)$ half
+the time and complement its output on a fresh reference
+of fair index otherwise. Centering as in the
+\arb{6}{arbitrary-order proof} gives the claimed success.
+\end{proof}
+
+\newpage
+\section{What can be assumed separately?}
+\paragraph{An alternative using distributions.}
+Keep the two-direction key and release hypotheses. Suppose
+instead that a polynomial sampler of high permutation
+descriptions is indistinguishable from some distribution
+on low descriptions as on page 2, at gap $2^{-n^\eta}$.
+There is no decomposition promise on the high side.
+Use $\Rel(G P A_{\rm high})$ with a fresh sample and
+the analogous references. Lemma~\ref{match} with $J=\id$
+and a change of the law of $A$ at both ends give reindexing
+error $2\cdot2^{-n^\eta}+O(2^{-n})$. Every low instance
+may have its own private membership circuit because the
+lemma is uniform in such circuits and compares one fixed
+$A$ at a time. This proof requires only the high sampler
+to be efficient. To retain the converse for $\Pair(F)$
+ask also that sampled high permutations have small inverse
+circuits. Without that condition the converse gives hardness
+of \arb{1}{the unrestricted problem}.
+
+\paragraph{Which direction needs B?}
+Worst-case hardness of $\Pair(F)$ implies the original public
+balanced decision is hard by the \href[page=2]{images.pdf}{branch construction}.
+It therefore implies B directly. Subject to the
+\compiler\ inputs, B can now be used to obtain the release
+security for the converse to average cases. The swap-key
+property and $\Aux$ hardness remain extra assumptions.
+Conversely, hardness of the two random reference codes
+implies hardness for the worst-case decision by correctness
+alone, allowing the size bounds to grow. Indeed $PJ$ is a
+permutation with efficient forward and inverse circuits.
+A solver working everywhere with margin $\epsilon$ has gap
+at least $2\epsilon$ between the two references.
+
+\paragraph{Useful separation of hypotheses.}
+The low-side assumption concerns unknown recognizable sets
+that can vary between descriptions. The target half for
+$\Pair(F)$ is fixed and public through its enumerator.
+An efficient membership test for this fixed half would
+itself settle its index decision easily. The proof never
+requires such a test. It only uses membership on the
+auxiliary \emph{address} space. This is a theorem about
+randomizing the order within a half, leaving the choice
+of a hard half for the original walk unresolved.
+\end{document}

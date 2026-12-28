@@ -1,0 +1,210 @@
+% Computational security comparisons by conditional entropy, and a smaller chain.
+\subsection{Running the whole walk on records of products}
+\label{subsec:sr-record-chain}
+
+A different question is whether one can discard the block
+representatives \emph{after every step}. This gives a new
+chain. We can compare its computational security to B, with
+a loss in the number of steps. We use $c$ and $J$ as in
+Section~\ref{subsec:sr-record-drift}.
+
+Start from the record of an iid word. At start $i$, sample
+independent uniform representatives of the full blocks
+meeting the four slots at $i$, redraw those slots at their
+product, and keep the new record. Call this operation $Q_i$.
+Only the touched blocks and possibly the single uncovered
+letter are needed. Set
+\[
+           Q=\tfrac12\mathrm{Id}+\tfrac1{2w}\sum_i Q_i .
+\]
+This chain is reversible for the image of the iid law. A
+record has weight proportional to the product of its block
+class sizes. To see the reversibility, lift a step back to
+words by independent refills at the resulting record. The
+lifted kernels are $J R_i J$ and $L=JKJ$, both symmetric.
+In particular $Q_i$ need not be a conditional projection.
+
+Let $\mathrm B_{\rm rec}(u)$ mean the marked experiment run
+entirely on records. Give the first record, an independent
+uniform mark $I$ and the final record after $u$ steps of $Q$,
+with or without an extra $Q_I$ before those steps. Use the
+same polynomial budgets in $n$ and the same requirement of
+some common positive security exponent.
+
+\begin{theorem}[Comparing the two walks]\label{thm:sr-record-chain}
+For fixed $0<\epsilon<8$ and integer clocks rounded up,
+\[
+   \mathrm B_{\rm rec}(n^{8-\epsilon})
+       \ \Longrightarrow\ \mathrm B(T)
+       \ \Longrightarrow\ \mathrm B_{\rm rec}(n^{16+\epsilon}).
+\]
+More generally, at polynomial positive clocks $t,u$,
+\begin{align*}
+ \mathrm B_{\rm rec}(u)&\Longrightarrow\mathrm B(t)
+       &&\text{if } t\ge n^\eta(w+u)M\ln d,\\
+ \mathrm B(t)&\Longrightarrow\mathrm B_{\rm rec}(u)
+       &&\text{if } u\ge n^\eta t M\ln d
+\end{align*}
+for any fixed $\eta>0$. Thus existence of a polynomial clock
+giving the security bound is equivalent for the two chains.
+The theorem does not identify their security at equal clocks.
+\end{theorem}
+
+\paragraph{The point of the comparison.}
+Even when the physical word remembers its order for a while,
+we can insert an entire walk on records at an intermediate
+time in a signed expansion. Terms with such an insertion are
+handled by the hypothesis for that walk. The remaining term
+has many factors measuring failure of this insertion. Each
+contracts in mean by a constant. We give the details to
+account for both the running time of the reduction and its
+precision.
+
+\begin{lemma}[Transferring a hidden prefix]\label{lem:sr-transfer}
+Use the same iid word space, physical instructions and marked
+initial change. Let $S$ be a symmetric positive semidefinite
+stochastic kernel, efficiently samplable as a mixture of
+polynomial-length programs. Let $E$ be an efficiently
+samplable symmetric stochastic kernel such that
+\[
+ \mathcal E_E(f)\le C\mathcal E_S(f)
+ \quad\text{for all real } f,\qquad
+ \mathcal E_D(f)=\langle f,(\mathrm{Id}-D)f\rangle_\pi,
+\]
+where $\pi$ is the iid law and $C\ge1$ is polynomially bounded.
+Suppose the marked experiment with ordinary suffix $E$ on
+full words satisfies the security bound of B. Then it does
+with suffix $S^t$ for polynomial $t\ge n^\eta C M\ln d$
+and any fixed $\eta>0$.
+\end{lemma}
+\begin{proof}
+For a probability row $p$ put $g=p/\pi$ and let $\mathcal H$
+denote Shannon entropy. We have
+\[
+\begin{aligned}
+ \|p(\mathrm{Id}-E)\|_1
+    &\le \sum_{x,y}\pi(x)E(x,y)|g(x)-g(y)|
+       \le 2\sqrt{2\mathcal E_E(\sqrt g)},\\
+ \mathcal H(pS)-\mathcal H(p)
+    &\ge\mathcal E_{S^2}(\sqrt g)\ge\mathcal E_S(\sqrt g).
+\end{aligned}
+\]
+The first line uses symmetry and Cauchy--Schwarz on the
+difference and sum of the square roots. For the second,
+the entropy increase is the mean over $y\sim\pi$ of
+the entropy of $g$ under $S(y,\cdot)$. On any probability
+space the entropy of $g$ dominates the variance of $\sqrt g$,
+by normalizing the mean and using
+$z\ln z-z+1\ge(\sqrt z-1)^2$. The mean of the variances
+equals $\mathcal E_{S^2}(\sqrt g)$, and the spectrum of
+$S$ lies in $[0,1]$.
+
+With $l=\lceil 128 C M\ln d\rceil$, telescope from any root.
+Cauchy--Schwarz gives
+\[
+  \max_z \frac1l\sum_{j<l}
+      \|\delta_z S^j(\mathrm{Id}-E)\|_1
+  \le \sqrt{8 C M\ln d/l}\le\tfrac14 .
+\]
+Here and below the waits start at zero. Choose
+$k=\lceil n^\theta\rceil$ with $\theta>0$ smaller than
+$\eta$ and the security exponent for $E$. Use $k$
+independent uniform waits shorter than $l$, with $kl\le t$
+eventually. In $S^t$ insert $E+(\mathrm{Id}-E)$ after
+each of these successive waits. The final suffix uses
+the remaining time. For each fixed list of waits every
+expanded term containing $E$ has a first occurrence,
+preceded only by a mixture of polynomial-length programs.
+The prefix comparison~\eqref{eq:sr-drift-telescope}
+with suffix $E$ makes its marked gap stretched-exponentially
+small, even after the efficient continuation. There are
+fewer than $2^k$ such terms with coefficients of magnitude
+one. The all-differences term costs at most $2\cdot4^{-k}$
+in mean by the signed-row argument of
+Lemma~\ref{lem:sr-erasure}. Sampling approximations are
+absorbed as there. This time there is no extrapolation.
+The first $E$ can occur anywhere from time zero.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sr-record-chain}]
+First, the hypothesis at record time $u\ge1$ is equivalent
+to the marked comparison with suffix $L^u$ on full words.
+In one direction display the records. For the other, let
+$\nu(x,y)=\pi(x)L^u(x,y)$. It is invariant under $J$ on
+both sides. After independent uniform filling of the two
+displayed records, the laws at a fixed mark are $\nu$ and
+$\nu(R_i)_x J_x$. By Lemma~\ref{lem:sr-two-blocks} the
+hypothesis gives $\nu\simeq\nu(R_i)_x$, which is precisely
+the full comparison by reversing the stationary segment.
+
+We now show
+\begin{equation}\label{eq:sr-Q-energy}
+ \mathcal E_{L^u}(f)\le (2w+16u)\mathcal E_K(f),
+ \qquad
+ \mathcal E_{K^t}(f)\le 2t\mathcal E_L(f).
+\end{equation}
+The commuting projections at aligned starts $a$ give
+\[
+       \mathcal E_J(f)\le\sum_a\mathcal E_{R_a}(f)
+                         \le 2w\mathcal E_K(f).
+\]
+There is a useful saving when a single physical step occurs
+\emph{between} two such projections. As before let $J_i'$
+use just the aligned blocks meeting start $i$. The other
+factors commute with $R_i$ and have norm at most one. Hence
+\[
+ \mathcal E_{R_i}(Jf)
+  \le \|(\mathrm{Id}-R_i)J_i' f\|_2^2
+  \le 2\mathcal E_{R_i}(f)
+      +2\sum_{a:\,|a-i|\le3}\mathcal E_{R_a}(f).
+\]
+Here the final sum uses only aligned starts. Each is
+counted at most seven times. Sum with weights $1/(2w)$
+to obtain $\mathcal E_K(Jf)\le16\mathcal E_K(f)$.
+Decompose $f=Jf+(\mathrm{Id}-J)f$ and use $LJ=JL=L$.
+The two bounds follow from
+\[
+ \mathcal E_{L^u}(f)\le\mathcal E_J(f)+u\mathcal E_K(Jf),
+ \qquad
+ \mathcal E_K(f)\le 2\mathcal E_J(f)+2\mathcal E_K(Jf)
+                 =2\mathcal E_L(f),
+\]
+and $\mathcal E_{K^t}\le t\mathcal E_K$ by diagonalization.
+
+Both $K$ and $L$ are symmetric positive semidefinite
+stochastic matrices and mixtures of polynomial-length
+programs. Use Lemma~\ref{lem:sr-transfer} in each direction
+with~\eqref{eq:sr-Q-energy}, decreasing $\eta$ to absorb
+the constants. Substitution of $T=M^3$ proves the displayed
+clocks.
+\end{proof}
+
+\paragraph{A static condition seeing only records in both arguments.}
+There is a consequence for the two-trial condition
+of Section~\ref{subsec:sr-square}. Use the same programs,
+but restrict each score to $f(c(x),c(y))$, and let $m^+$
+use one step of $Q$ on the second record in each trial,
+with independent choices. Suppose~\eqref{eq:sr-square}
+holds with these changes, radius $s+3b$ on the right,
+coefficient $2b$ and $b=\lceil n^a\rceil$ for fixed $0<a<8$.
+Then B holds. Conversely $\mathrm B_{\rm rec}(b)$ implies
+this modified condition.
+
+Indeed, on record scores one step of $Q$ is implemented
+by at most three instructions in mixture, refilling the
+touched blocks before a physical update. This holds pointwise
+for every input representative. For the forward implication
+take $U=\lceil n^{(8+a)/2}\rceil$ and repeat the proof
+of Theorem~\ref{thm:sr-square} at time $U$, using $Q$ in
+all waits. Every delayed test still sees only records.
+The radius increase per iteration is at most $3(b+h)$
+where $h=8b$, and $3+3\lfloor U/h\rfloor(b+h)\le2T$
+eventually. The final comparison at radius three includes
+the extra $Q_I$. This gives $\mathrm B_{\rm rec}(U)$ and
+hence B. For the converse use the full comparison with
+suffix $L^b$ just proved. The telescoping and polarization
+argument of Theorem~\ref{thm:sr-square} applies to the
+record scores with the cost of three instructions per step.
+The earlier-clock requirement here is substantial. We have
+no proof of the modified condition.
+

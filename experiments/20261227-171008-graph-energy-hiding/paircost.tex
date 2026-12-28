@@ -1,0 +1,200 @@
+\input{preamble}
+\newcommand{\shorttitle}{The pair must lose all three names}
+\begin{document}
+\heading{An exact seven-slot barrier for the order switches}
+{A finite calculation with a width-independent conclusion}
+
+\status{Local question}
+The \href{loss.pdf}{hiding proof} moves an equal pair
+from far away to the five selected letters, gives it a
+particular label and uses two four-letter relations.
+Is the loss of all three fresh names at some point really
+necessary? For a switch confined to those seven slots
+the answer is yes.
+
+\section{Statement}
+Use positive Toffolis on $n\ge12$ wires, denoting
+a gate with target $t$ and two unordered controls
+$a,b$ by $tab$. Use distinct wires, rightmost-first
+products and equality on all inputs. For seven ordered
+gates allow any four consecutive letters to be replaced
+by any ordered filling with the same product. These
+are exactly the edges of the half-lazy heat bath with
+each nonwrapping start equally likely on a proposal
+and every valid filling including self equally likely
+there. There are four starts.
+Use the following two rows on nine names.
+\[
+ \begin{array}{c|rrrr}
+        &A&R&B&C\\ \hline
+  1&023&108&045&067\\
+  2&034&478&145&246
+ \end{array}
+\]
+Put $U=AR B C R$, $V=R B C R A$, and let $P$ be
+any gate on three additional names. Both products
+use the original nine names essentially, as
+verified by \href{signs.py}{truth columns}.
+
+\begin{proposition}\label{p}
+For either row, $UPP$ and $VPP$ are connected.
+The maximum, over joining paths, of the minimum
+number of distinct names in a visited word is nine.
+In particular the barrier of the containing component
+is at least three. In the fixed-length, growing-width
+model of the \href{barrier.pdf}{barrier theorem},
+its spectral gap is $O(n^{-3})$.
+\end{proposition}
+
+\begin{proof}
+The following path gives the upper bound on the loss
+of names, by direct four-letter products.
+\[
+ \begin{array}{rcl}
+ A R B C R P P &\longrightarrow& A R B R R C R\\
+ &\longrightarrow& R B R A R C R\\
+ &\longrightarrow& R B C R A R R\\
+ &\longrightarrow& R B C R A P P .
+ \end{array}
+\]
+These are the \href{ridge.jsonl}{four-step routes}
+found by the traversal below. The third move uses
+$R A R C=C R A R$, obtained by multiplying the
+commutation of $A$ with $RCR$ by $R$ on both sides.
+Every visited word must
+use the nine names, since the common product has them
+as essential wires. It remains to rule out paths staying
+above nine.
+
+Write $h$ for the number of used names outside the
+fixed nine. Represent words up to permutations fixing
+those nine names individually. For each of the floors
+$3,2,1$ start at $UPP$ and explore all four-slot moves
+with $h$ staying at least the floor.
+An orbit of a word is recorded by first occurrence of
+the remaining names, resolving two new controls by
+trying both orders and keeping the least code. The same
+rule applies to the three-slot exterior at any given
+start. Once an exterior orbit has been expanded,
+there is no need to process it again at this start.
+At fixed total product the exterior determines the
+window product by cancellation. Permutations of
+the extra names fix the total product, and so give
+the same list of neighbor orbits.
+
+The \href{ridge.py}{exploration} uses the previous
+\href{../20261226-192101-spreading-and-hiding/island.py}
+{literal enumerator} for all four-slot substitutions.
+Here is the coverage argument. Compute all essential
+names of the old window function. A new filling with
+$r$ essential names requires at most
+$r+\lfloor(12-r)/2\rfloor$ names in all, since a
+singleton use would be essential by
+\href{memory.pdf}{Lemma 2 of the memory proof}.
+Every window has nonidentity product, since its deletion
+would otherwise leave an expression on three letters
+for a connected product on nine essential names.
+Such an expression would have to be three disjoint gates.
+Compute all ordered two-letter products on the bounded
+alphabet. Try all first two letters and look up the
+required last two, checking the full truth columns on
+every hit. Reduce the fillings up to permutations of
+nonessential names, then assign those names injectively
+to old names outside the essential set or to fresh names.
+Unused names are interchangeable at the time of insertion.
+This covers every finite width, even allowing more new
+names than a small width admits.
+
+Here are the \href{ridge.jsonl}{results} for the floors,
+with the target absent in every entry.
+\[
+ \begin{array}{c|r|r|r|r}
+    & &\text{visited word}&
+                \text{exterior and}&\text{candidate}\\
+ \text{row}&\text{floor}&\text{orbits}&
+                  \text{start orbits}&\text{fills}\\\hline
+ 1&3&42&35&35136\\
+ 1&2&618&462&32490\\
+ 1&1&3566&2800&37408\\
+ 2&3&42&35&35064\\
+ 2&2&618&462&32434\\
+ 2&1&3520&2788&36338
+ \end{array}
+\]
+The limit of $300,000$ expansions per traversal did
+not bind. At floor zero the search stops on reaching
+the target, reconstructing a literal sequence and
+checking every affected truth table. At positive floors
+the exhausted graph supplies the lower bound,
+regardless of the maximum available width.
+This proves the proposition by the fixed-length
+barrier comparison.
+\end{proof}
+
+\status{Scope}
+This proves the loss of three names for these two
+endpoint pairs. It does not assert an exact component
+gap exponent, which also involves all other pairs
+in the component. It does not require the full walk
+to use a particular seven-slot path.
+
+\newpage
+\section{All six-gate products at rank two}
+The \href{ranktwo.pdf}{order classification} and
+\href{matched.jsonl}{two matched enumerations} give
+35 disconnected six-letter products on eleven names
+up to a common relabeling, with the connected reduced
+rank-two promise. This count includes 33 products
+having two traces and two having four, all with separate
+components. Allowing five-slot moves still leaves two
+products disconnected. Now append the same pair on
+three new names to each order within one product, at
+width $n\ge14$.
+
+\begin{proposition}
+For every one of the $33+2\binom42=45$ unordered
+pairs of distinct components, the greatest achievable
+minimum support size along an eight-slot path with
+four-slot moves is eleven.
+\end{proposition}
+\begin{proof}
+Connectivity at support at least eleven follows from
+the one-pair construction and essentiality in the
+order classification. A trace representative suffices
+since other orders within the trace can be connected
+by commuting swaps leaving all names present.
+
+Use the same orbit construction with eleven fixed names
+and four exterior letters. An identity window is
+again impossible, now by minimality at six. The
+\href{eightridge.py}{traversal} exhausts all positive
+floors, checking the complete truth columns of each
+visited representative. At a given floor and product,
+process the first remaining component against every
+later component, leaving the last one unprocessed
+once all pairs have been checked. The
+\href{eightridge.jsonl}{raw results} and
+\href{allheights.jsonl}{coverage check} give
+\[
+\begin{array}{c|r|r|r|r}
+    \text{floor}&\text{searches}&\text{orbit visits}
+                         &\text{exteriors}&\text{candidate fills}\\\hline
+    3&39&6664&5918&8439660\\
+    2&39&118978&96734&7843460\\
+    1&39&831964&705682&9658914
+\end{array}
+\]
+Every list of reached alternative components is empty.
+The largest single search visited $42{,}756$ orbits
+under the $300{,}000$ cap. Thus no positive floor
+suffices, even allowing arbitrary new names.
+\end{proof}
+
+This supplies the same lower bound of three on the
+barrier of each containing eight-slot component.
+The two order enumerations use different product
+computations but share the name-order and canonical
+comparison code. The comparison with the side criterion
+and the inclusion-exclusion checks on the number of
+input assignments are separate checks on these steps.
+\end{document}

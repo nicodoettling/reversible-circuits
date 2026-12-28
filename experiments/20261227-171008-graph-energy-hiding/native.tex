@@ -1,0 +1,204 @@
+\input{preamble}
+\newcommand{\shorttitle}{An Ising chain inside a shortest Toffoli fiber}
+\newcommand{\gate}[3]{[#1\,;\,#2,#3]}
+\newcommand{\one}{\mathbf1}
+\begin{document}
+\heading{An Ising chain made of circuit orders}
+{A connected family with distinct gates and independently chosen update thresholds}
+
+\boxnote{Every letter occurs once. The entire shortest fiber
+of the product has a binary order variable for each of $k$
+segments. Under uniform counting, the weight of an order
+is proportional to two to the number of neighboring
+disagreements. The minimum update that can change a given
+variable can be set independently in each segment.
+All orders communicate after adding one equal pair.}
+
+\section{The convention and a recognition criterion}
+Use positive Toffolis $\gate{t}{a}{b}$ with target $t$
+and unordered controls $a,b$, all three names distinct.
+A product acts rightmost first and equality means equality
+on the entire cube. For readability a list
+$\langle G_1,\ldots,G_m\rangle$ here and in the
+\href{hard.pdf}{graph construction} gives the
+\emph{execution order}, hence means the product
+$G_m\cdots G_1$. Reversal of the slot numbering does not
+change any length or component assertion. In the half-lazy
+heat bath of length $h$ hold with probability $1/2$ and
+otherwise select a uniform nonwrapping start in $[m-h+1]$.
+Refill the $h$ consecutive letters uniformly at the old
+product, including self. A trace uses only adjacent swaps
+of commuting letters. These are precisely the pairs with
+neither target among the other's controls.
+
+\begin{lemma}[Recovering a full shortest multiset]\label{l:recover}
+Suppose an $m$-gate list satisfies all three conditions.
+\begin{enumerate}
+\item All $m$ unordered control pairs differ.
+\item With ones exactly at a control pair, the output
+differs from the input exactly at that gate's target.
+\item The directed graph of dependencies, with arcs
+from each control to its target, is acyclic.
+\end{enumerate}
+Then every realization of the product has length at least
+$m$ and every realization of length $m$ uses exactly these
+gates. Extra wire names are allowed.
+\end{lemma}
+\begin{proof}
+With two initial ones a change requires a first firing
+reading exactly those two controls. Thus all $m$ pairs
+must occur. At length $m$ each occurs just once.
+Suppose another target assignment works. Take its last
+wrong target in execution order, say $w$ on controls
+$a,b$. Give ones exactly at $a,b$. No previous gate fires.
+The erroneous gate switches on $w$. The later gates have
+the intended targets. Without the change on $w$, none
+of those gates would fire on this input. A difference
+from that baseline can propagate only to descendants
+of $w$ in the intended dependency graph. A later change
+on $w$ itself would require a directed cycle, which
+is excluded also if $w$ is a new name. The final output
+therefore differs at $w$, contrary to condition 2.
+\end{proof}
+
+\section{The family}
+Choose $k\ge1$ and integers $l_i\ge1$. Use one common
+wire $z$. For segment $i$ use distinct private wires
+$u_i,v_i,t_i,p_{ij},q_{ij}$ for $1\le j\le l_i$,
+all names disjoint between segments. Take
+\[
+ A_i=\gate z{u_i}{v_i},\quad
+ L_i=\gate{t_i}z{v_i},\quad R_i=\gate{t_i}z{u_i},\quad
+ B_{ij}=\gate z{p_{ij}}{q_{ij}} .
+\]
+Let $W_i$ list the $l_i$ letters $B_{ij}$ in increasing $j$.
+For a bit $s_i$ the two execution orders are
+\[
+   0:\ \langle A_i,L_i,W_i,R_i\rangle,\qquad
+   1:\ \langle L_i,W_i,R_i,A_i\rangle.
+\]
+Use the concatenation of the $k$ lists in increasing $i$.
+The number of letters is $m=3k+\sum_i l_i$, and any
+width at least $1+3k+2\sum_i l_i$ suffices. The incidence
+graph is connected and has rank $3k$.
+
+\begin{theorem}\label{t:chain}
+All choices give one product. Its shortest length is
+$m$. Its full shortest fiber consists of the $2^k$
+specified traces, whose sizes are
+\[
+       \left(\prod_i l_i!\right)
+                  2^{\,\sum_{i<k}\one_{\{s_i\ne s_{i+1}\}}}.
+\]
+Thus under uniform counting the first bit is fair and
+each successive bit differs from its predecessor with
+probability $2/3$, independently in the change variables.
+Writing $\sigma_i=(-1)^{s_i}$, the weight is proportional to
+\[
+            \exp\left(-\tfrac12\ln 2\,
+                         \sum_{i<k}\sigma_i\sigma_{i+1}\right).
+\]
+For $2\le h\le m$ the number of connected components is
+$2^{|\{i:l_i+3>h\}|}$. After appending a single equal pair
+all padded orders are joined by four-slot moves.
+\end{theorem}
+
+\begin{proof}
+Write $b_i=\sum_j p_{ij}q_{ij}$ and $a_i=u_iv_i$,
+using wire letters also for their input bits. With
+squarefree polynomial arithmetic over $\mathbb F_2$,
+the only output corrections are
+\[
+ \Delta z=\sum_i(a_i+b_i),\qquad
+ \Delta t_i=(u_i+v_i)\left(z+\sum_{j<i}(a_j+b_j)\right)+u_i b_i.
+\]
+The term $(u_i+v_i)a_i$ vanishes. This proves equality
+and verifies the two-one input condition of
+Lemma~\ref{l:recover}, since the corrections have just
+the stated quadratic terms and the gates fix inputs of
+weight below two. Control pairs are different and the
+dependency graph is acyclic. Thus we need consider
+only permutations of these letters.
+
+For a proposed order, the coefficient of $v_i p_{jd}q_{jd}$
+in $\Delta t_i$ says whether $B_{jd}$ is before $L_i$,
+and the corresponding coefficient with $u_i$ says
+whether it is before $R_i$. Thus $W_i$ lies between
+$L_i$ and $R_i$ and forces their order. For $j\ne i$
+the same comparison on the triple involving $u_jv_j$
+fixes both positions relative to $A_j$. Each of these
+monomials is unique to the indicated precedence
+comparison. The coefficient of $u_iv_i$ in $\Delta t_i$
+is zero exactly when $A_i$ is before both readers or
+after both. We have determined every order of a
+noncommuting pair. The remaining freedom is exactly
+commuting swaps, since an extension of the resulting
+partial order can be reached by bringing its next
+desired event forward through incomparable events.
+
+Within segment $i$ the $l_i$ interior letters can be
+ordered arbitrarily. At the boundary between consecutive
+segments the sequence is
+\[
+  R_i,\quad (A_i\ \text{if }s_i=1),\quad
+        (A_{i+1}\ \text{if }s_{i+1}=0),\quad L_{i+1}.
+\]
+If there is one intervening letter, the order is forced.
+If there are two, those two can be exchanged. With none,
+the two readers can be exchanged. These are exactly the
+maximal consecutive runs of the same kind, either writers
+or readers of $z$, along with the interior and singleton
+end runs. A writer and a reader never commute. Thus the
+choices multiply and give exactly the asserted weight.
+The normalization is $2\cdot3^{k-1}\prod_i l_i!$.
+
+To change $s_i$ the edited interval must contain $A_i$
+and both readers, since their relative orders reverse and
+the multiset is fixed. It includes all of $W_i$, giving
+the lower bound $l_i+3$. At that length use the original
+two representatives to make the change, padding a window
+at either end if needed for a larger $h$. Adjacent commuting
+swaps permit all choices within a trace.
+
+For the spare-pair claim write $A,L,R,W$ for one segment.
+The three-letter packets $LAL$ and $RAR$ have the same
+product, toggling both $z$ and $t$ by $uv$. This commutes
+with every member of $W$. Move the spare pair next to the
+segment, make it $LL$ and use the following execution lists:
+\[
+  L\, (L A L)\, W\, R
+   \ \longrightarrow\ L\, W\, (L A L)\, R
+   \ \longrightarrow\ L\, W\, (R A R)\, R
+   \ =\ L\,W\,R\,A\,R\,R .
+\]
+The first arrow is a sequence of four-letter moves.
+The second fits in a four-letter window. A pair can
+always slide by $ggB\leftrightarrow Bgg$ or change its
+label. Restore it and repeat as needed.
+\end{proof}
+
+\section{Relation to the finite data}
+The unequal readers appeared in just one of the
+\href{join8.jsonl}{thirteen exceptional five-gate classes}
+on eight names and in one of the
+\href{join10.jsonl}{nineteen six-gate classes}
+on ten names still disconnected at length five.
+The packet argument explains both and extends to
+every $l_i$. The remaining classes in these two lists
+admit the same slide with $L=R$.
+The \href{native.py}{direct small verification} checks
+the squarefree corrections, enumerates every permutation
+through the eight-letter two-segment example, then
+compares trace counts and component thresholds for
+longer examples by the actual exterior equivalence
+of windows. The \href{native.jsonl}{data} include the
+boundary $k=l_1=1$ and unequal interior lengths.
+
+Here the Ising interaction comes solely from the
+number of orders, with every literal word weighted
+equally. Its one-dimensional optimum and distribution
+are easy to compute. The
+\href{hard.pdf}{graph construction} asks how hard this
+same counting-induced optimization can be on a different
+connected family.
+\end{document}

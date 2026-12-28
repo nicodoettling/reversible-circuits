@@ -1,0 +1,591 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A promise for circuit minimization}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\SM}{\mathsf{Min}}
+\newcommand{\tb}[2]{\href[page=#1]{tables.pdf}{#2}}
+\newcommand{\qu}[2]{\href[page=#1]{query.pdf}{#2}}
+\newcommand{\tgt}{\mathsf{cc}}
+\newcommand{\obs}{\mathcal D}
+\newcommand{\jj}{\mathsf J}
+\newcommand{\sig}{\sigma}
+\begin{document}
+{\LARGE\bfseries\color{ink}Does this circuit have a small equivalent?\par}
+{\large One worst-case problem at polynomial input size for Assumption B\par}
+
+\status{Input}
+A single ordinary Boolean circuit $C$ in a specified layout.
+Its last gates compute a fixed bit of the internal marked
+walk observations. The input includes the entire description.
+There is no public randomness to be chosen before the instance,
+no table of oracle answers, and no separate advice list supplied
+to the solver.
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.90\linewidth}{
+Fix a rational $0<e<1/3$. With a polynomial parameter
+$L$ known from the layout, decide between two cases.
+\begin{itemize}
+\item $C$ has an equivalent Boolean circuit of at most
+$L^e$ gates.
+\item Even $L^{1-e}$ gates cannot agree with $C$ on
+more than $1/2+100/n$ of the inputs.
+\end{itemize}
+On the structured promise below, a worst-case lower
+bound at stretched-small bias implies B. Conversely
+the project compiler results give this lower bound
+from B and the worst-case SAT margin premise.
+}}
+\end{center}
+
+This is a restriction of Minimum Equivalent Circuit.
+It is in both promise $\NP$ and promise $\coNP$.
+A restriction to a particular $O(\log n)$-dimensional
+face gives one explicit instance of approximate Gap-MCSP.
+In fact the size separation holds on every affine subspace
+of the specified dimension.
+
+\status{Price of the restriction}
+The promise requires a representation of the internal
+observations using a small circuit and the evaluation of
+a polynomial whose coefficients have high space-bounded
+description complexity. These coefficients need only
+\emph{exist}. They have polynomial length, may vary with
+the instance, and are not given as separate data.
+Recognition of this promise is outside the task.
+An unrestricted circuit lower bound does not suffice.
+\newpage
+\section{An observable bit that uses the entire row}
+Use even $n\ge26$. The generators are positive Toffolis
+with distinct wires and unordered controls. Products act
+rightmost first. Let $M=2n^4+5$, $T=M^3$,
+$d=n\binom{n-1}{2}$. An ordinary attempt $K$ holds
+with probability $1/2$, otherwise redrawing a uniform
+nonwrapping four-slot window uniformly at the full
+product, including the original word. $R_i$ performs
+that redraw at $i$ with no hold coin.
+
+Let $X_0$ be iid uniform and $I$ a uniform independent
+mark. Use the row
+\begin{equation}\label{row}
+     z=(I,X_0,X_1,Y),\qquad X_1\gets R_I(X_0),\quad
+               Y\gets K^T(X_0)
+\end{equation}
+with independent draws given $I,X_0$. Write $\tau$
+for the exchange of the two near slots.
+Assumption B compares $(X_0,I,Y)$ with and without
+a compulsory initial redraw at $I$ before $T$ ordinary
+attempts. It requires absolute gap at most $2^{-n^\gamma}$
+for some $\gamma>0$, eventually at every even width
+for each polynomial budget. We use nonuniform classical
+randomized circuits on classical strings. By the
+\tb{2}{marked comparison}, an order test gives a B test
+at half the gap, and a B test gives an order test at
+the same gap, up to binary sampling error.
+
+\paragraph{The output gate.}
+For a marked word $X$ define $\chi_I(X)$ on its four
+marked letters. If the four wire triples are pairwise
+disjoint, use inversion parity in a fixed order on names.
+Otherwise use the indicator that the target of the first
+marked gate lies in the first half of the wires.
+This disjointness convention differs from the
+\tb{3}{simpler color on distinct names}.
+For a row as in \eqref{row} put
+\[
+  B(z)=\bigoplus_{j=1}^M
+         \ind\{Y_j=X_{0,j}\ \text{or}\ Y_j=X_{1,j}\},
+   \quad \psi(z)=\chi_I(X_0)\oplus B(z).
+\]
+Here $B(z)$ is a Boolean statistic, distinct from
+Assumption B. The statistic is invariant under
+simultaneous relabeling of all physical wires and under
+$\tau$. Its role is to use the remote word and both
+near words in the circuit being minimized. Any fixed
+efficiently computable bit with these two invariances
+works, including the constant zero.
+\newpage
+\begin{lemma}\label{fair}
+Under \eqref{row}, $\psi$ is fair, and for $a,c\in\bits$,
+\[
+       \Pr[\psi(\tau z)=a\mid\psi(z)=c]\le1/2+27/n .
+\]
+There is a fixed polynomial-time sampler $D(c,u)$ with
+one distinguished bit $c$ and $t-1$ additional bits $u$,
+$t=n^b$ for a fixed integer $b$, such that
+$\psi(D(c,u))=c$ on every tape. Its conditional
+fair-$u$ law is within $2^{-n^2}$ of the corresponding
+conditional law above. Every row has genuine support.
+\end{lemma}
+\begin{proof}
+Pair rows by a relabeling computed from the marked block
+of $X_0$. On disjoint triples exchange the first two
+marked gate names by swapping their targets and matching
+their controls in sorted order. This consists of three
+disjoint wire swaps. Fix all other wires and apply
+that same permutation to every gate in all three words.
+Otherwise exchange the two halves of the wire set
+preserving order in each. On the disjoint branch the
+former second gate becomes the first and conversely,
+so the sorted matching is inverted. Both rules give
+involutions. The branch itself is invariant.
+
+The weight of a row is unchanged. For each fixed wire
+permutation the iid initial law is invariant, and the
+two transition kernels and all their powers are equivariant.
+The row-dependent map is a bijection pairing rows of equal
+weight, which is sufficient. The disjoint branch interchanges
+two names of a permutation of four distinct gates, and
+the other branch changes the target half. Thus $\psi$
+is complemented, including conditional on either branch.
+
+On the disjoint branch the redraw is a uniform reordering,
+by the \tb{3}{four distinct targets argument}.
+Consequently $\chi_I(X_0)\oplus\chi_I(X_1)$ is fair
+on that branch. The relabeling complements both parities
+because $X_1$ has precisely the same four names.
+It therefore preserves their XOR while complementing
+$\psi(z)$. The XOR remains fair conditional on either
+$\psi$ value. Since it equals $\psi(z)\oplus\psi(\tau z)$,
+the other bit is fair there. The probability of overlapping
+triples is at most $54/n$, also conditional on $\psi$,
+proving the bound.
+\newpage
+For the sampler generate an ordinary row with $u$.
+If its bit is not $c$, apply the involution.
+On ideal draws this maps the two equal masses in each
+pair to the member with bit $c$, giving the exact
+conditional law. Use $n^3$ independent bits per finite
+rank before the map, assigning almost equal intervals
+to the choices. One redraw can enumerate all $d^4$
+quadruples, comparing products on at most 24 affected
+wires. The polynomial number of choices costs total
+variation at most $2^{-n^2}$ eventually. A deterministic
+map does not increase variation. The involution retains
+legal support even on the rounding branches.
+\end{proof}
+
+\section{One uniform promise on a single circuit}\label{definition}
+Choose rational $0<\alpha<1$, $k=\lfloor n^\alpha\rfloor$,
+integers $a>b+2$ and $c$ with $ce>a+5$, and put
+\[
+       l=\lfloor\log_2 n^c\rfloor,\qquad L=2^l,
+       \qquad R=2^k.
+\]
+Keep only sufficiently large widths, so $l<k$.
+Thus $L$ is polynomial in $n$ and $R$ is much larger.
+The circuit format records $1^n$ as a size parameter,
+has $k$ Boolean inputs, and uses a fixed binary gate
+basis. The code length bound $n^A$ uses a sufficiently
+large fixed integer $A$. Require the specified final
+subcircuit computing
+\begin{equation}\label{C}
+                            C(r)=\psi(U(r)).
+\end{equation}
+All its input wires can be identified in the layout.
+$U$ is the part of the circuit producing the whole row.
+It may use any internal implementation. The solver receives
+one circuit and may read all gates, including the inputs
+of the final subcircuit. All gates in the final circuit
+can be ordinary bounded-fan-in Boolean gates.
+
+\paragraph{Admissible coefficient strings.}
+Use the \prior{retraction}{5}{binary field convention}
+of degree $p$, the least power of two at least
+$\max(k,t)$, with the control embedded by zero padding.
+Let $F$ be the first $t-1$ bits of a polynomial of
+degree below $L$, including leading zeros in its $L$
+coefficients. The length of the coefficient string
+is $N=pL$. Admit all strings with no printing program
+of length below $N-\lfloor n^a/2\rfloor$ given $n$
+within $N^{\lceil\log_2 N\rceil}$ work bits.
+\newpage
+Use the \ms{fixed universal machine convention} with
+read-only program, write-only output, polynomial overhead
+for fixed simulations and fixed decoders followed by binary
+data. The program must halt after printing. At most a
+$2^{-\lfloor n^a/2\rfloor}$ fraction are excluded by
+counting. The condition makes a precise decidable promise
+by the configuration bound. It does not involve the walk,
+the order test or computational indistinguishability.
+
+\paragraph{The structural promise.}
+There exist admissible coefficients, a private Boolean
+circuit $h=(h_1,h_*)$ on $k$ inputs with $t$ output
+bits and binary description length at most $n^a$, and
+a single bit $i$, such that
+\begin{align}
+  U(r)&=\tau^i D\big(h_1(r),F(r)\oplus h_*(r)\big)
+                                  &&\text{for all }r,\label{structure}\\
+  |\Pr_{r\sim\mathrm{unif}}[h_1(r)=1]-1/2|
+       &\le\delta,\qquad \delta=2^{-\lfloor k/4\rfloor}.\label{balance}
+\end{align}
+Only existence is required. There is no selection of
+public data depending on the solver. The coefficients
+may be visible in the circuit description or hidden
+in its implementation. The circuit $h$ may depend on
+them. For either order all three printed lists compute
+the same permutation for each control.
+
+\paragraph{The decision.}
+Ask whether \eqref{C} has an equivalent Boolean circuit
+of size at most $L^e$. Size counts ordinary binary gates
+with integer floors at nonintegral thresholds. The
+alternative is that no circuit of size at most
+$L^{1-e}$ agrees with \eqref{C} on more than a
+$1/2+100/n$ fraction of all $k$-bit inputs. At small
+exceptional widths include the gap requirement explicitly
+or use the empty promise.
+
+\paragraph{A general problem with the same question.}
+For unrestricted circuits the existence question is the
+\href{https://community.wvu.edu/~krsubramani/courses/sp09/cc/lecnotes/PHPSpace.pdf\#page=80}
+{Minimum Equivalent Circuit} decision. It has a direct
+$\Sigma_2^{\mathsf P}$ upper bound by guessing a circuit
+and requiring equality on all inputs. The restricted
+decision here admits much shorter verifications under
+the promise.
+\newpage
+\section{An unconditional circuit-size gap}\label{gap}
+\begin{theorem}\label{hard}
+At all large widths, every program satisfying
+\eqref{structure}--\eqref{balance} has the following
+properties. Put $C_0=C$ and $C_1=\psi\circ\tau\circ U$.
+The function $C_i=h_1$ has a circuit of size at most
+$L^e$, and $C_{1-i}$ satisfies the high-complexity
+alternative. Both size bounds persist after precomposition
+by \emph{any} injective affine map
+$\ell:\bits^l\to\bits^k$ over $\F$. The small circuit
+may depend on the map.
+\end{theorem}
+\begin{proof}
+Equality to $h_1$ is exact by Lemma~\ref{fair}.
+The cost is at most $n^a$ gates, plus $O(kl)$ to
+apply an affine map. This fits the stated upper bound.
+
+For the other function choose the coefficients uniformly.
+Fix any $h$, any injective $\ell$, and any circuit $G$
+of size $L^{1-e}$ on $l$ inputs. On the $L$ selected
+rows the evaluations of the polynomial are independent
+by interpolation. Their truncated values are uniform,
+including after XOR with the fixed masks. Conditional
+on the prescribed $h_1$ values, the agreement indicators
+of the other bit with $G$ are independent with means
+at most $1/2+27/n+2^{-n^2}$ by Lemma~\ref{fair}.
+Thus agreement greater than $1/2+100/n$ has probability
+at most $\exp(-2L/n^2)$ with slack. The log cost of
+the union bound over $h,\ell,G$ and both orientations
+is
+\[
+          O(n^a+k(l+1)+L^{1-e}\log L)=o(L/n^2).
+\]
+The bound does not require independence between
+different maps. With probability at least $1-2^{-2n^a}$
+all affine restrictions therefore have the claimed gap.
+For the full-domain gap, restrict a proposed approximating
+circuit to each subcube obtained by fixing its first
+$k-l$ bits. Substituting constants does not increase
+gate count. Average the bounds on the subcubes.
+
+The exceptional set just used is decidable in polynomial
+space in $n$. Enumerate the finite descriptions, maps
+and $L$ inputs. A bad coefficient string could be printed
+by its index of at most $N-2n^a+1$ bits and this fixed
+decoder, contradicting admissibility. If the set is
+empty there is nothing to index.
+\end{proof}
+\newpage
+\paragraph{Complexity.}
+The decision is in both promise $\NP$ and promise
+$\coNP$. Set the first $k-l$ control bits to zero.
+Each answer has a certificate consisting of a circuit
+of size $L^e$ for the corresponding restricted function
+$C_0$ or $C_1$. Verify it on all $L$ rows. These
+certificates need not verify the structural promise.
+They cannot both succeed on promised inputs at
+sufficiently large widths. In particular even the
+existence of two different valid explanations of the
+same circuit could not assign opposite labels.
+
+Writing down $C$ on the same restricted rows is one
+polynomial-time reduction to approximate Gap-MCSP on
+a full truth table of length $L$, with YES error zero
+and NO error $1/4$, as in
+\href{https://www.dcs.warwick.ac.uk/~igorcarb/documents/papers/CHOPRS20.pdf\#page=13}
+{Chen et al., Definition 6}. The direction is from
+the structured promise to general circuit minimization.
+Reading only these $L$ outputs discards the additional
+information that the original solver is allowed to see.
+
+\section{From worst case to average case}\label{reduce}
+For fixed admissible parameters let $\SM$ require some
+$\eta>0$ such that at every polynomial budget, eventually
+at every even width, each nonuniform randomized solver
+has some promised circuit on which it is correct with
+probability below $1/2+2^{-n^\eta}$. There is just
+one input quantifier. There is no public setting in
+the statement. Probability is over solver coins alone.
+
+\begin{theorem}\label{forward}
+The lower bound $\SM$ implies B and the
+\ms{worst-case SAT margin premise $\HH$}.
+Specifically an average B gap $\beta$ at a polynomial
+budget gives a nonuniform solver at polynomial cost
+with worst-case success at least
+\[
+                  1/2+\beta/2-3\delta/2-2^{-n^2}.
+\]
+\end{theorem}
+\begin{proof}
+Fix a budget $n^j$. On the fair-tape law $\obs$ of $D$
+let $f$ be the first maximizing deterministic order test
+at a polynomially enlarged budget. Select the orientation
+to make $g=\E_{\obs}[f(z)-f(\tau z)]\ge0$. Fixing
+random coins and ignoring the second near word shows
+$g\ge\beta-2^{1-n^2}$.
+\newpage
+Write $q(z)=f(z)-f(\tau z)$. For fixed $h$ let $a_c$
+be the mean of $q(D(c,u))$ on fresh uniform $u$.
+Then $(a_0+a_1)/2=g$. Replacing each $F(r)$ temporarily
+by fresh uniform bits, the expected mean over all $r$
+on orientation zero differs from $g$ by at most
+$2\delta$ by \eqref{balance}, since $|a_1-a_0|\le2$.
+Orientation one reverses the sign.
+
+We claim that \emph{every} admissible coefficient string
+gives the mean of this score within $\delta$ of its
+fresh-coin expectation for every allowed $h$ eventually.
+For uniform coefficients the $R$ summands after centering
+at their respective means are $L$-wise independent and
+bounded by two in magnitude. In the $L$th moment of their
+sum all terms with a singleton index vanish. The rest
+use at most $L/2$ distinct indices, giving the bound
+$2^L R^{L/2}L^L$. Thus the chance of any failure after
+a union over $h$ is at most
+\[
+               2^{n^a+2}(2L/R^{1/4})^L<2^{-2n^a}
+\]
+eventually. The test $f$ at this one budget can be found
+in polynomial space for fixed $j$, using exhaustive
+optimization over tests and fair tapes. Failure can
+then be checked by enumerating the masks and the controls
+with binary accumulators. This polynomial space fits
+$N^{\lceil\log_2N\rceil}$ eventually for each fixed $j$.
+The same bad-string indexing argument as before proves
+the claim. There is no union bound over all solvers of
+all polynomial sizes. The decoder at each fixed budget
+has constant description overhead.
+
+The solver reads the internal wires for one uniform $r$.
+On $z=U(r)$, use one fair bit $A'$ and output YES if
+\[
+                      (-1)^{A'}(2f(\tau^{A'}z)-1)=1.
+\]
+The mean sign is the mean of $q$. On the two sides this
+is within $3\delta$ of $g$ and $-g$ respectively.
+This gives the stated bound. Any exponent below
+$\min(\alpha,\eta)$ works in B. Nonuniform advice
+contains $f$, never the private explanation of the
+input circuit.
+
+Finally a SAT query asks for the small circuit on the
+chosen face of $C_0$. Checking all rows has fixed
+polynomial cost. The \tb{9}{SAT padding argument}
+therefore gives $\HH$ as well.
+\end{proof}
+\newpage
+\section{A conditional converse}\label{rev}
+\begin{theorem}\label{converse}
+Assume the project's quantitative Boolean release
+and path inputs as in the \tb{10}{two-table comparison}.
+For every fixed rational $0<e<1/3$, allowing the other
+fixed exponents to be chosen, one has
+\[
+             \boxed{\quad \SM\ \Longleftrightarrow\
+                                      \B\land\HH .\quad}
+\]
+\end{theorem}
+\begin{proof}
+Assume B and $\HH$. Use the same length-doubling
+generator and polynomial-sized tree of evaluations as in
+the \tb{11}{earlier argument}. Only a single root-to-leaf
+path is needed per call. Take $0<\alpha<\theta$, where
+$2^{-n^\theta}$ bounds the gap of the implemented
+row and its exchange under B. Use large polynomial
+parameters to give generator and equal-program release
+gaps at most $2^{-n^2}$ each, decreasing the generator
+error further if needed. Let $h(r)$ be the first $t$
+bits at leaf $r$. Choose $a$ to cover this computation,
+then $c$ as in Section~\ref{definition}.
+Choose \emph{any} one admissible coefficient string for
+the construction, independently of the tree key.
+This uses nonuniformity only in an existence argument.
+
+The balance promise requires a check. For fixed distinct
+controls $r,r'$ the pair of output bits
+$h_1(r),h_1(r')$ differs from a fair independent
+pair on the equality test by at most $2k\,2^{-n^2}$.
+Replace the expansions at the distinct interior nodes
+on their two paths by fresh independent child pairs
+from top to bottom. At each replacement the entering
+key is uniform and independent of the other frontier
+keys. A single generator test gives the cost.
+Using signs and including equal addresses separately,
+\[
+   \E_{\rm key}\left(2^{-k}\sum_r(-1)^{h_1(r)}\right)^2
+            \le 2^{-k}+4k\,2^{-n^2}.
+\]
+Thus failure of \eqref{balance} has probability at most
+$(2^{-k}+4k\,2^{-n^2})/(4\delta^2)=2^{-\Omega(k)}$.
+No balance test is carried out by the generator.
+\newpage
+For each orientation release an implementation
+of \eqref{structure} using a fresh tree key, and
+append the fixed subcircuit in \eqref{C}. Take the
+physical release width and $A$ large enough to hold
+the programs and intermediate implementations.
+Exact correctness gives \eqref{structure} on every
+key, and the balance calculation gives the promise
+on all but a stretched-small fraction. The lists of
+coefficients need not be printed in any separate field.
+
+To compare the two circuit distributions, change
+the orientation one control at a time using a
+lexicographic threshold. At that control $r_*$,
+use sibling keys for every other evaluation and
+hardwire the exceptional row. This is a functionally
+identical implementation. Its exceptional $h(r_*)$
+can be replaced by a uniform $t$-bit string even given
+the siblings, at cost $2k\,2^{-n^2}$ by the
+\tb{12}{path expansion comparison}. This makes
+the first bit fair and the other bits independently
+uniform after XOR with $F(r_*)$. The two orientations
+can now be switched by the marked B bound. Restore
+the key computation and the full implementation.
+The cost of all changes is at most
+\[
+       (2^{k+1}+2)2^{-n^2}
+               +2^k\big(4k\,2^{-n^2}+2^{-n^\theta}\big).
+\]
+The two thresholds at the ends give the original
+programs. A solver with success at least
+$1/2+2^{-n^\eta}$ on all promised circuits would
+separate the two code distributions with gap at
+least $2\cdot 2^{-n^\eta}-2\Pr[\text{balance fails}]$.
+This contradicts the preceding bound after choosing
+$\eta$ sufficiently small. This proves $\SM$.
+\end{proof}
+
+\paragraph{A conventional sufficient assumption.}
+It is enough to exclude $2/3$ worst-case success for
+circuits of size $2^{n^\xi}$ for some fixed $\xi>0$
+eventually at every even width. Take $\eta<\xi$ and
+amplify a hypothetical small-bias solver by
+$O(2^{2n^\eta})$ independent trials.
+An ordinary polynomial-size bounded-error lower bound
+suffices only for ordinary negligible B gaps by this
+reasoning.
+
+\paragraph{Role of SAT.}
+Under the \href[page=7]{consequences.pdf}{proof-length
+premise on Extended Frege}, B implies $\HH$ via the
+same project inputs. The converse in Theorem~\ref{converse}
+then needs no separate SAT condition. Theorem~\ref{forward}
+needing no release remains the direction for proving B.
+\newpage
+\section{How far this takes the reduction}
+\paragraph{It is a worst-case decision.}
+An input is a single polynomial-length circuit.
+The solver's success is measured on its hardest promised
+input. Both the smaller circuit and the distribution
+of internal words can depend on that input.
+Any particular admissible coefficient string may be
+inside a successful construction. The proof of
+Theorem~\ref{forward} works for all such strings.
+
+\paragraph{It has two different kinds of structure.}
+The output function is tested by circuit minimization.
+The efficient access to the internal observation wires
+is what allows the one-row reduction.
+The hidden representation by a polynomial offset with
+a short correction controls sampling. Its incompressibility
+condition is a substantial restriction. There is no claim
+that arbitrary programs satisfying only the circuit-size
+gap obey the order comparison.
+
+\paragraph{A simple obstacle.}
+An arbitrary input circuit computing exactly $C$ may
+omit the internal $U$ wires. Replacing the description by
+a functionally equivalent one then preserves the
+minimization answer but may destroy the reduction.
+Conversely a promise just on the final Boolean functions
+does not ensure that an efficient solver can recover a
+single correctly distributed row. This is why the
+statement specifies a layout and lets the solver read it.
+
+\paragraph{A concrete next question.}
+Can one prove a lower bound for minimization on this
+restricted family from an independent worst-case problem?
+A reduction has to furnish the internal evaluator without
+knowing which of the small and large cases it is creating.
+The \href[page=1]{evaluation.pdf}{few-evaluation obstruction}
+concerns a related pair of templates and constrains
+particularly simple attempts. A general lower bound
+for MCSP, worst-case hardness of counting a posterior,
+or hardness of finding one hidden mask does not fill
+this gap. No security claim follows from the circuit-size
+calculation alone.
+\end{document}

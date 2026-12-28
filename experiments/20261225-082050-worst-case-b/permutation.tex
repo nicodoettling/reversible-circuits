@@ -1,0 +1,518 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,titlesec,enumitem}
+\definecolor{ink}{HTML}{143C55}
+\definecolor{accent}{HTML}{026359}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,filecolor=accent]{hyperref}
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{.6em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}A worst-case problem on length-preserving maps}
+\fancyhead[R]{\small\color{ink}Research note \quad 25 December 2026}
+\fancyfoot[R]{\small\thepage}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\status}[1]{\textbf{\color{accent}#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\secB}{\href[page=198]{../../papers/transposition_identity_samplers/main.pdf}{Section 53}}
+\newcommand{\direct}{\href[page=10]{../20261220-172938-additive-transport-bounds/proof.pdf}{the direct 3-CNF construction}}
+\newcommand{\stationary}{\href{../20261221-195504-stationary-proof-search/proof.pdf}{the stationary proof-search note}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\bin}{\{0,1\}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\Eq}{\mathsf{Eq}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\ind}{\mathbf{1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newcommand{\side}{\operatorname{side}}
+\newcommand{\prior}[3]{\href[page=#2]{../20261224-112407-canonical-step-complexity/#1.pdf}{#3}}
+\newcommand{\early}[3]{\href[page=#2]{../20261222-125453-distance-search-and-decision/#1.pdf}{#3}}
+\newcommand{\ms}[1]{\href{../../papers/transposition_identity_samplers/sections/stationary_order.tex}{#1}}
+\newcommand{\EF}{\mathsf{EF}}
+\newcommand{\Epair}{\mathcal E}
+\newcommand{\B}{\mathsf{B}}
+\newcommand{\HH}{\mathsf H}
+\newcommand{\W}{\mathsf W}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\suppor}{\operatorname{supp}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\SZK}{\mathsf{SZK}}
+\newcommand{\SD}{\mathsf{SD}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\hi}{\mathsf{far}}
+\newcommand{\lo}{\mathsf{close}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\orac}[2]{\href[page=#1]{oracle.pdf}{#2}}
+\newcommand{\ww}[2]{\href[page=#1]{lossy.pdf}{#2}}
+\newcommand{\sv}[2]{\href{https://web.cs.ucla.edu/~sahai/work/web/2003\%20Publications/J.ACM2003.pdf\#page=#1}{#2}}
+\newcommand{\nm}[2]{\href[page=#1]{names.pdf}{#2}}
+\newcommand{\distB}{\Delta}
+\newcommand{\bal}{\mathsf{A}}
+\newcommand{\im}{\operatorname{im}}
+
+\newcommand{\perm}{\mathsf{PERM}}
+\newcommand{\signmap}{G}
+\newcommand{\NIP}{\mathsf{NIPZK}}
+\newcommand{\op}{\href{https://eccc.weizmann.ac.il/report/2020/147/download/\#page=6}{the permutation problem of ECCC TR20-147, p.\ 6}}
+\newcommand{\rel}[2]{\href[page=#1]{relativization.pdf}{#2}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cC}{\mathcal C}
+\begin{document}
+{\LARGE\bfseries\color{ink}Permutation versus a balanced half of the outputs\par}
+{\large One explicit circuit, no restriction on the permutation side\par}
+
+\paragraph{The worst-case problem.}
+Fix one public map $\signmap$ assigning every string
+a sign and a public record. The map is fixed once
+per length. Give the solver the entire description of
+a circuit $C$ with as many output bits as input bits.
+The two promises define the decision.
+\begin{description}[leftmargin=2em]
+\item[YES.] $C$ is any permutation.
+\item[NO.] $C$ is exactly two-to-one onto its image.
+For each record, the image of $C$ contains equally
+many strings of each sign carrying that record.
+\end{description}
+
+\begin{center}
+\fcolorbox{accent}{white}{\parbox{.91\linewidth}{
+For an explicit $\signmap$ built from the unmodified B
+experiment, a test with acceptance gap $\beta$ gives
+a solver on \emph{every} such circuit with success at
+least
+\[
+                        \frac12+\frac{\beta}{12}-2^{-n}.
+\]
+It calls the test once. The decision is in promise
+$\coNP$ and noninteractive \emph{perfect} zero knowledge.
+The reduction uses no compiler, obfuscation, auxiliary
+hardness or conjecture about path lengths.}}
+\end{center}
+
+We also give an exact converse in the model where a
+solver can request $\signmap(C(x))$ at chosen arguments
+but does not get the code or raw values of $C$.
+The converse for unrestricted access to the code
+remains open. This matters because the public map
+already contains the experiment. No lower bound for
+ordinary permutation testing is shown to imply B.
+
+\paragraph{Compared with the \ww{1}{Lossy result}.}
+Here the image loses exactly one bit, the output length
+does not expand, and the extra condition is an exact
+integer equality only on the NO side. The two
+restrictions have different strengths. The comparison
+in the reverse direction for full code is stronger
+in the other note.
+\newpage
+\section{Fix the map before seeing the input}
+Use even width $n\ge26$, all positive Toffolis with
+two different unordered controls and a third target
+on those wires, and rightmost-first products.
+Let $M=2n^4+5$, $T=M^3$. Start with an iid uniform
+word $X$ of length $M$ and an independent uniform mark
+$I$ among the $M-3$ nonwrapping four-slot windows.
+A redraw is uniform on the quadruples of the same
+product, including self. An ordinary attempt holds
+with probability $1/2$ and otherwise redraws at a
+fresh uniform mark. Let $P_a$ be the law of
+$z=(X,I,Y)$ with an initial compulsory redraw at $I$
+if $a=1$, followed in either case by $T$ ordinary
+attempts ending at $Y$.
+
+Use binary circuits $D_a(r)$ implementing these two
+laws from $t=n^b$ common random bits for a sufficiently
+large fixed integer $b$. Choose fixed enumeration and
+ranking conventions. Brute force over gate quadruples
+and evaluation on at most 24 affected wires suffice
+for each rank. Reduce independent long binary integers
+modulo the required ranges, with $2n^2$ plus the
+maximum rank bit length per draw, increasing $b$ as
+needed. The variation error of either sampler is at
+most $\delta=2^{-n^2}$ eventually. All outputs have
+legal histories. Write $\widehat P_a$ for their laws.
+
+Set $s=t+3$ and parse $u=(a,r,e_1,e_2)\in\bits^s$.
+Our single fixed map is
+\begin{equation}\label{map}
+ \boxed{\quad\signmap(u)
+      =\big((-1)^{a+e_1 e_2},\ D_a(r)\big).\quad}
+\end{equation}
+The two extra bits just change the label in one of
+their four settings. They never change the trajectory.
+In particular $\signmap$ never needs a solver or
+access to $C$. Its use of the original walk is
+explicit.
+
+For each record $z$ let $L_z^+,L_z^-$ be the sets
+of strings of sign $+1,-1$ with that record.
+Writing $S=\im C$, the sole extra condition is
+\[
+                  |S\cap L_z^+|=|S\cap L_z^-|
+                          \qquad\text{for all }z.
+\]
+It is a promise. The solver need not check it.
+\newpage
+\section{The complexity and the implication}
+Call the problem $\perm_G$. The input consists of
+$1^n$ and a padded Boolean circuit $C$ on $s$ bits
+as on page 1. This is a restriction of \op, where
+every NO output has at least two preimages. We
+require exactly two on each point in the image.
+Both restrictions leave the YES set unchanged.
+
+\paragraph{The two promises are nonempty.}
+The identity map works on the YES side.
+On the NO side set $e_1=1$ and leave every other
+bit of the input unchanged. The two $e_2$ values
+in this image give opposite signs at the same public
+record for every fixed $a,r$. Precomposing by any
+permutation of the domain gives another example.
+No search for a second trajectory is needed.
+In fact, for each $(a,r)$ one may choose any one
+of the three settings of positive $(-1)^{e_1e_2}$
+and also the unique negative setting. Pair the four
+inputs of those last two bits into two pairs and map
+them to the chosen settings. Every efficient rule
+for these choices gives a compact NO instance.
+
+\paragraph{A stronger promise would be easy.}
+If the sign counts were required to balance separately
+for every secret $(a,r)$, then the image fraction
+with $e_1e_2=1$ would be exactly $1/2$. For permutations
+it is $1/4$. The same test distinguishes all the
+preceding simple examples. We require balance only
+after grouping by the \emph{displayed} record. A
+nontrivial issue for the assumption is that instances
+using cancellation between different tapes have to
+be hard even given the full code. A construction
+of many easy examples does not establish that.
+
+\begin{proposition}
+$\perm_G$ belongs to promise $\coNP$ and $\NIP$.
+\end{proposition}
+\begin{proof}
+A collision certifies NO. Give a prover a uniform
+public $s$-bit challenge and ask for an inverse.
+Completeness is perfect. On NO at most half the
+challenges admit answers. On YES the simulator
+samples $u$ uniform and outputs $(C(u),u)$, exactly
+the distribution of the public challenge and its
+unique answer. Independent parallel repetitions
+give soundness $2^{-n}$ and preserve exact simulation.
+This is the ordinary permutation protocol.
+\end{proof}
+\newpage
+\paragraph{Quantifiers.}
+For B take a common $\gamma>0$ giving absolute
+acceptance gap at most $2^{-n^\gamma}$ at each
+polynomial size eventually at every even width.
+For worst-case hardness require some integer $d$
+and $\eta>0$ such that at every polynomial solver
+budget, eventually at each even $n$, no solver
+has success $\ge1/2+2^{-n^\eta}$ on \emph{every}
+promised circuit of description size $\le n^d$.
+Use nonuniform classical randomized Boolean circuits.
+These claims allow decreasing an exponent to absorb
+fixed constants. The lower bound for this promise
+implies the corresponding ordinary permutation
+lower bound and the \ww{4}{SAT margin lower bound}
+by restriction and the collision encoding. The
+converse is not known.
+
+\begin{theorem}\label{forward}
+A B test with acceptance gap $\beta$ gives a solver
+for all inputs of $\perm_G$ with success at least
+$1/2+\beta/12-2^{-n}$ at polynomial overhead.
+Thus the stated worst-case lower bound implies B.
+\end{theorem}
+\begin{proof}
+Orient $f$ so that $\E_{P_0}f-\E_{P_1}f=\beta$,
+using one bit of advice if needed. Let
+$\widehat\beta$ use the implemented samplers so
+$|\widehat\beta-\beta|\le2\delta$. For a record
+of sign $h$ use the score $h(2f(z)-1)$. Write
+$A$ for its mean on $\signmap(U)$ for a uniform string
+$U$. Then
+\[
+       A=\E(-1)^{e_1 e_2}\ \cdot\
+         \E[(-1)^a(2f(D_a(r))-1)]
+                       =\widehat\beta/2 .
+\]
+On $\signmap(C(U))$ this mean is $A$ for permutations.
+For the NO case the input to $\signmap$ is uniform
+on $S$, so balance at every $z$ gives mean zero.
+
+With probability $2/3$ take the score from
+$\signmap(C(U))$, otherwise take the negated score
+from $\signmap(U)$. Return YES on a positive sign.
+There is just one invocation of $f$. The two means
+are $A/3$ and $-A/3$, giving excess
+$\widehat\beta/12$ on either side. Approximate
+the choice of branch to within $\delta$ for binary
+coins. This proves the bound and the hardness
+implication by taking any positive exponent below
+$\min(1,\eta)$.
+\end{proof}
+\newpage
+\section{What the NO condition costs in cardinality}
+For clarity consider images as subsets without a
+description bound. Count
+\[
+        N_a(z)=|\{r:D_a(r)=z\}|,
+        \qquad N=2^s,\qquad
+        \Delta=\TV(\widehat P_0,\widehat P_1).
+\]
+Then $|L_z^+|=3N_0(z)+N_1(z)$ and
+$|L_z^-|=N_0(z)+3N_1(z)$. The largest balanced
+subset therefore has size
+\[
+   \sum_z 2\min(|L_z^+|,|L_z^-|)
+        =N-\sum_z 2|N_0(z)-N_1(z)|
+        =N(1-\Delta/2).
+\]
+This is at least $N/2$ even for completely disjoint
+supports. We can choose exactly $N/2$ while
+preserving the marginal distribution of the record
+by taking $N_0(z)+N_1(z)$ strings of each sign at
+each $z$. The explicit rule on page 3 already does
+so.
+
+\begin{lemma}\label{two}
+There is a distribution on balanced half-images such
+that a uniform point of a random image has variation
+distance exactly $\Delta/4$ from a uniform $s$-bit
+string. No law supported on balanced half-images
+can give a smaller distance in this experiment.
+\end{lemma}
+\begin{proof}
+Independently within each sign and record choose
+a uniform subset of the size $N_0(z)+N_1(z)$ just
+specified. Ignore empty cells. Given the sign and
+record, the resulting point is uniformly distributed
+in the entire cell. This is also the conditional law
+under the full uniform distribution. Thus the distance
+is exactly the distance on signs and records. There
+the uniform law has signed imbalance
+$2(N_0(z)-N_1(z))/N$ at each $z$, while the
+chosen law retains the record marginal and splits it
+equally. Half the sum of absolute imbalances gives
+$\Delta/4$.
+Every distribution of uniform points of balanced
+images has zero signed imbalance at every record,
+so the triangle inequality gives the same lower bound.
+\end{proof}
+\newpage
+\paragraph{A caution about the raw strings.}
+The last construction may require exponential
+descriptions. Even if the two signs are balanced,
+the bits used to generate a trajectory could be
+informative. If the solver sees a raw string one
+cannot in general simulate a conditional uniform point
+of its cell from the record alone. No efficient
+conditional sampler is assumed. The distinction
+between a raw value and an observation of that value
+is important here.
+
+\section{An exact equivalence without access to the code}
+Consider a worst-case oracle problem. An arbitrary
+map $C$ of the above type is fixed, without a
+description bound. A solver has access to the function
+\[
+                           x\longmapsto G(C(x))
+\]
+on arguments of its choice. It can adapt, repeat queries
+and use the public map $G$ on other arguments. It is
+given neither a description of $C$ nor its intermediate
+values. Use the same polynomial cost and margin
+quantifiers on this problem.
+
+\begin{theorem}\label{observable}
+Worst-case hardness in this oracle model is equivalent
+to B. More precisely a solver with success
+$1/2+\alpha$ on every instance making $q\ge1$ calls
+gives a B test at polynomial overhead with gap at least
+\[
+                 \frac4q\left(2\alpha
+                       -3\binom q2 2^{-s}\right)-O(\delta).
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{forward} already works in this model.
+For the converse draw a uniform permutation on YES.
+On NO use any one of the explicit half-images of
+page 3 and uniformly permute the two copies of
+every point among the inputs. The solver's average
+acceptance gap between these two oracle laws is at
+least $2\alpha$.
+
+Cache repeated calls. On either side, the answers
+at fresh queries are sampling without replacement
+from the respective multiset of $N$ outputs. This
+holds also after observing just the images by $G$
+since unused input labels are exchangeable. Couple
+this with independent sampling with replacement,
+using distinct occurrence indices even for equal
+values. The loss is at most $\binom q2/N$ on each
+side, covered by the displayed slack.
+\newpage
+The iid laws are $A_0$, the law of $G(U)$, and
+$A_1$, its record marginal with an independent fair
+sign. Use a hybrid changing one fresh answer at
+a time, supplying dummy independent values if
+there are fewer than $q$ fresh calls. One obtains
+a test on one record and sign with acceptance gap
+at least $(2\alpha-3\binom q2/N)/q$. All other
+answers can be simulated in polynomial time.
+Indeed $A_0$ is public and $A_1$ simply replaces
+its sign by a fresh one.
+
+For $b=0,1$ let $f_b(z)$ denote the acceptance
+probability of this test on $((-1)^b,z)$. Direct
+subtraction gives
+\[
+ \E_{A_0}f-\E_{A_1}f
+   = \tfrac18\sum_z (\widehat P_0(z)-\widehat P_1(z))
+                                    (f_0(z)-f_1(z)).
+\]
+Testing $f_0$ or the complement of $f_1$ with equal
+probability gives a B test whose signed gap on the
+implemented samplers is four times this difference.
+Charge the two sampler errors to obtain the result.
+\end{proof}
+
+\paragraph{Why the worst-case code problem is stronger.}
+This proof relies on permutations of an exponential
+table, and on giving only a public observation of
+one of its entries. Even unlimited access to the
+description of $G$ does not give access to an
+unknown intermediate value. In the actual circuit
+question the solver sees the public input circuit,
+can read all its constants and can evaluate
+$C$ on arbitrarily chosen inputs within its budget.
+It can use the two tape bits, all the other coins,
+or the syntax of $C$ itself. Neither extra ability is
+accounted for by the oracle converse.
+
+\paragraph{Changing the observation map.}
+Any efficiently samplable pair of laws could replace
+the B laws in this particular comparison, provided
+the bit lengths and gaps are adjusted. This explains
+why the preceding equivalence is a way to isolate
+the cost of access to the full input. It cannot by
+itself validate a new assumption about the physical
+walk.
+\newpage
+\section{Ordinary permutation hardness only}
+\begin{proposition}\label{barrier}
+There is a common oracle under which ordinary
+permutation versus exact two-to-one testing is
+worst-case hard in the sense of page 4 and the
+B advantage reaches the full statistical distance.
+The walk itself stays a fixed computation over the
+ordinary gates. Thus a transfer from ordinary
+permutation hardness to B valid in every such oracle
+model would imply statistical B in the ordinary world.
+\end{proposition}
+\begin{proof}
+Use the \rel{3}{independent blocks construction}
+with the following changes. At each width there are
+$2^s$ independent blocks indexed by $s$-bit names.
+Each fair label selects either a uniform permutation
+or a uniformly random exact two-to-one map on
+$s$ bits. To make the latter, pair the inputs uniformly
+and assign distinct uniform outputs to the pairs.
+The solver is given the entire code of a circuit
+returning one designated block, and can query all
+other blocks. Include an independent fixed table
+attaining the B distance on the ordinary physical
+observations as in \rel{5}{the auxiliary table proof}.
+
+For any adaptive solver making at most $q$ calls
+to a fresh block, couple the two cases until it
+queries the second member of a pair. With repeated
+queries cached, until then each answer is a fresh
+uniform unused output, independent of the hidden
+pairing conditional on the previous queries meeting
+different pairs. After $j$ distinct queries the next
+fresh one hits a prior mate with probability
+$j/(2^s-j)$. Consequently transcript variation is at
+most $\binom q2/(2^s-q)$ for $q<2^s$.
+This estimate also holds given the other blocks and
+the entire fixed table.
+
+Apply the \rel{4}{adaptive exposure proof} with
+$S=\lfloor2^{s/32}\rfloor$ and $L=\lfloor2^{s/8}\rfloor$.
+A deterministic circuit of size at most $S$ has
+conditional success at most $3/5$ at each selected
+fresh block for large $n$. After each trial expose all
+blocks touched and the selected one. There is room
+since $L(S+1)<2^s$. The union bound on all circuits is
+$2^{O(S^2)}(3/5)^L$, summable in $n$. Almost surely
+none of those circuits succeeds on every block at
+any sufficiently large width.
+\newpage
+For bias $2^{-\sqrt n}$ and any fixed polynomial
+solver budget, independent repetitions and majority
+would give error below $2^{-s-1}$ at size below $S$.
+Fixing coins over the $2^s$ named inputs would then
+contradict the previous conclusion. All oracle
+descriptions of the named instances fit a common
+polynomial size bound. The fixed table at the B
+observations is independent of every block and
+available at polynomial query cost.
+\end{proof}
+
+This argument and the one-call reduction are compatible.
+The ordinary hard two-to-one instances have no reason
+to have balanced images. Under the project structural
+inputs, \orac{4}{the collapse proposition} shows
+that statistical B would imply polynomial-size Extended
+Frege refutations for all ordinary circuit contradictions
+and hence $\NP=\coNP$. Thus under those inputs and
+$\NP\ne\coNP$ the oracle gives an actual separation.
+No unrelativized lower bound is claimed.
+
+\section{What would count as progress on this formulation?}
+\begin{enumerate}
+\item The initial target is to move from observations
+of $C(x)$ to raw values with \emph{no code access}.
+A proof sufficient for this would be a hard distribution
+on small-image maps whose raw outputs hide their image
+membership statistically or computationally at the
+required query budget. Lemma~\ref{two} addresses one
+sample at statistical scale and explains the obstruction
+to using the same reasoning computationally.
+\item A separate requirement is compact descriptions.
+The two distributions of maps in Theorem~\ref{observable}
+need not have small circuits. Replacing them by
+small circuits while preserving hardness against
+their own description readers would be a genuine
+additional result.
+\item For the forward theorem, it would suffice to
+prove the lower bound on \emph{any} subfamily of the
+two promises. Its proof would have to survive
+access to raw tapes and code. Neither the class
+upper bound nor ordinary permutation hardness is
+such a proof.
+\end{enumerate}
+\end{document}

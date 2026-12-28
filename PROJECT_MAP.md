@@ -2,7 +2,7 @@
 
 # Research Project Map
 
-Documentary consolidation: 2026-12-24 (Europe/Berlin).
+Documentary consolidation: 2026-12-27 (Europe/Berlin).
 
 **Question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
 

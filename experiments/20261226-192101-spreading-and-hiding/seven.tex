@@ -1,0 +1,803 @@
+\input{preamble}
+\newcommand{\shorttitle}{The size of a reserve for a five-gate edit}
+\newcommand{\Id}{\mathrm{Id}}
+\newcommand{\EE}{\mathcal E}
+\newcommand{\tr}{\operatorname{tr}}
+\begin{document}
+\heading{Four-slot paths for five-letter equalities}
+{A finite proof obligation, an explicit necessity example and an energy comparison}
+
+\status{Model}
+Use positive Toffolis on $n$ wires, $d=n\binom{n-1}{2}$,
+with unordered controls and a third distinct target. The
+rightmost letter acts first. A physical step refills a
+nonwrapping four-slot window at the same product on all
+inputs. Any such choice is a legal edge. The ordinary
+kernel chooses a uniform start with probability half and
+otherwise holds. At a chosen start the conditional law
+is uniform, including self. The comparison below concerns
+the energies of the conditional refills under the iid law.
+
+\section{One pair can be necessary}
+For distinct wires $t,x,y,z,u$ put
+\[
+  A=t_{xz;t},\quad B=t_{zu;x},\quad C=t_{xy;t},\quad
+  D=t_{zu;y},\quad E=t_{yz;t}.
+\]
+Then $ABCDE$ and $BECAD$ have the same product. Indeed
+$AB$ and $BA$ differ by the correction $t_{zu;t}$, and so
+do $DE$ and $ED$. This correction commutes with all five
+gates. Also $A,C,E$ commute. But the first word has
+no nonidentity four-slot edit, at any width. With a single
+extra pair the following literal path works.
+\[
+ \begin{aligned}
+ ABCDECC&\to ABCBBDE\to BCBABDE\\
+ &\to BCEADEE\to BCEADCC\to BECADCC .
+ \end{aligned}
+\]
+For the middle substitution use $BABD=EADE$, from the
+same correction. The preceding one uses commutation of
+$A$ with $BCB$. The five moves are checked on all
+inputs in the \href{rigid_cycle.py}{replay}.
+Changing the spare pair before and after the path allows
+any native pair.
+
+\newpage
+\paragraph{Why the first word is isolated.}
+We give a proof independent of the finite search that
+identified this example. Write $q=zu$. The product $ABCD$
+changes $x,y$ by $q$ and $t$ by
+\[
+                     xy+xz+(x+1)q .
+\]
+Thus all three targets are required in four gates.
+No other target is possible, since a target used only
+once changes on some input by surjectivity of the suffix.
+Likewise an input with ones only at a particular pair
+of wires cannot change unless that pair occurs as controls.
+Here the changed two-one inputs require $xy,xz,zu$.
+Any other used pair would have to occur at least twice:
+on its two-one input both the first and last active
+gate use that pair if the input is restored.
+Hence only $xy,xz,zu$ can occur as controls.
+
+The only eligible gates are $A,B,C,D$, $t_{xz;y}$
+and $t_{zu;t}$. Only $B$ targets $x$
+and only $C$ uses $xy$. In particular $B$ occurs once,
+since $x$ changes by $q$ and there are two other targets.
+The gate $t_{xz;y}$ adds $xz$ or $xz+q$ to $y$,
+so would have to occur twice if present. Then the only
+other gates are $B,C$. The unique toggle of $t$ at $C$
+has coefficient of $y$ equal to the current $x$ as a
+function of the original bits. It must equal the original
+$x$, so $B$ has not yet fired when $C$ is applied.
+But then the change to $t$ is divisible by $x$,
+contradicting the displayed formula.
+
+It follows that $A,B,C,D$ must each occur once.
+In chronological order the coefficient of $y$ in the
+change of $t$ forces $C$ before $B$. The term $xq$
+forces $D$ before $C$. The term $q$ then forces $B$
+before $A$. This gives the unique word $ABCD$.
+Reversing the word and exchanging $x,y$ gives uniqueness
+for $BCDE$ as well. This proves isolation.
+
+The \href{rigid.py}{original discovery check} also verifies
+uniqueness by a table of products of two letters on nine
+wires. An inessential wire appearing in any representation
+must occur at least twice. For a single target use the
+suffix argument, and for a single control vary just this
+wire while enabling the other control. The prefix after
+the gate cannot erase the change in the other wires since
+it is invertible there. If there are $s\le5$ essential
+wires, a four-letter alternative thus uses at most
+$s+\lfloor(12-s)/2\rfloor\le9$ wires.
+
+\newpage
+\section{The complete enumeration problem}
+For a pair of five-letter words $U,V$ with the same product,
+form the identity $UV^{-1}$ of length ten. A cyclically
+cancellable pair means two equal letters joined along one
+of the two open arcs by letters commuting with that letter
+because neither target is read as a control by the other.
+These pairs require no additional space.
+
+Indeed if the equal letters are in opposite halves, slide
+them to the common end or the common beginning in $U,V$
+and use a single four-slot substitution on the remainder.
+If they are in the same half and the direct arc commutes,
+bring them together there. If only the other arc commutes,
+write the cyclic identity $a W a Z=1$. Then $Z$ commutes
+with $a$, whence $W$ does too. As $|W|\le3$ one four-slot
+rule still brings the letters together. Slide their pair
+to the end, obtaining $Haa$ with $|H|=3$. For the other
+word $Lc$, $|L|=4$, one may replace $L$ by $Hc$,
+then change $cc$ to $aa$. The same last argument works
+whenever the common product has any three-letter expression.
+
+It remains to examine identity words without such a pair.
+Use the multiplicity constraints of Lemma 5 in the
+\href{presentation.pdf}{presentation note}. Each target
+and each unordered control pair occurs at least twice.
+There are at most five target names and five pairs, so
+at most fifteen wires. Every wire unmentioned in the
+word is fixed for all inputs. Thus this is a finite
+problem even when the ambient width is unbounded.
+
+\paragraph{First enumeration.}
+The \href{five.cpp}{first program} partitions the slots
+by target and by unordered control pair in that order.
+Among the $17{,}722$ partitions without singleton parts
+for each role, keep pairs of partitions lexicographically
+least in their joint dihedral orbit, naming blocks by
+first appearance. Reject cyclically adjacent equal
+letters. Name target vertices first. At each new control
+pair try all unordered pairs on earlier vertices, one
+earlier and one new, or two new. The latter can be
+ordered arbitrarily since the two names are new.
+Do not repeat a pair or target one of its members.
+This may keep duplicate representatives. It covers
+every possible word because any word can be relabeled
+in that order.
+
+\newpage
+For each resulting candidate first check for the specified
+cyclic cancellation. Discard if the action on a two-one
+input for any used pair, or on all ones, is nontrivial.
+For the remaining words test all inputs. Iterate the
+same procedure also at even lengths four through eight
+to find short substitutions for use in the path search.
+At length ten the \href{totals.jsonl}{counts} are
+\[
+\begin{array}{lr}
+\toprule
+\text{Assignments}&66{,}424{,}917{,}829\\
+\text{Cyclic cancellations}&24{,}389{,}974{,}957\\
+\text{Proceeding to the full truth table}&777{,}836\\
+\text{Retained identity records}&47{,}592\\
+\bottomrule
+\end{array}
+\]
+For supports of size $3$ through $9$ the counts are
+2, 1255, 13909, 20967, 9835, 1620 and 4. No larger support
+remains. Five cuts per record suffice since shifting by
+five exchanges the roles with both sides inverted,
+and reversal is handled by exchanging and inverting
+the words as appropriate. Reversing or relabeling a
+physical path preserves all its equalities.
+
+\paragraph{Independent coverage calculation.}
+The \href{reverse.cpp}{other implementation} chooses
+the control partition first. The block containing the
+least unassigned slot can contain any nonempty subset
+of the other remaining slots. This generates each
+partition once. Use dihedral minimality only on this
+first partition. Enumerate ordered graphs of distinct
+control pairs. While a freshly introduced pair remains
+an isolated edge, its two vertices are interchangeable,
+so give the smaller label its first later use in a
+control pair. All graph choices admit this labeling.
+Target blocks may then use either vertex. Assign them
+distinct old or new names, forbidding each control
+in the relevant positions. In this calculation gates
+are applied in the opposite order, thus evaluating
+the inverse permutation. The all-ones test comes first
+and the two open arcs between each pair are examined
+separately. The \href{orbits.py}{comparison program}
+relabels both complete lists independently by all tied
+first-appearance choices, considering both directions
+and all rotations. It also checks each claimed identity
+using bitplanes of the truth table.
+
+\newpage
+\section{A sharp spacing phenomenon on five named wires}
+
+Number the five wires $0,\ldots,4$ and set
+\[
+ a=t_{23;0},\quad b=t_{14;0},\quad
+ c=t_{04;1},\quad h=t_{23;1}.
+\]
+Examine two cuts of one ten-letter identity.
+\[
+ \begin{array}{c|cc}
+     &U&V\\ \midrule
+ 0&abcab&hbcbh\\
+ 1&bcabh&ahbcb
+ \end{array}
+\]
+Writing $S=bcb=cbc$, the second pair reads $Sah,ahS$
+because $a,b$ commute. On the first two bits $S$ swaps them
+if bit 4 is one, and $ah$ flips both if bits 2 and 3 are one.
+They commute. The first pair reads $aSa,hSh$, so it also
+agrees. In both cases the five names are essential. In the
+second case bits 0 and 1 change somewhere, bit 4 selects
+a swap, and each of bits 2,3 can select the double toggle
+when the other is set. For the first case set bit 4 and
+the two selected bits to see the same dependence.
+
+A reserve of $j$ pairs means a word of length $5+2j$ with
+$j$ adjacent equal pairs appended. Their letters can be
+specified arbitrarily at each end. The possible edges are
+exactly replacements of four consecutive letters by four
+with the same action on every assignment. A pair can move
+across a letter or be changed to any other pair. Thus one
+can move the pairs to either end and fix their letters
+before starting.
+
+\begin{theorem}[Two cuts]\label{thm:two}
+With at least six wires available, cut 0 needs exactly two
+pairs and cut 1 needs exactly three. On just the five
+named wires, even two pairs do not suffice for cut 0.
+The lower bounds for one pair in cut 0 and two pairs
+in cut 1 hold at every ambient width.
+\end{theorem}
+
+\status{Proof type}
+The upper bounds are short explicit paths. The lower
+bounds use finite exhaustive checks with the reduction
+to finitely many names and the executable verification
+described below. The statement concerns these isolated
+intervals. A surrounding word that changes during the
+path gives a different question.
+
+\newpage
+\subsection{Seventeen moves and a rotation}
+
+Let $d=t_{15;0}$, $e=t_{45;1}$, $f=t_{23;5}$ and
+$g=t_{45;0}$. Here is the full path for cut 0.
+The two columns are read downward, the left one first.
+\[
+\begin{array}{c@{\qquad}c}
+ abcabaaaa & cfgb cfded\\
+ bacabaaaa & cfgbfcded\\
+ bacabaadd & chbhgcded\\
+ bacabdaad & hcbhgcded\\
+ b a c a e b d e d & hcbhcdaad\\
+ bfecfbded & hcbchdaad\\
+ fbecfbded & hbcbhdaad\\
+ fbecbfded & hbcbhaadd\\
+ fcgbcfded & hbcbhaaaa
+\end{array}
+\]
+In each transition the changed positions fit in a window
+of four. Equality of each affected product can be checked
+on the 64 assignments. This is the path in
+\href{closure6.jsonl}{the six-wire certificate}.
+The auxiliary wire can have either input value and is restored.
+
+For cut 1, use one of the three pairs to introduce $aa$
+at the left. Then
+\[
+             bcabh\ \longmapsto\ a(abcab)h
+             \ \longmapsto\ a(hbcbh)h
+             \ \longmapsto\ ahbcb .
+\]
+In the middle arrow move both other pairs just before the
+last $h$, apply the displayed nine-letter path, and move
+them back. In the final arrow slide the adjacent $hh$
+back to the reserve. All these operations preserve the
+total length eleven. This proves both upper bounds.
+
+\paragraph{One finite alphabet for the lower bounds.}
+If the width is smaller than the verification width,
+extend any path by unused wires. If the width is larger,
+any word of length $m$ in the product class uses at most
+$5+\lfloor(3m-5)/2\rfloor$ names. In particular $m=7$
+requires at most thirteen and $m=9$ at most sixteen.
+Map each word in the path in turn to that many names,
+fixing the five essential ones and the names in the
+unchanged exterior of the previous step. The other names
+can be reassigned injectively at each step. Each word
+still computes the same full permutation, since all its
+other names are inessential to the product. The common
+exterior then forces equality of the two new window products.
+Use pairs $aa$ at the endpoints. This proves that a
+single finite width suffices.
+
+\newpage
+\subsection{One pair for cut 0}
+
+The \href{island.py}{direct saturation} starts at each
+of $Uaa,Vaa$ and repeatedly refills each of the four possible
+windows. Group the words by permutation of the names beyond
+the first five. This is an automorphism action fixing the
+endpoints, so it suffices to visit the orbits. A new
+target can be named on first occurrence. If two new
+controls appear together, try both assignments and take
+the least resulting word. Any remaining stabilizer consists
+of exchanges of control pairs that always occur together.
+
+For a current window compute its action $Q$ by a truth
+table and find its essential names by testing changes
+of each input bit. With $r$ essential names, at most
+$k=\lfloor(12-r)/2\rfloor$ more names can occur.
+Compute all required four-letter expressions on $r+k$
+names by storing all two-letter products. For each
+ordered pair $A,B$, look up the product $BAQ$ and
+verify the complete truth table of each resulting
+$ABCD$. This includes every possible expression up to
+renaming outside the essential names. For each expression
+identify the extra names injectively with any of the other
+existing names or with new ones. Canonicalize again.
+This includes the possibility that a gate uses an unchanged
+exterior name absent from the old window.
+
+Each search \href{island.jsonl}{closed} after $3{,}813$
+orbits and $4{,}223{,}786$ cases without meeting the
+other endpoint. For either side the inventory by number
+of extra names and stabilizer size is
+\[
+ \begin{array}{c|rrrr}
+   &0&1&2&3\\ \midrule
+ 1&1356&1687&409&0\\
+ 2&0&0&256&105
+ \end{array}
+\]
+As a check, \href{literal.cpp}{independent fixed-width
+enumeration}, using inverse actions and no relabeling,
+gives component sizes $1356,3043,5804,9954$ at widths
+$5$ through $8$ respectively, on both sides. At width
+five, the same \href{literal9.jsonl}{literal test} on
+nine slots gives two disjoint components, each with
+$287{,}349$ words. A visited exterior at a particular
+window start can be skipped because the total product
+and that ordered exterior determine the window product.
+The independent check tests each match on every input.
+
+The statement about smaller reserves follows by appending
+extra unchanged pairs to any shorter path.
+
+
+\newpage
+\subsection{Two pairs for cut 1}
+
+It suffices to exhibit a closed set containing exactly
+one of the two padded words. There is no need to prove
+that this set is connected, or to trust the accuracy of
+the search that proposed it. Here is a certificate based on
+counting. Fix sixteen names and the first five pointwise.
+The \href{closure.cpp}{generator} explores commuting exchanges,
+pair motions and changes, and a collection of short product
+identities. It exports a candidate list of nine-letter
+words. Regard each listed word as specifying all its
+images under permutations of the other eleven labels.
+Write $\mathcal S$ for their union.
+
+The \href{inventory.cpp}{separate checker} uses only that
+list and independently computed four-letter counts.
+It verifies the product of every listed word by applying
+its inverse to all assignments on the used labels and the
+first five names. It verifies inclusion of the first
+endpoint and exclusion of the second, both padded by
+$aaaa$. The checker also verifies that the listed orbits
+are distinct. To canonically name the unfixed labels, take
+them in order of first occurrence. If two controls appear
+together for the first time, order them by their next
+difference of roles, with a fixed order on control,
+target and absence. If they never differ, either ordering
+gives the same word. Any stabilizer on the occurring labels
+can permute only labels having identical roles in every
+letter, and only pairs of controls can have this property.
+Consequently a word or exterior with $s$ extra labels and
+$j$ such tied pairs has orbit size
+\[
+                     \frac{(11)_s}{2^j},
+ \qquad (a)_s=a(a-1)\cdots(a-s+1).
+\]
+The \href{inventory.jsonl}{verified set} has $4{,}486{,}148$
+orbits and $3{,}280{,}743{,}910$ words.
+
+For each start $i$ and orbit of ordered five-letter
+exteriors $e$, sum the orbit sizes of the words of
+$\mathcal S$ above it. Divide by the orbit size of $e$.
+This gives the exact number of words of $\mathcal S$
+above any one realization of that exterior. They all
+have the same four-slot product $Q$ by cancellation.
+If the quotient equals the full number of four-letter
+expressions for $Q$, every such fiber is complete.
+This test for all $i,e$ proves closure under the walk.
+
+\newpage
+To perform that comparison, choose one window over each
+exterior orbit and rename its letters, this time fixing
+no wires. The \href{fill_count.py}{counting program}
+computes the product, its $r$ essential names, and the
+number of expressions using exactly $j$ extra names on
+an alphabet of size $r+k$, where $k=\lfloor(12-r)/2\rfloor$.
+The two-letter table method includes every match of
+the full product. Only equality on all assignments admits
+a candidate. This also covers $r=0$. If the counts
+for the different values of $j$ are $c_j$, the desired
+number at width sixteen is exactly
+\[
+        \sum_{j=0}^k
+              \frac{c_j}{\binom{k}{j}}\binom{16-r}{j}.
+\]
+Indeed each specific subset of $j$ additional names
+has the same number of expressions.
+
+Across the six starts this required
+\href{fill_count.jsonl}{$9{,}477$ four-letter patterns}.
+The table shows the number of exterior orbits checked
+at each start, indexed from one here.
+\[
+ \begin{array}{c|rrr}
+ i&1&2&3\\ \midrule
+ \text{orbits}&644276&658058&595114\\
+ \midrule
+ i&4&5&6\\ \midrule
+ \text{orbits}&559624&520490&431438
+ \end{array}
+\]
+Every count agreed. This completes the proof of
+Theorem~\ref{thm:two}.
+
+\boxnote{The two cuts have different reserve thresholds.
+They give the same cyclic identity relation. A rotation
+can use space because the cut positions are fixed in the
+physical word. A calculation in a group presentation
+with free insertion and cancellation forgets this cost.}
+
+For the original experiment the public word is iid.
+These finite obstructions concern the availability of
+work space inside a specified interval. Neither the
+uniformity of the product class nor a bound on the number
+of reachable words controls the responses of arbitrary
+tests of the two exposed words. In particular these
+examples give no conclusion about Assumption B by
+themselves.
+
+\newpage
+\section{Seven pairs always suffice}
+
+\begin{theorem}[Uniform upper bound]\label{thm:upper}
+For $n\ge6$ and any two equal-product words of length
+five, seven spare pairs suffice to join them inside nineteen
+slots by physical four-slot refills. The same seven pairs
+can be restored at the end. There is a choice of routes
+with the following additional property. Whenever it uses
+two or more pairs, both input words involve only essential
+names of their common product.
+\end{theorem}
+
+\status{Finite proof}
+The two complete enumerations in Section 2 give the same
+\href{orbits.jsonl}{30,776 distinct cyclic words} up to
+rotation, reversal and wire relabeling, with counts
+\[
+          2,\ 1180,\ 10626,\ 12986,\ 5277,\ 701,\ 4
+\]
+on three through nine wires. The second program tests
+$94{,}582{,}576{,}372$ assignments and retains $39{,}210$
+identity records at length ten. Use the first list including
+its duplicates and all five cuts. The no-reserve argument
+of Section 2 covers the cases removed by cyclic cancellation.
+
+The \href{proof_paths.py}{literal verifier} checks the
+following \href{proof_paths19.jsonl}{table}. The left row
+gives the largest number of slots used by the selected proof.
+\[
+ \begin{array}{c|rrrr}
+ \text{slots}&5&7&9&11\\ \midrule
+ \text{cuts}&142222&88530&7036&104\\ \midrule
+ \text{slots}&13&15&17&19\\ \midrule
+ \text{cuts}&24&12&25&7
+ \end{array}
+\]
+All $237{,}960$ cuts are accounted for. There are
+$1{,}627{,}600$ nontrivial literal moves, with at most
+$951$ in a single proof. Each uses only the original
+$n_0$ names numbered from zero, extended to six if
+$n_0<6$. The verifier additionally checks which input
+wires affect the action. Among the proofs on nine or
+more slots there is no endpoint with an inessential
+name. In the first two columns such names may occur.
+The counts give upper bounds only. No optimality follows
+from the procedure choosing a path.
+
+\newpage
+\paragraph{Certificate format.}
+Every row is the index of the enumerated identity, a cut,
+the support size and a sequence of positive integers.
+Write each integer in base 256, least significant digit
+first. Number gates from one, in order of target and then
+lexicographic order of the two increasingly written controls
+on the names zero to eight. Each digit denotes a gate.
+The first and last decoded words must be exactly the two
+halves of the cut with the second reversed. Pad every shorter
+word to the peak with adjacent copies of $t_{12;0}$ at the
+right. Extra untouched pairs can always be appended to reach
+nineteen slots.
+
+Two successive words are usually related by changing a
+subword of length $p$ to one of length $q$, with
+$p+q\le8$ and $p,q$ of the same parity. If $p\le q$,
+bring $(q-p)/2$ pairs from the right across the unchanged
+suffix. Write the longer side as $ab$ with $|a|\le4$
+and $|b|=\max(0,q-4)$. Use $|b|$ of these pairs to make
+$b^{-1}b$. This is possible since $|b|\le(q-p)/2$.
+The shorter side with any remaining pairs and $b^{-1}$
+now has length $|a|$ and can be changed to $a$ in one
+refill. An interval shorter than four is extended by
+unchanged neighbors. Reverse this construction when $p>q$.
+There are also commuting cancellations recorded in one
+entry. These are expanded into adjacent swaps and paired
+withdrawals. Every intermediate word is checked at the
+fixed physical length, including every pair motion.
+
+The verifier uses the actual changed positions to choose
+a window of length four containing them. Each side of the
+window is evaluated on all $512$ nine-bit assignments using
+bit planes. The two endpoints also have their full products
+compared. For the essential-name check, a changed output
+bit is essential. For an unchanged bit, vary just that
+input and compare every other output on every such pair.
+Since unused names are immaterial, the checks apply on all
+ambient widths permitted by the theorem. Relabel the
+additional names injectively into the available wires.
+
+\paragraph{Reproduction.}
+The \href{reproduce.sh}{replay script} generates the two
+coverage lists in mode \emph{tables}. Mode \emph{upper}
+regenerates the certificates and uses the independent
+literal verifier. Use the same private scratch directory
+in the two commands. The search programs are only sources
+of candidate rows. The correctness argument needs the
+coverage and the literal replay.
+
+\newpage
+\section{How the last paths were found}
+
+The \href{paths.cpp}{initial search} uses commuting steps,
+cancellation and short substitutions within seven slots.
+The \href{classify.py}{remaining cases} are reduced by
+swaps on either side, renaming, reversal, and exchange of
+the two sides. A \href{retry.cpp}{second search} allows
+nine slots. The \href{assemble.py}{assembler} can turn a
+proof to a neighboring cut by inserting a letter and its
+inverse at one end and cancelling a pair at the other,
+at the price of two extra slots. It also treats a split
+into two disjoint odd identities by joining five-letter
+identity words sharing a first or last letter. A change
+preserving one end is a physical four-slot equality.
+A list of \href{targeted.paths}{eight short certificates}
+came from the \href{packed5.cpp}{search on small alphabets}.
+After these operations the difficult five-name identities
+fall into just a few forms.
+
+We describe the additional constructions to make the
+finite proof easier to inspect. In this section the
+three digits $ijk$ denote $t_{ij;k}$. Our
+\href{macros.in}{short subproblems} are solved by
+\href{shuttle.cpp}{the same short relations} on six wires.
+All the equalities below were subsequently checked as actual
+paths. New names may be in an arbitrary input state.
+
+\paragraph{Moving one letter.}
+Two representative cases are $L g=g L$ with
+\[
+ g=041,\qquad
+ L=(120,130,342,120)\quad\text{or}\quad
+ L=(120,342,243,130).
+\]
+The three letters $450,045,451$ each commute as permutations
+with $L$. One can check on the assignments that
+\[
+                g=(450,045,451,045,450).
+\]
+Replace $g$ by this conjugate and move $L$ through its
+letters one at a time. The \href{compose.jsonl}{five-letter
+subproblems} for those individual crossings use at most
+nine slots, so the resulting proof needs at most thirteen
+slots. An auxiliary wire makes the individual commutations
+simpler than the original one.
+
+\paragraph{Splitting a difference.}
+Take $A=(130,140)$ and $P=(021,342,021)$.
+Here $A$ changes bit zero by $x_1(x_3+x_4)$.
+Write $U=(350,450)$ and $V=(135,145)$. Then
+$A=UVUV$ because $(x_3+x_4)^2=x_3+x_4$ for bits.
+Each of $U,V$ commutes with $P$ separately. Moving them
+through with the nine-slot proofs gives a fifteen-slot
+proof of $AP=PA$. This is the second construction of
+\href{compose.py}{the composition script}.
+
+\newpage
+\paragraph{A change of basis under a shared control.}
+Set
+\[
+ \begin{array}{lll}
+ A=120,& B=031,& C=140,\\
+ D=021,& E=342,& B'=041,\\
+ P=DED,& Q=AEA,& S=B'C.
+ \end{array}
+\]
+The most expensive cases involve the two equalities
+\[
+                       BCP=QBC,\qquad BCP=CBQ.
+\]
+We give the main simplification used to improve the
+peak. With $X=042$, $Y=235$, $Z=451$ put $F=XYXY$.
+The product $F$ flips bit five by $x_0x_3x_4$, and
+$PE=ZFZF$. A \href{nested.in}{short problem} gives this
+last identity with ten slots. In particular every letter
+of the expression on the right either avoids bits zero
+and one or is enabled only with bit four set.
+Conjugation by $S$ takes $X$ to $142$, $Z$ to $450$, and
+leaves $Y$ and $E$ unchanged. Each such equality with $S$
+is a single short change. Consequently
+\[
+             S P\ \longrightarrow\ S Z F Z F E
+              \ \longrightarrow\ Q S
+\]
+uses at most thirteen slots. The final contraction is the
+original short problem with the names zero and one exchanged.
+
+Insert $B'B'$ to write $BCP=BB'SP$. Replace $SP$ by $QS$.
+The product $BB'$ commutes with $Q$ by the splitting
+construction on the previous page. Thus the
+\href{shorten.py}{first equality} uses seventeen slots.
+For the second, $Q$ commutes with $C$ and $CQ$ commutes
+with $B$ by the first construction, with names exchanged.
+Insert $CC$ at the left of $QBC$, move $CQ$ through
+$B$ and cancel $CC$. This gives the
+\href{rotate.py}{second equality} without increasing
+the peak. Having both cuts lets the assembler reduce
+the peak on the other cuts as well.
+
+\paragraph{Audit trail.}
+The first composition gave a peak of $37$, reduced to
+$23$ by using the nested identity and then to $19$ by
+using the second cut. The intermediate replays are kept
+in \href{proof_paths.jsonl}{the first} and
+\href{proof_paths23.jsonl}{the second} tables. The last
+replay checks all paths again, including those changed
+by choosing a shorter proof on the same pair of words.
+This completes the proof of Theorem~\ref{thm:upper}.
+
+\newpage
+\section{Stationary energy of a five-slot update}
+
+Use $M=2n^4+5$, even $n\ge26$, and $\pi$ the iid law.
+Write $K_j$ for the half-lazy walk with a uniform
+nonwrapping start among $w_j=M-j+1$ starts and a uniform
+same-product refill of $j$ slots, including self. Use
+$\EE_j(f)=\langle f,(\Id-K_j)f\rangle_\pi$.
+
+\begin{theorem}\label{thm:energy}
+There is a set $\mathcal B$ of iid mass $e^{-\Omega(n)}$
+and an absolute constant $C$ such that
+\[
+ \EE_5(f)\le C n^{42}\EE_4(f)+
+                 C\,\E_\pi[1_{\mathcal B}f^2]
+\]
+for every real score $f$. Also $\EE_4(f)\le 2\EE_5(f)$
+eventually.
+\end{theorem}
+
+\begin{proof}
+A four-slot conditional variance is bounded in mean by that
+of a containing five-slot update. Assign it to the same start,
+capping at the final five-slot start, with multiplicity at
+most two. This proves the easy direction.
+
+For each five-slot start $i$, partition the longer exterior
+into disjoint adjacent pairs starting from the cut.
+It has at least $M/5$ pairs eventually. Each is equal
+with probability $1/d$, independently. Call the exterior
+bad at $i$ if fewer than $M/(10d)$ such pairs are equal.
+The union $\mathcal B$ over $i$ has mass
+$M e^{-\Omega(M/d)}=e^{-\Omega(n)}$ by the binomial tail.
+On a bad exterior use the trivial conditional second-moment
+bound. This event is unchanged by the five-slot refill,
+so averaging contributes at most the stated error.
+
+On the other exteriors draw the old and new five-letter
+words $u,v$ as independent uniform representatives at their
+common product, conditional on that product. For each
+ordered pair choose a fixed route in Theorem~\ref{thm:upper}
+or the cyclic cancellation proof. Let $j\le7$ be the
+number of spare pairs needed. Choose $j$ of the available
+equal pairs uniformly. For fixed chosen positions the
+selection probability is at most $C(d/M)^j$ eventually.
+There are at most $M^j$ lists of positions. Move the
+chosen pairs to the interval in order, apply the fixed
+short proof, restore the pairs, and reverse the moves.
+If the longer exterior is on the other side, reverse the
+word and the two five-letter endpoints first. One may
+always standardize the equal pairs by local replacements
+before the short proof and restore them afterward.
+The peak length is bounded by the reserve.
+
+\newpage
+Split the squared difference between the two endpoints
+into three legs, at a factor of three. Within a leg use
+Cauchy--Schwarz along its edges. We give the charging
+argument with counting relative to the iid law. At a fixed
+physical start $h$ let $f_h=R_h f$ for the four-slot refill
+there. On any edge $(z,z')$ at $h$,
+\[
+   (f(z)-f(z'))^2\le
+          2(f(z)-f_h(z))^2+2(f(z')-f_h(z'))^2.
+\]
+Thus only the endpoint densities on this edge need to
+be bounded.
+
+Each transport leg has $O(M)$ steps and crosses any given
+physical start a bounded number of times, since at most
+seven pairs are moved monotonically. Slide an adjacent
+pair across one letter by the corresponding permutation
+of the three slots, extending to four within the word.
+For fixed $i,j$ and chosen positions each intermediate word
+in the transport is a fixed permutation of slots of the old
+word, or of the new word on the return leg. Both marginal
+laws before restrictions are iid. Drop all restrictions,
+pay the upper bound on the selection probability and
+sum over the lists. This costs $O(d^j)$. The number of
+possible $i$ per $h$ is $O(M)$, and Cauchy--Schwarz costs
+another $O(M)$. Thus the transport contribution after
+the comparable start normalizations is
+$O(M^2 d^j)\EE_4(f)$.
+
+For the short central proof, there are $O(1)$ eligible
+starts $i$ per $h$ and the path length is bounded by an
+absolute constant. At a fixed list of positions retain
+the condition of equality in the chosen pairs, and drop
+the other restrictions after charging $C(d/M)^j$.
+By the slot permutation the exterior outside the central
+$5+2j$ slots has iid weights. For any specified intermediate
+word in those slots the five-letter product is fixed.
+There are at most $d^j$ choices of original pair labels.
+For each $u$ the weights of all $v$ sum to one.
+The old local configuration, including both copies of
+each pair, has weight $d^{-5-2j}$, also the iid weight
+of the specified intermediate word. Thus the density
+ratio before charging for the list is at most
+\[
+                   C d^j\#\{u\text{ eligible}\}.
+\]
+For $j\ge2$ all names of $u$ are essential to this fixed
+product by the verified table. This gives $O(1)$ choices
+on at most fifteen names. For $j=0,1$ use the crude
+$d^5$ bound. This argument also covers the changes of
+pair labels at the start and end of the short proof.
+
+\newpage
+After summing over lists the resulting factor is at most
+$C\max(d^{14},d^7)=O(n^{42})$. It dominates the transport
+cost. All comparisons use the same iid reference, and
+$w_4/w_5$ stays bounded. This proves the theorem.
+\end{proof}
+
+\paragraph{General fixed lengths.}
+The same proof with a constant $k\ge4$ replacing five
+gives some polynomial factor in $n$ whenever there is a
+constant reserve bound for $k$. Indeed with $j$ bounded,
+$d^{2j+k}$ bounds the central cost without any
+essential-name check. There are only finitely many
+endpoint patterns at fixed $k$ up to renaming. One such
+bound follows from the \href{presentation.pdf}{stabilized
+presentation}, using sufficiently many ambient names
+depending only on $k$. A pair of words uses at most $6k$
+names. With two more unused names, the spin of its identity
+relation is trivial by the duplication argument there,
+and the length is even. This gives a finite proof in the
+stabilized group. Convert it to a fixed-length proof
+with enough pairs and take the maximum over the finite
+catalogue. For $k=5$ the direct enumeration avoids this
+dependency and gives both a numerical bound and a smaller
+ambient width.
+
+\boxnote{These are comparisons on the iid input law, with
+an explicit charge for bad exteriors. The error involves
+the score on those exteriors. Omitting that term, or
+asserting pointwise connectedness at the physical length,
+would not follow from the argument.}
+
+The main manuscript uses this weighted error inside a
+signed comparison of two computational experiments. No
+conclusion about security at the original clock follows
+from the existence of the short paths alone.
+\end{document}
+

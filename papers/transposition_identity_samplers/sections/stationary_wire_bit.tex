@@ -1,0 +1,173 @@
+% One deterministic bit on the first wire record of the *marked* experiment.
+\subsection{Two wire records and one rarely used bit}
+\label{subsec:sr-wire-bit}
+
+We can retain the original marked step and both of its
+original starting laws. Only the public data change.
+Write $\mathcal R$ for the whole wire record in
+Section~\ref{subsec:sr-order}. In contrast to the three-word
+experiment, the observer here gets no neighboring word.
+The one additional bit is a function of $X$ alone, fixed
+before the mark or test is chosen.
+
+\begin{theorem}[Compressed marked comparison]\label{thm:sr-wire-bit}
+Using the whole-record comparison, restricted-walk estimate
+and short-seed estimate of Proposition~\ref{prop:sr-representative},
+there is a deterministic polynomial-time bit $e$ such that
+the marked comparison showing just
+\[
+           \boxed{\quad\mathcal R(X),\ e(X),\ I,\ \mathcal R(Y)\quad}
+\]
+is equivalent to B. The bit is zero outside a set of initial
+records of iid mass at most
+$2^{-\lceil\log_2 n\rceil^2}+1/n!$. The choice of whether
+to use it can be read from the record.
+
+In particular D$_9$ suffices even if restricted to tests
+$F(x,y)=f(\mathcal R(x),e(x),y)$ for this one fixed bit.
+Here the second word in the static test remains unrestricted.
+\end{theorem}
+
+There are two distinct precision issues. The bit can be
+irrelevant with probability $1-n^{-\omega(1)}$, yet the
+probability of using it still exceeds every stretched error
+$2^{-n^\gamma}$ eventually. The result leaves the same
+two-record comparison with no bit unresolved.
+
+\begin{proof}
+Use the notation of the tie calculation in
+Section~\ref{subsec:sr-order}. In particular $J$ is now
+uniform filling at a whole wire record, $S$ holds on every
+proposed record change, $H=2^{\lceil\log_2(n^{32})\rceil}$
+and $A=H^{-1}\sum_{j<H}S^j$. Use the following three inputs
+from the proofs cited there.
+\begin{enumerate}
+\item It suffices to hide the orientation of the two near
+records when the near step is taken from an independent
+uniform filling of the middle record. The remote observation
+is $\mathcal R(Y)$.
+\item Each row of $S^H$ is within $2^{-n^2}$ of $J$ in
+total variation, eventually.
+\item For $q_z(x)=\Pr_{x'\gets K(x)}[\mathcal R(x')=z]$,
+there is a bit of mean $a_z(x)$ obtained using
+$O((n^{1/3}+\log n)\log n)$ seed bits such that
+$\mathbb E_{x\sim J(u)}|a_z(x)-(Aq_z)(x)|
+\le2^{-\lceil n^{1/3}\rceil}$ on every record, for each $z$.
+\end{enumerate}
+We derive a new centered score for a single marked refill.
+
+Put $a=\mathcal R(x)$, $b=\mathcal R(y)$ and
+$h(a,z,b)=f(a,z,b)-f(z,a,b)$ for any polynomial-size order
+test $f$. At mark $i$ define
+\[
+ \begin{split}
+ p_{iz}(x)={}&\Pr_{x'\gets R_i(x)}[\mathcal R(x')=z]\\
+    &-H\,\mathbb E_{x'\gets R_i(x)}
+       1_{\{\mathcal R(x')=a\}}
+       \big((Aq_z)(x)-(Aq_z)(x')\big),\\
+ G_i(x,y)={}&\sum_z p_{iz}(x)h(a,z,b).
+ \end{split}
+\]
+Only the polynomial list of candidate $z$ at $a$ is needed.
+It is obtained by enumerating the old and new quadruples
+and cut counts on at most 24 affected wires, as in
+Section~\ref{subsec:sr-order}. Use a common padded length $D$
+and give dummy slots zero score. For $Aq_z$ the list suffices
+since $S$ stays at $a$.
+
+The crucial identity is
+\begin{equation}\label{eq:sr-centered-mark}
+                  (R_i)_x G_i=0 .
+\end{equation}
+For fixed exterior, product and $y$, averaging $G_i$ takes
+two independent uniform representatives. The first term
+is antisymmetric in them. In the correction term the
+indicator restricts to equal records, so the factor $h$
+is unchanged on exchanging them and the difference of
+the two $Aq_z$ values changes sign. This proves the identity.
+On the other hand, pointwise in $x,y$,
+\[
+   \frac1{2w}\sum_i G_i(x,y)
+      =\sum_z h(a,z,b)
+          \big(q_z-H(\mathrm{Id}-S)Aq_z\big)(x)
+      =\sum_z h(a,z,b)(S^H q_z)(x).
+\]
+For the first equality the ordinary hold contributes zero
+because $h(a,a,b)=0$. The accepted part of $S$ is exactly
+the tie indicator in the correction. By input two the final
+expression differs by at most $2^{1-n^2}$ from that with
+$Jq_z$, since the sum against $h$ has norm at most one on
+the fixed record. Its expectation under $\mu_T$ is therefore
+the required fresh-filling order gap up to this error.
+
+We now describe the single bit. First work in normalized
+wire names, sorting by the profiles of
+Proposition~\ref{prop:sr-representative}. Use that proof's
+rank of the permutation back to the original names.
+Activate the bit on the first fraction
+$\rho=2^{-\lceil\log_2 n\rceil^2}$ of the ranks, rounding
+down. On those ranks use interval subdivision to choose a
+uniform trial mark $j$, a uniform candidate slot $z$ and the
+following coins. On all other ranks or failed profiles
+return zero. The test can recompute the activation, $j$
+and the slot from $\mathcal R(x)$.
+
+The sign $2e-1$ on active ranks is chosen to have mean
+$p_{jz}(x)/(1+H)$, up to the approximation in input three
+and rounding. Indeed draw $x'$ by a refill at $j$. With
+probability $1/(1+H)$ return positive on record $z$ of
+$x'$ and a fair sign otherwise. In the other branch return
+a fair sign off ties. On a tie take the simulated bit at
+$x'$ minus the simulated bit at $x$, returning the indicated
+sign if nonzero and a fair sign for zero. This uses the
+same normalized names for tied records. Use
+$O(n^{1/3}+\log n)$ extra random bits per finite choice.
+The full seed has length $o(n\log n)$.
+
+Test only active ranks with $j=I$, scoring the sign times
+$h(a,z,b)$ after an independent fresh common renaming of
+the three record arguments. To see the averaging precisely,
+both the unchanged law $\mu_T$ and the changed law
+$\mu_T(R_i)_x$ are invariant under simultaneous wire
+permutation, for each $i$. Given normalized data, the
+rank is uniform. Subdivision can thus be replaced in
+expectation by ideal independent draws at cost
+$2^{o(n\log n)}/n!$, including rounding the activation.
+Conditional on the chosen slot, fresh renaming undoes the
+dependence of the arguments of $h$ on the seed.
+When averaged over the slots, the ideal sum defining
+$G_i$ does not depend on the ordering of the candidate list.
+
+For the simulation error, in both laws the displayed
+initial word is iid. Drop the tie indicator in each
+absolute error after using the common naming on ties.
+The auxiliary $x'$ is also marginally iid, so input three
+applies separately to both words. In normalized names
+the uniform law within a record is unchanged because
+normalization is a fixed bijection there. Failed profiles
+cost $e^{-\Omega(n)}$. All these errors, including the
+dyadic rounding, are stretched-exponentially small.
+
+Consequently the signed test gap is, up to stretched error,
+\[
+  \frac{\rho}{wD(1+H)}
+     \frac1w\sum_i \mathbb E_{\mu_T}
+               \big[G_i-(R_i)_x G_i\big].
+\]
+The coefficient includes the probability $1/w$ of matching
+the public mark. The second term vanishes by
+\eqref{eq:sr-centered-mark}. By the two displayed
+identities the remaining mean is twice the fresh-filling
+order gap up to stretched error. Divide by the coefficient,
+which costs only $2^{O(\log^2 n)}$, and use input one.
+A bounded signed score costs a factor of two in conversion
+to acceptance probabilities. This proves the difficult
+implication. The converse is postprocessing.
+
+Finally the proof of Theorem~\ref{thm:sr-drift} preserves
+the restricted form of the first argument when it applies
+$K^t$ on the second. Its radius-one conclusion gives exactly
+the required comparison on the displayed data, by
+hardwiring the mark and computing the terminal record.
+\end{proof}
+

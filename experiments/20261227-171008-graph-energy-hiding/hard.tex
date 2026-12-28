@@ -1,0 +1,327 @@
+\input{preamble}
+\newcommand{\shorttitle}{Hard optimization and rapid loss of the marked update}
+\newcommand{\gate}[3]{[#1\,;\,#2,#3]}
+\newcommand{\one}{\mathbf1}
+\newcommand{\before}[2]{[#1<#2]}
+\begin{document}
+\heading{A hard energy minimum in the Toffoli walk}
+{On the same instances a marked update is statistically hidden}
+
+\boxnote{Keep all shortest circuits for one product, with weight
+one per circuit. Connect words by four-letter refills. The
+free energy of a component of size $W$ at unit temperature
+is $-\ln W$. We can encode cubic Max-Cut in its minimum.
+Nevertheless one can sample the entire shortest fiber efficiently,
+and within each component the walk forgets a marked refill.
+This distinguishes three different tasks on exactly the same
+state space.}
+
+\section{Statement}
+Use the \href{native.pdf}{execution-list convention}.
+A letter $\gate t a b$ is a positive Toffoli with controls
+$a,b$ and target $t$. All three names differ. A displayed
+list acts in chronological order, hence represents its
+reversal as a product applied rightmost first. Equality is
+on every input. For a word of length $m$ let $R_i$ be
+uniform redraw of the four letters starting at $i$, among
+all ordered quadruples of the same product. Put
+\[
+ K=\tfrac12\id+\tfrac1{2(m-3)}\sum_{i=1}^{m-3}R_i .
+\]
+Edges are changes of positive probability. The target here is
+uniform counting on the shortest fiber, or its restriction to
+one component where specified.
+
+\begin{theorem}\label{t}
+From any simple cubic graph $G$ on $r$ vertices, $e=3r/2$
+edges, construct a connected-incidence positive Toffoli word of
+shortest length $m=\Theta(r^2)$ on $O(m)$ names. Extra names are
+allowed. Its shortest fiber has $2^e$ components, indexed by
+orientations $\sigma$ of $G$. Set $H=1024r$ and write $W_\sigma$
+for a component size. Then
+\[
+ \left|\max_\sigma \log_{1+1/H}\frac{W_\sigma}{H^e}
+             -\operatorname{MaxCut}(G)\right|<\tfrac14 .
+\]
+Finding a largest component is NP-hard. The threshold
+problem with the graph and layout supplied is NP-complete.
+Approximating the optimum displayed above to additive
+$1/4$ is NP-hard. One equal pair appended to the words
+makes all these padded representatives communicate.
+
+There is an exact expected polynomial-time uniform sampler for
+the whole shortest fiber. Each individual component has
+$\gap(K)\ge c/(mH^2)$ with an absolute constant $c>0$. In
+particular, uniformly in any initial word of this fiber and
+any exposed start $i$,
+\[
+   \TV\!\left(K^{m^3}(x,\cdot),\,R_i K^{m^3}(x,\cdot)\right)
+             \le \exp(-\Omega(r^2)).
+\]
+\end{theorem}
+
+This is a designed family of shortest words. In Assumption B the
+word is iid of length $2n^4+5$ on $n$ wires. The theorem
+does not transfer the optimization lower bound to B. It shows
+precisely how a transfer based just on the existence of
+low-energy components could fail.
+
+\section{Construction}
+Number the vertices from 0. For every edge from the lower
+index $i$ to the higher index $j$ introduce the following
+letters. The edge index on all names is implicit. Names
+differ unless explicitly reused below, including across edges.
+For $d=0,1$ use
+\[
+\begin{aligned}
+ A&=\gate z u v,& L&=\gate t z v,& R&=\gate t z u,\\
+ W_d&=\gate z{p_d}{q_d},&F_d&=\gate{p_d}{x_d}{y_d},&
+ D_d&=\gate{h_d}t{b_d},\qquad G_d=\gate{g_d}z{a_d}.
+\end{aligned}
+\]
+First construct a fixed list called the skeleton without the
+$A$'s. At each vertex the three incidences get distinct offsets
+from $\{0,16,32\}$ in any fixed order. With offset $a$ at
+vertex $v$, put $p=(H+80)v+a$. The following table specifies
+short lists called tiles. Align the underlined gate with its
+indicated slot, allowing one common translation of all slots.
+\[
+\begin{array}{c|cc}
+     & p & p+H\\ \midrule
+ v=i &\underline{G_0}& D_0,\underline{L},W_0,F_0\\
+ v=j & F_1,W_1,\underline{R},D_1&\underline{G_1}
+\end{array}
+\]
+Join consecutive tiles by one gate reading the last target
+of the preceding tile and the first target of the next, with
+a fresh sink target. Fill the space between the specified tiles
+with neutral tiles, at least one between any two specified tiles.
+A neutral tile is either a letter on three fresh names or
+such a letter followed by another reading its target and one
+fresh name and writing another fresh name. The same joining
+rule applies. Each extra tile uses two or three slots counting
+its extra link. Consecutive specified slots differ by at least
+16, so after subtracting their tile margins and the link there
+is always room to fill the spacing exactly. Every link has a
+neutral neighbor. Consecutive letters of the skeleton never
+commute, and its incidence graph is connected.
+
+Each $A$ chooses just one end of its edge. At the lower end
+insert it into any of the $H$ gaps after $G_0$ up to and
+including the gap immediately before $L$. At the higher end
+choose any gap after $R$ through the gap immediately before
+$G_1$. Multiple insertions in one gap may be in any order.
+Take any such list as the input word. The chosen vertex is
+the head of the corresponding oriented edge. Different
+vertices use disjoint gap ranges.
+
+\section{Proof that these are all the words}
+Each $A$ commutes with every letter except its two guards
+$G_0,G_1$ and the readers $L,R$. For changing ends, the
+products of $LAL$ and $RAR$ coincide, toggling $z,t$ by
+$uv$. This common permutation commutes with every intervening
+letter between $L$ and $R$. In particular the $W_d$ toggle $z$
+independently of $z,t$, and neither $D_d$ lies inside. Links
+read the outer tile targets, never these interior $z,t$.
+Thus for the intervening list $U$ we have
+\[
+             A\,L\,U\,R \equiv L\,U\,R\,A .
+\]
+With one spare pair the equality is a sequence of four-slot
+changes. Bring $LL$ in front, pass the packet $LAL$ across
+$U$ one letter at a time, change it to $RAR$ and remove
+the final $RR$ to the reserve. Pairs slide through one
+letter and can change label. The number of letters remains
+fixed at $m+2$ throughout the padded path.
+
+Apply Lemma 1 of the \href{native.pdf}{recognition note}.
+All control pairs differ. Dependencies point from sources
+to $p_d$, then $z,t$, then $g_d,h_d$, and on to sinks,
+also allowing shorter arcs and the separate neutral chains.
+They are acyclic. On a two-one input at a gate's controls
+its firing cannot trigger a second gate, except for $A$
+when it precedes the two readers. In that case $L,R$
+both fire and their changes cancel. To see the claim
+for a link, its controls are drawn from different tiles.
+For an endpoint inside either tile, propagation to a link
+needs a bit from the other tile, absent on the two-one
+input. The remaining auxiliary gates need fresh controls.
+Thus the two-one test works and every shortest realization
+has exactly this multiset.
+
+For completeness, recover the skeleton order in an arbitrary
+permutation of the letters with this product. Use squarefree
+arithmetic over $\F$ and write $\before a b$ for precedence
+in execution order. With input names also denoting variables,
+\[
+\begin{aligned}
+ \Delta p_d &=x_d y_d,\\
+ \Delta z &=uv+\sum_d(p_dq_d+\before{F_d}{W_d}x_dy_dq_d),\\
+ \Delta t &=z(u+v)+(\before A L+\before A R)uv\\
+           &\quad +\sum_d(\before{W_d}L v+\before{W_d}R u)p_dq_d
+                      +\text{terms of degree at least four}.
+\end{aligned}
+\]
+The coefficient of $b_d z v$ in $\Delta h_d$ reads
+$\before L{D_d}$ and that of $b_d z u$ reads
+$\before R{D_d}$. In $\Delta g_d$ the coefficient of
+$a_d uv$ reads $\before A{G_d}$. The cubic terms force
+the adjacent orders within every specified tile.
+A double neutral tile has its order given by the cubic
+term in the second target. At a joining gate each port
+is written once, on names disjoint from the other tile.
+Its two controls' original bits have coefficient one in
+the port values. The quadratic term written by either
+port gate times the other port's original bit therefore
+reads off whether that gate preceded the link. This
+forces both adjacent comparisons. Hence the entire
+skeleton order is fixed.
+
+The two guard comparisons and the vanishing coefficient
+of $uv$ in $\Delta t$ now put $A$ exactly into one of the
+two stated intervals. Within one orientation, sort ties
+or slide a token $A$ by one gap past ties and the intervening
+letter. These adjacent swaps are legal since they commute,
+and suffice to connect all arrangements. Reversing the
+orientation of an edge requires reversing the order of its
+$A$ relative to both $L$ and $R$. Since each letter occurs
+once, the changed interval must contain all three. The two
+reader slots alone are more than four places apart. This
+proves the component classification.
+
+\section{Counting and optimization}
+Let $S_v$ be the incoming offsets at $v$ and write $k=|S|$.
+The number of local arrangements is
+\[
+ f(S)=H^k+
+       H^{k-2}\sum_{\{a,b\}\subset S}(H-|a-b|)
+       +\one_{\{k=3\}}\,2(H-\max S+\min S),
+\]
+omitting inapplicable terms. Indeed each gap tuple has
+weight the product of factorials of its tie multiplicities.
+This is one plus the number of tied pairs plus twice the
+indicator of a triple tie. The intersections of the allowed
+intervals have the indicated lengths. Independence of the
+vertex choices gives $W_\sigma=\prod_v f(S_v)$.
+
+Set $c_k=\binom{k}{2}$. The expression for $f$ gives
+\[
+  \left|f(S)/H^k-1-c_k/H\right|\le 98/H^2,\qquad
+             1\le f(S)/H^k\le1+4/H .
+\]
+Using $0\le x-\ln(1+x)\le x^2/2$ for $x\ge0$,
+the discrepancy between $\ln(f(S)/H^k)$ and
+$c_k\ln(1+1/H)$ is at most $108/H^2$. Summing and
+dividing by $\ln(1+1/H)\ge 1/(2H)$ gives error at most
+$216r/H<1/4$. Also $H^e\le W_\sigma<2H^e$.
+
+Call a vertex mixed when it has both incoming and outgoing
+edges. Since $c_k=k-\one_{\{k=1,2\}}$ for $0\le k\le3$,
+\[
+        \sum_v c_{|S_v|}=e-\#\{\text{mixed vertices}\}.
+\]
+The pure sources and sinks induce a bipartite graph. Color
+these accordingly, then color the mixed vertices one by one,
+always leaving at most one edge to previously colored
+neighbors uncut. This is possible in degree three. Conversely,
+given a cut, delete one endpoint per uncut edge. The remaining
+graph is bipartite. Orient each remaining vertex as a source
+or a sink according to its side, including edges to the deleted
+set. Orient edges within that set arbitrarily. Thus the
+minimum mixed count is exactly $e-\operatorname{MaxCut}(G)$.
+An optimum orientation yields a maximum cut by the coloring
+procedure. The error bound proves the displayed formula of
+Theorem~\ref{t} and the additive approximation claim.
+
+For a cut threshold $1\le q\le e$, test
+$W_\sigma^2\ge H^{2e}(1+1/H)^{2q-1}$, using integer
+arithmetic after clearing denominators. An orientation is
+a polynomial certificate. Equivalently round the corresponding
+size threshold up to the nearest integer. The hardness input is
+\href{https://par.cse.nsysu.edu.tw/resource/paper/2016/160607/Some\%20APX-completeness\%20results\%20for\%20cubic\%20graphs.pdf\#page=10}{Alimonti and Kann, Theorem 4.2 and the following paragraph},
+for simple graphs of maximum degree three and the cubic
+extension. An elementary way to enforce exact degree three
+is to attach a fresh $K_4$ with one edge subdivided for each
+missing degree, joining the subdivision vertex to the vertex
+with the deficit. Each attachment adds exactly seven to
+maximum cut. A triangle forces at least one of the eight
+new edges to be uncut. Assign the subdivided edge's old
+ends the same color and the two other old vertices the
+other color, placing the subdivision vertex opposite the
+old ends. Flip the copy if needed to cut the attachment.
+
+\section{Sampling and hiding the update}
+To sample the whole fiber choose a uniform orientation and
+accept it with probability $W_\sigma/(2H^e)$. On acceptance
+sample independent uniform gap tuples at each vertex,
+accepting each tuple with probability the product of tie
+factorials divided by six. Then randomize the order of
+each tie uniformly. These exact rejection steps have
+bounded mean trials and polynomial arithmetic cost.
+
+Fix an orientation and let $\pi$ be uniform on its words.
+At a vertex with at most three tokens use as auxiliary
+variables their independent uniform gaps and a uniform
+priority permutation. Resolve ties by priority. Relative
+to uniform local arrangements, the resulting density is
+between $1/6$ and $6$, since each tuple has at most six
+tie orders and they are equiprobable. Compare measures
+\emph{locally} before tensorizing.
+
+On each independent gap coordinate the uniform variance
+is at most $H^2$ times the uniform mean squared increment
+to the next gap, with zero increment at the right boundary.
+This follows by telescoping between two independent values
+and applying Cauchy--Schwarz. On the priority coordinate
+use an independent redraw. A one-gap increment is implemented
+by at most five adjacent commuting swaps across other tied
+tokens, one skeleton letter, and any new ties. A priority
+change sorts at most three tokens in tied gaps using at
+most three swaps. Each resulting oriented swap is charged
+only a bounded number of times locally. From its intermediate
+word, all tokens except a possible moving one have their
+original gaps. The moving one has its current gap or the
+preceding gap. There are at most three choices of token
+and at most six choices per old or new priority. Thus the
+path inequality, local density comparison and variance
+tensorization first over coordinates and then over vertices
+give
+\[
+    \Var_\pi f\le C H^2
+       \sum_j \E_\pi (f-f\circ S_j)^2,
+\]
+where $S_j$ swaps adjacent commuting letters at $j,j+1$
+and otherwise holds. The vertex intervals are disjoint
+and a nontrivial charged swap identifies its vertex.
+
+Assign each $j$ a containing four-slot window $i$, using
+each at most three times. $S_j$ preserves $\pi$ and fixes
+the function $R_i f$, hence the summand is at most
+$4\|f-R_i f\|_2^2$. The half-lazy Dirichlet form is
+$\sum_i\|f-R_i f\|_2^2/(2(m-3))$. This proves the claimed
+gap. The usual finite symmetric matrix contraction gives
+distance at most $\tfrac12\sqrt{W_\sigma}\exp(-ct/(mH^2))$
+from any initial point to $\pi$ after $t$ attempts. At
+$t=m^3$, the negative exponent has order $r^2$ and
+$\ln W_\sigma=O(r\ln r)$. A marked refill stays in this
+component, so the triangle inequality proves the last claim.
+
+\section{Checks and implication}
+The \href{native.jsonl}{literal word checks} test every
+one-token position with the others held fixed on $K_4$ at
+$H=64$, the ordinary $H=4096$ layout for $K_4$, and all
+512 orientations for $K_{3,3}$ at $H=64$.
+The \href{orient.jsonl}{integer checks} count local orders
+including ties and compare all orientations to all cuts for
+every simple cubic graph through eight vertices up to
+relabeling. The proofs above do not depend on enumerating
+these graphs.
+
+The energy here belongs to the distribution on components.
+A compulsory update can never change that variable. Any
+connection to the primary assumption must concern a
+quantity that changes \emph{within} the component and must
+respect the iid distribution and public initial circuit.
+The \href{hiddenheat.pdf}{conditional terminal energy} and
+\href{work.pdf}{extractable work} have the right observable.
+\end{document}

@@ -2053,6 +2053,114 @@ Hiding the order of the first two snapshots at times 0, 1, 1+T characterizes B. 
 - Logical dependencies: None at this map's granularity.
 - Regressions / disagreements: Checks cover ties, masks, record support, finite moment calculations and the ambiguity of a raw interleaving. Three raw records at the fixed times remain open. The earlier refilled game uses different conditional sampling.
 
+<a id="alt-stationary-drift"></a>
+## ALT-STATIONARY-DRIFT: One fresh step after prescribed instructions
+
+B at n⁹ attempts implies the D9 drift inequality, which implies B at T. A two-trial real inequality is another sufficient condition. A signed identity gives the requirements on a reduction from an independent source.
+
+- Effective status: **conditional**; source: author implications with open computational premise
+- Mapping depth: statement-and-verdict-traced. Traced the analytic bounds, telescopes, clock costs and the setup-dependent scaling. Replayed real and complex identities and the separate functionality check.
+- Model: stationary-toffoli; parameters: Even n at least 26, M=2n⁴+5, T=M³. Range on programs of length s at most n⁹ times maximum one-step drift through s+n⁹ plus stretched error, for s through 2T.
+- Guards: The quantitative DDH example uses group reflections. Its public equation has no implementation here on iid individual positive Toffolis.
+- Assumptions: Common stretched exponent for efficient tests. D9 and the two-trial condition are conjectures.
+- Remaining obligation: Prove the inequality on the residual tests or supply efficient source maps. The converse from the original B to D9 is open.
+- Limitations: The quantitative DDH example uses group reflections. Its public equation has no implementation here on iid individual positive Toffolis.
+- Version / verdict binding: December 27 integration. Local checks and author proofs only. No independent certification.
+- Evidence: [sr27-drift](../../papers/transposition_identity_samplers/sections/stationary_drift.tex), [sr27-rotation](../../experiments/20261226-192101-spreading-and-hiding/rotation.tex), [sr27-source](../../papers/transposition_identity_samplers/sections/stationary_source.tex), [sr27-benchmark](../../papers/transposition_identity_samplers/sections/stationary_benchmark.tex), [sr27-examples](../../papers/transposition_identity_samplers/sections/stationary_examples.tex), [sr27-ledger](../../experiments/20261226-192101-spreading-and-hiding/report.md), [sr27-run](../../experiments/20261226-192101-spreading-and-hiding/reproduce.sh)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Traced the analytic bounds, telescopes, clock costs and the setup-dependent scaling. Replayed real and complex identities and the separate functionality check. No previous verdict was revised. Each claim retains the displayed alphabet, observation and clock.
+
+<a id="alt-stationary-spread"></a>
+## ALT-STATIONARY-SPREAD: Large lists and decisions with small boundaries
+
+The walk avoids a list of terminals simultaneously for connected alternatives on common pads. Small absolute, relative or projected boundaries suffice for restricted hiding. Other statements give many joint fresh bits in the order and in selected count residues.
+
+- Effective status: **provisional**; source: author proof pending review
+- Mapping depth: statement-and-verdict-traced. Checked order classes with separated letters, finite marker histories, control exchanges, triple identities and the chronology of exterior projections.
+- Model: stationary-toffoli; parameters: Sections 53.21–29. With p pad slots and n^ε ≤ b ≤ n/64 require p ≥ n^ε b². The mean list budget is (b/32)^p after 2⌈wb²(ln n)³⌉ attempts. Gate-count results have their own thresholds.
+- Guards: The lists may depend on the indicated data before the walk. Theorems for coarse partitions do not certify every individual gate parity or all dense decisions.
+- Assumptions: Proofs use the prescribed iid marginal, corrected two-interval enlargement and the stated side data.
+- Remaining obligation: Review the local trajectories and conditional independence arguments. Treat the decisions in Section 53.50 which still survive averaging.
+- Limitations: The lists may depend on the indicated data before the walk. Theorems for coarse partitions do not certify every individual gate parity or all dense decisions.
+- Version / verdict binding: December 27 integration. Local checks and author proofs only. No independent certification.
+- Evidence: [sr27-targets](../../papers/transposition_identity_samplers/sections/stationary_targets.tex), [sr27-averaging](../../papers/transposition_identity_samplers/sections/stationary_averaging.tex), [sr27-dense](../../experiments/20261226-192101-spreading-and-hiding/dense.tex), [sr27-extract](../../papers/transposition_identity_samplers/sections/stationary_extract.tex), [sr27-counts](../../papers/transposition_identity_samplers/sections/stationary_counts.tex), [sr27-colors](../../experiments/20261226-192101-spreading-and-hiding/colors.tex), [sr27-inversions](../../experiments/20261226-192101-spreading-and-hiding/inversions.tex), [sr27-parity](../../papers/transposition_identity_samplers/sections/stationary_parity.tex), [sr27-triples](../../experiments/20261226-192101-spreading-and-hiding/triples.tex), [sr27-projected_targets](../../papers/transposition_identity_samplers/sections/stationary_projected_targets.tex), [sr27-examples](../../papers/transposition_identity_samplers/sections/stationary_examples.tex), [sr27-check-boundary](../../experiments/20261226-192101-spreading-and-hiding/boundary.jsonl), [sr27-ledger](../../experiments/20261226-192101-spreading-and-hiding/report.md), [sr27-run](../../experiments/20261226-192101-spreading-and-hiding/reproduce.sh)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Checked order classes with separated letters, finite marker histories, control exchanges, triple identities and the chronology of exterior projections. No previous verdict was revised. Each claim retains the displayed alphabet, observation and clock.
+
+<a id="alt-stationary-location"></a>
+## ALT-STATIONARY-LOCATION: One bit of the actual first location
+
+B is equivalent to hiding a fixed fair color of the first ordinary proposal with only both endpoints displayed. The same holds for two specified shortened records. Almost all coordinates of a linear transformation of the first sweep are statistically fresh given the endpoints and the actual first start.
+
+- Effective status: **conditional**; source: author implications with open computational premise
+- Mapping depth: statement-and-verdict-traced. Traced the opposite-side iteration, conditional crossing observations and restoration of erased coordinates. Replayed local identities, moments and cyclic basis checks.
+- Model: stationary-toffoli; parameters: Sections 53.22, 53.30–40. T=M³, including holds. Plus means residues 1, 2 or 3 modulo six after subtracting (M−3)/2. At most 1+⌈n^δ⌉ coordinates excluded at the first sweep for fixed 0<δ<1.
+- Guards: The record variants do not share one disclosure rule. Many linear combinations are fresh. The actual first coordinate is left outside that guarantee.
+- Assumptions: Analytic interpolation, six-letter component bound and the stated record-specific erasure comparisons. Security itself is conjectural.
+- Remaining obligation: Review the shortened-record proof and establish one-bit hardness independently. The unbiased T versus T+1 converse is open.
+- Limitations: The record variants do not share one disclosure rule. Many linear combinations are fresh. The actual first coordinate is left outside that guarantee.
+- Version / verdict binding: December 27 integration. Local checks and author proofs only. No independent certification.
+- Evidence: [sr27-drift](../../papers/transposition_identity_samplers/sections/stationary_drift.tex), [sr27-erasure](../../papers/transposition_identity_samplers/sections/stationary_erasure.tex), [sr27-mask](../../papers/transposition_identity_samplers/sections/stationary_mask.tex), [sr27-product_step](../../papers/transposition_identity_samplers/sections/stationary_product_step.tex), [sr27-record_drift](../../papers/transposition_identity_samplers/sections/stationary_record_drift.tex), [sr27-wire_bit](../../papers/transposition_identity_samplers/sections/stationary_wire_bit.tex), [sr27-unmarked](../../papers/transposition_identity_samplers/sections/stationary_unmarked.tex), [sr27-record_chain](../../papers/transposition_identity_samplers/sections/stationary_record_chain.tex), [sr27-critical](../../papers/transposition_identity_samplers/sections/stationary_critical.tex), [sr27-location](../../papers/transposition_identity_samplers/sections/stationary_location.tex), [sr27-two_deletions](../../papers/transposition_identity_samplers/sections/stationary_two_deletions.tex), [sr27-location_records](../../papers/transposition_identity_samplers/sections/stationary_location_records.tex), [sr27-trace](../../papers/transposition_identity_samplers/sections/stationary_trace.tex), [sr27-ledger](../../experiments/20261226-192101-spreading-and-hiding/report.md), [sr27-run](../../experiments/20261226-192101-spreading-and-hiding/reproduce.sh)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Traced the opposite-side iteration, conditional crossing observations and restoration of erased coordinates. Replayed local identities, moments and cyclic basis checks. No previous verdict was revised. Each claim retains the displayed alphabet, observation and clock.
+
+<a id="alt-stationary-residue"></a>
+## ALT-STATIONARY-RESIDUE: A count of the proposed starts at the square root scale
+
+Counting plus among n⁴ proposals modulo n² gives an equivalent formulation of B at stretched precision. Smaller moduli with a fixed power saving are statistically hidden. Even the whole count has joint statistical distance O((ln n)/n²) from an independent binomial with the two endpoints present.
+
+- Effective status: **provisional**; source: author proof pending review
+- Mapping depth: statement-and-verdict-traced. Checked hidden-index identities, exact interpolation moments and all 22,504 terms of the small signed histogram comparisons. Checked the feedback moments and shifted binomial errors.
+- Model: stationary-toffoli; parameters: Sections 53.41–42. The equivalence holds for n^β ≤ h ≤ n^(8+o(1)) and polynomial moduli at least √h/n^o(1). The histogram estimate holds up to h=T.
+- Guards: At the critical modulus the reference is an independent binomial residue. Its distribution is distinguishable from uniform by its marginal alone.
+- Assumptions: Uses the first-location equivalence, the prefix likelihood bound and complex interpolation. The inverse polynomial estimate is unconditional and separate.
+- Remaining obligation: Close the precision gap at q=n² for efficient observers. Review the truncation and the two endpoint gradients.
+- Limitations: At the critical modulus the reference is an independent binomial residue. Its distribution is distinguishable from uniform by its marginal alone.
+- Version / verdict binding: December 27 integration. Local checks and author proofs only. No independent certification.
+- Evidence: [sr27-residue](../../papers/transposition_identity_samplers/sections/stationary_residue.tex), [sr27-histogram](../../papers/transposition_identity_samplers/sections/stationary_histogram.tex), [sr27-check-residue](../../experiments/20261226-192101-spreading-and-hiding/residue.jsonl), [sr27-check-histogram](../../experiments/20261226-192101-spreading-and-hiding/histogram.jsonl), [sr27-check-rounding](../../experiments/20261226-192101-spreading-and-hiding/rounding.jsonl), [sr27-ledger](../../experiments/20261226-192101-spreading-and-hiding/report.md), [sr27-run](../../experiments/20261226-192101-spreading-and-hiding/reproduce.sh)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: [ALT-STATIONARY-LOCATION](RESULTS.md#alt-stationary-location)
+- Regressions / disagreements: Checked hidden-index identities, exact interpolation moments and all 22,504 terms of the small signed histogram comparisons. Checked the feedback moments and shifted binomial errors. No previous verdict was revised. Each claim retains the displayed alphabet, observation and clock.
+
+<a id="alt-stationary-stabilized"></a>
+## ALT-STATIONARY-STABILIZED: Spin, spare pairs and long positive words
+
+After allowing spare pairs, positive Toffoli four-slot classes are described by action on weight at least two, length parity and, from eight wires, spin. There is an averaged convergence theorem at long lengths. Fixed length can still have isolated identities.
+
+- Effective status: **provisional**; source: author proof pending review
+- Mapping depth: statement-and-verdict-traced. Repeated the subgroup calculations by a separate expanding ball calculation and checked the short paths, exceptional spin counts and frozen joins.
+- Model: stationary-toffoli; parameters: Sections 53.45–47 and 53.49. Additive peak 2^O(n). At time M³ the mean error bound is A_n M exp(−M^(2/3)/A_n) with A_n=exp(2^O(n)).
+- Guards: The all-test estimate is insufficient at M=2n⁴+5 and M=2ⁿ. Stabilization does not give irreducibility at a given length.
+- Assumptions: Includes a four-wire coset bound, five-wire relation and finite short-word checks. The supplied spin manuscript has a different gate model.
+- Remaining obligation: Independently verify the presentation and quantitative reserve. Improve the width cost for the long-word comparison.
+- Limitations: The all-test estimate is insufficient at M=2n⁴+5 and M=2ⁿ. Stabilization does not give irreducibility at a given length.
+- Version / verdict binding: December 27 integration. Local checks and author proofs only. No independent certification.
+- Evidence: [sr27-stabilization](../../papers/transposition_identity_samplers/sections/stationary_stabilization.tex), [sr27-presentation](../../experiments/20261226-192101-spreading-and-hiding/presentation.tex), [sr27-fixed](../../experiments/20261226-192101-spreading-and-hiding/fixed.tex), [sr27-uniform](../../experiments/20261226-192101-spreading-and-hiding/uniform.tex), [sr27-workspace](../../experiments/20261226-192101-spreading-and-hiding/workspace.tex), [sr27-examples](../../papers/transposition_identity_samplers/sections/stationary_examples.tex), [sr27-ledger](../../experiments/20261226-192101-spreading-and-hiding/report.md), [sr27-run](../../experiments/20261226-192101-spreading-and-hiding/reproduce.sh)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Repeated the subgroup calculations by a separate expanding ball calculation and checked the short paths, exceptional spin counts and frozen joins. No previous verdict was revised. Each claim retains the displayed alphabet, observation and clock.
+
+<a id="alt-stationary-five"></a>
+## ALT-STATIONARY-FIVE: How many pairs can realize a five-gate rewrite?
+
+Seven spare pairs suffice at widths at least six. A shifted cut requires three even with arbitrary wire names. The security statements for walks on four and five slots transfer after polynomial changes in their clocks.
+
+- Effective status: **provisional**; source: author proof pending review
+- Mapping depth: statement-and-verdict-traced. Two enumerations agree on 30,776 dihedral and relabeling classes. Rechecked a separating set of 3,280,743,910 words independently by exterior completions. Replayed all upper paths with scalar actions.
+- Model: stationary-toffoli; parameters: Section 53.48. Peak length 19, universal lower bound 11. The upper calculation verifies 237,960 cuts of 47,592 relators.
+- Guards: The optimal universal reserve and the two implications at identical times remain open.
+- Assumptions: Finite classification and physical path certificates. Security transfer also assumes source security and the stated duration inequalities.
+- Remaining obligation: Review the completeness argument. A shorter certificate must handle all seven cases reaching length 19.
+- Limitations: The optimal universal reserve and the two implications at identical times remain open.
+- Version / verdict binding: December 27 integration. Local checks and author proofs only. No independent certification.
+- Evidence: [sr27-five](../../papers/transposition_identity_samplers/sections/stationary_five.tex), [sr27-seven](../../experiments/20261226-192101-spreading-and-hiding/seven.tex), [sr27-programs](../../experiments/20261226-192101-spreading-and-hiding/proof_paths.py), [sr27-check-orbits](../../experiments/20261226-192101-spreading-and-hiding/orbits.jsonl), [sr27-check-inventory](../../experiments/20261226-192101-spreading-and-hiding/inventory.jsonl), [sr27-check-proof_paths19](../../experiments/20261226-192101-spreading-and-hiding/proof_paths19.jsonl), [sr27-check-scalar](../../experiments/20261226-192101-spreading-and-hiding/scalar.jsonl), [sr27-ledger](../../experiments/20261226-192101-spreading-and-hiding/report.md), [sr27-run](../../experiments/20261226-192101-spreading-and-hiding/reproduce.sh)
+- Adjudication: None recorded for this scope.
+- Logical dependencies: None at this map's granularity.
+- Regressions / disagreements: Two enumerations agree on 30,776 dihedral and relabeling classes. Rechecked a separating set of 3,280,743,910 words independently by exterior completions. Replayed all upper paths with scalar actions. No previous verdict was revised. Each claim retains the displayed alphabet, observation and clock.
+
 ## Imported Literature
 
 These are inherited source translations, not a fresh literature audit.

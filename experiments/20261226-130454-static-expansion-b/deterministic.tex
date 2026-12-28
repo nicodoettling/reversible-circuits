@@ -1,0 +1,296 @@
+\input{preamble}
+\newcommand{\shorttitle}{One deterministic decision on one wire record}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\tr}{\mathcal R}
+\newcommand{\RR}{\mathcal D}
+\newcommand{\en}{\mathcal E}
+\newcommand{\good}{\mathcal G}
+\newcommand{\hb}{\widetilde K}
+\newcommand{\al}{\alpha}
+\begin{document}
+\heading{A single circuit lower bound for Assumption B}{Recognizing sets with few outgoing edits on the graph of wire records}
+
+Each wire reports the ordered list of gates using it. In this
+record the occurrences have a partial order, obtained by imposing
+all wire orders and taking their transitive closure. Let $D$
+be the maximum number of incomparable partners of one occurrence.
+Use even $n\ge26$, $M=2n^4+5$ iid uniform positive Toffolis,
+and constants $0<\alpha\le1/2$, $\delta=\alpha/16$.
+Keep words with $D\le\lceil n^{1+\delta}\rceil$.
+
+Join retained words by four-position equal-product changes
+without wrap. Sample the component $C$ of a uniform retained
+word. In $C$ take a uniform word, report its record $R$, choose
+one uniform window, and uniformly refill it among the retained
+equal-product completions, including self. Report the resulting
+record $S$. Components and edges always carry word multiplicities.
+
+\boxnote{\textbf{Single proposed assumption.}
+For some $\alpha$ in this range, at all sufficiently large even
+widths, outside components of total probability at most
+$2^{-n^\alpha}$, every \emph{deterministic} Boolean circuit $b$
+of size at most $2^{n^\alpha}$ satisfies
+\[
+  \boxed{\quad\Pr[b(R)\ne b(S)\mid C]\ \ge\
+               n^{-5/2}\,p\sqrt{\log(1/p)},\quad}
+\]
+where $p=\min_i\Pr[b(R)=i\mid C]>0$.
+Advice may depend on $C$. There is just one ordinary membership
+decision. The observer never receives both records at once.}
+
+\status{Theorem}
+This implies original B for every fixed $0<\gamma<\delta$.
+No comparison to a separate cryptographic source is needed for
+the implication. The premise is a new lower bound on this
+specific graph, unproved from standard hardness.
+
+\status{Important restriction}
+A majority threshold on arbitrary random tapes would give
+the \href{barrier.pdf}{statistical collapse consequence}.
+The proof below uses no such oracle.
+
+\newpage
+\section{What does one edit need to reveal?}
+A set of records of mass $p\le1/2$ is recognized by a circuit if
+its output is one exactly on that set, on the given component.
+Being closed under all edits would make the bit constant there.
+The assumption excludes an efficiently recognized set for which
+the bit almost never changes relative to its smaller mass.
+By symmetry of the stationary pair the required conditional
+exit probability is
+\[
+                 \Pr[S\notin A\mid R\in A,C]\ \ge\
+                          \frac{\sqrt{\log(1/p)}}{2n^{5/2}} .
+\]
+A nearly balanced bit must have exit probability of order at
+least $n^{-5/2}$. At $p=2^{-n^2}$ the bound is of order
+$n^{-3/2}$. Even at the smallest possible mass $d^{-M}$ for
+$d=n\binom{n-1}{2}$, the required bound tends to zero.
+Complements cost one extra gate if needed, which is avoided
+by phrasing the assumption symmetrically.
+
+\paragraph{Exact physical comparison.}
+Each gate adds $x_a x_b$ to $x_c$ with distinct indices,
+unordered controls and products acting rightmost first on all
+states. Let $w=M-3$ and $T=M^3$. Original B compares $(X,I,Y)$
+with $X$ iid uniform, $I$ independent uniform on $[w]$,
+and $Y$ from $T$ ordinary attempts or from one compulsory
+initial refill at $I$ followed by $T$ ordinary attempts.
+An ordinary attempt holds with probability $1/2$ and otherwise
+uniformly refills one uniform length-four window at fixed
+product including the old word.
+
+Only the proof uses the restricted refill $\widetilde R_i$
+from page 1. Set $\hb=\tfrac12\id+\tfrac1{2w}\sum_i\widetilde R_i$,
+holding off the retained set. By the
+\href[page=10]{order.pdf}{wire propagation estimate} the discarded
+probability is $b_n\le \exp(-\Omega(n^\delta/\log n))$.
+Use stage waiting parameter $n^\delta/(C_0\log n)$ there with
+a sufficiently large absolute $C_0$. The
+\href[page=3]{records.pdf}{stationary coupling} costs at most
+$(T+2)b_n$ per arm. Every retained component contains all
+orders of all its records.
+
+\newpage
+\section{Energy on the words and on their records}
+Fix a component satisfying the proposed inequality. Use $\mu$
+for the uniform word law, $\pi$ for the record law and
+\[
+    \en(F)=\sum_{i=1}^{w}\langle F,(\id-\widetilde R_i)F\rangle_\mu
+               =2w\langle F,(\id-\hb)F\rangle_\mu .
+\]
+Use the same notation on record functions by composition with
+the record map. Write $L=(1+\lceil n^{1+\delta}\rceil)^2$.
+For any nonnegative $F$ define its projected score
+\[
+                   g(r)=\sqrt{\E_\mu[F^2\mid R=r]} .
+\]
+We use two \emph{unconditional} comparisons,
+\begin{align}
+ \en(g)&\le C L^3\en(F),                                  \tag{1}\\
+ \E_\pi\Ent(F^2\mid R)&\le C L^2\en(F).                     \tag{2}
+\end{align}
+The first is \href[page=7]{records.pdf}{the local Hellinger
+comparison, pages 4--7}. It uses only the subposet correlation
+and variance bounds, and works for any degree cutoff.
+The second follows from the
+\href{smoothing.pdf}{sharper linear-extension entropy theorem}
+in each record. Indeed each adjacent swap conditional variance
+is bounded by the energy of an enclosing retained refill.
+Each refill is used at most three times. This improves the
+earlier cost $O(L^3\log L)$ in the record note.
+
+\paragraph{Deterministic scores.}
+For any nonnegative $k$ on records with all level sets recognized
+in the budget of the assumption, the
+\href[page=2]{majority.pdf}{coarea and dyadic calculation on
+pages 2--3} gives
+\[
+                  \Ent_\pi(k^2)\le O(n)\en(k).             \tag{3}
+\]
+For clarity, that calculation requires only the actual level
+sets and complements in question. Here use
+$h=1/(2n^{5/2})$ and normalized edge energy $\en(k)/w$.
+The resulting cost is $O(n^5/w)=O(n)$. We apply it only to
+a deterministic circuit with ordinary integer thresholds.
+
+\newpage
+\section{Estimating the projection where it has enough mass}
+Take $F$ given by a deterministic circuit of size at most
+$2^{n^{2\delta}}$, with values in $[0,1]$ on an integer grid
+of denominator at most $2^{n^{2\delta}}$. Put
+\[
+                  a=2^{-\lceil n^{8\delta}\rceil}.
+\]
+There is a deterministic record circuit computing an integer-grid
+$\widehat g$ with $\|\widehat g-g\|_\infty\le a^3$ on all
+records of the component. To see this, draw independent
+orders from a record by the
+\href[page=8]{records.pdf}{polynomial-time adjacent swap sampler}
+with total variation error at most $a^6/100$.
+Averaging $O(a^{-12}(M\log d+1))$ independent values of $F^2$
+estimates the second moment within $a^6/4$, simultaneously on
+all records for some fixed set of sampler tapes, by Hoeffding
+and a union bound. Fix those tapes. A square root rounded to a
+dyadic grid within $a^3/2$ finishes the construction. All
+computations and fixed coins, including level comparisons, fit
+in $2^{O(n^{8\delta})}\poly(n)<2^{n^\alpha}$. Constructing
+an initial order and checking consistency use only polynomial
+time. Invalid records can be treated arbitrarily.
+
+Clip at a larger positive threshold,
+\[
+                 k=(\widehat g-2a)_+,\qquad k_0=(g-2a)_+ .
+\]
+Then $0\le k\le g$. Both clipped functions vanish for $g\le a$.
+With $V=\E_\mu F^2=\E_\pi g^2$, Markov's inequality gives
+\[
+ \|k-k_0\|_2^2\le a^6\pi\{g>a\}\le a^4 V,\qquad
+                  \en(k)\le2\en(g)+2w a^4 V .             \tag{4}
+\]
+Here clipping cannot increase any edge difference, and each
+individual projection energy is at most the squared norm.
+The error in (4) is relative to $V$, even for functions on
+exceptionally small supports.
+
+\newpage
+\section{The discarded tiny scores}
+Put $z=g^2-k^2\ge0$. At $g>\sqrt a$ we have
+$z\le 6a g\le6\sqrt a\,g^2$. At $g\le\sqrt a$ the mass of
+the positive support of $F$ within that record is at most
+\[
+       2^{2n^{2\delta}}g^2 \le 2^{2n^{2\delta}}a
+                                   \le \exp(-c_1 n^{8\delta}).
+\]
+This follows from the minimum positive grid value of $F$.
+Jensen on the conditional support gives
+$\Ent(F^2\mid R=r)\ge c_1 n^{8\delta} g(r)^2$ on these
+records, including the zero case. Thus (2) implies
+\[
+               \E_\pi z\le6\sqrt a\,V+
+                          O(L^2 n^{-8\delta})\en(F).
+\]
+By convexity and homogeneity entropy is subadditive on
+nonnegative functions. Also $\Ent_\pi(z)\le M\log d\,\E_\pi z$
+since every record atom has mass at least $d^{-M}$.
+Use the entropy chain rule, (1)--(4) and the last bound to get
+\[
+\begin{aligned}
+ \Ent_\mu(F^2)
+  &\le C\big(L^2+n L^3+M\log d\, L^2 n^{-8\delta}\big)\en(F)\\
+  &\hspace{12mm} + O(nw a^4+M\log d\,\sqrt a)\,V\\
+  &\le B_0\langle F,(\id-\hb)F\rangle
+                       + e^{-c_2 n^{8\delta}} V,            \\
+ B_0&=O(n^{12-4\delta}\log n).
+\end{aligned}\tag{5}
+\]
+Indeed $nL^3=O(n^{7+6\delta})$, while
+$M\log d\, L^2 n^{-8\delta}=O(n^{8-4\delta}\log n)$.
+We used $\delta\le1/32$ and paid $2w$ to convert summed
+energy to one attempt. In particular $T/B_0$ grows at least
+as $n^{4\delta}/(C\log n)$. The gain in (2) is needed here.
+Using the former $L^3$ cost in this calculation loses the
+required power of the width.
+
+\newpage
+\section{Closing the argument at full exposure}
+Fix any polynomial-size terminal test $f$, possibly using the
+entire starting word and mark. Write $f_t=\hb^t f$, $m=\E_\mu f$,
+$\epsilon=2^{-\lceil n^\delta\rceil}$. At each time through $T$
+there is a deterministic integer-grid $G_t$ within $\epsilon^4$
+of $f_t$ uniformly on all words. Average
+$O((M\log d+1)\epsilon^{-8})$ fixed-tape simulations, by Hoeffding
+and a union bound. Exact finite residues and the good-word test
+are polynomial as in \href[page=3]{records.pdf}{the kernel
+construction}. Circuit size and denominator are
+$2^{O(n^\delta)}\poly(n)$, within the bounds on page 4.
+
+For nonnegative scores entropy of the square dominates variance.
+The spectrum of $\hb$ is in $[0,1]$. Thus (5) on $G_t$ gives
+for $S_t=\sqrt{\Var_\mu f_t}$,
+\[
+ S_{t+1}\le\sqrt{1-1/B_0}(S_t+\epsilon^4)+
+                   \epsilon^4+e^{-c_2 n^{8\delta}/2}.
+\]
+At $t_0=\lfloor T/2\rfloor$ we have $S_{t_0}\le\epsilon^2$.
+For $t\ge t_0$ put $F_t=(f_t-m-4(t-t_0)\epsilon)_+$ and
+let $J_t$ clip $G_t$ at that threshold plus $2\epsilon$,
+rounded upward to its sample grid. As in the
+\href[page=6]{agreement.pdf}{moving-threshold argument},
+$F_{t+1}\le\hb J_t$, $J_t\le(F_t-\epsilon)_+$.
+The squared norms $v_t=\|F_t\|^2$ never increase, starting
+at most $\epsilon^4$. On support of mass $v_t/\epsilon^2$
+or less, entropy is at least the squared norm times
+$\log(\epsilon^2/v_t)$. Absorb the small relative error in (5)
+on $J_t$ to obtain, if $v_{t+1}>0$,
+\[
+ \log(\epsilon^2/v_{t+1})\ge
+             (1+1/(2B_0))\log(\epsilon^2/v_t).
+\]
+By time $T$ the logarithm exceeds $M\log d$, or $v_T=0$.
+This bounds the positive part pointwise by $\epsilon$.
+
+\newpage
+\section{Exactly what follows}
+The complementary test supplies the other sign, so
+$|\hb^T f(x)-m|\le(4T+1)\epsilon$ for every $x$ in this
+component. For each fixed starting word $x$ and location $i$
+take $f(y)=D(x,i,y)$ separately. Both possible restricted
+starts stay in the same component. Finally average over roots,
+include the component exception, and pay for both original
+trajectories. The resulting acceptance gap is at most
+\[
+              2(4T+1)\epsilon+2^{-n^\alpha}+2(T+2)b_n .
+\]
+It is at most $2^{-n^\gamma}$ for every fixed $0<\gamma<\delta$
+eventually at each polynomial test budget. This proves the
+theorem. \hfill$\square$
+
+\paragraph{Why the previous obstruction does not transfer by the
+same proof.}
+An efficient randomized circuit can sample an exact-match event
+of probability about $1/|C|$. The
+\href{barrier.pdf}{statistical argument} uses that probability
+as a real weight, including when it is exponentially below
+the sampling accuracy on page 4. A deterministic membership
+bit does not give access to its majority over arbitrary random
+tapes. Our approximation concerns an average over orders of
+a function with a controlled minimum nonzero value. We charge
+smaller conditional masses to actual variation between orders.
+This does not justify estimating arbitrary endpoint probabilities
+multiplicatively with a small deterministic circuit. It also
+does not rule out a different obstruction to the new premise.
+
+\paragraph{Limits.}
+The proposed statement is a lower bound for deterministic
+membership in sparse cuts on a fixed family of weighted graphs.
+The graph is defined by one local edit of the public record,
+and the time parameter is absent from the premise. However
+the geometry and multiplicities still depend on the Toffoli
+relations. Neither the usual Small-Set Expansion Hypothesis
+nor the existence of a generic one-way function is shown to
+imply it. The comparison to
+\href[page=3]{majority.pdf}{the published expansion problem}
+applies with the same distinction between graph input and
+membership input. The original security question remains open.
+\end{document}

@@ -63,6 +63,26 @@ await independent review.
 · [Proofs and checks](../../experiments/20261224-112407-canonical-step-complexity/report.md)
 · [December 24 review scope](../../notes/project-map/integration-2026-12-24-stationary-order.md)
 
+For the new results, start with the [ten-page guide](../../experiments/20261226-192101-spreading-and-hiding/guide.pdf).
+The question is how a walk can reach many different descriptions
+of a circuit and still leave a trace of its first move.
+
+| What to read | What it establishes |
+|---|---|
+| [D₉](main.pdf#page=229) and [two independent trials](main.pdf#page=233) | Each proposed one-step bound would imply B. The bounds remain conjectures. |
+| [Targets](main.pdf#page=234) and [decision boundaries](main.pdf#page=240) | The same exterior randomness works simultaneously for connected alternatives. Some large accepting and rejecting regions can be handled without a computational assumption. |
+| [Dense decisions](main.pdf#page=243), [counts](main.pdf#page=248) and [parities](main.pdf#page=252) | Unconditional guarantees for specified observations of the terminal word. |
+| [First location](main.pdf#page=272) and [two shortened records](main.pdf#page=280) | One fair bit of an ordinary walk gives an equivalent formulation of B at its original time. |
+| [The actual proposal history](main.pdf#page=283) | Almost all coordinates of a fixed change of basis of the first M−3 proposed starts look statistically fresh given the endpoints and the first start. The first start itself remains outside this guarantee. |
+| [One count modulo q](main.pdf#page=289), [the exact count](main.pdf#page=292) and [one fair bit of a count](main.pdf#page=294) | Hiding the plus count among n⁴ proposals modulo n² is equivalent to B at stretched precision. Smaller moduli admit statistical proofs with a fixed power saving. One deterministic bit of the count over n⁴−1 proposals also suffices. |
+| [Independent assumptions](main.pdf#page=295), [DDH for a different alphabet](main.pdf#page=296) and [remaining tests](main.pdf#page=307) | Precise sufficient conditions and the unresolved step. |
+| [Spin and spare pairs](main.pdf#page=298) and [four versus five slots](main.pdf#page=303) | Stabilized classification, comparison with longer words and a finite proof of reserve bounds. |
+
+These are author proofs awaiting independent review. The all-test
+bound at long lengths is insufficient in the compact regime of B.
+See the [claims, limitations and replay](../../experiments/20261226-192101-spreading-and-hiding/report.md)
+and [December 27 review scope](../../notes/project-map/integration-2026-12-27-stationary-drift.md).
+
 [Compiler source](sections/stationary_rewrites.tex)
 · [Earlier comparisons](sections/stationary_evidence.tex)
 · [December 21 review scope](../../notes/project-map/integration-2026-12-21-stationary-evidence.md)

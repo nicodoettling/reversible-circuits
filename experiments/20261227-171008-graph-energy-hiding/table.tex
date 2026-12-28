@@ -1,0 +1,195 @@
+\input{preamble}
+\newcommand{\shorttitle}{What can be seen with chosen table queries?}
+\newcommand{\xx}{\mathbin{\oplus}}
+\newcommand{\GG}{\mathcal G}
+\begin{document}
+\heading{An exact test of the graph model with table access}
+{An equivalence for one wiring and a statistical bound for another}
+
+\status{Result}
+The unswitched graph test and B are equivalent for polynomially many
+classical queries to the tables below. A deterministic switch using
+one public address bit makes the graph test statistically hard,
+even when the two terminal laws themselves need not be close.
+The switch changes two matchings and leaves all vertex names alone.
+It is essential to specify how the input is accessed.
+
+\section{The tables}
+Use the ordinary full stationary walk of
+\href{cycles.pdf}{\emph{Triangles or hexagons?}}, Sections 1--2.
+Set $N=2^n$. Use $N$ rows and $N$ cells per row in
+\href{switch.pdf}{equation (1) of the switching note}.
+Write $t\in\bits^n$ for the cell index. A width-dependent function
+$h(t)\in\F$ is fixed, public and efficiently computable. Let
+$\rho=N^{-1}\sum_t(-1)^{h(t)}$. The following answers are consistent
+on repeat queries.
+\begin{enumerate}
+\item The row table at $j$ returns the complete random tape used
+to generate $z_j=(X_j,I_j)$. Use independent rows.
+\item The program table at $(i,b,t)$ returns the complete tape
+of the walk including the initial refill for $b=1$. The tape at
+each index is independent of every other and the row table. With
+the cyclic-shift implementation, this permits forward and inverse
+evaluation at any given row.
+\item The edge table at any of $6N^2$ indices returns the two
+names of an edge. Use a uniform random ordering of all edges,
+independent of the other tables. Orient the endpoints in cyclic
+layer order. The phase $c$ of the common graph is a fair bit.
+The cell index, layer and side addresses are absent from the names.
+\end{enumerate}
+One may even include the matching number with the edge. For
+simplicity take ideal draws. Using finite bit tapes as in the
+cycle note changes the bounds by at most $O(q2^{-n^5})$ for
+$q$ probes. One can define the table for every outcome by
+indexing edges before naming the vertices. Conditioning on no
+coincidences costs $\exp(-\Omega(n^4\ln n))$ by spreading.
+Advice is chosen before the random tables. A circuit description
+of the tables or a neighbor oracle is not supplied.
+
+\section{The adaptive simulation}
+\begin{theorem}\label{t:query}
+Consider any adaptive classical observer making at most $q$
+queries. Up to variation $O(q^2/N)$ its transcript has the
+following simulation given $c$.
+\begin{enumerate}
+\item Answer row and program probes by independent lazy sampling,
+remembering all answers. Repeated edge queries return the same
+pair as before.
+\item For a new edge draw an independent uniform row index $j$
+and populate its row entry if necessary. Choose a uniform matching,
+a fair side $b$ and an independent bit $a$ of mean sign $\rho$.
+The change to the bit of the second endpoint in the three
+matchings is $1\xx a,c\xx a,1$, respectively.
+Return two conditionally independent terminals given the row
+and the indicated side choices.
+\end{enumerate}
+For $\rho=0$ every such observer, including an unrestricted one,
+has success at most $1/2+O(q^2/N)$.
+\end{theorem}
+\begin{proof}
+Expose the random edge ordering only at new queries. Sampling
+edge indices with replacement instead costs $O(q^2/N^2)$
+by the probability of a repetition. Draw the hidden cell
+uniformly at each fresh edge. Mark a failure if it repeats
+a cell of a previous edge or is a cell already used by any
+program probe. Also mark a failure if a program probe names
+any previously hidden edge cell.
+
+One must justify the last bound for an adaptive observer.
+Couple to a simulation that keeps private cells for edges,
+uses their switch bits, and always uses fresh tapes to draw
+the two terminals. It does this even in case of failure,
+using separately sampled program entries for the probe
+table. Conditional on the switch bits, a private cell in
+this simulation stays uniform in its switch class throughout.
+The other answers have no dependence on its exact value.
+For a fixed earlier edge and any later probe, the probability
+of a hit is at most
+\[
+   \sum_{\substack{a=0,1\\D_a\ne\emptyset}}
+        \frac{|D_a|}N\frac1{|D_a|}\le \frac2N,\qquad
+                   D_a=\{t:h(t)=a\}.
+\]
+This covers even very unequal switch classes. Earlier probes
+against a fresh cell and repetitions of edge cells each cost
+at most $1/N$ per pair. Before any failure, the simulation
+uses precisely the correct independent unseen program
+entries, so the union bound proves the assertion. If $\rho=0$
+the middle change $c\xx a$ is fair, and the other matchings
+do not involve $c$.
+\end{proof}
+
+\paragraph{The row qualification.}
+To use B it matters that a new edge uses a uniform row.
+It might otherwise be possible to ask about a selected root.
+In the simulation the probability that a new edge selects a
+row already queried or used is $O(q^2/N)$ in total. Outside
+this event each new edge can be given a fresh iid row.
+If later row probes ask for the tape of that row, one must
+be able to produce the tape conditional on the displayed row.
+For each rounded integer the preimage is a known interval.
+Sample uniformly there, independently for each such draw.
+This gives the exact conditional law for rounded draws.
+One can also first replace fresh ideal iid rows by their
+rounded law at negligible cost. No conditioning on a terminal
+history is needed.
+
+\begin{corollary}\label{c:query}
+At polynomial classical query and circuit budgets, B implies
+stretched hiding of the phase. Conversely, for $h=0$ or more
+generally $|\rho|\ge 2^{-n^{o(1)}}$, such hiding implies B,
+each with a possibly smaller common exponent.
+\end{corollary}
+\begin{proof}
+Use the simulation and the fresh row observation above.
+Replace each terminal of type one by type zero in at most
+$2q$ hybrids. At a selected query use a fresh B instance
+to supply the row and this terminal and generate the other
+one using the public row and its prescribed type. If the
+selected call is never made, or has type zero, ignore
+the challenge and simulate normally. The order and type
+can be sampled independently of that fresh row. Known
+tables are stored with lazy sampling. The simulation is of
+polynomial size, including rounding all new draws.
+After replacement there is no dependence on $c$.
+
+In the other direction query one random edge and apply
+a B test to its two names. The difference between phases
+in probability of disagreement is exactly
+$\rho\,\E_z(p-q')^2/3$, using $p,q'$ for the two acceptance
+probabilities in the row. This follows by conditioning on
+the matching, as in the switching note. In this calculation
+the random tables are averaged, so even the finite-list
+estimation error is unnecessary. Orient the answer by
+the sign of $\rho$. Success is at least
+$1/2+|\rho|\beta^2/6$ in the fair-phase experiment, up to
+the rounding and conditioning errors.
+\end{proof}
+
+\section{One public bit gives a statistical baseline}
+Use $h(t)=t_1$. The two graphs still use exactly the same
+sets of physical vertices as for $h=0$, with the same
+numbers of edges and the same two ground energies. Theorem
+\ref{t:query} makes their phases statistically hidden to
+polynomially many queries, even allowing the observer to
+request complete program tapes elsewhere. The switch is
+known to everyone. Its argument is missing on the sampled
+edge. This property alone has no implication to B.
+
+\paragraph{Finite implementations at a fixed query bound.}
+For a fixed polynomial $q$, replace the random row and program
+tables by $4q+4$-wise independent ones. Each transcript
+involves at most $q$ row and $3q$ program entries, so its
+probability is unchanged, also for adaptive choices, by
+conditioning on the exact sequence of probed indices and
+values. The random ordering of $6N^2$ edges can likewise
+be approximated by a polynomial-size circuit for this
+query bound as follows.
+
+Index the domain by $(x,y)\in\mathbb Z_N\times\mathbb Z_{6N}$.
+Apply three successive additions modulo the respective sizes:
+\[
+ u=x+F(y),\qquad v=y+G(u),\qquad w=u+H(v),
+                     \qquad (x,y)\longmapsto(w,v).
+\]
+Use independent $q$-wise uniform functions, with the
+$\mathbb Z_{6N}$ output rounded to variation at most $2^{-n^5}$
+per evaluation as needed. This is a permutation for every
+choice. For any fixed sequence of $k\le q$ distinct inputs,
+the $u$'s are distinct except with probability
+$\binom{k}{2}/N$. Conditioned on distinctness, the $v$'s
+are independent uniform in the ideal calculation. For distinct
+$v$'s the $w$'s are then independent uniform. Thus any transcript
+with no repeated output $v$ has probability at least
+$(1-\binom{k}{2}/N)(6N^2)^{-k}$ in the ideal calculation.
+For adaptive queries fix the observer's coins and the other
+tables and apply this lower bound to each branch, even allowing
+the observer to see the permuted indices for this comparison
+only. Under sampling with replacement the mass of transcripts
+with repeated $v$ is at most $\binom q2/(6N)$.
+Summing common mass gives error $O(q^2/N)$, plus the rounding
+cost by coupling the bounded number of evaluations.
+The proof bounds what a query transcript reveals. The
+circuit sizes in this construction depend on $q$ and the
+descriptions of the functions remain private.
+\end{document}

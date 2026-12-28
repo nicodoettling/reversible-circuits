@@ -1,0 +1,317 @@
+\input{preamble}
+\newcommand{\shorttitle}{Indexing all unmatched tapes without advice}
+\newcommand{\tp}[2]{\href[page=#1]{transport.pdf}{#2}}
+\newcommand{\re}[2]{\href[page=#1]{residual.pdf}{#2}}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\Err}{\mathcal B}
+\begin{document}
+\heading{An exact deterministic exceptional prefix}{Removing advice from the two-position matching}
+
+\status{Stronger indexing theorem for review}
+In the \tp{1}{actual binary Toffoli matching}, one can
+compute the prefix length, both indexing permutations
+$P_0,P_1$ and their inverses deterministically in polynomial
+bit time in $n$. With $k=(M-3)n$ and $2^{-h}=\Theta(n^{-1/2})$,
+\[
+   D_0(P_0(j,v))=D_1(P_1(j,v))\qquad (j\ne0^h)
+\]
+holds pointwise, with both trajectories already together
+at time $k$. The fields after time $k$ and any separate
+unused padding are unchanged. Consequently the
+\re{4}{one-circuit public reduction} can use a uniform
+deterministic transformation.
+
+\boxnote{\textbf{Why counting is possible.}
+There is no need to count the actual failures of the
+coupling. Cover them by polynomially many explicitly
+indexable sets. The sum of their sizes, allowing overlaps,
+is still $O(n^{-1/2})$ of the tape space.
+A witnessed failure has an injective short index in the
+disjoint list of these sets. Exchange it with a guaranteed
+matching tape in a reserved interval. This is a permutation,
+including on all unused or repeated indices.}
+
+The key counting step is to treat each absolute update
+rank as a code for a permutation of the whole word.
+On disjoint gates it is a positional permutation. On
+the other product classes it effects a cyclic shift.
+This allows us to rank a word \emph{at the first bad
+touch} and reconstruct its initial word exactly.
+
+\paragraph{Scope.}
+The resulting exceptional set has a deterministic definition
+and a uniform sampler, including all rounding cases.
+The proof gives neither a lower bound for the residual
+problem nor a general algorithm for compressing arbitrary
+small efficiently decidable sets. The
+\tp{7}{random-offset proof} applies to that more general
+case when polynomial advice is allowed.
+
+\newpage
+\section{An indexable set of guaranteed matches}
+Use the \pr{2}{specified rank implementation} with even
+$n\ge26$, $M=2n^4+5$, $w=M-3$, $T=M^3$, iid positive
+Toffolis on distinct wires with unordered controls and
+rightmost-first products, and an independent uniform mark
+$I\in[w]$. A nonhold redraws uniformly at a fresh uniform
+nonwrapping window of four from all quadruples with that
+product, including self. Every ordinary attempt holds
+with probability $1/2$. Only label one first makes a
+compulsory redraw at $I$. Both ordered lists and the mark
+are public.
+
+Consider just the fields up to $k=wn$, including initial
+gate choices, mark and compulsory rank at both labels.
+Write $d$ for this many bits and $N=2^d$. Use the common
+absolute order of each product class. Each field is a
+binary integer reduced modulo its range, using at least
+$2n^2$ spare bits. Let $g=n\binom{n-1}{2}$.
+
+Let $\RR$ be the set where the first nonhold meeting
+the mark in the first $w$ attempts exists and is at the
+mark itself. As in the \href[page=2]{join.pdf}{erasure calculation},
+its ideal probability conditional on the mark is
+at least $(1-e^{-7/2})/7>1/8$. Thus $|\RR|\ge N/9$
+eventually in the binary model. On this set take the
+identity as the tape transformation. The two paths meet
+at that designated hit for every choice of ranks.
+Before it all ordinary nonholds were disjoint in slots
+from the mark, so the two marked blocks still have the
+same product. This includes nonqualifying initial marks.
+
+Both $\RR$ and its complement can be ranked and unranked.
+Fix $I$, count the possible raw mark values of each residue,
+then process schedule fields using three states for the
+first relevant hit, namely pending, hit here and hit elsewhere.
+Tabulate counts of accepting completions backward from $w$.
+The complement uses the other final states. At a transition
+use the exact number of ranks of each location residue.
+All remaining fields are free. The same count recursion
+with prefix sums gives the two indexing directions.
+
+\newpage
+\section{Packing a cover by exchanging disjoint pairs}
+Let $U$ agree with the \tp{6}{two-position bijection} off
+$\RR$, and be the identity on $\RR$. It is a permutation
+since that construction never changes the schedule or
+mark. Let $\Err$ be precisely the tapes where the two
+words at time $k$ from $r$ and $U(r)$ disagree.
+Thus $\Err\cap\RR=\varnothing$, and membership in
+$\Err$ is an ordinary polynomial-time simulation.
+
+\begin{lemma}\label{pack}
+Suppose $\Err\subseteq\bigcup_{i=1}^m A_i$, where $m$
+is polynomial, each $A_i$ has exact polynomial-time
+size, membership, ranking and unranking, and
+$H=\sum_i |A_i|=O(N/\sqrt n)$. The theorem follows.
+\end{lemma}
+\begin{proof}
+Order all tapes by listing $\RR$ first, then its complement,
+in the two orders on page 2. Denote the map from indices
+to tapes by $L$. For $r\in\Err$ select the first $A_i$
+containing it and set
+\[
+        c(r)=\sum_{j<i}|A_j|+\rank_{A_i}(r)\in[0,H).
+\]
+Ranks are zero based. This map is injective. For a proposed
+index below $H$ recover its entry from the corresponding
+list, test membership in $\Err$ and recompute its selected
+index. Accept only if the latter agrees. Thus the image of
+$c$ is recognizable and uniquely decodable, even on an
+overlapping cover.
+
+Take the smallest dyadic $p=2^{-h}$ at least
+$\max(H/N,2^{-\lceil(\log_2 n)/2\rceil})$. Eventually
+$p=\Theta(1/\sqrt n)$ and $pN\le|\RR|$.
+Swap each $r\in\Err$ with $L(c(r))$. These are disjoint
+pairs since the partners are all in $\RR$. The resulting
+involution $J$ is polynomial-time in both directions,
+by the above tests, with all other points fixed.
+Take $P_0=J L$ and $P_1=U J L$. Beyond the first $pN$
+indices $P_0$ cannot be in $\Err$. This is the conclusion.
+All sizes are computed, and at any exceptional small
+width failing the capacity test one can take $h=0$.
+\end{proof}
+
+\newpage
+\section{A reversible coordinate system for one attempt}
+For a fixed local product with class size $m_*$, let the
+field length be $B$ and $L_*=m_*\lfloor 2^B/m_*\rfloor$.
+Given the current word and the absolute rank, construct
+a new code $c$ of the very same length. On the final
+incomplete block take the code to be the original integer.
+On the complete blocks keep the quotient by $m_*$ and
+change just the residue.
+\begin{itemize}
+\item On a qualifying class, $m_*=24$. Convert the absolute
+rank to the index of the positional permutation giving that
+output in the current order. The gates are distinct.
+\item On every other class let $u$ be the absolute rank
+of the current local word. Subtract $u$ from the output
+residue modulo $m_*$. This gives the relative shift.
+\end{itemize}
+Use the identity coding for holds. Given a fixed schedule,
+start and preceding path these are permutations of the
+next field and are efficiently invertible. Use the actual
+physical path, including any incomplete blocks, to convert
+a whole tape chronologically in either direction.
+
+For counting define a \emph{virtual} word update at a
+fixed code. On complete blocks use the indicated positional
+permutation or cyclic shift. On incomplete blocks take the
+identity. This is a permutation on all words, since each
+product class is preserved and the incomplete threshold
+depends only on that class. Inverting it uses the local
+product of the later word to determine the same rule.
+On all complete blocks the virtual update agrees with
+the actual path update.
+
+Place the following simple sets in the cover.
+\begin{enumerate}
+\item Any initial rank in the incomplete block for its
+gate, with one set per position.
+\item In the new coordinates, any ordinary code $c$ in
+the last $g^4$ values of its field, with one set per time.
+\end{enumerate}
+The second item includes every incomplete update since
+$m_*\le g^4$. Each condition is indexable by taking
+the specified raw field or code in a fixed interval and
+the others arbitrary. The sum of densities is
+$\poly(n)2^{-2n^2}$.
+
+\newpage
+\section{Covering failure for one fixed pair}
+First work with an iid initial list and one fixed relative
+pair of positions in the mark, at distance at most three.
+The other start swaps the two letters. The coordinates
+used for the cover are those of the first ordinary path.
+The mark, schedule, compulsory field and new rank codes
+are independent raw fields when the input tape is uniform.
+
+Run the \tp{2}{stopped two-position deck} from these fields.
+At every nonhold use the positional permutation with
+index $c\bmod24$, regardless of qualification. Stop at
+a joint hit, distance at least $\lceil\sqrt n\rceil$,
+a boundary exit or the time cap $k$. The deck depends
+only on the mark, schedule and codes. Include the following
+additional sets.
+\begin{enumerate}
+\item The deck stops without a joint hit.
+\item For every time $j$ through the stop with a touch,
+take the union of the four window slots and the two
+current tracked slots. For each of the at most 15 pairs
+of distinct slots in that union, include the event that
+their gates just before $j$ on the first \emph{virtual}
+path share a wire. Use only inputs with all initial gate
+ranks in complete blocks for these last sets.
+\end{enumerate}
+Each time and pair can be indexed separately. The tracked
+positions before the update are determined by the deck.
+
+\paragraph{Coverage.}
+Outside the two tail sets on page 4 the actual first path
+and its virtual path agree. The two physical paths differ
+by just the tracked swap before each touch, until success
+or failure. At a single touch a qualifying first path
+uses precisely the positional code of the deck. A first
+qualification failure on either path implies a wire overlap
+among the indicated slots of the first word, since the
+swapped gate may be just outside the chosen window.
+This is why the set of checked slots includes both tracked
+positions. If the deck succeeds and no such failure occurs,
+the same common absolute rank at the joint hit makes the
+words equal. This proves coverage without assuming a
+bound on how often the paths might meet after a failed test.
+
+\newpage
+\section{Exact counting, ranking and inversion}
+Fix the relative pair. For item 1 count paths of a
+finite automaton. Its state consists of the two tracked
+positions or the terminal flag for a stopped path,
+and time. The mark determines the initial state.
+The input alphabet at one time is a hold bit, a
+location residue in $[w]$ and a code residue in
+$[0,24)$. The multiplicity of each triple is the
+product of the exact counts of raw field values in its
+residue classes. Include all unused fields, even after
+the stop. Backward summation of completion counts from
+the acceptance condition at time $k$ gives the size.
+Use cumulative counts to choose the next symbol and
+integer division to choose its raw representatives
+and the rank among completions. Reversing this calculation
+ranks any given tape. Counter sizes are $O(d+\log n)$ bits.
+
+For item 2 fix $j$, the two positions before that step,
+the nonhold start, and two specified slots of their union.
+The automaton checks the indicated touch. Splitting
+by the positions and start is disjoint for fixed time
+and selected slot pair. This still gives only polynomially
+many sets. The count of qualifying schedules and codes
+does not depend on the initial word. For \emph{each}
+such choice of fields, the map from the initial gate list
+to the virtual list before $j$ is a permutation of all
+$g^M$ lists. Enumerate the latter list by choosing two
+gates with overlapping supports at the specified slots
+and arbitrary gates elsewhere. Enumerating all $g^2$
+ordered possibilities at the selected slots costs
+polynomial time. Recover the initial list by reversing
+the virtual updates. Include the independent initial
+complete-block quotients. Finally invert the chronological
+code change on the actual path.
+
+Conversely, from a physical tape compute the codes,
+the virtual list before the specified time and all ranks.
+The virtual path can differ from the actual one on a
+tail block. The two coordinate conversions still invert
+one another, since the virtual path is used only to
+index the initial list. No condition excluding every
+other failure or arithmetic remainder is imposed on
+these sets. An overlap with another set is harmless.
+
+\newpage
+\section{Bounding the sum and restoring the compulsory redraw}
+With uniform codes, the deck has the ideal positional
+law up to a total error $\poly(n)2^{-2n^2}$ from residues
+of the mark, locations and codes. Every path has at most
+$k$ touches. The \tp{3}{stopped-moment bound} therefore
+gives $O(1/\sqrt n)$ for item 1 and $O(\sqrt n)$ expected
+touches for the actual finite fields. For item 2,
+conditional on each mark, schedule and code, and on
+complete initial blocks, the virtual list at the selected
+time is uniform. A specified pair of gates intersects
+with probability at most $9/n$. There are at most
+15 pairs per touch. Summing the densities of all item 2
+sets costs at most $135/n$ times the expected number of
+touches. Together with the tails, this proves the required
+bound for one pair.
+
+\paragraph{Composition.}
+Include a separate cover of the initial nonqualifying mark.
+Use the initial incomplete-block sets and, on complete
+blocks, each of the six possible overlapping gate pairs.
+Their total density is $O(1/n)$ plus rounding.
+For a qualifying mark the compulsory rank determines
+one of at most 24 positional permutations. Fix a word
+of at most six adjacent swaps for each possibility,
+as in the \tp{6}{transport proof}.
+
+For each fixed word and step use the one-pair cover
+pulled back through the preceding tape transformations
+and the corresponding fixed reordering of the initial
+gates inside the mark. On complete initial blocks the
+reordering just permutes the gate residues, keeping
+their quotients. Extend it by identity on incomplete
+initial lists. The preceding rank transformations are
+bijections for every list, keeping the initial fields
+and schedule fixed. Thus this pullback is efficient in
+both directions and preserves size. Outside incomplete
+initial blocks it represents exactly the initial order
+and rank history of the specified step. We include
+the whole pullback without conditioning on selection
+of that word.
+
+If each step succeeds the words at $k$ agree by
+transitivity. Hence these constant many covers together
+contain $\Err$, and their total size is $O(N/\sqrt n)$.
+Lemma~\ref{pack} now proves the theorem.
+\end{document}

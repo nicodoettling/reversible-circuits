@@ -1,0 +1,386 @@
+\input{preamble}
+\newcommand{\shorttitle}{An order bit from three lists of products}
+\newcommand{\Tr}{\mathcal C}
+\newcommand{\Rec}{\mathcal S}
+\newcommand{\one}{\mathbf1}
+\begin{document}
+\heading{An order bit from three lists of long block products}
+{The original iid law and clock, with a sparse rearrangement before display}
+
+\boxnote{Use blocks of lengths $b$ through $2b$ for any
+$4\le b\le n^{1-\lambda}$ with $\lambda>0$ fixed. The same
+deterministic map displays each word by its block products.
+Before taking products it exchanges a small number of gates
+with isolated gates. Neither the old positions nor the
+exchanges are disclosed. This change is made after sampling
+the words. The physical walk is unmodified.}
+
+\section{An experiment equivalent to B}
+Take even $n\ge26$, $d=n\binom{n-1}{2}$,
+$M=2n^4+5$, $w=M-3$, $T=M^3$.
+The letters are positive Toffolis, each with a target and
+two distinct unordered controls, all three names distinct.
+Use rightmost-first composition and equality on all inputs.
+Write $\pi$ for the iid uniform word law.
+An ordinary attempt $K$ holds with probability $1/2$ and
+otherwise chooses a uniform nonwrapping start in $[w]$
+and uniformly refills its four letters at their exact
+product, including self. The compulsory refill at $i$ is $R_i$.
+
+In B, display $X\sim\pi$, an independent uniform mark $I$,
+and the full terminal $Y$ after $T$ ordinary attempts from
+$X$ or from a compulsory $R_I X$. The absolute acceptance
+gap must be at most $2^{-n^\gamma}$ for some common
+$\gamma>0$ at every polynomial nonuniform classical budget
+in $n$, eventually at all even widths.
+Equivalences allow decreasing this exponent.
+
+Choose a fixed efficient partition of the word into
+intervals of lengths in $[n/256,n/64]$, for large $n$.
+Within each interval fix blocks of lengths $b$ through
+$2b$ as above. Define $\Tr(x)$ to be the list of traces
+for the intervals, identifying adjacent swaps of
+\emph{commuting} letters, even those sharing wires.
+Two gates commute precisely when neither target appears
+among the other's controls. Denote by $A$ uniform resampling
+given $\Tr$. The display $\Rec$ is specified below.
+
+\begin{theorem}\label{t:main}
+Each of the following comparisons is equivalent to B.
+\begin{enumerate}
+\item Keep the usual $X,I$ and give $\Rec(Y)$ in place
+of the full terminal.
+\item Draw $X\sim\pi$ and $Y\gets K^T(X)$. Independently
+given $X$ draw $Z\gets A(X)$, then $Z'\gets K(Z)$.
+Give
+\[
+             \Rec(Y),\quad\Rec(Z),\quad\Rec(Z')
+\]
+with the last two fields secretly exchanged by a fair coin.
+The success excess in guessing this coin, including ties,
+must have the same stretched bound.
+\end{enumerate}
+No conditioning on any sparse event, extra clock assumption,
+public mark in part 2 or additional bits in the records
+are used. Each record is computed in polynomial time.
+\end{theorem}
+
+In part 2 the extra draw of $Z$ is important. It is
+uniform over the \emph{old trace}, before any display
+rearrangements. The theorem does not substitute $X$ for $Z$.
+Neither assertion concerns products at the untouched
+positions of the original word.
+
+\section{Preparing the display}
+For the bipartite graph of gate occurrences and wire
+names in an interval, the rank of a connected group
+of $m$ letters on $s$ names is $2m+1-s$, its cycle rank.
+The same definition applies inside a block. An isolated
+gate shares none of its names with any other gate of
+the \emph{interval}.
+\begin{enumerate}
+\item In each block find connected groups of rank at
+least two. Flag every connected group of the enclosing
+interval containing one of these. Take the whole flagged
+set of positions in increasing order.
+\item From each block having an isolated gate, take
+the first such position. Use as many of these positions,
+in increasing order, as there are flagged positions.
+If there are too few, do nothing in this interval.
+\item Otherwise exchange the two lists of positions
+in order. All isolated letters are distinct from the
+flagged ones. The new positions of the flagged letters
+are in different blocks.
+\item Give just the function of each resulting block,
+in order. Use the table on all inputs of weight at
+most five. On failure in any interval use instead the
+fixed list of tables for the word repeating the first
+alphabet gate $M$ times. Its block functions are each
+the identity or that gate.
+\end{enumerate}
+On success this procedure preserves the order within each connected
+group of the interval. Any interleaving preserving those
+orders can be obtained by adjacent swaps of letters
+on disjoint wires. No actual refill randomness is
+needed. All words with successful rearrangements have
+rank at most one in every resulting block group.
+Indeed each transported gate now has none of its original
+neighbors in its new block. Unflagged groups keep their
+relative positions and no new incidence is introduced.
+
+By the \href{isolate.pdf}{pinning theorem}, in rank
+at most one the weight-five table determines every gate
+and the entire trace of the block. The recovered gates
+and their noncommuting orders can also be represented
+by their least trace word. Concatenating the block
+representatives and taking the trace in each larger
+interval recovers $\Tr(x)$. All operations are polynomial.
+The fixed fallback is needed only with stretched-small
+probability by the following estimate. One may equivalently
+condition on success in all displayed words by restarting
+the experiment on failure. Then the records always give
+the true products of the rearranged words. This changes
+the joint law by stretched-small variation distance.
+No conditioning is used in Theorem~\ref{t:main}.
+
+\begin{proposition}\label{p:spread}
+With probability $1-e^{-n^{\Omega_\lambda(1)}}$ at an iid
+word, every rearrangement succeeds and the number of
+positions changed over the whole word is $O(n b)$.
+Thus only $O(n^{2-\lambda})$ positions change, while
+the record loses enough of the order to permit reading
+just the functions on long blocks.
+\end{proposition}
+\begin{proof}
+Consider an interval of length $l\in[n/256,n/64]$.
+For any $k\ge2$ an upper bound on the expected number
+of connected $k$-subsets is
+\[
+      \binom lk k^{k-2}(9/n)^{k-1}\le C_0 n q^k,\qquad
+                  q=9e/64<1.
+\]
+Use a tree on the positions, expose from its root and
+require a name shared with the parent at each child.
+The tree count follows by the leaf-deletion code recording
+the neighbor of the least leaf until two vertices remain.
+
+Requiring rank at least $r=1,2$ additionally costs a
+factor at most $(C_1 k^2/n)^r$ for an upper bound.
+To see this, expose ordered triples. Specify which of
+nine possible coordinate matches to the parent is used
+for each child. Conditional on these matches the root is
+uniform and each child has two remaining names uniform
+without replacement outside its required name. The rank
+is the number of additional old-name uses beyond those
+already charged. Specify $r$ additional positions and
+their earlier matches at cost at most $(3k)^{2r}$,
+each conditional match having probability at most
+$1/(n-2)$. This proves the bound even when the extra
+uses intersect the parent in further names.
+
+For any small fixed $\epsilon>0$, no connected group
+has size above $n^\epsilon$, except with stretched-small
+probability. Also the expected number of connected
+cyclic subsets is bounded by an absolute constant using
+$r=1$ and summing the geometric tail. The probability
+of $j$ disjoint such sets is at most that constant to
+power $j$ divided by $j!$, by independence on disjoint
+positions. Thus with stretched confidence there are
+at most $n^{2\epsilon}$ letters in all cyclic groups.
+
+There are at least $l/2$ isolated gates except with
+probability $e^{-\Omega(n)}$. Indeed $3l$ minus the
+number of distinct names is at most the number of
+cross-letter coordinate coincidences, in expectation
+at most $9l(l-1)/(2n)$. Every nonisolated letter costs
+at least half a unit of that deficit in aggregate,
+since a name used $a\ge2$ times contributes $a-1\ge a/2$.
+Changing a letter changes the deficit by at most three,
+so the bounded-differences inequality gives the stated
+tail. Thus at least $l/(4b)$ blocks have isolated
+letters. Choose $2\epsilon<\lambda$. A union bound over
+intervals proves successful rearrangement.
+
+For the total change count a flagged group of size $k$
+must have rank at least two and at least two of its
+positions in the same block. Among uniform $k$-subsets
+of positions the latter costs at most $C_2 k^2 b/n$
+by a union bound, independently of letters. Multiply
+the connected-set bound by the two factors, for rank
+two and for a positional coincidence, and by $k$.
+Summing gives expected flagged size $O(b/n^2)$
+per interval, hence $O(nb)$ overall.
+Truncate each independent interval contribution at
+$n^{2\epsilon}$. For their sum use the exponential
+moment after division by $n^{2\epsilon}$, using
+$e^z\le1+(e-1)z$ on $[0,1]$. A sufficiently large
+constant times $nb$ is exceeded with probability
+at most $\exp(-\Omega(nb/n^{2\epsilon}))$. Removing
+the truncation costs only the preceding exceptional
+probabilities. Each flagged letter changes at most
+two slots.
+\end{proof}
+
+The \href{display.py}{finite verification} includes all
+six-letter words in a six-gate example and the 78 traces
+of the 37 disconnected products of lengths five and six
+with added isolated fillers. It also checks a two-part
+version. In a group of rank at most three there is always
+a cut in its ordered list making both ranks at most one.
+Take the longest prefix with rank at most one. If it
+is proper, adjoining the next gate raises the prefix
+rank to at least two. The suffix beginning with that gate
+must have rank at most one. The cycle spaces of the new
+prefix and that suffix intersect trivially since their
+shared incidence edges form a star. The
+\href{display.jsonl}{small checks} show failure at rank
+four, for example three equal letters. The many-block
+argument above needs no upper bound on the rank.
+
+\section{Sampling the hidden proposal}
+A trace can be encoded by a partial order on gate occurrences.
+Impose precedence on noncommuting pairs and on successive
+equal copies. All linear extensions give distinct words
+because occurrence indices of equal letters are in order.
+They give exactly the trace by successively bringing
+the desired next event to the front through incomparable
+letters. The larger intervals are ordered consecutively.
+
+\begin{lemma}\label{l:edge}
+Given two attainable traces of $Z,Z'$ under the forward
+stationary edge $Z\sim\pi,\ Z'\gets K(Z)$, one can sample
+the ordered fine edge and the proposed start, together
+with the hold indicator, from the exact conditional law
+to error $e^{-\Omega(n^2)}$ in polynomial time.
+\end{lemma}
+\begin{proof}
+Use the conditional sampler and extension count method of
+\href{../20261223-104404-quantitative-hiding-and-search/persistent.pdf}
+{the three-wire-record note, Section on reconstructing
+a hidden transition, pp.\ 7--9}. We describe the required
+change of partial orders since a commuting pair may
+share a wire.
+
+For a hold the traces must coincide. Give this component
+weight half the number of linear extensions, then sample
+a uniform extension and uniform start. For a nonhold
+enumerate the interval of the window, or the boundary
+it crosses and its split. There is at most one boundary.
+Guess the ordered four event IDs in each trace, in the
+prescribed interval pieces. The two quadruples $U,V$
+must have equal products. If any precedence within the
+chosen events is violated, discard the guess.
+After removing those events the multiplicities in each
+interval must agree. Match the remaining events by
+letter and surviving occurrence number there.
+
+Collapse the four events on each side to the same star,
+keeping every precedence to and from the outside.
+Use the union of the two systems of constraints on the
+matched remaining events and this one star. Edges between
+the chosen events themselves have already been checked
+and are omitted. Include the precedence imposed by distinct
+intervals. Thus a straddling star is forced after every
+remaining member of the left interval and before every
+remaining member of the right interval, exactly as
+needed. Discard cyclic systems. Any extension now expands
+to a compatible edge at the position of the star.
+Conversely an edge with a specified start gives exactly
+one guess and extension, including the indices of
+repeated gates. This gives weight
+\[
+      \frac{\#\{\text{extensions}\}}{2w\,m_U}
+\]
+where $m_U$ is the size of the full four-slot refill class,
+computed by direct enumeration. The common original
+factor $d^{-M}$ cancels. There are polynomially many
+guesses, and all known factors have polynomial bit length.
+The cited count-and-sample lemma draws a component with
+those weights and a fresh extension. Its rejection step
+is essential for stretched accuracy. A constant-factor
+estimate used directly would not suffice.
+The \href{tracedges.py}{finite audit} compares the
+extensions one by one with literal edges, for all
+three-wire five-letter roots and selected four-wire
+six-letter roots, including ties and straddling starts.
+See the \href{tracedges.jsonl}{counts}.
+\end{proof}
+
+\section{Reduction at the original clock}
+Use two results from the manuscript. We spell out their
+inputs to this application. Let $\mu$ be the stationary
+ordinary endpoint pair at lag $T$. Denote stretched
+computational indistinguishability by $\simeq$.
+
+\begin{enumerate}
+\item By the
+\href{../../papers/transposition_identity_samplers/sections/stationary_critical.tex}
+{critical erasure corollary}, a symmetric efficient
+stationary terminal projection of energy cost at most
+$n^{6+o(1)}$ times that of $K$ can be appended in B
+without changing the assumption.
+\item By the
+\href{../../papers/transposition_identity_samplers/sections/stationary_two_deletions.tex}
+{rare-event transfer lemma}, write $\lambda$ for $\mu$
+with any efficient channel on its second word, and
+$\nu=\lambda A_x$, where $A_x$ acts on the first word.
+If $\nu\simeq\nu K_x$ then $\lambda\simeq\nu$, provided
+that for every $\theta=\theta A_x$ and real $f$
+\[
+   \theta((f-A_x f)^2)\le O(n^6)
+        \E_{v\sim\theta,v'\sim K_x(v)} (f(v)-f(v'))^2.
+\]
+\end{enumerate}
+Both energy hypotheses follow from the same
+linear-extension comparison. Conditional on the fixed
+trace and any fixed side data, an invariant law under $A$
+is uniform, independently in the intervals.
+By the \href{../../papers/transposition_identity_samplers/sections/stationary_critical.tex}
+{extension coupling in the terminal cancellations proof},
+the conditional variance in an interval is at most
+$O(n^2)$ times the sum of mean squared differences
+at adjacent swaps of incomparable elements. The same
+coupling samples to $e^{-\Omega(n^2)}$ accuracy in polynomial
+time. For each adjacent swap use a fixed containing
+four-slot window in the interval. Its pointwise squared
+change is at most twice the sum of the squared deviations
+of both endpoints from the same refill average.
+The swap preserves the conditional law and each start
+is charged a bounded number of times. By Jensen each
+squared deviation is bounded by the mean squared
+change to a fresh refill. Tensorize and use $2w=O(n^4)$
+for the hold and start choice. This proves the required
+bound also for the first input by taking the iid reference.
+
+For part 1, $\Rec(Y)$ recovers $\Tr(Y)$ with stretched
+accuracy, since $Y$ has marginal $\pi$ in both arms.
+Conditional resampling thus yields the comparison with
+terminal $A$, which suffices by the first input.
+The converse is postprocessing.
+
+For part 2 put the channel $\Rec$ on the second word
+of $\mu$, giving $\lambda$, and set $\nu=\lambda A_x$.
+The order premise supplies the order comparison for
+$\Rec(Y),\Tr(Z),\Tr(Z')$, by recovery on the two
+near fields. Both have marginal $\pi$ before display.
+Use Lemma~\ref{l:edge} on the near fields in their
+displayed order. Conditional on $\Tr(Z)$ and the remote
+record, the first near word was uniform on its trace
+before the step. Thus the conditional sampler is still
+correct given the remote record and both near traces.
+With the order exchanged it reconstructs the reverse
+edge by symmetry of $K$, separately at every proposed
+start and hold decision.
+
+Keep the first reconstructed word and the remote field.
+The two laws are $\nu$ and $\nu K_x$, up to simulation
+error. Testing only on a nonhold at a particular $i$
+instead yields $\nu\simeq\nu (R_i)_x$ at cost $2w$.
+The second input now implies $\lambda\simeq\nu$, hence
+$\lambda\simeq\lambda(R_i)_x$ for every $i$.
+The mark can be supplied by averaging with uniform $i$.
+Reversibility of $R_i$ at the iid starting word identifies
+this last comparison exactly with part 1.
+
+Conversely, B implies $\mu\simeq\mu (R_i)_x$ for
+each $i$. It also implies invariance under any
+uniform-preserving randomized local change inside that
+window at its product, since applying the change after
+$R_i$ leaves the law unchanged. Telescope the lazy
+adjacent commutations of the extension sampler. This
+gives $\mu\simeq\mu A_x$ and therefore
+$\nu\simeq\nu(R_i)_x$. Under the latter refreshed law,
+a further independent refill at the same $i$ produces
+an exchangeable pair conditional on the exterior,
+product and remote record. Holds give ties. Averaging
+over starts and applying $\Rec$ proves the required
+comparison also for the full three displays.
+This proves Theorem~\ref{t:main}.
+
+\status{Interpretation}
+The three fields are functions on short consecutive
+blocks of representatives of the same permutation.
+The sparse redistribution makes those functions informative
+about order. The result is a reduction at the security rate
+of B, not an independence statement for the order bit.
+\end{document}

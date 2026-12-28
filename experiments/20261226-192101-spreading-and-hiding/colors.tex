@@ -1,0 +1,649 @@
+\input{preamble}
+\newcommand{\shorttitle}{Fresh equal pairs in a stationary Toffoli walk}
+\newcommand{\W}{\mathcal W}
+\newcommand{\A}{\mathcal A}
+\newcommand{\D}{\mathcal D}
+\newcommand{\G}{\mathcal G}
+\newcommand{\one}{\mathbf 1}
+\begin{document}
+\heading{What stays random after counting the gates?}
+{A conditional resampling theorem at distances of order the number of wires}
+
+\status{Question}
+The walk can permute many disjoint letters. Even a very long
+list bound on words is compatible with every outcome having
+exactly the same gate counts. How much fresh randomness can
+we certify in the counts themselves, given the entire input
+and the parity of every output count?
+
+\paragraph{Model.}
+Take even $n$ sufficiently large, $M=2n^4+5$, $w=M-3$,
+$d=n\binom{n-1}{2}$. The alphabet $\G$ consists of positive
+Toffolis with two unordered controls and a third distinct
+target. Products apply the rightmost gate first. Each ordinary
+attempt holds with probability $1/2$ and otherwise proposes
+a uniform nonwrapping start in $[w]$. Refill the four gates
+uniformly at fixed action on \emph{all} inputs, including the
+old four as a possibility. Let $Y$ follow $t$ ordinary attempts
+from an iid uniform word $V$. Include any side data $Z$ such
+that the attempts are fresh given $V,Z$. Examples are the
+initial word and compulsory mark in either arm of B, and the
+root before a fixed program. Write $N_g(y)$ for the number of
+occurrences of $g$ in $y$, and $N=(N_g)_{g\in\G}$.
+
+\begin{theorem}[Independent choices of repeated letters]\label{thm:labels}
+Suppose $t\ge M^2$. The same result holds for
+$t\ge C_1 w n^2$ with an absolute constant $C_1$.
+There are data $\D$ containing $V,Z$, the terminal word
+with disjoint pairs of slots erased, the pairing, and
+sets $\A_j\subseteq\G$ indexed by these pairs.
+Conditional on $\D$, both slots of pair $j$ hold one letter
+$G_j$. The $G_j$ are independent uniform on their respective
+sets $\A_j$. The total number of pairs is at most $C n^2$.
+Except on probability $\exp(-\Omega(n^2))$,
+\begin{equation}\label{eq:cover}
+     \#\{j:g,h\in\A_j\}\ge c n^2\qquad(g,h\in\G)
+\end{equation}
+for absolute constants $c,C>0$. In particular $\D$ determines
+all $N_g(Y)\bmod 2$ and the full permutation of $Y$.
+\end{theorem}
+
+\boxnote{Independent here is an exact conditional statement.
+The sets of allowed gates can differ. The high probability
+qualification is needed to have many choices, uniformly for
+every pair of letters.}
+
+\newpage
+\section{Consequences for small lists and dense decisions}
+We prove the theorem in Sections 2--6. First we spell out
+what it buys. All the following comparisons can retain the
+data $\D$, even if the person selecting a statistic knows
+more than the initial circuit and mark.
+
+\begin{corollary}[Short lists of histograms]\label{cor:hist}
+For some $c_1>0$, any list of at most $n^{c_1 n^2}$ gate
+count vectors chosen using $\D$ misses $N(Y)$ except on
+probability $\exp(-\Omega(n^2))$.
+\end{corollary}
+\begin{proof}
+On~\eqref{eq:cover}, summing over $g,h$ gives
+$\sum_j|\A_j|^2\ge c n^2 d^2$. Since there are at most
+$C n^2$ sets, at least $c n^2/2$ of them have size at
+least $\sqrt{c/(2C)}\,d$. Keep $r=\lfloor c n^2/2\rfloor$
+of these, and even reveal all the other choices. A specified
+histogram determines the multiplicities of these $r$ labels.
+There are at most $r!$ assignments giving those multiplicities.
+Thus its probability is at most
+$r!(\sqrt{2C/c}/d)^r\le (C'/n)^r$.
+Use a union bound and then pay for exceptional data.
+\end{proof}
+
+\begin{corollary}[Residues of the counts]\label{cor:bucket}
+Partition $\G$ into $k\ge2$ nonempty buckets using $\D$.
+Let $p$ be the smallest bucket fraction and $N_i$ the count
+in bucket $i$. Choose $q\ge2$ integral. If
+\[
+                        n^2 p/q^2\ge n^\delta
+\]
+for a fixed $\delta>0$, the conditional law on good data of
+\[
+             \left(\left\lfloor N_i(Y)/2\right\rfloor
+                                    \bmod q\right)_{1\le i<k}
+\]
+is within $\exp(-\Omega(n^\delta))$ in total variation of
+the uniform law on $(\mathbb Z/q)^{k-1}$. The last coordinate
+is determined by their sum and the parities. For odd $q$
+one can instead take the unscaled counts modulo $q$.
+\end{corollary}
+
+For example, partition by target wire. This permits $n-1$
+target counts modulo any odd $q\le n^{1/2-\epsilon}$
+for fixed $0<\epsilon<1/2$. Taking $q=2$ in the scaled
+version gives all but one of the second binary digits even
+with the low bits visible. Taking ordinary unscaled counts
+modulo two would retain exactly the data already disclosed.
+
+\newpage
+\begin{proof}[Proof of Corollary~\ref{cor:bucket}]
+Condition on good data and write $\nu_i$ for the count
+of visible letters in bucket $i$. Then
+\[
+ \left\lfloor N_i(Y)/2\right\rfloor
+        =\left\lfloor\nu_i/2\right\rfloor+
+                     \sum_j\one_{\{G_j\text{ in bucket }i\}} .
+\]
+This is a fixed shift of a sum of independent vectors. For
+a frequency $v\in(\mathbb Z/q)^{k-1}$ append $v_k=0$ and
+write $v(g)$ for the entry at the bucket of $g$.
+The Fourier coefficient has magnitude $\prod_j|a_j|$,
+where $a_j$ is the mean of $\exp(2\pi i v(g)/q)$ over
+$g\in\A_j$. We have
+\[
+ \begin{split}
+ \sum_j(1-|a_j|^2)
+  &=\sum_j\frac1{|\A_j|^2}\sum_{g,h\in\A_j}
+          (1-\cos(2\pi(v(g)-v(h))/q))\\
+  &\ge\frac{8c n^2}{q^2}\Pr[v(G)\ne v(H)]
+ \end{split}
+\]
+for independent uniform $G,H\in\G$. This uses the coverage
+property and $\sin(\pi/q)\ge2/q$.
+Let $s$ count the buckets outside a most probable frequency
+value under $G$. Then $\Pr[v(G)\ne v(H)]\ge sp$, since
+the sum of squared atom masses is at most the largest mass.
+For $v\ne0$ we have $s\ge1$. There are at most
+$q\binom ks q^s$ possibilities at a given $s$. Fourier
+inversion on the finite product group thus bounds the
+conditional total variation by
+\[
+    \tfrac12\sum_{s\ge1} q\binom ks q^s
+                         \exp(-4c n^2 sp/q^2).
+\]
+Here $k,q$ are polynomial in $n$ by the hypothesis. The sum
+is $\exp(-\Omega(n^\delta))$. When $q$ is odd, doubling
+and adding the fixed parities is invertible. This proves
+the second assertion.
+\end{proof}
+
+\paragraph{Interpretation.}
+Any function of these residues, the public root and mark,
+and the disclosed data can be replaced by its mean over
+fresh uniform residues at this cost. The two arms can still
+have different distributions of the disclosed data. For a
+decision balanced over the residues at every value of those
+data, the replacement has the same expectation in both arms.
+The result gives no general hiding statement about the
+unscaled parity of an individual gate count.
+
+\newpage
+\section{Erasing two copies up to a common proposal}
+
+Choose a small constant $\kappa>0$ later. Set $b=\lfloor
+\kappa n\rfloor$, $u=2b^2$ and $L=\lceil C_0 b^2\rceil$
+for a sufficiently large absolute $C_0$. Use disjoint cells
+of length $L$ on the line, dropping the remainder. We read
+the trajectory in reverse starting at $Y$. Every proposal
+is symmetric and preserves the iid law, even at a fixed
+start. Conditional on the entire schedule, this reversal
+begins with iid letters and uses the same fixed-start laws.
+First ignore holds. Use only a prescribed initial segment of
+the reversed proposals. Later we specify its length exactly.
+
+In the central half of each cell put consecutive disjoint
+intervals of length $b$, dropping any remainder there.
+A candidate is an unordered pair of positions in one such
+interval with equal letters. Apply the following deterministic
+rule to each cell separately.
+\begin{enumerate}
+\item Require exactly one candidate in the cell. The common
+letter $a$ must be disjoint in wires from every other letter
+of its length-$b$ interval. Tag the two copies.
+\item Follow the tags through the reversed proposals.
+A window containing one tag must be wholly inside the cell.
+The tags must stay in the central three quarters of the cell.
+Its three companions must avoid the wires of $a$ and use
+at least eight distinct wires among themselves. Require
+that the new four letters be a permutation of the old
+ones and follow the unique copy. Failure of any requirement
+ends the test unsuccessfully.
+\item At the first proposal containing both tags, require
+the window to be inside the cell and both companions to
+avoid the wires of $a$. Declare success and stop tracking,
+irrespective of the outcome of that proposal. A cell
+without such a proposal in the prescribed segment fails.
+\end{enumerate}
+A window touching neither tag carries no requirement.
+Only the entries of the trajectory in the cell, with the
+schedule of proposals touching it, are needed to test it.
+At a successful cell erase the two tagged entries of
+every word from the start of the reverse segment up to
+and including the word \emph{just before} the joint
+proposal. Keep the two paths of positions. Keep all other
+entries of the trajectory. The eligible set $\A$ consists
+of all gates disjoint from the other letters in the initial
+length-$b$ interval and from all the encountered companions.
+It is readable from the retained data and includes $a$.
+
+\newpage
+\begin{lemma}[One repeated wire at most]\label{lem:local}
+If a quadruple uses at least eleven wires, every expression
+of length four for its product uses exactly the same gates.
+If there is a gate disjoint from the other three, the uniform
+refill can be sampled by taking a uniform admissible order
+of the other three and inserting this gate in a uniform slot.
+\end{lemma}
+\begin{proof}
+If all wires are distinct, the changed outputs and their
+quadratic increments determine the gates. For eleven wires
+there is one repetition. If it is a target twice, the product
+changes three outputs, one by a sum of two distinct quadratic
+monomials. If it is a control twice or a control and target,
+four outputs change. Each increment has a quadratic part
+giving its gate, and a cubic term occurs only when a target
+is used later as a control. In that case the cubic is a
+product of three distinct variables. These assertions follow
+by substituting the first toggle into the second at the
+repeated wire. In all cases every used wire is essential
+to the product, either changing itself or affecting an
+increment on some input. Any other expression must include
+those wires. It cannot include an extra wire just once:
+a single target can be made to fire, and a single control
+can be varied with the other control enabled, with all
+other gates invertible on the other wires. Thus it too
+has the stated form. The Boolean multilinear polynomial
+coefficients are unique by evaluation on subsets. This
+recovers the same gates. Inserting a disjoint gate in
+any of the four slots preserves admissibility and accounts
+for every order exactly once.
+\end{proof}
+
+\begin{lemma}[Conditional law]\label{lem:resampling}
+Given the retained trajectory, schedule, paths of positions
+and $Z$, the erased labels are independent uniform on
+the indicated sets.
+\end{lemma}
+\begin{proof}
+The initial density in reverse is constant. At a single-tag
+proposal Lemma~\ref{lem:local} shows that the probability of
+the recorded transition is unchanged by replacing the tag
+by any eligible letter. At a joint proposal the two copies
+commute past the companions and cancel. Thus the product
+and the probability of the specified output are unchanged.
+All other transition factors are unchanged. The final state
+$V$ of the reversal is fixed, so the conditional law of $Z$
+is unchanged. The successful cells and their paths are
+preserved. At the initial interval the sole candidate is
+still unique. No proposal involving a tracked tag can
+touch a different cell, so no other selection test changes.
+Conversely every filling in this fiber chooses exactly one
+eligible label per pair. This proves the product law.
+\end{proof}
+
+\newpage
+\section{How far can a wire enter the cell?}
+
+We will bound the success probability in an isolated cell.
+Give each internal start a rate-one Poisson clock for
+duration $u$. Fix two sites in one length-$b$ interval,
+condition on both holding $a$, and temporarily replace these
+two letters by special markers, one of each kind. The
+remaining letters are iid. The comparison process below
+has the following rules.
+\begin{itemize}
+\item Proposals missing both markers use the ordinary
+four-letter refill.
+\item With one marker, put it in a uniform slot and permute
+the three other letters uniformly among their distinct
+ordered words of the same product and multiset. With two
+markers, uniformly permute the four entries.
+\end{itemize}
+These operations are symmetric. Conditional on the initial
+positions and the complete schedule of marker movements
+(including the starts), the unmarked entries are iid at
+each time. Indeed the movements are chosen without observing
+the other letters. On the other slots every conditional step
+preserves the independent uniform law, allowing for the
+bijection of the old and new sets of unmarked sites. With
+two markers this uses a uniform shuffle of the remaining
+two letters. This statement concerns each separate time,
+without independence between times.
+
+Fix two further gates $g,h$ and let $\W$ be the set of
+wires of $a,g,h$, of size at most nine. Call an unmarked
+letter distinguished if it uses any wire of $\W$.
+When the markers mimic the two copies of $a$, the aim
+is to keep distinguished companions out until the joint
+proposal. Counting every proposal as a fresh trial to
+encounter such a letter would cost order $b^2/n$. Instead
+we control the displacement of the nearest one.
+
+\begin{lemma}[Creation or loss]\label{lem:disappear}
+For an iid quadruple and its uniform refill, the event
+that exactly one of the two words contains a distinguished
+letter has probability $O(n^{-3})$, uniformly in $\W$.
+\end{lemma}
+\begin{proof}
+By stationarity and symmetry consider only loss. Some wire
+of $\W$ disappears entirely in the refill, and hence is
+inessential in the old word. It occurs at least twice and
+the old support has at most ten names by
+Lemma~\ref{lem:local}. Two specified appearances of the
+wire cost $O(n^{-2})$. Conditional on these appearances
+some further coincidence among the twelve positions is
+required for support at most ten, at cost $O(n^{-1})$.
+Use a union bound over the boundedly many choices. This
+count can use ordered controls before forgetting their order.
+\end{proof}
+
+\newpage
+\begin{lemma}[Displacement under a reversible chain]\label{lem:max}
+Let $P$ be a reversible transition matrix on a finite set.
+Suppose
+$\sum_y P(x,y)(f(y)-f(x))^2\le v$ for every $x$.
+On a stationary trajectory of $m$ steps,
+\[
+           \E\max_{j\le m}|f(X_j)-f(X_0)|^2
+                         \le C(m+1)v .
+\]
+\end{lemma}
+\begin{proof}
+Put $G=(P-\mathrm{Id})f$ and
+$M_j=f(X_j)-f(X_0)-\sum_{k<j}G(X_k)$, and define
+$\widehat M$ on the trajectory read backward. Both are
+martingales in their own time with terminal second moment
+at most $mv$, by orthogonality of their increments.
+Subtracting the formulas gives
+\[
+ 2(f(X_j)-f(X_0))=M_j-(\widehat M_m-\widehat M_{m-j})
+                            +G(X_0)-G(X_j).
+\]
+Use the martingale $L^2$ maximal inequality and
+$|G|\le\sqrt v$. For completeness, if $A=\max|M_j|$,
+stopping at the first crossing of $s$ gives
+$s\Pr[A\ge s]\le\E[|M_m|\one_{A\ge s}]$.
+Integrating twice the two sides over $s>0$ yields
+$\E A^2\le 2\E[A|M_m|]\le 2\sqrt{\E A^2\,\E M_m^2}$.
+\end{proof}
+
+\paragraph{A reflecting comparison for distinguished letters.}
+Let $z$ be the center of the initial interval. Fix large
+constants $D'>10D>100$ in that order of magnitude, and set
+$R=\lceil D'b\rceil$. For the next estimate modify the
+marker process as follows.
+\begin{enumerate}
+\item Reject any movement taking a marker outside
+$[z-Db,z+Db]$.
+\item For windows missing the markers and coming within
+$R+4$ slots of $z$, reject a change of the indicator that
+the window contains a distinguished letter.
+\end{enumerate}
+For large $n$ these regions lie well inside the cell.
+Each rejection rule is symmetric on the allowed states.
+The resulting chain is reversible for uniform distinct
+marker positions in the smaller region and iid letters
+elsewhere. The conditional iid observation for unmarked
+letters remains valid for the modified process.
+
+\newpage
+Let $f$ be the distance from $z$ to the nearest distinguished
+letter, capped at $R$, with value $R$ if there is none.
+In a single proposal $f$ can change by at most three. Indeed
+any relevant window with such a letter retains at least one.
+Only a bounded number of starts can change $f$ from a given
+state. To increase it a nearest letter must be touched,
+and to decrease it some letter at distance at most $f+3$
+must be touched. Such letters lie in two intervals of bounded
+length, including when $f=R$. Thus $v\le C/L$ for the
+uniform proposal in the cell. Conditioning on the Poisson
+count with mean $(L-3)u$ and using Lemma~\ref{lem:max}
+bounds the stationary expected squared displacement maximum
+by $C b^2$.
+
+Now take the two distinct positions uniform in the initial
+length-$b$ interval. This changes their density by at most
+$C D^2$ relative to the reflecting stationary law, keeping
+the other letters iid. We average over the possible candidate
+locations here. Hence the probability of displacement at
+least $R/2$ is at most $C D^2/(D')^2$. The probability
+that a distinguished letter is present within $R$ initially
+is $O(R/n)$ by a union bound. Under this starting law,
+except on these two events, throughout the modified process
+every marker and every distinguished letter are more than
+three positions apart, since $R/2>Db+3$.
+
+The second rejection rule can be removed at cost
+$O(Ru/n^3)$. Indeed count the expected number of proposed
+rejections in the modified process. Conditional on the
+start and marker schedule the unmarked entries are iid at
+that step, so Lemma~\ref{lem:disappear} applies at each
+of these windows. There are $O(R)$ relevant clocks.
+Until a rejection, the process without the rule agrees.
+We will use this estimate only until a joint proposal or
+an attempted exit by a marker from the smaller region.
+Thus we need no upper bound for exits over a long run
+started in the reflecting stationary law.
+
+\boxnote{The two radii have different roles. Choosing $D$
+large keeps the two markers near their starting interval
+during the search for a meeting. Choosing $D'$ still larger
+pays for the change of initial density in the estimate of
+the nearest distinguished letter.}
+
+\newpage
+\section{A positive chance of a common proposal}
+
+\begin{lemma}[Meeting]\label{lem:meeting}
+For sufficiently large $D$ there is an absolute $p_0>0$
+such that, from any two distinct sites in the initial
+interval, the marker process has probability at least $p_0$
+of a joint proposal by duration $2b^2$ before attempting
+to leave $[z-Db,z+Db]$.
+\end{lemma}
+\begin{proof}
+While more than three slots apart and away from the boundary,
+the two moving markers evolve as independent continuous-time
+random walks stopped on approaching within three. Each sees
+four clocks, one for each of its offsets in a quadruple.
+At each ring its new offset is uniform. Thus the jump,
+including possible zero, is the difference of two independent
+uniform offsets from $\{0,1,2,3\}$. This description follows
+from the generator since the two sets of starts are disjoint.
+
+Continue the two independent walks on the whole line to time
+$b^2$. The decrease of the original signed separation is a
+symmetric compound Poisson variable $W$ of rate eight over
+this duration, with $\E W^2=20b^2$ and $\E W^4=O(b^4)$.
+The moments follow by conditioning on the count and expanding
+the powers of the sum of independent centered jumps.
+Cauchy--Schwarz applied to $W^2\one_{|W|\ge b}$ gives
+$\Pr[W\ge b]$ bounded below by an absolute positive constant.
+On this event the walks have approached within three by time
+$b^2$. The maximum inequality for either centered walk gives
+$O(D^{-2})$ for the chance that either has gone farther than
+$(D-2)b$ from its start. Choose $D$ large. At separation at
+most three, at least one of at most seven relevant starts sees
+both markers. The probability that the next relevant proposal
+occurs in the remaining time and sees both is at least
+$(1-e^{-b^2})/7$. The same last estimate applies if they
+started within three. This proves the claim.
+\end{proof}
+
+\paragraph{Coupling to actual refills.}
+In the marker process, until this meeting the chance that
+any single-marker proposal has three companions with fewer
+than eight distinct wires is $O(u/n^2)$. There are at most
+eight clocks at any time touching a marker. Three independent
+letters having at least two coincidences among their nine
+wire slots cost $O(n^{-2})$, and we can condition on the
+marker schedule for the iid law. A joint proposal requires
+only the avoidance of $\W$ by its companions.
+
+\newpage
+On the event of a meeting, no nearby distinguished letters
+and no such collision among companions, substitute $a$ for
+each marker. The resulting trajectory up to the joint
+proposal can be coupled to the actual chain with equality.
+For windows missing the markers the kernels already agree.
+For a window with one marker, Lemma~\ref{lem:local} gives
+exactly the insertion and permutation rule. At the joint
+proposal stop tracking before drawing its output. The joint
+proposal itself is present in the trajectory and its actual
+outcome can be retained. By construction both $g,h$ are
+allowed for the erased label.
+
+It remains to ensure there is no other initial candidate
+in the cell. Conditional on the two prescribed equal gates
+and their positions, any other pair in the tested intervals
+is equal with probability $1/d$, including if one slot is
+prescribed. This costs $O(Lb/d)$ by the union bound.
+Consequently, conditional on a uniform pair of sites in
+one initial interval being equal to $a$, the desired
+probability of success and eligibility of $g,h$ is at
+least
+\[
+ p_0-C\left(\frac{D^2}{(D')^2}
+       +\frac Rn +\frac{Ru}{n^3}+\frac{u}{n^2}
+       +\frac{Lb}{d}\right).
+\]
+Fix a sufficiently large $C_0$ for the localization below,
+then $D$ as in Lemma~\ref{lem:meeting}, then $D'$ large
+enough, and finally $\kappa$ small enough. This makes the
+display at least $p_0/2$ for all sufficiently large $n$.
+All the bounds were uniform in $a,g,h$.
+
+\begin{lemma}[Isolated cell]\label{lem:box}
+In the isolated cell the probability of success with
+$g,h\in\A$ is bounded below by an absolute positive
+constant, uniformly for all $g,h$.
+\end{lemma}
+\begin{proof}
+There are $\Theta(Lb)$ candidate position pairs tested.
+Sum their success probabilities. The events are disjoint
+by uniqueness. Each pair is equal with probability $1/d$,
+and conditional on equality its common letter is uniform.
+Within each initial interval use the preceding bound averaged
+over its positions. This gives
+$\Omega(Lb/d)=\Omega(1)$, with the fixed small $\kappa$.
+\end{proof}
+
+\newpage
+\section{Many cells and an exact clock}
+
+Couple the isolated cells to the full process by using
+the same iid start of the reversal, the same internal
+rate-one clocks and the same independent refill coins.
+In the full process also use all the boundary-crossing and
+remaining clocks independently. Without conditioning on
+the total count, the isolated cell tests are independent.
+A disagreement about any relevant trajectory entry in
+the central three quarters requires a time-ordered chain
+of overlapping proposals from outside that cell. For
+large $n$ such a chain has at least $m=\lfloor L/40\rfloor$
+members, since a window has length four and advances at
+most three positions. Any joint proposal or exit test
+can be decided within three additional slots. The bound
+still holds with that margin. For each cell the expected
+number of possible final $m$ rings of such a chain is at most
+\[
+                       2L\,7^{m-1}u^m/m! .
+\]
+There are at most $2L$ choices for the last start, at
+most seven choices at each previous step and the ordered
+time integral is $u^m/m!$, including for repeated starts.
+For example $C_0=10^5$ makes this $\exp(-\Omega(L))$.
+The reflecting calculation stays inside the central
+three quarters for large $n$, so the confinement clause
+in the test did not decrease its lower bound.
+
+There are $\lfloor M/L\rfloor=\Theta(n^2)$ whole cells.
+Fix $g,h$. The independent lower bounds of
+Lemma~\ref{lem:box} and a binomial lower-tail bound give
+$\Omega(n^2)$ successful cells allowing both letters,
+except on mass $\exp(-\Omega(n^2))$. Take a union bound
+over $d^2$ choices and add the probability of any propagation
+failure. This proves~\eqref{eq:cover} for the full Poisson
+experiment.
+
+Condition now on exactly $\lfloor wu\rfloor$ proposals.
+The probability of this count is bounded below by
+$c'/\sqrt{wu}$ by the factorial formula or Stirling's bound.
+Conditional on the count the proposals are independent
+uniform starts, so the exceptional probability still has
+the same form. In the actual lazy experiment take this many
+proposals at the start of the reversal, disregarding holds.
+If too few are available, erase nothing. For
+$t\ge 4wu$ the probability of this event is $e^{-\Omega(t)}$.
+Conditional on availability these first proposals have
+the stated law. Lemma~\ref{lem:resampling} applies to the
+entire path with its actual schedule, including any
+subsequent proposals. This proves Theorem~\ref{thm:labels}.
+
+\newpage
+\section{How to use the result in a hiding argument}
+
+\paragraph{Public insertions.}
+The good event of Theorem~\ref{thm:labels} is determined
+by $\D$. Suppose the law of $V$ has density at most
+$e^{c_2 n^2}$ against the iid law, for a sufficiently
+small absolute $c_2>0$. The exact conditional law of
+the erased letters is unchanged because $V$ is fixed on
+each fiber. The exceptional probability is still
+$\exp(-\Omega(n^2))$ by the density bound. The side data
+may be drawn from any distribution given $V$, keeping
+the ordinary attempts fresh.
+
+In particular, insert any $m$ letters into an iid exterior,
+even using the exterior to choose the insertion. At a fixed
+position the density bound is $d^m$, so the result applies
+for $m\le c_3 n^2/\ln n$ with a sufficiently small $c_3$.
+A random independent position is allowed as well.
+There is no need to prove a path between the different
+insertions for this consequence. For example, give the
+observer the exterior, the position and the residue vector
+of Corollary~\ref{cor:bucket} for any fixed partition.
+The distributions with two different insertions of that
+length have stretched-exponentially small total variation.
+Indeed the exterior and position have the same marginal,
+and in each law the residue vector can be replaced by
+fresh uniform data. Retaining other statistics requires
+checking their marginals separately.
+
+\paragraph{One-step drift.}
+At the parameters of D$_9$, for every fixed program $P$,
+$V=PX$ is iid and the original $X$ can be in $Z$.
+Use $t_0=M^2<n^9$. Consider
+$F(x,y)=f(x,( \lfloor N_i(y)/2\rfloor\bmod q )_{i<k})$
+with buckets chosen using $x$ and satisfying the bound
+of Corollary~\ref{cor:bucket}. Then
+\[
+ A_s(K^{t_0} F)\le e^{-n^\gamma},\qquad
+ A_s(F)\le t_0 D_{s+t_0}(F)+e^{-n^\gamma}
+\]
+for some common $\gamma>0$ depending only on $\delta$.
+Indeed averaging over uniform residues leaves a function
+of $x$ alone. The second inequality follows by telescoping
+the ordinary attempts. The same proof allows any dependence
+on other visible statistics determined by $\D$ if the mean
+over fresh residues depends only on $x$ or is already
+controlled by a separate hiding result.
+
+\newpage
+\paragraph{An exact example with dense support.}
+For each target wire count its gates, take the second
+least significant bit and omit the last wire. Apply any
+balanced Boolean function on these $n-1$ bits, chosen
+using the initial word, the mark, and the full vector of
+terminal gate-count parities. The decision has expectation
+$1/2$ up to stretched error in both arms. The balance
+condition is imposed separately at each possible value
+of the other arguments. In particular any one of these
+second bits works, as does its exclusive-or with any
+function of all the parity bits and the root. Computing
+the parities by themselves falls outside this statement.
+
+\paragraph{Why distant equal gates matter.}
+In an iid word there are only $\Theta(M/d)=\Theta(n)$
+adjacent equal pairs in expectation. Extracting those
+would not even guarantee many fresh choices per target
+wire. The proof uses the $\Theta(Mb/d)=\Theta(n^2)$ pairs
+at distances of order $b$. The time for a typical pair
+to meet is on the scale $b^2$ in units of one proposal
+clock per start. Ordinary motion also keeps most external
+wire names out over that interval. The reversible
+displacement estimate controls the latter fact without
+requiring every letter in a region of $b^2$ positions
+to be disjoint from the pair.
+
+\boxnote{The theorem quantifies spreading in the unordered
+multiset of gates, and actual hiding for some dense functions
+of this multiset. The comparison of all efficiently computable
+tests of the two complete circuits remains open.}
+
+\paragraph{Verification.}
+The conclusions above are mathematical, with no finite
+enumeration input. The supplementary \href{colors.py}{checks}
+verify the local identities, the rule for erasing a pair,
+the reversible displacement identity, and small Fourier
+calculations. They do not measure asymptotic security.
+
+\end{document}

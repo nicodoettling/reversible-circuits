@@ -1,0 +1,335 @@
+\input{preamble}
+\newcommand{\shorttitle}{Triangles, hexagons and the original marked walk}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\mc}{\operatorname{MC}}
+\newcommand{\yes}{\mathsf H}
+\newcommand{\no}{\mathsf T}
+\begin{document}
+\heading{Triangles or hexagons?}
+{A worst-case decision on degree-two graphs with circuit-valued vertices}
+
+\boxnote{A test for the original marked Toffoli walk with advantage
+$\beta$ gives a solver with success
+$1/2+\beta^2/12-O(2^{-n/4})$ on every promised edge circuit
+at typical public parameters. The graph has exactly the same
+vertices and degree sequence in both cases. In one case it is
+a union of hexagons, in the other a union of triangles.}
+
+\status{Where the restriction lies}
+The graphs are given by circuits that enumerate edges in arbitrary
+order. We prescribe how the \emph{vertex names} are generated
+and constrain which pairs are joined. In particular every hexagon
+must alternate between two public lists. There is no reduction here
+from the unrestricted cycle problem to the Toffoli walk.
+The lower bound needed on this restricted family remains open.
+
+\section{Setting and a first picture}
+Take even $n\ge26$, $d=n\binom{n-1}{2}$,
+$M=2n^4+5$, $w=M-3$ and $T=M^3$.
+A row $z=(X,I)$ has a length-$M$ iid word on the $d$ positive
+Toffolis and an independent uniform mark in $[w]$. Each gate
+has two unordered controls and a third distinct target. Products
+act rightmost first on all states. A compulsory update $R_i$
+redraws the four letters starting at $i$ uniformly at their old
+product, including self. An ordinary attempt $K$ holds with
+probability $1/2$, otherwise uses $R_i$ at a uniform nonwrapping
+start. Write
+\[
+  p_{z0}=K^T(X,\cdot),\qquad p_{z1}=(R_IK^T)(X,\cdot).
+\]
+Fix a Boolean test $f(z,y)$ of the complete row and terminal.
+Its advantage is $\beta=|\E_z(p_{z0}f_z-p_{z1}f_z)|$, where
+$f_z(y)=f(z,y)$. Randomized tests admit at least their absolute
+gap after fixing coins. B asks for a common $\gamma>0$ giving
+$\beta\le2^{-n^\gamma}$ at each polynomial nonuniform test budget
+eventually at all even widths.
+
+Imagine first that there are many independent terminals of each
+type in a row. Color each terminal by the value of $f_z$. Write
+$p=p_{z0}f_z$, $q=p_{z1}f_z$. Edges between independent
+different types or between two copies of a fair choice of type
+have respective probabilities of being cut
+\[
+   C_z=p+q-2pq,\qquad W_z=p(1-p)+q(1-q).
+\]
+Their difference is $(p-q)^2$. Hexagons can use only edges
+between types. Every triangle has an edge within a type. With equal
+side sizes and degree two, the numbers of edges internal to the two
+types are equal. Hence even the most favorable triangle arrangement
+loses at least $(p-q)^2/3$ in expected cut value. We now make
+this calculation work simultaneously for many possible graphs.
+
+\section{The public parameters}
+Set $N=2^n$, $L=3N$ and fix an integer $a\ge 2$. There are $N$
+rows indexed by $j\in\bits^n$. In each row there are $2L$
+addresses $(b,r)$ with $b\in\{0,1\}$ and $0\le r<L$.
+The public string $F$ specifies the following two independent tables.
+\begin{enumerate}
+\item Generate the $N$ rows $z_j=(X_j,I_j)$ by pairwise
+independent uniform bit tapes for sampling the row.
+\item Generate a tape for each address $(b,r)$ by
+$m$-wise independent uniform bit strings,
+$m=2\lceil n^{a+2}\rceil$. Use this \emph{same} table in every row.
+Let $Y_{jbr}$ be the result of applying that tape to $z_j$ with
+choice $b$. For fixed $b,r,I$, this map of $X$ is a permutation
+of words. Use the cyclic-shift implementation below.
+\end{enumerate}
+The vertex name is $(j,z_j,Y_{jbr})$.
+The address $(b,r)$ is \emph{absent} from the name.
+At a fixed row all its terminal words implement exactly the
+same permutation on the wires.
+
+For each uniform integer draw split $2^{n^6}$ equally likely
+values into intervals of sizes differing by at most one.
+Use independent bits for different draws in a single tape.
+For a refill, enumerate the old product class lexicographically
+and add a random cyclic shift to the index in it. Fixed tapes then
+preserve products and are invertible. Every class can be enumerated
+in time polynomial in $n$ since $d^4$ is polynomial and at most
+24 wires are needed per product comparison. A fresh tape gives
+the stated row law or the stated terminal law at each fixed row
+up to total variation $e_n=2^{-n^5}$ eventually, by a union
+bound over the polynomially many draws.
+
+\paragraph{Finite description.}
+Independent random affine bits over $\F$ suffice for the first
+table. For the second, evaluate a uniform polynomial of degree
+less than $m$ on distinct binary encodings of the addresses in a
+binary field of dimension the least power of two covering the
+address and tape lengths. Keep the required output bits.
+Interpolation gives $m$-wise independence. For an explicit field,
+start with $\F$ and $t=1$ of absolute trace one. At each doubling
+adjoin $u$ with $u^2+u=t$ and replace $t$ by $tu$. The polynomial
+has no root since $v^2+v$ always has trace zero. The relative trace
+of $u$ is one, so $tu$ has absolute trace one. This builds a
+fixed tower with polynomial-size arithmetic by recursion.
+The public string and evaluation circuits have polynomial size
+in $n$ for each fixed $a$.
+
+\begin{lemma}[Distinctness from spreading]\label{l:dist}
+Except with probability $\exp(-\Omega(n^4\ln n))$ in $F$, every
+row has $2L$ distinct terminal words.
+\end{lemma}
+\begin{proof}
+The manuscript's
+\href{../../papers/transposition_identity_samplers/sections/stationary_targets.tex}
+{lists and boundaries theorem} gives
+$\E_z\max_y p_{zb}(y)\le n^{-\Omega(M)}$ for both $b$.
+Use a list consisting of one most likely word after seeing the
+entire row, $m_{\rm insert}=4$, $M-4$ random pads, block length
+$\lfloor n/64\rfloor$, $\epsilon=1/4$ and $\eta=1/2$. The
+insertion class at the mark contains all refills, including
+the original. The theorem covers time $T$ simultaneously.
+Two distinct table addresses have independent tapes, so in any
+fixed row their collision probability is at most the largest
+rounded atom of the first law. Average over the row table and
+use a union bound over $N\binom{2L}{2}$ pairs. The two rounding
+errors per pair are negligible at the stated scale.
+\end{proof}
+
+Independence of different rows' terminals is unnecessary.
+It would in general be false here. The proof uses spreading
+\emph{conditional on seeing the row}. Uniformity of the terminal
+after forgetting the whole starting circuit would give a different
+claim.
+
+\section{The graph promise}
+Fix a collision-free choice of $F$. The input $E$ is a Boolean
+circuit of description size at most $n^A$, where $A$ is a
+sufficiently large fixed constant depending on $a$. Its domain
+is $[6]\times\bits^n\times\bits^n$ with any fixed binary encoding.
+On the $6N^2$ valid inputs it enumerates all unordered edges,
+once each, in arbitrary order and with arbitrary orientation.
+There are no edges between rows. The graph on addresses
+\emph{within each row} has a circuit of description size at most
+$n^a$ that lists the two neighbors of a given address. This circuit
+is withheld, may differ by row and may be chosen after seeing $F$.
+It describes edges on the short addresses, before naming the
+vertices. There is no requirement that $E$ exhibit this description.
+\begin{description}[leftmargin=22mm,style=nextline]
+\item[Hexagons $\yes$]
+Every row is a disjoint union of simple six-cycles on all its
+vertices. Each edge has one endpoint of each type $b$.
+\item[Triangles $\no$]
+Every row is a disjoint union of simple triangles on all its
+vertices. There is no type restriction.
+\end{description}
+The description of $E$ is fully available to the algorithm.
+The small circuit on addresses is a restriction on the promise.
+An oracle returning neighbors of a \emph{named vertex} would allow
+a constant-query solution by following a cycle.
+
+\paragraph{Nonempty cases.}
+Group consecutive triples of $r$ on each side together. On each
+group of six vertices, join the two triples in one alternating
+cycle, or make each triple a triangle. Arithmetic on addresses
+takes $O(n)$ gates and $O(n\log n)$ bits of description.
+An enumerator can generate the six names from $F$ as needed.
+This proves polynomial-size realizability of both cases. It
+does not show hardness for these particular implementations.
+
+\begin{theorem}[Worst-case solver]\label{t:main}
+For every fixed Boolean test $f$ chosen independently of $F$,
+except for probability $O(2^{-n/2})$ in $F$, the names are
+distinct and there is a solver of size polynomial in
+$n,|f|,|E|$ that is correct on \emph{every} promised input
+at this $F$ with probability at least
+\[
+                  \boxed{\quad\frac12+\frac{\beta^2}{12}
+                                      -O(2^{-n/4}).\quad}
+\]
+It evaluates $E$ at most once at a uniform valid input.
+The solver needs neither $F$ nor the value of $\beta$.
+\end{theorem}
+\begin{proof}
+Put $s=2^{-n/4}$. Fix a row and its address graph for the moment.
+Color an address by $f(z_j,Y_{jbr})$. On a uniformly selected edge,
+independence of the two tapes gives expected cut fraction
+\[
+           C_{z_j}-\alpha_j(p-q)^2+O(e_n)
+\]
+where $\alpha_j$ is the fraction of edges internal to a type.
+Indeed counting degrees on each side shows that each side contains
+half the internal edges. In $\yes$ one has $\alpha_j=0$, whereas
+triangles force $\alpha_j\ge1/3$.
+
+We justify uniformity over the possible address graphs. Split
+each cycle into at most three matchings by alternating two
+edge colors and using the third on the closing edge if necessary.
+Inside a matching, any $h=m/2$ cut bits are independent since
+their $2h$ vertices use distinct tapes. Take the largest even
+integer $l\le h$. For a sum of centered bits over the matching
+its $l$th moment is at most $(2L)^{l/2} l^l$. In the expansion,
+any index used once gives expectation zero. All surviving terms
+use at most $l/2$ indices. List these with padding and assign
+each position to an index in the list. Each term is bounded
+in absolute value by one. Thus the probability that a matching
+sum deviates by more than $2Ls/3$ is at most
+\[
+                     \left(\frac{3l}{s\sqrt{2L}}\right)^l.
+\]
+A union bound over the three matchings, at most $2^{n^a+1}$
+descriptions and all $N$ rows is $\exp(-\Omega(nl))$.
+We may condition throughout on the entire row table.
+Consequently within error $s+O(e_n)$ the preceding expression
+bounds the actual cut fraction in each row, for every allowed
+choice of address graphs.
+
+Use pairwise independence of the row tapes and Chebyshev's
+inequality to replace row averages of $C_z$ and $(p-q)^2$
+by their true expectations, within $s+O(e_n)$ each, except with
+probability $O(2^{-n/2})$. Include Lemma~\ref{l:dist}.
+Write $C=\E_z C_z$ and $D=\E_z(p-q)^2\ge\beta^2$. The
+probability $c$ of a cut on an input edge satisfies
+\[
+      c=C+O(s)\quad(\yes),\qquad
+      c\le C-D/3+O(s)\quad(\no).
+\]
+To implement the threshold, generate a fresh row and two fresh
+independent terminals given their types. With probability $5/6$
+use opposite types, otherwise use the same fair type for both.
+The probability $c_*$ that $f$ differs on these terminals
+is $C-D/6+O(e_n)$. Use the rounded draw also for the finite
+coins and the choice of a valid edge address. With probability
+$1/2$ answer $\yes$ if the input edge is cut. Otherwise answer
+$\yes$ if the reference edge is uncut. The resulting probability
+of $\yes$ is $1/2+(c-c_*)/2+O(e_n)$. This proves the bound.
+\end{proof}
+
+\paragraph{Quantifiers.}
+For a fixed polynomial test budget we may select an extremizing
+nonuniform $f$ before $F$. No union bound over all test budgets
+or over the descriptions of $E$ is used. It is the shorter
+neighbor descriptions on addresses that allow concentration.
+Even the choice of a different allowable graph for each row
+after seeing $F$ is covered.
+
+\begin{corollary}[Sufficient lower bound]\label{c:suff}
+Suppose for some fixed admissible $a,A$ and $\eta>0$, at each
+polynomial solver budget, eventually at every even width, at
+least a tenth of $F$ are collision-free and have the following
+property. Every solver of that size, even one chosen after seeing
+$F$, has success below $1/2+2^{-n^\eta}$ on some promised
+enumerator $E$. Then B holds, with any fixed
+$0<\gamma<\min(1,\eta)$.
+\end{corollary}
+\begin{proof}
+If a maximum advantage exceeds $2^{-n^\gamma}$ at arbitrarily
+large widths for some budget, apply Theorem~\ref{t:main}
+at those widths. The solver has a fixed polynomial budget
+and the exceptional fraction is eventually less than a tenth.
+The squared advantage dominates both error terms.
+\end{proof}
+
+A lower bound at success $2/3$ against size $2^{n^\xi}$ for some
+$\xi>0$ would suffice by majority repetition with $\eta<\xi$.
+Only inverse-polynomial advantages are excluded by this reasoning
+if one assumes bounded-error hardness at polynomial size alone.
+There is no claim of an independently proved lower bound here.
+
+\section{Ground energy in two different sizes}
+Give each vertex a spin $\sigma_v\in\{\pm1\}$.
+On the graph enumerated by $E$ use a positive unit coupling
+on every edge, with normalized energy
+\[
+                  H(\sigma)=\frac{1}{6N^2}
+                   \sum_{\{u,v\}\text{ edge}}\sigma_u\sigma_v .
+\]
+Then $\min H=-1$ in $\yes$ by alternating signs.
+In $\no$ exactly two edges per triangle can be cut at optimum,
+so $\min H=-1/3$. This Hamiltonian is sparse and all interactions
+are identical. Its number of spins is exponential in $n$.
+The solver decides the energy promise without printing a spin
+assignment.
+
+\begin{proposition}[A polynomial number of spins]\label{p:ising}
+There is a polynomial-time construction from $E$ of an integer
+two-body Ising Hamiltonian with local fields, constant bounded
+degree and constant bounded coefficients apart from its additive
+constant. Its minimum is zero in $\no$ and at least four in
+$\yes$. The input may include the gate layout and the three
+distinguished copies of $E$. With these data the same worst-case
+solver applies to the promised Hamiltonians.
+\end{proposition}
+\begin{proof}
+Build a Boolean verifier using three input addresses and three
+orientation bits. Check the addresses are valid, evaluate three
+copies of $E$, order each pair as directed by its bit, and
+test that each end equals the next start cyclically. This is
+a closed walk of length three. In a simple loopless graph it
+exists exactly when there is a triangle. This gives certificates
+for $\no$. A simple six-cycle with six distinct vertices similarly
+certifies $\yes$. In particular the restricted decision belongs
+to promise $\mathsf{NP}\cap\mathsf{coNP}$.
+
+Use AND and NOT gates and separate binary variables at each gate
+port. Connect each signal's ports by a chain of equality penalties.
+The quadratic penalties on binary variables are
+\[
+ \begin{array}{ll}
+ x=y &(x-y)^2,\\
+ z=1-x &(z+x-1)^2,\\
+ z=xy &xy-2xz-2yz+3z .
+ \end{array}
+\]
+Pin constants and the accepting output with the corresponding
+unary penalties. Each term is nonnegative, integral, and vanishes
+exactly on the desired relation, by the binary truth tables.
+Every port occurs in at most one gate and two equalities, with
+at most two neighbors from its gate. Thus the degree is at most
+four. Substitute $x=(1-\sigma_x)/2$ and multiply by four.
+All coefficients are integers of bounded size and the minimum
+is zero for acceptance and at least four otherwise. The
+presentation includes the construction layout so that reading
+one copy of $E$ takes polynomial time. This does not claim
+reconstruction from a list of unlabeled couplings.
+\end{proof}
+
+The two Hamiltonians answer different questions. One has an
+extensive difference in energy on a large graph presented
+succinctly. The other checks a short witness with a constant
+\emph{total} energy gap on a polynomial number of spins.
+No hardness for arbitrary spin systems transfers automatically
+to the restricted inputs here.
+
+\end{document}

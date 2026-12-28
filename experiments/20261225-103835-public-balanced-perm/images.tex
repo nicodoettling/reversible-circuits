@@ -1,0 +1,271 @@
+\input{preamble}
+\newcommand{\shorttitle}{Disjoint Images for two complementary halves}
+\newcommand{\DI}{\mathsf{DI}}
+\newcommand{\BI}{\mathsf{Bit}}
+\newcommand{\NI}{\mathsf{NIPZK}}
+\newcommand{\co}{\mathsf{co}}
+\newcommand{\UP}{\mathsf{UP}}
+\newcommand{\rgp}[2]{\href[page=#1]{range.pdf}{#2}}
+\begin{document}
+\heading{A restriction of Disjoint Images}{Two injective circuits and a permutation deciding which half they cover}
+
+\status{Question for the original walk}
+Set $s=n^b+3$. Use the actual \pr{2}{binary tape map} and sign.
+Give three ordinary circuits, all with $s-1$ input and $s$ output
+bits. They are injective, and their full descriptions are public.
+\[
+ \begin{array}{ll}
+ F_0,F_1 & \text{partition all strings into their two images},\\
+ G & \text{has the same image as exactly one of }F_0,F_1.
+ \end{array}
+\]
+Only $\im F_0$ must be balanced. Decide the index $i$ for which
+$\im G=\im F_i$. Label 1 is YES. The order used to enumerate
+each image can be completely different.
+
+\boxnote{This promise is in
+$\UP\cap\co\UP$ and in $\NI\cap\co\NI$ in the promise sense.
+Worst-case hardness of these \emph{ordinary public descriptions}
+suffices for hardness of the balanced permutation decision,
+hence B. An independent lower bound here would suffice for
+the project's iO route. The reduction to B needs no obfuscation.}
+
+The two circuits $(F_0,G)$ have disjoint images on YES and
+identical output laws on NO. This is precisely the orientation of
+\href{https://eccc.weizmann.ac.il/report/2004/083/download/\#page=36}{Barak, Lindell and Vadhan, ECCC TR04-083, Definition 6.5,
+Disjoint Images}.
+We add injectivity, length, exact balance and a complementary
+enumeration. Dropping $F_1$ gives a literal restriction of
+their decision. Supplying $F_1$ lets us prove the above
+two-sided class bounds. Neither the published definition
+nor hardness of the general problem supplies the needed lower
+bound on this restriction.
+
+Pages 3--5 relate this question to one hard preimage bit with
+a much simpler experiment. Page 6 shows what an elementary
+candidate achieves. A \href{tables.pdf}{companion oracle theorem}
+identifies an exact criterion when the descriptions can use
+public tables.
+
+\newpage
+\section{A natural family for the original sign}
+For even $n\ge26$ use iid positive Toffolis on distinct wires,
+rightmost-first products, $M=2n^4+5$ gates, a uniform nonwrapping
+mark on four slots, and $M^3$ independent attempts. Each holds
+with probability $1/2$ and otherwise redraws at a fresh uniform
+window from all quadruples of equal product, including self.
+Just at label one first apply a compulsory redraw at the mark.
+$D_a(r)$ prints both full words and the mark from $t=n^b$
+bits, up to $2^{-n^2}$ variation error. Write
+\[
+ u=(a,r,e_1,e_2),\qquad \sigma(u)=(-1)^{a+e_1e_2},\qquad
+ z(u)=D_a(r),\qquad S_i=\im F_i.
+\]
+Use the original exact condition
+$\sum_{u\in S_0:z(u)=z}\sigma(u)=0$ separately for every $z$.
+Call the decision on page 1 $\DI_{\rm bal}$.
+
+\begin{proposition}\label{simple}
+A single transformation sends this problem to the original
+public balanced decision with no loss of success. With $i$
+unknown give the solver the entire code of
+\[
+                 C(d,x)=
+            \begin{cases}F_0(x),&d=0,\\ G(x),&d=1.\end{cases}
+\]
+\end{proposition}
+\begin{proof}
+On $i=1$ the branches are complementary bijections. On $i=0$
+each element of $S_0$ has exactly one inverse per branch.
+The balance condition is exactly the required one.
+\end{proof}
+For answer $i$ a unique witness is the $x$ with
+$F_i(x)=G(0^{s-1})$. To prove answer $i$ in noninteractive
+perfect zero knowledge combine $G$ with $F_{1-i}$ as the two
+branches. For a true claim this is a permutation. A uniform
+challenge has a unique inverse and the challenge-answer pair
+is simulated perfectly by first choosing a uniform input.
+For a false claim the image has density $1/2$. Repetition with
+independent challenges gives soundness $2^{-n}$.
+These arguments apply to each orientation of the promise
+without an efficient way to verify the whole promise.
+
+\newpage
+\section{A direct average question with no unknown image}
+Put $F(d,x)=F_d(x)$. It is a permutation. Write
+$\chi_F(u)$ for the first bit of $F^{-1}(u)$. The entire
+balance requirement says
+\begin{equation}\label{signed}
+ \sum_{u:z(u)=z}\sigma(u)(-1)^{\chi_F(u)}
+                =-\sum_{u:z(u)=z}\sigma(u).
+\end{equation}
+Indeed adding the two sums selects $S_0$ twice.
+The bit challenge gives $F$ and uniform $u$ and asks for
+$\chi_F(u)$. It gives no circuit $G$. Both answers always
+have equal prior. The witness for each valid answer is unique.
+
+Let $\BI$ mean hardness at the \pr{3}{usual quantifiers}.
+For some $h,\gamma>0$, at each polynomial budget eventually
+at every even $n$ each randomized predictor has some
+admissible $F$ of size at most $n^h$ where its uniform-input
+success is below $1/2+2^{-n^\gamma}$. This is a worst case
+over the public encoding and an average over the challenge.
+Use the same quantifiers for $\DI_{\rm bal}$ with worst case
+over the entire triple and probability over solver coins only.
+
+\begin{theorem}\label{one}
+Hardness of $\DI_{\rm bal}$ implies $\BI$, which implies B.
+\end{theorem}
+\begin{proof}
+Fix a predictor $f$ for the bit. For a given $F$, let
+$q_i=\E_{u\in S_i} f(F,u)$ where the point is uniform.
+Its success is $1/2+(q_1-q_0)/2$. Run $f$ on $G(\U_{s-1})$
+half the time, and otherwise complement $f$ on $\U_s$.
+Success at \emph{either} value of $i$ is $1/2+(q_1-q_0)/4$.
+Every sample can be generated with the circuits supplied.
+
+For B orient the acceptance gap $\beta$ of a record test $g$
+by one advice bit and predict 1 when
+$\sigma(u)(2g(z(u))-1)$ is positive. Its mean as a signed
+score is zero on $S_0$ and at least $\beta/2-2^{-n^2}$ on
+the uniform universe by \pr{2}{the sign calculation}. Thus
+$q_1-q_0\ge \beta/2-2^{-n^2}$ and bit success excess is at
+least $\beta/4-2^{-n^2}/2$. Constants are absorbed by reducing
+the stretched exponent.
+\end{proof}
+
+\newpage
+\section{Publishing both enumerations}
+\begin{theorem}\label{rev}
+Assume $\BI$, the project's quantitative Boolean release
+implication from B, and the \rgp{3}{regular lossiness hypothesis}
+at input and output length $s-1$ for some
+$0<\alpha<\min(1,\gamma)$. Then $\DI_{\rm bal}$ is hard.
+\end{theorem}
+Here $F_0,F_1$ are given as they are, with no attempt to hide
+their structure. The unknown enumerator is a released circuit
+\[
+                        F_i\circ P\circ A.
+\]
+The only use of B is downstream of Theorem~\ref{one}.
+
+\begin{proof}
+Write $d=s-1$, $k=\lfloor n^\alpha\rfloor$,
+$e=2^{-d^2}$ and $m=2^k$. Use the private trees of
+\rgp{4}{the one-bit expansion proof} on length $d$, and
+the \pr{7}{three-step permutation} $P$ of $d$ bits.
+The header proof requires the analogously adjusted length
+at enlarged widths too. For a solver that outputs the index,
+fix $F$ and compare its mean probability of output 1 under
+the releases for $i=1$ and $0$, in this order.
+
+On high $A$ both enumerators are injective onto precisely
+the intended halves, for all coins. If the solver succeeds
+on every promised triple with margin
+$\tau=2^{-\lceil n^\xi\rceil}$, this difference is at least
+$2\tau$. Here $0<\xi<\min(\eta,\gamma,1)$ for the regular
+lossiness exponent $\eta$. Switching both expectations to low
+$A$ costs at most $2\cdot 2^{-n^\eta}$ uniformly in $F$
+by advice. For low $A$ replace $P$ by the two independent
+trees $Z$ as in \pr{7}{Lemma 3}. Its proof uses neither
+the length nor injectivity of the final map $Q$, just
+the ability to compute it after the private tree value.
+Thus the same bound applies at $Q=F_i$, with total error
+over the two terms
+\[
+     2\binom m2(2^{-\lfloor d/2\rfloor}+2^{-\lceil d/2\rceil})
+                       +40(m+1)e .
+\]
+Off-promise intermediate programs are permitted. The solver
+need only have a defined output on their descriptions.
+\newpage
+Now select a random attained address $z_*=A(\U_d)$ in the
+low distribution. Given an input $F,u$ for bit prediction,
+release a third program using the fresh punctured keys for $Z$
+at $z_*$ and returning
+\[
+      x\longmapsto
+      \begin{cases}
+        F_0(Z(z)),&z<z_*,\\
+        u,&z=z_*,\\
+        F_1(Z(z)),&z>z_*,
+      \end{cases}
+                \qquad z=A(x).
+\]
+Give the solver $F_0,F_1$ and this program. Return its
+predicted index. The \rgp{6}{one-boundary proof} applies with
+$u$ uniform in $S_i$ at index $i$. To see this, replace the
+literal first by $F_i$ of a uniform $d$-bit word, which gives
+exactly that law. Replacing the uniform word by $Z(z_*)$ and
+restoring the complete implementation costs at most $5e$.
+Neither $F$ nor its halves use any private coins of the trees.
+The two index cases are consecutive thresholds, so their
+acceptance difference telescopes on averaging over the exactly
+uniform attained address.
+
+Consequently the uniform-input prediction excess is at least
+$(2\tau-o(\tau))/(2m)-5e$ for every $F$, exceeding $2^{-n^\gamma}$
+eventually at the widths of such a solver. A single polynomial
+layout suffices for every $F$ under the original bound $n^h$.
+The construction of a predictor at those widths contradicts
+$\BI$, completing the proof with a smaller margin exponent.
+\end{proof}
+
+\paragraph{One specified public permutation.}
+If the lower bound is for one fixed polynomial-size sequence
+$F$ even with advice, the \pr{5}{weaker worst-case auxiliary
+hypothesis} at length $s-1$ suffices. For each fixed low $A$
+the hybrid loss is then at most $m$ times the pointwise sample
+gap plus the private costs. Center the difference as in
+\pr{9}{the auxiliary decision proof}. To generate the private
+trees without regular lossiness, the distribution
+$(F(x),x_1)$ on a uniform $s$-bit seed stretches by one bit.
+Its gap from uniform equals a prediction advantage by the
+\pr{4}{random-guess calculation}. Enlarge the width before
+iteration. This fixed-$F$ version requires no exchange of
+quantifiers.
+
+\newpage
+\section{Two checks on the meaning of the premise}
+\paragraph{I. Exact examples already exist for the original walk.}
+The \href{matching.pdf}{common-prefix construction} supplies
+two permutations $P_a$ of the actual $t$-bit tapes agreeing
+on the entire first half of their output records. Put
+\[
+   F(d,a,b',w,e_2)=
+       (a,P_a(b',w),d\oplus b',e_2),
+      \qquad |w|=t-1.
+\]
+This is a permutation. Its zero half has the required signed
+counts by the first-half equality. The index is recoverable
+by reading $e_1$ and the first inverse coordinate of $P_a$,
+which is efficient in this construction. It establishes
+feasibility of the constraint, including transfers of sign
+mass between the two labels. It does not supply hardness.
+
+\paragraph{II. A hard example with a changed joint law.}
+For \href[page=6]{join.pdf}{the correlated initial transition},
+let $F$ enumerate the graph and its complement by applying
+the mask after the change of tape coordinates. More explicitly
+use
+\[
+   F(d,u',b',w,e_2)=(a,E(w',P(b',w)),d\oplus b'\oplus l_a(r),e_2)
+\]
+where $u'=(a,w')$, $r=E(w',P(b',w))$ and $|w|=k-1$.
+This also gives an ordinary hard family of $\DI_{\rm bal}$
+for that changed experiment under the two-class premise.
+Indeed when $P(b',w)=J(p_{b'},w)$, given two points $x_0,x_1$
+replace $P(b',w)$ in the formula for $F_0$ by $J(x_{b'},w)$
+to define $G$. If both have the named classes this enumerates
+$S_0$, and if both have the opposite classes it enumerates
+$S_1$. The \href[page=4]{classes.pdf}{two-point averaging argument}
+applies verbatim with the full description public, since the
+representatives and $F$ are fixed. In particular no release
+premise is needed in this example.
+
+\boxnote{The independent lower bound still missing in the actual
+experiment is on one clearly specified restriction of Disjoint
+Images. Its two possible witnesses have length $s-1$. Neither
+the promise-class inclusions nor the modified example establish
+that lower bound.}
+\end{document}
