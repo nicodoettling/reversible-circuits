@@ -1,9 +1,18 @@
-\section{Compact Circuits and Security Conventions}\label{sec:preliminaries}
+\section{Compact circuits and security conventions}\label{sec:preliminaries}
+
+A single NOT gate flips one specified bit on $n$ wires.
+Writing its action as a list of disjoint transpositions would take
+$2^{n-1}$ entries, one for each setting of the other bits.
+Writing down which bit to flip takes only $\lceil\log_2 n\rceil$
+bits. In this part we give algorithms the short description.
+Their time budget grows polynomially with the security parameter
+and the length of the description.
 
 \paragraph{Probability and computation.}
 The security parameter is $n\in\mathbb N$, supplied in unary as $1^n$.
 The notation $x\getsr S$ denotes a uniform choice from a finite set $S$.
-All logarithms are base two. A function $\nu:\mathbb N\to[0,1]$ is
+In Sections~\ref{sec:preliminaries}--\ref{sec:io}, $\log$ denotes
+the base-two logarithm. A function $\nu:\mathbb N\to[0,1]$ is
 \emph{negligible} if, for every positive polynomial $p$, we have
 $\nu(n)<1/p(n)$ for all sufficiently large $n$.
 Unless stated otherwise, adversaries are classical, uniform probabilistic
@@ -11,14 +20,32 @@ polynomial-time (PPT) algorithms. Polynomial time is measured in $n$ and the
 explicit input length. All schedule and description lengths are polynomial
 in $n$.
 
-Two distribution ensembles $(X_n)_n$ and $(Y_n)_n$ are
+An \emph{ensemble} gives one distribution for each value of $n$.
+A \emph{distinguisher} takes a sample and returns one bit.
+Two ensembles $(X_n)_n$ and $(Y_n)_n$ are
 \emph{computationally indistinguishable}, written $X_n\approx_c Y_n$, if every
 PPT distinguisher $D$ has negligible advantage
 \[
  \left|\Pr[D(1^n,X_n)=1]-\Pr[D(1^n,Y_n)=1]\right|.
 \]
-Section~\ref{sec:io} explicitly uses the stronger convention of polynomial-size
-nonuniform distinguishers for its obfuscation target.
+For the copy test in the introduction, these two probabilities
+are 1 and $1/3$. Thus the advantage is $2/3$, whereas the chance
+of guessing the branch correctly is $5/6$. In general, with
+equally likely branches and the better choice of which output
+means which branch, success is one half plus half the advantage.
+
+The stronger \emph{nonuniform} convention allows a different
+polynomial-size circuit for each $n$. There need be no efficient
+algorithm for finding these circuits. A value is \emph{hardwired}
+if it is fixed in the circuit before sampling begins.
+We specify when we use this
+convention, in particular for obfuscation in Section~\ref{sec:io}.
+
+We write $\oplus$ for exclusive OR (XOR), addition modulo two, applied bit
+by bit on strings. A sample from a finite range is exactly uniform
+unless a different rule is specified. We allow repeated trials for
+such samples in an ideal experiment. Section~\ref{sec:owf} explains the
+small error incurred when the implementation has a fixed time limit.
 
 \paragraph{Circuits and words.}
 Let $\cA_n$ be an ordered alphabet of reversible gates on $\bits^n$.
@@ -41,8 +68,18 @@ equal-length words differ.
 
 \section{The recovery experiment}\label{sec:model}
 
-We first define a family of experiments. The hardness assumption will apply
-only to the instantiation in Section~\ref{sec:candidate}.
+The observer receives an invertible program of rewrites and the
+final gate list. With no faults it can recover the initial list
+by reversing the instructions. A fault overwrites a gate between
+two instructions and can erase the information needed to undo
+the preceding step.
+
+Given a budget of $t$ faults, can the observer find \emph{any}
+allowed starting list and at most $t$ overwrites that reproduce
+the final list? A successful answer may differ from the history
+used to generate the instance. We define this task for a family
+of programs and state a hardness assumption only for the specific
+distribution in Section~\ref{sec:candidate}.
 
 \subsection{Sources and public programs}
 
@@ -51,14 +88,14 @@ A source description specifies a set $\cB_n\subseteq\cA_n^m$, a distribution
 $\mu_n$ over polynomial-length witnesses $z$, and a deterministic
 polynomial-time map $S_n$ with image $\cB_n$.
 The generator samples $z\leftarrow\mu_n$ and starts from $S_n(z)$.
-The source and program distributions must admit efficient sampling; their precise
-finite-range implementations are specified for the concrete candidate.
+We require efficient samplers for both the source and the program.
+Section~\ref{sec:candidate} gives the distributions for our candidate.
 Witness syntax must be efficiently checkable. Source recognition from a word
 is a separate requirement, used only where stated.
 
 \begin{definition}[Public rewrite program]
 A public rewrite program is a list $R=(\Phi_1,\ldots,\Phi_T)$.
-Each instruction is a total deterministic map
+Each instruction is a deterministic bijection
 $\Phi_s:\cA_n^m\to\cA_n^m$ with a polynomial-length description.
 It acts on a specified contiguous window of at most a fixed constant number
 of gates, leaves other positions unchanged, and satisfies
@@ -71,8 +108,9 @@ The distribution of programs is denoted by $\cP_n$.
 \end{definition}
 
 The public program contains every instruction and its random choices.
-It does not contain the intermediate words. Totality matters: a fault can
-produce a word outside the identity-circuit family.
+The intermediate words remain private. An instruction must work on
+\emph{every} word because a fault can change the computed permutation.
+It permutes descriptions, whereas a gate permutes bit strings.
 We write $\Phi_R=\Phi_T\circ\cdots\circ\Phi_1$ for clean execution.
 
 \subsection{Faults and execution}
@@ -80,9 +118,10 @@ We write $\Phi_R=\Phi_T\circ\cdots\circ\Phi_1$ for clean execution.
 \begin{definition}[Admissible fault pattern]
 The set of internal fault locations is
 \[
- \cD=[T-1]\times[m],\qquad L=|\cD|=(T-1)m,
+ \cD=[T-1]\times[m],\qquad L=|\cD|=(T-1)m.
 \]
-A fault pattern is a partial map $E:\cD\rightharpoonup\cA_n$.
+Here $[k]=\{1,\ldots,k\}$. A location $(s,i)$ names a time and
+a gate position. A fault pattern is a partial map $E:\cD\rightharpoonup\cA_n$.
 If $E(s,i)=g$, the gate at position $i$ is replaced by $g$ immediately after
 instruction $\Phi_s$.
 Its size $|E|$ is the number of marked locations.
@@ -104,10 +143,15 @@ Define the execution map by
 
 \subsection{Generation and verification}
 
-Fix $0\le t\le L$. Let $\cE_{n,t}$ be the following fault distribution:
+Fix $0\le t\le L$. To sample from the fault distribution $\cE_{n,t}$,
 choose a uniform $t$-element subset of $\cD$, then assign independent uniform
 gates to its marked locations. The source, program, and faults are independent.
-Generation and verification are specified as follows.
+The generator marks exactly $t$ locations, but the verifier
+accepts a replay with \emph{at most} $t$ marks. For instance,
+if the only fault writes the gate already there, the same source
+and no faults give a valid answer. The observer sees the public
+instance $I$ below. We keep the original witness $w$ only to
+describe how the instance was generated.
 
 \begin{center}
 \fbox{\begin{minipage}{0.91\linewidth}
@@ -148,10 +192,18 @@ This is an average-case search problem on valid instances.
 
 \section{A concrete candidate}\label{sec:candidate}
 
+We need a source for which we can verify a proposed starting word
+efficiently and a program whose instructions can be inverted
+efficiently. A computation followed by its inverse gives us the
+first property. Permuting short lists of gates within a fixed
+product gives us the second.
+
 \subsection{Gate alphabet and source}
 
-For $n\ge4$, use positive-control NOT, controlled-NOT, and two-control Toffoli
-gates. We call this the NCT alphabet. A gate is specified by a target wire
+For $n\ge4$, use NOT, controlled-NOT and Toffoli gates, collectively
+called NCT. Each flips one target bit when all its controls are one
+(\emph{positive controls}). The three types have zero, one and two
+controls respectively. A gate is specified by a target wire
 $q\in\{0,\ldots,n-1\}$ and a control set
 $K\subseteq\{0,\ldots,n-1\}\setminus\{q\}$ of size at most two.
 On input $x\in\bits^n$, it replaces
@@ -159,7 +211,8 @@ On input $x\in\bits^n$, it replaces
  x_q\quad\text{by}\quad x_q\oplus\prod_{j\in K}x_j
 \]
 and leaves all other bits unchanged. The empty product is one.
-Every such gate is an involution, and
+Applying the gate twice restores every bit, so each gate is an
+involution. The alphabet size is
 \[
  d=n+n(n-1)+n\binom{n-1}{2}=\frac{n^3-n^2+2n}{2}.
 \]
@@ -177,10 +230,19 @@ The source witness is $C\getsr\cA_n^h$, and
  S_n(C)=C\,\rev(C),\qquad
  \cB_n=\{C\,\rev(C):C\in\cA_n^h\}.
 \]
-Every source evaluates to identity. Membership in $\cB_n$ is checked by
-comparing mirrored positions; a witness is its first half.
+For example, the pattern for a three-gate half is
+$(a,b,c,c,b,a)$. The two central gates cancel, then the two
+copies of $b$, then the two copies of $a$. The same cancellation
+proves that every source evaluates to identity. To check source
+membership we just compare mirrored positions. The first half
+gives a witness.
 
 \subsection{Public cyclic-rank rewrites}
+
+A public instruction has to be reversible even when the observer
+knows its random choices. We sort all legal replacements, find the
+current block in the list and move a specified number of places,
+wrapping around at the end of this sorted list.
 
 \begin{definition}[Same-product block set]
 For a block $u\in\cA_n^r$, define
@@ -196,7 +258,7 @@ Let
 \begin{equation}\label{eq:offset}
  b=n+\lceil\log T\rceil+\lceil\log(d^5)\rceil+40.
 \end{equation}
-Sample each of the $T$ instructions independently:
+Use the following rule independently for each of the $T$ instructions.
 \begin{enumerate}
 \item With probability $1/2$, choose a holding step.
 \item Otherwise, choose $r\getsr\{2,3,4,5\}$,
@@ -207,9 +269,9 @@ Sample each of the $T$ instructions independently:
 Windows do not wrap around the end of the word.
 The public instruction records $(i,r,a)$, or a holding marker.
 We use this exact finite-offset distribution. We do not replace it by an
-exact uniform draw from the same-product set.
+exact uniform sample from the same-product set.
 
-\begin{lemma}[Efficient invertibility; proved]\label{lem:efficient}
+\begin{lemma}[Efficient invertibility, proved]\label{lem:efficient}
 Each instruction is a product-preserving bijection on $\cA_n^m$.
 Both directions are computable in time polynomial in $n$ and $m$.
 \end{lemma}
@@ -226,12 +288,12 @@ Enumeration, rank computation, and inversion therefore take polynomial time.
 
 This is an asymptotic efficiency statement with a large constant.
 The finite experimental implementation uses full $2^n$-entry permutation
-tables; that implementation is not the asymptotic algorithm in the lemma.
+tables. The lemma only enumerates assignments on the wires used.
 Also, invertibility of individual gates does not imply invertibility of a
 rewrite on their descriptions. The cyclic-rank rule supplies this property
 explicitly.
 
-\begin{assumption}[Interleaved-fault recovery; conjectured]\label{ass:recovery}
+\begin{assumption}[Interleaved-fault recovery, conjectured]\label{ass:recovery}
 For the generator of Section~\ref{sec:model}, instantiated exactly as in this
 section and with the fault distribution $\cE_{n,t}$, every PPT adversary $A$ has
 negligible recovery advantage $\Adv^{\mathrm{rec}}_A(n)$.
@@ -243,7 +305,13 @@ budgets. The next section rules out several broader formulations.
 
 \section{Unconditional recovery algorithms}\label{sec:attacks}
 
-\begin{theorem}[Enumeration at bounded fault count; proved]\label{thm:enumeration}
+With no faults there is just one possible starting list.
+Run the public program backwards and check whether the two
+halves of the list mirror each other. A fault interrupts the
+backward computation because overwriting a gate loses its old
+value. The next bound counts the choices needed to resume it.
+
+\begin{theorem}[Enumeration at bounded fault count, proved]\label{thm:enumeration}
 Consider the model of Section~\ref{sec:model}. Suppose membership in $\cB_n$
 and extraction of a source witness are polynomial-time computable.
 Recovery, or certification that no witness exists, takes time at most
@@ -270,11 +338,11 @@ $\sum_{j\le t}\binom{L}{j}d^j$ branches, each with polynomial cost.
 \end{proof}
 
 The theorem refutes constant-budget hardness in this model.
-Its exponent depends on $t$; it does not give a running time
-$f(t)\poly(n,m,T)$ with an exponent independent of $t$.
+The exponent depends on $t$. A bound of the form
+$f(t)\poly(n,m,T)$ would require an exponent independent of $t$.
 For $t=0$, recovery is simply $\Phi_R^{-1}(Y)$ followed by source recognition.
 
-\begin{proposition}[Coordinate-permutation programs; proved]\label{prop:commuting}
+\begin{proposition}[Coordinate-permutation programs, proved]\label{prop:commuting}
 Suppose the alphabet consists of commuting involutions, $m$ is even,
 and $\cB_n=\{C\rev(C):C\in\cA_n^{m/2}\}$.
 Suppose each public instruction permutes word positions.
@@ -305,7 +373,7 @@ the nonlinear candidate of Section~\ref{sec:candidate}.
 
 \subsection{Why internal faults differ from terminal edits}
 
-\begin{proposition}[Transport of a fault; proved]\label{prop:transport}
+\begin{proposition}[Transport of a fault, proved]\label{prop:transport}
 Let $\Psi_s=\Phi_T\circ\cdots\circ\Phi_{s+1}$.
 A fault map $F$ applied after $\Phi_s$ has endpoint action
 \[
@@ -319,7 +387,7 @@ Insert $\Psi_s^{-1}\circ\Psi_s$ between $F$ and the clean suffix.
 The multiple-layer formula follows by repeating this identity in time order.
 \end{proof}
 
-\begin{proposition}[Separation from terminal replacements; proved]
+\begin{proposition}[Separation from terminal replacements, proved]
 There is a local cyclic-rank program for which one internal replacement
 reaches a word at Hamming distance three from every clean source endpoint.
 \end{proposition}
@@ -368,11 +436,19 @@ Empty source families and budgets $t>L$ are excluded from generation.
 
 \section{Counting valid endpoints}\label{sec:counting}
 
-For a fixed program $R$ and source set $\cB$, let
+Enumeration counts candidate histories. Several histories may
+lead to the same final circuit, so we also count the distinct
+outputs they can explain. For a fixed program $R$ and source set $\cB$, let
 $\Reach_t(R,\cB)$ be the set of endpoints that admit a source in $\cB$ and
 at most $t$ admissible replacements.
 
-\begin{theorem}[Endpoint-volume bound; proved]\label{thm:volume}
+For scale, if we fix the source and allow just one replacement,
+we get the clean endpoint and at most $L(d-1)$ others. We choose
+when and where to write and one of the $d-1$ symbols different
+from the current one. Two choices may give the same output, so
+this count is an upper bound.
+
+\begin{theorem}[Endpoint-volume bound, proved]\label{thm:volume}
 For any deterministic program on $d$-symbol words of length $m$,
 \[
  \frac{|\Reach_t(R,\cB)|}{d^m}
@@ -391,7 +467,7 @@ Sum over $j\le t$ and over sources. Different histories may share endpoints,
 which only decreases the number of reachable words.
 \end{proof}
 
-\begin{corollary}[The candidate has sparse valid endpoints; proved]\label{cor:sparse}
+\begin{corollary}[The candidate has sparse valid endpoints, proved]\label{cor:sparse}
 For the schedule in~\eqref{eq:schedule}, every public program $R$ satisfies
 \[
  \Pr_{U\getsr\cA_n^m}[U\in\Reach_t(R,\cB_n)]
@@ -411,10 +487,12 @@ Consequently, $L/d^7\le2^{17}n^{-15}$.
 Taking logarithms of the displayed bound proves negligibility.
 \end{proof}
 
-Scarcity of valid endpoints is not a hardness argument.
-It does permit the following conditional implication.
+Almost every uniform word therefore lies outside the set of valid
+endpoints. Counting that set tells us little about the cost of
+recognizing membership. It does give one direction of a reduction
+between the decision and search questions.
 
-\begin{proposition}[A stronger decision premise; conditional]\label{prop:decision}
+\begin{proposition}[A stronger decision premise, conditional]\label{prop:decision}
 Let $(R,Y)$ have the candidate generator distribution.
 Let $R$ have the same marginal in $(R,U)$, with $U\getsr\cA_n^m$
 independent of $R$.
@@ -428,10 +506,20 @@ Corollary~\ref{cor:sparse}. A nonnegligible recovery advantage would therefore
 distinguish the ensembles.
 \end{proof}
 
-The decision premise is an additional unvalidated assumption.
+The decision premise is a separate open assumption.
 We do not infer it from recovery hardness.
 
 \section{A conditional one-way function}\label{sec:owf}
+
+Imagine recording all the random bits of a generator on a tape.
+The function sends this tape to the public instance. Several tapes
+may give the same output. Inverting the function means finding
+\emph{any} such tape. This is enough because the verifier accepts
+any history that replays correctly. In particular, if two tapes
+produce the same public program and the same final list, either
+tape supplies a valid witness even when they start with different
+circuits. The only implementation issue is how to fit the random
+samples on a tape of fixed length.
 
 \begin{definition}[One-way function family]
 An efficiently computable family
@@ -444,22 +532,22 @@ $\ell,q$, is one-way if every PPT algorithm $A$ satisfies
 An output of $A$ outside the input domain counts as failure.
 \end{definition}
 
-\begin{theorem}[Recovery implies one-wayness; conditional]\label{thm:owf}
+\begin{theorem}[Recovery implies one-wayness, conditional]\label{thm:owf}
 If Assumption~\ref{ass:recovery} holds, then one-way functions exist.
 \end{theorem}
 \begin{proof}
 We implement generation using a fixed polynomial-length uniform tape $\rho$.
-Finite-range draws require care because their range sizes need not be powers
-of two. For a draw from $\{0,\ldots,a-1\}$, sample
-$\lceil\log a\rceil$ bits and reject values at least $a$.
+A finite range need not have size a power of two. To sample uniformly
+from $\{0,\ldots,a-1\}$, read $\lceil\log a\rceil$ bits and reject
+values at least $a$.
 Each attempt succeeds with probability at least $1/2$.
 
-Let $J(n)$ be a polynomial bound on the number of range draws.
+Let $J(n)$ be a polynomial bound on the number of such samples.
 Sampling distinct locations can use a partial random permutation of $\cD$,
 so such a bound exists. Reserve
-$k=n+\lceil\log J(n)\rceil+40$ attempts for each draw.
+$k=n+\lceil\log J(n)\rceil+40$ attempts for each sample.
 Reserve unused fields as well, so the tape length is fixed.
-If any draw exhausts its attempts, output $(0,\rho)$.
+If any sample exhausts its attempts, output $(0,\rho)$.
 Otherwise output $(1,R,Y)$.
 Use fixed-width encodings and pad both branches to a common output length.
 This defines a total polynomial-time function $f_n$.
@@ -475,10 +563,10 @@ assigned to an event. Conditioning on global completion is not needed.
 Every preimage of a successful output $(1,R,Y)$ specifies a source and exactly
 $t$ marked faults that replay to $Y$. It therefore yields an accepted recovery
 witness. Given an ideal recovery instance, run an inverter on its tagged,
-padded encoding; decode its proposed tape and replay the resulting witness.
+padded encoding. Decode its proposed tape and replay the resulting witness.
 If the inverter succeeds with probability $\epsilon(n)$, this recovery
 algorithm succeeds with probability at least $\epsilon(n)-2\cdot2^{-n-40}$.
-The first loss covers easily inverted failure outputs; the second covers
+The first loss covers easily inverted failure outputs. The second covers
 the distribution change. Assumption~\ref{ass:recovery} forces this probability,
 and therefore $\epsilon(n)$, to be negligible.
 \end{proof}
@@ -493,12 +581,14 @@ The proof above supplies no public-key encryption or obfuscation construction.
 
 \section{A linear benchmark}\label{sec:linear}
 
-This section defines a different model that isolates the decoding constraint.
-Words are vectors in $\Ftwo^m$, the source set is $\ker H_0$ for a public
-binary matrix $H_0$, and instruction $s$ is an invertible linear map $M_s$.
-Faults flip selected bits at internal locations.
-Let $e\in\Ftwo^L$ indicate these locations; its Hamming weight $\wt(e)$ is
-the number of flips. Write $u_i$ for the $i$th standard basis vector in
+For comparison, replace each gate symbol by a bit and restrict the
+program to linear maps. Arithmetic is in the two-element field
+$\Ftwo$, where addition is XOR. Words are column vectors in $\Ftwo^m$.
+A public matrix $H_0$ specifies parity checks on the source. Its
+kernel $\ker H_0=\{X:H_0X=0\}$ is the set of allowed starts.
+Instruction $s$ applies an invertible matrix $M_s$. Faults flip
+selected bits at internal locations. Their indicator vector is
+$e\in\Ftwo^L$, and its Hamming weight $\wt(e)$ counts the flips. Write $u_i$ for the $i$th standard basis vector in
 $\Ftwo^m$ and set
 \[
  M=M_T\cdots M_1,\qquad H=H_0M^{-1},\qquad
@@ -506,7 +596,13 @@ $\Ftwo^m$ and set
 \]
 Let $A_R$ be the matrix whose column at location $(s,i)$ is $Hv_{s,i}$.
 
-\begin{proposition}[Structured syndrome equation; proved]\label{prop:linear}
+The vector $v_{s,i}$ is the contribution of one flip to the final
+word. To see the order of the factors, a flip just before the
+last instruction contributes $M_Tu_i$. A flip one step earlier
+first passes through $M_{T-1}$ and contributes $M_TM_{T-1}u_i$. The \emph{syndrome} $HY$ lists the parity checks that fail
+after undoing the clean program. It depends only on the flips.
+
+\begin{proposition}[Structured syndrome equation, proved]\label{prop:linear}
 An endpoint $Y$ has a valid source and at most $t$ bit-flip faults if and
 only if there is $e\in\Ftwo^L$ with
 \[

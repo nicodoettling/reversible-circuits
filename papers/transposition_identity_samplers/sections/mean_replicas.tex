@@ -1,13 +1,17 @@
 \section{A reversible walk at any prescribed mean with bounded step cost}
 \label{sec:mean-replicas}
 
-The preceding obstruction counts changed gates. If a word can be
-displayed by a pointer to a maintained buffer, a step with small
-computational cost can still change many displayed gates.
-Here we give such a walk with full length support, without
-calling a general bridge sampler in any step. The stationary
-distribution is uniform conditional on length. It is a different
-length law from (LR.11).
+At a sufficiently long fixed length, Theorem~\ref{thm:cut-preparation}
+lets us maintain a uniform word by editing adjacent pairs. Can we
+use this fact even when the desired \emph{mean} length lies inside
+the slow range of Section~\ref{sec:length-edits}?
+
+We keep three words in memory and display one by a pointer.
+Switching the pointer costs little work even when many displayed
+gates change. A small additional random process
+chooses which word to display. This gives positive probability to
+every even length up to a cap and makes words uniform conditional
+on their length. The length probabilities differ from \eqref{eq:LR.11}.
 
 \begin{theorem}[A bounded-work walk for every mean]
 \label{thm:mean-replicas}
@@ -16,11 +20,11 @@ Use any even
 \[
  V\ge\max(32768N\lceil\log_2(N+1)\rceil,2\mu)
 \]
-and any even $0\le a<\mu$ for which the uniform length-$a$ law
+and any even $0\le a<\mu$ for which the uniform length-$a$ distribution
 has a reversible polynomially mixing bounded-work implementation.
 The choices $a=0,2$ whenever allowed suffice for existence, and
 Lemma~\ref{lem:rank-clock} below also allows every even $a\le S$
-in (LR.10).
+in \eqref{eq:LR.10}.
 There is a half-lazy reversible walk on auxiliary states whose
 stationary displayed word $W$ satisfies
 \[
@@ -36,6 +40,12 @@ in $N$. The empty word handles $\mu=0$ separately.
 \end{theorem}
 
 \paragraph{Choice of display.}
+Why can we prescribe a mean without computing the mean of the
+variable-length buffer? Suppose that buffer holds $r$ gates.
+Half the time we show it. The other half we want to show
+$r'=V-r$ gates on average. We can do so with just two choices,
+the full buffer of length $V$ and the empty word. This gives
+mean $V/2$ for every $r$. We now adjust that mean to $\mu$.
 Maintain three independent coordinates with uniform stationary
 outputs at length $a$, at length $V$, and on $\mathcal U_V$.
 Call these words $X,Y,Z$, and write $r=|Z|$. Keep independent
@@ -56,18 +66,23 @@ In the third case the conditional mean given $r$ is
 $r/2+(1-r/V)V/2=V/2$. Consequently the mean with the flag on is
 $(V+a)/2$, and the overall mean is $\mu$. Every selection uses
 only lengths and independent registers, so the conditional word
-law is uniform, even if several branches can give the same length.
+distribution is uniform, even if several branches can give the same length.
 The branch displaying $Z$ has probability $(\mu-a)/V>0$.
-This also gives the length law explicitly as a mixture of the
+This also gives the length distribution explicitly as a mixture of the
 uniform union with point masses at $0,a,V$.
 
 \begin{proof}[Proof of Theorem~\ref{thm:mean-replicas}]
 Use the fixed-length dyadic pair kernel at $V$ and the stack walk
 at cap $V$ from Section~\ref{sec:length-edits}. Both have polynomial
-inverse gap by (LE.1) and (CP.1), with $N=2$ handled separately.
+inverse gap by \eqref{eq:LE.1} and \eqref{eq:CP.1}, with $N=2$ handled separately.
 Use the given chain at $a$, the singleton at zero or the dyadic
 pair walk at two. For $I,J$ use uniform binary proposals holding
 on excess. Refresh $B$ by a fair bit.
+
+The flag requires care. Its exact probability may have a very
+long binary description, while a step can inspect only a few
+bits. We realize it as the color of a position in a short list
+with known stationary weights.
 
 For $q=p/h$ in lowest terms, make one entry of weight $2^i$
 for every set bit $i$ of $p$ and of $h-p$, colored on or off
@@ -77,6 +92,7 @@ all of its color.
 Sort by increasing weight. There are $l=O(1+\log h)$ entries,
 adjacent weights have ratio one or two, and the total on weight
 is $p$ out of $h$.
+
 Walk on these entries by moving right with probability $1/4$,
 left with probability $1/4$ for equal weights and $1/8$ for
 a smaller left weight, and otherwise holding. Missing directions
@@ -92,7 +108,8 @@ entry color need be accessed at each step. The work is
 $O(\log(l+1))$ bits even for a long rational.
 
 Hold with probability $1/2$ and otherwise select uniformly among
-the seven coordinates and one further hold. The product law is
+eight choices, the three words, $I,J$, the bit $B$, the flag
+and one further hold. The product distribution is
 reversible. By conditioning on all but one coordinate in the
 independent-coordinate variance inequality, the gap is at least
 the least nontrivial coordinate gap divided by 16. The log inverse
@@ -110,15 +127,20 @@ The flag is off with probability $1-q$, and
               \mathbb E\big|\,|W|-\mu\,\big|
                   \le (\mu-a)+qV .
 \]
-For $\mu\sim c_* F_N$ take the largest even $a\le S$ strictly
-below $\mu$. Then $a\sim\mu$, giving mean absolute deviation
+For $\mu=(c_*+o(1))F_N$ take the largest even $a\le S$ strictly
+below $\mu$. Then $a=(1+o(1))\mu$, giving mean absolute deviation
 $o(\mu)$. At linear means and $V$ of order $N\log N$, using
 $a\le S$ gives $q=\Theta(1/\log N)$. Most outputs then have
-the shorter length. There is no efficient recovery of a given
-intermediate length from full support alone. Accessing all the
+the shorter length. Positive probability alone gives no efficient way to sample a
+specified intermediate length. Accessing all the
 gates of a displayed word still takes linear output time.
 
 \subsection{Reversible implementation of a sparse refresh}
+
+A valid index decodes to a word. We would like to try a fresh
+index while continuing to display the old one. A \emph{clock}
+records how many instructions of the decoding procedure have
+been carried out. Moving the clock back undoes one instruction.
 
 \begin{lemma}[Clock for a partially valid index set]
 \label{lem:rank-clock}
@@ -132,7 +154,7 @@ logarithmic bit work per step on polynomially addressed memory.
 \begin{proof}
 The abstract states are $(x,y,t)$ with $x$ a valid index, $y$
 any index and $0\le t\le T$ a clock. Use uniform measure on this
-product. For $b'=0$ the displayed law is trivial. For positive
+product. For $b'=0$ the displayed distribution is trivial. For positive
 $b'$, hold with probability $1/2$. Give each direction of one
 clock step probability $1/8$, holding on excess. With probability
 $1/8$ at $t=0$ propose to flip a uniform bit of $y$ with dyadic
@@ -143,9 +165,14 @@ For a function $f$ let $f_0(x,y)=f(x,y,0)$ and $g(x)=\mathbb E_y f_0(x,y)$.
 Writing $\mathcal E$ for the form of the lifted chain,
 \[
   \mathbb E(f-f_0)^2\le C(T+1)^2\mathcal E,\qquad
-  \mathbb E(f_0-g)^2\le C b'(T+1)\mathcal E
+  \mathbb E(f_0-g)^2\le C b'(T+1)\mathcal E.
 \]
-by clock paths and the cube inequality at zero. For independent
+For the first bound, telescope from $0$ to $t$ and use
+Cauchy--Schwarz. For the second, apply the independent-coordinate
+variance bound of Section~\ref{subsec:estimates} to the bits of
+$y$. Conditional variance in one fair bit is one quarter of
+the squared difference between its two settings. Choosing that
+bit costs a factor $O(b')$ and requiring clock zero costs $T+1$. For independent
 valid $x,y$ bound $(g(x)-g(y))^2$ along
 \[
        g(x),\ f_0(x,y),\ f(x,y,T),\ f(y,x,T),\
@@ -165,6 +192,7 @@ can be built by unrolling the bounded computation, including a
 polynomial scan for any data-dependent addresses. Compute each gate
 into a new bit by exclusive-or, copy the results into the candidate
 output, and reverse the gate computations to clear the scratch.
+
 Let $T$ count these elementary operations. Intermediate states
 are precisely the partial computations on the stored indices.
 A reverse clock step undoes one operation. At $T$ both valid
@@ -175,6 +203,6 @@ and clock arithmetic have logarithmic bit length. A starting valid
 index can be obtained for the code in Section~\ref{sec:length-refresh}
 by using the component description of a repeated fixed gate
 (one component on two labels) or the empty description.
-For $a\le S$ (LR.3) gives $p\ge1/4$. The proof uses a change of
+For $a\le S$ \eqref{eq:LR.3} gives $p\ge1/4$. The proof uses a change of
 display, with no bound on changed gate positions.
 \end{proof}

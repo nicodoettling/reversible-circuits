@@ -1,16 +1,28 @@
 % Convert spreading into many statistically hidden bits.
-\subsection{How many bits can be made jointly uniform?}
+\subsection{Extracting nearly uniform bits from the final word}
 \label{subsec:sr-extract}
 
-There is a way to turn the likelihood estimate into a positive
-hiding result. We can choose coordinates in which almost all
-of the information specifying an order within its record is
+The last example singled out one parity of many choices.
+The likelihood estimate gives a stronger conclusion when we
+can choose which bits to keep. In suitable coordinates
+almost all the bits specifying an order within its record are
 jointly close to fresh uniform bits. The map uses only the
 terminal word. The choice of coordinates matters, and a short
 part of the order information is excluded from the guarantee.
 
+Here $B(Y)$ names a string of bits. The unadorned letter B in
+Assumption B continues to name the hiding statement.
+The record $C(Y)$ leaves a choice among many possible orders.
+We need $q(C)$ bits to index that choice, split into $l(C)$ bits
+we can replace and a remainder $D$ we must keep for decoding.
+The distinction is important. If $B$ were a fair bit and
+$D$ a copy of it, $B$ alone would be perfectly uniform, while
+revealing $D$ would determine it. In the comparison below the
+observer sees the record and the selected bits but does not
+receive the remainder.
+
 Use $C(Y)$ from Lemma~\ref{lem:sr-order-cost}, with either
-$4\le b\le n$ and the dyadic order groups, or $b=4$ and the
+$4\le b\le n$ and the groups obtained by repeated bisection, or $b=4$ and the
 four-slot products. For a record $c$ put
 \[
  q(c)=\left\lceil\log_2|\{y:C(y)=c\}|\right\rceil,\qquad
@@ -24,7 +36,7 @@ computable in polynomial time in $n$ such that
   |B|=l(C),\quad |D|=q(C)-l(C),
 \]
 with efficient inverse on the image. Let $X$ be iid,
-let $P$ be any fixed program and draw $Y$ after
+let $P$ be any fixed program and sample $Y$ after
 $M^2\le t\le T$ ordinary attempts from $PX$. Then
 \begin{equation}\label{eq:sr-extract}
  \left\|\mathcal L(X,C(Y),B(Y))-
@@ -49,8 +61,14 @@ An observer of $B$ and $D$ together could detect a relation
 between them that is invisible in $B$ alone.
 
 \paragraph{A short-seed calculation.}
-We include the details of the extractor used here. The method is
-Trevisan's bit-by-bit construction with weak designs as in
+An \emph{extractor} uses a short uniform random string, the
+\emph{seed}, to convert a source with no large point masses into
+bits close to uniform. Here we also reveal the seed and require
+the output to remain close to uniform in the joint distribution.
+We first extract one bit. We reuse parts of the seed for subsequent
+bits, limiting the overlap so that earlier outputs disclose little
+about the next one. This is Trevisan's construction with overlapping
+sets of seed positions (weak designs) as in
 \href{https://people.seas.harvard.edu/~salil/research/trev-abs.html}
 {Raz, Reingold and Vadhan, \emph{Extracting all the Randomness
 and Reducing the Error in Trevisan's Extractors}}.
@@ -64,7 +82,7 @@ specified by $O(r^2\log(2l))$ seed bits, in time polynomial
 in $q,r$. For each seed it can be extended to an invertible
 binary transformation. For any input distribution with point
 probabilities at most $2^{-l-2r}$ and an independent uniform
-seed, the joint law of the seed and output differs from the
+seed, the joint distribution of the seed and output differs from the
 seed and $l$ fresh uniform bits by at most $2^{-\Omega(r)}$
 in total variation.
 \end{lemma}
@@ -75,19 +93,26 @@ $P_x$ over $\mathbb F_{2^r}$. On a seed of two field elements
 $a,b$ output the binary inner product of $b$ with $P_x(a)$
 in a fixed basis. Everything is linear in $x$. Arithmetic can
 be constructed by repeated quadratic extensions. In a field
-of size $2^h$ choose a basis element with absolute trace one.
-One exists since $\sum_{i<h}z^{2^i}$ is a nonzero polynomial
-of degree less than the field size, is binary-valued and is
-linear over the binary field. Adjoin a root of $z^2+z+c$
+of size $2^h$ define the absolute trace by
+$\operatorname{Tr}(z)=\sum_{i=0}^{h-1}z^{2^i}$.
+Squaring permutes the terms since $z^{2^h}=z$, so the sum
+equals its square and is either zero or one. Repeated squaring
+is linear over the binary field. This trace is a nonzero
+polynomial of degree below the field size, so some field
+element has trace one. By linearity some basis element does too. Adjoin a root of $z^2+z+c$
 for that element $c$. The trace of $z^2+z$ is zero, so the
 quadratic is irreducible. This procedure and arithmetic in
 the resulting tower cost polynomial time in $r$.
 
-For a source with largest atom at most $2^{-r}$,
-the mean squared sign bias over $a,b$ is at most
+For a source with largest point mass at most $2^{-r}$,
+write the sign of output bit $B$ as $(-1)^B$. Its bias at fixed
+$a,b$ is the expectation of this sign over the source. The mean
+squared bias over $a,b$ is at most
 $(1+\lceil q/r\rceil)2^{-r}$. Indeed take two independent
 inputs. Averaging over $b$ tests equality of the evaluations
-at $a$. The inputs agree with probability at most $2^{-r}$,
+at $a$. If their difference is nonzero, a coordinate with a one
+pairs each choice of $b$ with another giving the opposite sign.
+The inputs agree with probability at most $2^{-r}$,
 and otherwise the root bound applies to their difference.
 Cauchy--Schwarz gives a one-bit joint distance from uniform
 at most half the square root of the displayed bound.
@@ -113,13 +138,14 @@ This uses polynomial time and $O(\log(2l))$ pools.
 Output the one-bit map on the $l$ indicated subseeds.
 Compare successive hybrids with the preceding outputs real
 and the following outputs fresh. Fix seed bits outside $S_i$.
-The tables of all preceding outputs as functions of the
-remaining seed bits require in total at most $l$ bits of
-advice about the input. Conditional on the tables the
+Output $j<i$ then depends on only $|S_i\cap S_j|$ of the remaining
+seed bits. Its full truth table therefore takes $2^{|S_i\cap S_j|}$
+bits. By construction the tables for all preceding outputs take
+at most $l$ bits of advice about the input. Conditional on the tables the
 remaining bits of seed are still uniform and independent
 of the source. Except on probability at most $2^{-r}$,
 the table value has mass at least $2^{-l-r}$, by counting.
-Thus the conditional source has largest atom at most $2^{-r}$.
+Thus the conditional source has largest point mass at most $2^{-r}$.
 Apply the one-bit result, compute the preceding outputs from
 the tables and seed, and sum over $i$. This proves the
 distance bound before imposing full rank.
@@ -146,8 +172,8 @@ of the sampled representative given $V,C$ is at most
 \]
 Except on mass $6e^{-r}$ of the conditioning variables,
 the surviving probability is at least half. Restrict each
-such conditional law to its surviving representatives
-and normalize. If $l>0$, the new largest atom is at most
+such conditional distribution to its surviving representatives
+and normalize. If $l>0$, the new largest point mass is at most
 $2^{-l-2r}$ eventually, since the logarithmic loss is
 $o(b^2 n^\epsilon)$. The average cost in total variation
 of the discards and exceptional conditions is at most
@@ -170,7 +196,7 @@ any profiles coincide is at most $n^2 e^{-\Omega(M/n)}$.
 With distinct profiles sort them and use the ranks as the
 normalized wire names for \emph{both} words. Conditional on
 the normalized pair the permutation back to the original
-names is uniform, since the joint law is invariant under
+names is uniform, since the joint distribution is invariant under
 simultaneous relabeling and the naming is equivariant.
 In particular, given the normalized initial word and
 record, this permutation is independent of the normalized
@@ -214,7 +240,7 @@ The same holds for efficient tests. By
 Theorem~\ref{thm:sr-erasure} security with $C,B$ public is
 equivalent to B in those regimes. The statistical assertion
 about $B$ alone given the record does not compare the two
-laws of the record. It is that latter comparison which
+distributions of the record. It is that latter comparison which
 still needs a computational argument.
 
 
@@ -242,7 +268,7 @@ and every $\tau\le t\le T$,
               -\operatorname{Unif}(\{0,1\}^l)\right\|_{\rm TV}
        \le e^{-\Omega(p)} .
 \]
-Here the law in the display is over new ordinary attempts.
+Here the distribution in the display is over new ordinary attempts.
 The good event works even for $W$ and $t$ selected after
 seeing the function and pads. No equivalence or connectivity
 promise between different $W$ is required.

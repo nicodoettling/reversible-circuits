@@ -2,9 +2,11 @@
 
 # Research Project Map
 
-Documentary consolidation: 2026-12-27 (Europe/Berlin).
+Documentary consolidation: 2027-01-01 (Europe/Berlin).
 
 **Question:** Can we sample an ordered list of transpositions with product identity, nearly uniformly over all such lists of the prescribed length, in time polynomial in permutation degree N and output length m? Any algorithm is allowed; fast mixing of a particular walk is a separate goal.
+
+**Manuscript guide (2027-01-01).** Start with the [introduction](papers/transposition_identity_samplers/main.pdf), the [reading guide](papers/transposition_identity_samplers/README.md) or the [worked examples and checks](experiments/20270101-elementary-proof-checks/report.md). The [editorial review](notes/20270101-manuscript-review/report.md) identifies the alternative proofs and their limits. Earlier verdicts apply to the versions identified in their own records. The new derivations await independent review. Read the dated entries below in context. Sections 21 and 28 now give polynomial mixing at quadratic length and at lengths above a specified large multiple of N log N, respectively. The smaller base interval in Sections 13 and 14 remains open. The [equation index](notes/20270101-manuscript-review/report.md#equation-index) matches older formula identifiers in these records to the current section numbers.
 
 **Current answer (2026-12-17).** The [Section 36 author proof](experiments/20261216-224903-all-length/proof.pdf) gives exact uniform identity words for every even length in expected bit time polynomial in m and log N. A reversible lift mixes in polynomially many steps from every consistent state. Each step uses constant local tape work and can replace the whole display. An observable stopping rule gives an exact word in fewer than eight clock passages on average. [Sampler and finite checks](experiments/20261216-224903-all-length/report.md) · [integration and review status](notes/project-map/integration-2026-12-17-all-length.md). Independent proof review is outstanding.
 
@@ -166,7 +168,7 @@ Documentary consolidation: 2026-12-27 (Europe/Berlin).
 - Broad polynomial local statistical overlap for canonical compact circuits would imply NP=coNP. Computational hiding remains open; exact frozen raw pairs are repaired by square padding, and canonical finite tests retain short-time leakage. [ALT-COMPACT-OVERLAP-BARRIER](notes/project-map/OBSTRUCTIONS.md#alt-compact-overlap-barrier)
 - [Section 53](papers/transposition_identity_samplers/sections/stationary_rewrites.tex) reduces chosen edits with public padding to assumption B. Its Boolean iO consequence is conditional. The separate compact simulation preserves the finite logical law. [Review scope](notes/project-map/integration-2026-12-19-stationary-rewrites.md). [ALT-STATIONARY-B](notes/project-map/RESULTS.md#alt-stationary-b)
 - [Sections 53.11–53.13](papers/transposition_identity_samplers/sections/stationary_evidence.tex) give an equivalent three-snapshot game and a sufficient average-case circuit equivalence premise for B. The converse already uses B. [Review scope](notes/project-map/integration-2026-12-21-stationary-evidence.md). [ALT-STATIONARY-EQUIVALENCE](notes/project-map/RESULTS.md#alt-stationary-equivalence)
-- [Sections 53.14–53.17](papers/transposition_identity_samplers/sections/stationary_order.tex) reduce B to a worst-case program lower bound. [Question 53.34](papers/transposition_identity_samplers/main.pdf#page=227) asks for a transfer from short paths versus disagreement. [Guide](experiments/20261224-112407-canonical-step-complexity/guide.pdf) · [Review scope](notes/project-map/integration-2026-12-24-stationary-order.md). [ALT-STATIONARY-ORDER](notes/project-map/RESULTS.md#alt-stationary-order)
+- [Sections 53.14–53.17](papers/transposition_identity_samplers/sections/stationary_order.tex) reduce B to a worst-case program lower bound. [Question 53.34](papers/transposition_identity_samplers/main.pdf#page=266) asks for a transfer from short paths versus disagreement. [Guide](experiments/20261224-112407-canonical-step-complexity/guide.pdf) · [Review scope](notes/project-map/integration-2026-12-24-stationary-order.md). [ALT-STATIONARY-ORDER](notes/project-map/RESULTS.md#alt-stationary-order)
 
 ## Read Next
 

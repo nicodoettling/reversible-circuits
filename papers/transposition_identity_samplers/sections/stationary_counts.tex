@@ -5,8 +5,12 @@
 A word can have many orders even if a single unordered
 multiset of gates accounts for all the probability. We now
 measure how much of the spreading survives after \emph{all}
-order is forgotten. We also exhibit many bits visible on the
-wires whose joint law is nearly uniform even when the gate
+order is forgotten. For instance, $aabb$ and $abab$ give the
+same counts, two copies each of $a$ and $b$. Reordering them
+in any way leaves those counts fixed. In contrast, replacing
+$aa$ by $cc$ preserves the product for involutions and changes
+two counts by two. We also exhibit many bits visible on the
+wires whose joint distribution is nearly uniform even when the gate
 counts are given. For these results the number of ordinary
 attempts can be as small as $O(wn^2)$ with a sufficiently
 large constant.
@@ -18,7 +22,9 @@ In either arm of B we can take $Z=(X,I)$ and $V$ the actual
 input to the ordinary attempts. We can also take $Z=X$ and
 $V=PX$ for any fixed program. Write $N_g$ for the number of
 occurrences of gate $g$ in $Y$, and $N=(N_g)_g$ for the
-whole vector.
+whole vector, also called the \emph{histogram}. The subscript $g$
+specifies a particular gate including both controls and its target.
+Counts by target alone add together many entries of this vector.
 
 \begin{theorem}[Randomness without order]\label{thm:sr-counts}
 For an absolute $c>0$ the following statements hold.
@@ -48,6 +54,12 @@ modulo $q$, again omitting one. The omitted coordinate is
 determined by the sum and the parities. The argument does
 not supply fresh parity bits for the individual gate counts.
 
+We next look for information that remains random even after
+the histogram is revealed. An \emph{inversion} of a list is a
+pair of positions whose entries occur in decreasing order. For
+example the list $3,1,2$ has two inversions. We apply this count
+to a list of control pairs, ordered lexicographically.
+
 Let $\mathcal T(y)$ denote the class under adjacent swaps
 of commuting gates, including ones sharing wires, and
 $\sigma(y)$ the ordered sequence of target names.
@@ -75,8 +87,8 @@ order.
 Consequently any list of at most $2^{m_n/2}$ wire records
 chosen using $D$ has hit probability at most
 $2^{-m_n/2}+e^{-\Omega(n^2)}$. The list may use even the
-entire unordered multiset. The two theorems also combine:
-first replace the order bits given the counts, then replace
+entire unordered multiset. We can also combine the two theorems.
+First replace the order bits given the counts, then replace
 the count residues given the parities. This gives independent
 uniforms for both outputs with $V,Z$ and all parities
 retained.
@@ -95,8 +107,9 @@ following them for a time of order $n^2$ per start gives
 $\Theta(n^2)$ usable pairs.
 
 \begin{lemma}[Two gates up to their meeting]\label{lem:sr-pair-exposure}
-The trajectory admits the following two separate ways
-of retaining partial information, each retaining $V,Z$.
+An \emph{exposure} specifies which parts of the trajectory we
+reveal and which choices remain random. There are two separate
+exposures here. Both retain $V,Z$.
 \begin{enumerate}
 \item Erase disjoint pairs of equal letters of $Y$, retaining
 their slots and pairing. Given the retained information the
@@ -134,8 +147,10 @@ conditioning details are in the
 Take $b=\lfloor\kappa n\rfloor$ with small constant
 $\kappa>0$. In the reversed process from iid $Y$, first
 use independent rate-one proposal clocks for $u=2b^2$
-time units. Use separate cells of $L=\lceil 10^5 b^2\rceil$
-slots. Only their middle regions are tested. For equal gates
+time units. Divide the line into disjoint intervals, called cells,
+of $L=\lceil 10^5 b^2\rceil$ slots each. For the independent-cell
+calculation ignore proposals crossing between cells. At the end
+we bound the chance that this omission affects the test. Only their middle regions are tested. For equal gates
 seek a unique pair of equal letters in one of the tested
 length-$b$ intervals in the cell, requiring no other
 such pair in any tested interval there. For inversions use
@@ -169,8 +184,9 @@ two distinct gates along the paths instead. At the joint
 proposal their commutation preserves the product. Within
 one interval different candidates have disjoint wire sets,
 and between intervals their tracking neighborhoods are
-disjoint. An exchange preserves even the failed tests:
-at its single-letter transitions either variant is disjoint
+disjoint. An exchange preserves even the failed tests.
+
+At its single-letter transitions either variant is disjoint
 from the other three gates and from every other candidate
 there. At the joint proposal the old multiset and the whole
 output are fixed. Thus the exchanges commute on paths and
@@ -198,12 +214,13 @@ by the second and fourth moments of their difference.
 A separate estimate keeps out the at most nine forbidden
 wires of the candidate and optional $g,h$. Cap the distance
 to the nearest other letter using such a wire at $R=D'b$,
-$D'\gg D$. Reflect the markers inside distance $Db$, and
+where $D'$ is a sufficiently large constant depending on $D$.
+Reflect the markers inside distance $Db$, and
 reject proposals near the center that create or remove the
 last presence of a forbidden wire in their window.
 This is a reversible modification. A rejected change of
-presence costs $O(n^{-3})$ per start in the iid background:
-a disappearing wire occurs twice and there is at least one
+presence costs $O(n^{-3})$ per start in the iid background.
+A disappearing wire occurs twice and there is at least one
 further coincidence by the eleven-wire observation. Thus
 the rejection cost is $O(Ru/n^3)$. For the modified process
 the capped distance jumps by at most three and at most
@@ -242,7 +259,7 @@ proposals at polynomial cost. Use that many nonholding
 proposals at the start of the actual reversal, failing with
 probability $e^{-\Omega(t)}$ if too few are available.
 All edits stop before the rest of the reversal, preserving
-its final state $V$ and the conditional law of $Z$.
+its final state $V$ and the conditional distribution of $Z$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:sr-counts}]
@@ -254,11 +271,19 @@ at most $r!/(c'd)^r\le(C'/n)^r$. This proves the list bound.
 
 For the residues the hidden choices add one to their
 respective coordinates after division by two and flooring.
-Take a nonzero frequency on the first $k-1$ parts and
-extend it by zero on the last. Write $v(g)$ for the value
+To check all residues jointly, use the elementary identity
+\[
+  \mathbf1_{\{a\equiv z\bmod q\}}=
+       q^{-1}\sum_{h=0}^{q-1}\exp(2\pi i h(a-z)/q),
+\]
+which follows by summing a geometric series. Multiply over the
+first $k-1$ parts. A \emph{frequency} is the vector of choices
+of $h$ in this product. The zero vector contributes the uniform
+mass $q^{-(k-1)}$. Take a nonzero frequency and extend it by zero
+on the last part. Write $v(g)$ for the value
 on the part containing $g$, and $a_j$ for the mean of
-$\exp(2\pi i v(g)/q)$ over $\mathcal A_j$. The Fourier
-coefficient has modulus $\prod_j|a_j|$. For independent
+$\exp(2\pi i v(g)/q)$ over $\mathcal A_j$. Independence gives modulus $\prod_j|a_j|$ for the expectation
+of the corresponding exponential, called its Fourier coefficient. For independent
 uniform gates $G,H$, the joint coverage in the lemma gives
 \[
   \sum_j(1-|a_j|^2)\ge
@@ -269,8 +294,10 @@ $1-\cos(2\pi l/q)\ge8/q^2$ for nonzero $l$ modulo $q$.
 If $s$ parts differ from the most probable frequency value,
 the probability on the right is at least $sp$. There are
 at most $q\binom ks q^s$ such frequencies and $s\ge1$.
-Sum the resulting bound $\exp(-4cn^2sp/q^2)$ by Fourier
-inversion. The error is $e^{-\Omega(n^\delta)}$ since $k,q$
+Since $\prod_j|a_j|\le\exp(-\sum_j(1-|a_j|^2)/2)$, each such
+term costs at most $\exp(-4cn^2sp/q^2)$. Sum over the nonzero
+frequencies. Summing over the residue vectors cancels the prefactor
+$q^{-(k-1)}$. The error is $e^{-\Omega(n^\delta)}$ since $k,q$
 are polynomial. For odd $q$, double and add the known
 parities.
 \end{proof}
@@ -306,8 +333,10 @@ in $m$. The outer polynomial has at least $a/2$ nonzero
 evaluations unless zero. This proves the assertion, with
 field construction as in Section~\ref{subsec:sr-extract}.
 
-The columns on hit bins span each output space, since
-there are fewer than $m/16$ missing columns. Keep one
+The columns on hit bins span the whole output space. Otherwise a
+nonzero combination of rows would vanish on every hit bin and
+could have ones only in the fewer than $m/16$ missing columns.
+This contradicts the weight bound. Keep one
 independent orientation per hit bin. Thus all output bits
 are jointly fair on every good orbit. Their total number
 is $\Omega(nB)=\Omega(M)$. The
@@ -332,8 +361,8 @@ dense boundary.
 The good events in the proofs are fixed on the corresponding
 conditional classes of trajectories. Consequently starting
 densities at most $e^{c_2 n^2}$ relative to iid, for small
-enough $c_2>0$, preserve the uniform-output conclusions:
-only the exceptional probability pays the density factor.
+enough $c_2>0$, preserve the uniform-output conclusions.
+Only the exceptional probability pays the density factor.
 This includes an arbitrary interior of length at most
 $c_3 n^2/\ln n$ in iid pads, since its density is bounded
 by $d^m$ at length $m$. Thus two such insertions have

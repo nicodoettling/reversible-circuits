@@ -8,15 +8,34 @@ a particular question about the initial rewrite. We first bound the
 mass on any prescribed list of terminals. Then we use that bound on
 the words where an answer can change.
 
+For a fixed observer and fixed side information, color every possible
+terminal list by the observer's answer. Its \emph{boundary} consists
+of lists having a legal neighbor of a different color. A path that
+never visits this boundary keeps one color throughout. A large
+number of reachable lists helps when the boundary is small enough
+to avoid. For example, a test that accepts a single word can
+change only at that word or one of its neighbors. At the other
+extreme, the parity test on the strings in
+Section~\ref{subsec:sr-drift} changes at every string under a
+one-bit flip. A bound on the probability of hitting a small
+set tells us little about this second kind of decision.
+
+Here a \emph{target list} is a set of complete terminal words
+chosen before the walk runs. The question is how likely the
+walk is to end at \emph{any} word on that list. Its entries can depend on the starting
+word. In the proof we couple many walks by using the same random
+permutation of each product class at each attempt, as in
+Section~\ref{subsec:sr-drift}.
+
 Keep the kernel and parameters of~\eqref{eq:sr-b}, with rightmost
 gate acting first. Put $w=M-3$, $K=K_M$ and use natural logarithms.
 Fix an interval of $m\ge4$ slots for a word $W$ and put $p=M-m$.
 Fill the two remaining intervals with independent iid uniform pads
 $P,Q$ as in~\eqref{eq:sr-release}. The position may also be sampled
 independently. We allow additional public data $Z$, including the
-pads, position, proposed circuits and any side information drawn
+pads, position, proposed circuits and any side information sampled
 before the ordinary attempts. Conditional on the position, the
-\emph{marginal} law of the pads must still be iid. Write $Y_t(W)$
+\emph{marginal} distribution of the pads must still be iid. Write $Y_t(W)$
 for the outcome after $t$ attempts from $PWQ$. The cuts are public,
 so a test of the release may be written $f_Z(Y_T(W))$.
 
@@ -43,7 +62,7 @@ component containing $PWQ$ for $W\in\mathcal C$ and let
 \[
     g_Z(y)=\max_{y'\sim y}|f_Z(y)-f_Z(y')|.
 \]
-Here $y'\sim y$ allows one legal four-slot redraw, including self.
+Here $y'\sim y$ allows one legal four-slot resampling step, including self.
 If $\mathbb E\sum_{y\in C_Z}g_Z(y)\le L_0$, then
 \[
  \mathbb E\left[\max_{W\in\mathcal C,\ \tau\le t\le T} f_Z(Y_t(W))
@@ -95,11 +114,17 @@ real $h$ on pad words,
             B=O(wb^2\ln b).
 \]
 The inner product uses counting measure. Entropy in a class uses its
-uniform law and $\operatorname{Ent}(u)=\mathbb E[u\ln(u/\mathbb E u)]$
+uniform distribution and $\operatorname{Ent}(u)=\mathbb E[u\ln(u/\mathbb E u)]$
 with the zero convention.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
+We first describe the record. It partitions the gate positions
+into groups, then forgets the order within each group. For example,
+if all gates in an interval use disjoint wires, we can forget the
+entire order and get $b!$ possible fillings. When a wire occurs
+twice we can still forget the order of many other gates.
+
 Bisect each whole interval recursively as evenly as possible.
 Assign each letter to the largest node on its branch in which it
 shares no wire with any other letter. A singleton always works.
@@ -116,7 +141,10 @@ Let $D_i$ be the depth of the assigned node of slot $i$ and use
 depth zero at a whole interval. In one interval let $r_A=k_A/b$.
 A node at depth $j$ has a prefix code of length $2j+1$ bits
 (one continuation and one branch bit per edge, then a stop bit).
-The entropy bound for this code follows from the log-sum inequality.
+To check the entropy bound, give node $A$ of depth $j$ weight
+$w_A=2^{-(2j+1)}$. These weights sum to at most one because there
+are at most $2^j$ nodes at depth $j$. By concavity of $\ln$,
+$\sum_{r_A>0} r_A\ln(w_A/r_A)\le\ln\sum_A w_A\le0$.
 Using $\ln(k!)\ge k\ln k-k$ gives
 \[
   \sum_A\ln(k_A!)\ge b\ln b-b+b\sum_A r_A\ln r_A
@@ -131,8 +159,8 @@ $\sum_i D_i\le2\sum_i V_i$.
 Conditional on the past, the depth-$j$ contribution has mean at most
 $9b/(n2^j)$, since fewer than $b/2^j$ earlier positions in that
 node each specify three wires. Thus $\mathbb E[V_i\mid\text{past}]
-\le18b/n\le9/32$. The conditional tails are uniformly exponential:
-$V_i>3j$ requires a repetition at depth $j$, by nesting.
+\le18b/n\le9/32$. The conditional tails decay exponentially, uniformly in the past.
+Indeed $V_i>3j$ requires a repetition at depth $j$, by nesting.
 For a sufficiently small fixed $\lambda>0$, Taylor expansion with
 this tail bound gives
 $\mathbb E[e^{\lambda V_i}\mid\text{past}]\le e^{0.29\lambda}$.
@@ -155,7 +183,7 @@ $\operatorname{Ent}(q^2)\le(\ln r+3)\operatorname{Var}q$.
 Indeed normalize $\mathbb E q^2=1$ and expand $z^2\ln z^2$ about
 $\mathbb E q\le1$ using the upper second derivative bound
 $2\ln r+6$ on $(0,\sqrt r]$ and continuity at zero.
-Coupling two labels by a swap and applying the reverse triangle
+Coupling two labels by a transposition and applying the reverse triangle
 inequality to the two norms gives
 $\operatorname{Var}q\le(2r)^{-1}\sum_{j\ne i}\mathbb E(h-h^{ij})^2$.
 Use the entropy chain rule, induction from $r=1$, and average over
@@ -165,8 +193,19 @@ $i$. The coefficient is bounded by
                    \le\frac{\ln r+3}{r}.
 \]
 
-Apply~\eqref{eq:sr-token} in each group and sum by entropy
-tensorization (the chain rule and convexity of entropy).
+We can add~\eqref{eq:sr-token} over the independent groups.
+For two independent variables $X,Y$, expand the logarithm to get
+\[
+ \operatorname{Ent}(u)
+  =\mathbb E_X\operatorname{Ent}_Y(u)+
+    \operatorname{Ent}_X(\mathbb E_Yu)
+  \le\mathbb E_X\operatorname{Ent}_Y(u)+
+     \mathbb E_Y\operatorname{Ent}_X(u).
+\]
+The inequality follows from convexity of the entropy functional
+(the log-sum inequality applied to $u$ and its mean).
+Iterating gives the assertion for all groups. This property is
+often called tensorization of entropy.
 For slots $i<j$ in a group assigned to a node of length $l$,
 move the letter at $i$ to $j$ by adjacent exchanges, then the
 original letter at $j$ back to $i$. There are at most $2l$ steps.
@@ -181,12 +220,12 @@ under any permutation inside it, by isolation there and in its
 ancestors. In particular its size $k$ is known. Slot $j$ still
 holds a letter assigned to the node, first the original right
 letter and then the original left one. Thus there are at most
-$lk$ choices of $i,j$, cancelling the denominator $k$ in
+$lk$ choices of $i,j$, canceling the denominator $k$ in
 \eqref{eq:sr-token}. Cauchy--Schwarz along the route, including
 both directions, now costs at most $4l^2(\ln l+3)$ times the sum
 of adjacent squared differences in the node, over all pad words.
 The squared node lengths at any adjacent index sum to $O(b^2)$
-by bisection. The adjacent map swapping disjoint letters and
+by bisection. The adjacent map exchanging disjoint letters and
 holding otherwise is an involution within each containing
 four-slot fiber. Subtracting the fiber mean bounds its sum of
 squared differences by $4\langle h,(\mathrm{Id}-R_i)h\rangle$
@@ -196,10 +235,22 @@ This proves the claimed energy bound.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:sr-targets}]
+We first bound the probability of one particular output. If
+$h$ is the distribution at an intermediate time, then $\sum h^2$
+is the probability that two independent runs end at the same
+word. It is 1 at a fixed start and $1/L$ for a uniform sample from
+$L$ words. We will drive this quantity down to $2/L$ by time $\tau/2$, then use symmetry to obtain a bound on
+each individual output. We first do this for the restricted
+walk and account separately for the paths we discard.
+
 Keep classes of size at least $L=(b/16)^p$ and let $G$ be their
-union. Kill the pad chain on leaving $G$, including a start outside
-it. Its substochastic matrix $H=1_G K_\partial 1_G$ is symmetric
-with eigenvalues in $[0,1]$ by compression. For a point mass in $G$,
+union. Discard paths that ever leave $G$, including paths that
+start outside it. This is the \emph{killed chain}, with transition
+matrix $H=1_G K_\partial 1_G$ where $1_G$ is the diagonal indicator.
+Row sums can now be less than one because some probability has been
+discarded. The matrix is symmetric with eigenvalues in $[0,1]$,
+as follows by applying the bounds for $K_\partial$ to vectors
+that vanish off $G$. For a point mass in $G$,
 let $h$ be its column after $j$ killed steps, $a_j=\sum h^2$,
 $a_{\mathcal I}=\sum_{\mathcal I}h^2$, $s_{\mathcal I}=\sum_{\mathcal I}h$,
 where the last two sums are within a class. Dropping zero terms,
@@ -226,7 +277,7 @@ The unconditional probability of any killing by $\tau$ is at most
 $(\tau+1)\Pr_{\rm iid}[G^c]$ by stationarity. This last charge is
 averaged over the pads, even when the list depends on them.
 
-Implement each redraw by a random table permutation, for instance a
+Implement each resampling step by a random table permutation, for instance a
 uniform cyclic shift of every product class. Couple all words using
 the same attempts and tables. In the first $\tau$ attempts start
 with the insertion as a marked interval. Whenever a nonholding
@@ -248,7 +299,7 @@ initial insertion. Followed by the remaining attempts in order they
 give the exact coupled outcomes. At time $\tau$, take the union
 of the exterior images of all $PWQ$, $W\in\mathcal C$, and all the
 paths from these images through the remaining attempts.
-It is connected: the exterior images inherit the original internal
+This union is connected. The exterior images inherit the original internal
 edits, and all subsequent steps are legal. Outside the final marked
 interval every word of this union agrees with the pad process at
 time $\tau$. Indeed a discrepancy with that process can first arise
@@ -326,9 +377,8 @@ ordinary drift telescope~\eqref{eq:sr-drift-telescope}.
 At a fixed mark use part two at time $T$ directly.
 \end{proof}
 
-A score supported on a list has small boundary after allowing a
-polynomial factor for all possible incident edits. In contrast,
-the boundary criterion also allows two large regions joined through
-few words. The restricted release result uses a condition on the
+A score supported on a short list has small boundary since each
+listed word has only polynomially many neighbors. The same
+criterion also covers two large regions joined through few words. The restricted release result uses a condition on the
 test, and gives no obfuscation theorem for general observers.
 

@@ -1,6 +1,20 @@
-\section{Conditional Block Sampling}\label{sec:conditional-block-sampling}
+\section{Conditional block sampling}\label{sec:conditional-block-sampling}
 
-For $h\in S_N$, let $F_r(h)$ count its length-$r$ transposition factorizations:
+Once a heat-bath update has chosen a block, the outside gates
+remain fixed. All that matters for the replacement is the
+length $r$ and product $h\in S_N$ of the old block. Even for
+$r=5$ there are $d_N^5$ lists to check by enumeration.
+We first analyze the cost of guessing $r-1$ gates and then
+give direct samplers for four and five gates.
+
+We call the set of allowed gates the \emph{alphabet}. Here it
+is $T_N$. The set $\mathcal B_r(h)$ of valid replacements
+contains at least the current block.
+For a separate request with an arbitrary $h$, first check
+$r=N-c(h)+2j$ for some integer $j\ge0$ (Section~\ref{sec:models}).
+Write $F_r(h)$ for the number of
+ordered factorizations of $h$ into $r$ transpositions, including the convention
+$F_0(h)=\mathbf1_{\{h=\id\}}$.
 \[
   F_r(h) = |\mathcal{B}_r(h)|
   =
@@ -10,13 +24,14 @@ Write $M=|T_N|=\binom{N}{2}$.
 
 \subsection{Prefix rejection}
 
-Sample the first $r-1$ transpositions independently and uniformly. Their
+For $r=0$, the only possible block is empty. For $r\ge1$ sample
+the first $r-1$ transpositions independently and uniformly. Their
 product determines the final factor needed to obtain $h$. Accept the prefix
-if that factor is a transposition; otherwise repeat. Every valid block has a
+if that factor is a transposition. Otherwise repeat. Every valid block has a
 unique prefix, so acceptance gives the uniform distribution on $\mathcal{B}_r(h)$.
 
 \begin{lemma}[Prefix-rejection acceptance]
-The acceptance probability for block size $r$ and target $h$ is
+The acceptance probability for block size $r\ge1$ and target $h$ is
 \[
   A_r(h) = \frac{F_r(h)}{M^{r-1}}.
 \]
@@ -26,8 +41,9 @@ The acceptance probability for block size $r$ and target $h$ is
 There are $M^{r-1}$ prefixes. Exactly $F_r(h)$ extend to a valid block.
 \end{proof}
 
-Since $T_N$ is a conjugacy class, $F_r(h)$ depends only on the cycle type of
-$h$. Let $c(h)$ count all cycles, including fixed points. The minimum number
+Renaming all labels gives a bijection between the factorizations of
+any two permutations of the same cycle type. Thus $F_r(h)$ depends
+only on that type. Let $c(h)$ count all cycles, including fixed points. The minimum number
 of transpositions whose product is $h$ is $d(h)=N-c(h)$. Thus sign and
 distance give
 \[
@@ -50,7 +66,25 @@ For $r=4$, divide the block into two pairs. Let
 \[
   P_2(g)=\{(a,b)\in T_N^2 : ab=g\}.
 \]
-Sample the midpoint product $p$ with weight
+It is useful to list all possible pairs here. If $g=\id$, the set
+$P_2(g)$ consists of the $M$ equal pairs. Two distinct transpositions are
+either disjoint or share a label. In the first case $g$ consists of
+two disjoint transpositions and admits their two orders. In the second case
+$g$ is a three-cycle. Each of the three transpositions on its labels can be
+the first factor, and then the second is forced. All other products
+have no pair factorization. This also implements the adjacent pair
+walk of Section~\ref{sec:models}.
+
+For example, consider four transpositions on four labels with total product
+$\id$. There are six choices of a doubled transposition, so $6^2=36$ words
+have midpoint $\id$. A particular three-cycle gives only $3^2=9$
+words, and a particular pair of disjoint transpositions gives $2^2=4$.
+There are eight three-cycles and three products of disjoint transpositions.
+Thus $36+8\cdot9+3\cdot4=120$ words are possible. A uniform word
+has midpoint $\id$ with probability $36/120$, whereas a uniform
+choice among the twelve midpoints would give only $1/12$.
+
+In general, sample the midpoint product $p$ with weight
 \[
   |P_2(p)|\,|P_2(p^{-1}h)|.
 \]
@@ -61,14 +95,17 @@ $p=t_1t_2$. Its probability is therefore $1/F_4(h)$.
 For $r=5$, use completion-count recursion. At remaining length $\ell$ and
 target product $g$, choose the next transposition $t$ with weight
 $F_{\ell-1}(tg)$. Recurse with length $\ell-1$ and target $tg$.
-The conditional probabilities telescope, giving probability $1/F_5(h)$ to
-each valid block. This argument applies whenever the required completion
-counts are available exactly.
+The weights sum to $F_\ell(g)$ by partitioning the valid blocks
+according to their first gate. The numerator at one step becomes
+the denominator at the next, leaving probability $1/F_5(h)$
+for every valid block. The same procedure covers $r=3$.
+For any of these fixed lengths, enumerating all $M^r$ possible
+blocks is already polynomial in $N$. The recursions let us reuse
+the shorter lists.
 
 \subsection{\texorpdfstring{The $\{3,4,5\}$ heat-bath kernel}{The {3,4,5} heat-bath kernel}}
 
-These conditional samplers implement the exact short-block heat bath:
-choose an admissible length from $\{3,4,5\}$, choose a contiguous block,
+These conditional samplers implement the exact short-block heat bath. Choose an admissible length from $\{3,4,5\}$, choose a contiguous block,
 and replace it by a uniform word of the same length and product. The kernel's
 selection probabilities and holding probability are specified in the problem
 formulation. Exact finite checks and implementation measurements are in the

@@ -1,21 +1,33 @@
 % Full exact-clock security from a record of the terminal word.
-\subsection{How much of the terminal word must remain visible?}
+\subsection{Replacing the final word by a record}
 \label{subsec:sr-erasure}
 
-There is a second use of the entropy estimate behind the list
-bound. It gives a reduction for \emph{arbitrary} efficient tests,
+Suppose the observer sees a record of the final word, for example
+the products of its disjoint four-gate blocks. The observer can
+sample a uniform filling of this record but may fail to reproduce
+the actual distribution of orders given the start. We ask whether
+hiding the first update with this reduced information would suffice
+for hiding it with the entire final word.
+
+One direction is immediate. Anyone given the complete word
+can compute the record and discard the word. The difficult
+direction starts with a test that reads every gate. Can we
+match its advantage using only the record, even though a
+uniform filling may change its answer on that sample?
+
+The entropy estimate behind the list bound gives a reduction for \emph{arbitrary} efficient tests,
 without a hypothesis on their boundary or their dependence on
 particular letters. The reduction changes the information given
 to the test in the sufficient assumption.
 
-Let $E$ be an efficiently samplable kernel on terminal words, with
-polynomial size in $n$ and allowed uniform total variation error
+Let $E$ be an efficiently samplable kernel on terminal words, of
+polynomial size in $n$, with total variation error at most
 $2^{-n^2}$. Write $\mathrm B_E(t)$ for the experiment in
 $\mathrm B(t)$ with one postprocessing step $E$ on the terminal
-word in both arms. Everything else, including the complete initial
-word and the mark, remains public. For a record $C$ that is
-efficient to compute and whose uniform class law is efficient
-to sample, take $E$ to be uniform resampling at fixed $C$. Giving
+word in both branches. Everything else, including the complete initial
+word and the mark, remains public. Suppose we can efficiently compute a record $C$ and sample uniformly
+from the words with a given record. Let $E$ resample the word
+uniformly at fixed $C$. Giving
 only $C(Y)$ is then equivalent to giving $E(Y)$. We write
 $\mathrm B_C(t)$ for this version.
 
@@ -27,8 +39,9 @@ following choices separately satisfies
                                       \mathrm B(T).\quad}
 \]
 \begin{enumerate}
-\item Keep the ordered list of products of a fixed phase of
-disjoint consecutive four-letter blocks and all uncovered letters.
+\item Fix an offset modulo four (a \emph{phase}). Take every complete
+four-letter block starting at that offset. Keep the ordered list
+of their products and all uncovered letters.
 \item Fix $0<\epsilon<1$ and $4\le b\le n^{1-\epsilon}$.
 Keep the records of Lemma~\ref{lem:sr-orders-pad} on consecutive
 $b$-letter intervals, with the short end pieces unchanged.
@@ -54,7 +67,11 @@ $1\le L\le n^{10-\lambda}$ and constant $\rho<1$,
   \max_z \frac1L\sum_{j=0}^{L-1}
          \|\delta_z K^j(\mathrm{Id}-E)\|_1 \le \rho .
 \end{equation}
-Then $\mathrm B_E(T)$ implies $\mathrm B(T)$.
+Here $\delta_z$ assigns unit mass to $z$ and the $1$-norm sums
+absolute values. The left side is twice the largest average total
+variation change caused by applying $E$ after a random wait of
+less than $L$ steps. Under this condition $\mathrm B_E(T)$ implies
+$\mathrm B(T)$.
 No commutation of $E$ with the walk is required.
 \end{lemma}
 \begin{proof}
@@ -72,11 +89,13 @@ This also permits arbitrary efficient postprocessing after $E$.
 Take $k=\lceil n^\theta\rceil$ with
 $0<\theta<\min\{\alpha,\lambda\}/3$, and $\Delta=kL$.
 We first compare at time $T+\Delta$.
-After the first $T$ ordinary attempts, draw $k$ independent
+After the first $T$ ordinary attempts, sample $k$ independent
 waits $J_r$ uniformly in $\{0,\ldots,L-1\}$. For a fixed list
 set $s_r=\sum_{i\le r}J_i$ and $H_r=K^{J_r}(\mathrm{Id}-E)$.
-Products of kernels below are chronological. Splitting at
-the first occurrence of $E$ gives the exact identity
+Products of kernels below are chronological on row vectors.
+At each checkpoint write $\mathrm{Id}=E+(\mathrm{Id}-E)$.
+Stop expanding a term when it first takes the $E$ branch.
+The term that never does so is the remainder. This gives
 \begin{equation}\label{eq:sr-first-erase}
  K^{T+\Delta}
  =\sum_{r=1}^k K^T H_1\cdots H_{r-1} K^{J_r} E K^{\Delta-s_r}
@@ -145,9 +164,9 @@ D_{\rm KL}(p\Vert pR_i)$, so even the factor $2w$ suffices.
 
 Apply~\eqref{eq:sr-erase-entropy} to $p=\delta_z K^j$ and
 sum. The entropy increases telescope to at most $\ln N$
-from \emph{every} root, even a frozen one. Using
-$\|p-q\|_1\le2\sqrt{D_{\rm KL}(p\Vert q)}$ by Cauchy--Schwarz
-on square roots yields
+from \emph{every} root, even a word with no possible change. Using
+$\|p-q\|_1\le2\sqrt{D_{\rm KL}(p\Vert q)}$ from the relative
+entropy bound in Section~\ref{subsec:sr-game} yields
 \[
  \max_z\frac1L\sum_{j=0}^{L-1}
        \|\delta_z K^j(\mathrm{Id}-E)\|_1

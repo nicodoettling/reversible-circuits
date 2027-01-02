@@ -1,32 +1,39 @@
 \section{One fixed-length walk with a computable update probability}
 \label{sec:fixed-budget}
 
-For the remaining lengths it is useful to give an explicit guarantee,
-even though we do not get a polynomial bound throughout. The following
-walk pays for an exact refresh according to the distribution of its
-most expensive component. A table used very rarely can be large.
-The probability of trying a refresh is fixed before reading the current
-word. Hence a hard current word gets the same chance to escape as any
-other word.
+Suppose an independent uniform sample from $\Omega(N,m)$ costs
+$W$ bit operations on average. If we try to replace the current
+word with probability $p$ and otherwise leave it alone, the
+sampling work per step averages $pW$. The expected wait for a
+fresh word is $1/p$ steps. How can we choose $p$ before seeing
+the cost of the new word?
+
+For the sampler below, that cost depends on the largest component
+of the proposed word. We compute $p$ from $N,m$ alone, so every
+starting word gets the same chance of a refresh.
+To see why this matters, suppose two equally likely words are
+$u$ and $v$. If we resample uniformly twice as often at
+$u$ as at $v$, we move from $u$ to $v$ twice as often per visit
+as we move back. The walk then spends twice as long at $v$.
+One common attempt probability avoids this bias.
 
 \begin{theorem}[A fixed-length guarantee]
 \label{thm:fixed-budget}
-Use the uniform identity law for $N\ge2$ and even $m\ge0$.
+Use the uniform distribution on identity words for $N\ge2$ and even $m\ge0$.
 There is one reversible walk with expected polynomial bit cost
 per step from every state, and a polynomial-time computable
 $p=p(N,m)>0$ such that
-\[
+\begin{equation}\label{eq:FB.1}
    \sup_w\|P^j(w,\cdot)-\pi\|_{\rm TV}\le(1-p)^j .
-                                                               \tag{FB.1}
-\]
+\end{equation}
 For every fixed $0<c<c_*$, $p\ge1/8$ for sufficiently large
 $N$ throughout $m\le c F_N$. At or above the least of the explicit long thresholds in
 Theorem~\ref{thm:marked-exact}, Corollary~\ref{cor:additive-refresh}
 and Theorem~\ref{thm:linear-slack}, $p=1/4$. Everywhere else
-\[
+\begin{equation}\label{eq:FB.2}
          1/p\le \exp\big(O(\sqrt{m/\log N})\big)
-                              \operatorname{poly}(N,m).        \tag{FB.2}
-\]
+                              \operatorname{poly}(N,m).
+\end{equation}
 This last estimate also bounds the expected bit time of a direct
 exact sample. In the intermediate range the cost of a single
 successful move can be superpolynomial.
@@ -45,25 +52,24 @@ remaining parameters.
 Let $V$ denote the largest number of vertices of a nontrivial
 support component, taking $V=0$ for the empty word. Let $p_j$
 count integer partitions of $j$, and put
-\[
+\begin{equation}\label{eq:FB.3}
  R(j)=\left\lceil(p_j/(N+m+2))^4\right\rceil
  \qquad E=\mathbb E_\pi R(V),\qquad b=\lceil\log_2 E\rceil .
-                                                               \tag{FB.3}
-\]
-The polynomial divisor lets small tables run unthinned. In
-particular $R(j)=1$ for every feasible $j\le4$.
-The probability in (FB.1) is $p=2^{-b-2}$. To compute $E$, use
-(TJ.3) with the actual connected counts from (SC.2) and restrict
+\end{equation}
+The polynomial divisor avoids reducing the success probability
+for small tables. In particular $R(j)=1$ for every feasible $j\le4$.
+The probability in \eqref{eq:FB.1} is $p=2^{-b-2}$. To compute $E$, use
+\eqref{eq:TJ.3} with the actual connected counts from \eqref{eq:SC.2} and restrict
 the number of vertices of each part to at most $j$.
 Differences of these counts give the distribution of $V$.
 The partition numbers follow by multiplying the geometric series
 for part sizes through $N$, truncated above degree $N$.
 These operations take polynomial bit time.
 
-\paragraph{Exact draw at a given component size.}
+\paragraph{Exact sample at a given component size.}
 Choose a uniform integer index for the full fiber. Subdivide by the
 component containing the first remaining slot, choosing its size,
-labels, positions, connected index and the residual index by (TJ.3).
+labels, positions, connected index and the residual index by \eqref{eq:TJ.3}.
 It remains to decode a connected word on $j$ specified vertices.
 Here is a version of the last-letter recursion that charges only
 the largest number of vertices. For a prescribed product $g$
@@ -92,33 +98,32 @@ $(m+1)(j+1)p_j$ entries. Each uses polynomially many bits
 by the gate count bound. Even a linear scan for each lookup,
 including lookups for the child pairs, uses at most
 $\operatorname{poly}(N,m)R(j)$ bit work for the whole table
-and decoder, absorbing the divisor of (FB.3) into the polynomial. Each positive recursive call consumes a gate.
+and decoder, absorbing the divisor of \eqref{eq:FB.3} into the polynomial. Each positive recursive call consumes a gate.
 The necessary lower bound $t\ge j+\#\mathrm{cycles}(g)-2$
 used for pruning follows because at least $j-1$ letters merge
 previously distinct support components, hence merge cycles.
-For $j=1$ only zero length is possible. No growing-genus formula
-for a general endpoint is required.
+For $j=1$ only zero length is possible. This argument only counts merges and splits.
 
 \begin{proof}[Proof of Theorem~\ref{thm:fixed-budget}]
-The draw just described costs at most
+The sample just described costs at most
 $\operatorname{poly}(N,m) E$ in expectation, including binary
 rejection for the initial integer. This cost times $2^{-b}$
 is polynomial. Uniform refresh, the local kernel and holds
 are each symmetric, so the mixture is reversible. At the first
-successful refresh the word has exactly the required law.
-This proves (FB.1) and the long-range assertion.
+successful refresh the word has exactly the required distribution.
+This proves \eqref{eq:FB.1} and the long-range assertion.
 
-For $m\le c F_N$, use the component switching bounds in (LR.4)
+For $m\le c F_N$, use the component switching bounds in \eqref{eq:LR.4}
 with literal components. Since $p_j\le\exp(O(\sqrt j))$ and
 a component with $2k$ gates has at most $k+1$ vertices,
 \[
            E-1\le\sum_{k\ge4} B_k\exp(O(\sqrt{k+1}))=o(1).
 \]
-Indeed up to $\sqrt N$ the sum is $O(m^4/N^3)$ as in (LR.6),
+Indeed up to $\sqrt N$ the sum is $O(m^4/N^3)$ as in \eqref{eq:LR.6},
 absorbing the extra factor into the geometric constant.
 Above that cutoff the geometric bounds for intermediate $k$
 absorb it as well. At a positive fraction of $m$ use the
-strict exponential margin in (LR.8). For degrees larger than
+strict exponential margin in \eqref{eq:LR.8}. For degrees larger than
 the reference degree at a fixed ratio above $b_*$, use the
 monotone raw-code comparison in the proof of
 Theorem~\ref{thm:sparse-refresh} throughout, including its
@@ -137,7 +142,7 @@ bound
 with zero odd counts. This counts unordered sets of components
 on ordered gate slots. Marking one component with at least $s$
 vertices gives the same bound times $\sum_{j\ge s} A_j$
-for words having $V\ge s$. By (TC.4) and $j!\ge(j/e)^j$,
+for words having $V\ge s$. By \eqref{eq:TC.4} and $j!\ge(j/e)^j$,
 \[
       A_j\le(C_1 N/j^2)^j
                      \sum_{t=2j-2}^m (j^2z)^t/t!.
@@ -155,13 +160,13 @@ $u=\lfloor m/((C_0+1)l)\rfloor$ labels and match the products
 of two half-words. This gives
 $Z_m\ge\binom u2^m/u!$ and $Z_m z^m/m!\ge e^{-O(m)}$.
 Thus for a large fixed $C_4$,
-\[
-              \Pr(V>C_4 m/l)\le e^{-m}.                    \tag{FB.4}
-\]
-Here $m/l\gg N^{3/5}$ and if the cutoff exceeds $N$ the
+\begin{equation}\label{eq:FB.4}
+              \Pr(V>C_4 m/l)\le e^{-m}.
+\end{equation}
+Here $N^{3/5}=o(m/l)$ and if the cutoff exceeds $N$ the
 probability is zero. This tail pays for the worst
 $\exp(O(\sqrt N))$ table. Below the cutoff
-$R(V)\le\exp(O(\sqrt{m/l}))$, proving (FB.2).
+$R(V)\le\exp(O(\sqrt{m/l}))$, proving \eqref{eq:FB.2}.
 \end{proof}
 
 After preprocessing, an additional $b_0$ bits in the test replace
@@ -170,11 +175,11 @@ bound for the expected step cost and twice that bound. Stopping
 the test at the first one costs fewer than two expected fair bits.
 This gives $O(\log(N+m))$ expected work on a mutable random-access
 word, at a polynomial factor in steps, as in
-Section~\ref{sec:length-refresh}. The unslowed version already
-has polynomial expected work per step at every length. A long
+Section~\ref{sec:length-refresh}. Even without this extra test the expected
+work per step is polynomial at every length. A long
 table can take exponential space in an individual call. The
-guarantee in (FB.2) is not polynomial in general. For example
-at $m\sim c F_N$ with $c>c_*$, the large component in
+guarantee in \eqref{eq:FB.2} is not polynomial in general. For example
+at $m=(c+o(1))F_N$ with $c>c_*$, the large component in
 Section~\ref{sec:length-refresh} gives $V=\Omega(m/\log m)$
 with probability bounded below. Distinct subsets of the parts
 $2,\ldots,\lfloor\sqrt V\rfloor$, padded with ones, give

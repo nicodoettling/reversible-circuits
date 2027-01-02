@@ -1,14 +1,33 @@
-\section{A Polynomial-Time Sampler for Dense Bridges}
+\section{A bounded-time sampler for long bridges}
 \label{sec:rank-recursive-sampler}
 
-We give a direct sampler for dense bridges. At each recursive call, it
-separates transpositions that avoid the largest label from those incident to
-that label. We call the latter \emph{star transpositions}. The recursion
-reduces the number of labels, which we call the \emph{rank}.
+The completion table of Section~\ref{sec:graphs} contains
+much more information than we need to choose the first gate.
+For each candidate $t$, we need just the number of ways the
+remaining gates can have product $tg$. For a sufficiently long word these counts are
+nearly equal. The difficulty comes near the end, when too few
+gates remain for this approximation to hold.
 
-The sampler has two sources of approximation. It replaces sufficiently long
-endpoint walks by the uniform distribution on their reachable parity class. It also
-discards a negligible mass of branches with short recursive children.
+We first handle words of length $2N^3$ and any even endpoint
+$g$. We give a sampler with a fixed time budget that always
+returns a word in $\Omega_g(N,2N^3)$ and whose distribution is
+exponentially close to uniform. Section~\ref{sec:fast-refresh}
+gives an exact sampler with a bound on the \emph{expected}
+running time.
+
+All edges that touch the largest label form a star with that
+label at its center. We call the corresponding gates \emph{star
+transpositions}. At each recursive call we separate these gates
+from the ones that avoid the center. The latter form a smaller problem with one fewer
+label. We call the number of labels the \emph{rank}.
+
+The recursion makes two approximations. It estimates the endpoint
+probabilities of sufficiently long walks by the uniform probabilities
+on the permutations of the required sign (the reachable
+\emph{parity class}). It also discards a negligible mass of
+branches that would leave a short word for the next call.
+A fixed time limit for sampling random integers adds a separate,
+controllable error.
 Every output still has the prescribed length and endpoint. No mixing bound
 for a chain on identity words is needed.
 
@@ -21,12 +40,11 @@ For $r\ge2$ and $g\in S_r$, write
   U_{r,L,g}=\operatorname{Unif}\Omega_r(L;g).
 \]
 This set is the length-$L$ endpoint fiber at $g$. It is nonempty exactly when
-\[
+\begin{equation}\label{eq:RR.1}
   \operatorname{sgn}(g)=(-1)^L
   \quad\hbox{and}\quad
   L\ge r-c(g),
-  \tag{RR.1}
-\]
+\end{equation}
 where $c(g)$ counts all cycles, including fixed points.  Necessity follows
 from sign and cycle count. For sufficiency, write each cycle as a minimal
 product of transpositions. Insert adjacent identical pairs to reach length
@@ -41,11 +59,10 @@ $\mathsf{DenseSample}(N,2N^3,g)$ with the following properties.
 \item Every output consists of exactly $2N^3$ transpositions and has product
   exactly $g$.
 \item If $\nu_{N,g}$ is its output distribution, then
-  \[
+  \begin{equation}\label{eq:RR.2}
     d_{\TV}\bigl(\nu_{N,g},U_{N,2N^3,g}\bigr)
     \le 3N\exp(-N/12288).
-    \tag{RR.2}
-  \]
+\end{equation}
 \item Its expected Turing runtime and space are polynomial in $N$ and the
   length.  A deliberately conservative bound is
   $O(N^4L^3)$ exact-arithmetic operations on polynomial-bit integers and
@@ -55,33 +72,55 @@ In particular, taking $g=\id$ gives an expected polynomial-time sampler whose
 distribution is statistically close to the uniform dense identity bridge.
 \end{theorem}
 
-The proof has four steps. First, a reversible sorting procedure partitions
-the target words into two shorter words. Second, exact completion counts
-give a uniform sampler for the star word. Third, an endpoint-probability
-estimate makes the choice between the two words efficient. Finally, we
-bound the error introduced at each recursive call and add these bounds.
+Corollary~\ref{cor:dense-bounded-time} gives a fixed time limit
+with the same error bound.
+
+Think of removing one card, say card $r$, while keeping the
+combined effect of the instructions. We first move every transposition
+involving $r$ to the right, adjusting it as it moves. The left
+part is now a problem on $r-1$ cards. The right part still uses
+all $r$ cards, but every transposition has the same center $r$. We can
+count these special words exactly.
+
+What remains is to decide how long the two parts should be and
+what each must accomplish. Choosing a split uniformly would favor
+splits with few realizations. We estimate the number of realizations
+using the longer part, which is long enough to make its endpoint
+nearly uniform among the permutations of the required sign. We
+then bound the effect of this approximation over all recursive
+calls.
 
 \subsection{An exact decomposition by rank}
 
-Embed $H=S_{r-1}$ in $S_r$ as the stabilizer of $r$.  Call a transposition
+View $H=S_{r-1}$ as the subgroup of $S_r$ fixing $r$, also called
+the stabilizer of $r$.  Call a transposition
 \emph{old} if it lies in $H$, and call
 \[
   \tau_i=(i\,r),\qquad 1\le i<r,
 \]
 a \emph{star} transposition. Thus an old factor acts on the lower $r-1$
 labels, while a star factor exchanges one of them with $r$.
-We use two integer counts:
+Define the two counts
 \[
  a_{r,L}(g)=|\Omega_r(L;g)|,\qquad
  b_{r,k}(q)=
  \bigl|\{(i_1,\ldots,i_k)\in[r-1]^k:
                  \tau_{i_1}\cdots\tau_{i_k}=q\}\bigr|.
 \]
-The first counts all transposition words with endpoint $g$; the second
+The first counts all transposition words with endpoint $g$. The second
 counts only star words with endpoint $q$. At length zero, either count is
 one for the identity endpoint and zero for every other endpoint.
 For the one-label boundary, set $a_{1,0}(\id)=1$ and
 $a_{1,L}(\id)=0$ for $L>0$.
+
+For instance, take $r=3$. Simply exchanging $(1\,3)$ and $(1\,2)$
+would change their product. The correct exchange is
+\[
+           (1\,3)(1\,2)=(1\,2)(2\,3).
+\]
+The old gate stays the same and the star gate changes its other
+endpoint from 1 to 2. Knowing which positions originally held
+star gates will let us undo every such exchange.
 
 \begin{lemma}[Stable-sort bijection]
 \label{lem:stable-sort}
@@ -90,24 +129,22 @@ a product-preserving bijection between words with this pattern and pairs
 $(u,v)$, where $u$ is an old word of length $L-k$ and $v$ is a star word of
 length $k$.  If $h=\operatorname{eval}(u)$ and the original endpoint is $g$,
 then
-\[
+\begin{equation}\label{eq:RR.3}
   \operatorname{eval}(v)=h^{-1}g.
-  \tag{RR.3}
-\]
+\end{equation}
 The bijection and its inverse use at most $k(L-k)$ adjacent rewrites.
 \end{lemma}
 
 \begin{proof}
 For $a\in H$,
-\[
+\begin{equation}\label{eq:RR.4}
   \tau_i a=a\tau_{a^{-1}(i)}.
-  \tag{RR.4}
-\]
-Repeatedly use (RR.4) to move every old factor left of every star factor.
+\end{equation}
+Repeatedly use \eqref{eq:RR.4} to move every old factor left of every star factor.
 An inversion is a star factor placed before an old factor. Each rewrite
 removes one inversion and preserves the product. There are at most $k(L-k)$
-inversions. The sort preserves the relative positions within each type;
-the rewrites update the labels of the star factors as they move.
+inversions. The sort preserves the relative positions within each type.
+The rewrites update the labels of the star factors as they move.
 
 The inverse starts from $uv$ and restores the chosen binary pattern.  Whenever
 a star must move left across an old factor, use the inverse equality
@@ -116,7 +153,7 @@ a star must move left across an old factor, use the inverse equality
 \]
 The two procedures undo one another rewrite by rewrite.  Finally
 $g=\operatorname{eval}(u)\operatorname{eval}(v)=h\operatorname{eval}(v)$,
-which proves (RR.3).
+which proves \eqref{eq:RR.3}.
 \end{proof}
 
 Partition $\Omega_r(L;g)$ by the number $k$ of star factors and their
@@ -125,15 +162,15 @@ For each fixed pattern, Lemma~\ref{lem:stable-sort} partitions the words
 further by the endpoint $h$ of their sorted old part. The two sorted parts
 then have $a_{r-1,L-k}(h)$ and $b_{r,k}(h^{-1}g)$ choices.
 Multiplying these counts and summing the disjoint cases gives
-\[
+\begin{equation}\label{eq:RR.5}
   a_{r,L}(g)
   =
   \sum_{k=0}^L\binom{L}{k}
   \sum_{h\in H}
     a_{r-1,L-k}(h)\,b_{r,k}(h^{-1}g).
-  \tag{RR.5}
-\]
-This identity gives an exact sampling procedure in principle:
+\end{equation}
+If we had these counts for every $h$, the following procedure
+would give every word in $\Omega_r(L;g)$ the same probability.
 \begin{enumerate}
 \item Choose $(k,h)$ with probability
  $\binom Lk a_{r-1,L-k}(h)b_{r,k}(h^{-1}g)/a_{r,L}(g)$.
@@ -144,17 +181,20 @@ This identity gives an exact sampling procedure in principle:
 Every output word has one such description. The count factors cancel
 against the conditional selection probabilities, leaving probability
 $1/a_{r,L}(g)$ for each output.
-This is not yet an efficient algorithm: enumerating the possible $h$ would
+Enumerating the possible $h$ would
 require $(r-1)!$ cases. The later approximation avoids that enumeration.
 
 \subsection{Exact prescribed-endpoint star bridges}
 
 We first compute the integer count $b_{r,k}(q)$ and use it to sample the
 last gate, then the next-to-last gate, and so on.
-The counting step uses F\'eray's formula for transitive star factorizations
-\cite[Proposition 1.1, Theorem 1.2, and Lemma 3.1]{Feray2012}. Here
-\emph{transitive} means that the factors connect all labels in the declared
-support. The resulting counts give an exact conditional sampler.
+When the transpositions connect all the declared labels, the
+factorization is called \emph{transitive}. For a star this means
+that every label other than the center occurs at least once.
+We use F\'eray's formula for these factorizations
+\cite[Proposition 1.1, Theorem 1.2, and Lemma 3.1]{Feray2012}. We verify the formula directly by
+removing the last gate. For the algorithm alone one can go from
+\eqref{eq:RR.6} to \eqref{eq:RR.7}.
 
 \begin{proposition}[Star completion]
 \label{prop:star-completion}
@@ -165,6 +205,13 @@ polynomial expected time.
 \end{proposition}
 
 \begin{proof}
+There is one choice that the endpoint does not reveal. A label
+fixed by $q$ may never have been used, or it may have moved and
+returned. For example, with center 3, the words
+$(1\,3)(1\,3)$ and $(2\,3)(2\,3)$ have the same endpoint but
+use different leaves. We count first with a specified set of
+used labels. At the end we sum over those sets.
+
 Let the cycle of $q$ containing $r$ have length $a$, let
 $b_1,\ldots,b_m$ be the lengths of the other nontrivial cycles, and let $f$
 be the number of fixed points in $\{1,\ldots,r-1\}$.  Put
@@ -180,51 +227,120 @@ For a positive integer $u$, define the ordinary rational polynomial
                   \frac{u^j}{2^j(j+1)!}x^j.
 \]
 These coefficients are explicit rational numbers. The variable $x$ is a
-polynomial variable; it does not represent a permutation.
+polynomial variable. It does not represent a permutation.
 For $0\le z\le f$, set
 \[
   \mu_z=\mu\cup 1^z,\qquad n_z=n_0+z,\qquad
   d_z=k-\ell_*(q)-2z.
 \]
-For $n_z\ge2$, form the polynomial
+Here $1^z$ appends $z$ cycles of size one for the fixed labels we
+choose to use. The quantity $d_z$ counts steps
+above the connected length bound on these labels. Indeed at least
+$n_z-1$ joins are needed to connect them, and then at least
+$\ell(\mu_z)-1$ splits to reach the required cycle count. For $n_z\ge2$, form the polynomial
 \[
  Q_z(x)=F_{k,1}(x)^{n_z-2}\prod_{u\in\mu_z}F_{k,u}(x),
  \qquad Q_z(x)=\sum_{j\ge0}q_{z,j}x^j.
 \]
 Only coefficients through degree $k$ are needed. F\'eray's formula states
 that the number of transitive star words on this declared support is
-\[
+\begin{equation}\label{eq:RR.6}
   T_k(\mu_z)
   =
   \frac{k!}{n_z!}
   \left(\prod_{u\in\mu_z}u\right)
   q_{z,d_z},
-  \tag{RR.6}
-\]
+\end{equation}
 with $q_{z,d_z}=0$ when $d_z<0$. Use the singleton convention
-$T_0((1))=1$ and $T_k((1))=0$ for $k>0$.  Decomposing a star word by the
-subset of fixed lower labels that it actually uses gives
+$T_0((1))=1$ and $T_k((1))=0$ for $k>0$.
+
+\paragraph{Why the formula counts the words.}
+For this calculation let $n$ be the number of declared labels.
+Fix an endpoint $p$ on them and a center $r$. Write
+$G(p;x)=\sum_{j\ge0}T_j(p)x^j/j!$ for the series of actual counts,
+where we still allow the counts to depend on the full permutation.
+Differentiating shifts the length by one. Thus $G'(p;x)$ counts
+prefixes before the last transposition, with weight $x^j/j!$ for a prefix
+of length $j$.
+
+If the last gate was $(r\,i)$, the prefix has product $p(r\,i)$.
+It either uses every required label or omits just $i$. Omission is
+possible only if $p(r)=i$, because a missing label is fixed by the
+prefix. Conversely in this case every transitive prefix on the
+other $n-1$ labels works. For instance, for two labels and a single
+transposition the prefix is empty. Dropping this extra case would give a
+count of zero. Suppressing $x$, the exact recurrence for $n\ge2$ is
 \[
-  b_{r,k}(q)=\sum_{z=0}^f\binom{f}{z}T_k(\mu_z).
-  \tag{RR.7}
+ G'(p)=\sum_{i\ne r}G(p(r\,i))
+      +\mathbf1_{\{p(r)\ne r\}}G(p^-),
 \]
+where $p^-$ deletes $p(r)$ from its cycle when the extra term
+occurs. All terms on the right count one fewer gate. Together
+with the empty-word counts this determines every coefficient.
+
+For $j\ge0$ put $s_j=e^{jx/2}-e^{-jx/2}$ and set
+\[
+       D(p;x)=\frac{s_1^{n-2}}{n!}\prod_{C\text{ cycle of }p}s_{|C|}.
+\]
+This is $1$ at $n=1$, and its constant coefficient is zero for
+$n\ge2$. Since $s_j/(jx)$ has truncation $F_{k,j}(x)$ through
+degree $k$ for $j>0$, the proposed \eqref{eq:RR.6} is exactly
+$k![x^k]D(p;x)$. Here $[x^k]$ means to take the coefficient of $x^k$.
+
+We verify the recurrence after dividing by $D(p;x)$ for $x>0$.
+Let $a$ be the length of the cycle containing $r$ and let $b$
+range over all other cycle lengths, including ones, with repetitions.
+Write $c_j=(e^{jx/2}+e^{-jx/2})/s_j$ for $j>0$. By the product rule,
+\[
+ \frac{D'(p;x)}{D(p;x)}
+   =\frac12\left((n-2)c_1+a c_a+\sum_b b c_b\right).
+\]
+On the right side of the recurrence there are three contributions.
+\begin{itemize}
+\item Joining the center cycle to a cycle of size $b$ gives
+$b$ terms, each with ratio $s_{a+b}/(s_a s_b)=(c_a+c_b)/2$.
+\item Splitting the center cycle gives one term for each possible
+distance $j=1,\ldots,a-1$ from $r$ along that cycle. Their ratios sum to
+\[
+ \sum_{j=1}^{a-1}\frac{s_j s_{a-j}}{s_a}=a c_a-c_1 .
+\]
+Indeed expand the numerator and sum the two geometric series,
+using $2\sum_{j=1}^{a-1} e^{(a-2j)x/2}=s_a(c_1-c_a)$.
+\item Omitting a label from the prefix gives ratio
+$n s_{a-1}/(s_1s_a)=n(c_1-c_a)/2$, also zero when $a=1$.
+\end{itemize}
+Adding the three answers and using $\sum_b b=n-a$ gives exactly
+$D'/D$. After multiplication by $D$ both sides have convergent
+power series at zero. They agree coefficient by coefficient.
+Thus $D=G$, proving the formula without assuming that a change
+of center preserves the count.
+
+\paragraph{Allowing unused labels.}
+Decomposing a star word by the subset of fixed lower labels it
+actually uses gives
+\begin{equation}\label{eq:RR.7}
+  b_{r,k}(q)=\sum_{z=0}^f\binom{f}{z}T_k(\mu_z).
+\end{equation}
 To see this, fix the set of lower labels used by the word. Its star graph
-is connected, so F\'eray's formula gives (RR.6). Conversely, a transitive
+is connected on these labels and the center, so \eqref{eq:RR.6} applies. Conversely, a transitive
 factorization on this set uses every declared label. The support choices are
-disjoint, and every term in (RR.7) is nonnegative.
+disjoint, and every term in \eqref{eq:RR.7} is nonnegative.
 
 Compute each $Q_z$ by multiplying its factors and discarding terms above
 degree $k$ after each multiplication. If two factors have coefficients
 $(u_j)$ and $(v_j)$, their product has coefficient
 $\sum_{i=0}^j u_i v_{j-i}$ at degree $j$.
 There are $O(r)$ factors and $O(r)$ choices of $z$. These finite sums
-evaluate (RR.7) in polynomially many operations on polynomial-bit rationals.
+evaluate \eqref{eq:RR.7} in polynomially many operations on polynomial-bit
+rationals. For example, each input coefficient has denominator
+dividing $2^k(k+1)!$. A product of $O(r)$ such denominators has
+polynomial bit length, and each coefficient sums at most
+$(k+1)^{O(r)}$ products of polynomial-bit numerators.
 
-For sampling, partition by the last displayed factor:
-\[
+Partitioning by the last displayed factor gives the sampling recurrence
+\begin{equation}\label{eq:RR.8}
   b_{r,j}(q)=\sum_{i<r}b_{r,j-1}(q\tau_i).
-  \tag{RR.8}
-\]
+\end{equation}
 Indeed, a word whose last gate is $\tau_i$ has a prefix with endpoint
 $q\tau_i$. Choose this last gate with probability
 $b_{r,j-1}(q\tau_i)/b_{r,j}(q)$, sample that prefix recursively, and append
@@ -251,15 +367,20 @@ For this subsection only, abbreviate the integer counts by
 Thus an unconditioned uniform old word ends at $h$ with probability
 $a_s(h)/d_{\rm old}^s$. The analogous star probability is
 $b_k(q)/d_{\rm star}^k$.
-The exact branch weight from (RR.5) is
-\[
+The exact branch weight from \eqref{eq:RR.5} is
+\begin{equation}\label{eq:RR.9}
   \binom{L}{k}a_s(h)b_k(h^{-1}g).
-  \tag{RR.9}
-\]
+\end{equation}
 
-We need a relative error bound for each endpoint count. A total-variation
-bound alone does not provide this. The following pointwise estimate keeps
-track of the walk's parity.
+It matters that the estimate holds for \emph{each} endpoint.
+Suppose an endpoint of probability $10^{-9}$ is assigned probability zero.
+Moving its mass elsewhere can cost only $10^{-9}$ in total
+variation, yet it removes every completion through that endpoint.
+We therefore bound the error as a fraction of the correct
+probability, separately at each endpoint. We call such an
+estimate \emph{pointwise}. Equation~\eqref{eq:RR.10}
+bounds the error at a single permutation. In \eqref{eq:RR.11} we evaluate the decay rate
+for the two graphs needed by the recursion.
 
 \begin{lemma}[Pointwise parity smoothing]
 \label{lem:pointwise-smoothing}
@@ -270,20 +391,18 @@ uniformly chosen edge transposition. Suppose the absolute values of its
 eigenvalues are at most $\rho$ after removing the constant and sign
 eigenvectors. On the reachable parity class, consisting of the permutations
 with sign $(-1)^t$,
-\[
+\begin{equation}\label{eq:RR.10}
   \left|
     \frac{K^t(e,x)}{2/|G|}-1
   \right|
   \le \frac{|G|-2}{2}\rho^t.
-  \tag{RR.10}
-\]
+\end{equation}
 For the old and star walks at rank $r\ge5$, respectively,
-\[
+\begin{equation}\label{eq:RR.11}
   \rho_{\rm old}=\frac{r-4}{r-2},
   \qquad
   \rho_{\rm star}=\frac{r-2}{r-1}.
-  \tag{RR.11}
-\]
+\end{equation}
 \end{lemma}
 
 \begin{proof}
@@ -291,7 +410,7 @@ The transition matrix $K$ is real and symmetric. Let $v_j$ be an
 orthonormal eigenbasis in the ordinary Euclidean inner product, with
 eigenvalues $\lambda_j$. Choose $v_0(x)=1/\sqrt{|G|}$ and
 $v_1(x)=\operatorname{sgn}(x)/\sqrt{|G|}$, with eigenvalues $1$ and $-1$.
-Separate these two terms in the spectral expansion:
+Separating these two terms in the spectral expansion gives
 \[
  K^t(e,x)=\frac{1+(-1)^t\operatorname{sgn}(x)}{|G|}
           +\sum_{j=2}^{|G|-1}\lambda_j^t v_j(e)v_j(x).
@@ -300,19 +419,57 @@ On the reachable parity class the first term is $2/|G|$.
 Each remaining $|\lambda_j|$ is at most $\rho$. By orthonormality,
 $\sum_{j\ge2}v_j(x)^2=1-2/|G|$ at every $x$.
 Cauchy--Schwarz therefore bounds the absolute value of the remaining sum
-by $(1-2/|G|)\rho^t$. Dividing by $2/|G|$ proves (RR.10).
+by $(1-2/|G|)\rho^t$. Dividing by $2/|G|$ proves \eqref{eq:RR.10}.
 
-The edge-transposition walk is the interchange process: an edge update
-exchanges the labels at its endpoints. Its spectral gap equals the gap for
-one label moving on the graph, by Caputo--Liggett--Richthammer
-\cite[Theorem 1.1]{CLR2010}. The one-label Laplacian gaps are $r-1$ for
-the complete graph on $r-1$ vertices and $1$ for the star on $r$ vertices.
-Dividing by the number of edges converts these continuous-time gaps into
-the gaps of the corresponding discrete-time transition matrices.
-Moreover, if $Kf=\lambda f$, then $x\mapsto\operatorname{sgn}(x)f(x)$
-has eigenvalue $-\lambda$: each transposition reverses sign.
-Thus the nonconstant, nonsign eigenvalues occur in opposite pairs.
-This gives the absolute bounds in (RR.11).
+We prove \eqref{eq:RR.11} directly by induction. The general theorem for
+arbitrary graphs is due to Caputo, Liggett and Richthammer
+\cite[Theorem 1.1]{CLR2010}. For the two graphs here it suffices to
+separate functions of one position from the rest.
+
+Write a permutation as an array $\sigma$ of $p$ distinct labels.
+For an edge set $E$ let $S_{ij}$ exchange array entries $i,j$ and put
+\[
+ L_E=|E|(I-K)=\sum_{\{i,j\}\in E}(I-S_{ij}).
+\]
+Here $(S_{ij}f)(\sigma)=f(\sigma(i\,j))$. In the uniform inner product
+each summand has quadratic form
+$\tfrac12\mathbb E[(f(\sigma)-f(\sigma(i\,j)))^2]$, hence is
+nonnegative. We claim that on mean-zero functions the smallest
+eigenvalue of $L_E$ is at least $p$ for the complete graph and
+at least $1$ for a star.
+
+First consider the span of functions $h(\sigma(i))$. For a fixed
+$h$, a transposition simply exchanges two members of this list of $p$
+functions. On their coefficients, $L_E$ acts by sending
+$a_i$ to $\sum_{j:\{i,j\}\in E}(a_i-a_j)$.
+On the complete graph this multiplies every zero-sum vector by $p$.
+On a star it fixes differences of leaves and multiplies the vector
+with value $p-1$ at the center and $-1$ on the leaves by $p$.
+Together with the constant vector these span the coefficient space.
+The constant vector gives $\sum_i h(\sigma(i))$, a constant function.
+Thus the claimed lower bounds hold on the mean-zero part of the span.
+
+The orthogonal complement is invariant by symmetry. A function $f$
+in it has mean zero even after fixing \emph{any one} array entry,
+because indicators of the value of that entry are in the span.
+For $p=2$ this complement is zero. For a larger star fix a leaf
+entry and ignore the nonnegative term for its edge. The remaining
+array is uniform on the other labels and its edges form a smaller
+star. Induction and then averaging over the fixed entry give
+$\langle f,L_E f\rangle\ge\langle f,f\rangle$.
+For the complete graph fix each position in turn and apply induction
+to the remaining complete graph. Each edge occurs in $p-2$ of the
+$p$ resulting inequalities. Adding them gives
+\[
+ (p-2)\langle f,L_E f\rangle\ge p(p-1)\langle f,f\rangle .
+\]
+This implies the claimed bound for $p>2$ and completes the induction.
+
+Divide by the edge count and use $p=r-1$ for the complete graph and
+$p=r$ for the star. Finally, multiplying an eigenfunction by
+$\operatorname{sgn}(\sigma)$ changes its eigenvalue for $K$ from
+$\lambda$ to $-\lambda$, because every step changes sign. This
+gives both sides of the absolute bounds in \eqref{eq:RR.11}.
 \end{proof}
 
 Consequently, on reachable endpoints,
@@ -325,7 +482,7 @@ Consequently, on reachable endpoints,
   :=
   \frac{(r-1)!-2}{2}
   \left(\frac{r-4}{r-2}\right)^s,
-  \tag{RR.12}\\
+  \label{eq:RR.12}\\
   \left|
   \frac{b_k(q)}{2d_{\rm star}^k/r!}-1
   \right|
@@ -334,13 +491,13 @@ Consequently, on reachable endpoints,
   :=
   \frac{r!-2}{2}
   \left(\frac{r-2}{r-1}\right)^k.
-  \tag{RR.13}
+  \label{eq:RR.13}
 \end{align}
 Equivalently, divide the counts by $d_{\rm old}^s$ or $d_{\rm star}^k$.
 The resulting endpoint probabilities are within the displayed relative
 errors of $2/(r-1)!$ and $2/r!$, respectively.
 
-We approximate only the count belonging to the longer part of (RR.9).
+We approximate only the count belonging to the longer part of \eqref{eq:RR.9}.
 If $s\ge k$, replace $a_s(h)$ by $2d_{\rm old}^s/(r-1)!$.
 If $k>s$, replace $b_k(h^{-1}g)$ by $2d_{\rm star}^k/r!$.
 Each replacement is used only on the reachable parity class.
@@ -350,11 +507,10 @@ and a long star part.
 Let $x=g^{-1}(r)$. Write $Z_r(k,x)$ for the number of length-$k$ star words
 whose endpoint $q$ satisfies $q(x)=r$. This condition is equivalent to
 $h=gq^{-1}$ fixing $r$. The count satisfies the two-state recurrence
-\[
+\begin{equation}\label{eq:RR.14}
   u_0=1,\quad v_0=0,\qquad
   u_{j+1}=d_{\rm star}v_j,\quad v_{j+1}=u_j+(d_{\rm star}-1)v_j,
-  \tag{RR.14}
-\]
+\end{equation}
 with $Z_r(k,r)=u_k$ and $Z_r(k,x)=v_k$ for $x\ne r$.
 To derive the recurrence, track one label as the star transpositions act.
 From $r$, any of the $d_{\rm star}$ gates moves it to a leaf.
@@ -377,14 +533,13 @@ We can now sum the approximate weights over $h$ without enumerating $H$.
 For a long old part, the sum of $b_k(h^{-1}g)$ is $Z_r(k,x)$.
 For a long star part, the sum of $a_s(h)$ is $d_{\rm old}^s$.
 Multiplying both cases by the common factor $r!/2$ gives the integer weights
-\[
+\begin{equation}\label{eq:RR.15}
   \widetilde W_k=
   \begin{cases}
   r\binom{L}{k}d_{\rm old}^sZ_r(k,x),&s\ge k,\\[3pt]
   \binom{L}{k}d_{\rm old}^sd_{\rm star}^k,&k>s.
   \end{cases}
-  \tag{RR.15}
-\]
+\end{equation}
 Choose $k$ with probability $\widetilde W_k/\sum_{j=0}^L\widetilde W_j$.
 Generate the two parts as follows.
 \begin{enumerate}
@@ -403,28 +558,27 @@ Only the probabilities of choosing $k,h$ have changed.
 \begin{lemma}[One-rank comparison]
 \label{lem:one-rank-comparison}
 Let $r\ge5$ and put
-\[
+\begin{equation}\label{eq:RR.16}
   \Delta(r,L)=
   \max\left\{
   \delta_{\rm old}\!\left(r,\left\lceil L/2\right\rceil\right),
   \delta_{\rm star}\!\left(r,\left\lfloor L/2\right\rfloor+1\right)
   \right\}.
-  \tag{RR.16}
-\]
-If $\Delta(r,L)<1$, then the exact and approximate branch supports agree, and
+\end{equation}
+If $\Delta(r,L)<1$, the exact and approximate rules give positive
+probability to the same branches, and
 the one-rank lift with an exact lower child differs from $U_{r,L,g}$ by at
 most
-\[
+\begin{equation}\label{eq:RR.17}
   \frac{\Delta(r,L)}{1-\Delta(r,L)}
-  \tag{RR.17}
-\]
+\end{equation}
 in total variation, uniformly over feasible $g$.
 \end{lemma}
 
 \begin{proof}
-When $s\ge k$, (RR.12) bounds the relative error in the old endpoint
+When $s\ge k$, \eqref{eq:RR.12} bounds the relative error in the old endpoint
 count, while the star count remains exact. When $k>s$,
-(RR.13) bounds the relative error in the star endpoint count, while the old
+\eqref{eq:RR.13} bounds the relative error in the star endpoint count, while the old
 word is sampled exactly. Thus the ratio of each exact branch weight to its
 approximation lies in $[1-\Delta,1+\Delta]$. This interval also contains the
 ratio of the normalizing constants. Let $P$ and $Q$ be the exact and
@@ -456,25 +610,22 @@ Fix the top rank $N\ge6$ and set
   z_N=\left\lceil\sqrt{N\ell_N}\right\rceil.
 \]
 For $6\le j\le N$, define
-\[
+\begin{equation}\label{eq:RR.18}
   w_j=\frac{1}{j\lceil\sqrt j\rceil}+\frac{100z_N}{Nj},
   \qquad
   W_N=\sum_{j=6}^Nw_j,
-  \tag{RR.18}
-\]
-\[
+\end{equation}
+\begin{equation}\label{eq:RR.19}
   c_5=1,\qquad
   c_r=1+\frac{\sum_{j=6}^r w_j}{W_N},
   \qquad
   B_4=0,\qquad
   B_r=\left\lceil Nr(r-1)c_r\right\rceil.
-  \tag{RR.19}
-\]
+\end{equation}
 In particular $c_N=2$ and
-\[
+\begin{equation}\label{eq:RR.20}
   B_N=2N^2(N-1)<2N^3.
-  \tag{RR.20}
-\]
+\end{equation}
 At rank $r\ge6$, retain every branch with a long star part. Retain a branch
 with a long old part
 only if its old length $s$ is at least $B_{r-1}$.  A call $(r,L,g)$ is in the \emph{retained domain} if $L\ge B_r$ and its
@@ -484,30 +635,29 @@ use exact elementary samplers.
 \begin{lemma}[Uniform retained-rank bounds]
 \label{lem:retained-rank}
 Suppose $N$ is large enough that
-\[
+\begin{equation}\label{eq:RR.21}
   \frac{100z_N(1+\log N)}{N}\le\frac{15}{8},
   \qquad 12z_N\le N,\qquad \log N\le\frac N4.
-  \tag{RR.21}
-\]
+\end{equation}
 At rank five, for every $L\ge B_5$, there is no discarded branch,
 $\Delta(5,L)\le\exp(-5N/4)$, and every recursive child is handled exactly at
 rank four.  For every $6\le r\le N$, $L\ge B_r$, and feasible $g\in S_r$, the
-following bounds also hold:
+following three bounds hold.
 \begin{enumerate}
 \item under $U_{r,L,g}$, the mass of discarded branches is at most
-  $\exp(-N/12288)$;
-\item $\Delta(r,L)\le\exp(-Nr/4)$;
+  $\exp(-N/12288)$.
+\item $\Delta(r,L)\le\exp(-Nr/4)$.
 \item every retained recursive child lies in the next retained domain.
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-The rank-five statement follows directly from (RR.12)--(RR.16) with
+The rank-five statement follows directly from \eqref{eq:RR.12}--\eqref{eq:RR.16} with
 $B_5=20N$: the two nontrivial radii are $1/3$ and $3/4$, and rank-four
 children are exact.  We therefore turn to $r\ge6$.
 
-We bound the probability of discarding a branch in two steps: first for
-an unconditioned random word, then after conditioning its endpoint.
+We bound the probability of discarding a branch in two steps. We start with
+an unconditioned random word, then condition on its endpoint.
 The decreasing-series and harmonic bounds give
 \[
  W_N\le \frac2{\sqrt5}+\frac{100z_N(1+\log N)}N\le3.
@@ -526,20 +676,28 @@ $L=B_r$. Subtracting the adjacent cutoffs and allowing for their ceilings,
 \end{align*}
 For $r\ge6$, use $(r-1)(r-2)\ge r^2/2$ and
 $\lceil\sqrt r\rceil\le2\sqrt r$. These estimates imply
-\[
+\begin{equation}\label{eq:RR.22}
   \mathbb E X-B_{r-1}
   \ge
   \frac{N\sqrt r}{32}+6z_Nr=:t_0.
-  \tag{RR.22}
-\]
+\end{equation}
 Write $Y=B_r-X$ for the number of star gates and $\mu=\mathbb E Y$.
 Since $c_r\le2$, we have $\mu\le5Nr$. The assumption $12z_N\le N$
-also gives $t_0\le Nr$. Bernstein's inequality therefore gives
+also gives $t_0\le Nr$. To bound this binomial tail, set
+$\theta=t_0/(6Nr)\le1/6$. Independence and $1+u\le e^u$ give
+\[
+ \mathbb E e^{\theta(Y-\mu)}
+ \le \exp\{\mu(e^\theta-1-\theta)\}
+ \le \exp(3\mu\theta^2/5).
+\]
+For the last inequality, sum the exponential series from the
+quadratic term, bounding successive ratios by $\theta/3$.
+Markov's inequality and $\mu\le5Nr$ now give
 \[
  \Pr[X<B_{r-1}]
  \le \Pr[Y-\mu>t_0]
- \le \exp\!\left(-\frac{t_0^2}{2(\mu+t_0/3)}\right)
- \le \exp\!\left(-\frac{t_0^2}{12Nr}\right).
+ \le \exp(-\theta t_0+3Nr\theta^2)
+ = \exp\!\left(-\frac{t_0^2}{12Nr}\right).
 \]
 Both terms in $t_0$ are nonnegative, so
 \[
@@ -549,41 +707,38 @@ Both terms in $t_0$ are nonnegative, so
 \]
 The last step uses $z_N^2\ge N\ell_N$ and $\ell_N\ge\log N$.
 Consequently,
-\[
+\begin{equation}\label{eq:RR.23}
   \Pr[X<B_{r-1}]
   \le
   \exp\!\left(-\frac{N}{12288}-3r\log N\right).
-  \tag{RR.23}
-\]
+\end{equation}
 
 To transfer this estimate to the bridge, we lower-bound the probability
 of its endpoint. Let $M_r=\binom r2$, and let $P_r$ be the normalized walk
 using all transpositions in $S_r$. Lemma~\ref{lem:pointwise-smoothing} gives,
 on the reachable parity class,
-\[
+\begin{equation}\label{eq:RR.24}
   P_r^L(e,g)
   \ge
   \frac{2}{r!}
   -
   \left(1-\frac{2}{r-1}\right)^L
   \ge \frac1{r!}
-  \tag{RR.24}
-\]
-for $L\ge B_r$ under (RR.21).  Therefore
+\end{equation}
+for $L\ge B_r$ under \eqref{eq:RR.21}.  Therefore
 $|\Omega_r(L;g)|\ge M_r^L/r!$.  The number of discarded words ending at
 $g$ is at most the total number satisfying the tail event. Divide by the
-endpoint probability in (RR.24), then use $r!\le N^r$ in (RR.23), to obtain
-\[
+endpoint probability in \eqref{eq:RR.24}, then use $r!\le N^r$ in \eqref{eq:RR.23}, to obtain
+\begin{equation}\label{eq:RR.25}
   U_{r,L,g}(\text{discarded})
   \le
   \exp\!\left(-\frac{N}{12288}-2r\log N\right)
   \le \exp(-N/12288).
-  \tag{RR.25}
-\]
+\end{equation}
 
 For the second assertion, $L\ge B_r\ge Nr(r-1)$ makes the old-walk
-decay factor in (RR.12) at most $e^{-Nr}$. The star-walk factor in
-(RR.13) is at most $e^{-Nr/2}$.
+decay factor in \eqref{eq:RR.12} at most $e^{-Nr}$. The star-walk factor in
+\eqref{eq:RR.13} is at most $e^{-Nr/2}$.
 Each factorial prefactor is at most $e^{r\log r}\le e^{Nr/4}$.
 Thus $\Delta(r,L)\le e^{-Nr/4}$.
 The retention rule $s\ge B_{r-1}$ gives the third assertion. Branches with
@@ -591,8 +746,8 @@ a long star part do not recurse.
 \end{proof}
 
 \begin{proof}[Proof of Theorem \ref{thm:dense-rank-recursion}]
-At a retained call $(r,L,g)$, compute the integer weights (RR.15), setting to
-zero precisely the discarded weights. Draw $k$ exactly, generate the two
+At a retained call $(r,L,g)$, compute the integer weights \eqref{eq:RR.15}, setting to
+zero precisely the discarded weights. Sample $k$ exactly, generate the two
 parts by the procedure above, choose a uniform binary
 pattern, and invert Lemma \ref{lem:stable-sort}.  The endpoint is always
 exactly $g$.
@@ -610,23 +765,22 @@ uniformity. This dynamic program is polynomial in the requested length.
 Rank one has only its empty feasible word.
 
 \paragraph{Accumulated error.}
-Let $D_r$ be the worst total-variation error over retained rank-$r$ calls,
+Let $D_r$ be the worst total variation error over retained rank-$r$ calls,
 so $D_4=0$. Compare the algorithm with the exact target in three steps.
 First, conditioning the target on retention changes its distribution by at most
 the discarded mass. Second, replacing the retained branch weights incurs
-the bound from Lemma~\ref{lem:one-rank-comparison}; its proof applies to
+the bound from Lemma~\ref{lem:one-rank-comparison}. Its proof applies to
 any common subset of branches. Third, replacing an exact old child by its
 recursive sample incurs at most $D_{r-1}$.
-Drawing the remaining factors and undoing the sort cannot increase total
+Sampling the remaining factors and undoing the sort cannot increase total
 variation. The triangle inequality and Lemma~\ref{lem:retained-rank} give
-\[
+\begin{equation}\label{eq:RR.26}
   D_r
   \le
   \exp(-N/12288)+2\exp(-Nr/4)+D_{r-1}.
-  \tag{RR.26}
-\]
+\end{equation}
 Here $\Delta/(1-\Delta)\le2\Delta$ in the stated sufficiently large-$N$
-regime. Summing (RR.26) from rank five to rank $N$ gives
+regime. Summing \eqref{eq:RR.26} from rank five to rank $N$ gives
 \[
   D_N
   \le
@@ -634,7 +788,7 @@ regime. Summing (RR.26) from rank five to rank $N$ gives
   \left(\exp(-N/12288)+2\exp(-Nr/4)\right)
   \le 3N\exp(-N/12288).
 \]
-Equation (RR.20) places the top-level length $2N^3$ in the retained domain.
+Equation \eqref{eq:RR.20} places the top-level length $2N^3$ in the retained domain.
 
 \paragraph{Running time.}
 There are $O(L)$ branch weights, each with $O(L\log N)$ bits. Tracking a
@@ -653,28 +807,32 @@ whose Turing running time is polynomial in $N$ on every execution, with the
 same correctness and error guarantees.
 \end{corollary}
 \begin{proof}
-Put $L=2N^3$. The only unbounded loops are the fair-bit rejection draws
-used to sample exact uniform integers. The recursion on the number of labels
+Put $L=2N^3$. The only unbounded loops use rejection sampling with fair bits
+to generate exactly uniform integers. The recursion on the number of labels
 makes at most $N$ calls, each with at most one branch choice and one
 interleaving choice. The gate choices across all calls total $L$.
-A uniform interleaving can be sampled
-with one integer draw followed by deterministic unranking of a binary
-pattern, using binomial coefficients. Thus there are at most $Q=L+2N$
-integer draws, each with a polynomial-bit range.
+To sample a uniform interleaving, we need just one random integer.
+Read it as the index of a binary
+pattern in lexicographic order, counting from zero. This operation
+is called \emph{unranking}. At each bit,
+a binomial coefficient counts the completions starting with zero.
+Choose zero if the index falls in this range. Otherwise subtract
+the range size and choose one. Thus there are at most $Q=L+2N$
+integer samples, each with a polynomial-bit range.
 
-For a range of size $M\ge2$, a trial draws $\lceil\log_2 M\rceil$ bits
+For a range of size $M\ge2$, a trial samples $\lceil\log_2 M\rceil$ bits
 and accepts an integer below $M$, with probability at least $1/2$.
-A singleton range needs no random bits. Cap each draw at
-$B=N+\lceil\log_2 Q\rceil$ trials. If any draw exhausts this budget,
+A singleton range needs no random bits. Cap each sample at
+$B=N+\lceil\log_2 Q\rceil$ trials. If any sample exhausts this budget,
 abort the run and return a fixed length-$L$ factorization of the input $g$, obtained from its cycle
-decomposition and padded with adjacent equal transpositions as in (RR.1).
+decomposition and padded with adjacent equal transpositions as in \eqref{eq:RR.1}.
 All computations now take polynomial time on every execution.
 
 Couple this implementation to the original sampler until a budget is
 exhausted. Even for adaptively chosen ranges, the probability of this event
 is at most $Q2^{-B}\le2^{-N}$, which also bounds the change in output
 distribution. The original error estimate has sufficient slack to absorb
-this term: with $a=\exp(-N/12288)$, (RR.26) gives
+this term. With $a=\exp(-N/12288)$, \eqref{eq:RR.26} gives
 \[
  D_N\le\sum_{r=5}^N\bigl(a+2\exp(-Nr/4)\bigr)
      \le3(N-4)a.
@@ -693,14 +851,13 @@ The following estimate accounts for conditioning the endpoint to be identity.
 \label{thm:dense-complete-support}
 Let $M=\binom N2$, let $N\ge3$, and let $L$ be even.  Under the uniform
 identity bridge,
-\[
+\begin{equation}\label{eq:RR.27}
   \Pr[\text{some transposition is absent}]
   \le
   M\left(1-\frac1M\right)^L
   +
   \frac{MN!}{2}\left(1-\frac2N\right)^L.
-  \tag{RR.27}
-\]
+\end{equation}
 At $L=2N^3$ this is at most $\exp(-2N)$.  The same conclusion is immediate
 for $N=2$.
 \end{theorem}
@@ -709,17 +866,21 @@ for $N=2$.
 Fix a transposition $a$.  Let $P$ be the normalized full-transposition
 operator and $Q_a$ the normalized operator with $a$ deleted.  If
 $p_L=P^L(e,e)$ and $q_L=Q_a^L(e,e)$, exact word counting gives
-\[
+\begin{equation}\label{eq:RR.28}
   \Pr[a\text{ absent}]
   =
   \left(\frac{M-1}{M}\right)^L\frac{q_L}{p_L}.
-  \tag{RR.28}
-\]
-The graph obtained by deleting the edge $a$ from the complete graph has
-one-label Laplacian gap $N-2$. By \cite[Theorem 1.1]{CLR2010} and the sign
-symmetry used above, every nonsign, nonconstant eigenvalue of $Q_a$ has
-absolute value at most $1-(N-2)/(M-1)$.
-For either walk, all diagonal entries of its $L$-step matrix are equal.
+\end{equation}
+By the induction in Lemma~\ref{lem:pointwise-smoothing}, the sum
+of $I-S_{ij}$ over all transpositions is at least $N I$ on mean-zero functions.
+Removing $a$ subtracts a single term $I-S_a$ whose eigenvalues are
+$0$ and $2$ since $S_a^2=I$. The remaining sum is therefore at
+least $(N-2)I$ there. Divide by $M-1$ and use the same sign symmetry.
+Every eigenvalue of $Q_a$ outside the constant and sign directions
+has absolute value at most $1-(N-2)/(M-1)$.
+For either walk, left multiplication by a fixed permutation relabels
+the starting point without changing the right-multiplication steps.
+All diagonal entries of its $L$-step matrix are therefore equal.
 Its return probability is therefore the average of its eigenvalues raised
 to the power $L$. Since $L$ is even, all these terms are nonnegative,
 and the constant and sign terms each contribute $1/N!$. Hence
@@ -730,13 +891,13 @@ and the constant and sign terms each contribute $1/N!$. Hence
   \qquad
   p_L\ge\frac2{N!}.
 \]
-Insert these estimates into (RR.28), use
+Insert these estimates into \eqref{eq:RR.28}, use
 \[
   \frac{M-1}{M}
   \left(1-\frac{N-2}{M-1}\right)
   =1-\frac2N,
 \]
-and take a union bound over the $M$ choices of $a$.  This proves (RR.27).
+and take a union bound over the $M$ choices of $a$.  This proves \eqref{eq:RR.27}.
 At $L=2N^3$, the two terms are each at most $e^{-3N}$ by
 $1-x\le e^{-x}$, $\log M\le N$, and $\log(N!)\le N^2$.
 \end{proof}
@@ -760,15 +921,13 @@ defining event bound for total variation.
 Theorem~\ref{thm:dense-rank-recursion} gives an approximate sampler. Its error
 is negligible along the schedule $L=2N^3$, but this analysis does not give
 arbitrary requested accuracy at fixed $(N,L)$. A sufficient next step would
-be to sample the branch distribution (RR.9) exactly, or within any requested error
+be to sample the branch distribution \eqref{eq:RR.9} exactly, or within any requested error
 $\epsilon$, in time polynomial in $r,L$, and $\log(1/\epsilon)$. Such a
 procedure must avoid enumerating $S_{r-1}$ or all partition-indexed endpoint
 types.
 
-The result is also polynomial in the permutation degree $N$ and word length
-$L$.  If $S_N$ is used to model a reversible function on $n=\log_2N$ wires,
-this is not automatically polynomial in $n$.
-
-The \href{experiments.pdf}{experimental supplement} records the finite
-checks and internal proof audits. The theorem statements above give the
-claimed scope; the checks do not replace their proofs.
+This gives a bound polynomial in $N$ and the word length $L$.
+The \href{experiments.pdf}{experimental supplement} records finite
+checks of the construction. The proof uses the long length to control
+the relative error in the completion counts. At short lengths we can
+sometimes afford to compute those counts exactly.

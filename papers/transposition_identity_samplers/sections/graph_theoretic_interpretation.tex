@@ -1,6 +1,50 @@
-\section{Graph Interpretations}
+\section{Sampling beyond the shortest length}\label{sec:graphs}
 
-We use three graphs to describe the sampling problem and its local updates.
+In the four-label example of Section~\ref{sec:models}, a shortest
+word for $(1\,2\,3)$ had to leave label 4 alone. With two more
+gates we could involve it and still reach the same endpoint.
+Counting completions lets us account for both possibilities.
+The obstacle is the size of the table. Keeping a separate count
+for each possible remaining product takes $N!$ entries per length.
+
+\paragraph{Exact sampling ranges.}
+For a general permutation $g$ given by its $N$ images, we obtain
+an exact uniform sample from $\Omega_g(N,m)$ in expected time
+polynomial in $N,m$ in two ranges of feasible lengths.
+For $m=O((\log N)^2)$, grouping the remaining products by
+cycle type makes the counting table small enough
+(Section~\ref{sec:additional-sampling-regimes}). For
+$m\ge N\log N+CN$ with an absolute constant $C$, we can reserve
+enough random positions to realize a prescribed product
+(Theorem~\ref{thm:linear-slack}). Here $\log$ is natural.
+
+Two particular endpoints let us avoid the large table at
+\emph{every} feasible length. For a cycle through all $N$ labels,
+we count completions to any full cycle and then rename the
+labels (Lemma~\ref{lem:cycle-completions}). For the identity,
+each connected component must itself compute the identity.
+We exploit this decomposition to sample only the labels we
+use, in expected bit time polynomial in $m,1+\log N$ when $N$
+is given in binary (Theorem~\ref{thm:all-length}).
+
+\paragraph{Three graphs associated with a word.}
+The algorithms differ in what they keep track of. Consider again
+$w=(a,a,b,b)$ with $a=(1\,2)$ and $b=(2\,3)$. When we count
+completions we follow the successive products of $w$. When we
+split $w$ into components we care which labels interact. When
+we rewrite $w$ we need to know which other words we can reach.
+Each view gives a different graph.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Graph & A vertex is & An edge represents\\
+\midrule
+Cayley & a permutation & applying a gate\\
+Support & a label & two labels exchanged in $w$\\
+Rewrite & a complete word & a legal edit\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 \paragraph{The Cayley graph.}
 Let
@@ -16,9 +60,10 @@ the walk
 \]
 in $\XN$. The identity condition is exactly $x_m=\id$. Hence
 $\Omega(N,m)$ consists of the length-$m$ closed walks rooted at $\id$.
-The uniform distribution on this set is the endpoint-conditioned random-walk distribution,
-also called the uniform bridge distribution. Direct completion counting gives an
-exact sampler, but a table indexed by all permutation states has factorial size.
+For our example the successive vertices are
+$\id,a,\id,b,\id$. Conditioning the uniform random walk to end at
+$\id$ gives the uniform distribution on these closed walks. A completion table stores, at each vertex, the number of paths
+of a given length from there to the prescribed endpoint.
 
 \paragraph{The support graph.}
 A transposition is an edge of the complete graph $\KN$ on vertex set $[N]$.
@@ -26,30 +71,59 @@ A word is therefore an ordered edge sequence
 \[
   e_1,\ldots,e_m\in E(\KN).
 \]
-Applying these swaps to labeled tokens returns every token to its initial
+Applying these transpositions to labeled tokens returns every token to its initial
 vertex exactly when the word has product identity.
 
-Let $G(w)$ be the multigraph on $[N]$ with edge multiset
-$\{e_1,\ldots,e_m\}$. We retain the order of the edges separately.
-Neither even edge multiplicities nor even vertex degrees suffice for the
-identity condition: transpositions need not commute.
+Keep one edge for each gate, even when two gates exchange the
+same labels. The resulting graph with repeated edges is a
+\emph{multigraph}, denoted by $G(w)$. We retain the order of
+the edges separately.
+For $w$, there are two copies each of the edges $1$--$2$ and $2$--$3$.
+The word $(a,b,a,b)$ has the same graph, yet its product is
+$(1\,2\,3)^2\ne\id$. Thus even edge multiplicities and even vertex
+degrees together still do not guarantee an identity word.
 
-The \emph{weighted support-component data} record each connected component
-containing an edge, together with the number of word positions supported in
-that component. Factors on disjoint components commute. We can therefore
+Record each connected component containing an edge and the
+number of gates in it. We call this the \emph{weighted
+support-component data}. Gates from different components act on
+disjoint labels, so their order can be exchanged freely. We can therefore
 group factors by component without changing their relative order within a
 component. The full word has product identity if and only if every resulting
 component word does.
 
+\paragraph{Minimum length in a component.}
+Each component must have enough gates to connect its labels
+and still return to the identity. For $v\ge2$ labels this takes
+at least $2(v-1)$ transpositions. Start with $v$ isolated vertices and add the edges in order.
+At least $v-1$ edges must join different components of the graph
+built so far. The two endpoints of each such edge lie on different
+cycles of the current permutation, so each edge joins two cycles.
+To finish with $v$ cycles, there must be just as many splits as joins.
+Conversely, choose $v-1$ edges that connect all $v$ vertices.
+They form a \emph{spanning tree}. Using each tree edge twice
+in succession attains the minimum. Appending equal pairs realizes every greater even length.
+For a connected word of length $2(v-1)+2g$, the integer $g\ge0$
+is called its \emph{genus}. It counts extra pairs of steps beyond
+the minimum and need not count adjacent equal pairs.
+
 \paragraph{The rewrite graph.}
-A local-update rule defines a graph on $\Omega(N,m)$: two words are adjacent
-when one allowed update transforms one into the other. The Hurwitz graph uses
-the moves defined in the next section. A same-product block update replaces
+The goal of moving between all solutions by small edits
+also arises in the work of Diaconis and Sturmfels~\cite{DS1998}
+on tables with fixed row and column sums. Here the constraint
+is the ordered product. In a rewrite graph on $\Omega(N,m)$,
+two words are adjacent when one allowed update transforms one
+into the other. For instance,
+we can move $b$ past $a$ if we also rename the labels of $a$
+by $b$. This replaces $(a,b)$ by $(b,bab)$ and preserves the
+product since $b(bab)=ab$. It is called a \emph{right Hurwitz
+move}. Section~\ref{sec:hurwitz} gives its inverse and the
+general group rule. A same-product block update replaces
 a contiguous interval by a word of the same length and product. In the
 Cayley graph, it replaces a path segment while keeping both endpoints fixed.
 
-Hurwitz moves have a simple interpretation on $\KN$. On disjoint adjacent
-edges, they exchange the two factors. On edges sharing a vertex, for example
+For disjoint edges a right Hurwitz move simply exchanges
+their order. When two edges share exactly one vertex, the
+move must also change one edge. For example, on
 \[
   (ij),(jk),
 \]
@@ -57,29 +131,17 @@ a right Hurwitz move gives
 \[
   (jk),(ik).
 \]
-These are \emph{triangle moves}. An identical adjacent pair $(t,t)$ is fixed
-by a Hurwitz move. A block update can instead replace it by $(s,s)$, retaining
-the other factors in a length-$4$ window. We call this a \emph{square refresh}.
+We call this a \emph{triangle move}. Applying one in the
+middle of $w$ gives $(a,b,(1\,3),b)$. Two equal consecutive
+gates $(t,t)$ form a \emph{square}, since their product is
+$t^2=\id$. A Hurwitz move fixes a square. A block update can
+replace it by $(s,s)$, keeping all other gates unchanged.
+We call this replacement a \emph{square refresh}.
 
-This terminology separates three questions. First, Hurwitz moves preserve
-weighted support-component data and cannot connect distinct such classes.
-Second, the larger same-product rewrite graph is connected in the relevant
-even-length regime: Lemma~\ref{lem:all-endpoint-pair-connectivity} gives a
-constructive pair-update proof. The earlier conditional route through
-connected-support Hurwitz transitivity is no longer needed for this claim.
-Third, connectivity alone gives no polynomial bound on mixing time.
-Theorems~\ref{thm:balanced-bottleneck} and
-\ref{thm:refreshed-square-mixing} establish slow and fast regimes, respectively.
-
-The support graph also constrains feasibility. A connected component on $v$
-vertices admits an identity word of length $k$ exactly when $k$ is even and
-$k\ge 2(v-1)$. Listing each edge of a tree twice, in adjacent pairs, attains
-the minimum. The feasible-component lemma below proves this statement.
-
-Two proof strategies use these graphs. Projection and decomposition first
-group words with the same weighted support-component data, then study
-transitions between and within the groups. Large-block comparison instead
-compares local updates with updates on longer intervals. Routing every
-comparison path through one fixed doubled tree or square normal form can
-create superpolynomial congestion. Such a set of intermediate states may
-have exponentially small stationary mass.
+The word $w$ can also be taken to $(b,b,b,b)$ by refreshing its first
+pair. No sequence of Hurwitz moves achieves that change, since it
+would remove label 1 from the support. We return to this
+distinction in Section~\ref{sec:hurwitz}. We first use paths and components
+to sample words directly. These samplers can fill
+a block once we know its product. The effect of repeatedly
+refilling blocks is the subject of Part~\ref{part:mixing}.

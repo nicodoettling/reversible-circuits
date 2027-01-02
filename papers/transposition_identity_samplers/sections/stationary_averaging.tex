@@ -2,10 +2,13 @@
 \subsection{Hiding when the boundary is rare within an order class}
 \label{subsec:sr-averaging}
 
-The number of possible terminals does not tell us how a test
-divides them. We can make a relative comparison by averaging
-over interchangeable orders. We need to control how much more
-likely an exceptional order can be under the actual walk.
+A boundary can contain many words and still occupy only a tiny
+fraction of the orders compatible with each record. Suppose that
+for every record only one order in a million lies on the boundary.
+This would suffice if the order were sampled uniformly within its
+record. Given the starting word, however, the walk might favor
+exactly those exceptional orders. We now bound how much their
+probability can increase.
 The following argument extends the crossing-record calculation
 of the \href{../../experiments/20261223-104404-quantitative-hiding-and-search/locality.pdf}
 {local information note, Lemmas 2--4} from one layer of refills
@@ -19,13 +22,16 @@ whole interval of the terminal word, keeping the leftover letters.
 Here and in this subsection $C$ denotes this record, separate
 from the physical component $\mathcal C(x)$. One can also take
 $b=4$ and record the block products instead. Write $U_c$ for
-the uniform law at record $c$. It is a product over the intervals.
+the uniform distribution at record $c$. It is a product over the intervals.
 Define a two-sided local variation and its conditional average by
 \[
   g_x(y)=\max_{y'\sim y}|F(x,y)-F(x,y')|,
   \qquad h_x(c)=\mathbb E_{y\sim U_c} g_x(y).
 \]
-Call a record exceptional at $x$ when $h_x(c)>e^{-a}$.
+For a Boolean score $h_x(c)$ is the fraction of boundary words
+among all fillings of $c$. Here and below $y'\sim y$ allows one
+legal four-slot resampling step. For a threshold parameter $a>0$, call a
+record exceptional at $x$ when $h_x(c)>e^{-a}$.
 
 \begin{theorem}[A relative boundary bound]\label{thm:sr-relative}
 Let $a\ge b^2 n^\delta$ for a fixed $\delta>0$.
@@ -53,7 +59,9 @@ are counted in words, so a large record costs its full size.
 Neither hypothesis imposes an algorithmic restriction on $F$.
 
 \begin{lemma}[Cost of favoring an order]\label{lem:sr-order-cost}
-Take the iid pair law $Y\sim K^t(X,\cdot)$, $M^2\le t\le T$.
+Sample the gates of $X$ independently and uniformly. Then sample
+$Y\sim K^t(X,\cdot)$, $M^2\le t\le T$.
+The two lists are generally dependent.
 For any fixed $\eta>0$ there is $C_\eta$ such that
 \[
  Z=\ln\frac{\Pr[Y\mid X,C(Y)]}{U_{C(Y)}(Y)},\qquad
@@ -64,6 +72,13 @@ For any fixed $\eta>0$ there is $C_\eta$ such that
 One may replace $X$ in this formula by a fixed bijection of $X$.
 \end{lemma}
 \begin{proof}
+The ratio inside $Z$ compares the probability of the actual
+filling after seeing $X$ with the uniform probability before seeing
+$X$. A positive value means that the observation made that filling
+more likely. We need a tail bound because a few highly favored
+fillings could otherwise account for the whole boundary.
+
+\paragraph{Information about a single interval.}
 Reverse the experiment. Begin at iid $Y$, and observe $X$ at
 the end of the reversed chain. Every individual refill is
 symmetric. We can also disclose the schedule of starts, with no
@@ -76,9 +91,13 @@ these crossing data. Write $Z_I$ for the log posterior to prior
 ratio for $Y_I$ given its record $C_I$, after observing $V_I$.
 We always have $Z_I\le L\ln d$.
 
+Giving away the crossings can only help the observer. The
+benefit for the proof is that we can now separate changes
+internal to $I$ from information passing through its ends.
+
 Three properties will be useful. First, any postprocessing of the
 observation can only decrease $\mathbb E e^{\lambda(Z_I)_+}$,
-$\lambda>0$. Under the reference law making $Y_I,V_I$
+$\lambda>0$. Under the reference distribution making $Y_I,V_I$
 conditionally independent given $C_I$ with the same marginals,
 the likelihood ratio becomes its conditional expectation.
 Apply Jensen to $q\mapsto\max(q,q^{1+\lambda})$.
@@ -124,14 +143,20 @@ $z\ln z-z+1\ge(\sqrt z-1)^2$ after normalization on each fiber.
 For the product version use the direct entropy estimate, so
 no $\ln d$ factor is needed here.
 
-Let $J_j$ be the mutual information between $Y_I$ and $V_I$
-without the initial record. Conditioning on the first start gives
+Recall that the \emph{mutual information} $I(A;B)$ of two
+observations is $\mathbb E_a D_{\rm KL}(\Pr[B\mid A=a]\Vert\Pr[B])$.
+Equivalently it is $H(B)-\mathbb E_a H(B\mid A=a)$.
+Conditioning on a third variable means computing this quantity
+at each of its values and averaging. Splitting the logarithm
+of a joint probability gives the chain rule
+$I(A;B,C)=I(A;B)+I(A;C\mid B)$.
+Let $J_j=I(Y_I;V_I)$ without the initial record. Conditioning on the first start gives
 \[
        J_{j+1}\le J_j-w^{-1}\sum_{i\text{ internal}} D_{j,i}
                          +96w^{-1}\ln d .
 \]
 An internal start loses $D_{j,i}$ by the chain rule, since its
-private refill redraws the representative independently given
+private refill resamples the representative independently given
 its product, with iid exterior. An exterior start changes nothing.
 At a crossing let $O$ be the old and new quadruple and $W$
 the remaining observation. Given $O$, the new letters on $I$
@@ -146,7 +171,13 @@ For the Poisson count of mean $wu$, $\mathbb E[w/(j+1)]\le1/u$.
 The negative part of the log ratio has mean at most one by
 its exponential tail. This proves~\eqref{eq:sr-order-mean}.
 
-Here are details of the exponential moment step. Set
+\paragraph{A tail bound on the probability of a filling.}
+The mean bound by itself is too weak. We now control the
+exponential moment, which will bound the probability of large
+positive values. The idea is to split an interval into children,
+observe each child for a shorter time and use the fact that
+distant children are very unlikely to interact that quickly.
+Set
 \[
   u_L=10^{-6}L,\qquad
   B_L=C_\eta b^2\ln(eb)\ln(ed)\, L^\eta .
@@ -173,6 +204,7 @@ also for repeated starts. The union over $k$ children costs
 at most $e^{-cl}$ for an absolute $c>0$ and sufficiently
 large $C(k)$. On a good child its terminal letters and all
 its own crossing observations are determined locally.
+
 Any external influence would require the last $q$ rings of
 such a chain since $3q+7<\lfloor l/8\rfloor$. Hence the
 variables $(Z_j)_+$ set to zero on their own bad events
@@ -223,7 +255,7 @@ steps, fix a safe record and one or two of its intervals
 with total length $r\le 2b$. Sample the other intervals
 uniformly at their records. For each interior visited in
 a reordering path, the resulting record is nonexceptional
-by safety. Its exterior still has this same uniform law,
+by safety. Its exterior still has this same uniform distribution,
 and the specified interior has probability at least $d^{-r}$
 in its own record. Thus its mean $g_x$ over the exterior
 is at most $d^r e^{-a}$. There are at most $d^r$ possible
@@ -234,7 +266,7 @@ Taking a simple path, the mean oscillation between such
 interiors is at most $d^{2r}e^{-a}$. In particular the
 mean absolute deviation of $F$ from $f_x(c)$ under $U_c$
 is at most $Md^{2b}e^{-a}$ on a safe record, by changing
-one interval at a time between independent draws.
+one interval at a time between independent samples.
 
 Run any fixed program $P$ before $t$ ordinary attempts.
 The initial input to the attempts is iid and $X$ is its
@@ -242,7 +274,7 @@ fixed inverse image. Lemma~\ref{lem:sr-order-cost} therefore
 applies with $X$ public. Split at $Z=a/2$ and take
 $0<\eta<\delta/8$. The contribution from safe
 records to the mean absolute deviation under this actual
-law is bounded by
+distribution is bounded by
 \[
        Md^{2b} e^{-a/2}+3\exp(-a/(2B_M))
                       \le e^{-n^{\gamma_0}}
@@ -295,14 +327,25 @@ that reverses under a single swap at essentially every terminal.
 There is another way to prove hiding in this case.
 Take a fixed phase of disjoint four-letter blocks, record
 their products and the uncovered letters in $c=C(y)$, and
-let $\mathcal A$ be their starts. At fixed $x,c$ use the
-independent representative law $U_c$. Define
+let $\mathcal A$ be their starts. Imagine averaging a test over
+the possible fillings of one block. The test splits into its
+average and its deviation from that average. Repeating this
+split on each block gives a term for every subset of blocks,
+according to where we took deviations. At fixed $x,c$ use the
+independent representative distribution $U_c$. Define
 \[
   G(x,c)=\mathbb E_{U_c}F(x,y),\qquad
   \Pi_S=\prod_{i\in S}(\mathrm{Id}-R_i)
                 \prod_{i\in\mathcal A\setminus S}R_i .
 \]
-These are orthogonal projections summing to the identity.
+A factor $R_i$ averages over block $i$, and $\mathrm{Id}-R_i$
+subtracts that average. Because the blocks are disjoint the
+factors commute. Expanding
+$\prod_{i\in\mathcal A}(R_i+(\mathrm{Id}-R_i))$ gives
+$\sum_S\Pi_S=\mathrm{Id}$. Different subsets have zero product
+since some block contributes $R_i(\mathrm{Id}-R_i)=0$. These are
+therefore mutually orthogonal projections in $L^2(U_c)$, the
+inner product space using expectation under $U_c$.
 Each term $\Pi_S F$ depends on just the representatives in $S$,
 once $x,c$ are specified. The empty set gives the mean.
 
@@ -359,23 +402,25 @@ The squared change under a sequence of orthogonal projections
 is charged to the sum of their individual energies at the
 original function, which keeps this cost quadratic in $H$.
 
-Draw the record with its iid marginal and then $Y\sim U_c$
-and $V\sim\bar Q_c$ independently. Under this reference law
+Sample the record with its iid marginal and then $Y\sim U_c$
+and $V\sim\bar Q_c$ independently. Under this reference distribution
 let $D_*$ be the ratio in the last display set to zero above
 $e^{Bu}$. The density $\theta N_\rho D_*$ defines a submeasure
-of the actual joint law missing at most $CMe^{-c_0H}+3e^{-u}$
+of the actual joint distribution missing at most $CMe^{-c_0H}+3e^{-u}$
 in mass. Its unsmoothed factor satisfies
 $\mathbb E D_*^2\le e^{Bu}$.
 On nonexceptional $(X,c)$ the centered score $F-G$ has
 $L^2$ norm at most $e^{-n^\delta/2}+\rho^{\lfloor n^\delta\rfloor+1}$
 \emph{after} applying $N_\rho$, since each $\Pi_S$ is multiplied
 by $\rho^{|S|}$. Set the centered score to zero on exceptional
-records. Self-adjointness moves $N_\rho$ onto this score.
+records. The factors of $N_\rho$ are symmetric in the uniform
+inner product and commute, so their product is also symmetric. Thus we can move $N_\rho$ from the density to the score
+in the inner product.
 Cauchy--Schwarz then costs at most $e^{Bu/2}$ times that norm.
 Take $H=u=\lceil n^\xi\rceil$, $0<\xi<\min(1,\delta)/8$
 and $0<\eta<\xi/8$. The omitted mass and this last cost
 are stretched-exponentially small. Pay for exceptions under
-the actual law. The list bound applies to the iid root $PX$
+the actual distribution. The list bound applies to the iid root $PX$
 with $X$ public and any four slots as insertion. Transfer
 the diameter after $t$ attempts to $G$ and use the drift
 telescope for $F$ itself.

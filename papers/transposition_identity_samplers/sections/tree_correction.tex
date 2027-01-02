@@ -1,14 +1,50 @@
 \section{Sampling through a spanning tree and the cost of the correction}
 \label{sec:tree-correction}
 
-One way to avoid the rejected greedy positions of (LR.9) is to
-admit \emph{every} choice of a spanning tree. The resulting proposal
-always succeeds and can be sampled in expected polynomial time.
-Its bias is exactly computable. Even after correcting this bias,
-the proposal can be very slow. We first give a useful positive
-subroutine. All products act rightmost first.
+The lower bounds of Part~\ref{part:edits} count the gates
+that change in the word we display. A small change to the
+instructions that produce the word can affect many gates at
+once. This gives us a reason to study how we encode a sample,
+even when we know how to generate it directly.
+
+For a uniform choice of instructions to give a uniform word,
+every word must have the same number of encodings.
+The tree code of Section~\ref{sec:length-refresh}
+rejected certain choices of positions in \eqref{eq:LR.9}. If we admit \emph{every} choice
+of spanning tree, the proposal always succeeds and can be sampled
+in expected polynomial time.
+The price is a bias that already appears on three labels.
+Write $a=(1\,2)$, $b=(2\,3)$ and $c=aba=(1\,3)$. Compare
+\[
+  (a,b,b,a) \qquad\text{and}\qquad (a,b,a,c).
+\]
+Both products are identity. In the first word a spanning tree
+consists of one of the two copies of $a$ and one of the two copies
+of $b$. In the second word any two slots except the two copies
+of $a$ form a tree. The proposal therefore gives these words
+relative weights $4$ and $5$. In general the weight is the number
+of spanning trees, which we can compute exactly. Even after correcting this bias,
+the proposal can be very slow.
+
+The proposal needs a list of transpositions whose product is a
+cycle through all the labels. This also leads to an exact answer
+to the sampling question in Section~\ref{sec:introduction} when
+$g$ is one such cycle.
 
 \subsection{An exact sampler for a cycle of full length}
+
+Fix a cycle $g$ through all $v$ labels. Its minimum length is
+$v-1$. At length $v-1+2h$, F\'eray, Louf and
+Th\'evenin~\cite[Corollary~1.2]{FLT2022} give an asymptotically
+uniform sampler as $v$ grows with $h$ fixed. Their Remark~1.3
+also describes how to make a different construction exact.
+
+Here we want exact uniformity in expected time polynomial in
+$v$ and the length, even when $h$ grows with $v$. Prescribing
+the full cycle in advance makes completion counts depend on the
+particular labels in the prefix. We first count completions to
+\emph{any} full cycle. A final renaming of the labels then gives
+the prescribed cycle.
 
 \begin{lemma}[Counting completions to one cycle]
 \label{lem:cycle-completions}
@@ -19,36 +55,48 @@ Let $v\ge2$, $d=\binom v2$, and $p\in S_v$. Write
 \]
 The number of length-$r$ lists of transpositions with
 $p\,\eval w$ a full cycle is
-\[
+\begin{equation}\label{eq:TC.1}
                B_r(p)=\frac1v\sum_{j=0}^{v-1}a_j(d-vj)^r ,
-                                                 \tag{TC.1}
-\]
+\end{equation}
 where $0^0=1$. If positive, this allows exact uniform sampling
 with expected polynomial bit work in $v,r$. For $p=\id$ one
 can also impose any specified full cycle, at every feasible length.
 \end{lemma}
 \begin{proof}
-On the sum-zero hyperplane $H$ in $\mathbb R^v$ the polynomial
-is $\det(I-zp|_H)$. At $z=1$ it equals $v$ for a full cycle and
-zero otherwise. The coefficient $a_j$ is $(-1)^j$ times the
-trace of the action on $\bigwedge^j H$, by expansion in an
-eigenbasis over $\mathbb C$.
+This identity can be checked by following the cycles of $p$ through
+one transposition. Write $F_p(z)$ for the polynomial on the left. At $z=1$
+it is $v$ for a single cycle and zero for two or more cycles. We
+will show
+\[
+             \sum_{t\in T_v}F_{pt}(z)=d F_p(z)-vz F'_p(z).
+\]
+On coefficients, the operation on the right multiplies the $j$th
+coefficient by $d-vj$. Iterating $r$ times, evaluating at $1$ and
+dividing by $v$ then gives exactly \eqref{eq:TC.1}.
 
-For a transposition $(a\,b)$ let $P_{ab}$ be orthogonal projection
-onto $e_a-e_b$. On $H$ the transposition acts by $I-2P_{ab}$.
-On $\bigwedge^j H$ its action is $I-2D_j(P_{ab})$, where $D_j(M)$
-applies $M$ to one factor at a time and sums over the $j$ choices.
-Indeed terms applying this rank-one projection twice vanish.
-Now $\sum_{a<b}P_{ab}=vI/2$ on $H$, by direct summation.
-Thus the sum of transpositions on the exterior power is
-$(d-vj)I$. Raise this sum to the $r$th power and take traces
-after multiplying by the action of $p$. This proves (TC.1)
-without any character table.
+To check the identity, temporarily take $0<z<1$ and put
+$R_a=z^a/(1-z^a)$. A transposition joining two cycles of sizes $a,b$ changes
+the ratio $F_{pt}/F_p$ from one by $R_a+R_b$, by canceling the
+unchanged factors. Thus a particular cycle of size $a$ contributes
+$a(v-a)R_a$ through joins. For transpositions splitting this cycle, choose
+one of its $a$ points and go forward by $l$ positions,
+$1\le l<a$. This counts each unordered transposition twice. The sum of
+the changes in the ratio from these transpositions is
+\[
+ \frac a2\sum_{l=1}^{a-1}
+       \frac{2z^a-z^l-z^{a-l}}{1-z^a}
+ =a^2R_a-aR_1 ,
+\]
+where the equality sums a geometric progression. Adding joins
+and splits over all cycles gives
+$v(\sum_A |A|R_{|A|}-R_1)=-vzF'_p/F_p$ by differentiating the
+product for $F_p$. Clearing the denominator proves the polynomial
+identity.
 
 Use the $B_{r-1}(pt)$ in a fixed order on transpositions $t$
 to subdivide an integer index and recurse. The coefficients and
 counts use polynomially many bits, and a uniform integer can be
-drawn by binary rejection. When starting at identity, the terminal
+sampled by binary rejection. When starting at identity, the terminal
 cycle is uniform by relabeling. Relabel to a prescribed cycle by
 matching the successive images of vertex 1. Each possible terminal
 cycle gives a bijection of its fiber to that target. The feasibility
@@ -68,17 +116,26 @@ letters. Put
 \]
 Pick uniformly a set of $v-1$ slots, a length-$(t-v+1)$ tail
 whose product is a full cycle, and one of the $v^{v-2}$ ordered
-trees of the inverse product. Use (TC.1) and the tree decoder of
-(TJ.2). Undo the extraction braid with the chosen slots. This
+trees of the inverse product. Use \eqref{eq:TC.1} and the tree decoder of
+\eqref{eq:TJ.2}. Undo the extraction braid with the chosen slots. This
 proposes $w$ with probability $\tau(w)/M$. Indeed for fixed slots
 the selected letters are unchanged when pulled to the front.
 Each tree subset of each word gives exactly one such code.
-The number $\tau(w)$ is computable by taking the determinant of
-the edge-incidence matrix times its transpose after one vertex
-row has been dropped. Cauchy--Binet gives one squared minor per
-set of $v-1$ slots. A disconnected set has deficient rank and
-a tree has minor of absolute value one by leaf deletion.
-All this takes polynomial bit time apart from integer draws,
+To compute $\tau(w)$, orient each edge arbitrarily. Its column
+has $+1$ at the head, $-1$ at the tail and zeros elsewhere.
+Delete one vertex row and call the resulting matrix $A$. Then
+\[
+  \det(AA^{\mathsf T})=\sum_{|I|=v-1}\det(A_I)^2=\tau(w),
+\]
+where $A_I$ keeps only the columns in $I$. For the first equality
+expand each column of $AA^{\mathsf T}$ as a linear combination
+of columns of $A$ and use multilinearity. Repeated columns give
+zero. Grouping the orders of one set $I$ gives the determinant
+of $A_I$ again as its coefficient. A disconnected set contributes
+zero since the rows in a component avoiding the deleted vertex
+sum to zero. A tree contributes one by expanding successively
+at leaves other than that vertex.
+All this takes polynomial bit time apart from integer samples,
 which have polynomial expected cost.
 
 \begin{proposition}[Exact gap of the corrected jump]
@@ -87,34 +144,37 @@ Hold with probability $1/2$. Otherwise propose $y$ as above
 and accept with probability $\min(1,\tau(w)/\tau(y))$.
 The chain is reversible for uniform connected identity words.
 On nonsingleton fibers its gap is exactly
-\[
-                  \frac{C\min_w\tau(w)}{2M}.                 \tag{TC.2}
-\]
+\begin{equation}\label{eq:TC.2}
+                  \frac{C\min_w\tau(w)}{2M}.
+\end{equation}
 At $t=2v-2$ it is at most $\exp(-\Omega(v))$ as $v\to\infty$.
 For $v\to\infty$, $t/v\to\infty$,
-\[
+\begin{equation}\label{eq:TC.3}
               \log(1/\operatorname{gap})
-                 =(v-1)\log(t/v)+O(v+\log t).               \tag{TC.3}
-\]
+                 =(v-1)\log(t/v)+O(v+\log t).
+\end{equation}
 \end{proposition}
 \begin{proof}
 The off-diagonal probability is $\min(\tau(w),\tau(y))/(2M)$.
-Compare to independent uniform refresh and test the indicator
-of a minimum-tree state to obtain equality. Take the star with
+Thus every off-diagonal probability dominates the corresponding
+probability of a uniform refresh multiplied by
+$C\min_w\tau(w)/(2M)$. The variance comparison gives the lower
+bound in \eqref{eq:TC.2}. At a word minimizing $\tau$ all outgoing
+inequalities are equalities. Its indicator gives the matching
+upper bound. Take the star with
 each edge doubled consecutively and all remaining slots repeating
 one of its edges. This gives
 $\tau=2^{v-2}(t-2v+4)$. At minimum length,
-$C=(2v-2)!v^{v-3}$ by (SC.2) and
+$C=(2v-2)!v^{v-3}$ by \eqref{eq:SC.2} and
 $B_{v-1}(\id)=(v-1)!v^{v-2}$ by the tree code.
 Thus $M/C=v^{v-1}/(v-1)!$, proving the first bound.
 
 Here is a uniform improvement to the crude count of greedy
 positions. For all feasible $v,t$,
-\[
+\begin{equation}\label{eq:TC.4}
                    C(v,t)\le (4e^2)^{v-1} v^{v-2}d^{t-v+1}.
-                                                              \tag{TC.4}
-\]
-In the greedy code of (TJ.2), fix the tail and consider the
+\end{equation}
+In the greedy code of \eqref{eq:TJ.2}, fix the tail and consider the
 binary pattern of selected and residual slots. At every prefix
 containing $i$ selected slots and $j$ residual ones, the first
 $j$ letters of the coded tail have graph rank at most $i$,
@@ -132,9 +192,10 @@ rank. The remaining pattern ends with selection number $v-1$ and
 contains at most $v-2$ increases. There are at most $4^{v-1}$
 such binary patterns, by summing $\binom{v-2+i}{i}$ from $i=0$
 through $v-2$. Before any one of these events, if the rank
-is $h$, the probability of a nonincrease is at most
+is $h$, the probability that the next letter leaves it unchanged
+is at most
 $\binom{h+1}2/d\le h/(v-1)$ by summing internal pairs.
-Nonincreases leave the partition fixed. Sum over all numbers
+Such letters leave the partition fixed. Sum over all numbers
 of such letters immediately preceding the event, even allowing
 an infinite tail. This costs a factor at most $(v-1)/(v-1-h)$.
 For the event with $b$ preceding events we have
@@ -142,7 +203,7 @@ $h\le\lfloor b/2\rfloor$ by the rank condition. The product
 of factors is at most
 $((v-1)^{v-1}/(v-1)!)^2\le e^{2(v-1)}$.
 There are no choices after the final selection. Multiplying
-by the number of tails and tree indices gives (TC.4).
+by the number of tails and tree indices gives \eqref{eq:TC.4}.
 
 Also $B_{t-v+1}(\id)\ge d^{t-v+1}e^{-(v-1)}$.
 In the last $v-1$ random steps, whenever the cycle count is one
@@ -151,32 +212,32 @@ tight time every step preserves feasibility by parity. With $j+1$
 cycles at least a fraction $j/(v-1)$ of edges join different
 cycles, by maximizing internal pairs. The product of required
 probabilities is at least $(v-1)!/(v-1)^{v-1}$.
-Thus $M/C\ge\binom t{v-1}e^{-O(v)}$ by (TC.4), while
+Thus $M/C\ge\binom t{v-1}e^{-O(v)}$ by \eqref{eq:TC.4}, while
 $M/C\le\binom t{v-1}$ since it is an average number of trees.
-Combine $1\le\min\tau\le2^{v-2}(t-2v+4)$ with (TC.2)
-and the elementary binomial bounds to obtain (TC.3).
+Combine $1\le\min\tau\le2^{v-2}(t-2v+4)$ with \eqref{eq:TC.2}
+and the elementary binomial bounds to obtain \eqref{eq:TC.3}.
 \end{proof}
 
 \paragraph{On the full fixed-length space.}
 There is a direct global version. Choose the labeled supports and
 ordered position sets from their exact uniform-word marginal,
-using (TJ.3) with the actual connected counts from (SC.2).
+using \eqref{eq:TJ.3} with the actual connected counts from \eqref{eq:SC.2}.
 Propose independently inside every selected component by the
-tree jump before correction. The proposal-to-uniform probability
-ratio at $w$ is
-\[
-                 L(w)=\prod_i C_i\tau(w_i)/M_i,             \tag{TC.5}
-\]
+tree jump before correction. At $w$ the ratio of the proposal probability
+to the uniform probability is
+\begin{equation}\label{eq:TC.5}
+                 L(w)=\prod_i C_i\tau(w_i)/M_i,
+\end{equation}
 over nontrivial components. Hold with probability $1/2$ and
 otherwise apply the proposal with acceptance
 $\min(1,L(w)/L(y))$. All choices have polynomial expected
-bit cost in $N,m$. Again the uniform stationary law is exact
+bit cost in $N,m$. Again the uniform stationary distribution is exact
 and the gap on a nonsingleton is $\min L/2$. This independent
 proposal alone is exponentially slow even when the offending
 profile is rare. Indeed take $v=\min(N-2,m/2+1)$, a doubled
 star of length $2v-2$ and, if necessary, a single disjoint
 edge repeated for all remaining gates. Its latter factor in
-(TC.5) is one. As $\min(N,m)$ grows the gap is at most
+\eqref{eq:TC.5} is one. As $\min(N,m)$ grows the gap is at most
 $\exp(-\Omega(\min(N,m)))$ by the minimal-length calculation.
 Equivalently from this word even the chance of leaving in one
 step is at most $L(w)/2$. At $N=2$ or $m=0$ the target is

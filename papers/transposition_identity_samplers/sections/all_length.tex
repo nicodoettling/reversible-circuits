@@ -1,13 +1,57 @@
 \section{An exact sampler and a fast lifted walk at every length}
 \label{sec:all-length}
 
-We give a different construction for the identity endpoint. Its
-main step removes one label from a connected word. The remaining
-word can have several support components. Each receives a positive
-even number of extra positions, each tagged with one of its labels.
-The correspondence below realizes the counts by operations on
-finite sets. In particular it supplies the missing reconstruction
-of an actual word.
+The preceding walks spread the cost of generating a word
+over many steps. We now extend this idea to every even identity
+length and allow the label set to be exponentially large.
+Suppose $N=2^n$ and $m=n$ is even. The output consists of just
+$n$ pairs of $n$-bit labels, yet even listing the possible
+labels takes exponential time in $n$. We give an algorithm
+whose expected bit cost is polynomial in $m$ and $\log N$
+when $N$ is given in binary.
+
+\paragraph{Sampling only the labels we need.}
+A label used only once cannot return to its starting position.
+Thus the $2m$ label occurrences in an identity word involve at
+most $m$ distinct labels. For even $2\le m\le N$,
+\[
+  d_N^{m/2}\ \le\ |\Omega(N,m)|\ \le\ \binom Nm\binom m2^m.
+\]
+Any first half followed by its reverse gives an identity word.
+For the upper bound, choose $m$ labels containing all those used
+and count every word on them. At $N=2^n$ and $m=n$ with $n$ even,
+the lower bound gives $2^{\Omega(n^2)}$ words to enumerate.
+Dividing the upper bound by $d_N^n$ shows that a uniform word
+computes the identity with probability at most $(n^2/2^n)^n$.
+Sampling independent words until one computes $\id$ therefore
+takes $2^{\Omega(n^2)}$ trials on average. This procedure is
+called \emph{rejection sampling}.
+
+We use the same restriction on labels to sample efficiently.
+We count the words that use each possible number of labels and
+sample that number in proportion to the counts. By symmetry we
+can then choose a uniform subset of that size. In the example of
+Section~\ref{sec:introduction}, three of the 27 words use just
+two labels. Each constant word thus has probability
+$(1/9)(1/3)=1/27$. Each connected word has probability
+$(8/9)(1/24)=1/27$.
+
+\paragraph{Reconstructing a connected word.}
+Once the components and their gate counts are chosen, we can
+interleave independent uniform words for the components. The
+harder problem is sampling the gates of a connected component
+once its labels and length are fixed. We must turn a random
+integer into a word
+so that every word receives the same number of integers.
+
+We remove one label from a connected word and record how to put
+it back. The remaining word may split into several components.
+Each has a positive even number of slots that do nothing, each
+tagged with one of its labels. These tags and a few extra choices
+let us reconstruct the original word. We can also spread the
+work of decoding across steps, as in Section~\ref{sec:logarithmic-walk}.
+This gives a rapidly mixing walk with auxiliary storage at every
+even length.
 
 \begin{theorem}[All fixed identity lengths]
 \label{thm:all-length}
@@ -34,20 +78,32 @@ the $m$ gates is charged separately. The displayed process by itself
 need not be Markov. In particular this theorem is consistent with
 the slow mixing results for rules changing few displayed gates.
 
+The key is to keep the number of encodings per word constant.
+Counting every possible spanning tree in Section~\ref{sec:tree-correction}
+gave different weights to different words. Here we match two sets
+of words with extra data in Lemma~\ref{lem:label-removal}.
+The resulting recurrence \eqref{eq:AL.4} counts the choices at
+each stage of reconstruction. We can then allocate equally many
+integer codes to each word and run the decoder one operation
+at a time.
+
 \subsection{Cycle graphs and two sets to be matched}
 
 Let $C(n,t)$ count words with identity product and connected support
 on all $n$ labels, including $C(1,0)=1$ and $C(1,t)=0$ for $t>0$.
 An ordinary word may also have \emph{holds}, each tagged by a label.
 These act as identity, and do not join support components.
-The support includes unused labels as isolates.
+The support includes unused labels as isolates. We now use
+two graphs. The support graph has labels for vertices. The
+\emph{cycle graph} below has operations for internal vertices
+and tracks how permutation cycles change with time.
 
 Read a word from left to right, multiplying on the right, and trace
 the cycles of its partial product. A cycle is drawn as an edge of
-positive integral weight equal to its length. At slot $i$ a swap
-either joins two cycles or splits one cycle. Draw a vertex, with
+positive integral weight equal to its length. At slot $i$ a transposition
+either joins two cycles or splits one cycle. Sample a vertex, with
 two incoming and one outgoing edge or vice versa, at that slot.
-At a hold draw a vertex with one incoming and one outgoing edge on
+At a hold sample a vertex with one incoming and one outgoing edge on
 the cycle of its tag. All other cycles continue uninterrupted. The
 edges point forward in time, with conservation of weight at each
 vertex. The $n$ sources and $n$ sinks each have weight one. Name
@@ -55,28 +111,40 @@ the sources by the initial labels, and assign the sink names
 independently by a permutation. Graph components coincide with
 support components. Indeed the equivalence relation on source
 labels given by the graph built so far grows by exactly the
-identifications made by swaps, since the current cycles lie
+identifications made by transpositions, since the current cycles lie
 within those equivalence classes.
 
 Order the two incoming edges of a join and the two outgoing edges
 of a split. End positions at a vertex are distinguished even for
-parallel edges. Give each edge of weight $w$ a digit in $[0,w)$.
+parallel edges. Give each edge of weight $w$ a digit in $[0,w)$. It selects
+one of the $w$ positions of the cycle when we use that edge.
 Then, for fixed $n,t$ and fixed hold slots, the graph with these
-data corresponds bijectively to a word, one bit per swap and a
+data corresponds bijectively to a word, one bit per transposition and a
 permutation of the sink names. Here and below the notation $[0,w)$
 for choices denotes integers. To check the bijection, start the
 cyclic listing of each current cycle at its least label. At a join
-the two incoming digits choose the two positions of the swap in
+the two incoming digits choose the two positions of the transposition in
 the order of the incoming edges. At a hold the incoming digit
 chooses the tag. At a split the incoming digit chooses a position
 $x$. If the first outgoing weight is $a$, take $y$ at forward
 distance $a$ from $x$ on the old cycle. After multiplication by
 $(x\,y)$ the first outgoing cycle is the one containing $y$,
 of length $a$, and the second contains $x$. Conversely choosing
-an orientation of the swap fixes $x,y$ and hence the order.
+an orientation of the transposition fixes $x,y$ and hence the order.
 This works also when both outgoing weights agree. Sink edges
 have just the digit zero. The procedure reconstructs all gate
 labels and verifies that the final product is identity.
+
+For example, the word $(1\,2),(1\,2)$ has two unit inputs.
+The first gate joins them into a single edge of weight two.
+The second gate splits it back into two unit outputs. It is the
+digit on the weight-two edge that tells the decoder which end
+of the second transposition to take first.
+
+We call the objects before and after removing one label
+\emph{upper} and \emph{lower} data. The additional choices
+attached to a word are its \emph{decorations}. A marked edge
+is simply an edge selected by a bit.
 
 \paragraph{Upper data.}
 Take a connected word on $n\ge2$ labels of even length $t$ with
@@ -85,7 +153,7 @@ and mark some edges. Require even marked degree at every internal
 vertex, marked degree one at source $n$ and sink $n$, and zero
 at every other leaf. Each graph has exactly $2^g$ such markings.
 In fact the number of edges minus the number of vertices plus one
-is $g$, by the valences. On a connected graph with prescribed
+is $g$, by counting the edge ends at the $t$ vertices of degree three and the $2n$ leaves. On a connected graph with prescribed
 degree parities of even total, choose any bits off a spanning
 tree, then solve the tree edges by removing leaves. This is a
 bijection, with the last parity forced. In particular $g\ge0$.
@@ -97,14 +165,14 @@ Take $n-1$ labels and $t$ slots. Require identity product and
 a positive even number of holds in each support component.
 Write $c$ for the number of components, $h$ for the total number
 of holds. Choose the ordered graph with digits. Mark edges with
-even degree at each swap, odd degree at each hold and zero at
+even degree at each transposition, odd degree at each hold and zero at
 all leaves. Each component has even total prescribed parity.
 The number of free bits is
 \[
  g'=\frac{t-h}{2}-(n-1)+c=g-h/2+c.
 \]
 There are $h/2$ marked paths joining holds, in addition to
-possible cycles. Choose one dummy bit at each hold and one bit
+possible cycles. Choose one extra bit, called a dummy bit, at each hold and one bit
 per such path. The path bits may simply be stored as an integer
 in $[0,2^{h/2})$.
 
@@ -115,29 +183,63 @@ algorithms of polynomial bit cost in $n,t$ in both directions.
 In particular, writing $A(q,t)$ for the number of lower words on
 $q$ labels with an additional independent color bit per support
 component, we have
-\[
-                         n C(n,t)= A(n-1,t).                   \tag{AL.1}
-\]
+\begin{equation}\label{eq:AL.1}
+                         n C(n,t)= A(n-1,t).
+\end{equation}
 \end{lemma}
 
-Indeed, once the bijection is established, every upper word has
+For the two-gate example above the smaller word consists of
+two holds on label 1. Its one component can have either color,
+so $2 C(2,2)=2=A(1,2)$. The decorated objects also match.
+There are two orientations per transposition and two ways to name the
+sinks on the upper side. On the lower side there are two dummy
+bits and one path bit. Both counts are eight.
+
+With three labels and four slots we can see why removing a label
+must allow disconnection. On the two remaining labels we have
+two possibilities.
+\begin{itemize}
+\item They stay connected. Choose two of the four slots for holds,
+tag each hold by either label, and color the component. Both
+remaining slots use the only transposition. This gives $6\cdot4\cdot2=48$
+choices.
+\item They separate. Each label needs two holds, so choose the
+two slots of label 1 and color the two components independently.
+This gives $6\cdot4=24$ choices.
+\end{itemize}
+Together these give $A(2,4)=72$, hence $C(3,4)=24$ by
+\eqref{eq:AL.1}. Omitting either case would lose words in the count.
+
+In general, once the bijection is established, every upper word has
 $n!\,2^{t+g}$ decorations. Every lower word before the color bits
 has
 \[
  (n-1)!\,2^{t-h+g'+h+h/2}=(n-1)!\,2^{t+g+c}
 \]
-decorations. This proves (AL.1). Equivalently, writing
+decorations. This proves \eqref{eq:AL.1}. Equivalently, writing
 $F_j(z)=\sum_t C(j,t)z^t/t!$, we obtain
 \[
  \sum_{n\ge1} n F_n(z)\frac{x^{n-1}}{(n-1)!}
   =\exp\left(\sum_{j\ge1}2(\cosh(jz)-1) F_j(z)\frac{x^j}{j!}\right).
 \]
-Logarithmic differentiation in $x$ recovers (SC.2). The construction
-will not use that counting formula as an input.
+For detail, call the left side $L$ and the exponent $B$.
+Differentiate $L=\exp B$ to get $L'=LB'$. Compare the coefficients
+of $x^{v-2}/(v-2)!$ and multiply by $v$. The factor for the term
+with $a$ labels in $B'$ and $b=v-a$ in $L$ is
+$v\binom{v-2}{a-1}b$. Multiplying also by $v-1$ gives
+$\binom va ab^2$, which recovers \eqref{eq:SC.2} with the factor two from
+$B$. This gives an internal proof of the counting recurrence.
+The construction below uses only finite sets.
 
 \subsection{Keeping the ordinary edges fixed}
 
-Call an internal vertex touched by a marked edge a site.
+The marked path runs from the source we want to remove to the
+sink we want to remove. Simply erasing it could leave the wrong
+cycle lengths at every join or split along the way. We will
+reconnect the marked edges so that each vertex can keep exactly
+the same contribution from its unmarked edges. Call an internal vertex touched by a
+marked edge a \emph{site}. Each place where a marked edge can
+attach to a site is called a \emph{port}.
 Each site has exactly one ordinary (unmarked) edge. Keep all
 ordinary edges, their digits, all vertices with no marks, and
 the chronological positions of the sites. At site $i$ put
@@ -145,7 +247,8 @@ $a_i=w$ if its ordinary edge of weight $w$ enters, and $a_i=-w$
 if it leaves. Thus the marked outflow minus the marked inflow
 is the nonzero integer $a_i$. The sum of the $a_i$ is zero.
 Record on the marked side the order information at every site
-as follows.
+as follows. The sibling order means the order of the two edges
+entering a join or leaving a split.
 \begin{itemize}
 \item With two marked edges give them distinct port numbers 0 and
 1. If they have the same direction at the site, use their sibling
@@ -180,8 +283,13 @@ The work is polynomial in $s$ and the sum of the absolute increments.
 \end{lemma}
 
 \begin{proof}
-We reduce both sets to the same records, by sorting a positive
-increment past a negative one or contracting the pair. All choices
+We reduce both kinds of diagram to the same records. The
+algorithm is a variant of sorting adjacent entries. For a
+positive increment followed by a negative one, first match as
+many diagrams as possible to diagrams in the opposite order.
+For the unmatched choices, which we call the \emph{surplus},
+combine the two sites into one or remove both. The record
+retains enough information to undo each step. All choices
 of order for finite lists below can be fixed lexicographically
 using the names of the sites and their ports.
 
@@ -216,9 +324,9 @@ the allowed order. The other assignment has signed weight $a-y$.
 The direct edge uses one of two ports at each site, giving four
 choices, with any stub using the complementary port. Consequently
 the original order has a surplus of
-\[
-                 4((a-x)+(a-y))=4(a+b)                        \tag{AL.2}
-\]
+\begin{equation}\label{eq:AL.2}
+                 4((a-x)+(a-y))=4(a+b)
+\end{equation}
 choices. Match the first choices in the original list to the
 entire interchanged list in order. Record an interchange and
 continue with that diagram. The path bits pass through unchanged.
@@ -247,7 +355,7 @@ With a single direct edge and two stubs, the stubs have equal
 weight $w$ and opposite signs. Splice them into a single edge
 crossing the resulting cut. Keep the entering digit on this
 edge. The leaving digit selects one of its $w$ units. Record
-the index in the surplus of size $8a$ from (AL.2). We also
+the index in the surplus of size $8a$ from \eqref{eq:AL.2}. We also
 record the block of the spliced edge and the index of the selected
 unit among all units of that block crossing the cut. For a cycle
 block its name can be the least site name in the reduced block.
@@ -264,11 +372,10 @@ when removing a path and append it when restoring one.
 To see that these records work in either model, for a block $B$
 of the reduced diagram sum the flow equations over its sites
 preceding the cut. The number of available units is exactly
-\[
+\begin{equation}\label{eq:AL.3}
        {\bf1}_{\{B\text{ is the root block}\}}
           +\sum_{\substack{i\in B\\ i\text{ before the cut}}}a_i .
-                                                               \tag{AL.3}
-\]
+\end{equation}
 For the upper root the initial one is the boundary flow. For
 the lower root it is the extra unit. Hence the smaller diagrams,
 once matched preserving blocks, allow exactly the same choices.
@@ -281,15 +388,16 @@ block. This also covers a cut next to a boundary and the case
 where no sites remain.
 
 \paragraph{Termination and inversion.}
-An interchange decreases by one the number of positive-before-negative
-pairs in the list. A fusion keeps the sign of one member and deletes
+Count pairs of sites in which a positive increment precedes a
+negative one. An interchange decreases this count by one. A fusion keeps the sign of one member and deletes
 the other. Removal deletes both. These also reduce that number by
 at least one. Its initial value is at most $\lfloor s^2/4\rfloor$.
+
 The records specify the entire list evolution, independently
 of which model is used. Starting at the empty diagram and reading
 backwards restores either model uniquely. In particular a reversed
 interchange uses the direct-edge test in the interchanged diagram,
-and a reversed removal uses (AL.3) on the already restored blocks.
+and a reversed removal uses \eqref{eq:AL.3} on the already restored blocks.
 This proves by induction that the record sets agree and the final
 blocks coincide. Every edge weight is at most one plus the sum of
 positive increments, which never increases under reduction.
@@ -308,12 +416,13 @@ model the root is already a single path. In the lower model the
 identification makes the graph connected exactly when every
 component has a path, equivalently a hold. Here the root is kept
 even if empty, and there is at least one ordinary source.
+
 Evenness of holds in each component follows from the marking
 parities. Thus the prescribed connectedness conditions correspond
 in both directions. The positive integer weights on the ordinary
 edges are bounded by $n$, and there are at most $t$ sites, so
 the transport has polynomial cost. This proves the claimed
-bijection and hence (AL.1).
+bijection and hence \eqref{eq:AL.1}.
 \end{proof}
 
 \subsection{Integer tables and an exact code}
@@ -327,25 +436,32 @@ $Z(q,t)=|\Omega(q,t)|$, with the empty label set allowed, and put
 Here $T$ counts one colored connected component of a lower word.
 Choose its hold positions, their tags, the connected ordinary
 word in the other positions, and the color. This also covers a
-single label with no swaps.
+single label with no transpositions.
 
 For $(X,W)=(Z,C)$ or $(A,T)$ use $X(0,t)={\bf1}_{t=0}$ and
-\[
+\begin{equation}\label{eq:AL.4}
  X(q,t)=\sum_{v=1}^q \binom{q-1}{v-1}
              \sum_{u=0}^t\binom tu W(v,u)X(q-v,t-u).
-                                                               \tag{AL.4}
-\]
+\end{equation}
 This singles out the component of the least remaining label.
 Choose its other labels and its slots, then treat the complement.
-Swaps in different components commute. Their restrictions must
-each have identity product. Equations (AL.1) and (AL.4) fill all
+Transpositions in different components commute. Their restrictions must
+each have identity product. Equations \eqref{eq:AL.1} and \eqref{eq:AL.4} fill all
 tables by increasing $q$, starting with $C(1,t)$. Only the
 entries for even lengths can be nonzero. All are counts bounded
 by $2^q(q^2+q)^t$ for $q\ge1$. There are polynomially many
 integer operations on numbers of polynomial bit length.
 
-An integer in $[0,X(q,t))$ specifies such an assembly by partitioning
-this interval into the summands in (AL.4), then using division
+For example, the 72 choices above could be indexed from 0 to 71.
+Reserve 48 indices for the connected case and 24 for the separated
+case. The position within the chosen interval specifies the hold
+slots, tags and colors. Equation~\eqref{eq:AL.4} gives the sizes of
+these intervals even when the remaining transpositions also require choices.
+
+We call the choices of component labels, positions and internal
+words an \emph{assembly}. An integer in $[0,X(q,t))$ specifies
+such an assembly by partitioning
+this interval into the summands in \eqref{eq:AL.4}, then using division
 with remainder in the factors of the chosen summand. Use a fixed
 order for the choices. Subsets are indexed by successively counting
 the subsets with and without the first available element.
@@ -361,14 +477,16 @@ Put
  R=\prod_{j=2}^N \left(j!\,2^{3m/2}\right),\qquad V=Z(N,m)R.
 \]
 There is a polynomial bit time bijection, computable both ways,
-\[
- [0,V)\ \longleftrightarrow\ \Omega(N,m)\times[0,R).             \tag{AL.5}
-\]
+\begin{equation}\label{eq:AL.5}
+ [0,V)\ \longleftrightarrow\ \Omega(N,m)\times[0,R).
+\end{equation}
 \end{lemma}
 
 \begin{proof}
 Divide the input by $Z(N,m)$. Its remainder gives the top
-assembly, its quotient is a reserve of extra digits. Process
+assembly. Its quotient is a reserve of extra digits. A digit of
+radix $D$ is an integer from zero through $D-1$. We take it by
+division with remainder, keeping the quotient for later steps. Process
 the connected indices in depth-first order with siblings ordered
 by their least label. A singleton uses no digit. At a nonsingleton
 node with $v$ labels and $t$ ordinary slots put
@@ -378,9 +496,9 @@ node with $v$ labels and $t$ ordinary slots put
 Take one digit modulo $D(v,t)$ from the reserve, replacing it
 by the quotient. Pair this digit with the connected index and
 redivide using
-\[
-       C(v,t)D(v,t)=A(v-1,t)\,D(v,t)/v.                        \tag{AL.6}
-\]
+\begin{equation}\label{eq:AL.6}
+       C(v,t)D(v,t)=A(v-1,t)\,D(v,t)/v.
+\end{equation}
 The two new indices choose a colored lower assembly and an
 integer in $[0,D(v,t)/v)$. Fill the ordinary words of the lower
 assembly recursively. With $c$ components, the $c$ color bits
@@ -406,10 +524,11 @@ Split the given word into its actual components. At each
 nonsingleton, its size and length are already known. Take the next
 digit of its given auxiliary integer with that radix, decorate
 the actual connected word, and convert from upper to lower.
+
 The resulting word determines the children, their slots and all
 tags. Recover the color bits and the second index on the right
-of (AL.6) from the lower decorations. Recurse on the children,
-then invert the assembly and (AL.6), saving the recovered input
+of \eqref{eq:AL.6} from the lower decorations. Recurse on the children,
+then invert the assembly and \eqref{eq:AL.6}, saving the recovered input
 digit in its preorder place. These operations recover the same
 tree by induction. Repack the input digits with the unused
 quotient and invert the top division. This recovers precisely
@@ -429,14 +548,14 @@ promoted words are all connected.
 \paragraph{Only active labels are needed.}
 In fact the total cost is polynomial in $m,\log N$. A label
 occurring exactly once is moved by the product, since all other
-swaps fix it. Hence there are at most $Q=\min(N,m)$ active
-labels. Let $Z_+$ use (AL.4) with singleton components omitted
+transpositions fix it. Hence there are at most $Q=\min(N,m)$ active
+labels. Let $Z_+$ use \eqref{eq:AL.4} with singleton components omitted
 only in the top, untagged assembly. Then
 \[
              Z(N,m)=\sum_{q=0}^{Q}\binom Nq Z_+(q,m).
 \]
 First index the active set and the assembly on that set. Relabel
-it in increasing order and use (AL.5) with the common reserve
+it in increasing order and use \eqref{eq:AL.5} with the common reserve
 $R_Q=\prod_{j=2}^{Q}(j!\,2^{3m/2})$ for all choices of $q$.
 The same prefix divisibility proof applies. This uses tables
 only up to $Q$, retaining singletons in every lower assembly.
@@ -448,9 +567,9 @@ binomial coefficients. This avoids a scan through $N$ labels.
 
 \paragraph{An exact sample.}
 Use either code with its corresponding $V$. Put
-$b=\lceil\log_2 V\rceil$. Draw $b$ independent fair bits and
+$b=\lceil\log_2 V\rceil$. Sample $b$ independent fair bits and
 reject the integer if it is at least $V$. Success has probability
-$p=V/2^b>1/2$. By (AL.5), decoding a success and discarding the
+$p=V/2^b>1/2$. By \eqref{eq:AL.5}, decoding a success and discarding the
 auxiliary integer is exactly uniform. Fewer than two trials
 suffice in expectation. This proves the sampling part of
 Theorem~\ref{thm:all-length}. There is no rejection inside the
@@ -459,7 +578,7 @@ decoder.
 \subsection{The lifted random walk}
 
 Here is a reversible implementation with a worst-case step bound.
-Use the active-label version of (AL.5) and let $d(x)$ be its
+Use the active-label version of \eqref{eq:AL.5} and let $d(x)$ be its
 displayed word for $x<V$. Extend the function to all $b$-bit
 integers with a validity bit and a fixed dummy output on invalid
 inputs. The valid inputs have equal multiplicity per word.
@@ -478,8 +597,12 @@ state of the head. One time layer uses a fixed Boolean function
 of each cell and its two neighbors. This builds a polynomial
 size Boolean circuit in polynomial time, uniformly for the given
 parameters. Input constants may be built into the circuit.
+
 Use a fresh zero bit per gate and compute into it by reversible
-NOT, controlled NOT and doubly controlled NOT gates. Copy the
+bit flips. An unconditional flip is a NOT gate. A controlled NOT
+flips only if one specified control bit is one. A doubly controlled
+NOT, or Toffoli gate, requires two such bits. In particular with a
+zero target the last operation computes the AND of its controls. Copy the
 desired outputs by exclusive-or to fresh cells, then reverse
 the gate computations. The input is retained and the work cells
 are clear.
@@ -529,10 +652,10 @@ Every crossing of a scan edge has probability $1/16$ for each
 new bit. In reverse there is the same probability to restore
 the old bit. Other clock steps are mutual inverses and the
 last action is an involution. Thus the product of the four
-uniform laws is reversible. The stationary display is exactly
-uniform by (AL.5).
+uniform distributions is reversible. The stationary display is exactly
+uniform by \eqref{eq:AL.5}.
 An arbitrary given word can be used to initialize the completed
-buffer by the inverse of (AL.5) with auxiliary integer zero.
+buffer by the inverse of \eqref{eq:AL.5} with auxiliary integer zero.
 The program, tables and initialization cost polynomial time
 and space. Every subsequent transition uses only four fair
 bits and a constant number of local bit operations, including
@@ -555,7 +678,7 @@ conditional on the clock trajectory. Hence at first arrival
 $y$ is fresh uniform, regardless of the initial state of the
 passage. Each trial succeeds with probability $p/4$ given
 the past before the passage, and each successful display is
-uniform by (AL.5). This conclusion concerns the word at the
+uniform by \eqref{eq:AL.5}. This conclusion concerns the word at the
 stopping time, without requiring the full state to be stationary.
 The mean time between opposite endpoints is $4L(L+1)$.
 Indeed for the mean time $h_i$ to hit $L$, the reflecting
@@ -568,10 +691,10 @@ requires just a constant number of control states.
 \begin{lemma}[Mixing of the two buffers]
 \label{lem:all-clock}
 For this walk $P$,
-\[
+\begin{equation}\label{eq:AL.7}
  \operatorname{gap}(P)^{-1}
-       \le 128 M^2/p .                                         \tag{AL.7}
-\]
+       \le 128 M^2/p .
+\end{equation}
 \end{lemma}
 
 \begin{proof}
@@ -615,7 +738,7 @@ $\mathcal E$. Applying Cauchy--Schwarz to the three increments,
 \]
 Finally $\operatorname{Var}f\le
 2(\max_r B_r+\operatorname{Var}g)$ by comparison with $\mathbb E g$.
-This gives (AL.7).
+This gives \eqref{eq:AL.7}.
 \end{proof}
 
 \begin{proof}[Conclusion of Theorem~\ref{thm:all-length}]

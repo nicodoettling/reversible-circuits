@@ -1,11 +1,21 @@
 \section{Fixed length with logarithmic work at every step}
 \label{sec:logarithmic-walk}
 
-A walk can prepare a new word in a second buffer and switch the
-display only when the replacement is ready. This can cross the cuts
+An occasional independent sample can keep the average work per
+step small while making a single step expensive. Can we guarantee
+$O(\log(N+m))$ bit work on \emph{every} step? We spread the
+computation across steps, preparing a new word in a second buffer.
+We switch the display only when the word is ready. We study two schedules,
+or \emph{clocks}. The reversible clock can step backwards through
+a partly completed calculation. The directed clock always computes
+forwards and returns to a clean buffer between attempts. This can cross the cuts
 of Section~\ref{sec:length-edits} in one step. The difficulty is to
 control the time spent preparing even the least likely replacements.
-Simply interrupting a slow proposal can bias the answer.
+Suppose a fair bit chooses between two possible answers and
+computing the second takes longer. A deadline between the two
+running times would discard every proposal for the second
+answer. We need to account for the unfinished computations
+as states of the walk.
 
 \begin{theorem}[Two clocks for fixed-length words]
 \label{thm:logarithmic-walk}
@@ -16,15 +26,15 @@ whose stationary displayed word is uniform on $\Omega(N,m)$.
 Each step costs $O(\log(N+m))$ bit work in the worst case.
 From every state of the lift the mixing time at TV accuracy
 $0<\epsilon<1/2$ is at most
-\[
+\begin{equation}\label{eq:LW.1}
   \operatorname{poly}(N,m)\log(1/\epsilon)
   \begin{cases}
   1 & m\le cF_N\ \text{or}\ m\ge M_N,\\
   \exp(O(\sqrt{m/\log N})) & \text{otherwise},
-  \end{cases}                                                \tag{LW.1}
-\]
+  \end{cases}
+\end{equation}
 where $F_N=N^{2/3}(\log N)^{4/3}$, $0<c<c_*$ is fixed as in
-(LR.1), and the computable threshold below satisfies
+\eqref{eq:LR.1}, and the computable threshold below satisfies
 \[
                  M_N\le \tfrac72 N\log N+O(N\log\log N).
 \]
@@ -43,10 +53,10 @@ lengths with an expected cost guarantee.
 \subsection{Encoding a long word by transfers among sorted groups}
 
 Write $d=\binom N2$, $D=d+N^2$ and $T=\lfloor mD/d\rfloor$.
-The alphabet has the $d$ swaps of positions and $N^2$ holds
+The alphabet has the $d$ transpositions of positions and $N^2$ holds
 $(p,i)$, one per position and group name. The deck starts at
-identity, so a swap of positions multiplies on the right. We will
-index \emph{records} of $T$ symbols. A record and a prescribed
+identity, so a transposition of positions multiplies on the right. We will number the possible \emph{records} of $T$ symbols,
+each of which reveals only part of the underlying tape. A record and a prescribed
 final deck recover at most one tape.
 
 Initially there are $N$ named singleton groups. In each group make
@@ -54,24 +64,24 @@ public the set of positions and the set of labels occupying them,
 but keep the assignment hidden. Before each symbol sort the groups
 by decreasing size $a_1\ge\cdots\ge a_N$ with ties broken by name.
 Use ranks $i,j$ for the current ordering, retaining the permanent
-names for the alphabet. For $i<j$ and $a_j>0$, a cross swap between
+names for the alphabet. For $i<j$ and $a_j>0$, a transposition between
 the two groups or a hold at $p$ in $j$ tagged by the name of $i$
 causes a transfer. Here $p$ is the position on side $j$ in the
-swap case as well. Transfer position $p$ and its \emph{old}
+transposition case as well. Transfer position $p$ and its \emph{old}
 label $x$ from $j$ to $i$. Record the groups, $p$ and $x$, hiding
-whether there was a swap and its partner. For all other symbols
+whether there was a transposition and its partner. For all other symbols
 record the symbol itself and leave the public sets alone. Empty
 groups never receive a transfer.
 
 For every record prefix there is exactly one compatible tape prefix
 per tuple of internal assignments. Indeed, to undo a transfer find
 $x$ in the enlarged group. Its presence at $p$ means a tagged hold.
-Otherwise undo the swap of $p$ with the location of $x$. Removing
+Otherwise undo the transposition of $p$ with the location of $x$. Removing
 $p,x$ from the receiver restores both groups and the induction
 applies. Every other symbol has a prescribed inverse. Thus to
 decode against $g$ check equality of the final public label sets
 with the images under $g$ of the position sets, undo the tape and
-require exactly $m$ swaps. Erase the holds. Every target word then
+require exactly $m$ transpositions. Erase the holds. Every target word then
 has exactly
 \[
                     L=\binom Tm(N^2)^{T-m}
@@ -79,6 +89,10 @@ has exactly
 records. This includes tapes that end with many groups.
 
 \paragraph{Integer intervals for all records.}
+Think of the records as paths down a tree. We give each node an
+interval of integer indices large enough to hold all its children.
+The key is to bound the required width from the group sizes
+alone. Unused indices cost us only a failed trial.
 Let $a^{ij}$ denote the sorted sizes after the transfer. Under
 independent uniform symbols the transition to this child has weight
 $(a_i+1)a_j/D$ for each pair, adding coincident outcomes.
@@ -86,9 +100,9 @@ Call the transition operator $P$. The number of public transfer
 choices for that pair is $a_j^2$, since $p,x$ vary independently.
 There are $D-\sum_{i<j}(a_i+1)a_j$ other choices. Put
 $F(a)=N!/\prod_i a_i!$. Suppose positive rational functions obey
-\[
-                  V_0\ge F,\qquad P V_s\le V_{s+1}.          \tag{LW.2}
-\]
+\begin{equation}\label{eq:LW.2}
+                  V_0\ge F,\qquad P V_s\le V_{s+1}.
+\end{equation}
 With $s$ symbols left use the integer capacity
 \[
  B_0(a)=1,\qquad B_s(a)=\lfloor D^s V_s(a)/F(a)\rfloor
@@ -101,18 +115,24 @@ $s=1$. Floors only reduce the sum of child widths. Unused ranks
 fail. Each leaf has a distinct rank, obtained by adding the left
 offsets. Padding the root to the next power of two gives success
 probability at least
-\[
+\begin{equation}\label{eq:LW.3}
  \frac{\Pr(\operatorname{Bin}(T,d/D)=m)\,N!h_m(g)}
- {2V_T(1,\ldots,1)},                                         \tag{LW.3}
-\]
+ {2V_T(1,\ldots,1)},
+\end{equation}
 where $h_m(g)$ is the independent product probability. Indeed the
 number of valid ranks is $Ld^m h_m(g)$. The binomial term is at
 least $1/(T+1)$ since $\lfloor(T+1)d/D\rfloor=m$ is a mode.
 For even identity use $N!h_m(\id)\ge1$ by matching two independent
 half products and Cauchy--Schwarz. For other endpoints we impose
-$m\ge 2N\lceil\log_2(N+1)\rceil$ and use (EX.1).
+$m\ge 2N\lceil\log_2(N+1)\rceil$ and use \eqref{eq:EX.1}.
 
 \paragraph{A bound without a table of shapes.}
+A shape is a sorted list of group sizes. Storing one bound per
+shape could require a table as large as the list of integer
+partitions of $N$. The following formula instead uses two numbers
+$b_s,z_s$ for each remaining time $s$. One factor tracks how far
+down the list a position lies. The other tracks the number $r$
+outside the largest group.
 Let $H=\sum_{i=1}^N1/i$, $r=N-a_1$ and set
 \[
  W_b(a)=\prod_j(1+b(j-1))^{a_j},\qquad
@@ -144,19 +164,19 @@ $(\theta-O(N^{-3}))N/D$, we have
 Use $M_N=\max\{2N\lceil\log_2(N+1)\rceil,\lceil d s_*/D\rceil\}$.
 This gives the stated leading constant. At the end
 $W\le\exp(bN^2)\le e$ and $G\le\exp(zN^2)\le e$.
-Thus (LW.3) is at least $1/(2e^2(T+1))$ in this range. All
+Thus \eqref{eq:LW.3} is at least $1/(2e^2(T+1))$ in this range. All
 parameters, capacities and offsets have polynomial bit length.
 Enumeration of public choices at one node takes polynomial work,
 and only a single path is traversed. A given word can be encoded
 using any placement and choice of the holds.
 
 \begin{lemma}
-The displayed $V_s$ satisfy (LW.2).
+The displayed $V_s$ satisfy \eqref{eq:LW.2}.
 \end{lemma}
 \begin{proof}
 Suppose $r>0$, the case $r=0$ being constant. Let $h$ denote
 the mean of $\ell$ under the normalized terms of $G_z(r)$.
-Cancelling binomial factors gives
+Canceling binomial factors gives
 \[
   G_z(r-1)/G_z(r)=1-h/r,\qquad
   h^2\le\mathbb E\ell^2=z\mathbb E[(r-\ell)(N-\ell)]\le zrN .
@@ -167,16 +187,18 @@ with leaving the entries in place. Its ratio is at most
 $(1+b(i-1))/(1+b(j-1))$. Also $r$ cannot grow and decreases by
 one for $i=1$. Keeping just $a_i a_j$ of each transition weight
 in the decrease gives
-\[
+\begin{equation}\label{eq:LW.4}
  D(1-PV_s/V_s)\ \ge\
  Q+a_1(1-S/r)h,\qquad
- Q=\sum_{i<j}a_i a_j\frac{b(j-i)}{1+b(j-1)}.                  \tag{LW.4}
-\]
+ Q=\sum_{i<j}a_i a_j\frac{b(j-i)}{1+b(j-1)}.
+\end{equation}
 In particular $Q\ge a_1S$. For $2\le i<j$ the weighted average of
 $(j-i)/(j-1)$ with weights $a_i$ is at least $1/2$, since both
 sequences decrease. Put $A_j=\sum_{2\le i<j}a_i$. Under weights
 $a_j/r$ on $j\ge2$ the functions $A_j,u_j$ are both increasing.
-Their covariance is nonnegative, and
+Their covariance is nonnegative. Indeed, for independent indices
+$J,J'$ with these weights, $(A_J-A_{J'})(u_J-u_{J'})\ge0$ and its
+expectation is twice the covariance. Also
 $\sum_{j\ge2}a_jA_j=(r^2-\sum_{j\ge2}a_j^2)/2\ge r(r-a_2)/2$.
 Consequently
 \[
@@ -186,7 +208,7 @@ Consequently
 In phase one the relative decrease $1-V_{s+1}/V_s$ is at most
 $(\theta N/D)(S+2h)$ by the product inequality
 $1-\prod(1-x_i)\le\sum x_i$ and averaging over $\ell$.
-If $a_1\ge3N/4$, (LW.4) is at least
+If $a_1\ge3N/4$, \eqref{eq:LW.4} is at least
 $a_1\max(S,h)\ge N(S+2h)/4$, since $S,h\le r$.
 Otherwise $r>N/4$, and
 \[
@@ -194,8 +216,8 @@ Otherwise $r>N/4$, and
 \]
 by $S\ge rb/(1+b)$ and $b\le b_0$. Now $NS/4\ge\theta N(S+2h)$.
 
-In phase two we need only $\theta NS$ on the right of (LW.4).
-For independent $X,Y$ of law $\Pr(X=j-1)=a_j/N$,
+In phase two we need only $\theta NS$ on the right of \eqref{eq:LW.4}.
+For independent $X,Y$ of distribution $\Pr(X=j-1)=a_j/N$,
 $\mathbb E\min(X,Y)\le(2/3)\mathbb E X$. Indeed any decreasing
 mass function is a mixture of uniforms on initial intervals
 (the weight at length $k$ is $k(a_k-a_{k+1})/N$ with $a_{N+1}=0$).
@@ -213,25 +235,25 @@ the frozen function as well.
 \subsection{Polynomial storage at intermediate lengths}
 
 We now construct a code for identity when $m<M_N$. For $m>0$
-use the component intervals (TJ.3). On $j$ vertices and $t=2k$
+use the component intervals \eqref{eq:TJ.3}. On $j$ vertices and $t=2k$
 slots take the exact connected width $C(j,t)$ if $j\le v$ or
-$k\le3$, and (TJ.2) otherwise. At $j=2$ always take one.
+$k\le3$, and \eqref{eq:TJ.2} otherwise. At $j=2$ always take one.
 Let $B(v)$ count all descriptions, including invalid ranks.
 Choose the least integer $v\ge2$ for which $B(v)\le2Z_m$.
 This exists by $v=\min(N,m/2+1)$ and is computable in polynomial
-bit time by (SC.2) and (TJ.3). Widths are nonincreasing with $v$.
+bit time by \eqref{eq:SC.2} and \eqref{eq:TJ.3}. Widths are nonincreasing with $v$.
 The resulting binary code has one valid rank per word and valid
 fraction at least $1/4$. For $m\le cF_N$ even the original padded
 upper estimate in the proof of Theorem~\ref{thm:sparse-refresh}
 gives $B(2)/Z_m=1+o(1)$.
 
 For fixed $c,C_0>0$ and $cF_N\le m\le C_0N\log N$, we claim
-\[
-                          v=O(m/\log N).                      \tag{LW.5}
-\]
+\begin{equation}\label{eq:LW.5}
+                          v=O(m/\log N).
+\end{equation}
 It matters here that the tail must pay for \emph{invalid} ranks.
-Mark one component of at least $s$ vertices as in (FB.4) but
-bound every width by $U(t/2,j)$ of (TJ.2), using its displayed
+Mark one component of at least $s$ vertices as in \eqref{eq:FB.4} but
+bound every width by $U(t/2,j)$ of \eqref{eq:TJ.2}, using its displayed
 formula even for the short lists. The resulting series satisfies
 \[
  A_j\le(C_1N/j^2)^j\sum_{t=2j-2}^m(j^2z)^t/t!,
@@ -239,7 +261,7 @@ formula even for the short lists. The resulting series satisfies
 \]
 Indeed $\binom{t}{j-1}\le2^t$, $j^2/4\le d_j\le j^2/2$
 and $\binom Nj\le(eN/j)^j$. Thus the upper bound is of exactly
-the form used for (FB.4). With sufficiently small fixed $\eta$,
+the form used for \eqref{eq:FB.4}. With sufficiently small fixed $\eta$,
 the sum over $j\le N^{3/5}$ is $O_c(m)$ and
 $A_j\le e^{-j\log N/12}$ above this cutoff. The same lower bound
 $Z_m z^m/m!\ge e^{-O(m)}$ applies. Consequently at
@@ -247,7 +269,7 @@ $s=\lceil C_2 m/\log N\rceil$ with $C_2$ large, at most
 $e^{-m}Z_m$ descriptions have such a component, counting all
 invalid ones among them. With $v=s-1$ all smaller components
 use exact lists, so all other descriptions are valid. This proves
-(LW.5), trivially also when $s>N$.
+\eqref{eq:LW.5}, trivially also when $s>N$.
 
 \paragraph{Counting while discarding intermediate tables.}
 The last-letter subdivision of Section~\ref{sec:fixed-budget}
@@ -265,64 +287,123 @@ two gives $R_{t+1}=K R_t$ where
           +ab p_{a+b}\partial_a\partial_b\right).
 \]
 Here $\partial_i$ differentiates in $p_i$. Ordered cut distances
-and ordered pairs of cycles count each swap twice.
+and ordered pairs of cycles count each transposition twice.
 
-For clarity we derive the evaluation formula. Substitute
-$p_j=\sum_{i=1}^q x_i^j$, put $E_i=x_i\partial_{x_i}$ and
-$\Delta=\det(x_i^{q-j})_{i,j=1}^q$. On symmetric polynomials,
-\[
- Kf=\frac{\sum_i E_i^2(\Delta f)}{2\Delta}
-     -\tfrac12\sum_{j=1}^q(q-j)^2 f
-     -(q-\tfrac12)\sum_i E_i f .
-\]
-Indeed the constant term cancels by the determinant expansion.
-The mixed product rule gives $ab p_{a+b}$ for $p_a,p_b$.
-For $p_k$ use
-$\sum_i x_i^k E_i\log\Delta
-=\sum_{i<j}(x_i^{k+1}-x_j^{k+1})/(x_i-x_j)$.
-Expanding the quotient gives
-$(q-(k+1)/2)p_k+\frac12\sum_{a=1}^{k-1}p_a p_{k-a}$,
-which gives the first-order term above.
+The recurrence is easy to run with one entry per cycle type.
+To save space we need to compute contributions one at a time.
+We give an explicit formula, then verify it by checking the
+initial polynomial and one step of the recurrence.
 
-For $\lambda\vdash q$ pad the rows with zeros. Alternating
-monomials in $\Delta p_1^q$ have strictly decreasing sorted
-exponents $\lambda_i+q-i$. Taking their coefficients by the
-multinomial formula, and applying the diagonal operator, gives
-\[
+Write $\lambda\vdash q$ for a partition of $q$, an integer list
+$\lambda_1\ge\cdots\ge\lambda_q\ge0$ of sum $q$ padded with zeros.
+Define polynomials $h_j$ by the series below. A negative subscript
+or a reciprocal factorial of a negative number contributes zero.
+Use $0^0=1$. The formula is
+\begin{equation}\label{eq:LW.6}
  \begin{split}
  R_t(p)&=\sum_{\lambda\vdash q}
    q!\det\!\left[\frac1{(\lambda_i-i+j)!}\right]\,
    \kappa_\lambda^t\,\det[h_{\lambda_i-i+j}],\\
  \kappa_\lambda&=\sum_i\left(\binom{\lambda_i}2-(i-1)\lambda_i\right),
  \qquad
- \sum_{j\ge0} h_j u^j=\exp\left(\sum_{i\ge1}p_i u^i/i\right).
- \end{split}                                                 \tag{LW.6}
-\]
-Negative subscripts and reciprocal negative factorials give zero,
-and $0^0=1$. To check the second determinant, partial fractions
-of $\prod_i(1-x_i u)^{-1}$ give
-$h_j=\sum_i x_i^{j+q-1}/\prod_{l\ne i}(x_i-x_l)$.
-Interpolation of powers of degree below $q-1$ gives the same
-identity for $1-q\le j<0$. Factoring the matrix using this sum
-gives $\det(x_i^{\lambda_j+q-j})/\Delta$, as needed. Zero rows
-of the partition may be dropped with the corresponding columns.
-Only $p_1,\ldots,p_q$ occur in the determinants after expansion
-by weighted degree. Their Jacobian in the $x_i$ is a nonzero
-multiple of the Vandermonde, so the formula is a polynomial identity
-in independent variables.
+ H(u)=\sum_{j\ge0} h_j u^j=\exp\left(\sum_{i\ge1}p_i u^i/i\right).
+ \end{split}
+\end{equation}
+Both determinants have $q$ rows and columns. For example, when
+$q=2$ the two second determinants are
+$(p_1^2+p_2)/2$ and $(p_1^2-p_2)/2$. Their multipliers per
+step are $1$ and $-1$. Thus the answer alternates between
+$p_1^2$ and $p_2$, as it must for a single available transposition.
 
+\emph{Initial polynomial.} Write $S_\lambda=\det[h_{\lambda_i-i+j}]$,
+also for lists of sum less than $q$. Start at the all-zero list,
+with determinant one. Increasing a part by one shifts that row
+of the matrix one place to the left, taking the next entry from
+the same formula. Sum the determinants for all choices of the row.
+This is also the sum for shifting one column to its successor,
+since both sums select one factor to shift in each product of
+the determinant expansion. All column shifts except the last
+produce a repeated column. As long as the original sum of parts
+is less than $q$, the last row is $(0,\ldots,0,1)$, with next
+entry $h_1=p_1$. Thus the result is $p_1 S_\lambda$.
+A row shift breaking the decreasing order gives two equal rows
+and contributes zero.
+
+It follows that in $p_1^q$ the weight of $S_\lambda$ is the
+number of ways to reach $\lambda$ by adding one unit at a time
+and keeping the parts ordered. To count these paths, set
+$\Delta=\det[x_i^{q-j}]$ and $X_a=\sum_i x_i^a$. Multiplication
+of $\det[x_i^{\lambda_j+q-j}]$ by $X_1$ increases one column
+exponent by one, summed over all columns. Again illegal moves give
+equal columns. Thus the desired count is the coefficient of
+$\prod_i x_i^{\lambda_i+q-i}$ in $\Delta X_1^q$. The exponents
+are strictly decreasing, so only this partition and its identity
+column order contribute. Expanding $\Delta$ and using the
+multinomial formula gives the first determinant times $q!$ in \eqref{eq:LW.6}.
+
+\emph{One step.} We verify that $K S_\lambda=\kappa_\lambda S_\lambda$.
+Introduce the single series
+\[
+ D=\Delta\prod_i H(x_i),\qquad E_i=x_i\partial_{x_i}.
+\]
+The coefficient of $\prod_i x_i^{\lambda_i+q-i}$ in $D$ is
+$S_\lambda$ by expanding $\Delta$. The operator $E_i$ simply
+multiplies a monomial by its exponent in $x_i$. We claim that
+\[
+ 2KD=\left(\sum_i E_i^2-\sum_i(q-i)^2
+                  -(2q-1)\left(\sum_i E_i-\tbinom q2\right)\right)D .
+\]
+On the specified coefficient the right side is multiplication by
+$\sum_i[(\lambda_i+q-i)^2-(q-i)^2]-(2q-1)q=2\kappa_\lambda$,
+as required.
+
+For the calculation put $G=\prod_i H(x_i)$. A derivative in $p_a$
+multiplies $G$ by $X_a/a$. Hence
+\[
+  2KD=D\sum_{a,b\ge1}
+       (p_ap_b X_{a+b}+p_{a+b}X_aX_b).
+\]
+On the other side, $\sum E_i^2\Delta=(\sum_i(q-i)^2)\Delta$
+by expansion, and $E_iG=G\sum_{k\ge1}p_kx_i^k$. Dividing the
+product rule for $\sum E_i^2 D$ by $D$ leaves, after the constant,
+\[
+  \sum_{a,b\ge1}p_ap_b X_{a+b}
+  +\sum_{k\ge1}p_k\left(kX_k+2\sum_i x_i^k E_i\Delta/\Delta\right).
+\]
+Use $\Delta=\prod_{i<j}(x_i-x_j)$, the determinant identity
+obtained by divisibility at equal variables and the leading term.
+A geometric sum gives
+\[
+ 2\sum_i x_i^k E_i\Delta/\Delta
+ =2\sum_{i<j}\frac{x_i^{k+1}-x_j^{k+1}}{x_i-x_j}
+ =(2q-k-1)X_k+\sum_{a=1}^{k-1}X_a X_{k-a}.
+\]
+Finally $(\sum_i E_i-\binom q2)D=D\sum_k p_kX_k$ cancels the
+extra linear terms with the displayed factor $2q-1$.
+This proves the claim. All operations can be read coefficient by
+coefficient, since only finitely many indices occur at any fixed
+degree.
+
+\paragraph{Recovering one count.}
 Write $\nu!=\prod_i\nu_i!$, $|\nu|_w=\sum i\nu_i$ and
 \[
  \mathcal D_\nu f=
  \sum_{0\le a\le\nu}(-1)^{\sum_i(\nu_i-a_i)}
                 \prod_i\binom{\nu_i}{a_i}\, f(a).
 \]
-On polynomials of weighted degree at most $q=|\nu|_w$, this
-extracts $\nu!$ times the coefficient of $p^\nu$. Indeed each
-surviving exponent dominates the corresponding $\nu_i$, forcing
-equality throughout. Divide the resulting coefficient of $R_t$
+Give variable $p_i$ weight $i$, so the monomial $p^\nu$
+has weighted degree $|\nu|_w=q$. On polynomials of weighted
+degree at most $q$ the sum extracts $\nu!$ times the coefficient
+of $p^\nu$. To see why, apply the sum to a monomial $p^\beta$.
+In coordinate $i$ we get the number of functions from
+$[\beta_i]$ onto $[\nu_i]$ by inclusion and exclusion over missing
+images. This is zero if $\beta_i<\nu_i$ and is $\nu_i!$ in case
+of equality. Any surviving exponent therefore has
+$\beta_i\ge\nu_i$ for every $i$. The degree bound forces equality
+throughout. Divide the resulting coefficient of $R_t$
 by the number $q!/(\nu!\prod_i i^{\nu_i})$ of endpoints of this
-type to get $Z_\nu(t)$.
+type to get $Z_\nu(t)$. The denominator removes permutations
+of same-length cycles and choices of starting label in each cycle.
 
 For the connected count introduce formal variables $y,z$ for
 labels and letters. Use
@@ -332,20 +413,26 @@ labels and letters. Use
 \]
 The empty set contributes just $1$. A component uses a set of
 distinguishable endpoint cycles and a set of letter positions.
-Taking sets of components therefore exponentiates their series,
-including singleton isolates. The desired connected count is
-\[
-              t!\,\mathcal D_\nu [y^qz^t]\log A(x,y,z),        \tag{LW.7}
-\]
+If $C$ is the series counting one connected component, the
+contribution from $i$ components is $C^i/i!$. The factorials
+in the denominators account for assigning distinct cycles and
+slots to the components, and $i!$ forgets their order. Isolates
+count as components. Summing gives $A=\exp C$ through the
+degrees we need. The desired connected count is
+\begin{equation}\label{eq:LW.7}
+              t!\,\mathcal D_\nu [y^qz^t]\log A(x,y,z),
+\end{equation}
 with differences in $x$. Truncation does not affect the required
 coefficient. For each grid point evaluate the logarithm in two
 variables truncated at $q,t$, for instance by differentiating
 in $y$ and using $A\,\partial_y\log A=\partial_y A$.
 
 Each grid has size $\prod_i(1+\nu_i)\le(q+1)p_q$, where $p_q$
-is the partition number. Stream these grids and the partitions
-in (LW.6) without retaining their values. Only constantly many
-such enumerations nest. The $h_j$ have denominators dividing $j!$
+is the partition number. Visit the points of these grids and the partitions
+in \eqref{eq:LW.6} without retaining their values. Only constantly many
+such enumerations nest. The $h_j$ can be computed successively using
+$j h_j=\sum_{i=1}^j p_i h_{j-i}$ from the derivative of $H$.
+They have denominators dividing $j!$
 at integer points by the multinomial expansion over cycle types,
 and only $j\le2q$ are needed. Determinants can be computed by
 rational elimination with intermediate entries ratios of minors.
@@ -360,7 +447,7 @@ Section~\ref{sec:short-identity-extraction}, the entire decoder
 uses polynomial space and deterministic time
 $\operatorname{poly}(N,m)\exp(O(\sqrt v))$. Larger components
 use only the polynomial tree decoder. This proves the claimed
-cost at all intermediate lengths by (LW.5).
+cost at all intermediate lengths by \eqref{eq:LW.5}.
 
 \subsection{Steps, stationarity and worst-case mixing}
 
@@ -368,7 +455,7 @@ cost at all intermediate lengths by (LW.5).
 Both constructions give a $b'$-bit index with the same positive
 number of valid representations for each word. Write $p$ for the
 valid fraction. A deterministic decoder has polynomial space and
-a time bound $A\ge1$ of the form in (LW.1) without the accuracy
+a time bound $A\ge1$ of the form in \eqref{eq:LW.1} without the accuracy
 factor. We may take a computable power-of-two bound, using the
 explicit loops or the partition number at the chosen cutoff.
 In particular $\log A$ is polynomial and $p^{-1}$ is polynomial.
@@ -377,12 +464,18 @@ identity words are exactly the doubled edges, covered by the
 short lists. No odd identity length is feasible.
 
 \paragraph{Reversible clock.}
+Imagine a row of $J+1$ states for each active index and candidate,
+one state for each stage of the computation. Moving along a row
+leaves the display unchanged. At one end we can edit a candidate
+bit. At the other we can display a valid candidate and keep the
+old word as the new candidate. Every row has the same length.
+
 Use the chain in Lemma~\ref{lem:rank-clock} on indices. The active
 index $x$ is valid and the candidate $y$ arbitrary. At each step
 hold with probability $1/2$. Give probability $1/8$ each to
 advancing the computation one operation, undoing one operation,
 flipping a proposed bit of $y$ at phase zero, and exchanging buffers
-at the final phase if $y$ is valid. For the bit draw use
+at the final phase if $y$ is valid. For the bit sample use
 $\lceil\log_2 b'\rceil$ bits with excess choices holding. All
 unavailable actions hold. For $b'=0$ take the single trivial state.
 If the computation lasts $J$ operations, uniform measure on
@@ -397,7 +490,7 @@ The active index can be initialized with the repeated fixed gate
 or a valid long tape. To encode a specified intermediate word
 one may invert the same subdivisions, summing preceding counts,
 within the decoder time bound. For the tree part use the greedy
-extraction and tree code of (TJ.2).
+extraction and tree code of \eqref{eq:TJ.2}.
 
 One must avoid an exponentially addressed circuit when $A$ is
 large. Use a polynomial-size Boolean circuit for \emph{one}
@@ -428,7 +521,7 @@ of length $\log J$ in one operation. All addresses, frame fields
 and local counters have $O(\log(N+m))$ bits. Buffer names are
 logical roles, with a pointer interchange at the final phase.
 Only consistent partial computations belong to the state space.
-These bounds give (LW.1) by the lazy spectral estimate.
+These bounds give \eqref{eq:LW.1} by the lazy spectral estimate.
 
 \paragraph{Directed clock.}
 Here one can work directly with the word. At a clean boundary
@@ -445,9 +538,9 @@ version needs no inverse for the input word. The only waiting is
 the stated run of heads. There is no additional laziness.
 
 At clean boundaries the word kernel is $(1-p)I+p\pi$ where $\pi$
-is the desired uniform law. Start there with law $\pi$. The
+is the desired uniform distribution. Start there with distribution $\pi$. The
 expected occupation in one cycle divided by its expected duration
-is stationary by telescoping the initial and final laws. During
+is stationary by telescoping the initial and final distributions. During
 the wait and all steps before the switch the display is the old
 uniform word, independent of the waiting time. After the switch
 it is again uniform and the cleanup duration is fixed. This proves
@@ -455,8 +548,8 @@ uniformity at stationarity even accounting for dirty scratch.
 Use the states reachable from clean starts.
 
 For a coupling, from any state a clean boundary with zero run
-count is reached within $J$ steps with probability at least $1/2$:
-finish an ongoing computation or toss tails on the first waiting
+count is reached within $J$ steps with probability at least $1/2$.
+It suffices to finish an ongoing computation or toss tails on the first waiting
 step. From such a return, the probability of being clean with zero
 run count at time $2J+1$ from the original start is at least
 $1/2-(2J+1)2^{-k}$ by requiring a final tail and excluding a run
@@ -495,9 +588,9 @@ uniform stationary display and
 First ignore the holding coins. The stationary occupation
 argument applies unchanged. Before the decision the displayed
 word is independent of the duration. After it, all outcomes have
-the same cleanup duration. Half laziness preserves this law.
+the same cleanup duration. Half laziness preserves this distribution.
 
-Couple two chains by drawing the remaining productive paths up
+Couple two chains by sampling the remaining productive paths up
 to the first clean boundaries independently. Use the same stream
 of independent trials thereafter, indexed by cycle number. These
 trials have matching durations even if the displays differ.
@@ -515,7 +608,7 @@ holding coins. If still before the first boundaries the chains
 reach them together. Otherwise they are at matching points of the
 common stream. After a successful common trial and cleanup all
 memory agrees. Allowing one partial cycle, $O(J/p)$ further steps
-suffice with constant probability by the geometric trial law and
+suffice with constant probability by the geometric trial distribution and
 the mean holding time. Iterating the joint bound proves the claim.
 \end{proof}
 
@@ -530,7 +623,7 @@ where
 \]
 The latter is an integer at most
 $H_s=(N(Q_s+(N-1)P_s))^N$. In polynomial setup take a shift $k$
-in whole fixed-size limbs such that $2^k>H_s\operatorname{den}(A_{s,r})$
+in whole fixed-size blocks of bits, called limbs, such that $2^k>H_s\operatorname{den}(A_{s,r})$
 and store $\lceil 2^k A_{s,r}\rceil$. Multiplying this integer
 by $U_s(a)$ and discarding the low $k$ bits gives exactly $B_s(a)$.
 The upward error before the floor is less than one unit of the
@@ -553,7 +646,7 @@ one may instead stop at the first successful decision.
 The remaining issue is the number of operations in a trial. One
 sufficient improvement would be a uniformly polynomial-time,
 polynomial-space connected decoder for all endpoints required at
-the selected cutoff in (LW.5). Large components beyond the cutoff
+the selected cutoff in \eqref{eq:LW.5}. Large components beyond the cutoff
 already have a bounded tree decoder. No clock here turns a large
 decoder time into polynomial mixing merely by dividing it into
 cheap steps.

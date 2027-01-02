@@ -1,506 +1,325 @@
-\section{Introduction}
+\section{Introduction}\label{sec:introduction}
 
-Randomizing a circuit while preserving the function it computes is the
-central idea of local-mixing approaches to program obfuscation.
-Canetti, Chamon, Mucciolo, and Ruckenstein~\cite{CCMR2024} propose to do this
-through small replacements of reversible gates that preserve their combined
-action. Their framework uses random identity circuits as building blocks
-for randomized implementations of individual gates. The appeal of local
-rewriting is that correctness can be checked on the replaced block, while
-repeated updates are intended to remove information about the initial
-description. Understanding whether this randomization succeeds requires
-control of the distribution on whole circuits.
+The public key in the encryption scheme of Sahai and
+Waters~\cite{SW14} is a program. Their security proof relies on
+replacing it with a second program from which a secret value
+has been removed. The two programs agree on every input, so
+no sequence of calls can reveal the substitution. But anyone
+who receives the public key can also read the code.
 
-An identity circuit leaves every input unchanged, so it can be inserted
-into a reversible computation without changing its function. Such circuits
-also provide implementations of individual gates: if $gC=\id$, where $g$
-is a reversible gate and $C$ is the remaining circuit, then $C=g^{-1}$.
-Removing $g$ therefore leaves a circuit implementing its inverse. When $g$
-is self-inverse, as are NOT, controlled-NOT, and Toffoli gates, the remaining
-circuit implements $g$ itself.
-The usefulness of this operation depends on the distribution of the
-identity circuit. For example, a gate sequence followed by the inverse
-gates in reverse order has an explicit cancellation pattern. A uniformly
-sampled identity circuit gives a reference distribution determined by the
-gate set and length, independently of any such construction.
+\emph{Indistinguishability obfuscation} (iO) extends this
+guarantee to an efficient observer who can inspect the
+code~\cite[Definition~7.1]{BGI}. An obfuscator is a randomized
+polynomial-time compiler that preserves the function of its
+input. Suppose we give the observer two equivalent circuits of
+the same size, toss a fair coin to choose one and publish its
+obfuscation. The observer should be able to guess the coin toss
+only negligibly better than chance.
 
-We study this distribution for gates that swap two of $N\ge2$ states and
-fix all the others. Such a permutation is called a \emph{transposition}.
-Writing $S_N$ for the group of permutations of these states and $T_N$ for
-its set of transpositions, define
-\[
- \Omega(N,m)=\{(t_1,\ldots,t_m)\in T_N^m:t_1\cdots t_m=\id\},
- \qquad
- \pi_{N,m}=\operatorname{Unif}\Omega(N,m).
-\]
-Our goal is to sample nearly uniformly from $\Omega(N,m)$ in time
-polynomial in $N$ and $m$.
+The usefulness of this guarantee depends in part on the cost
+of running the published program. The key is compiled once, but each sender runs
+the obfuscated program to encrypt a message. The same cost
+arises in the group key exchange of Boneh and Zhandry~\cite{BZ14},
+where each member runs a common obfuscated program on the
+group's public values and their own secret to obtain a shared
+key. Every gate the compiler adds becomes work for every user.
 
-A natural first attempt is to choose $m$ transpositions independently and
-uniformly and reject the sequence unless its product is the identity.
-Since every length-$m$ sequence has the same probability, an accepted
-sequence is uniform on $\Omega(N,m)$. For sufficiently long even sequences,
-each of the $N!/2$ even permutations has probability close to $2/N!$ of
-being the product. Only one of these permutations is the identity, so
-rejection takes about $N!/2$ trials on average
-(see Lemma~\ref{lem:pointwise-smoothing} for a quantitative bound).
+\paragraph{The cost of obfuscation.}
+To see where the extra gates come from, consider how earlier
+constructions represent the computation. The first candidate
+for general circuits, due to Garg et al.~\cite{GGHRSW13}, used
+multilinear encodings to randomize products of matrices for
+computations of logarithmic depth. To handle arbitrary depth
+it also used fully homomorphic encryption, which allows
+computation on encrypted data.
 
-Efficient direct sampling is known for some restricted classes of
-transposition factorizations. Duchi, Poulalhon, and Schaeffer~\cite{DPS2014}
-give an exact uniform sampler for identity factorizations of length
-$2N-2$ whose \emph{support graph} is connected. This graph has the $N$
-states as vertices and an edge for each swap; connectedness requires a path
-between every pair of states. This is the minimum possible identity length
-with connected support.
-F\'eray, Louf, and Th\'evenin~\cite{FLT2022} consider a different
-permutation, an $N$-cycle, and give an asymptotically uniform sampler for
-its factorizations into $N-1+2g$ transpositions when $g$ is fixed.
-Both approaches use connections between factorizations and maps on surfaces.
-Chapuy, Louf, and Walsh~\cite{CLW2024} use this connection to study
-the number of identity factorizations when the length grows linearly with $N$.
+A second route uses \emph{functional encryption}, where a key
+for $f$ lets its holder learn $f(x)$ from an encryption of $x$
+while hiding the rest of $x$. Bitansky and
+Vaikuntanathan~\cite{BV15} and Ananth and Jain~\cite{AJ15}
+built iO from forms of functional encryption with small encryption
+circuits and subexponential security. Following this route, Jain,
+Lin and Sahai~\cite{JLS21,JLSNoLWE} obtained iO from independently
+studied assumptions about noisy linear equations, groups and
+pseudorandom generators. The conversion from functional encryption
+to iO alone still incurs substantial overhead~\cite[Section~1.4]{JLSsurvey}.
 
-We consider identity words of a prescribed length without requiring their
-support graphs to be connected. We obtain an exact sampler for all
-even lengths. The main construction also samples connected words
-whenever they exist.
+The distinction between compiling once and evaluating many
+times suggests shifting more of the work to the compiler.
+Canetti, Chamon, Mucciolo and Ruckenstein~\cite{CCMR2024}
+propose doing so for \emph{reversible circuits}, in which every
+gate can be undone. Their idea is to randomize the circuit
+a few gates at a time. We study the fixed-length case of
+their proposal. In one \emph{local rewrite} the compiler chooses
+a short block of consecutive gates and samples a replacement
+uniformly among blocks of the same length that agree with it
+on every input. Whether the compiler performs ten rewrites or
+a million, the user runs the same number of gates.
 
-\paragraph{Randomization by local changes.}
-A second approach starts with an identity circuit and repeatedly changes
-a small part of it. At each step, choose a short consecutive block at
-random and replace it by a uniformly chosen block of the same length that
-computes the same permutation. For example, $(a,a)$ can be replaced by
-$(b,b)$, since both pairs compute the identity. All other gates remain fixed.
+Reversibility makes it possible to recognize every valid
+replacement by looking at the block alone. Every state can enter
+the block, since the preceding gates form a permutation. If the
+replacement changes even one output, the remaining gates cannot
+erase that difference.
 
-If the starting circuit is uniform among all length-$m$ identity words,
-it remains uniform after an update. The question is how many updates are
-needed to obtain a nearly uniform word from an arbitrary starting circuit.
-We study this walk with block lengths three, four, and five; $\Klocal$
-denotes the precise version defined in Section~\ref{sec:models}.
+\paragraph{From a single block to the whole circuit.}
+Imagine taking the whole circuit as one block. For a fixed
+gate set and number of wires, a uniform replacement depends
+only on the length and the permutation computed. Equivalent
+circuits of the same size would give identical output distributions,
+so an efficient sampler would give iO for these circuits.
 
-Related methods arise in statistics, where one samples tables with prescribed
-row and column sums. Diaconis and Sturmfels~\cite{DS1998} construct random
-walks that change table entries while preserving these sums. In our setting,
-the replacements preserve the permutation computed by the circuit.
+A short block has few enough replacements to list them all,
+but for a whole circuit the list can be exponentially long.
+Canetti et al.~\cite[full version, Section~1.1.4]{CCMR2024}
+ask whether repeatedly randomizing short blocks can randomize
+the whole circuit. We compare this random walk with algorithms
+that sample the entire circuit directly. We show that direct
+sampling can be exponentially faster.
 
-The choice of replacements matters. Some product-preserving rewrites never
-change which states belong to the same connected component of the support
-graph, so they cannot reach words with a different component structure.
-Replacing cancellation pairs can change these components. Even when all
-identity words are reachable, however, the walk may spend a very long time
-in a small set of them.
+\subsection{Sampling a circuit of a prescribed length}
 
-A direct sampler builds a new identity word; the local walk randomizes one
-that is already given.
-For the local walk, some starting words require exponentially many updates
-in the range of lengths stated below. This slow behavior applies to every
-update rule that changes at most a fixed number of gates per step and leaves
-the uniform distribution unchanged. At sufficiently large lengths, our walk
-reaches a nearly uniform distribution from every starting word in
-polynomially many updates.
+We first allow a gate to exchange any two of $N$ labeled
+states while fixing all the others. Such a gate is a
+\emph{transposition}. We call an ordered list of gates a
+\emph{word} and the permutation it computes its \emph{product}.
+Given a product and a length, we want every word with that
+product and length to have the same probability.
 
-\subsection{Main results}
+For a shortest word, every transposition joins two cycles.
+Once two labels have been joined they stay together, so we
+can sample a shortest word for each final cycle independently,
+using the tree correspondence of Goulden and Yong~\cite{GY2002},
+and interleave the words uniformly.
 
-For the local chain $\Klocal$, let $t_{\rm mix}(\epsilon)$ be the
-number of updates required to reach total-variation distance at most
-$\epsilon$ from $\pi_{N,m}$ from every starting word.
-Section~\ref{sec:models} gives the full definitions.
+A local rewrite must fill the positions in the block it
+replaces, even when fewer gates would suffice. With extra
+gates, cycles can split again and labels in different final
+cycles may have interacted.
 
-\paragraph{All identity lengths.}
-Theorem~\ref{thm:all-length} gives exact uniform sampling in expected
-time polynomial in $m,1+\log N$ for every even $m$. It gives a
-reversible walk on an enlarged state space with the same polynomial
-dependence and an additional factor logarithmic in the desired
-inverse error. A step does constant local bit work on tapes.
-The new word is prepared while the current one stays on display.
-One step can replace the whole display.
+In an \emph{identity circuit} every state returns to its starting
+point. A program followed by its inverse does exactly this, yet
+the first half reveals the program in full. We would like to
+replace it by a uniform identity word of the same length.
 
-Theorem~\ref{thm:implicit-cursor} gives a faster walk on one
-implicit word. A moving cursor redraws a short digit between two
-proposals on a leading digit. The latter can cross any smaller
-union of levels of the isolated-pair and used-label counts with
-probability at least $1/20$ in one step. A successful passage
-of the cursor produces an exact uniform code. Fixed-error mixing
-takes $O(m)$ moves with a persistent direction and $O(m^2)$
-with a reversible cursor. Setup and readout are separate.
+Consider four gates on three labels. Write $a=(1\,2)$ for the
+gate exchanging labels 1 and 2, and similarly $b=(2\,3)$ and
+$c=(1\,3)$. If we sample two independent uniform gates and
+then undo them, we can obtain $(a,b,b,a)$ but never $(a,a,b,b)$.
+The bias is visible even if we only record which labels occur.
+The word uses all three labels exactly when the two gates
+differ, which happens with probability $2/3$. For a uniform
+identity word the probability is $8/9$. Indeed, each of the 27
+choices for the first three gates has exactly one completion
+to the identity (Section~\ref{sec:models}), and only the three
+constant words leave a label untouched.
 
-Theorem~\ref{thm:forest-splice} uses two shuffles of the wires and
-times. One move changes how those same wires and times are grouped
-into smaller circuits. Opening a word at random and refreshing
-one group of choices gives a walk on words with gap at least
-$1/(8m)$. Keeping the instructions between steps allows single
-settings to change in logarithmic bit work. The latter bound
-excludes rebuilding the displayed circuit.
+To track interactions on more labels, put an edge between
+the two labels of each gate. A word is \emph{connected} if
+these edges connect all the labels. Duchi, Poulalhon and
+Schaeffer~\cite[Corollary~2]{DPS2014} sample connected identity
+words at the shortest length that allows connectivity. This
+covers 24 of our 27 words. The restriction can be much more
+severe. At certain lengths proportional to the number of labels,
+almost every identity word is disconnected, by a result of
+Chapuy, Louf and Walsh~\cite[Theorem~1.5]{CLW2024}.
 
-The main difficulty is to reconstruct a connected word efficiently
-from smaller ones. We draw the cycles of the successive partial
-products and mark a path and possibly cycles in this graph.
-Removing one label turns the path into a collection of paths
-between tagged positions. Preserving which sites belong to those
-paths ensures that every remaining component has tags. The
-reverse procedure constructs a connected word with the right
-multiplicity. It works even when a large component has far more
-than the minimum number of gates.
+\paragraph{An exact sampler for the identity.}
+We give an exact uniform sampler at every even length, including
+zero. Its first task is to decide which labels interact.
+In the example it chooses a connected word with probability
+$24/27$ and a constant word with probability $3/27$. In general,
+it chooses the connected components and the number of gates in
+each, weighting each choice by the number of words it permits.
+Gates in different components act on disjoint labels, so we can
+sample the component words independently and interleave them
+uniformly.
 
-\paragraph{Other exact samplers and shortening.}
-For each fixed $\epsilon>0$, Theorem~\ref{thm:fast-refresh}
-gives exact sampling at every $m\ge(1+\epsilon)N\log N$ for
-all prescribed products of feasible parity, in expected polynomial
-bit time. The algorithm follows a growing set of positions.
-Both orientations of a crossing can enlarge that set. To recover
-positions still outside the set, we trace them backwards and
-group the partial permutations into paths and cycles.
-Corollary~\ref{cor:additive-refresh} gives an explicit additive
-allowance of order $N\log\log N$. Theorem~\ref{thm:linear-slack}
-reduces this to order $N$ by weighting a prefix according to
-invariant subsets of its residual product.
-The following larger threshold is useful for literal extraction.
+This reduces the problem to counting and sampling connected
+words at \emph{every} feasible length. We remove one label and
+record how to put it back. Removing the label may break a
+connected word into several pieces, each of which can be handled
+recursively. The key is to arrange the reconstruction so that
+each word has the same number of encodings. We can then sample
+a word by sampling an integer and decoding it.
 
-Put $b=8N\lceil\log_2(N+1)\rceil$.
-Theorem~\ref{thm:marked-exact} gives exact uniform sampling at every
-$m\ge b$ for any feasible product in expected bit time polynomial in
-$N,m$. The algorithm hides some choices in a random prefix. A suffix
-then determines these choices so that the endpoint is correct. A final
-test enforces the length after removing auxiliary holds.
+A label that occurs only once cannot return to its starting
+position. An identity word of $m$ gates therefore uses at most
+$m$ labels, since there are only $2m$ occurrences in all.
+By choosing just the labels we need, we obtain an expected
+running time polynomial in $m$ and $\log N$, even when the
+set of possible labels is exponentially large.
 
-At the sparse end Theorem~\ref{thm:sparse-refresh} gives exact
-sampling for every even $m\le cN^{2/3}(\log N)^{4/3}$ with any fixed
-$0<c<c_*$, where $c_*\simeq0.30833$ is defined by (LR.1).
-Each identity word receives one valid index. The proportion of
-unused indices tends to zero before rounding to a power of two.
-Theorem~\ref{thm:refresh-transition} locates the transition in the
-probability of a large support component and shows where this
-particular proposal slows down.
+For a general permutation the input itself may be a table of
+$N$ images. In that setting we give exact samplers in expected
+time polynomial in $N$ and $m$ for short and long words. The
+intermediate lengths remain open in general, although for one
+cycle through all $N$ labels we cover every feasible length
+(Section~\ref{sec:graphs}).
 
-Theorem~\ref{thm:fixed-budget} gives a single walk with explicit
-refresh probability at every even length. It uses exact component
-counts to budget the most expensive connected table. At intermediate
-lengths the inverse refresh probability is at most
-$\exp(O(\sqrt{m/\log N}))\operatorname{poly}(N,m)$. At a fixed
-coefficient above $c_*$ on the transition scale, this particular
-walk still requires superpolynomial time.
+\subsection{Randomizing the circuit one pair at a time}
 
-Theorem~\ref{thm:logarithmic-walk} imposes a worst-case budget of
-$O(\log(N+m))$ bit work per step at fixed length. One buffer holds
-the answer while the other computes a candidate. At long lengths
-we hide assignments inside groups of labels, allowing a cross swap
-to transfer a position from a smaller to a larger group. A bound on
-the number of possible records gives polynomial mixing from
-$\tfrac72 N\log N+O(N\log\log N)$ onwards. At shorter lengths a
-component cutoff and a polynomial-space counting formula give
-(LW.1). A switch of buffers may replace all $m$ gates.
+The direct sampler counts words to decide which labels belong
+together. A local rewrite can change the components without
+computing these counts. In $(a,a,a,a)$, replacing the last pair
+by $(b,b)$ preserves the product and connects all three labels.
 
-Allowing a random length gives another option. Theorem~\ref{thm:mean-refresh}
-achieves every nonnegative rational mean with bounded output length
-and uniformity conditional on length. At a linear mean the length
-distribution has two widely separated regions. At the balanced
-component transition the mean absolute deviation is only $o(m)$
-when the requested mean is $m$. Proposition~\ref{prop:uncapped-refresh}
-explains why removing the ceiling can put almost all mass on the empty word.
-The alternative of Theorem~\ref{thm:mean-replicas} uses a reversible
-walk with logarithmic worst-case work per step in a random-access
-model. It has a specified finite length law with full even support.
-Its mean is exact. The displayed length need not be close to that
-mean, and switching the active word can change every gate.
+In the \emph{pair walk} we leave the word alone with probability
+one half. Otherwise we choose a uniformly random adjacent pair
+and sample a uniform replacement with the same product. This is
+a \emph{heat-bath update}. For a uniform word, once we fix all
+the other gates, the pair already has exactly this distribution.
+The walk therefore preserves uniformity.
 
-For even $m\ge b$, a uniform identity word of even length
-$M\ge m+N(N-1)b$ also supplies a uniform identity word of length $m$
-as a literal subsequence with probability at least $1/24$
-(Theorem~\ref{thm:literal-extraction}). The first $m-b$ positions
-are kept intact. At $m\asymp N$, by comparison, any such procedure
-with inverse-polynomial success in a polynomial-length long host
-typically retains no contiguous stretch longer than $O(N/\log N)$
-(Proposition~\ref{prop:extract-runs}). For $2\le m\le N$ even and
-$M=N^2m$, uniform choice among all successful index sets has vanishing
-error by Theorem~\ref{thm:many-witnesses}. At linear $m$,
-Theorem~\ref{thm:certified-positions} samples the successful sets
-exactly for each host in subexponential expected time averaged over
-long uniform hosts. Theorem~\ref{thm:typical-positions} gives a faster
-conversion using polynomially many independent short identity words.
+\filbreak
+The compiler, however, starts from a particular word. We show
+that from any such start, pair updates can reach every word
+of the given length and product. For an efficient sampler,
+we need to know how long this randomization takes.
 
-\paragraph{Bounded-time sampling at cubic length.}
-For all sufficiently large $N$, Corollary~\ref{cor:dense-bounded-time}
-gives a randomized sampler with Turing running time polynomial
-in $N$ whose output always belongs to $\Omega(N,2N^3)$ and whose output
-distribution $\nu_N$ satisfies
-\[
- d_{\TV}(\nu_N,\pi_{N,2N^3})\le3N\exp(-N/12288).
-\]
-The sampler also allows any feasible prescribed product. The proof combines
-a recursion on the number of labels with exact sampling of star
-factorizations and estimates for ordinary permutation-walk endpoints.
-Section~\ref{sec:additional-sampling-regimes} records additional short,
-sparse, dense, and connected sampling regimes.
+\begin{quote}
+\emph{How many steps of the pair walk suffice to get close to the
+uniform distribution from every starting word?}
+\end{quote}
 
-\paragraph{Exponential slowdown for local rewrites.}
-There are absolute constants $A,c,\eta>0$ such that, for all sufficiently
-large $N$ and every even
-\[
- A N^{2/3}(\log N)^{4/3}\le m\le\eta N,
- \qquad
- t_{\rm mix}(1/4)\ge\exp(c\sqrt N).
-\]
-This is Corollary~\ref{cor:explicit-slow-length-band}. The obstruction also
-applies to any update rule that changes at most a fixed number of gate
-positions and leaves $\pi_{N,m}$ unchanged. The constants may depend on that
-number. Thus changing the probabilities of these local moves cannot give a
-polynomial mixing bound throughout the parameter range.
-In fact, Theorem~\ref{thm:mw-linear-obstruction} gives a balanced family
-at $m\asymp N^{2/3}(\log N)^{4/3}$ where changing even a small constant
-fraction of the word per step requires $\exp(\Omega(m))$ steps.
+\paragraph{An exponential separation.}
+This number of steps is the \emph{mixing time}. For sufficiently
+short and sufficiently long identity words we bound it by a
+polynomial in $N$ and $m$. In both ranges we construct paths
+between words and control how often they use each transition.
+For short words, spare labels let us separate components.
+For long words, we can create adjacent equal gates and move
+them as a pair, changing their common value along the way.
 
-Theorem~\ref{thm:early-barrier} gives the same conclusion
-throughout $m\sim cN^{2/3}(\log N)^{4/3}$ for every fixed
-$c>0.2184$, including lengths where global refresh is fast.
-Theorems~\ref{thm:random-length-barrier}
-and~\ref{thm:linear-length-cap} allow insertions and deletions
-under any stationary length distribution with finite mean
-and uniformity given length. Their mean range extends
-from the balanced scale to every fixed linear coefficient below
-$1/3$. Corollary~\ref{cor:scaled-budget} gives a length-dependent
-lower bound on the number of edits required in a step.
-The edit bound counts changed letters, even with unlimited
-reordering and one common relabeling.
+At some intermediate lengths the mixing time is exponential
+in $m$. Allowing the compiler to inspect the whole circuit
+before choosing which gates to edit does not resolve the problem.
+At these lengths \emph{every} walk that preserves uniformity
+and changes at most a sufficiently small constant fraction of
+the gates per step takes exponentially many steps in the worst
+case. The direct sampler still runs in expected polynomial time.
 
-\paragraph{Polynomial mixing at short and long lengths.}
-Theorems~\ref{thm:local-cycle-cuts} and~\ref{thm:cut-preparation}
-give worst-case polynomial mixing for pairs and $\Klocal$ at
-their feasible even lengths
-\[
- m\le N^{2/3-\delta}
-   \quad\text{or}\quad m\ge32768N\lceil\log_2(N+1)\rceil .
-\]
-Here $\delta>0$ is arbitrary and fixed, and $N$ is sufficiently large.
-The short range improves Theorem~\ref{thm:sparse-pair} by
-retaining four-gate components and rewriting cycles in their original
-slots. Only the proof has to find these cycles.
-Proposition~\ref{prop:slot-capacity} bounds the possible gain
-from reweighting allowed moves across any cut.
-At the long end the result holds
-for every prescribed product of feasible parity. Dyadic rounding
-with holds permits worst-case $O(\log(N+m))$ bit work per pair
-step, including randomness. For the unweighted union of all
-identity words through an even cap, Theorem~\ref{thm:stack-comparison}
-transfers both ranges from the cap by allowing insertion and
-deletion of equal pairs. For larger $m$ we retain sharper rates.
+To see why the two methods differ, consider a component that
+consists of just two gates. They must be copies of the same
+transposition, and neither label occurs anywhere else.
+One edit can join two arbitrarily large components, but it can
+destroy only a few of these isolated pairs per gate changed.
+The number of isolated pairs must therefore change gradually.
+At the lengths in question, we show that words with an intermediate
+number of isolated pairs are exponentially rarer than words on
+either side. A local walk must pass through this rare set to get
+from one side to the other. The direct sampler can choose either
+side at the outset (Section~\ref{sec:conductance-obstruction}).
 
-For an absolute constant $B>0$, every $N\ge3$, every even
-$m\ge BN^{3/2}\sqrt{\log N}$, and every $0<\epsilon\le1/2$,
-Theorem~\ref{thm:marked-windows} proves that
-\[
- t_{\rm mix}(\epsilon)
- \le C m^{11}d^{14}\bigl(m\log d+\log(1/\epsilon)\bigr),
- \qquad d=\binom N2,
-\]
-for an absolute $C$. The same order of bound holds for the half-lazy
-adjacent-pair heat bath. These bounds hold from every starting word,
-even for an arbitrary prescribed product of the feasible parity.
-The same bound covers every fixed choice of width $2\le w\le m$
-in completed draws. At $m\ge C N\log(N/\epsilon)$ a polynomial
-bound holds from a $1-\epsilon$ fraction of individual starts
-by Theorem~\ref{thm:mw-typical}.
-At $m\ge C N^2/\log N$ Theorem~\ref{thm:lazy-clock-mixing} also
-gives the prefactor $C m^{14}d^8$ for pairs and $\Klocal$.
-For identity words of even length $m\ge C' N^{7/2}\log N$,
-Theorem~\ref{thm:odd-middle-mixing} improves the prefactor to $C m^4d^3$.
-For the pair and $\Klocal$ chains, all possible replacements can
-be enumerated in time polynomial in $N$. Uniform selection among the valid
-replacements takes expected polynomial time, so the update bounds also give
-expected polynomial-time sampling in this regime.
+\paragraph{Two ways to give the walk more freedom.}
+Since the pair walk mixes quickly on long words, one might try
+inserting gates, mixing at a longer length and then deleting
+gates. We allow the length to vary subject only to a prescribed
+mean and uniformity at each length. For a range of means we
+still obtain an exponential lower bound when each step changes
+few gates (Theorem~\ref{thm:random-length-barrier}).
 
-The behavior of the local chain between the stated slow and fast
-regimes remains open. The fast regime includes quadratic length.
-The threshold for eventual fast mixing is unknown. At $m=4$,
-the length-four update already refreshes the entire word.
+The direct sampler suggests another way to keep a step
+inexpensive. If we store the integer that encodes a word,
+one digit change can affect many gates at once. For $N\ge3$
+and positive even $m$, our walk on these digits reaches fixed
+accuracy in $O(m)$ steps, each costing $O(\log(N+m))$ bit
+operations with random access. Setup and decoding take separate
+polynomial time (Section~\ref{sec:implicit-cursor}). We can
+also edit the connections between subcircuits
+(Section~\ref{sec:forest-splice}).
 
-\paragraph{Targeted changes to the walk.}
-Theorem~\ref{thm:targeted-cap} gives a reversible jump out of a rare
-small-component trap in at most eight steps in expectation on a
-specified sparse range. The balanced trap persists for this jump.
-For $m\ge C N\log(N+1)$, Theorem~\ref{thm:flagged-repair} gives a
-different modification with polynomial mixing from every start.
-It uses a randomized test to decide when to attempt an update of
-one fixed prefix. Both modifications keep the uniform law.
+\subsection{Hiding the choice of circuit}\label{subsec:intro-related}
 
-\subsection{Technical overview}
+Our sampler exploits the fact that a transposition moves only
+two states. A short description alone gives no such guarantee. On $n$ bits a \emph{Toffoli gate} flips one bit
+whenever two specified others are both one. Three wire numbers
+describe it, yet it moves a quarter of the $2^n$ states.
+Expanding one gate into transpositions takes exponential time.
 
-\paragraph{Direct sampling by separating one label.}
-The first difficulty is to enforce the final product without requiring
-factorially many rejection trials. At a recursive call on $r$ labels,
-separate the gates into transpositions that avoid $r$ and \emph{star
-transpositions} $\tau_i=(i\,r)$. If $a$ avoids $r$, then
-\[
- \tau_i a=a\tau_{a^{-1}(i)}.
-\]
-This identity moves a gate avoiding $r$ past a star gate while preserving
-the product. Repeating it sorts a word into a part on $r-1$ labels followed
-by a star part. Recording the original pattern of gate types makes the
-sorting reversible. Consequently, it gives an exact decomposition of the
-set of words, with no loss of their ordering information.
+Working directly with compact gates brings a second difficulty.
+If rewriting quickly brought every implementation close to the
+same distribution, two equivalent circuits could reach a common
+output in a small number of steps. As Canetti et
+al.~\cite[full version, Section~1.1.4]{CCMR2024} observe, the
+two paths would certify equivalence. A verifier need only check
+each rewrite on the wires it touches. For the compiler in
+Section~\ref{sec:crypto-hiding}, guaranteeing polynomial-length
+paths to a common output for every equivalent pair would imply
+$\mathsf{NP}=\mathsf{coNP}$ (Theorem~\ref{thm:overlap-barrier}).
 
-Suppose the two parts have lengths $L-k$ and $k$, and the required total
-product is $g$. If the first part ends at $h$, the star part must end at
-$h^{-1}g$. Writing $a_{r-1,L-k}(h)$ and $b_{r,k}(h^{-1}g)$ for their
-respective counts, the exact branch weight is
-\[
- \binom Lk a_{r-1,L-k}(h)b_{r,k}(h^{-1}g).
-\]
-Choosing branches according to completion counts is the standard approach
-to generation from counting~\cite[Section 3]{JVV1986}. Here the obstacle is
-the sum over $(r-1)!$ possible intermediate permutations $h$.
+\filbreak
+The encryption proof at the start of the paper requires much
+less. Even disjoint sets of outputs would suffice if an
+efficient observer could not tell which program was used.
+Canetti et al.~\cite{CCMR2024} sought such a guarantee through
+a pseudorandomness assumption about splitting circuits.
+Zhandry~\cite{Zhandry2026} refuted that assumption.
 
-We remove this enumeration by using the longer part of the decomposition.
-At sufficiently large length, its endpoint counts are nearly constant on
-the reachable parity class, with a pointwise relative error bound.
-Relative control is essential: an additive error can exceed the probability
-of the endpoint on which we condition. We therefore approximate the count
-of the long part while retaining the other count exactly. This estimate
-uses spectral gaps for the walks generated by complete-graph and
-star transpositions, obtained from Caputo, Liggett, and
-Richthammer~\cite[Theorem 1.1]{CLR2010}. If the part avoiding $r$ is long,
-the remaining star constraint reduces to tracking one label, after which
-we recurse on $r-1$ labels. If the star part is long, we generate the other
-part freely and sample the star part at the exact required endpoint.
-For this last step, we turn F\'eray's star-factorization
-formula~\cite[Theorem 1.2]{Feray2012} into polynomial-time completion
-counts and hence an exact conditional sampler. Length cutoffs at each
-recursive level control the probability of reaching a subproblem that is
-too short. Adding the approximation and cutoff errors over the recursion
-gives the stated statistical bound. Every branch still has the prescribed
-length and product.
+\paragraph{Why one rewrite matters.}
+We pursue the local rewriting approach by comparing two
+implementations that differ by just one rewrite. Suppose we
+can connect two equivalent programs by a sequence of such
+edits. If a test accepts their obfuscations with different
+probabilities, those probabilities must change somewhere
+along the sequence. This motivates studying what an observer
+can learn about a single edit.
 
-\paragraph{Slow mixing through support components.}
-The obstruction concerns the flow between support structures, even when
-the allowed moves can change those structures. Gates in distinct support
-components act on disjoint labels, so each component's subword must itself
-compute the identity. Consider the set $A_K$ of words whose components
-each contain at most $2K$ gates, with $K$ of order $N/\sqrt m$.
-There are many ways to form such words from disjoint edges used twice.
-A switching argument compares these possibilities with words containing
-larger connected components, replacing one marked component by disjoint
-doubled edges on unused labels.
-Counting the connected components uses their representation as maps on
-oriented surfaces, through the Hurwitz-map correspondence
-described in~\cite{CLW2024}. The resulting bounds show that, conditioned on
-$A_K$, components with gate counts near the cap are exponentially unlikely.
-A move changing a bounded number of gates can combine only boundedly many
-old components. To leave $A_K$, it must therefore encounter an already
-large component. This gives an exponentially small conditional escape rate.
+Even a uniform output can reveal that an edit took place.
+On three labels there are just three two-gate identity words,
+$(a,a),(b,b),(c,c)$. Sample one uniformly and toss a fair
+coin to decide whether to copy it or resample it uniformly.
+The result alone is uniform in both cases. An observer who
+also sees the original word can guess \emph{copy} when the
+words agree and \emph{resample} otherwise. This succeeds on
+every copy and on two thirds of the fresh samples, with
+probability $5/6$ overall.
 
-The set $A_K$ can have exponentially small stationary mass and still
-obstruct worst-case mixing. Starting uniformly in $A_K$, the chain remains
-there with high probability long after a uniform
-sample from $\Omega(N,m)$ would almost surely lie outside it. This is
-the mechanism behind the explicit slow band. The statement concerns
-worst-case starts; it does not assert that a typical uniform word is slow
-throughout that band.
+The equality test works because we reveal the result immediately.
+If we continued rewriting for a long time before showing it,
+could an efficient observer still detect the first resampling
+attempt? We pose this question for a list of independent uniform
+Toffoli gates. At a uniformly chosen location we mark four
+consecutive gates and either leave them alone or resample them
+uniformly with their product fixed. In both cases we then run
+the same walk on four-gate blocks. The observer sees the entire
+original list, the marked location and the entire final list.
 
-\paragraph{Fast mixing through randomized local paths.}
-The local proof compares the flow of the chain with that of paths
-joining independent uniform words, following the path-comparison framework
-of Diaconis and Saloff-Coste~\cite{DSC1993}. Such paths must avoid
-concentrating on a small set of intermediate words. The key resource is a
-pair of equal gates, called a \emph{square}. We use a Hurwitz move $(a,b)\mapsto(b,bab)$ to bring chosen gates to the front. We can expose a square from
-repeated gates or from four edges forming a cycle in the support graph.
-In the latter case the first three edges multiply to a four-cycle and
-the last splits it, leaving a product expressible with only two gates.
-The other two slots can therefore hold a square.
+\paragraph{From one rewrite to obfuscation.}
+Assuming a sufficiently small bound on the advantage of
+efficient observers in this experiment, we obtain iO for Boolean circuits.
+The challenge is to use a guarantee about a random edit of a
+random circuit at each prescribed edit in the comparison above.
+We surround the chosen circuit with random gates and undo them
+to recover the intended computation. The bound must cover
+both the cost of selecting the prescribed edit and the number
+of edits in the sequence. The compiler runs the walk only once.
+Its running time is still large, and the extra gates add to
+every evaluation (Section~\ref{sec:stationary-rewrites}).
 
-We use this resource to give each successive gate in an initial segment
-a chance of being uniform, starting from any word. A degree-weighted
-count of four-cycles controls the number of ways to reverse the
-preparation. In Section~\ref{sec:lazy-clock-mixing}, a random Hurwitz
-passage amplifies this chance, and two synchronizing intervals allow
-the comparison of independent words.
+One way to justify the assumption would be to establish
+hardness of deciding circuit equivalence on a particular
+distribution of pairs. In half the pairs we run the walk on the first circuit to
+obtain the second. In the other half we change the permutation
+before running the walk. An efficient
+detector for the extra rewrite would help tell these cases
+apart (Proposition~\ref{prop:sr-eq}). The required hardness on
+these pairs remains open.
 
-Section~\ref{sec:marked-windows} reduces the sufficient length by
-using the single-group insertion rule from the exact direct sampler.
-The record of a completed block allows any desired product.
-While changing the outside gates, we decode the block again to repair
-the product. A second independent marked block then takes over this
-role. Adjusting the length of a random suffix compensates for holds.
-The two paths meet at a common random word. Their elementary repairs
-affect at most nine consecutive slots and admit bounded pair simulations.
+We can justify a related experiment for gates acting on pairs
+of group elements. In that setting a quantitative form of the
+decisional Diffie--Hellman assumption implies a hiding guarantee
+(Proposition~\ref{prop:sr-reflection}). That proof uses the
+group structure. We do not know how to obtain a comparable
+guarantee for Toffoli gates.
 
-Section~\ref{sec:cut-preparation} adapts the preparation to the
-cut between marked and unmarked positions. When there are too
-few crossings, a transposition carried through the list tends to
-meet internal gates. The two possible rewrites at those meetings
-spread the arriving mass. A reverse probability calculation bounds
-the concentration on any word. At short lengths, the same passages
-can instead free pairs of slots for unused labels. A weighted
-reverse calculation handles the loss of an old label.
-
-The long-word result resolves worst-case mixing at the order of
-the block length in Theorem~\ref{thm:growing-window-mixing}.
-It does not settle the gap at each smaller numerical constant
-in the base-length reductions. Earlier discussions of the open
-asymptotic scale describe the status before
-Section~\ref{sec:cut-preparation}. Section~\ref{sec:tree-correction}
-explains a separate issue in global sampling. Counting all tree
-subsets gives an efficient proposal whose bias can be corrected
-exactly, but the corrected walk can still wait exponentially long
-to leave a single word.
-
-\subsection{Further questions and organization}
-
-Parts I and II develop the sampling algorithms and local dynamics above.
-Their guarantees concern the explicit transposition setting. The
-cryptographic motivation also requires care about the distributions used
-in a security argument: Zhandry~\cite{Zhandry2026} refutes the split-circuit
-pseudorandomness assumption used in the reduction of~\cite{CCMR2024},
-without directly attacking their local-mixing construction.
-Part III asks separate questions for compact circuits built from NOT,
-controlled-NOT, and Toffoli gates. It defines recovery of a source and
-hidden faults under a public rewrite program, gives unconditional recovery
-algorithms in restricted regimes, and states an unresolved hardness
-assumption with a conditional implication to one-way functions. It also
-examines the additional properties needed for obfuscation.
-Section~\ref{sec:stationary-rewrites} gives a conditional construction
-based on detecting a single update to a random Toffoli word with
-both the old and the final lists public. We quantify the loss from
-placing a chosen circuit inside that word, then study how to carry
-out transposition moves on compact descriptions. Security of the
-stationary experiment remains open. One can ask which of two
-consecutive words was closer in time to a later snapshot
-(Section~\ref{subsec:sr-order}). Two sufficient conditions are
-average-case hardness of circuit equivalence on the pairs of
-Section~\ref{subsec:sr-equivalence} and a worst-case lower bound
-for the Boolean promise of Section~\ref{subsec:sr-program}.
-Question~\ref{q:sr-transfer} isolates the missing reduction.
-
-Sections~\ref{subsec:sr-drift}--\ref{subsec:sr-square} give a
-different route. If a test responds differently to two fixed
-programs of legal rewrites, must some short program make its
-response change under one fresh random update? A quantitative
-yes would give the required hiding. We prove that the walk
-spreads beyond large prescribed lists and that several classes
-of decisions lose their bias, including decisions based on the
-parity of many final gate orders
-and count residues for large sets of gates
-(Sections~\ref{subsec:sr-targets}--\ref{subsec:sr-projected}).
-A single bit gives a second way to state the remaining
-problem. With one ordinary trajectory and no extra edit,
-can the initial and final words predict which half of
-the possible starts contained the first attempt?
-Theorem~\ref{thm:sr-location} gives a fixed division for which
-hiding this bit is equivalent to Assumption~\ref{ass:sr-b}.
-Theorem~\ref{thm:sr-location-records} allows the same
-deterministic record on both words, discarding many orders
-and equal pairs. In the full experiment one can even disclose
-almost a whole list of linear combinations of the first
-$M-3$ starts. Those combinations are statistically hidden
-given both words and the actual first location
-(Corollary~\ref{cor:sr-whole-starts}).
-There is also an equivalent question about just the number
-of starts in the first half of the partition among $n^4$
-attempts, taken modulo $n^2$. Theorems~\ref{thm:sr-residue}
-and~\ref{thm:sr-histogram} explain the critical role of
-the modulus and the precision.
-The comparison for all decisions in
-Theorem~\ref{thm:sr-all-tests} requires much longer words.
-Section~\ref{subsec:sr-remaining} states what is still needed
-at the compact length.
-
-The companion
-\href{experiments.pdf}{experimental supplement} contains finite checks,
-attack measurements, and implementation records.
+\paragraph{Organization.}
+After the preliminaries in Section~\ref{sec:models},
+Part~\ref{part:sampling} develops the sampling procedures used
+to implement individual rewrites. Part~\ref{part:mixing}
+analyzes the resulting walks, and Part~\ref{part:edits}
+examines how the bounds depend on the number of gates a step
+can change. Part~\ref{part:codes} gives the exact identity
+sampler and uses its encoding to change many gates at low cost.
+Part~\ref{part:hiding} returns to obfuscation for compact circuits.
+Section~\ref{sec:questions} collects open problems.

@@ -1,12 +1,25 @@
-\section{Polynomial Escape from Component Caps}
+\section{Escaping a cap on component sizes}
 \label{sec:superlinear-cap-escape}
 
-The rare-cap obstruction has a quantitative limitation.  At superlinear
-length, a component with many gates per vertex supplies a square whose
-removal preserves connectivity.  Refreshing that square can join any two
-distinct support components.  A weighted merger count dominates the reverse
-fragmentation count, forcing polynomial escape from the cap.  This does
-not prove global fast mixing: other cuts remain possible.
+At short lengths the pair walk can spend exponentially many
+steps among words with at most $2K$ gates per component
+(Section~\ref{sec:rare-cap-mixing}). Does the same set have
+exponentially small escape probability when $m\ge8N$ and
+$K\le m/8$? We show that a uniform word in this set leaves it in
+one step with at least inverse-polynomial probability.
+
+The useful updates remove a square without disconnecting the
+component that supplied it. The two free positions can then
+hold a transposition and its repeat joining two other components.
+We need to count how often these mergers carry us past the cap.
+
+Give a component on $v$ labels weight $v^2$. Merging components
+on $a$ and $b$ labels increases their combined weight by
+$(a+b)^2-a^2-b^2=2ab$. A reverse split loses precisely that
+amount. By reversibility the two contributions cancel whenever
+both words obey the cap. We will show that, averaged over capped
+words, the selected mergers gain more than the reverse splits
+lose. The excess must come from moves that leave the set.
 
 \begin{theorem}[Escape from a component cap]
 \label{thm:superlinear-cap-escape}
@@ -14,26 +27,50 @@ Let $N\ge3$, let $m$ be even, and let $K\ge1$ be an integer.  Let $A_K$
 contain identity words whose support components each have at most $2K$
 gates.  Put $R=m-4N-2K$ and $d_N=\binom N2$.  If $A_K$ is nonempty and
 $R>\sqrt2N$, the half-lazy pair heat bath satisfies
-\[
+\begin{equation}\label{eq:SC.1}
  \frac{Q_P(A_K,A_K^c)}{\pi(A_K)}
- \ge\frac{N(R^2-2N^2)}{8(K+1)^2m(m-1)d_N}.                     \tag{SC.1}
-\]
+ \ge\frac{N(R^2-2N^2)}{8(K+1)^2m(m-1)d_N}.
+\end{equation}
 For $\Klocal$, the same lower bound holds with an additional factor
 $1/12$.  In particular, if $m\ge8N$ and $K\le m/8$, the pair escape is
-at least $N/[320(K+1)^2d_N]$ and the project-kernel escape is at least
+at least $N/[320(K+1)^2d_N]$ and the escape probability for $\Klocal$ is at least
 $N/[3840(K+1)^2d_N]$.
 \end{theorem}
 
 \begin{proof}
-Write $C(v,\ell)$ for connected identity words on one fixed set of $v$
-labels, and $F_v(t)=\sum_\ell C(v,\ell)t^\ell/\ell!$, with $F_1=1$.
+We first estimate how often a pair can be removed.
+Write $d_v=\binom v2$ and let $C(v,\ell)$ count connected identity
+words on a fixed set of $v$ labels. Store the counts as coefficients
+of $F_v(t)=\sum_\ell C(v,\ell)t^\ell/\ell!$, with $F_1=1$.
+We write $[t^r]F$ for the coefficient of $t^r$ in $F$. Dividing by
+factorials makes multiplication account for interleavings. For
+example, $r![t^r]F_aF_b$ sums
+$\binom rj C(a,j)C(b,r-j)$ over all split lengths $j$.
+All the sums below with $a+b=v$ use positive integers $a,b$.
 The exact recurrence of Dubrovin--Yang--Zagier
 \cite[Proposition 1, (13), (17)]{DYZ2017}, translated to labeled ordered
-words using their (19)--(20), is
+words using their (19)--(20), is also derived from
+Lemma~\ref{lem:label-removal} in Section~\ref{sec:all-length}.
+In our notation it reads
+\begin{equation}\label{eq:SC.2}
+ v^2(v-1)F_v=2\sum_{a+b=v}\binom va ab^2(\cosh(at)-1)F_aF_b.
+\end{equation}
+Here $\cosh x=(e^x+e^{-x})/2$ and $\sinh x=(e^x-e^{-x})/2$.
+We can derive the first nonzero term $v^{v-3}t^{2v-2}$ directly.
+This is true for $v=1$. At size $v\ge2$ the claim follows by
+substituting the leading terms for $a,b$ into \eqref{eq:SC.2} and using
 \[
- v^2(v-1)F_v=2\sum_{a+b=v}\binom va ab^2(\cosh(at)-1)F_aF_b.    \tag{SC.2}
+  \sum_{a+b=v}\binom va a^a b^{b-1}=(v-1)v^{v-1}.
 \]
-Their genus-zero coefficient is $v^{v-3}t^{2v-2}$.
+Both sides count labeled trees with a distinguished edge and a
+distinguished vertex. There are $v^{v-2}$ trees, by the leaf
+deletion code in Section~\ref{sec:targeted-jumps}. Choose one of
+$v-1$ edges and one of $v$ vertices. Alternatively, delete the
+edge and choose the $a$ labels on the side containing the vertex.
+Choose the two trees, one endpoint in each and a distinguished
+vertex on the first side. This gives
+$\binom va a^{a-2} b^{b-2}\cdot ab\cdot a$ choices, counting a
+one-vertex tree once.
 Define $H_v=F_v/(v^{v-3}t^{2v-2})$.  Its normalized recurrence is
 \[
  H_v(t)=\sum_{a+b=v}p_{a,b}L(at)H_a(t)H_b(t),\quad
@@ -41,36 +78,54 @@ Define $H_v=F_v/(v^{v-3}t^{2v-2})$.  Its normalized recurrence is
  L(z)=\left(\frac{\sinh(z/2)}{z/2}\right)^2.
 \]
 The nonnegative $p_{a,b}$ sum to one by the constant coefficient.
-Since $L$ is the moment generating function of the sum of two independent
-uniform variables on $[-1/2,1/2]$, this recursively represents
-$H_v(t)=\mathbb E e^{tS_v}$, where
-$S_v=a(U_1+U_2)+S_a+S_b$.  Inductively
+To bound consecutive coefficients we can interpret them as
+ordinary moments of a bounded random variable. Take $U_1,U_2$
+independent and uniform on $[-1/2,1/2]$. Integrating $e^{zU_1}$
+gives $\sinh(z/2)/(z/2)$, so $L(z)=\mathbb E e^{z(U_1+U_2)}$.
+Set $S_1=0$. Sample $(a,b)$ with probabilities $p_{a,b}$ and,
+conditional on that choice, use independent copies to set
+$S_v=a(U_1+U_2)+S_a+S_b$. The recurrence gives
+$H_v(t)=\mathbb E e^{tS_v}$ and induction gives
 $|S_v|\le a+d_a+d_b=d_v-a(b-1)\le d_v$.
-For feasible even $\ell$ and $g=\ell/2-v+1\ge1$, consecutive even moments
-therefore give
+At $\ell=2v-2+2g$, comparing coefficients yields
 \[
- \frac{C(v,\ell)}{C(v,\ell-2)}
- \le\frac{d_v^2\ell(\ell-1)}{(2g)(2g-1)}.                     \tag{SC.3}
+  C(v,\ell)=\ell!\,v^{v-3}\frac{\mathbb E S_v^{2g}}{(2g)!}.
 \]
+For $v\ge2$ and $g\ge1$, use
+$\mathbb E S_v^{2g}\le d_v^2\mathbb E S_v^{2g-2}$ to obtain
+\begin{equation}\label{eq:SC.3}
+ \frac{C(v,\ell)}{C(v,\ell-2)}
+ \le\frac{d_v^2\ell(\ell-1)}{(2g)(2g-1)}.
+\end{equation}
 At any specified adjacent pair of a uniform connected word, the exact
 probability of a square whose deletion leaves connected support on the
 same labels is $d_vC(v,\ell-2)/C(v,\ell)$.  Call such a square safe.
-For $\ell\ge4v$, (SC.3) bounds this probability below by
+For $\ell\ge4v$, \eqref{eq:SC.3} bounds this probability below by
 $\ell^2/[4d_v\ell(\ell-1)]$.
 
-We also need a weighted fragmentation bound.  If deleting a square
+\paragraph{The change in weight when a merger is reversed.}
+For a safe square, deletion leaves the component intact.
+For a square whose removal splits it into two pieces, we
+weight the split by the product of their sizes. This is the
+number of unordered label pairs the split separates.
+If deleting a square
 splits a connected $v$-label word into parts of sizes $a,b$, then
-\[
+\begin{equation}\label{eq:SC.4}
  \mathbb E[ab\mathbf1_{\{\mathrm{split}\}}]
  =\frac1{2C(v,\ell)}\sum_{a+b=v}\binom va a^2b^2
        (\ell-2)![t^{\ell-2}]F_aF_b
- \le\frac{v(v-1)}{\ell(\ell-1)}.                              \tag{SC.4}
-\]
+ \le\frac{v(v-1)}{\ell(\ell-1)}.
+\end{equation}
 Indeed, the removed edge has $ab$ choices and the two residual words
-interleave freely; the factor $1/2$ removes the naming of the two parts.
+interleave freely. The factor $1/2$ removes the naming of the two parts.
 For the inequality, retain only the $t^2$ term of $\cosh(at)-1$ in
-(SC.2) and symmetrize $a,b$, obtaining coefficientwise
+\eqref{eq:SC.2} and symmetrize $a,b$, obtaining coefficientwise
 $F_v\ge t^2\sum\binom va a^2b^2F_aF_b/[2v(v-1)]$.
+
+\paragraph{Counting moves in the two directions.}
+We can now compare the mergers a word allows with the reverse
+moves it allows. The previous two estimates enter on opposite
+sides of this comparison.
 
 Condition on a labeled support profile with component sizes $v_i$ and
 lengths $\ell_i$, including isolates.  Its connected words are uniform
@@ -91,11 +146,11 @@ $2d_{v_i}\le b_i$ give donor probability at least
 $\ell_i^2/[4m(m-1)b_i]$.  The refresh, weighted by its potential increase,
 contributes $2S/d_N$, independently of the donor.  Thus the selected
 forward weighted rate $f$ satisfies
-\[
+\begin{equation}\label{eq:SC.5}
  \mathbb E[f\mid\mathrm{profile}]
  \ge\frac{AS}{2m(m-1)d_N}
- \ge\frac{R^2B}{4m(m-1)d_N}.                                  \tag{SC.5}
-\]
+ \ge\frac{R^2B}{4m(m-1)d_N}.
+\end{equation}
 For the last inequality, outside any component $j$ there are at least
 $R$ good-donor gates under $A_K$.  Cauchy--Schwarz gives
 $A(B-b_j)\ge R^2$.  Multiply by $b_j$ and sum to get $2AS\ge R^2B$.
@@ -103,26 +158,32 @@ $A(B-b_j)\ge R^2$.  Multiply by $b_j$ and sum to get $2AS\ge R^2B$.
 Let $g$ count precisely the reverse selected transitions, weighted by
 the same positive increment.  They remove a fragmenting square and
 refresh internally to a residual component.  Allowing every internal
-edge only increases the reverse count; after fragmentation there are
-at most $B/2$ such edges.  Apply (SC.4), the color-pair probability,
-laziness and increment $2ab$, and sum over components:
-\[
+edge only increases the reverse count. After fragmentation there are
+at most $B/2$ such edges.  Apply \eqref{eq:SC.4}, the color-pair probability,
+laziness and increment $2ab$, and sum over components to obtain
+\begin{equation}\label{eq:SC.6}
  \mathbb E[g\mid\mathrm{profile}]
  \le\frac{B\sum_i v_i(v_i-1)}{2m(m-1)d_N}
- \le\frac{BN^2}{2m(m-1)d_N}.                                  \tag{SC.6}
-\]
-Reversibility cancels selected transitions and their reverses entirely
-inside $A_K$.  Reverse crossings into $A_K$ contribute negatively to
+ \le\frac{BN^2}{2m(m-1)d_N}.
+\end{equation}
+\paragraph{From the comparison to an exit probability.}
+For each selected transition between two words of $A_K$, its
+contribution to $f$ at the first word cancels its contribution
+to $g$ at the second, by reversibility. Only transitions across
+the cut remain. Reverse crossings into $A_K$ contribute negatively to
 $\mathbb E[f-g\mid A_K]$.  Every outgoing selected merger has increment
 at most $2(K+1)^2$, by connected identity feasibility $v\le\ell/2+1$,
-and $B\ge N$.  Combining (SC.5)--(SC.6) proves (SC.1).
-If $m\ge8N$ and $K\le m/8$, then $R\ge m/4$ and $m(m-1)\ge60N^2$;
-the drift is at least $B/(64d_N)-B/(120d_N)\ge B/(160d_N)$, giving
+and $B\ge N$.  Combining \eqref{eq:SC.5}--\eqref{eq:SC.6} proves \eqref{eq:SC.1}.
+If $m\ge8N$ and $K\le m/8$, then $R\ge m/4$ and $m(m-1)\ge60N^2$.
+The drift is at least $B/(64d_N)-B/(120d_N)\ge B/(160d_N)$, giving
 the cleaner bound.
 
 Embed each nontrivial selected square refresh in a containing triple,
-leaving its third gate unchanged.  A triple has at most $4d_N$ spellings,
-so its $\Klocal$ transition is at least $1/[24(m-2)d_N]$, versus
+leaving its third gate unchanged.  There are at most $4d_N$ triples with a prescribed product.
+Indeed, for each first gate, the final pair has at most three
+choices unless its product is identity, which can occur for
+at most one first gate and gives $d_N$ choices
+(Section~\ref{sec:conditional-block-sampling}). Thus the $\Klocal$ transition is at least $1/[24(m-2)d_N]$, versus
 $1/[2(m-1)d_N]$ for the pair transition.  The changed pair is uniquely
 determined.  The ratio is at least $1/12$, proving the transfer.
 \end{proof}
@@ -131,10 +192,14 @@ For $m>0$ even, $A_K$ is nonempty exactly when
 $m/2\le K\lfloor N/2\rfloor$: necessity counts nontrivial components,
 and sufficiency uses disjoint repeated edges.  Thus the old cap
 $K=\lfloor aN/\sqrt m\rfloor$, whenever nonempty at superlinear length,
-has inverse-polynomial escape.  More generally (SC.1) excludes every
+has inverse-polynomial escape.  More generally \eqref{eq:SC.1} excludes every
 $K\le(1/2-\epsilon)m$ for fixed $\epsilon>0$ along $m/N\to\infty$.
-Caps with $2K$ within $O(N)$ of $m$, and non-cap cuts, remain unresolved.
-There is no extension here of the slow band and no inference of global
-mixing from this escape estimate.  Genus-zero safe deletion is impossible;
-the proof's dense-donor condition avoids that boundary.  Odd identity
-lengths are empty, and $m=0,2$ and $N=2$ lie outside its nontrivial regime.
+This estimate gives no general bound for $2K$ within $O(N)$ of $m$
+or for cuts defined by other statistics.
+The deletion argument also needs donors well above minimum connected
+length. At the minimum, removing a pair while keeping the component
+connected is impossible.
+
+To prove rapid mixing we would have to control \emph{all} cuts of
+the state space. We first do this for a walk allowed to resample
+a longer window.

@@ -1,18 +1,31 @@
 % Full proposal histograms at inverse polynomial accuracy.
-\subsection{How small is the statistical dependence of the exact count?}
+\subsection{Statistical dependence between the count and the endpoints}
 \label{subsec:sr-histogram}
 
-There is an unconditional estimate even above the square
-root scale of Theorem~\ref{thm:sr-residue}. Its error is
-larger than the precision required in B. The argument works
-on the entire trajectory and allows many groups of positions.
+The preceding reduction uses a residue of $C_h$. We now
+compare the count itself with an independent sample from the
+same distribution. Even given both endpoints, every test has
+advantage at most $O(\ln n/n^2)$ when we count proposals over
+the entire run. This tends to zero but leaves a gap to the
+stretched-exponential precision sought in
+Theorem~\ref{thm:sr-residue}.
+
+The same argument allows more than two groups of positions.
+For example, divide the starts into the two colors. The
+histogram is then $(C_h,h-C_h)$, which carries exactly the
+same information as the count. At the other extreme, one
+group per location would report how many times each window
+was proposed. The bound below weakens as the smallest group
+gets smaller.
 
 \begin{theorem}[Histograms of proposed starts]\label{thm:sr-histogram}
 Before the experiment partition the $w$ starts into $b$
 nonempty groups. Let $p$ be their probability vector for a
 uniform start and $p_*=\min_i p_i$. Let $N_h$ count proposed
 starts by group during the first $h$ ordinary attempts, and
-let $N_h^*$ be independent multinomial with parameters $h,p$.
+let $N_h^*$ be the corresponding vector for $h$ fresh independent
+starts. It has the multinomial distribution with parameters $h,p$,
+obtained by counting the outcomes of $h$ independent samples from $p$.
 For $1\le h\le T$,
 \[
    \TV((X,Y,N_h),(X,Y,N_h^*))
@@ -32,7 +45,7 @@ data involves differences at \emph{both} endpoints. One
 of those endpoints includes all earlier recorded counts.
 
 \begin{proof}
-For a starting word $a$ let $U_t(a)$ be the law after
+For a starting word $a$ let $U_t(a)$ be the distribution after
 $t$ steps of the final word and its histogram of proposed
 starts. Allow the hold probability $\lambda$ to be $1/2$
 or $1/3$. We can also omit the histogram. All additions
@@ -44,22 +57,25 @@ $B_0=M\ln d+b\ln(T+1)=O(M\ln d)$, we claim
         \|U_t(a)-U_t(c)\|_1^2
                  \le \frac{24 B_0}{t+1},\qquad 0\le t<T .
 \end{equation}
+We adapt the entropy-increment argument of
+Section~\ref{subsec:sr-game}. The entropy bound $B_0$ counts
+$d^M$ possible final lists and at most $(T+1)^b$ histograms.
 Let $E_t=\mathbb E_{a\sim\pi}H(U_t(a))$ in nats. Its
 increment $E_{t+1}-E_t$ is the mean information the
 output gives about the first start $i$ and resulting
-word $c$, conditional on $a$. Indeed the remaining law
+word $c$, conditional on $a$. Indeed the remaining distribution
 is $U_t(c)$ translated by the first count increment,
 and $c$ has marginal $\pi$. These increments are
 nonincreasing by data processing, since one can advance
 the displayed word and count. Hence the increment is
 at most $B_0/(t+1)$.
 
-For fixed $a,i$ write $V$ for the law at $t+1$ from
+For fixed $a,i$ write $V$ for the distribution at $t+1$ from
 $a$ translated back by that start's count increment.
 The information just computed averages the relative
 entropy from $U_t(c)$ to $V$ with
 $c\sim\lambda\delta_a+(1-\lambda)R_i(a,\cdot)$.
-By Pinsker it pays for at least
+By Pinsker's inequality this contribution is at least
 \[
   \frac16\left(\|U_t(a)-V\|_1^2+
              \sum_c R_i(a,c)\|U_t(c)-V\|_1^2\right).
@@ -79,25 +95,25 @@ Otherwise use hold probability $1/3$ and the usual start
 and refill. Conditional on $m$ reserved holds the earlier
 part, after deleting them, uses exactly $j-1-m$ attempts
 of this latter kind. The independent noise in the count
-is now multinomial with $l=m+h-j$ trials and law $p$.
+is now multinomial with $l=m+h-j$ trials and distribution $p$.
 
 Let $Q_i$ be this noise plus one increment in the group
-of $i$, minus the law with an independent increment.
+of $i$, minus the distribution with an independent increment.
 Then $\sum_i Q_i=0$ and
 \[
              \|Q_i\|_1\le ((l+1)p_*)^{-1/2}.
 \]
-Indeed relative to the multinomial law of $l+1$ trials,
-forcing one draw into group $g$ gives density
+Indeed relative to the multinomial distribution of $l+1$ trials,
+forcing one sample into group $g$ gives density
 $N_g/((l+1)p_g)$. Use the variance of $N_g$.
 
-Write $U_a$ for the earlier law from $a$ including the
+Write $U_a$ for the earlier distribution from $a$ including the
 counts of the unreserved attempts, and $V_a$ for the
-ordinary later endpoint law from $a$ after $T-j$ steps.
+ordinary later endpoint distribution from $a$ after $T-j$ steps.
 By reversibility $U_a$ describes the initial endpoint and
 earlier counts given the word $a$ just before attempt $j$.
 Reversing the starts preserves their histogram, and each
-fixed-start law is symmetric. For measures on the two
+fixed-start distribution is symmetric. For measures on the two
 ends and the independent increment use $\mathcal A$ for
 adding the count coordinates and keeping the endpoints.
 The signed difference at this comparison given $m$ is
@@ -145,8 +161,10 @@ trace that is much larger than that rate.
 In the private-index formulation the bit to be predicted
 depends on extra coins. Can we remove those coins and
 still ask about one bit which ignores the order of the
-proposals? The holds allow us to do so. The rounding
-rule uses feedback as in one-bit sigma--delta quantization.
+proposals? The holds allow us to do so. We round a real score to a sign. After each rounding, we keep
+the error and feed a weighted sum of past errors into later
+decisions. This is the principle of one-bit sigma--delta
+quantization.
 See \href{https://arxiv.org/pdf/1001.5079\#page=8}
 {Deift, G\"unt\"urk and Krahmer, equations (26)--(29)
 and Section 2.4} for the general filter principle.
@@ -211,8 +229,14 @@ endpoints are determined and $C_h$ is such a translate
 except on hold-pattern mass $e^{-\Omega(h)}$. Reflection
 also gives a translate.
 
-Fourier inversion on the integers bounds this expectation
-in magnitude by $h+1$ times
+To check the averaging step, expand the finite sum
+$\widehat u(\theta)=\sum_c u(c)e^{\mathrm i c\theta}$.
+A shift by $s_j$ multiplies it by $e^{\mathrm i s_j\theta}$.
+We recover any coefficient by multiplying by the opposite phase
+and integrating with measure $d\theta/(2\pi)$ on $[-\pi,\pi]$.
+Averaging a shift by $B_m$ contributes a factor of magnitude
+$|(1+e^{\mathrm i\theta})/2|^m$. Thus the expectation is
+bounded in magnitude by $h+1$ times
 \[
  \sup_{-\pi\le\theta\le\pi}
     |\cos(\theta/2)|^m

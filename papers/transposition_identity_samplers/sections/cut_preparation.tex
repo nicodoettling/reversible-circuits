@@ -1,28 +1,39 @@
 \section{Worst-case pair mixing at order \texorpdfstring{$N\log N$}{N log N}}
 \label{sec:cut-preparation}
 
-A complete record in Section~\ref{sec:marked-windows} can be prepared
-by targeting just one cut of the labels at a time. When the marked set
-is $S$ we only need a gate with one endpoint in $S$. We first find an
-equal pair in a long arbitrary list by following two random paths.
-We then use that pair to carry a crossing transposition through a
-list with few crossings. The forward and reverse probabilities of
-this passage differ in a useful direction.
+Section~\ref{sec:marked-windows} proved rapid mixing by
+adjacent pairs from every start, for every feasible product,
+at lengths of order $N^{3/2}\sqrt{\log N}$ and above. Much of
+that length went into preparing uniform gates. We reduce the
+requirement to order $N\log N$ by identifying the property
+of those gates that the marking procedure actually uses.
+
+To complete the record, we mark one new position at a time. If $S$ is the current set of
+marked positions, any transposition with exactly one endpoint in $S$ will
+work in the right orientation. Such a gate \emph{crosses the cut}
+between $S$ and its complement. This observation removes the need
+to prepare a uniformly random gate at each step.
+
+We first follow two particles through an arbitrary list of gates
+to produce an equal pair. We use that pair to carry a crossing
+gate through part of a word with few crossings. The key to keeping
+the resulting word close enough to uniform is to count how many
+ways this passage can be reversed.
 
 \begin{theorem}[Pair mixing by cut preparation]
 \label{thm:cut-preparation}
 Write $N\ge3$, $d=\binom N2$, $\ell=\lceil\log_2(N+1)\rceil$.
 For every $m\ge 32768 N\ell$ and product $g$ of sign $(-1)^m$,
-take the uniform law on ordered words of product $g$, with products
+take the uniform distribution on ordered words of product $g$, with products
 acting rightmost first. Hold with probability $1/2$ and otherwise
-redraw a uniform nonwrapping adjacent pair at fixed product.
+resample a uniform nonwrapping adjacent pair at fixed product.
 This chain, the corresponding fixed-width baths $2\le w\le m$
 and $\Klocal$ satisfy
-\[
+\begin{equation}\label{eq:CP.1}
   \operatorname{gap}\ge c m^{-54},\qquad
   t_{\rm mix}(\epsilon)\le C m^{54}
-       (m\log d+\log(1/\epsilon)),\quad 0<\epsilon\le1/2.     \tag{CP.1}
-\]
+       (m\log d+\log(1/\epsilon)),\quad 0<\epsilon\le1/2.
+\end{equation}
 The exponents and the sufficient length constant are conservative.
 For $\Klocal$ the active width is uniform among feasible members of
 $\{3,4,5\}$.
@@ -34,9 +45,9 @@ the same bound up to absolute factors and uses worst-case
 $O(\log(N+m))$ bit work per step on a random-access word.
 All auxiliary path selections below are for comparison only.
 
-Throughout this section, a path matrix is a nonnegative distribution
-on paths for each starting state. Row sums or column sums may be less
-than one. Its column bound is the largest total arriving mass from
+Throughout this section, a \emph{path matrix} assigns nonnegative weights
+to paths. Its $(x,y)$ entry is the total weight of paths starting
+at $x$ and ending at $y$. We allow some rows to have sum below one. Its column bound is the largest total arriving mass from
 counting measure. A stage bound refers to the same quantity partway
 through the paths, padding paths by holds to align stages. It also
 bounds the density of that stage relative to uniform, starting from
@@ -47,12 +58,19 @@ length and product unless we explicitly set aside a reserved square.
 
 Set $k=256 N\ell$. A passage carries a gate $x$ right past $t$ by
 either of the two product-preserving bijections
-\[
+\begin{equation}\label{eq:CP.2}
     (x,t)\longmapsto (t,txt)
-       \quad\text{or}\quad (xtx,x).                          \tag{CP.2}
-\]
-The second output is the continuing carrier. A sequence of fixed
-coins gives a bijection even partway through a passage.
+       \quad\text{or}\quad (xtx,x).
+\end{equation}
+In each case carry the second output forward. For instance, if
+$x=(1\,2)$ and $t=(2\,3)$, the new carrier is either $(1\,3)$
+or $(1\,2)$. We can picture a particle at each endpoint of $x$.
+The particle at 1 stays put. The one at 2 chooses whether to move
+to 3. If the two particles ever occupy the two ends of the next
+gate, the carrier and that gate form a square. We will use the
+particles to find such a coincidence and the bijections to count
+the paths that lead there. Fixing the coins gives a bijection
+even partway through a passage.
 
 \begin{lemma}[Two paths on the wires]
 \label{lem:two-wire-square}
@@ -83,9 +101,11 @@ at least $1/(2N^3)$ they separate at some gate $i$ and meet again
 at a later gate $j$.
 
 When they first separate their unordered positions are exactly the
-edge at $i$. Until a gate hits both of them, this pair evolves as a
-carrier in (CP.2) with independent fair choices. At a single hit
-one endpoint moves or stays with equal probabilities. Meeting again
+edge at $i$. While the particles are distinct, their pair evolves like the
+carrier in \eqref{eq:CP.2} until they meet. At a single hit one endpoint
+moves or stays with equal probabilities. If both are hit and
+remain distinct, their unordered pair is unchanged, as is the
+carrier when it meets a copy of itself. Meeting again
 requires a gate equal to the current pair. Consequently if $i<j$
 are chosen uniformly and the edge at $i$ is carried through the
 intervening gates with fair coins, the chance of equality with
@@ -110,12 +130,14 @@ Fix a proper nonempty set $S\subset[N]$, and put
 $a=\min(|S|,N-|S|)$. Call an edge crossing if it has exactly one
 endpoint in $S$ and internal otherwise. Call a list $U$ of $k$
 gates deficient if its number of crossing gates is less than
-$ka/(16N)$. Consider a carrier $x$ which is always crossing.
+$ka/(16N)$. We keep the carrier $x$ crossing and track an integer score,
+initially zero. A high score will certify that any fixed output
+receives little total probability from the allowed inputs.
 \begin{itemize}
 \item Disjoint or identical input edges give the unique interchange,
 with score increment zero.
 \item If $t$ is internal and shares one endpoint with $x$, use
-a fair coin in (CP.2) and score $+1$.
+a fair coin in \eqref{eq:CP.2} and score $+1$.
 \item If $t$ is crossing and shares one endpoint with $x$, keep
 $x$ as carrier by using $(xtx,x)$ and score $-4$.
 \end{itemize}
@@ -135,9 +157,9 @@ as can be checked on the three vertices. Thus the ratio of a
 forward step probability to its reverse is at most $2/3$ at a
 positive increment, exactly $4$ at a negative increment, and one
 otherwise. At cumulative score $b$ the ratio for the path is at most
-\[
-                           (2/3)^b ,                          \tag{CP.3}
-\]
+\begin{equation}\label{eq:CP.3}
+                           (2/3)^b ,
+\end{equation}
 since $4\le(3/2)^4$. In particular a passage restricted to
 nonnegative prefix scores has column sums at most one at every
 stage, with an exponential improvement at high final score. This
@@ -166,11 +188,11 @@ $k/(2N)$ is at least $1/(2N)$. On that event the suffix beginning
 just after a minimum of the running score, including the initial
 zero, has all prefix scores nonnegative and total at least $k/(2N)$.
 For every fixed starting gap $0\le i<k$, the marginal carrier there
-is uniform and the future coins are fresh. A union bound over the
-$k$ gaps shows that the following experiment succeeds with probability
-at least $1/(2kN)$: pick a uniform gap, a uniform crossing carrier,
-and run the passage on just the remaining suffix, requiring both
-score conditions. We do not condition the carrier law at a random
+is uniform and the future coins are fresh. Pick a uniform gap and a uniform crossing carrier.
+Run the passage on just the remaining suffix, requiring both
+score conditions. The sum of the success probabilities over the $k$
+possible gaps is at least $1/(2N)$ by the preceding argument.
+Thus the experiment succeeds with probability at least $1/(2kN)$. We do not condition the carrier distribution at a random
 minimum.
 
 Use the second block of $k$ gates to supply the square $x,x$
@@ -180,10 +202,11 @@ The square preparation does not change $U$. Slide the square to
 gap $i$ in $U$, leave the first $x$ there, and carry the second
 through the remaining $k-i$ letters. For fixed $i,x$ the slide
 preserves the literal crossed letters and has bijective stages.
+
 During the passage a fixed output shows the leading $x$, the
 emitted letters, the current carrier and the untouched exterior.
 Summing reverse probabilities of compatible histories now gives
-(CP.3). For intermediate bounds, discard future tests and sum the
+\eqref{eq:CP.3}. For intermediate bounds, discard future tests and sum the
 unused forward coins to one. The restriction on already traversed
 prefixes stays in force. Summing over $i,x$ with their original
 probabilities and charging the conditioning factor $2kN$ gives
@@ -204,14 +227,14 @@ with probability at least $3a/(256N)$ from every input. Its paths
 have length $O(k^2\log d)$ and stage column bounds $O(B)$.
 \end{lemma}
 \begin{proof}
-Operate on the first $2k$ gates only. Repeat $A_S$ while deficient,
-stopping on first nondeficiency or after
+Operate on the first $2k$ gates only. Repeat $A_S$ until the
+first $k$ gates have enough crossings or we have made
 $J=\lceil2k\log_2 d\rceil+2$ applications. Call the resulting
 stochastic matrix $Q$. At any fixed stage the mass still moving
 after $j$ applications has column bound at most $4^{-j}$, by
 multiplication. The stopped mass has column bound at most
-$\sum_{j\ge0}4^{-j}=4/3$, counting an input already nondeficient
-at time zero. In particular $Q$ has column bound at most $4/3$,
+$\sum_{j\ge0}4^{-j}=4/3$, including words that already have
+enough crossings at time zero. In particular $Q$ has column bound at most $4/3$,
 including forced stops at $J$. Every intermediate stage has column
 bound $O(B)$ by Lemma~\ref{lem:expand-deficient}. From any single
 starting word the mass still deficient at the end is at most
@@ -221,8 +244,8 @@ final blocks with the exterior fixed.
 Pad paths and use $(Q+Q^{\mathsf T})/4$ completed by diagonal
 holds. This matrix is symmetric and stochastic. Reversing weighted
 paths gives the same stage bounds in reverse order. Thus from each
-input the first $k$ letters are nondeficient with probability at
-least $3/16$. Pick a uniform position among those $k$ letters
+input the first $k$ letters have enough crossings with probability
+at least $3/16$. Pick a uniform position among those $k$ letters
 regardless of the outcome and bring it unchanged to the front by
 a fixed Hurwitz braid. This mixture of bijections preserves uniform
 measure and gives the claimed crossing probability. The composite
@@ -230,6 +253,12 @@ kernel need only be stationary.
 \end{proof}
 
 \subsection{Adapting the cut to the marked set}
+
+A gate that crosses the current cut may have both endpoints marked
+after the very next step. We therefore decide which cut to use
+only after reading the preceding gates. We can still apply the
+previous lemma because it works for every fixed cut and leaves
+the consumed part of the word untouched.
 
 \begin{proof}[Proof of Theorem~\ref{thm:cut-preparation}]
 Use Lemma~\ref{lem:two-wire-square} three times after previously
@@ -239,21 +268,21 @@ and a core of length $L=m-6$ of product $g$. Its density relative
 to uniform is at most $A^3$, since appending the fixed six gates
 injects the shorter fiber into the longer one. Attaching the
 reserved gates to a core of known density costs at most $3d^6$
-by (EX.1). All uses of (EX.1) here concern lengths at least $2N\ell$.
+by \eqref{eq:EX.1}. All uses of \eqref{eq:EX.1} here concern lengths at least $2N\ell$.
 
 Use $t=\lfloor L/4\rfloor$ symbols with exactly the single-group
-encoding preceding (MW.2). At a hold, of probability $1/N$, use
-a uniform hold position. Before each actual consumption apply
+encoding preceding \eqref{eq:MW.2}. At a hold, of probability $1/N$, use
+a uniform hold position. Before consuming a gate, apply
 Lemma~\ref{lem:stationary-cut} on the unconsumed suffix with
 $S$ the current marked set, skipping the operation when $S$ is
 empty or full. The suffix has at least $L-t\ge2k$ gates.
 Freeze and consume its first gate in an independent fair orientation.
 At $s=|S|<N$ the conditional chance of growth is at least
-\[
+\begin{equation}\label{eq:CP.4}
   \frac{N-s}{N^2}
     +(1-1/N)\frac{3\min(s,N-s)}{512N}
-       \ \ge\ \frac{(s+1)(N-s)}{512N^2}.                    \tag{CP.4}
-\]
+       \ \ge\ \frac{(s+1)(N-s)}{512N^2}.
+\end{equation}
 Here a crossing gives the required orientation half the time.
 Thus expected time to completion, truncated at $t$, is at most
 $1024 N(1+\log N)$ by summing geometric waiting bounds.
@@ -261,13 +290,17 @@ The chosen length gives completion probability at least $1/2$
 from every input. An independent uniform tape also completes
 with at least this probability.
 
-It is important that the adaptive operations do not change the
-tape density estimate. Fix in advance every hold decision, hold
+We have proved that growth is fast. Could the choices made to
+accelerate it bias the word? Choosing a cut after looking at
+the gates to be changed could indeed create a bias. Our rule
+looks only at gates that will never change again.
+
+Fix in advance every hold decision, hold
 position and orientation bit. At each stage the cut is a function
 of the already frozen literal prefix and these fixed choices.
-Conditional on that prefix under the uniform core law, the
+Conditional on that prefix under the uniform core distribution, the
 remaining suffix is uniform at its forced product. The operation
-on this suffix preserves that law. Induction therefore gives the
+on this suffix preserves that distribution. Induction therefore gives the
 same uniform reference measure after the entire sweep for
 \emph{each fixed auxiliary string}. For entering density at most
 $A^3$, the final density is at most $A^3$ for each such string.
@@ -281,26 +314,26 @@ tail length $b$, a specified complete record $R$ and tail $u$
 force exactly one tape, since its final deck must be
 $g\,\eval{u}^{-1}$. Its erased prefix and the tail fix the final
 core. Its auxiliary choices have probability
-$d^{L-b}/N^{2t}$ before conditioning. Thus the argument in (MW.3)
+$d^{L-b}/N^{2t}$ before conditioning. Thus the argument in \eqref{eq:MW.3}
 gives the joint pointwise bound
-\[
-       \Pr(R,T=u)\le 2 A^3\,\mu(R)d^{-b},                    \tag{CP.5}
-\]
+\begin{equation}\label{eq:CP.5}
+       \Pr(R,T=u)\le 2 A^3\,\mu(R)d^{-b},
+\end{equation}
 where $\mu(R)=N!/N^{2t}$ is the unnormalized complete-record mass.
 This bound does not require the cuts to be chosen independently
 of the prefix.
 
 The remainder of the marked-block comparison now applies without
-changing its realization. Specifically (MW.4)--(MW.5) use only
+changing its realization. Specifically \eqref{eq:MW.4}--\eqref{eq:MW.5} use only
 the public record and the six reserved letters. For the common
 second record use the independent completed tape as there. In
-(MW.6) use $2A^3$ in place of the entering density constant times
+\eqref{eq:MW.6} use $2A^3$ in place of the entering density constant times
 $d^3$. Summing out the first tail at fixed length and transferring
 control at a fixed horizon still use an independent uniform deck.
 The hybrid prefix and suffix test prescribes at least $m-9$
 physical gates in each local simulation. Hence its visit bound
 at one fixed index is $O(A^3 d^9)$ times uniform, with $O(m^6)$
-indices in the two paths as in the count following (MW.6).
+indices in the two paths as in the count following \eqref{eq:MW.6}.
 The comparison is between two independent original words sharing
 only the terminal randomness. Each path is estimated separately.
 
@@ -311,17 +344,13 @@ preparations are at most $O(m^{46})$ times uniform, and total path
 length is $O(m^4)$. Each pair edge used has probability at least
 $1/(2(m-1)d)$. Cauchy--Schwarz on the paths bounds the inverse
 pair gap by $O(m^{53})$. The comparison by conditional variance
-following (MW.6) loses at most another factor $m$ for any window
+following \eqref{eq:MW.6} loses at most another factor $m$ for any window
 width, including the feasible-width mixture. Laziness and the
-state count at most $d^m$ finish (CP.1).
+state count at most $d^m$ finish \eqref{eq:CP.1}.
 \end{proof}
 
 Together with Theorem~\ref{thm:stack-comparison} this gives
 polynomial mixing for the actual two-gate push, pop and refresh
 walk whenever $R\ge32768N\ell$. The same pair walk already works
 at each such fixed length. The preparation does not establish a
-fixed-length result in the sparse obstruction region. At $N=2$
-every feasible fixed endpoint gives one word. At length zero
-only identity is feasible, and at length two an active pair
-redraw is a full refresh. Identity lengths of odd parity do not
-occur.
+fixed-length result in the sparse obstruction region.

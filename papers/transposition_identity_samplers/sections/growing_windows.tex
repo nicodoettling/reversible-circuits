@@ -1,15 +1,19 @@
 \section{Growing windows and reduction to a base length}
 \label{sec:growing-windows}
 
-The size of an update changes the mixing question.  The balanced bottleneck
-persists when the update budget grows sufficiently slowly.  In contrast,
-a specific heat bath with windows of order $N\log N$ mixes rapidly at
-every feasible length.
+Escaping one particular set leaves open how long it takes to
+approach uniformity from every start. How many consecutive gates
+must we allow ourselves to resample? We give a walk that uses
+blocks of $O(N\log N)$ gates and mixes in polynomially
+many updates for every $g$ and $m$ with $\Omega_g(N,m)\ne\varnothing$.
+For short words an update may replace the entire word.
 
-The positive result counts \emph{ideal updates}: each exact conditional
-draw has unit cost.  It does not provide a polynomial-time algorithm for
-that draw over the full transposition alphabet.  Products act rightmost
-first, and windows do not wrap around.
+We count one exact conditional sample as one \emph{ideal update}.
+This separates the number of updates required from the cost of
+carrying one out. The longer blocks admit the direct samplers in
+Sections~\ref{sec:short-identity-extraction} and~\ref{sec:fast-refresh}
+when their respective length bounds hold. Products act
+rightmost first, and windows do not wrap.
 
 \begin{corollary}[Obstruction for growing update budgets]
 \label{cor:growing-obstruction}
@@ -24,15 +28,15 @@ at most $b$ gate positions per step.  Then
 \]
 Here $s_b/\log m\to\infty$.  At time $t_m=\lfloor2^{s_b}\rfloor$, a
 $1-o(1)$ fraction of starting words under the uniform distribution have
-total-variation distance at least $1/2-o(1)$ from stationarity.
+total variation distance at least $1/2-o(1)$ from stationarity.
 The mixing time is therefore superpolynomial in $N_m,m$.
 The modified positions need not be consecutive, and $L_m$ need not be
 reversible.
 \end{corollary}
 \begin{proof}
-Equation (CB.6) gives the cut bound.  Its constant is absolute because
+Equation \eqref{eq:CB.6} gives the cut bound.  Its constant is absolute because
 the counting estimate is uniform in $b$.  The conditions on $K$ and $b$
-give $s_b\asymp K/(b+1)=\omega(\log m)$.  Hence
+give $s_b=\Theta(K/(b+1))$ and hence $s_b=\omega(\log m)$.  Hence
 $t_m Q_{L_m}(A_K,A_K^c)\le C N_m2^{-s_b}=o(1)$.
 The stationary crossing and Markov-inequality argument in
 Theorem~\ref{thm:balanced-bottleneck} proves the individual-start claim.
@@ -43,40 +47,49 @@ We next consider arbitrary endpoints.  For $g\in S_N$, the
 \emph{endpoint fiber} is
 $\Omega_g(N,m)=\{w\in T_N^m:\prod_iw_i=g\}$, equipped with its uniform
 distribution.  Let $\mu_{N,r}$ be the product distribution of $r$ independent
-uniform transpositions.  Throughout this part, assume $N\ge3$;
-nonempty fibers for $N=2$ are singletons.
+uniform transpositions.  Throughout this part, assume $N\ge3$.
+Nonempty fibers for $N=2$ are singletons.
 
-By (CB.7), the choice
-\[
+By \eqref{eq:CB.7}, the choice
+\begin{equation}\label{eq:GW.1}
  B=\lceil8N\log(N+1)\rceil
  \quad\hbox{gives}\quad
  \left|\frac{N!}{2}\mu_{N,r}(x)-1\right|\le\eta:=\frac1{16}
- \quad(r\ge B,\ \operatorname{sgn}(x)=(-1)^r).       \tag{GW.1}
-\]
+ \quad(r\ge B,\ \operatorname{sgn}(x)=(-1)^r).
+\end{equation}
 Thus sufficiently long blocks have nearly uniform products within their
 prescribed parity classes.
+
+Think of recording the arrangement of the cards only after every
+$B$ transpositions. When we resample two successive blocks together, the
+arrangements at the outer ends stay fixed. Only the arrangement
+at their common boundary can change. If each block had an exactly
+uniform product of the required sign, the new middle arrangement
+would be uniform whatever the outer two arrangements were.
+By \eqref{eq:GW.1}, their influence is small enough that we can
+still make two copies agree, one boundary at a time.
 
 \begin{theorem}[Rapid mixing of an ideal growing-window heat bath]
 \label{thm:growing-window-mixing}
 Fix a nonempty fiber $\Omega_g(N,m)$ and an error $0<\epsilon<1$.
 Set $q=\max\{1,\lfloor m/B\rfloor\}$.  For $q\ge2$, partition the
-word into $q$ blocks.  The first $q-1$ blocks have length $B$; the last
+word into $q$ blocks.  The first $q-1$ blocks have length $B$. The last
 has length in $[B,2B-1]$.  Define $\mathcal B$ as follows.  Hold with
 probability $1/2$.  Otherwise, choose one of the $d=q-1$ adjacent block
 pairs uniformly and refresh its union by an exact uniform same-product
-draw.  If $q=1$, refresh the whole word with probability $1/2$.
+sample.  If $q=1$, refresh the whole word with probability $1/2$.
 
 Every move changes at most $\min\{m,3B\}$ positions.  For $q\ge2$,
-\[
+\begin{equation}\label{eq:GW.2}
  \operatorname{gap}(\mathcal B)\ge\frac1{16(q-1)},\qquad
- \Phi(\mathcal B)\ge\frac1{32(q-1)}\quad(q\ge2),       \tag{GW.2}
-\]
-\[
+ \Phi(\mathcal B)\ge\frac1{32(q-1)}\quad(q\ge2),
+\end{equation}
+\begin{equation}\label{eq:GW.3}
  t_{\rm mix}(\mathcal B,\epsilon)
  \le \lceil4d\log(2d/\epsilon)\rceil
-      +\lceil2d\log(2q/\epsilon)\rceil.              \tag{GW.3}
-\]
-For $q=1$ the gap is $1/2$ and $t_{\rm mix}\le\lceil\log_2(1/\epsilon)\rceil$.
+      +\lceil2d\log(2q/\epsilon)\rceil.
+\end{equation}
+For $q=1$ with a nonsingleton fiber the gap is $1/2$ and $t_{\rm mix}\le\lceil\log_2(1/\epsilon)\rceil$.
 For singleton fibers, set gap and conductance to one.  All bounds are
 uniform in $g$ and count ideal block updates.
 \end{theorem}
@@ -86,35 +99,54 @@ product.  Set $x_0=e$ and $x_q=g$.  The joint boundary density is
 proportional to $\prod_i\mu_{N,L_i}(x_{i-1}^{-1}x_i)$.
 Conditioned on the boundaries, block interiors are independent uniform
 bridges.  An update of blocks $i,i+1$ first resamples $x_i$ from its
-conditional distribution.  It then draws the two interiors given the new boundaries.
+conditional distribution.  It then samples the two interiors given the new boundaries.
 
-By (GW.1), each conditional distribution of $x_i$ dominates
+Only two factors in this product involve $x_i$. Each lies between
+$1-\eta$ and $1+\eta$ times the same constant. Even in the worst
+case, dividing the smallest possible weight by the largest gives
+a lower bound on the share of a uniform sample in every conditional
+distribution. Thus by \eqref{eq:GW.1}, each conditional distribution of $x_i$ dominates
 $a=((1-\eta)/(1+\eta))^2$ times the uniform distribution on its parity class.
 Two such distributions therefore admit a coupling with disagreement probability
 at most $\beta=1-a\le64/289$.
 
-First take boundary vectors that differ only at coordinate $j$.
+Use the same holding coin and the same index in the two walks.
+Measure their Hamming distance, the number of boundaries at which
+their products differ. First take vectors that differ only at $j$.
 Updating $j$ erases the disagreement.  Only updates at $j-1$ or $j+1$
 can create a new one.  Including the holding probability, the expected
 Hamming distance after one step is at most
 $1-(1-2\beta)/(2d)\le1-1/(4d)$.
-Every parity-compatible boundary vector is feasible by (GW.1).
-Telescoping along Hamming paths extends this contraction to any pair.
+Every parity-compatible boundary vector is feasible by \eqref{eq:GW.1}.
+For any two boundary vectors, form a path between them by changing
+one differing coordinate at a time. Couple successive pairs of
+one-step outputs along this path. The pairwise couplings agree on their shared marginals.
+To sample all the outputs jointly, start with the first output and
+then sample each successive one conditional on the preceding output. The triangle inequality now bounds the expected distance
+between the extreme outputs by the same contraction factor times
+the original distance.
 After $t$ steps, the probability of unequal boundary vectors is at most
 $d e^{-t/(4d)}$.
 
-Once the boundaries agree, use the same subsequent draws.  Each block
+Once the boundaries agree, use the same subsequent samples.  Each block
 is refreshed with probability at least $1/(2d)$ per step.  After a further
 $t$ steps, the probability that any interior remains uncoupled is at most
-$q e^{-t/(2d)}$.  This proves (GW.3).
+$q e^{-t/(2d)}$.  This proves \eqref{eq:GW.3}.
 
 Divide a long run into two equal phases.  The resulting coupling error
-decays at rate $1/(8d)$.  Apply this estimate to an eigenfunction of the
-finite reversible half-lazy kernel.  Its gap is at least
-$1-e^{-1/(8d)}\ge1/(16d)$.  Testing the Poincare inequality on indicators
+is at most $(d+q)e^{-t/(8d)}$ for even total time $t$.
+For any nonconstant eigenfunction of eigenvalue $\lambda$, start
+the two chains at its maximum and minimum. Their expected values
+differ after $t$ steps by $\lambda^t$ times the original range.
+Under the coupling this difference is at most the range times the
+failure probability. Divide by the range, take $t$th roots and
+let $t$ grow. The gap is therefore at least
+$1-e^{-1/(8d)}\ge1/(16d)$.  Testing the Poincar\'e inequality on indicators
 gives $\Phi\ge\operatorname{gap}/2$.
 \end{proof}
 
+% Keep the reference anchor with the theorem and its opening display.
+\filbreak
 \begin{theorem}[All-endpoint base-length reduction]
 \label{thm:base-length-reduction}
 Let $P_{N,\ell,g}$ be the half-lazy adjacent pair heat bath on
@@ -129,11 +161,11 @@ Define
                     \operatorname{gap}(P_{N,\ell,h}).
 \]
 For every $m\ge2B$ and feasible $g$,
-\[
+\begin{equation}\label{eq:GW.4}
  \Phi(P_{N,m,g})\ge\frac{2B-1}{32(m-1)}\phi_*,\qquad
  \operatorname{gap}(P_{N,m,g})
-       \ge\frac{2B-1}{16(m-1)}\gamma_*.              \tag{GW.4}
-\]
+       \ge\frac{2B-1}{16(m-1)}\gamma_*.
+\end{equation}
 These are unconditional comparison inequalities.  A rapid-mixing
 consequence would require an inverse-polynomial lower bound on $\phi_*$
 or $\gamma_*$.  No such bound is supplied here.
@@ -146,21 +178,21 @@ be the cut flow of the local pair kernel in this conditional fiber.
 For $f=1_A$ and conditional mass $p$, its conductance gives
 $Q_i\ge\phi_*\min(p,1-p)\ge\phi_*p(1-p)$.
 
-Assume $\phi_*>0$; otherwise the conductance assertion is immediate.
-The ideal-chain Poincare bound yields
+Assume $\phi_*>0$. Otherwise the conductance assertion is immediate.
+The ideal-chain Poincar\'e bound yields
 \[
  \operatorname{Var}_\pi f
  \le8\sum_i\mathbb E\operatorname{Var}(f\mid I_i^c)
  \le\frac8{\phi_*}\sum_i\mathbb E Q_i
  \le\frac{16(m-1)}{(2B-1)\phi_*}Q_P(A,A^c).
 \]
-For the last inequality, each adjacent bond belongs to at most two
-unions.  Its local coefficient $1/[2(\ell_i-1)]$ is at most
+For the last inequality, each adjacent pair (also called a bond) belongs
+to at most two unions.  Its local coefficient $1/[2(\ell_i-1)]$ is at most
 $(m-1)/(2B-1)$ times its global coefficient.
 If $\pi(A)\le1/2$, then $\operatorname{Var}1_A\ge\pi(A)/2$.
 This proves the conductance bound.
 
-For general $f$, replace the conditional cut bound by the local Poincare
+For general $f$, replace the conditional cut bound by the local Poincar\'e
 inequality with constant $\gamma_*$.  The same comparison gives the gap
 bound.  If $\gamma_*=0$, that bound is immediate.
 \end{proof}
@@ -168,22 +200,48 @@ bound.  If $\gamma_*=0$, that bound is immediate.
 The comparison gives two directions.  An inverse-polynomial bound at
 lengths in $[2B,4B-2]$, uniform over \emph{all endpoints}, implies
 polynomial mixing at every longer polynomial length.  Indeed,
-$\log|\Omega_g(N,m)|\le m\log\binom N2$, and Cheeger's inequality
-converts conductance to gap.
+$\log|\Omega_g(N,m)|\le m\log\binom N2$, and the following
+argument converts conductance to a gap.
+
+\paragraph{From a cut bound to a variance bound.}
+For a reversible kernel $K$, let $(X,Y)$ be a stationary step
+and take $u\ge0$ supported on a set of mass at most $1/2$.
+Consider the cuts $\{u^2>t\}$ for $t\ge0$. The total length of
+the thresholds separating two values is their absolute difference.
+Integrating the two directions of crossing therefore yields
+\[
+ 2\Phi(K)\mathbb E u^2
+ \le \mathbb E|u(X)^2-u(Y)^2|
+ \le \sqrt{2\mathcal E_K(u,u)}\,\sqrt{4\mathbb E u^2}.
+\]
+The second inequality factors the difference of squares and uses
+Cauchy--Schwarz. For a real function $f$ subtract a median $a$,
+and apply this bound to its positive and negative parts separately.
+Each is supported on mass at most $1/2$. Their forms sum to at most
+the form of $f$, since a step across the median squares the sum of
+the two changes in absolute value. Their second moments sum to
+$\mathbb E(f-a)^2\ge\operatorname{Var}f$. This proves
+$\operatorname{gap}(K)\ge\Phi(K)^2/2$, the form of Cheeger's
+inequality needed here.
+
+\paragraph{What a reduction can rule out.}
 
 Conversely, suppose conductance is superpolynomially small at some
-polynomial length $m\ge2B$, possibly $m\asymp N^2$.  Then it is
+polynomial length $m\ge2B$, possibly $m=\Theta(N^2)$.  Then it is
 superpolynomially small in at least one base fiber.  This contrapositive
 does not show that a short bottleneck persists at every longer length.
 The comparison neither covers $m<2B$ nor reduces the endpoint condition
-to $h=e$.  The earlier bottleneck family has $m\ll N\log N$, so it
+to $h=e$.  The earlier bottleneck family has $m=o(N\log N)$, so it
 leaves the base-length question open.
 
 The ideal-chain theorem applies to its stated window and scan rule.
-When $m<2B$, that rule refreshes the whole word.  The cost of exact
-large-block sampling remains a separate question.
+When $m<2B$, that rule refreshes the whole word.  In that case the update itself is the original sampling problem.
+Theorem~\ref{thm:all-length} supplies a sampler for the identity
+endpoint at every feasible length. For general products at short
+lengths the implementation question remains separate.
 
-Odd identity lengths are infeasible.  The case $m=0$ is the empty
-singleton, and $m=2$ uses the whole-word rule.  Throughout this section,
-efficiency is measured in $N,m$.  Polynomial bounds in these variables
-do not imply polynomial bounds in the wire count $\log_2N$.
+At $m=0$ the state space is a singleton, and at $m=2$ the ideal
+update resamples the whole word. For larger $m$ the remaining issue
+is to simulate the ideal update by adjacent pairs. A window cut
+out of an identity word can have a nonidentity product, so the
+simulation must work for general endpoints.

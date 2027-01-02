@@ -1,8 +1,10 @@
 % Count parity and the two-dimensional return calculation.
-\subsection{Which count parities are fresh?}
+\subsection{Randomizing the parities of gate counts}
 \label{subsec:sr-parity}
 
-Changing a repeated pair preserves every gate-count parity.
+In the example $aabb\to ccbb$, the counts change but their
+parities stay fixed. Every replacement of a repeated pair by
+another repeated pair has this limitation.
 To change a parity while keeping the initial word fixed,
 we instead follow three gates whose two possible orders
 of wire names give the same product. The price is a
@@ -42,7 +44,7 @@ We give the argument here and the detailed trajectory
 estimates in the
 \href{../../experiments/20261226-192101-spreading-and-hiding/triples.pdf}
 {three-gate supplement, Sections 1--6}.
-For distinct $u,v,s,r$ set $A=t_{vs;u}$ and $D=t_{us;v}$.
+Abbreviate $T(i,j\to l)$ to $t_{ij;l}$. For distinct $u,v,s,r$ set $A=t_{vs;u}$ and $D=t_{us;v}$.
 There are two identities $ABA=DCD$,
 \[
  \begin{array}{c|cc}
@@ -51,7 +53,6 @@ There are two identities $ABA=DCD$,
  \text{change a control}&t_{us;r}&t_{vs;r}
  \end{array}
 \]
-where $t_{ij;l}$ has controls $i,j$ and target $l$.
 Indeed all gates are inactive when $s=0$. When $s=1$
 the first row adds $r$ to $u,v$ and the second adds
 $u+v$ to $r$. Each replacement changes the parity vector
@@ -65,15 +66,27 @@ its positions uniformly. With probability at least $c/\ln b$
 a ring sees all three before time $2b^2$ and before any
 marker comes within four positions of either end.
 
-To see the logarithm, let $Q$ be minus the generator on
-subsets and let $f$ indicate three consecutive positions
-in the middle half. In the uniform inner product,
+Why count repeat visits when we only want one meeting?
+A large expected number of visits could come from a few
+trajectories that return very often. To get a lower bound
+on the probability of at least one meeting, we also control
+how often a triple that has come together returns to three
+consecutive slots, possibly at another position. Let $Q$ be minus the generator on subsets,
+so $e^{-uQ}$ gives the transition probabilities after time $u$.
+Let $f$ indicate three consecutive positions in the middle half. In the uniform inner product,
 \[
  \int_0^\infty e^{-u/b^2}\langle f,e^{-uQ}f\rangle\,du
    = \langle f,(b^{-2}\mathrm{Id}+Q)^{-1}f\rangle
    \le C b^{-2}\ln b .
 \]
-Indeed sort three independent coordinates in $[b-2]$
+For the equality, integrate each eigenvalue separately. For
+the bound, use the identity
+$\langle f,A^{-1}f\rangle=\max_g(2\langle f,g\rangle-\langle g,Ag\rangle)$
+for positive definite $A$, obtained by completing the square
+at $g=A^{-1}f$. We may take $g\ge0$ here since $f\ge0$ and
+absolute values can only decrease the energy.
+
+Sort three independent coordinates in $[b-2]$
 and add $0,1,2$ in order. Each subset has one to six
 preimages, with just one for a consecutive triple.
 A unit move of one coordinate induces an adjacent move
@@ -83,11 +96,31 @@ increases squared norm and energy by at most a constant.
 In the variational formula for the inverse quadratic form
 this bounds the expression by a constant times the
 corresponding one for the full diagonal of three independent
-path walks. From a diagonal point the chance of a return
-to the diagonal at time $u$ is at most
-$\max_{i,j}P_u(i,j)^2\le C((1+u)^{-1}+b^{-2})$ for the
-one-coordinate kernel, by the cosine expansion. Integrate
-and use that the diagonal has probability $O(b^{-2})$.
+path walks. For any nonnegative $g$ the lifted linear term with the full
+diagonal dominates the original one up to a constant by the same
+multiplicity count.
+
+Here is a direct return bound for a single coordinate on the
+path of $B=b-2$ sites, jumping at rate one along each incident
+edge. Write $p_i=P_u(x,i)$ for its distribution after time $u$,
+$a=\sum_i p_i^2$ and $E=\sum_{i<B}(p_{i+1}-p_i)^2$. Differentiation
+along edges gives $a'=-2E$. Some site has $p_i\le1/B$. Telescope
+the differences of squares from this site to a maximum and use
+Cauchy--Schwarz to get
+\[
+ a^2\le\max_i p_i^2
+ \le B^{-2}+\sum_{i<B}|p_{i+1}-p_i|(p_{i+1}+p_i)
+ \le B^{-2}+2\sqrt{aE}.
+\]
+Thus while $a\ge2/B$ we have $E\ge 9a^3/64$. Integrating the
+inequality for $(1/a^2)'$ from $a(0)=1$ gives
+$a=O((1+u)^{-1/2}+B^{-1})$. Symmetry and Cauchy--Schwarz at
+time $u/2$ give the same bound on $\max_{x,i}P_u(x,i)$.
+Starting on the diagonal, the chance of returning to it is
+$\sum_i P_u(x,i)^3\le\max_i P_u(x,i)^2$.
+Multiply by its stationary mass $B^{-2}$ and integrate against
+$e^{-u/b^2}$. The term $(1+u)^{-1}$ contributes $O(\ln b)$
+and the term $B^{-2}$ contributes $O(1)$.
 
 Count the identity permutations ringing at the leftmost
 marked position while $f=1$, through time $c_0 b^2$.
@@ -113,6 +146,7 @@ double encounter require the companions to avoid the
 four names and have at most one wire repetition among
 themselves. The occupied positions then resample as a
 uniform subset, keeping the order of the markers.
+
 For two markers the adjacent members in the ordered
 triple have forms $t_{xs;y},t_{ys;z}$ in either order.
 Their increments force these controls and this order
@@ -188,8 +222,11 @@ For a partition, each cut with smaller side of size $l$
 has both fractions at least $lp$. Sum over $\binom kl$
 choices and over the family. The graph on bins is connected
 for every choice except with probability
-$e^{-\Omega(n^\delta/\ln n)}$. On such an orbit the edge
-vectors span the even vectors by addition along paths.
+$e^{-\Omega(n^\delta/\ln n)}$. On such an orbit, adding the vectors $e_B+e_C$ along a path
+cancels the internal vertices. We can therefore flip any pair
+of endpoint parities. Such pairs span all even-weight vectors,
+so all but one parity are jointly uniform. The remaining parity
+is forced by the total count.
 This proves the parity statement. For $q=2q'>2$ first
 use Theorem~\ref{thm:sr-counts} for the halved counts
 modulo $q'$ given all parities. Then retain and replace

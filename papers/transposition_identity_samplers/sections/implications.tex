@@ -1,18 +1,74 @@
-\section{From Sampling to Cryptographic Questions}
+\section{From sampling to cryptographic questions}\label{sec:crypto-guide}
 
-The preceding results concern explicitly represented transpositions.
-We now study compact reversible gates on $n$ wires. This changes both the
-alphabet and the complexity measure. No transposition mixing theorem is
-used as a compact-circuit security premise.
+The separation between direct sampling and local mixing
+suggests discarding the input circuit and building a fresh
+one from its length and its product. For an identity word of
+transpositions we can do exactly that. For a general circuit
+on $n$ bits, even writing down the permutation can take $2^n$
+entries. The local rewriting approach of Canetti et
+al.~\cite{CCMR2024} lets us work with the short description
+throughout.
 
-An identity circuit computes a known function. Any nontrivial hiding claim
-must therefore concern its description, its source, or a hidden construction
-history. These lead to different games. A statistical sampler targets a
-specified distribution; a recovery assumption asks for a witness; an obfuscation
-assumption compares descriptions of equivalent implementations.
+The reason to revisit rewriting is the difference between
+sampling and obfuscation. Suppose a walk leaves evidence of
+where it started. In a mixing proof we can use any statistic
+of the final circuit to detect this dependence. In the
+encryption proof of Section~\ref{sec:introduction}, we care
+only about evidence that an efficient observer can use to tell
+two implementations apart.
 
-We first define history recovery under a complete public rewrite program.
-Local faults are hidden and may change the endpoint function. We then give
-unconditional attacks and a conditional one-way-function reduction.
-The final sections treat a different observation model and explain the
-additional requirements for exact or approximate obfuscation.
+The two-gate example in Section~\ref{subsec:intro-related}
+illustrates a distinction that matters for this goal. Seeing
+two identical lists leaves two possible explanations. The
+compiler may have copied the first list or resampled it and
+obtained the same answer by chance. Even without resolving
+this ambiguity, the observer can guess correctly with
+probability $5/6$ overall by guessing a copy on equal lists
+and a fresh sample otherwise. We therefore have to distinguish
+recovering a history from detecting a difference in probabilities.
+
+We examine these two tasks in three experiments.
+In the first, the observer tries to produce a possible history.
+In the second, the observer decides which of two implementations
+was used. In the third, we narrow the difference to one random
+edit. The final list is always visible in full. A \emph{program}
+here specifies rewrites of a gate list, and a \emph{fault}
+overwrites a gate in a way that can change the function.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}XX@{}}
+\toprule
+Question & What else is public? & What must the observer do?\\
+\midrule
+Recovery with faults (\S\ref{sec:model}) &
+Every instruction, including the choices used to generate it &
+Give any allowed starting word and faults that reproduce the final list.\\
+\addlinespace
+Hiding without faults (\S\ref{sec:crypto-hiding}) &
+Two equivalent implementations and the rule for sampling rewrites &
+Distinguish the two possible starts. The actual instructions are private.\\
+\addlinespace
+Hiding one edit (\S\ref{sec:stationary-rewrites}) &
+A random starting list and a marked location &
+Detect whether the writer resampled four gates there before running the walk.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+In the first experiment, hardness of recovery gives a
+\emph{one-way function} (Section~\ref{sec:owf}). This is a
+function that is efficient to evaluate, yet given its value
+on a random input an efficient algorithm has only a negligible
+chance of finding any input with that value. Obfuscation
+requires the published program to work correctly and to hide
+the choice between equivalent inputs. A fault can violate
+correctness, while public instructions can reveal the choice.
+This leads us to private rewrites that preserve the function
+on every run.
+
+The third experiment is the one used for our conditional iO
+result. Section~\ref{sec:stationary-rewrites} explains how a
+guarantee for one random edit can cover two fixed programs with
+the same function. The price is a stronger quantitative hiding
+requirement. The preceding experiments explain why hardness of
+recovering a history alone cannot supply that guarantee.

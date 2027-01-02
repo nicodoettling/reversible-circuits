@@ -1,11 +1,18 @@
 \subsection{One actual step and one order bit}
 \label{subsec:sr-order}
 
-We seek a worst-case lower bound that would explain why the random
-experiment in B is hard. There are two candidates. The first is a
-decision about a single pair of circuits. The second asks which
-of two sampling rules a short program implements. Our results put
-the gap between them,
+The equivalence assumption concerns a particular distribution
+of pairs. We would like to justify B using a worst-case lower
+bound. To identify the missing implication, we compare two
+\emph{promise problems}. In each the solver can assume that one of two
+mutually exclusive conditions holds and must decide which.
+
+The first gives us two full circuits. Either a short sequence
+of rewrites connects them or they disagree on some input.
+The second gives us a program and asks which of two sampling
+rules it implements. A suitable lower bound for this program
+problem suffices for B. Transferring hardness from the first
+problem to the second remains open.
 \[
  \underbrace{\mathsf W_0}_{\text{short paths vs.\ disagreement}}
  \ \overset{?}{\Longrightarrow}\
@@ -16,7 +23,10 @@ the gap between them,
 The middle arrow uses a predictor for one order bit to solve the
 program problem on every promised input. We first explain that bit.
 
-How much of a trajectory must one expose to recover the question in B?
+The three snapshots of Section~\ref{subsec:sr-middle} came from
+times $0,T,2T$. Here the first two
+snapshots are separated by just \emph{one} attempt, the last slot
+is known, and we ask only about the order of the near pair.
 Use the \emph{same} stationary walk as in \eqref{eq:sr-kernel} at even
 $n\ge26$, with $M=2n^4+5$, $T=M^3$ and iid uniform initial gates.
 Products act rightmost first. Take three copies along one run,
@@ -24,20 +34,32 @@ Products act rightmost first. Take three copies along one run,
            X_0 \xrightarrow{\ K_M\ } X_1
                  \xrightarrow{\ K_M^T\ } X_{1+T}.
 \]
-Apply a public deterministic rule $C$ separately to each copy.
+A \emph{record} is a deterministic function of one list. Apply
+the same public rule $C$ separately to each of the three lists.
 Exchange the first two outputs with probability $1/2$. Which of
 them came from time one? Score the hidden slot even on ties.
-The first two outputs alone have exchangeable law. It is the
-correlation with the last output that can reveal their order.
+The first two outputs alone have the same distribution in
+either order. Only their correlation with the last output can
+reveal which came first.
 
-Write $K=K_M$, $P=K^T$ and let $\tau$ swap the first two slots.
-Reversibility gives a convenient description of the law with the
+For example, suppose the observer receives records $(a,b,c)$.
+The alternatives are the time orders $a,b,c$ and $b,a,c$.
+The observer knows that $c$ came last and that just one step
+separated $a$ and $b$. The question is whether the long walk
+to $c$ began at the word recorded as $a$ or the one recorded
+as $b$. If $a=b$, the hidden swap of the two records leaves
+the observation unchanged.
+
+Write $K=K_M$, $P=K^T$ and let $\tau$ exchange the first two slots.
+Reversibility gives a convenient description of the distribution with the
 middle word first,
 \begin{equation}\label{eq:sr-triple}
  \mathcal D_C=\mathcal L\big(C(X),C(X'),C(Y)\big),\qquad
  X\ \text{iid uniform},\quad X'\gets K(X),\quad Y\gets P(X),
 \end{equation}
-where the two draws are independent given $X$. The other law is
+where $\mathcal L$ denotes distribution and the two samples are
+independent given $X$. Thus $X$ plays the role of time one and
+$X'$ that of time zero. The other distribution is
 $\tau\mathcal D_C$. The excess over $1/2$ of the best order
 predictor is half the best absolute acceptance gap. We keep the
 classical nonuniform model and the quantifiers of
@@ -47,7 +69,7 @@ polynomial size budget. The exponent may decrease in a reduction.
 
 \begin{proposition}[Full words]\label{prop:sr-order}
 Let $g_C(s)$ be the optimal order gap at size $s$. With polynomial
-size overhead $s'=\poly(n,s)$, for ideal finite draws,
+size overhead $s'=\poly(n,s)$, for ideal finite samples,
 \[
        \tfrac12\beta_n(s)\le g_{\mathrm{Id}}(s'),
        \qquad g_{\mathrm{Id}}(s)\le\beta_n(s').
@@ -56,26 +78,27 @@ Thus hiding the order of the full words is equivalent to B.
 \end{proposition}
 \begin{proof}
 Given the two near words, recover a random explanation of their
-edge. At each mark $i$ the relative weights of hold and redraw
+edge. At each mark $i$ the relative weights of holding and resampling
 are $\mathbf1_{\{X=X'\}}$ and $R_i(X,X')$, respectively.
 These weights are symmetric and computable by enumerating the
 $d^4$ possible quadruples. Use the first displayed word, the
 recovered mark and the terminal as input to a B predictor. Accept
-if its answer matches the recovered hold or redraw bit.
+if its answer matches the recovered bit, which indicates whether
+the walk held or resampled.
 When the first word is the middle one, the prediction is independent
 of a fair bit given that word and the mark. When the second is the
-middle one, this is precisely the B experiment, including redraws
+middle one, this is precisely the B experiment, including resampling steps
 that do nothing. The two success probabilities differ by half
 the original B gap.
 
 Conversely, on a hold the orders give identical triples. On a
-redraw, condition on the exterior, location and four-gate product.
-The two representatives are independent uniform draws. Insert a
+resampling step, condition on the exterior, location and four-gate product.
+The two representatives are independent uniform samples. Insert a
 third independent representative as the start of the remote leg.
 Comparing either original start to this third one costs at most
 $\beta_n(s')$ by simulating the other near word from the marked
-input. Both comparisons use the same intermediate law. The factor
-two cancels the redraw probability $1/2$. Random coins in an
+input. Both comparisons use the same intermediate distribution. The factor
+two cancels the resampling probability $1/2$. Random coins in an
 average-gap comparison can be fixed by averaging. Binary simulation
 can alternatively have total error at most $2^{-n^2}$.
 \end{proof}
@@ -85,19 +108,41 @@ The record $\mathcal R(x)$ gives, on each wire, the ordered list
 of full gate names touching it. It does not specify a global clock.
 For example two consecutive gates on disjoint triples of wires can
 be interchanged without changing any list. Identify each occurrence
-of a repeated name by its occurrence number. The lists impose a
-partial order on these occurrences. Compatible words are exactly
-its linear extensions. To transform one extension into another,
+of a repeated name by its occurrence number. The lists impose a partial order on these occurrences.
+For example, one gate can precede another on a shared wire, and
+that gate can precede a third on a different wire. The first
+must then precede the third. A \emph{linear extension} lists all
+occurrences in a single order that respects every such constraint.
+
+These are exactly the words with the given record. To transform one extension into another,
 move the next required occurrence left through the current prefix
 of unmatched occurrences. Every crossed occurrence is incomparable
 and therefore disjoint. This takes at most $\binom M2$ legal swaps
 and preserves the permutation on every state. Greedily taking the
 least or greatest available gate gives the two lexicographic extremes.
 
+For example, let $a$ touch wires $1,2,3$, let $b$ touch
+$4,5,6$ and let $c$ touch $3,4,7$. The record for $abc$ reads
+\[
+\begin{array}{c|ccccccc}
+ \text{wire}&1&2&3&4&5&6&7\\ \hline
+ \text{gates in order}&a&a&ac&bc&b&b&c
+\end{array}
+\]
+Each name denotes the full gate, including its target. Wire 3
+puts $a$ before $c$ and wire 4 puts $b$ before $c$. No wire
+orders $a$ and $b$. Exactly two words fit, $abc$ and $bac$.
+
 The record can still lose information relevant to the next step.
 An interchange of disjoint gates can change which gates are together
 in a window. Even at stationarity, conditioning on a near record
 and its successor may bias the hidden interleaving.
+
+The following result keeps a little more information. A
+\emph{representative} here is one of the two extreme words. The
+choice between them can depend on the original ordering and
+therefore encode one more bit. The proof uses the three linked
+estimates below. It does not assert that the bit can be dropped.
 
 \begin{proposition}[One extra bit per record]\label{prop:sr-representative}
 Using the whole-record comparison and the short-seed estimate
@@ -127,7 +172,7 @@ $\max_x\TV(S^H(x,\cdot),J(x,\cdot))\le2^{-n^2}$ eventually.
 It uses only mixing within a record by adjacent disjoint swaps.
 The \href[page=7]{../../experiments/20261223-104404-quantitative-hiding-and-search/whole.pdf}
 {whole-record comparison} identifies B with order hiding after
-drawing the near neighbor from an \emph{independent uniform filling}
+sampling the near neighbor from an \emph{independent uniform filling}
 of the middle record. We use this modified experiment only in the proof.
 
 For a test $f$ on records write $a=\mathcal R(X)$, $c=\mathcal R(Y)$,
@@ -158,7 +203,7 @@ The row estimate applied to the bounded sum gives
 
 To make the bit deterministic, sort the wires by their first $n$
 control or target roles. Missing or tied profiles have probability
-$e^{-\Omega(n)}$ under the iid law. On success, normalize the names
+$e^{-\Omega(n)}$ under the iid distribution. On success, normalize the names
 by that sort. Conditional on the normalized trajectory the rank
 of the original naming is uniform among $n!$ choices by symmetry.
 On a near tie both words use the same sort. The
@@ -181,7 +226,8 @@ has a constant chance of admitting a disjoint swap in either prescribed
 direction. With failed profiles use the least word throughout the
 record. Thus one
 can recover the bit to the required accuracy and the rule is
-idempotent. Equation~\eqref{eq:sr-tie} proves the difficult direction.
+idempotent, meaning that applying it a second time has no effect.
+Equation~\eqref{eq:sr-tie} proves the difficult direction.
 The other follows by postprocessing Proposition~\ref{prop:sr-order}.
 
 For the \href[page=14]{../../experiments/20261224-112407-canonical-step-complexity/retraction.pdf}
@@ -199,7 +245,7 @@ is negligibly close to reporting raw records at ordinary
 inverse-polynomial precision. That error can exceed the stretched
 bound required in \eqref{eq:sr-security}.
 
-\subsection{Which worst-case decision could imply security?}
+\subsection{A sufficient lower bound for the program problem}
 \label{subsec:sr-program}
 
 \paragraph{The posterior at a single observation.}
@@ -213,12 +259,24 @@ success exactly
 There are two distinct complexity questions here. One asks for
 the sign of $\theta(v)-1/2$ at a specified $v$. The other asks
 for a nontrivial value of this expectation under the actual walk.
+For example, a predictor could be perfect on a set of probability
+$2^{-n}$ and toss a fair coin everywhere else. Its excess success
+would be just $2^{-n-1}$. A worst-case statement about a single
+triple leaves its probability of occurrence unspecified.
+
+The class $\mathsf{PP}$ uses a strict majority rule. A randomized
+polynomial-time machine must accept a yes instance with probability
+strictly greater than $1/2$ and a no instance with probability at
+most $1/2$. The margin can be exponentially small. Completeness
+means membership and a polynomial-time transformation of every
+problem in the class to this one.
 
 For the ideal walk, the
 \href[page=11]{../../experiments/20261224-112407-canonical-step-complexity/retraction.pdf}
 {posterior comparison} gives an author proof of $\mathsf{PP}$-completeness
 of the first decision for the representatives and also for raw records.
 Accept strictly above $1/2$ and reject ties and unsupported inputs.
+
 Membership follows by counting the two orders on a common denominator.
 Each attempt can use denominator $2(M-3)(d^4)!$ of polynomial bit
 length. A strict comparison of the two resulting integer counts is
@@ -240,7 +298,9 @@ probability $d^{-\text{suffix length}}$. Their worst-case hardness
 gives no lower bound for average prediction.
 
 \paragraph{A circuit with two possible explanations.}
-We instead ask for a decision on an ordinary Boolean circuit $U$.
+We now specify the promise on programs. The input is an ordinary
+Boolean circuit $U$, supplied in full. The solver has no
+obligation on inputs outside the promise.
 The point of its controls is to let a solver sample one output of
 \emph{any} promised circuit. We will choose public coins so that a
 test with an average order gap then works on \emph{every} such $U$.
@@ -249,20 +309,30 @@ Use either full words $C=\mathrm{Id}$ or the fixed representative
 of Proposition~\ref{prop:sr-representative}. Let $D$ be a
 deterministic circuit implementing \eqref{eq:sr-triple} on a tape
 of $t=n^b$ bits, with a sufficiently large integer $b$. Write
-$\mathcal D$ for its fair-tape law. Use total variation error at
+$\mathcal D$ for its fair-tape distribution. Use total variation error at
 most $2^{-n^2}$ and preserve the support. For example, split
-$n^3$ independent bits per elementary draw into consecutive
+$n^3$ independent bits per elementary sample into consecutive
 intervals of as equal sizes as possible, then pad the tape.
 Every legal choice has positive mass at large widths.
 
 Fix rational $0<\alpha<1$, $k=\lfloor n^\alpha\rfloor$, an integer
 $a>b+2$ and a sufficiently large fixed integer $A$. Put $m_0=2n^{a+1}$.
-The public data specify a polynomial of degree less than $m_0$ over
-a binary field of degree the least power of two at least $\max(k,t)$.
+The public data are coefficients of a polynomial of degree less
+than $m_0$. Let $d_0$ be the least power of two at least $\max(k,t)$.
+We work in the finite field of $2^{d_0}$ elements, representing each
+element by $d_0$ bits.
 Use a fixed \href[page=5]{../../experiments/20261224-112407-canonical-step-complexity/retraction.pdf}
 {tower basis}. Evaluate on the zero-padded control $r\in\bits^k$
 and keep the first $t$ bits, writing $F(r)=(u,b_*)$ with one last
 bit $b_*$. The list of coefficients includes leading zeros.
+
+Think of $F$ as a public table indexed by $r$. Each row contains
+a string $u$ and one last bit $b_*$. The polynomial lets us
+specify this table without printing all its rows. In case 0 a
+short hidden circuit modifies the row before it enters the walk
+sampler. In case 1 a hidden circuit receives $r$ and $u$, and
+the last bit controls whether to exchange the first two outputs. We quantify over the hidden circuits even though the solver
+receives only the resulting $U$ and the public data.
 
 \begin{definition}[Boolean promise]\label{def:sr-program}
 Given $1^n,F$ and a circuit $U$ of description length at most
@@ -284,12 +354,13 @@ including conversion to representatives. In case 1 a disagreement
 input witnesses the answer. Thus the decision belongs to both
 promise $\mathsf{NP}$ and promise $\mathsf{coNP}$. The witnesses
 certify the answers under the promise. Certifying the identities
-themselves by short extended resolution proofs gives a
+themselves by short proofs in extended resolution (resolution with
+new variables defined by formulas) gives a
 \href[page=5]{../../experiments/20261224-112407-canonical-step-complexity/boolean.pdf}
 {restriction to two disjoint NP sets}.
 
-\begin{assumption}[Worst-case program bound $\mathsf W$]\label{ass:sr-program}
-For some fixed admissible parameters and $\eta>0$, for each
+\begin{assumption}[Worst-case program bound $\mathsf W$]
+For some fixed admissible parameters and $\eta>0$,\label{ass:sr-program} for each
 integer $j\ge1$ and all sufficiently large even $n$,
 \[
  \boxed{\quad
@@ -319,13 +390,19 @@ of $V(r,u)$ and the mean is zero by antisymmetry. These are
 calculations for a fresh tape. At a fixed $F$ the last bit is
 determined by $r$.
 
-Choose coefficients uniformly. By polynomial interpolation any
-$m_0$ evaluations at distinct controls give independent uniform
-tapes. For one fixed private circuit let $Z_r$ be the corresponding
+Choose coefficients uniformly. Any $m_0$ evaluations at distinct
+controls give independent uniform tapes. To see this, before
+truncation two coefficient lists agreeing on all these evaluations
+would differ by a polynomial of degree below $m_0$ with $m_0$
+distinct roots. Thus the lists coincide. The evaluation map is
+one-to-one between two sets of the same size, so it sends
+uniform coefficients to uniform field elements independently.
+Keeping the first $t$ bits preserves independence. For one fixed private circuit let $Z_r$ be the corresponding
 score centered at its fresh-tape mean. Then $|Z_r|\le2$.
 Put $R=2^k$ and $\delta=R^{-1/4}$. In the $m_0$th power of
 $\sum_r Z_r$ all terms having an index occurring once have zero
-expectation. The others use at most $m_0/2$ indices. Listing those
+expectation. Indeed, the variable at that index has mean zero and
+is independent of the other factors. The others use at most $m_0/2$ indices. Listing those
 indices with padding and then their positions bounds their number
 by $R^{m_0/2}m_0^{m_0}$. Markov's inequality and a union bound give
 \begin{equation}\label{eq:sr-list}
@@ -369,7 +446,10 @@ The order of quantifiers in Assumption~\ref{ass:sr-program} matters.
 Hardness for an unspecified difficult coefficient list would allow
 a predictor to work on every other list. There is nevertheless a
 single sequence of public lists that suffices. Here is a rule
-independent of the walk.
+independent of the walk. It chooses a public string that cannot
+be described by a shorter program within a specified space limit.
+If the string belonged to a very small, recognizable exceptional
+set, its rank in that set would give just such a description.
 
 Fix a deterministic universal binary interpreter with read-only
 program and length input, write-only output, and polynomial space
@@ -388,7 +468,7 @@ width, and $\mathsf W_0$ for the restriction to the zero polynomial.
 
 \begin{corollary}[One list suffices]\label{cor:sr-fixed}
 $\mathsf W_\star$ implies B. The implication also holds almost surely
-if a uniform list is drawn once per width and the sequence is fixed
+if a uniform list is sampled once per width and the sequence is fixed
 before any instances are supplied.
 \end{corollary}
 \begin{proof}
@@ -482,7 +562,9 @@ is open.
 \subsection{What the reverse direction costs}
 \label{subsec:sr-return}
 
-The worst-case program question can be calibrated against B.
+The forward argument used the order test alone. In the converse,
+a second lower bound enters. Circuit satisfiability (SAT) asks
+whether any input makes a given Boolean circuit output one.
 Let $\mathsf H$ assert that for some $\kappa>0$, at each polynomial
 budget and every sufficiently large bound $s$, no randomized
 nonuniform circuit decides circuit satisfiability with success
@@ -511,18 +593,19 @@ $\mathsf W_\star$. Corollary~\ref{cor:sr-fixed} supplies B.
 Here is the structure of the longer converse. The
 \href[page=5]{../../experiments/20261224-112407-canonical-step-complexity/compiler.pdf}
 {two-width argument} first produces a different-permutation
-sampler. At smaller width draw ordinary endpoints. Compile the
+sampler. At smaller width sample ordinary endpoints. Compile the
 predicate verifying a short path between them together with a
 pattern test, and multiply by the inverse compilation of zero.
 Insert this word by deleting equal pairs as in
 \eqref{eq:sr-prefix-cost}, with a change of one gate on failure.
+
 The predicate is satisfiable on every sampled pair, so the resulting
-terminal differs in product. To compare the laws, use the same
+terminal differs in product. To compare the distributions, use the same
 insertion at the smaller width with an arbitrary SAT instance.
-A satisfiable instance gives unequal inner products and hence an
+A satisfiable instance gives different inner permutations and hence an
 identically zero outer path predicate. An unsatisfiable instance
-gives the ordinary inner law up to the B comparison. A gap between
-the two outer laws would therefore decide SAT with small bias.
+gives the ordinary inner distribution up to the B comparison. A gap between
+the two outer distributions would therefore decide SAT with small bias.
 This uses B at both widths. The sampler here differs from the
 balanced distribution of Section~\ref{subsec:sr-equivalence}.
 
@@ -545,7 +628,7 @@ public rule. This gives hard distributions supported on the two
 promised cases for each $F$. This converse already uses the
 obfuscator. Theorem~\ref{thm:sr-program} does not.
 
-\paragraph{When can one omit the SAT premise?}
+\paragraph{The role of the SAT premise.}
 The \href[page=3]{../../experiments/20261224-112407-canonical-step-complexity/robust.pdf}
 {common-output argument} shows that, under the same compiler inputs,
 $\mathrm B\land\neg\mathsf H$ implies

@@ -1,43 +1,72 @@
-\section{Endpoint Smoothing and Random Correction Routes}
+\section{Repairing the product with a random block}
 \label{sec:endpoint-buffer-routes}
 
-We reduce mixing at long lengths to mixing at one shorter length, across
-all endpoints.  The proof uses random words to repair the product between
-a copied prefix and a retained suffix.  These words are called
-\emph{correction buffers}.
+Suppose we can bound the mixing time of the pair walk at one
+length $r+1$ for every possible product. When does this suffice
+for all longer lengths? Theorem~\ref{thm:single-base-length}
+reduces the longer walks to this one when
+$r\ge B=\lceil8N\log(N+1)\rceil$. A polynomial bound at $r=B$
+remains open.
+
+To copy a new prefix while retaining the old suffix, we leave
+$r$ gates between them to repair the product. We call such blocks
+\emph{correction buffers}. For example, to keep a prefix with
+product $u$ and a suffix with product $v$ in a word of product $G$,
+the intervening buffer must have product $u^{-1}Gv^{-1}$.
+Its purpose is to let us copy a gate at one end without changing
+the other end. The main calculation controls the probabilities
+of \emph{successive} words, since bounding either word separately
+would leave the probability of the transition undetermined.
+
+For example, to replace $a$ by $b$ at the left of a block $C$
+we can use
+\[
+           a\,C \longrightarrow b\,C',
+           \qquad g_{C'}=b^{-1}a\,g_C,
+\]
+where $g_C$ is the product of $C$. A single fixed choice of $C'$
+for each product would force many paths through the same few words.
+We choose $C'$ uniformly among all possible repairs. The next two
+lemmas quantify how much this spreads the paths.
 
 Throughout this section, $N\ge3$ and products act rightmost first.
-Let $g_w$ denote the product of a word $w$, with $g_{\varnothing}=\id$.
+Write $X_{a:b}$ for the gates in slots $a$ through $b$ of $X$,
+using the empty word if $a>b$. Let $g_w$ denote the product of a word $w$, with $g_{\varnothing}=\id$.
 Let $\mu_{N,\ell}(h)$ be the probability that $\ell$ independent uniform
 transpositions have product $h$.  Set
 $n_\ell(h)=|\Omega_h(N,\ell)|=d^\ell\mu_{N,\ell}(h)$,
 $d=\binom N2$, $H=N!/2$, $\kappa=17/15$, and
 $B=\lceil8N\log(N+1)\rceil$.
-Equation (GW.1) says that
-\[
+Equation \eqref{eq:GW.1} says that
+\begin{equation}\label{eq:EB.1}
  \frac{15}{16H}\le\mu_{N,\ell}(h)\le\frac{17}{16H}
- \qquad(\ell\ge B,\ \operatorname{sgn}(h)=(-1)^\ell). \tag{EB.1}
-\]
+ \qquad(\ell\ge B,\ \operatorname{sgn}(h)=(-1)^\ell).
+\end{equation}
 This is a multiplicative pointwise estimate, stronger than small total
 variation distance. The target $\pi_{m,G}$ is uniform on the full endpoint
-fiber $\Omega_G(N,m)$. The kernel $P_{m,G}$ holds with probability $1/2$;
-otherwise it chooses one of the $m-1$ nonwrapping adjacent pairs uniformly
+fiber $\Omega_G(N,m)$. The kernel $P_{m,G}$ holds with probability $1/2$.
+Otherwise it chooses one of the $m-1$ nonwrapping adjacent pairs uniformly
 and replaces it by a uniform pair of the same product.
 
 \begin{lemma}[Random correction-buffer density]
 \label{lem:correction-buffer-density}
 Let $a+b+r=m$, $r\ge B$, and let $X,Y$ be independent with distribution $\pi_{m,G}$.
-Take $U=Y_{1:a}$ and $V=X_{m-b+1:m}$, and draw $C$ uniformly from the
+Take $U=Y_{1:a}$ and $V=X_{m-b+1:m}$, and sample $C$ uniformly from the
 length-$r$ words of product $g_U^{-1}Gg_V^{-1}$. Then $UCV$ has density
 between $\kappa^{-2}$ and $\kappa^2$ relative to $\pi_{m,G}$.
 \end{lemma}
 \begin{proof}
-For each fixed $w=ucv$ in the target fiber, independence gives exactly
-\[
+For a fixed $w=ucv$ in the target fiber, first count the ways to
+complete $u$ on the right in $Y$ and $v$ on the left in $X$.
+These counts multiply because $X,Y$ are independent. The two
+probabilities each have denominator $n_m(G)$. The conditional
+choice of $c$ adds the reciprocal of its own completion count.
+Dividing by $\pi_{m,G}(w)=1/n_m(G)$ leaves
+\begin{equation}\label{eq:EB.2}
  \frac{\Pr(UCV=w)}{\pi_{m,G}(w)}
  =\frac{n_{b+r}(g_u^{-1}G)n_{a+r}(Gg_v^{-1})}
- {n_m(G)n_r(g_u^{-1}Gg_v^{-1})}.                 \tag{EB.2}
-\]
+ {n_m(G)n_r(g_u^{-1}Gg_v^{-1})}.
+\end{equation}
 Every count is in the smoothing range. Both numerator and denominator
 contain $d^{m+r}/H^2$, which cancels, leaving the claimed constant bounds.
 \end{proof}
@@ -45,12 +74,13 @@ contain $d^{m+r}/H^2$, which cancels, leaving the claimed constant bounds.
 The correction generally has nonidentity product.  Its product repairs
 the mismatch between the prefix and suffix.  The density estimate uses a
 uniform correction word and averages over independent uniform $X,Y$.
-It does not hold separately for every prescribed pair of endpoints.
+Fixing both input words can concentrate the result on a much smaller
+set of outputs.
 
 \begin{lemma}[Sliding-window demand]
 \label{lem:sliding-buffer-demand}
 Put $q=m-r\ge1$. There is a random route $W_0=X,\ldots,W_q=Y$ between
-independent uniform endpoints, changing only the length-$(r+1)$ window
+independent uniform words $X,Y$ of product $G$, changing only the length-$(r+1)$ window
 beginning at $t+1$ at step $t$. Define the \emph{joint demand} at step $t$ as the distribution of
 $(W_t,W_{t+1})$.  This distribution has density at most $\kappa^3$ relative to $\pi_{m,G}(w)H_t(w,w')$, where
 $H_t$ is the nonlazy exact heat bath on that window.
@@ -61,7 +91,7 @@ Set
  W_t=Y_{1:t}\,C_t\,X_{t+r+1:m}.
 \]
 Use the original buffers $C_0=X_{1:r}$ and $C_q=Y_{q+1:m}$. For
-$0<t<q$, draw $C_t$ independently conditional on $X,Y$, uniformly with
+$0<t<q$, sample $C_t$ independently conditional on $X,Y$, uniformly with
 the unique product making $W_t$ have product $G$. The resulting route consists of valid long-window replacements from its
 first step.
 
@@ -70,11 +100,11 @@ where $t+b=m-r-1$, and put $h=g_u^{-1}Gg_v^{-1}$. The old and new
 blocks have forms $C_t a$ and $zC_{t+1}$, with
 $a=X_{t+r+1}$ and $z=Y_{t+1}$. Summing out the other letters of $X,Y$
 gives the exact density ratio
-\[
+\begin{equation}\label{eq:EB.3}
  \frac{n_{r+1}(h)n_{t+r}(Gg_v^{-1}a)n_{b+r}(zg_u^{-1}G)}
- {n_m(G)n_r(ha)n_r(zh)}.                         \tag{EB.3}
-\]
-All six counts satisfy (EB.1), and the powers of $d$ and $H$ again
+ {n_m(G)n_r(ha)n_r(zh)}.
+\end{equation}
+All six counts satisfy \eqref{eq:EB.1}, and the powers of $d$ and $H$ again
 cancel. Thus the ratio is between $\kappa^{-3}$ and $\kappa^3$.
 
 At the first step, for $q\ge2$, the corresponding ratio is
@@ -98,14 +128,16 @@ For integer $r\ge B$, define
                   \operatorname{gap}(P_{r+1,h}).
 \]
 For every $m=r+q$, $q\ge1$, and every matching-parity $G$,
-\[
+\begin{equation}\label{eq:EB.4}
  \operatorname{gap}(P_{m,G})
  \ge\frac{\gamma_r r}{\kappa^3q(m-1)\min(r,q)}
- \ge\frac{\gamma_r}{\kappa^3q(m-1)}.              \tag{EB.4}
-\]
+ \ge\frac{\gamma_r}{\kappa^3q(m-1)}.
+\end{equation}
 For $q=1$ the direct bound is $\operatorname{gap}(P_{m,G})\ge\gamma_r$.
 The implication to polynomial mixing is conditional on an
-inverse-polynomial lower bound for $\gamma_r$, which is unresolved.
+inverse-polynomial lower bound for $\gamma_r$. At $r=B$ the
+needed estimate is open. Theorem~\ref{thm:cut-preparation} gives
+a bound for a larger constant in front of $N\log N$.
 \end{theorem}
 \begin{proof}
 If $\gamma_r=0$ the assertion is trivial. Otherwise Cauchy--Schwarz
@@ -116,7 +148,7 @@ along the $q$-step route and Lemma~\ref{lem:sliding-buffer-demand} give
  \le\kappa^3q\sum_{t=0}^{q-1}
           \mathbb E_\pi\operatorname{Var}(f\mid I_t^c),
 \]
-where $I_t=\{t+1,\ldots,t+r+1\}$. Apply the base-fiber Poincare
+where $I_t=\{t+1,\ldots,t+r+1\}$. Apply the base-fiber Poincar\'e
 inequality inside each window. Its conditional pair-chain form is
 \[
  \mathbb E_\pi\mathcal E_{P_{I_t}}(f,f)
@@ -124,7 +156,7 @@ inequality inside each window. Its conditional pair-chain form is
         \mathbb E_\pi\operatorname{Var}(f\mid\{j,j+1\}^c).
 \]
 The global form has coefficient $1/[2(m-1)]$ on the same pair variances.
-Each bond belongs to at most $\min(r,q)$ windows. Consequently
+Each adjacent pair belongs to at most $\min(r,q)$ windows. Consequently
 \[
  \operatorname{Var}_\pi f\le
  \frac{\kappa^3q(m-1)\min(r,q)}{\gamma_r r}
@@ -139,8 +171,8 @@ the single length $B+1$, still across \emph{all} endpoints. The single-length co
 Both reductions remain conditional on a bound for every endpoint.
 Such a bound would imply polynomial mixing in $N,m$ at every longer
 polynomial length, since $\log|\Omega_G(N,m)|\le m\log d$.
-The cancellation in (EB.2)--(EB.3) alone gives no new mixing threshold.
-Odd identity fibers are empty; $m=0,2$ lie outside this comparison;
+The cancellation in \eqref{eq:EB.2}--\eqref{eq:EB.3} alone gives no new mixing threshold.
+Odd identity fibers are empty. $m=0,2$ lie outside this comparison.
 $N=2$ fibers are singletons. Near-minimal connected factorizations below
 $B$ are not covered.
 
@@ -148,23 +180,29 @@ $B$ are not covered.
 The route uses ideal length-$(r+1)$ replacements.
 Conditional on the exterior of a window, the comparison distribution in
 Lemma~\ref{lem:sliding-buffer-demand} consists of two independent uniform
-words in its endpoint fiber.  This is the demand in the base Poincare
-problem.  Equations (EB.2)--(EB.3) bound its density but do not implement
+words in its endpoint fiber.  This is the demand in the base Poincar\'e
+problem.  Equations \eqref{eq:EB.2}--\eqref{eq:EB.3} bound its density but do not implement
 it through pair updates.
 
 The following partial construction explains one obstacle to local transport. Fix a
 transposition $b$, let $U$ be uniform on $\Omega_g(N,r)$, and let
-$M_b(U)$ count occurrences of $b$. For $r\ge B+2$, centrality of the
-random-transposition measure gives, at distinct positions $i,j$,
+$M_b(U)$ count occurrences of $b$. For $r\ge B+2$, fix one or two gates equal to $b$. Move them
+unchanged to the front by Hurwitz moves. Each move permutes the
+possible fillings of the other slots bijectively, and two copies
+of $b$ cancel. Counting the unrestricted suffixes gives, for
+distinct $i,j$,
 \[
  \Pr(U_j=b)=\frac{\mu_{N,r-1}(bg)}{d\mu_{N,r}(g)},\qquad
  \Pr(U_i=U_j=b)=\frac{\mu_{N,r-2}(g)}{d^2\mu_{N,r}(g)}.
 \]
-The first and second moments therefore give
-\[
+Sum the first identity over $j$ and the second over $i\ne j$ to
+compute $\mathbb E M_b$ and $\mathbb E[M_b(M_b-1)]$. Use \eqref{eq:EB.1} and
+$(\mathbb E M_b)^2/\mathbb E M_b^2\le\Pr(M_b>0)\le\mathbb E M_b$
+to obtain
+\begin{equation}\label{eq:EB.5}
  \kappa^{-3}\frac{r}{d+r-1}\le\Pr(M_b>0)
- \le\min\{1,\kappa r/d\}.                       \tag{EB.5}
-\]
+ \le\min\{1,\kappa r/d\}.
+\end{equation}
 In particular, at $r=\Theta(N\log N)$ most buffers lack any occurrence
 of a prescribed transposition.
 
@@ -179,9 +217,11 @@ uniform fiber. The input distribution of this successful experiment, however, is
 \[
  \lambda_b(U)=\pi_{r,g}(U)\frac{M_b(U)}{\mathbb E M_b},
 \]
-not $\pi_{r,g}$. We call this construction an \emph{exposure flow}: it moves an occurrence
-of $b$ to the first position.  The density bound applies to the displayed
-size-biased input distribution. Transporting the full uniform distribution to
+so an input with twice as many copies of $b$ gets twice the
+weight. This weighting is called \emph{size bias}. Moving the
+chosen copy to the first position gives an \emph{exposure flow}
+whose density bound applies to this biased input distribution.
+Transporting the full uniform distribution to
 $\lambda_b$ with polynomial local congestion remains unresolved.
 
 There are two further obstacles.  First, Hurwitz moves cannot expose a
@@ -192,5 +232,5 @@ Second, exposing $b$ in $Ua$ leaves a buffer of the form $Za$.
 Its distribution is uniform conditional on its final gate $a$.  Treating this buffer
 as fresh and uniform would accumulate uncontrolled likelihood factors.
 A complete route needs either a joint counting argument or a transport
-that removes the condition.  The unconditional dense threshold therefore
-remains unchanged.
+that removes the condition.  Theorem~\ref{thm:cut-preparation} takes a different approach
+to long words. The single-length premise at $B+1$ remains open.

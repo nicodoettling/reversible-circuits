@@ -1,16 +1,23 @@
 % Recover a little earlier time in the hypothesis before expanding the erasures.
-\subsection{Erasing long commutations and cancelling pairs at the original clock}
+\subsection{Erasing long commutations and canceling pairs at the original clock}
 \label{subsec:sr-critical}
 
-The erasure test of Lemma~\ref{lem:sr-erasure} required a
-strict power saving over $n^{10}$ attempts. We can reach
-that scale by moving the interpolation to the \emph{hypothesis}
-before paying for the signed expansion. This allows a record
-that removes even some of the gate multiplicities, retaining
-an efficiently samplable fiber.
+We want to report the word after exactly $T$ attempts while
+forgetting more of its order and even some gate counts. The
+previous argument for discarding information
+(Lemma~\ref{lem:sr-erasure}) needed time for the walk to
+randomize what we discard. It allowed a wait of at most
+$n^{10-\lambda}$ for some fixed $\lambda>0$.
+
+Here we first show that if the reduced observation hides the
+rewrite at time $T$, it already does so a little earlier.
+Starting that comparison earlier gives us time to carry out
+the rest of the argument by time $T$. The next lemma quantifies
+how far back we can go.
 
 \begin{lemma}[Earlier observations from a fixed clock]\label{lem:sr-earlier}
-Let $E$ be any terminal channel as in
+Let $E$ be a randomized operation on the terminal word (a
+\emph{channel}) as in
 Section~\ref{subsec:sr-erasure}. If $\mathrm B_E(T)$ holds
 with exponent $\alpha$, then for fixed
 $0<\epsilon<\min(\alpha/8,1/8)$ the same comparison holds
@@ -53,7 +60,8 @@ The sum of absolute coefficients is at most
 since $h/l\le q$. All arguments lie within distance $h+q$
 of $T$, and $(h+q)/R\le n^{-\epsilon+o(1)}$.
 The degree-$(q-1)$ Taylor polynomial there has remainder
-$e^{-\Omega(q\ln n)}$ by Cauchy's estimate.
+$e^{-\Omega(q\ln n)}$ by the coefficient bound in
+Lemma~\ref{lem:sr-smoothing}.
 It interpolates exactly. Both this remainder and the
 hypothesis at the nodes survive the coefficient cost.
 This gives a common exponent, uniformly in the test
@@ -61,7 +69,7 @@ and $h$.
 \end{proof}
 
 \begin{corollary}[Erasure at the critical scale]\label{cor:sr-critical}
-Suppose $E$ is symmetric, preserves the iid law $\pi$, and
+Suppose $E$ is symmetric, preserves the iid distribution $\pi$, and
 for all real $f$ satisfies
 \[
            \mathcal E_E(f)\le n^{6+o(1)}\mathcal E_K(f).
@@ -109,7 +117,7 @@ Cauchy--Schwarz and $m_a\le2^a$ give
 $m_{a+1}\le m_a/4+3\cdot2^a e^{-n^{\beta(\xi)}/2}$.
 The final stochastic continuation does not increase this
 mass. This proves B. The converse is postprocessing.
-The order of choices matters: interpolation uses the
+The order of choices matters. Interpolation uses the
 exponent of the hypothesis, and only the shorter signed
 expansion has to respect $\beta(\xi)$.
 \end{proof}
@@ -121,7 +129,7 @@ using the
 \href{../../experiments/20261223-104404-quantitative-hiding-and-search/curvature.pdf}
 {whole-record variance theorem, Theorem 1}, with parameter
 smaller than $\xi/10$. For clarity on the use of the
-two-word estimate there, take the reference law to be
+two-word estimate there, take the reference distribution to be
 two independent iid words and a function of the first
 word only, with values in $L^2(U)$. All squared differences
 and quadratic forms in that proof are summed over the
@@ -129,8 +137,9 @@ coordinates. The only exceptional charge, in the estimate
 on the swap generator, uses the squared difference across
 a swap on an iid bad word. It is at most four times the
 bad mass, since the pointwise vector norm is at most one.
+
 Inverting that generator preserves the required bound
-up to the same polynomial factor as there: swap averages
+up to the same polynomial factor as there. Swap averages
 are contractions in the supremum of the vector norms
 and the geometric tail uses the entrywise kernel bound.
 All second-word swaps act trivially. This gives
@@ -151,7 +160,7 @@ positions of the block. The two copies need not be adjacent.
 Keep the number of erased pairs and the remaining word up
 to adjacent swaps of commuting letters. Denote the resulting
 record by $C_{\rm del}$. It specifies the original product
-since each erased pair can be brought together and cancelled.
+since each erased pair can be brought together and canceled.
 
 \begin{theorem}[Terminal cancellations]\label{thm:sr-cancel}
 At the original $T=M^3$,
@@ -168,6 +177,11 @@ words except on mass $e^{-\Omega(M)}$.
 \end{theorem}
 
 \begin{proof}
+There are two choices to recover, the order of the surviving
+letters and the identities and positions of the deleted pairs.
+We first describe their conditional distribution. We then compare
+the cost of changing each choice to a physical four-slot update.
+
 For the residual word in each block, give repeated letters
 occurrence indices in order. Take the partial order generated
 by all noncommuting pairs in their written order and by
@@ -182,12 +196,13 @@ Suppose $r$ pairs were erased. Deleting these leaves no
 other erasable pairs, since each deleted pair was disjoint
 from everything else. Add $r$ named placeholders, each
 appearing twice in an ordered chain, freely interleaved
-with the residual poset. Independently sample $r$ ordered
+with the partial order of the residual letters. We use \emph{poset}
+for a set with a partial order. Independently sample $r$ ordered
 gate labels with disjoint triples from wires unused by
 the residual word, uniformly without replacement of wires.
 Substitute them in the placeholders. Every original word
 has exactly $r!$ such descriptions, by assigning the names
-to the pairs. This gives the uniform conditional law by
+to the pairs. This gives the uniform conditional distribution by
 independent uniform linear extension and label choices.
 
 We give the variance comparison. In a poset of $b$ events
@@ -203,13 +218,20 @@ For clarity, the
 uses probabilities $p_i=i(b-i)/A$ with $A=(b^3-b)/6$
 and a fair coin to apply $s_i$. Give an allowed transposition
 of positions $i<j$ length $j-i$ in the path metric.
+
 For neighbors so obtained, use the same site and coin,
 flipping one coin at the differing site if $j=i+1$.
 Otherwise both inward moves succeed. An outward move costs
 at most one extra unit. Hence the mean distance change
 is at most $(p_{i-1}-p_i-p_{j-1}+p_j)/2=-(j-i)/A$,
-where $p_0=p_b=0$. Glue along paths. This contracts
-Lipschitz constants by $1-1/A$, giving a gap at least
+where $p_0=p_b=0$. For any two states, take a shortest path and couple
+consecutive pairs as above, sampling each next state conditionally
+on the previous one. The triangle inequality adds the distance
+bounds. Thus the largest ratio of a function difference to the
+distance between its arguments (its Lipschitz constant) shrinks
+by a factor at most $1-1/A$ after one averaging step. Applying
+this to a nonconstant eigenfunction bounds the absolute value
+of its eigenvalue by the same factor. This gives a gap at least
 $1/A$ and the displayed inequality by $A\max p_i=O(b^2)$.
 The diameter is at most $b^2$, so polynomially many steps
 sample to variation $2^{-2n^2}$ per block. The same proof
@@ -229,8 +251,8 @@ at least $1/(2r)$ by the same Lipschitz argument, bounding
 label variance by twice the sum of the individual conditional
 variances. There is no label cost if $r=0$.
 
-Tensorize over blocks and over the two independent choices
-within each block. Under the uniform word law, every
+Apply the independent-coordinate variance inequality first to
+the blocks and then to the two independent choices within each block. Under the uniform distribution on words, every
 adjacent swap cost above is bounded by four times the mean
 conditional variance in a containing four-slot window.
 Indeed it is an involution preserving that product class.

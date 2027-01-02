@@ -1,44 +1,30 @@
 \subsection{One fresh update after a fixed program}
 \label{subsec:sr-drift}
 
-Suppose a walk reaches a huge number of distinct descriptions
-of the same circuit. Could the first move still leave a
-detectable trace? In a simple model one can draw $q$ fair bits
+The preceding comparison leaves the worst-case hardness premise
+open. We now ask how far the dynamics of the walk itself can take
+us. Suppose it reaches many distinct descriptions of the same
+circuit. Could the first move still leave a
+detectable trace? In a simple model one can sample $q$ fair bits
 and append their parity plus a private bit modulo two. Each
 outcome has probability $2^{-q}$ in its own distribution,
 but the parity of the displayed string gives the private bit
 exactly. Our question is what excludes such a division of
 the likely outcomes of the physical walk.
 
-There are three ways to read the next results.
-\begin{itemize}
-\item For a sufficient computational hypothesis, start with
-D$_9$ below. It asks about one random step after specified
-programs. Section~\ref{subsec:sr-source} describes a sufficient
-reduction from an independent source and the missing construction.
-\item For an equivalent hypothesis, go to
-Theorem~\ref{thm:sr-location}. The observer sees the endpoints
-of an ordinary trajectory and predicts one fixed bit of the
-first location. Theorem~\ref{thm:sr-location-records} reduces
-what the observer sees at both ends.
-Corollary~\ref{cor:sr-whole-starts} allows almost a full
-list of linear combinations of proposed starts to be revealed
-alongside those complete endpoints. For a question that
-discards chronological order, Theorem~\ref{thm:sr-residue}
-needs just one count modulo $n^2$.
-\item For unconditional results at the original parameters,
-Theorems~\ref{thm:sr-targets} and~\ref{thm:sr-projected}
-control the sets where a decision can change.
-Sections~\ref{subsec:sr-extract}--\ref{subsec:sr-parity}
-identify specific jointly fresh bits.
-\end{itemize}
-The conclusions about every efficient decision at the compact
-length remain conditional. Section~\ref{subsec:sr-all-tests}
-gives an all-test result in a different length regime.
+To isolate the difficulty, fix a program of rewrites and measure
+how much one additional random update changes the expected answer
+of a test. We call this change its \emph{drift}. The conjecture
+D$_9$ below compares two quantities. If two programs produce very
+different mean answers, then after some program of comparable length
+one fresh update should produce a measurable drift. We prove that
+this comparison suffices for B. The converse remains open.
 
 Return to the exact iid positive-Toffoli experiment~\eqref{eq:sr-b}.
 Write $w=M-3$, $R=w^{-1}\sum_{i=1}^w R_i$ and $K=K_M=(\mathrm{Id}+R)/2$.
-Kernels on scores act on the second word. Let $\mathrm B(t)$ mean
+A \emph{score} $F(x,y)$ is a number assigned to a pair of words.
+Kernels act only on the second argument. For example,
+$(KF)(x,y)=\mathbb E_{Y\sim K(y)}F(x,Y)$. Let $\mathrm B(t)$ mean
 Assumption~\ref{ass:sr-b} with exactly $t$ ordinary attempts after
 the initial choice, so $\mathrm B(T)$ is the original assumption.
 Here is a sufficient condition with no long random trajectory
@@ -47,8 +33,8 @@ in its definition.
 An instruction chooses a fixed start and a fixed permutation within
 each four-letter product class there. It reads no exterior.
 A program $P$ fixes a list of instructions before $X$ is sampled.
-It is invertible, preserves the iid law, and stays within the
-physical rewrite component. A compulsory redraw is a mixture
+It is invertible, preserves the iid distribution, and stays within the
+physical rewrite component. A compulsory resampling step is a mixture
 of such instructions, for example uniform cyclic shifts of the
 ordered classes. Ordinary attempts also allow an identity
 instruction. Both tables and their inverses have polynomial
@@ -63,10 +49,27 @@ Boolean test on the two complete words. Define
  A_s(F)&=\max_{|P|,|Q|\le s}|u_F(P)-u_F(Q)|,&
  D_s(F)&=\max_{|P|\le s}|u_F(P)-v_F(P)|.
 \end{align*}
+Here $|P|$ counts instructions. The quantity $A_s$ is the largest
+difference in mean score between two programs of length at most
+$s$. The \emph{drift} compares a program with itself followed by
+one fresh update. We take the absolute value \emph{after} averaging
+over the initial word and update. Changes of opposite signs can
+therefore cancel. For example, suppose the fresh update raises
+the expected score by $1/4$ on half the starts and lowers it
+by $1/4$ on the others. That program has zero drift even though
+the update affects every start. The largest absolute drift over
+programs is $D_s$.
 The fresh compulsory update in $v_F$ has an unreported uniform
 start. The fixed programs can be different in the two maxima.
 A test need not be given their descriptions. There is no search
 requirement on the maximizing programs.
+
+Here is how to read the next conjecture. Suppose the largest
+gap between two programs of length at most $s$ is $1/10$.
+Then for large enough $n$ some program of length at most $s+n^9$
+must have absolute drift at least $1/(20n^9)$. It need not be
+either of the original programs. The subscript 9 records the
+exponent in both the loss and the extra instruction allowance.
 
 \begin{conjecture}[D$_9$, one-step drift]\label{conj:sr-drift}
 There is a common $\alpha>0$ such that at every polynomial size
@@ -99,7 +102,7 @@ $b=\lceil n^a\rceil$ for fixed $8\le a<10$, and use
 $0<\gamma<\min\{\alpha,10-a,1\}$.
 \end{theorem}
 
-\paragraph{The converse comparison.}
+\paragraph{From earlier hiding to small variation between programs.}
 Write $\beta_t$ for the largest gap at time $t$ with the polynomial
 size overhead of the following reductions. For all polynomial $s,t$,
 \begin{equation}\label{eq:sr-drift-telescope}
@@ -112,7 +115,7 @@ size overhead of the following reductions. For all polynomial $s,t$,
 Indeed, telescope ordinary steps using the mixture of fixed
 programs and $\mathrm{Id}-K=(\mathrm{Id}-R)/2$.
 To compare a prefix $P$ to that prefix followed by an instruction
-$S$ at $i$, start from an iid word $Z$ and draw $Y$ from $K^t(Z)$.
+$S$ at $i$, start from an iid word $Z$ and sample $Y$ from $K^t(Z)$.
 Evaluate $F(P^{-1}Z,Y)$ or $F(P^{-1}S^{-1}Z,Y)$.
 After a compulsory initial refill at $i$ these expectations agree
 by changing variables within the class. Each comparison to that
@@ -129,12 +132,19 @@ using $F$. Its fresh drift is twice the difference between the
 responses at times $t$ and $t+1$. The next lemma makes this
 difference small compared with the range of responses slightly
 earlier. Iterating then leaves a stretched-exponentially small
-range. The use of complex time in the proof leaves the implemented
-walk at integer times throughout.
+range.
+
+Here $h$ is the spacing between the times we use for comparison.
+Increasing $h$ reduces the factor in front of the earlier range,
+but also forces us to look further back, to time $t-mh$.
+The proof extends a function of time to complex arguments to
+estimate this tradeoff. The walk itself runs for an integer
+number of attempts throughout. Section~\ref{subsec:sr-square}
+uses real averages with a different premise involving two trials.
 
 
 \begin{lemma}[Smoothing at integer times]\label{lem:sr-smoothing}
-Let $N=d^M$, $p=\lceil16\ln(2N)\rceil$,
+In this lemma $N=d^M$ counts gate lists. Let $p=\lceil16\ln(2N)\rceil$,
 $W=t/(8\sqrt p)$ and suppose $t/p^2\to\infty$.
 For integers $m,h\ge2$ with $mh\le W/4$ and $h\ge4(1+\ln m)$,
 eventually
@@ -144,31 +154,69 @@ eventually
 \end{equation}
 \end{lemma}
 \begin{proof}
-We first prove $\|K^z\|_{\infty\to\infty}\le4$ on $|z-t|\le W$.
-The kernel is a symmetric positive semidefinite stochastic matrix.
+We want to estimate the difference between $t$ and $t+1$ using
+values spaced $h$ steps apart. A low-degree polynomial has exactly
+this property by interpolation. We will approximate the mean score
+by such a polynomial near $t$. To bound the error we first control
+its power series.
+
+\emph{A coefficient bound.} If $f(z+v)=\sum_{j\ge0}a_jv^j$
+converges absolutely on $|v|=r$, then
+\[
+ a_j r^j=\frac1{2\pi}\int_0^{2\pi} f(z+r e^{i\theta})e^{-ij\theta}\,d\theta.
+\]
+Indeed every term except $j$ has average zero. Thus
+$\|a_j\|r^j\le\max_{|v|=r}\|f(z+v)\|$. This argument works
+entry by entry for matrices, followed by the triangle inequality
+in any matrix norm. This is the only power-series estimate we need.
+
+\emph{Bounding the matrix on a disk.} We claim
+$\|K^z\|_{\infty\to\infty}\le4$ on $|z-t|\le W$.
+The kernel is symmetric and stochastic. Its eigenvalues lie in
+$[0,1]$ by the half hold, so the matrix is positive semidefinite.
 Take powers of its eigenvalues by real logarithms, using $0^z=0$
-here. Put $H=\mathrm{Id}-K$ and use normalized $\ell_p$.
+here. Thus a positive eigenvalue $a$ contributes $\exp(z\ln a)$,
+an ordinary exponential series. Put $H=\mathrm{Id}-K$ and use
+$\|u\|_p=(N^{-1}\sum_x|u_x|^p)^{1/p}$, with $\|u\|_\infty$
+the largest absolute entry. Write $\|A\|_{p\to p}$ for the largest
+ratio $\|Au\|_p/\|u\|_p$ over nonzero $u$. Our choice of $p$ makes
+the norms comparable since
+$\|u\|_p\le\|u\|_\infty\le N^{1/p}\|u\|_p$.
+
+First replace $K^z$ by the simpler exponential $e^{-zH}$.
+We show that this exponential can only decrease the $p$-norm in
+a suitable range of directions. We call this range a sector
+because it lies between two rays starting at zero.
 The number
 $S=N^{-1}\sum_x |u_x|^{p-2}\overline{u_x}(Hu)_x$
 has nonnegative real part and
 $|\operatorname{Im}S|\le(\sqrt p/2)\operatorname{Re}S$.
-By symmetry it suffices to check this on
-$(x-y)(|x|^{p-2}\bar x-|y|^{p-2}\bar y)$.
+Indeed, writing $(Hu)_a=\sum_b K(a,b)(u_a-u_b)$ and
+averaging with the reversed sum expresses $S$ as a nonnegative
+combination of terms $(x-y)(|x|^{p-2}\bar x-|y|^{p-2}\bar y)$
+with $x=u_a,y=u_b$. It suffices to bound each term separately.
 Integrate the differential of $v\mapsto |v|^{p-2}\bar v$
 along the segment, writing $x-y=(v/|v|)(A+iB)$ at $v\ne0$
 with $A,B$ real. After multiplication the integrand is
 \[
         |v|^{p-2}\big((p-1)A^2+B^2+i(p-2)AB\big),
 \]
-which has the required bound, including by continuity at zero.
-Differentiating $\|\exp(-qzH)u\|_p^p$ for real $q\ge0$
-gives contraction for $|\operatorname{Im}z|\le
-\operatorname{Re}z/\sqrt p$. A further disk of radius $W$
-about any $z$ in the first disk is in that sector. Thus Cauchy's
-estimate gives $\|H^j e^{-zH}\|_{p\to p}\le j! W^{-j}$.
+which gives the claimed inequality by
+$2\sqrt{p-1}|AB|\le(p-1)A^2+B^2$ and continuity at zero.
+For $v(q)=\exp(-qzH)u$ the derivative of $\|v(q)\|_p^p$
+is $-p\operatorname{Re}(zS)$ with $S$ evaluated at $v(q)$.
+When $|\operatorname{Im}z|\le\operatorname{Re}z/\sqrt p$ this
+derivative is nonpositive. Taking $q$ from zero to one proves
+$\|e^{-zH}\|_{p\to p}\le1$ there.
+The disk of radius $W$ about any $z$ in the first disk is contained
+in this range since $2W\sqrt p\le t-2W$.
+The coefficient of $v^j$ in $e^{-(z+v)H}$ is
+$(-H)^j e^{-zH}/j!$. Our coefficient bound therefore gives
+$\|H^j e^{-zH}\|_{p\to p}\le j! W^{-j}$.
 
-For the discrete correction expand
-$B_z(u)=\exp(z(\log(1-u)+u))=\sum_j c_j u^j$ on $|u|<1$.
+\emph{Returning to discrete time.} At an eigenvalue $u$ of $H$
+we want $(1-u)^z$ in place of $e^{-zu}$. Expand their ratio
+$B_z(u)=\exp(z(\ln(1-u)+u))=\sum_j c_j u^j$ on $|u|<1$.
 Here $c_0=1,c_1=0$ and the exponent has modulus at most
 $2t|u|^2$ on $|u|\le1/2$. For $1\le j\le p$ use the circle of
 radius $\sqrt{j/(4t)}$ to get $|c_j|\le(4et/j)^{j/2}$. Hence
@@ -193,21 +241,31 @@ Thus the spectral norm error is at most $e^{-p}$ eventually.
 Passing to the supremum norm costs at most $\sqrt N$.
 This proves the disk bound.
 
-For fixed $P$ apply it to $g(z)=u_{K^z F}(P)$.
-Interpolate $g(t+1)$ at the integer nodes $t+jh$,
-$-m\le j\le m$. With $a'=1/h$ the Lagrange weights sum to
-one and obey
+\emph{Interpolation at integer times.} For fixed $P$ the disk
+bound gives $|g(z)|\le4$ for $g(z)=u_{K^z F}(P)$.
+For every polynomial $Q$ of degree at most $2m$,
+\[
+ Q(t+1)=\sum_{j=-m}^m w_j Q(t+jh),\qquad
+ w_j=\prod_{\substack{-m\le k\le m\\ k\ne j}}\frac{a'-k}{j-k},
+ \qquad a'=1/h .
+\]
+Indeed, replacing $a'$ in the product by $x$ gives a polynomial
+that equals one at $j$ and zero at all the other nodes. The
+resulting sum agrees with $Q(t+hx)$ at $2m+1$ points. Taking
+$Q=1$ shows that the weights sum to one. Separating the positive
+and negative factors gives
 \[
  |w_0|=\prod_{k=1}^m(1-(a')^2/k^2)\le1,\qquad
  |w_j|=|w_0|\frac{a'}{|a'-j|}
         \frac{(m!)^2}{(m+j)!(m-j)!}\le\frac{2}{h|j|}\quad(j\ne0).
 \]
 Their absolute sum is at most two. The Taylor polynomial at $t$
-of degree $2m$ interpolates exactly. Cauchy's estimate bounds
+of degree $2m$ interpolates exactly. Summing the coefficient bound as a geometric
+series with ratio at most $1/4$ bounds
 its error at all these arguments by
 $4\cdot4^{-(2m+1)}/(1-1/4)$. Subtract $g(t)$ inside the weighted
 sum. For every integer node the difference from $g(t)$ is at
-most $A_{s+2mh}(K^{t-mh}F)$ for $|P|\le s$: run the first
+most $A_{s+2mh}(K^{t-mh}F)$ for $|P|\le s$. Run the first
 $mh+jh$ or $mh$ steps as mixtures of programs and retain the
 same last $t-mh$ attempts in the test. Summing and doubling for
 the compulsory drift gives~\eqref{eq:sr-smoothing}.
@@ -250,7 +308,7 @@ is included by outputting $1$ on acceptance and a fair sign otherwise.
 
 \begin{conjecture}[Rotated drift at $b$]\label{conj:sr-rot}
 With the uniform quantifiers of Conjecture~\ref{conj:sr-drift},
-for every $(T+1)$st root of unity $z$,
+for every $(T+1)$st root of unity $z$ (that is, $z^{T+1}=1$),
 \begin{equation}\label{eq:sr-rot}
     A_s(F)\le b\, A_{s+b}\big((\mathrm{Id}-zK)F\big)+2^{-n^\alpha}.
 \end{equation}
@@ -291,7 +349,7 @@ $1\le r\le k$, $0\le l\le T$,
  \qquad    \xi=2\cdot2^{-n^\alpha}+O((1+b)2^{-n^2}).
 \]
 Indeed $H_zG/2$ can be implemented to uniform error $2^{-n^2}$
-in polynomial size. Draw $r$ independent waits uniform in
+in polynomial size. Sample $r$ waiting times independently and uniformly from
 $\{0,\ldots,h-1\}$, run $l$ plus their sum in attempts and multiply
 the output by half the corresponding power of $z$. Its absolute
 coordinate sum is at most one, so randomize among the signed
@@ -303,12 +361,14 @@ $A_1(H_z^k K^lF)\le 2^{1-k}+2\xi$ since
 $1+k(b+h)\le2T$ eventually.
 
 Let $p_j$ be the mass function of the sum of the $k$ waits
-and choose a largest atom $p_m\ge1/(T+1)$. Taking $l=T-m$,
+and choose a most likely sum $m$ with $p_m\ge1/(T+1)$. Taking $l=T-m$,
 orthogonality of the roots of unity gives exactly
 \[
         \mathbb E_z z^{-m}H_z^k K^{T-m} F=p_m K^TF .
 \]
-There is no aliasing since every sum lies in $[0,T]$.
+Indeed the average of $z^{j-m}$ is zero for $0\le j\le T$ with
+$j\ne m$, by the finite geometric sum. At $j=m$ it is one.
+Every possible sum of waits lies in this interval.
 Take diameters, divide by $p_m$ and use the fixed mark comparison.
 This proves B for $0<\gamma<\min\{\alpha,12-a,1\}$.
 \end{proof}
@@ -323,9 +383,12 @@ alphabet, as well as Theorem~\ref{thm:sr-boolean}.
 \subsection{A real one-step condition using two independent trials}
 \label{subsec:sr-square}
 
-The rotations can also be eliminated from the hypothesis and
-proof. A useful quantity is the change in a \emph{squared}
-response gap. Choose a polynomial-size randomized Boolean test
+A second way to prevent cancellation uses two runs of a real
+test. If the sign of a gap depends on a public choice $c$,
+averaging over $c$ can give zero. Squaring the gap first gives
+both signs the same weight. To realize
+the square we repeat the trial with the same $c$ and fresh
+private randomness. Choose a polynomial-size randomized Boolean test
 with a public index $c$, sampled independently by a polynomial-size
 circuit. Write $F_c$ for its acceptance probability, averaging
 private coins only. The programs are fixed before sampling $c$.
@@ -335,7 +398,7 @@ Define
   m_F^+(P,Q)=m_{KF}(P,Q).
 \]
 These are expectations in a two-trial experiment. In each trial
-draw a fresh iid word and choose $P$ or $Q$ by a fair sign
+sample a fresh iid word and choose $P$ or $Q$ by a fair sign
 $\sigma\in\{1,-1\}$. Multiply the acceptance bit by $\sigma$.
 Four times the mean product of the two signed bits with the
 same $c$ is $m_F$. For $m_F^+$ make one independent ordinary
@@ -364,15 +427,22 @@ holds whenever $T/b$ grows at least as a positive power of $n$.
 For the first implication telescope $m_{K^jF}(P,Q)$ from $j=0$
 to $b$. At time $b$ the prefix bound~\eqref{eq:sr-drift-telescope}
 for each index gives at most $(4sw\beta_b)^2$.
-For an earlier $j$ consider the two laws of programs obtained
+For an earlier $j$ consider the two distributions of programs obtained
 by appending $j$ ordinary attempts to $P,Q$, respectively.
 Represent a program $A$ by the vector $(u_{F_c}(A))_c$ with
 the probability weights of $c$. The squared distance of the
 two mean vectors is the mean cross squared distance minus half
-each of the two mean within-law squared distances, using fresh
-independent copies. This follows by expanding the squares.
+each of the two mean within-distribution squared distances, using fresh
+independent copies. Explicitly, for two independent vectors $X,Y$ and independent
+copies $X',Y'$,
+\[
+ \|\mathbb EX-\mathbb EY\|^2
+  =\mathbb E\|X-Y\|^2
+   -\tfrac12\mathbb E\|X-X'\|^2-\tfrac12\mathbb E\|Y-Y'\|^2.
+\]
+Expand both sides and use independence in the cross terms.
 The same formula holds after applying $K$ to the scores,
-using the same laws of programs. Subtracting costs at most
+using the same distributions of programs. Subtracting costs at most
 twice the maximum on the right of~\eqref{eq:sr-square}
 per step, proving the first implication.
 
@@ -401,7 +471,7 @@ and use convexity of the squared norm. Thus
 All waits and attempts have polynomial-size implementations
 at the stated precision by the surplus-bit argument.
 Iterate at $s=1$, since $1+k(b+h)\le2T$ eventually.
-Choose a largest atom $m$ of $S_k$ and put $l=T-m$.
+Choose a most likely value $m$ of $S_k$ and put $l=T-m$.
 Then $d(T)\le(T+1)B_k(1)$ for every one-instruction comparison.
 Taking square roots and averaging the mark proves B.
 \end{proof}

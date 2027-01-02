@@ -1,66 +1,218 @@
-\section{Preliminaries and Models}\label{sec:models}
+\section{Preliminaries and models}\label{sec:models}
 
 \subsection{Words, endpoints, and the target distribution}
 
-For an integer $k\ge1$, write $[k]=\{1,\ldots,k\}$, and set $[0]=\varnothing$.
-Let $S_N$ be the symmetric group on $[N]$, with $N\ge2$.
-Let $T_N$ be its set of transpositions and put $d_N=|T_N|=\binom N2$.
-A length-$m$ word is $w=(t_1,\ldots,t_m)\in T_N^m$.
-Its evaluation is
+Take $a=(1\,2)$ and $b=(2\,3)$ as in the introduction.
+The word $(a,a,b,b)$ illustrates the two walks we study. Reading the gates in order
+traces a path from the identity permutation back to itself.
+Replacing the last pair by $(a,a)$ changes one segment of
+the path. The first walk visits permutations and the second
+visits words. We begin with the first, whose paths are the
+objects we want to sample.
+
+Write $[k]=\{1,\ldots,k\}$ for $k\ge1$ and $[0]=\varnothing$.
+The permutations of $[N]$ under composition form the
+\emph{symmetric group} $S_N$, where $N\ge2$.
+A \emph{transposition} $(i\,j)$ exchanges $i$ and $j$ and fixes
+the other labels. Let $T_N$ be the set of transpositions and
+$d_N=|T_N|=\binom N2$. A \emph{word} $w=(t_1,\ldots,t_m)\in T_N^m$
+has $m$ positions or \emph{slots}, each containing a \emph{letter}
+or \emph{gate}. Its product is
 \[
  \operatorname{eval}(w)=t_1\cdots t_m,
  \qquad(\alpha\beta)(x)=\alpha(\beta(x)).
 \]
-The rightmost factor acts first. Successive right multiplication gives the
-prefix states $\id,t_1,t_1t_2,\ldots,t_1\cdots t_m$.
-The empty word evaluates to $\id$.
+The rightmost factor acts first on an input. To trace the
+path of the word, we multiply on the right, recording the
+product of each successive prefix,
+\[
+             \id,\quad t_1,\quad t_1t_2,\quad\ldots,\quad t_1\cdots t_m.
+\]
+The empty prefix has product $\id$. For example, the path
+for $(a,b)$ ends at $(1\,2)(2\,3)$, which sends $1$ to $2$,
+$2$ to $3$ and $3$ to $1$. We write this cycle as $(1\,2\,3)$.
+A fixed point is a cycle of length one. The list of cycle
+lengths, ignoring order, is the \emph{cycle type}.
 
-A \emph{fiber} is the set of words with a specified endpoint.
-For $g\in S_N$, define
+Fix the last vertex of the path, its \emph{endpoint} $g$.
+The set of words of length $m$ with this endpoint is the
+\emph{fiber}
 \[
  \Omega_g(N,m)=\{w\in T_N^m:\operatorname{eval}(w)=g\}.
 \]
-The identity fiber is $\Omega(N,m)=\Omega_{\id}(N,m)$.
-Its uniform distribution is $\pi_{N,m}$; the uniform distribution on a nonempty endpoint fiber
-is also denoted by $\pi_{m,g}$ when $N$ is fixed.
-The target of the direct sampler and the identity-word chains is
-$\pi_{N,m}$. A different target is stated explicitly when used.
+Each word in the fiber is a \emph{factorization} of $g$.
+We call $m$ \emph{feasible} for $g$ if the fiber is nonempty,
+and write $\pi_{m,g}$ for its uniform distribution when $N$ is
+understood. For the identity we abbreviate the set and
+distribution to $\Omega(N,m)=\Omega_{\id}(N,m)$ and $\pi_{N,m}$.
 
-The Cayley graph has vertex set $S_N$ and edges $g\leftrightarrow gt$ for
-$t\in T_N$. An identity word is a closed walk of length $m$ from $\id$.
-More generally, an \emph{endpoint-conditioned bridge} is a walk conditioned
-on its final group element. Uniform independent gates, conditioned on their
-product, give the uniform word distribution on the corresponding fiber.
+Independent uniform gates give every word probability $d_N^{-m}$.
+Conditioning on the endpoint therefore gives each word in the fiber
+probability $1/|\Omega_g(N,m)|$, exactly what we require of an
+\emph{exact uniform sampler}. The underlying graph, with edges
+from $p$ to $pt$ for $p\in S_N$ and $t\in T_N$, is the
+\emph{Cayley graph}. A random walk conditioned on its endpoint
+is a \emph{bridge}. Even when we allow an approximation to its
+distribution, every output must have the prescribed length and
+endpoint.
 
-The sign $\operatorname{sgn}(g)$ is $+1$ for an even permutation and $-1$
-for an odd permutation. Let $c(g)$ count all cycles, including fixed points.
-The fiber is nonempty exactly when
-$\operatorname{sgn}(g)=(-1)^m$ and $m\ge N-c(g)$.
-For identity words, odd $m$ is impossible. The $m=0$ fiber is a singleton.
-At $m=2$, it consists of the words $(t,t)$.
-For $N=2$, every feasible fiber is a singleton.
+\paragraph{Feasible lengths.}
+Consider the same endpoint $g=(1\,2\,3)$ on four labels.
+Counting the fixed point $4$, we have gone from four cycles
+at the identity to two at $g$. The word $(a,b)$ does this in
+two steps. It first joins the singleton cycles of 1 and 2,
+then joins the resulting cycle to 3.
 
-\paragraph{Input size.}
-In Parts I--II, permutations are explicitly represented and a transposition
-uses $O(\log N)$ bits. A polynomial bound means polynomial in $N$ and $m$,
-and in $\log(1/\epsilon)$ when an accuracy $\epsilon$ is an input.
-In Part III, gates act on $n$ bits and have compact descriptions.
-There $N=2^n$, and cryptographic efficiency is polynomial in $n$ and the
-description length. The two guarantees are not interchangeable.
-Logarithms in Parts I--II are natural unless a base is displayed.
-Part III specifies base-two logarithms for encoding lengths.
+In general, right multiplication by $(i\,j)$ exchanges the
+images of $i$ and $j$. This joins two cycles if the labels lie
+on different cycles and splits one cycle in two otherwise.
+Write $c(g)$ for the number of cycles, including fixed points.
+If $h$ steps split cycles, $N-c(g)+h$ steps must join them,
+giving $m=N-c(g)+2h$. Conversely, split cycles of $g$ until
+only singletons remain. Reversing the resulting list gives a
+word of length $N-c(g)$, to which we may append $h$ equal pairs.
+Thus every integer $h\ge0$ gives a feasible length.
 
-\subsection{Markov-chain notation}
+We call $g$ even or odd according to the parity of $N-c(g)$.
+Its \emph{sign} is $\operatorname{sgn}(g)=(-1)^{N-c(g)}$, so
+feasibility requires $\operatorname{sgn}(g)=(-1)^m$. For $\id$
+only even lengths occur. At $m=0$ we have just the empty word,
+and at $m=2$ precisely the pairs $(t,t)$. When $N=2$ every
+feasible fiber is a singleton.
 
-Let $K$ be a Markov kernel on a finite set $\Omega$. Its entry $K(x,y)$ is
-the probability of moving from state $x$ to state $y$ in one step.
-Thus $K(x,y)\ge0$ and $\sum_y K(x,y)=1$.
+\paragraph{Sampling at the minimum length.}
+At $h=0$ no cycle ever splits, so every gate acts within a
+final cycle of $g$. In the four-label example we must leave
+label 4 untouched. The three shortest words are $(a,b)$,
+$(b,c)$ and $(c,a)$, each with probability $1/3$.
+
+In general we can choose a shortest word for every cycle
+independently. For a cycle on $k\ge2$ labels, Goulden and
+Yong~\cite[Theorem~1.1 and Section~3]{GY2002} give a bijection
+between its words of length $k-1$ and labeled trees on those
+labels. A uniform tree therefore gives a uniform word. A fixed
+point contributes the empty word. We then interleave the words
+uniformly, preserving their individual orders. Every tuple of
+cycle words has the same number of interleavings because the
+lengths are fixed. Every shortest word determines both the tuple
+and its interleaving, so the resulting sample is uniform.
+
+At $h=1$ the word $(a,b,(1\,4),(1\,4))$ still computes $g$.
+Now the fixed point participates in two gates. Sampling each
+final cycle on its own would give this word probability zero.
+
+\paragraph{Sampling by counting completions.}
+With extra gates the decomposition by final cycles can fail. We can still build a word one gate at a time if we can
+count the ways to finish it~\cite[Section~3]{JVV1986}.
+Suppose the current prefix has product $p$, with $r$ positions
+left. Choosing $t$ next leaves $|\Omega_{t p^{-1}g}(N,r-1)|$
+completions, since $(pt)^{-1}g=t p^{-1}g$.
+Sample $t$ in proportion to this count and repeat. The successive
+ratios telescope to $1/|\Omega_g(N,m)|$.
+
+To sample with integer weights $c_j$, divide $[0,M)$ into
+intervals of lengths $c_j$, where $M=\sum_j c_j>0$. A uniform
+integer from $0$ to $M-1$ selects $j$ with probability $c_j/M$.
+For $M>1$ we read $\lceil\log_2 M\rceil$ fair bits and retry
+if the value is at least $M$, taking fewer than two trials
+on average. For $M=1$ the integer is zero. When $M$ is a power
+of two, the probabilities are \emph{dyadic} and a fixed number
+of bits suffices.
+
+\paragraph{Input size and running time.}
+An arbitrary $g$ can be given by a table of $N$ images.
+For $\id$ we need only $N,m$ in binary, and each output gate
+takes $O(\log N)$ bits. A bound polynomial in $m,1+\log N$
+can therefore avoid even listing the $N$ labels.
+Unless stated otherwise, polynomial time in
+Parts~\ref{part:sampling}--\ref{part:codes} means polynomial in
+$N,m$ and, for an accuracy input $\epsilon$, in $\log(1/\epsilon)$.
+Part~\ref{part:hiding} requires time polynomial in the number $n$
+of bits and the circuit description length. There $N=2^n$,
+so even writing the table can be too expensive.
+Expected time averages over the algorithm's random choices on a
+given input. A worst-case bound covers every sequence of choices.
+
+\paragraph{Asymptotic notation.}
+For positive $f,g$, the notation $f=O(g)$ means that $f/g$
+is eventually bounded above by a constant. We write $f=\Omega(g)$
+when this ratio is eventually bounded below by a positive constant,
+and $f=\Theta(g)$ when both bounds hold. We write $f=o(g)$ if the
+ratio tends to zero and $f=\omega(g)$ if it tends to infinity.
+Thus $f=(1+o(1))g$ says that $f/g$ tends to one. For example,
+$2N$ and $N+\sqrt N$ are both $\Theta(N)$, but only the second
+is $(1+o(1))N$.
+
+Logarithms in Parts~\ref{part:sampling}--\ref{part:codes} are natural unless
+a base is displayed.
+Part~\ref{part:hiding} specifies base-two logarithms for encoding lengths.
+
+\paragraph{Estimating large counts.}
+For integers $q\ge1$, bounding $\sum_{i=1}^q\log i$ below by
+$\int_1^q\log x\,dx$ gives $q!\ge(q/e)^q$. A sharper estimate
+is Stirling's formula $\log(q!)=(q+\tfrac12)\log q-q+O(1)$.
+Replace $\log x$ on each $[i,i+1]$ by the line through its
+endpoint values. The slopes differ by at most $1/i-1/(i+1)$,
+so the error in area is at most this much. The errors sum
+to at most one, and the areas under the lines sum to
+$\log(q!)-\frac12\log q$, giving the formula.
+
+\paragraph{Probability conventions.}
+We write $X\sim\mu$ when the random variable $X$ has probability
+distribution $\mu$. We abbreviate \emph{independent and identically
+distributed} as iid.
+A probability depending on an integer parameter $s$ is
+\emph{negligible} if it is $o(s^{-a})$ for every fixed $a>0$.
+A bound $e^{-\Omega(s^\alpha)}$ for some fixed $0<\alpha<1$ is
+called stretched exponential here. We specify which parameter grows.
+
+We write $\mathbf1\{E\}$ or $\mathbf1_E$ for the indicator of
+an event $E$. The sum of the indicators counts each outcome
+in their union at least once, so the probability of the union
+is at most the sum of the probabilities (the \emph{union bound}).
+
+We use three bounds on averages.
+For $X\ge0$ and $a>0$,
+$\Pr[X\ge a]\le\mathbb EX/a$ since $X\ge a\mathbf1\{X\ge a\}$
+(Markov's inequality). Applying this to $(X-\mathbb EX)^2$
+gives $\Pr[|X-\mathbb EX|\ge a]\le\operatorname{Var}(X)/a^2$
+(Chebyshev's inequality). For a convex function $\phi$,
+$\phi(\mathbb EX)\le\mathbb E\phi(X)$ (Jensen's inequality).
+For finite averages this follows by combining two terms at a time
+and using the definition of convexity. A frequent example is
+$(\mathbb EX)^2\le\mathbb E X^2$. All these inequalities hold
+after conditioning on what we have already observed.
+
+\subsection{From local rewrites to mixing time}\label{subsec:kernel-basics}
+
+We now fix the length and endpoint and let the word itself
+change. In the \emph{pair walk} we hold with probability $1/2$.
+Otherwise we choose a uniform adjacent pair and replace it by
+a uniform pair with the same product. On the three two-gate
+identity words of Section~\ref{subsec:intro-related}, we can
+stay at the same word either by holding or by resampling the
+old pair. This has probability $1/2+(1/2)(1/3)=2/3$, leaving
+probability $1/6$ for each other word.
+
+Listing these probabilities for every starting word gives
+the \emph{Markov kernel} $K$. In general, on a finite state
+space $\Omega$, $K(x,y)$ is the probability of moving from
+$x$ to $y$ in one step. Thus $K(x,y)\ge0$ and $\sum_y K(x,y)=1$.
+A \emph{Markov chain} uses this rule at every step, so the
+current state determines the distribution of the next one.
+A \emph{stopping time} is a time at which we can decide to stop
+from the observations so far.
+
 A distribution $\pi$ is \emph{stationary} if
 $\sum_x\pi(x)K(x,y)=\pi(y)$ for every $y$.
 The kernel is \emph{reversible} with respect to $\pi$ if
 $\pi(x)K(x,y)=\pi(y)K(y,x)$ for all $x,y$.
-Write $I(x,y)=\mathbf1\{x=y\}$ for the identity transition matrix, where
-$\mathbf1\{E\}$ is one when the condition $E$ holds and zero otherwise.
+These equations are also called \emph{detailed balance}. Summing
+them over $x$ gives stationarity. Here reversibility concerns the
+distribution of the random process. For a circuit, reversibility means that
+one can undo its action on the input.
+
+Write $I(x,y)=\mathbf1\{x=y\}$ for the identity transition matrix.
 The matrix power $K^t(x,y)$ is the $t$-step transition probability.
 For a real-valued function $f$ on $\Omega$, write
 \[
@@ -71,16 +223,47 @@ For a real-valued function $f$ on $\Omega$, write
 Weighted averages of kernels are entrywise averages of transition
 probabilities. Equivalently, choose a kernel with the specified weight and
 perform one of its updates.
-The kernel $K$ is \emph{half-lazy} if it has the form $(I+K_0)/2$ for a Markov kernel
-$K_0$. Holding means leaving the state unchanged.
+A fair coin can choose between leaving the state unchanged
+(a \emph{hold}) and applying a kernel $K_0$ (an \emph{active
+step}). This gives the \emph{half-lazy} kernel $K=(I+K_0)/2$.
 It is \emph{irreducible} if every state can reach every other by transitions
 of positive probability.
 
-For distributions $\mu,\nu$ on $\Omega$, their total-variation distance is
+To quantify how much the starting word still matters after
+$t$ steps, we compare $K^t(x,\cdot)$ with $\pi$. For any two
+distributions $\mu,\nu$ on $\Omega$ their \emph{total variation}
+(TV) distance is
 \[
  d_{\TV}(\mu,\nu)=\|\mu-\nu\|_{\TV}
  =\frac12\sum_{x\in\Omega}|\mu(x)-\nu(x)|.
 \]
+This equals $\max_A|\mu(A)-\nu(A)|$. Indeed, collecting all positive
+differences gives half the sum of absolute differences. Thus the
+distance is the largest possible gap between acceptance probabilities
+of a binary test. The same bound holds for randomized tests by
+averaging over their coins. Applying the same randomized algorithm
+to both inputs cannot increase the distance, since any test of its
+output is a randomized test of its input.
+
+\begin{samepage}
+In the copy and resample experiment of
+Section~\ref{subsec:intro-related}, index each word by the gate
+$a,b,c$ it repeats. The rows give the original word, the
+columns the final word, and the entries their joint probabilities.
+\[
+  \text{copy}\quad\frac13
+  \begin{pmatrix}1&0&0\\0&1&0\\0&0&1\end{pmatrix}
+  \qquad\qquad
+  \text{fresh}\quad\frac19
+  \begin{pmatrix}1&1&1\\1&1&1\\1&1&1\end{pmatrix}.
+\]
+\end{samepage}
+Both tables have the same column sums. The diagonal has total mass $1$
+in one and $1/3$ in the other. It contains all the positive
+differences, so the equality test attains the full distance $2/3$.
+With equal prior probabilities, the best success probability is
+therefore $(1+2/3)/2=5/6$.
+
 For $0<\epsilon<1$, the worst-case mixing time is
 \[
  t_{\rm mix}(K,\epsilon)=
@@ -90,29 +273,101 @@ If the defining set is empty, the mixing time is $+\infty$.
 We omit $K$ when it is clear. The notation $\tau_{\rm mix}$ has the same
 meaning. Time counts individual updates of the specified kernel.
 
-For reversible $K$, define its Dirichlet form and spectral gap by
+\paragraph{Comparing distributions.}
+Two ways of bounding this distance recur in the proofs.
+One controls how much any event can grow in probability.
+For finite distributions, the \emph{density} of $\mu$ relative to
+$\nu$ is the ratio $\mu(x)/\nu(x)$ where $\nu(x)>0$, assuming
+$\mu$ gives zero probability elsewhere. If the ratio is at most $C$,
+the expectation of any nonnegative function under $\mu$ is at most
+$C$ times its expectation under $\nu$. We will often bound how much
+conditioning on a successful random choice increases such a density.
+
+The states $x$ with $\mu(x)>0$ form the \emph{support} of $\mu$.
+Sometimes we retain only the outcomes of a successful trial and
+leave their probabilities unchanged. The resulting weights sum
+to the chance of success. Any such nonnegative weights of total
+mass at most one form a \emph{subprobability measure}.
+Conditioning on success divides these weights by their sum.
+
+The other method samples $(X,Y)$ jointly. The distributions of $X$ and
+$Y$ separately are the \emph{marginals}. If we prescribe these
+distributions as $\mu$ and $\nu$, any joint distribution with
+these marginals is a \emph{coupling}. An event can disagree on
+the two samples only when $X\ne Y$, so their distance
+is at most $\Pr[X\ne Y]$. Equality is possible. Assign mass
+$\min(\mu(x),\nu(x))$ to $(x,x)$ for each $x$, then couple the
+remaining masses, which have disjoint supports.
+
+\paragraph{Measuring the change in one step.}
+The number of isolated pairs in Section~\ref{sec:introduction}
+illustrates how to find a slow walk. Look for a statistic that
+varies widely across words but changes little in one step.
+To compare the two scales, sample $X\sim\pi$ and take one step
+to $Y$. Half the mean squared change in a statistic $f$ is
+its \emph{Dirichlet form}. Dividing by the variance removes
+the choice of units. For reversible $K$ with $\pi$ positive
+everywhere, the smallest ratio is the \emph{spectral gap}.
 \[
  \mathcal E_K(f,f)=\frac12\sum_{x,y}\pi(x)K(x,y)(f(x)-f(y))^2,
  \qquad
  \operatorname{gap}(K)=\inf_{\operatorname{Var}_{\pi}f>0}
  \frac{\mathcal E_K(f,f)}{\operatorname{Var}_{\pi}f}.
 \]
-For an irreducible half-lazy kernel with at least two states, this gap is $1-\lambda_2$, where
-$\lambda_2$ is the second-largest eigenvalue.
+We will use finite-dimensional linear algebra on these functions.
+Take the inner product $\langle f,g\rangle_\pi=\mathbb E_\pi[fg]$
+and squared norm $\|f\|_\pi^2=\langle f,f\rangle_\pi$. Functions
+are orthogonal if their inner product is zero. Projecting onto a
+subspace means keeping the part in that space and dropping the
+part orthogonal to it. For example, the projection onto functions
+of a revealed variable is the conditional mean given that variable.
+The difference has mean zero at each revealed value.
+
+Detailed balance gives $\langle Kf,g\rangle_\pi=\langle f,Kg\rangle_\pi$.
+Thus $K$ is symmetric in this inner product. The spectral theorem
+for real symmetric matrices gives an orthonormal basis of
+eigenfunctions $u_i$, with $Ku_i=\lambda_i u_i$. Equivalently,
+use coordinates $\sqrt{\pi(x)}f(x)$ to work in the ordinary
+Euclidean inner product. Take $u_1=1$ and order the eigenvalues
+$1=\lambda_1\ge\lambda_2\ge\cdots$. None can exceed one in
+absolute value because averaging cannot increase a maximum
+absolute value. If $f=\sum_i a_i u_i$, expansion gives
+\[
+  \operatorname{Var}_\pi f=\sum_{i\ge2} a_i^2,\qquad
+  \mathcal E_K(f,f)=\langle f,(I-K)f\rangle_\pi
+     =\sum_{i\ge2}(1-\lambda_i)a_i^2.
+\]
+The ratio is a weighted average, minimized by $u_2$ if there are
+at least two states. Thus the gap is $1-\lambda_2$.
 For a singleton state space, we set the gap to one and mixing time to zero.
 A Poincar\'e inequality with constant $q$ means
 $\operatorname{Var}_{\pi}f\le q\mathcal E_K(f,f)$ for every $f$.
 
-Stationary flow and conductance are
+\paragraph{Leaving a set.}
+A useful statistic is the indicator of a set $A$. It changes
+only when the walk crosses the \emph{cut} between $A$ and $A^c$.
+In stationarity the probability of starting in $A$ and stepping
+into $B$ is the \emph{flow} $Q_K(A,B)$. The \emph{conductance}
+$\Phi(K)$ is the least conditional probability of leaving a set of
+mass at most one half, given that we start in it under stationarity.
 \[
  Q_K(A,B)=\sum_{x\in A,y\in B}\pi(x)K(x,y),\qquad
  \Phi(K)=\min_{0<\pi(A)\le1/2}\frac{Q_K(A,A^c)}{\pi(A)}.
 \]
+For an indicator $f=\mathbf1_A$ the form is exactly
+$Q_K(A,A^c)$, and the variance is $\pi(A)(1-\pi(A))$.
+Thus $\operatorname{gap}(K)\le2\Phi(K)$ by testing an indicator of
+a minimizing set when there are at least two states. The reverse bound in terms of $\Phi(K)^2$ is
+proved in Section~\ref{sec:growing-windows}.
+
 A \emph{restricted chain} on $A$ rejects transitions leaving $A$.
-For a partition $\{A_i\}$, the stationary-flow projection has transition
-probabilities $\bar K(i,j)=Q_K(A_i,A_j)/\pi(A_i)$.
+For a partition into sets $A_i$ of positive mass, start at
+stationarity conditional on $A_i$ and record which set we reach
+after one step. The kernel on indices obtained this way is the
+\emph{stationary-flow projection},
+$\bar K(i,j)=Q_K(A_i,A_j)/\pi(A_i)$.
 The observed block index need not itself be Markov. It is Markov for every
-initial distribution when $K(x,A_j)$ is constant over $x\in A_i$; this property is
+initial distribution when $K(x,A_j)$ is constant over $x\in A_i$. This property is
 called lumpability. A quotient by a symmetry uses this condition.
 
 For a random word $W\sim\pi$ and a set of positions $J$, the notation
@@ -121,9 +376,11 @@ variance of $f(W)$ given all gates outside $J$.
 It measures the remaining variation when those outside gates are fixed.
 
 \paragraph{Heat-bath kernels.}
-The kernel $H_{i,r}$ resamples positions $i,\ldots,i+r-1$ uniformly among
-blocks with the same product and retains all other positions. Windows never
-wrap. If the current block has product $h$, each of its
+A block of $r$ consecutive positions starting at $i$ is a
+\emph{window}. It fits if $1\le i\le m-r+1$. Windows never wrap
+around the ends. The kernel $H_{i,r}$ samples a replacement for
+this window uniformly among blocks with the same product,
+keeping the rest of the word fixed. If the current block has product $h$, each of its
 $|\Omega_h(N,r)|$ possible replacements has probability
 $1/|\Omega_h(N,r)|$.
 Let $\mathcal R_m=\{3,4,5\}\cap[m]$. When this set is nonempty, define
@@ -132,22 +389,143 @@ Let $\mathcal R_m=\{3,4,5\}\cap[m]$. When this set is nonempty, define
  \sum_{r\in\mathcal R_m}\frac1{m-r+1}
  \sum_{i=1}^{m-r+1}H_{i,r}(w,w').
 \]
-Thus a nonholding update chooses uniformly among feasible block lengths.
+The active branch chooses uniformly among feasible block lengths.
+It can still return the old word. Conditional on an actual change,
+the distribution of the chosen length may be different.
 When $\mathcal R_m$ is empty, set $\Klocal=I$.
-At $m=4$, the length-four branch has weight $1/4$; for $m\ge5$, each
+At $m=4$, the length-four branch has weight $1/4$. For $m\ge5$, each
 block length has weight $1/6$.
 The adjacent pair kernel is
 \[
  P_{N,m}(w,w')=\frac12\mathbf1\{w=w'\}
  +\frac1{2(m-1)}\sum_{i=1}^{m-1}H_{i,2}(w,w'),\qquad m\ge2.
 \]
+Thus at $m=2$ the active pair step resamples the entire word, whereas
+$\Klocal$ has no available window and holds with probability one.
 Other block distributions or laziness conventions are stated where used.
 In particular, the supplement retains the normalization of each historical
 finite experiment.
 
-\paragraph{Counting and sampling.}
-A word count is an ordinary nonnegative integer. When an algorithm chooses
-an option with weight $c_j$, its selection probability is
-$c_j/\sum_i c_i$; zero-weight options are omitted.
-The direct-sampling proof defines these counts by sets of words and derives
-their identities by partitioning those sets.
+For a fixed window $J$, a heat-bath step samples two independent
+fillings when viewed at stationarity, conditional on the exterior.
+Their mean squared difference in $f$ is twice the conditional
+variance. Thus its Dirichlet form equals
+$\mathbb E_\pi\operatorname{Var}(f\mid J^c)$. This identity explains
+why enlarging a window can only increase the form for that update.
+
+\subsection{Four estimates used in the proofs}\label{subsec:estimates}
+
+\paragraph{From a gap to a bound on the number of steps.}
+For a reversible half-lazy chain of gap $\gamma>0$ and stationary
+distribution $\pi$ positive everywhere,
+\[
+ d_{\TV}(K^t(x,\cdot),\pi)
+ \le \frac{(1-\gamma)^t}{2\sqrt{\pi(x)}} .
+\]
+To see this, write the density of the current distribution relative
+to $\pi$ as $1+f$. Detailed balance sends $f$ to $Kf$ in one step.
+The mean of $f$ is zero, and initially
+$\mathbb E_\pi f^2=1/\pi(x)-1$. A half hold maps each eigenvalue $\lambda$ of the active
+kernel to $(1+\lambda)/2\in[0,1]$. Thus each step shrinks the square root of the mean square
+by a factor at most $1-\gamma$. Finally,
+$d_{\TV}=\tfrac12\mathbb E_\pi|f|\le\tfrac12\sqrt{\mathbb E_\pi f^2}$.
+For a uniform distribution on words over $d$ letters,
+$\log(1/\pi(x))\le m\log d$. An inverse-polynomial gap therefore
+gives polynomial mixing in the parameters and $\log(1/\epsilon)$.
+
+\paragraph{Comparing long moves with short ones.}
+Suppose we know that a walk making large moves mixes rapidly.
+If each large move can be broken into short ones, can we transfer
+the bound? We need to control both the length of the replacement
+paths and how often they all ask to use the same local
+move~\cite{DSC1993}.
+
+We call the large move an \emph{ideal update} because we count
+it as one step regardless of the cost of generating it. Suppose
+it takes $x$ to $y$. To simulate it in the
+proof, use a path $x=x_0,\ldots,x_\ell=y$ of allowed local moves.
+Write $f(x)-f(y)$ as a sum of $\ell$ differences. Cauchy--Schwarz gives
+\[
+ (f(x)-f(y))^2\le
+ \ell\sum_{j=1}^{\ell}(f(x_{j-1})-f(x_j))^2 .
+\]
+Average over a stationary ideal step and any randomness in the
+path. For each directed local edge, count the expected number of
+times it is used, weighting each use by the path length. If this
+quantity is at most $\rho$ times the stationary flow of that edge,
+then $\mathcal E_{\rm ideal}\le\rho\mathcal E_{\rm local}$.
+The largest such ratio is the \emph{congestion}. When both walks
+are reversible with the same stationary distribution, their gaps satisfy
+$\gamma_{\rm local}\ge\gamma_{\rm ideal}/\rho$ for $\rho>0$.
+In particular, an ideal step that samples a completely independent
+stationary word has form exactly equal to the variance.
+
+\paragraph{Resampling independent choices.}
+For a direct sampler built from independent choices, we can
+bound the variance by resampling one choice at a time.
+Let $X_1,\ldots,X_q$ be independent, let $f$ be a function of them,
+and let $X^{(j)}$ replace $X_j$ by an independent copy. Then
+\[
+ \operatorname{Var} f(X)
+ \le \tfrac12\sum_{j=1}^q \mathbb E(f(X)-f(X^{(j)}))^2
+ =\sum_{j=1}^q \mathbb E\operatorname{Var}(f\mid X_{-j}),
+\]
+where $X_{-j}$ lists all choices except $j$. For a direct proof,
+reveal the choices one at a time. Let $F_j$ be the conditional mean
+of $f$ after $j$ reveals. The increments $F_j-F_{j-1}$ are pairwise
+orthogonal because each averages to zero given the earlier choices.
+Their mean squares therefore sum to $\operatorname{Var} f$. Given
+the first $j-1$ choices, the mean square of the next increment is
+half the mean squared difference between two copies of $F_j$ with
+fresh $j$th choices. Use the same remaining choices in the two
+copies and move the square inside their average to get the upper
+bound. This is the independent-coordinate variance inequality,
+also called the Efron--Stein inequality. The proof uses independence when we share the remaining choices.
+Conditioning on a constraint can destroy that independence.
+
+\paragraph{A tail bound for successive reveals.}
+The same procedure of revealing choices one by one also gives
+a tail bound. Suppose $Z_i$ has mean zero given the first $i-1$ observations,
+is determined by the first $i$, and satisfies $|Z_i|\le c$ for
+some $c>0$. The running sum is a \emph{martingale}, meaning its
+next conditional expectation is its present value. For $t>0$
+and $u>0$,
+\[
+ \Pr\left[\sum_{i=1}^t Z_i\ge u\right]\le e^{-u^2/(2tc^2)}.
+\]
+Indeed convexity bounds $e^{s Z_i}$ by the line through its
+values at $-c,c$. Its conditional mean is at most
+$(e^{sc}+e^{-sc})/2\le e^{s^2c^2/2}$ by the power series, since
+$(2k)!\ge2^kk!$. Repeat from the last observation back to the
+first, then use Markov's inequality on the exponential of the sum
+with $s=u/(tc^2)$. The same proof allows us to set all future
+increments to zero as soon as a specified event occurs.
+
+\paragraph{A worked example with three labels.}
+We can now turn the count from the introduction into a bound
+on the pair walk. At $N=3$ a pair has product $\id$ or one of
+the two three-cycles. Each has three factorizations. For instance,
+\[
+ (1\,2)(2\,3)=(2\,3)(1\,3)=(1\,3)(1\,2).
+\]
+At $m=4$ choose the first two gates arbitrarily. The last two must have
+the inverse product, so there are $3^2\cdot3=27$ identity words.
+
+Any two distinct transpositions on three labels connect all three.
+Thus precisely the three constant words leave a label isolated,
+and $27-3=24$ words are connected. Let $A$ be the event that the
+four gates are identical. Its uniform probability is $3/27=1/9$. Starting in $A$, a pair update
+at \emph{any} position must put back an equal pair. Two of the
+three choices change its label pair, taking us out of $A$.
+Including the half hold, the probability of leaving is
+$\tfrac12\cdot\tfrac23=1/3$. Consequently, for $P=P_{3,4}$,
+\[
+  Q_P(A,A^c)=\tfrac1{27},\qquad
+  \frac{\mathcal E_P(\mathbf1_A,\mathbf1_A)}
+       {\operatorname{Var}_\pi\mathbf1_A}
+   =\frac{1/27}{(1/9)(8/9)}=\frac38 .
+\]
+One test gives an upper bound of $3/8$ on the gap. A lower
+bound needs control of every nonconstant statistic.
+Section~\ref{sec:growing-windows} shows how to pass from bounds
+on all indicators to such a result.

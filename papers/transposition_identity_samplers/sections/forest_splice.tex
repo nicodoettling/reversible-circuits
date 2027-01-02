@@ -1,24 +1,30 @@
 \section{Reconnecting a forest of identity circuits}
 \label{sec:forest-splice}
 
-We give a walk that edits the way closed subcircuits are assembled.
-It has a version on ordinary gate lists and a faster step on stored
-wiring instructions. Neither uses a ranking of words. Throughout
-$\Omega(N,m)$ consists of the ordered transposition words in $S_N$
-of length $m$ with identity product, acting rightmost first. The
-target $\nu$ is uniform on the full fiber. The profile $(q,v)$
-counts isolated doubled edges and used wire names. An isolated
+An integer code makes it inexpensive to change many gates, but the
+effect of a digit on the circuit can be hard to see. We now use
+the component construction directly. We change how closed
+subcircuits are connected, keeping track of the wires and the order
+of their gates. This gives one walk on ordinary lists and another
+with faster steps on stored wiring instructions. Neither requires
+a ranking of words.
+
+The target $\nu$ is uniform on $\Omega(N,m)$. The profile $(q,v)$
+counts isolated doubled edges and used labels. We call the $N$
+labels \emph{wire names} here because the forest describes how
+to connect them. They are the $N$ points being permuted. The bit
+wires of Part~\ref{part:hiding} have a different meaning. An isolated
 doubled edge is a support component on two names with two gates.
 
 \subsection{The same wires and times, connected differently}
 
-Use the following two lists for $N=m=6$:
+For $N=m=6$, consider the lists
 \[
  \text{wire order}\quad 1,2,3,4,5,6,\qquad
  \text{time order}\quad 1,4,2,5,3,6 .
 \]
 First lay down three independent pairs. The first two wire names
-supply the swap at times $1,4$, the next two at $2,5$, the last
+supply the transposition at times $1,4$, the next two at $2,5$, the last
 two at $3,6$. This gives
 \[
              (12)\ (34)\ (56)\ (12)\ (34)\ (56).
@@ -31,7 +37,7 @@ three sets $\{1,4\},\{2,5\},\{3,6\}$. The resulting circuit is
 \[
              (12)\ (23)\ (24)\ (12)\ (34)\ (14).
 \]
-Its first three swaps join the four singleton cycles into a
+Its first three transpositions join the four singleton cycles into a
 four-cycle. The last three split it back to singletons.
 One further change makes wire 3 a child of 2. The circuit becomes
 \[
@@ -39,15 +45,17 @@ One further change makes wire 3 a child of 2. The circuit becomes
 \]
 All three examples are actual outputs of the construction below.
 A tree edge specifies where a new connection is made in the
-construction. It need not appear literally as a swap in the final
+construction. It need not appear literally as a transposition in the final
 list. In particular crossing time pairs cannot in general be filled
-by simply repeating the parent--child swaps.
+by simply repeating the parent--child transpositions.
 
 \begin{theorem}[Two walks using the same forest]
 \label{thm:forest-splice}
-Assume the connected marked-graph correspondence of Section 36.
+Use the marked-graph correspondence of
+Lemma~\ref{lem:label-removal}. We call the stored collection of
+choices for constructing a word the \emph{board}.
 For $N\ge3$, even $m\ge2$ and $0<\epsilon<1/2$ there are two
-half-lazy reversible walks with uniform stationary word law.
+half-lazy reversible walks with uniform stationary word distribution.
 \begin{enumerate}
 \item On ordinary words, expose a random assembly conditional on
       the word, refresh one group of its instructions and read the
@@ -74,14 +82,14 @@ $O(m(m\log N+\log(1/\epsilon)))$ steps by the lazy spectral
 bound. The logarithmic step of the board version applies before
 word readout and is $O(\log N)$ for $m$ polynomial in $N$.
 The board keeps settings for unused branches too, so it takes
-more storage than the single integer of Section 38. A change to a
+more storage than the single integer of Section~\ref{sec:implicit-cursor}. A change to a
 branch can affect many physical gates.
 
 \subsection{The combinatorial objects}
 
 Take an unordered rooted forest on the $N$ named vertices.
 Every edge from a parent to a child receives a nonempty even
-set of slots. These sets partition $[m]$. Give the edge one
+set of slots, called its \emph{packet}. These sets partition $[m]$. Give the edge one
 binary color. At each of its slots choose a tag in the child's
 subtree, possibly the child itself. Add two independently specified
 linear orders on the vertices, each putting parents before children.
@@ -90,9 +98,9 @@ The two orders are distinguished and may coincide.
 \begin{lemma}[Counting the forests]
 \label{lem:two-orders}
 The number of these decorated forests is
-\[
-                  (N!)^2 |\Omega(N,m)| .                     \tag{FS.1}
-\]
+\begin{equation}\label{eq:FS.1}
+                  (N!)^2 |\Omega(N,m)| .
+\end{equation}
 The same identity holds restricted to given sets of component
 labels and slots, with the same factor $(N!)^2$.
 \end{lemma}
@@ -108,18 +116,18 @@ after dividing by $(N!)^2$.
 
 Let $C(n,t)$ denote the number of connected identity circuits on
 all $n$ prescribed names and $t$ slots, with $C(1,0)=1$.
-For the input from Section 36 take $n\ge2$, $t$ feasible and
+For the input from Section~\ref{sec:all-length} take $n\ge2$, $t$ feasible and
 $g=t/2-n+1$. Remove one specified wire. On the other $n-1$
 names consider an identity with tagged holds, each a trivial gate
 marked at one of its names. Each component, including any singleton,
 must have a positive even number of holds. Color each component
 with one bit. If $A(n-1,t)$ counts these colored lower circuits,
 the input is
-\[
-                         A(n-1,t)=nC(n,t).                    \tag{FS.2}
-\]
+\begin{equation}\label{eq:FS.2}
+                         A(n-1,t)=nC(n,t).
+\end{equation}
 More precisely there is a polynomial two-way conversion
-\[
+\begin{equation}\label{eq:FS.3}
  \begin{split}
  &\{\text{colored lower circuits}\}\times
        \{\text{a permutation of }n-1\text{ names}\}
@@ -128,15 +136,16 @@ More precisely there is a polynomial two-way conversion
  \{\text{connected upper circuits}\}\times
        \{\text{a permutation of }n\text{ names}\}
        \times\{0,1\}^{t+g}.
- \end{split}                                                 \tag{FS.3}
-\]
-This is the marked-path conversion of Lemmas 36.2 and 36.3.
+ \end{split}
+\end{equation}
+This is the marked-path conversion of Lemmas~\ref{lem:label-removal}
+and~\ref{lem:positive-transport}.
 It traces cycles of the running permutation as wires of positive
-weight. A swap joins two cycles or splits one. On removing a
+weight. A transposition joins two cycles or splits one. On removing a
 name, a marked connection opens into paths ending at the holds.
 The inverse connects these paths back through the added name.
-The ordering and parity choices in (FS.3) specify the connection.
-The factor $n$ of (FS.2) is essential.
+The ordering and parity choices in \eqref{eq:FS.3} specify the connection.
+The factor $n$ of \eqref{eq:FS.2} is essential.
 
 Now compute the total weight of connected trees by induction.
 A singleton has no slots. Choose one of $n$ roots of a nonsingleton
@@ -148,12 +157,12 @@ remaining sum is $A(n-1,t)$. We obtain $nA(n-1,t)/n^2=C(n,t)$.
 Weights multiply over prescribed components, proving the lemma.
 \end{proof}
 
-This count gives a useful interpretation of the law. Ignoring the
+This count gives a useful interpretation of the distribution. Ignoring the
 two orders, choose each root uniformly in its component, then
 choose the colored collection of children with the weights of
-(FS.2), recursively. Read from the leaves upwards by (FS.3), with
+\eqref{eq:FS.2}, recursively. Read from the leaves upwards by \eqref{eq:FS.3}, with
 fresh fair port choices and sink orders. The resulting word is
-uniform, as we prove next. The orders of (FS.1) are a counting
+uniform, as we prove next. The orders of \eqref{eq:FS.1} are a counting
 device and need not be sampled. They play a different role from
 the wire and time lists of the example.
 
@@ -163,7 +172,7 @@ Use $Q=\min(N,m)$ and a uniform ordered list of $Q$ distinct wire
 names in $[N]$. At most $Q$ are used, since a name used exactly
 once cannot be fixed by the product. Independently shuffle the
 $m$ slots. An elementary interchange switch at stage $i$ of a list
-of length $M$ swaps positions $i$ and $j$, with $j$ uniform in
+of length $M$ exchanges positions $i$ and $j$, with $j$ uniform in
 $[i,M]$, and freezes position $i$. Use independent switches for
 the $Q$ stages of the wire list and all stages of the time list.
 The wire list can be evaluated by storing only positions touched
@@ -173,10 +182,10 @@ by the $Q$ interchanges, even for large $N$.
 Let $U(n,t)$ count ordinary circuits on all $n$ names with no
 unused name and no isolated doubled pair. The first instruction
 selects $(q,v)$ with weights
-\[
+\begin{equation}\label{eq:FS.4}
  \binom Nv\binom v{2q}U(v-2q,m-2q)
-       \prod_{i=0}^{q-1}(2q-2i-1)\binom{m-2i}{2}.             \tag{FS.4}
-\]
+       \prod_{i=0}^{q-1}(2q-2i-1)\binom{m-2i}{2}.
+\end{equation}
 Choose the used names, then the names supporting the pairs,
 then match the least remaining paired name to a partner and
 assign two slots repeatedly. This proves the formula.
@@ -189,8 +198,8 @@ two lists. In particular the first $\min(q,q')$ pairs stay
 exactly where they were.
 
 \paragraph{Dividing a remaining bundle.}
-The remaining $n$ names and $t$ slots are to be split into
-components. For the ordinary top remainder take $X=U$, and
+Call the list of remaining $n$ names and $t$ slots a
+\emph{bundle}. We must split it into components. For the ordinary top remainder take $X=U$, and
 $W(a,k)=C(a,k)$ omitting singletons and $(a,k)=(2,2)$.
 For a lower assembly take $X=A$ and use
 \[
@@ -198,16 +207,15 @@ For a lower assembly take $X=A$ and use
                  2\binom kh a^h C(a,k-h).
 \]
 In each case
-\[
+\begin{equation}\label{eq:FS.5}
  X(n,t)=\sum_{a,k}\binom{n-1}{a-1}\binom tk
             W(a,k)X(n-a,t-k),\qquad X(0,t)={\bf1}_{t=0}.
-                                                               \tag{FS.5}
-\]
+\end{equation}
 This counts the component containing one specified wire.
-Compute from smaller sizes by (FS.2). All numbers have polynomial
+Compute from smaller sizes by \eqref{eq:FS.2}. All numbers have polynomial
 bit lengths. For example $A(n,t)\le2^n(n^2+n)^t$.
 For each nonempty bundle make one local choice $(a,k,h)$ with
-weights given by the summands in (FS.5), expanding the summand
+weights given by the summands in \eqref{eq:FS.5}, expanding the summand
 for $h$ in the lower case. At the top set $h=0$.
 
 Take the first $a$ remaining wires and the first $k$ remaining
@@ -217,33 +225,33 @@ in the group is its root. Recursively use the other $a-1$ wires
 and the other $k-h$ slots for the root's children, in lower mode.
 A singleton requires no children. Repeat on the rest of the
 bundle in its original mode. Inside a component read its assigned
-slots in actual chronological order when applying (FS.3).
+slots in actual chronological order when applying \eqref{eq:FS.3}.
 
 For its connections use an independent uniform sink permutation
 and independent fair bits. At a node with $a$ wires, $u=k-h$
 ordinary slots, and $c$ children, $u+(u/2-a+1)+c$ bits suffice.
 The last $c$ bits of freedom include the colors, and any fixed
-bijection of the bits to the lower decorations in (FS.3) works.
+bijection of the bits to the lower decorations in \eqref{eq:FS.3} works.
 More directly, with $H$ holds in this node's lower circuit, use
-$u-H$ bits at the ordinary swaps, $H$ bits at the holds, $H/2$
+$u-H$ bits at the ordinary transpositions, $H$ bits at the holds, $H/2$
 bits for marked paths and $u/2-a+1-H/2+c$ free parity bits
 for marking the graph. Their total is at most $2m$.
 A random permutation of $Q$ positions restricted to $a-1$
 names supplies the sink order.
 
 \paragraph{Why the lists can be reused.}
-Conditional on the first wire in a remaining list, (FS.5) gives
-exactly the size law for its component. The other names and
+Conditional on the first wire in a remaining list, \eqref{eq:FS.5} gives
+exactly the size distribution for its component. The other names and
 the slots of that component are uniform subsets. Given the
 component sets, the remaining orders within the lists are uniform
 and independent, with the first wire serving as root. Equivalently,
 for a particular unordered assembly, the first component exposed
 is chosen proportionally to its size and its first wire is uniform
-within it. This follows by summing the fixed-first-wire rule
-over a uniform first wire. The \(h\) slots for holds constitute
+within it. To see this, average the rule for a given first wire
+over all choices of that wire. The \(h\) slots for holds constitute
 a uniform subset, and their tags are uniform even conditional on
 the wire order. Conditional on these sets the recursive orders are
-again uniform. Induction and (FS.3) thus give a uniform connected
+again uniform. Induction and \eqref{eq:FS.3} thus give a uniform connected
 word for each prescribed component and root. After forgetting
 the root, the ordered word is uniform on the desired fiber.
 
@@ -262,15 +270,21 @@ with the weights above. Each recursive component consumes its
 first wire, so its address is never used again for another
 component. Each hold consumes a different time-list position.
 Consequently all decisions encountered in a reading have the
-required independent laws even though the contexts are adaptive.
-The number $D$ of settings is $O((m+1)^3)$. Dormant settings are
-individual instructions, with no second completed word.
-Write $F$ for the circuit determined by the settings. We just
-proved $F_*\mu=\nu$.
+required independent distributions even though the contexts are adaptive.
+The number $D$ of settings is $O((m+1)^3)$. A setting that
+the current decoding never reads is left in memory for future
+decodings. Write $F$ for the map from settings to words. We proved
+that sampling settings from $\mu$ and applying $F$ produces a word
+of distribution $\nu$. We write this as $F_*\mu=\nu$.
 
 \paragraph{Opening a given circuit.}
-We need the conditional law $\mu(\,\cdot\mid F=w)$, not merely
-some possible assembly of $w$. The following procedure realizes it.
+Suppose we are given just the first word of the six-wire example.
+We can read off the three pairs, but we cannot tell which pair
+came first in the wire list or in which order its names appeared.
+If we always put the same pair first, an instruction affecting
+that position would favor it. To \emph{open} a word $w$, sample
+one setting of all the instructions from their conditional
+distribution $\mu(\,\cdot\mid F=w)$.
 \begin{enumerate}
 \item Read $(q,v)$ from $w$. Put the isolated pairs in random
       order, giving each pair independent random orders of its
@@ -284,7 +298,7 @@ some possible assembly of $w$. The following procedure realizes it.
       time list. Its sizes specify the division instruction.
 \item At a nonsingleton remove its incoming holds, order the other
       names increasingly with the root placed last, and choose
-      uniformly all the extra data on the upper side of (FS.3).
+      uniformly all the extra data on the upper side of \eqref{eq:FS.3}.
       Apply its inverse. This specifies the tagged children, the
       lower graph choices and the sink order. Continue recursively
       with those children. Place the root first in the wire list
@@ -294,15 +308,15 @@ some possible assembly of $w$. The following procedure realizes it.
       their selected prefixes. For a restricted sink order use
       a uniform extension to the full permutation. Read the tags
       as positions in the recovered child wire lists. Set all
-      unexamined fields independently according to their laws.
+      unexamined fields independently according to their distributions.
 \end{enumerate}
 To verify the conditioning, first fix a root. The upper side of
-(FS.3) was uniform jointly in its word and its extra data.
+\eqref{eq:FS.3} was uniform jointly in its word and its extra data.
 Thus given the word, the extra data are still uniform. The word
-law was the same for every root. Likewise the size-biased order
+distribution was the same for every root. Likewise the size-biased order
 at a known bundle is unchanged by conditioning on the individual
 component words. Given the lower word and its decorations, the
-remaining child preimages have their own conditional laws on
+remaining child preimages have their own conditional distributions on
 disjoint fields. A uniform tag index has probability $1/a$ of
 each prescribed tag for every internal order, so it leaves no
 further bias. These facts give the stated inverse by induction.
@@ -314,10 +328,10 @@ polynomial bit time, using exact finite choices by rejection.
 Hold with probability $1/2$. Otherwise open $w$ conditionally
 and choose one of the following four operations uniformly.
 \begin{enumerate}
-\item Redraw the first division $(q,v)$ according to (FS.4).
-\item Redraw one uniform wire interchange switch among the $Q$.
-\item Redraw one uniform time interchange switch among the $m$.
-\item Choose one address uniformly in $[m]$. Redraw its division
+\item Resample the first division $(q,v)$ according to \eqref{eq:FS.4}.
+\item Resample one uniform wire interchange switch among the $Q$.
+\item Resample one uniform time interchange switch among the $m$.
+\item Choose one address uniformly in $[m]$. Resample its division
       instructions, sink switches and ports, and the tag settings
       with that time-list position. Ignore nonexistent fields.
 \end{enumerate}
@@ -329,10 +343,10 @@ operations partition all the fields into independent groups.
 Let $P$ denote the corresponding half-lazy product heat bath on
 all the settings, and $J$ the word transition. For functions $f,g$
 on words, conditional exposure gives
-\[
+\begin{equation}\label{eq:FS.6}
   \langle f,Jg\rangle_\nu
-       =\langle f\circ F,P(g\circ F)\rangle_\mu.              \tag{FS.6}
-\]
+       =\langle f\circ F,P(g\circ F)\rangle_\mu.
+\end{equation}
 Thus $J$ is reversible. Each group in the partition is refreshed
 with probability at least $1/(8m)$. For independent groups the
 sum of expected conditional variances, each conditioning on all
@@ -341,7 +355,7 @@ groups in turn and sum the variances of successive conditional
 mean differences. For each group, averaging the later groups
 before taking the squared difference can only decrease that
 term by Jensen's inequality. Applying this bound to $f\circ F$
-in (FS.6) proves the stated gap. Only the first operation changes
+in \eqref{eq:FS.6} proves the stated gap. Only the first operation changes
 the profile. Hence from a word in a union $S$ of profiles the
 probability of leaving it is exactly $(1-\nu(S))/8$.
 \end{proof}
@@ -363,8 +377,9 @@ the first division and the local branch sizes.
 \begin{lemma}[Small decks for weighted choices]
 \label{lem:small-decks}
 For $s$ alternatives with positive integer weights $w_i$ and
-$W=\sum_i w_i$, one can use a table with $O(s\log(2W))$ cards
-and a reversible walk on the occupied cards. The stationary
+$W=\sum_i w_i$, one can use a table with $O(s\log(2W))$ cells and a reversible walk on
+the nonblank cells. Here each filled cell, called a \emph{card},
+carries one of the $s$ labels. The stationary
 label probabilities are $w_i/W$. One move uses
 $O(\log(2s)+\log\log(4W))$ bit work including addressing.
 A coupling from all starts coalesces in expected $O(\log(2W))$
@@ -388,7 +403,7 @@ If $d=\sum d_i$, each row has between $d$ and $d+s$ cards,
 where $K/4-s\le d\le K/2$.
 
 Propose one level higher, lower or unchanged with probabilities
-$1/2,1/4,1/4$, clipping at the two ends. Draw a uniform column
+$1/2,1/4,1/4$, clipping at the two ends. Sample a uniform column
 of the proposed row. On a blank stay at the original card.
 Every upward transition has twice the reverse probability and
 same-row transitions are symmetric. This proves reversibility.
@@ -410,15 +425,16 @@ a common accepted column suffices.
 Use a separate card position for each nonconstant weighted
 setting, sharing the static decks for identical menus. Let $B$
 be the largest $b$, bounded as claimed by the counts in
-(FS.4--5). Initialize at any occupied cards and valid switch
+\eqref{eq:FS.4} and \eqref{eq:FS.5}. Initialize at any occupied cards and valid switch
 settings. Hold with probability $1/2$. Otherwise choose uniformly
 among the first division, wire switches, time switches, and
 all other individual settings. Inside a class choose an index
 using the least covering power of two, holding on excess. For
 a weighted setting make one move of Lemma~\ref{lem:small-decks}.
+
 For a uniform setting propose a new value with the least covering
 power of two, again holding on excess. All fields are independent
-under the product stationary law, which reads as $\nu$. One step
+under the product stationary distribution, which reads as $\nu$. One step
 needs a constant number of array accesses and $O(\log(N+m))$
 random and arithmetic bits. All tables have polynomial size.
 The first division is selected with probability $1/8$, giving
@@ -435,8 +451,8 @@ over $D$ fields proves the stated worst-start mixing time.
 \end{proof}
 
 \paragraph{If expected cost per step suffices.}
-One can instead heat-bathe a single board field exactly.
-To draw a stationary card, toss fair coins starting at row $b$,
+One can also resample a single board field from its exact stationary distribution.
+To sample a stationary card, toss fair coins starting at row $b$,
 descending one row per failure until success. Restart if all
 rows fail. On success take a uniform column and restart on a
 blank. In one trial each specified occupied card at height $j$
@@ -446,7 +462,7 @@ most two. Using exact uniform indices within the four classes,
 the first time every field has been selected gives an exact
 uniform word after $O(D\log(D+1))$ expected steps. Indeed the
 selection sequence is independent of the fresh field values.
-This certificate concerns the independent redraw variant, not
+This certificate concerns the independent resampling variant, not
 the bounded-work height walk.
 
 \paragraph{Limits and boundaries.}
@@ -467,16 +483,16 @@ coupling proofs also cover cuts that divide a single profile.
 
 There is also a way to make the opening jump without any marked
 graphs, counts of identity words or extra stored state. We call
-this move a fold. It uses the two occurrences of an isolated swap
+this move a fold. It uses the two occurrences of an isolated transposition
 as instructions to insert and then remove a wire in a cycle.
 
 In the example keep 1 as the root. Insert 2 after 1, then 3
 after 2, then 4 after 2. At the second occurrence of each pair
-remove its assigned wire. The running permutation on the selected
-positions has just the following cycle containing 1:
+remove its assigned wire. The table shows how the cycle containing 1 changes as we
+scan the selected positions.
 \[
 \begin{array}{c|c|c|l}
- \text{slot}&\text{old swap}&\text{new swap}&\text{cycle after the slot}\\\hline
+ \text{slot}&\text{old gate}&\text{new gate}&\text{cycle after the slot}\\\hline
  1&(12)&(12)&(1\,2)\\
  2&(34)&(23)&(1\,2\,3)\\
  3&(56)&(24)&(1\,2\,4\,3)\\
@@ -486,8 +502,8 @@ positions has just the following cycle containing 1:
 \end{array}
 \]
 For example, immediately before slot 5, wire 4 precedes 3.
-Swap 4 and 3 to fix 3. This rule explains why replacing the two
-occurrences of a pair by the same new swap would generally fail.
+Exchange 4 and 3 to fix 3. This rule explains why replacing the two
+occurrences of a pair by the same new transposition would generally fail.
 
 \begin{proposition}[Folding isolated pairs]
 \label{prop:cycle-fold}
@@ -531,7 +547,7 @@ a final singleton root. This recovers the slot pairs, ordered
 names and insertion choices. Append a uniform ordered list of
 $k-1$ distinct unused names, rejecting if too few are available.
 Pair consecutive entries in the resulting list and put each
-swap at its two recovered slots. These are exactly the isolated
+transposition at its two recovered slots. These are exactly the isolated
 pairs because the exterior had none.
 
 Let $H$ be the product of cycle lengths just before the insertions,
@@ -558,7 +574,7 @@ skipping the sorted used names in $[N]$.
 
 At $N=m=6$ and $k=3$, $R=2$ and $L\ge4$ for every pairing,
 so a fold is always accepted. A word consisting of six copies
-of the same swap has no move, proving the limitation.
+of the same transposition has no move, proving the limitation.
 \end{proof}
 
 The volume ratio matters. For the displayed pattern $H=6$,
@@ -567,4 +583,4 @@ The elementary fold alone cannot address every cut. It can be
 combined with the word walk of Theorem~\ref{thm:forest-splice}.
 Choosing each with probability $1/2$ gives gap at least $1/(16m)$
 under the theorem's assumptions, since the two Dirichlet forms
-average. The fold by itself has no dependency on Section 36.
+average. The fold by itself has no dependency on Section~\ref{sec:all-length}.

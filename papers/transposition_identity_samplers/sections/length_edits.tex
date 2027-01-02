@@ -1,11 +1,17 @@
 \section{Inserting and deleting gates}
 \label{sec:length-edits}
 
-Can a word get around the component barrier by first changing its
-length? We give a local walk on a genuinely uniform finite union,
-a two-way comparison, and an obstruction that allows arbitrary
-reweighting of the lengths. A second obstruction appears even before
-the two phases have comparable mass. Products act rightmost first,
+In Section~\ref{sec:length-refresh} a successful refresh could
+replace the entire word. Suppose we can edit only a few gates
+at once. Can we get around
+the component barrier by first changing the length? Two choices of target lead to different questions. If every
+word up to a length cap is equally likely, most of the probability
+is at the cap. We compare this walk with the walk at that single
+length. We then allow any probabilities on lengths, keeping words
+uniform within each length. Even with this freedom, a walk making
+few edits per step can take exponentially long to mix.
+
+Products act rightmost first,
 $N\ge2$, $d=\binom N2$, and the identity lengths are even. All time
 bounds use the explicit degree and gate count.
 
@@ -14,14 +20,21 @@ bounds use the explicit degree and gate count.
 Fix an even cap $R\ge2$ and let $\mathcal U_R$ be the disjoint union
 of $\Omega(N,r)$ for $0\le r\le R$. Every word has probability
 $1/|\mathcal U_R|$, including the empty word. Put $D=2^{\lceil\log_2N\rceil}$.
+For instance, on three labels with $R=4$ the three lengths
+$0,2,4$ contribute $1,3,27$ words. A uniform sample from the union
+has length four with probability $27/31$. A walk that proposed
+longer and shorter lengths with equal probabilities and always
+accepted would miss this weighting. Instead we match an insertion
+with the deletion of the \emph{specific} pair it inserted.
+
 The following kernel $P_R$ uses no table.
 \begin{enumerate}
 \item Hold with probability $1/2$.
 \item With probability $1/4$ update an adjacent pair. At length zero
-hold. Otherwise draw a nonwrapping bond using the least power of two
+hold. Otherwise sample a nonwrapping bond using the least power of two
 covering the $r-1$ choices, holding on excess. For an equal pair,
-draw two independent integers from $[D]$. If $1\le i<j\le N$ install
-$(i\,j)$ twice, otherwise hold. For a distinct pair draw from all
+sample two independent integers from $[D]$. If $1\le i<j\le N$ install
+$(i\,j)$ twice, otherwise hold. For a distinct pair sample from all
 its same-product spellings using the least power of two covering
 the two or three choices, holding on excess.
 \item With probability $1/8$ attempt to append a square. Hold at $R$.
@@ -30,9 +43,10 @@ Below $R$ use the same two-integer rule as for an equal pair.
 Do so with probability $1/D^2$ if they exist and are equal, and
 otherwise hold.
 \end{enumerate}
-Both directions of a given push have probability $1/(8D^2)$.
-The deletion must include that color factor even though its color is
-already known. Every edit preserves the product. With $R$ slots
+Appending a square is a push and deleting it is a pop. Both directions of a given push have probability $1/(8D^2)$.
+The factor $1/D^2$ pays for guessing the square in the forward
+direction. It must appear in the reverse direction too, even though
+the deleted pair is already known. Every edit preserves the product. With $R$ slots
 allocated, a length register and random access, a step uses
 $O(\log(N+R))$ worst-case bit work, including randomness.
 This is logarithmic in $N$ for polynomial caps.
@@ -42,11 +56,10 @@ This is logarithmic in $N$ for polynomial caps.
 The walk is reversible and irreducible on $\mathcal U_R$.
 For $N\ge3$, let $\gamma_R$ be the gap of the usual half-lazy
 adjacent pair heat bath at length $R$. With absolute constants,
-\[
+\begin{equation}\label{eq:LE.1}
  \frac{c}{R^2D^2+R/\gamma_R}
  \ \le\ \operatorname{gap}(P_R)\ \le\ C R^2 d\,\gamma_R .
-                                                               \tag{LE.1}
-\]
+\end{equation}
 In particular polynomial mixing holds whenever it holds for the
 fixed top length, and conversely. Both the short and the long
 pair bounds of Theorems~\ref{thm:sparse-pair}
@@ -91,11 +104,11 @@ bound alone gives gap at least $c/R^2$. For $R=0$ there is only
 the empty word. An odd cap rounds down. For $N\ge3$ appending any
 of $d$ squares gives $Z_{r+2}\ge d Z_r$ with $Z_r=|\Omega(N,r)|$.
 Consequently
-\[
+\begin{equation}\label{eq:LE.2}
  \nu(|w|=R)\ge1-1/d,\qquad
- 0\le R-\mathbb E_\nu|w|\le 2d/(d-1)^2 .                    \tag{LE.2}
-\]
-Thus this choice of length law gives very accurate length control
+ 0\le R-\mathbb E_\nu|w|\le 2d/(d-1)^2 .
+\end{equation}
+Thus this choice of length distribution gives very accurate length control
 when the target is its cap.
 
 \subsection{The cost of crossing before the balanced length}
@@ -104,11 +117,17 @@ Allow a transition to delete at most $s$ old letters and insert at
 most $s$ new letters, and even to reorder the survivors and apply
 one common relabeling to them. We only require a valid identity
 word at the end. Count a replacement once on each side.
-Let $Y$ count the gates in components with more than two gates.
-This statistic is stable under such edits:
-\[
-                  |Y(w')-Y(w)|\le 6s.                       \tag{LE.3}
-\]
+Counting all gates in the largest component might look natural.
+But a single new edge can join two large components and nearly
+double this count. We need a statistic that changes slowly no
+matter which components are joined. Count instead the gates
+that belong to components with more than two gates, and denote
+their number by $Y$. Joining two large components leaves their
+old gates in this count.
+For an edit of at most $s$ slots we have
+\begin{equation}\label{eq:LE.3}
+                  |Y(w')-Y(w)|\le 6s.
+\end{equation}
 Indeed $Y$ is the total length minus twice the number of isolated
 doubled edges. An old doubled edge ceases to be one only if a gate
 of it was deleted or some new gate touches it, at most $3s$ such
@@ -120,54 +139,60 @@ Set
 \[
  F_N=N^{2/3}(\log N)^{4/3},\quad
  b_0=\frac{16\sqrt2}{3\sqrt3},\quad
- c_0=(4/(9b_0))^{2/3}\simeq0.218395.
+ c_0=(4/(9b_0))^{2/3}\approx0.218395.
 \]
-Recall $c_*\simeq0.308333$ from (LR.1).
+Recall $c_*\approx0.308333$ from \eqref{eq:LR.1}.
 
 \begin{theorem}[Two competing component sizes]
 \label{thm:early-barrier}
-For every fixed $c>c_0$ and even $m\sim c F_N$ there is
+For every fixed $c>c_0$ and even $m=(c+o(1))F_N$ there is
 $\eta(c)>0$ with the following property. For either uniform at
 exactly $m$ or uniform on $\mathcal U_m$, every stationary kernel
 with $s\le\eta(c)m$ takes $\exp(\Omega_c(m))$ worst-case steps
 to reach TV distance $1/4$. The estimate applies also to a lift
-with this stationary output law and this edit bound on the output.
+with this stationary output distribution and this edit bound on the output.
 In particular for $c_0<c<c_*$ the independent proposal of
 Theorem~\ref{thm:sparse-refresh} is fast while small edits are slow.
 \end{theorem}
 
 \begin{proof}
+We count words at each possible value of $Y/m$. If words near
+one intermediate value are exponentially rarer than words on
+either side, \eqref{eq:LE.3} prevents a quick crossing. The function
+$\psi_b$ below measures the logarithm of this count per gate,
+relative to the count at $Y=0$.
+
 Write $b=4/(9c^{3/2})$, $h=m/2$ and $D_{N,h}$ for the disjoint
-doubled-edge count of (CB.3). Put
-\[
+doubled-edge count of \eqref{eq:CB.3}. Put
+\begin{equation}\label{eq:LE.4}
  \psi_b(x)=x\log(8\sqrt2 e^{-3/2}/b)
               +x\log x-\tfrac12(1-x)\log(1-x)
-       \quad(0\le x\le1),                                    \tag{LE.4}
-\]
+       \quad(0\le x\le1),
+\end{equation}
 with the continuous endpoint conventions. For each fixed $0<x\le1$
 there are at least $D_{N,h}\exp(m\psi_b(x)+o(m))$ words with
 $Y=2\lfloor xh\rfloor$. Use exactly one such component and all other
-components doubled edges, by (LR.8) and the literal count immediately
+components doubled edges, by \eqref{eq:LR.8} and the literal count immediately
 following its proof. At zero there are exactly $D_{N,h}$ words.
 
 For any fixed closed interval $I\subseteq[0,1]$ we claim
-\[
+\begin{equation}\label{eq:LE.5}
  \limsup \frac1m\log
        \frac{\#\{w\in\Omega(N,m):Y(w)/m\in I\}}{D_{N,h}}
-       \ \le\ \max_{x\in I}\psi_b(x).                        \tag{LE.5}
-\]
+       \ \le\ \max_{x\in I}\psi_b(x).
+\end{equation}
 Fix a positive tolerance $\epsilon$ and split at a sufficiently
 small fixed fraction $\delta<\epsilon$. Call components of size
 $2k\ge\delta m$ large. For any fixed $A>0$, reducing $\delta$
 depending on $A$ gives
-$\sum_{2\le k<\delta h}e^{2Ak} B_k=o(m)$ using (LR.6) and
+$\sum_{2\le k<\delta h}e^{2Ak} B_k=o(m)$ using \eqref{eq:LR.6} and
 the estimate following it. In fact for $k\le\sqrt N$ this costs
 $O_A(m^2/N)$, and above $\sqrt N$ the geometric base in that
 estimate can be made arbitrarily small. For a residual word after
 large parts have been specified, the same $B_k$ dominate its
 switching coefficients. The number of available labels after
 removing the exterior is still at least $N-2m$, and there are at
-most $h$ pairs. Thus iteration as in (MW.7) bounds the count of
+most $h$ pairs. Thus iteration as in \eqref{eq:MW.7} bounds the count of
 residual words by the disjoint-pair count on those slots and
 remaining labels times $\exp(o(m))$. If the small components
 other than doubled edges contribute at least $\epsilon m$ gates,
@@ -183,8 +208,8 @@ pairs to $D_{N,h}$ is at most
 Indeed mark the large parts, replacing them successively by
 disjoint doubled edges. In reverse there are at most the displayed
 number of ways to select the disjoint groups of pairs. For each
-one the bound follows from the same weighted switching as (LR.4).
-Use (LR.7) and Stirling. The log ratio divided by $m$ is at most
+one the bound follows from the same weighted switching as \eqref{eq:LR.4}.
+Use \eqref{eq:LR.7} and Stirling. The log ratio divided by $m$ is at most
 \[
  \psi_b(x)+\sum_i x_i\log(x_i/x)+o(1)\le\psi_b(x)+o(1),
 \]
@@ -192,7 +217,7 @@ with zero correction for an empty list. There are at most $1/\delta$
 large parts, hence polynomially many lists for fixed $\delta$.
 Choose $A$ so that $\max\psi_b-A\epsilon<\min\psi_b-1$.
 Apart from that exponentially smaller contribution, $x$ is within
-$\epsilon$ of $I$. Let $\epsilon$ decrease to zero to prove (LE.5).
+$\epsilon$ of $I$. Let $\epsilon$ decrease to zero to prove \eqref{eq:LE.5}.
 The same upper bound holds for the union with $Y/m$ measured against
 the cap. Each shorter word extends injectively at its given length
 to length $m$ by appending disjoint squares on previously unused
@@ -206,11 +231,11 @@ is a strict minimum with $\psi_b(u)<\min(0,\psi_b(v))$.
 Choose $\eta>0$ so small that throughout $[u-6\eta,u+6\eta]$
 the same strict inequality holds with a fixed margin.
 The sides of $Y/m=u$ have masses at least those given by the
-examples at zero and $v$. By (LE.3)--(LE.5), the stationary
+examples at zero and $v$. By \eqref{eq:LE.3}--\eqref{eq:LE.5}, the stationary
 probability of a crossing divided by either side mass is
 $\exp(-\Omega_c(m))$. Start from stationarity conditioned on the
 smaller side. A union bound up to time $t$ costs at most $t$ times
-this ratio, as in (RC.6). This argument uses only stationarity,
+this ratio, as in \eqref{eq:RC.6}. This argument uses only stationarity,
 so it also applies to an auxiliary chain, even for TV measured
 on the displayed word alone. At least one starting state witnesses
 the asserted bound.
@@ -221,7 +246,7 @@ the asserted bound.
 The next obstruction permits arbitrary state-dependent moves, internal
 memory, arbitrary jumps in proposed length and nonreversibility.
 The restriction is on the number of actual gate edits in one step
-and on the stationary output law. The proof uses a cap on component
+and on the stationary output distribution. The proof uses a cap on component
 size together with a separate cut on total length. The latter is
 needed because otherwise a path might go to very long words first.
 
@@ -247,7 +272,9 @@ mixing time at every fixed degree with a finite edit bound.
 \end{theorem}
 
 \begin{proof}
-Use a set
+There are two ways to escape. A component can grow too large
+or the word can become too long. We first separate these two
+events. For cutoffs $T,K$ to be chosen, use the set
 \[
         E=\{r\le T,\ \text{all components have at most }2K
                           \text{ gates}\}.
@@ -258,41 +285,45 @@ $p_r=0$. Let $q$ be the stationary one-step flow out of $E$. Define
 $\zeta$ as a uniform upper bound, given the component cap at any
 $r\le T$, on the probability that a component can exceed $2K$ in
 one edit step. Then
-\[
+\begin{equation}\label{eq:LE.6}
      q\ \le\ \zeta\,\pi(E)
-              +\sup_{T-s\le r\le T} a_r .                    \tag{LE.6}
-\]
+              +\sup_{T-s\le r\le T} a_r .
+\end{equation}
 Indeed an exit that retains the component cap requires a start in
-the indicated strip. As usual, take even length bounds by rounding.
+the indicated strip. For example, with at most six edits and
+$T=100$, a word of length 92 or less cannot exit through the
+length bound alone. Summing $p_r a_r$ over the strip gives at
+most the largest $a_r$ there because the $p_r$ sum to at most
+one. As usual, take even length bounds by rounding.
 The two directed flows agree by stationarity. It suffices to show
 $q/\min(\pi(E),1-\pi(E))$ is exponentially small.
 
 Choose a fixed large $M$ so that for $M F_N\le r\le\epsilon N$
-the count bounds (RC.4) and (CB.4) give
-\[
+the count bounds \eqref{eq:RC.4} and \eqref{eq:CB.4} give
+\begin{equation}\label{eq:LE.7}
      a_r\le\left(C N\frac{(\log r)^2}{r^{3/2}}\right)^r
-         \le 2^{-r}                                         \tag{LE.7}
-\]
-whenever (CB.2) with $m=r$ has base at most $1/4$ up to $K$.
-For clarity, (CB.2) gives a sum through $\sqrt N$ of
+         \le 2^{-r}
+\end{equation}
+whenever \eqref{eq:CB.2} with $m=r$ has base at most $1/4$ up to $K$.
+For clarity, \eqref{eq:CB.2} gives a sum through $\sqrt N$ of
 $O(r^2/N)$ by geometric summation, and a remaining sum at most
 $O(N4^{-\lfloor\sqrt N\rfloor})$. Together with
-$D_{N,r/2}\le N^r r^{r/2}$ in (CB.3) this gives the needed
-count root at most $C N\sqrt r$, as in (RC.4).
+$D_{N,r/2}\le N^r r^{r/2}$ in \eqref{eq:CB.3} this gives the needed
+count root at most $C N\sqrt r$, as in \eqref{eq:RC.4}.
 Choose $\epsilon$ small enough for those estimates. We may enlarge
 $M$ by any fixed amount. Set $\epsilon_0=\epsilon/16$.
 
 \paragraph{First case, substantial mass through $M F_N$.}
 Suppose $\Pr(r\le M F_N)\ge1/4$. Use $T=L F_N$ for a large fixed
 $L>2M$ and $K=\lfloor\delta T\rfloor$ with small fixed $\delta>0$.
-The refined bounds (MW.7)--(MW.9) apply uniformly for $r\le T$,
+The refined bounds \eqref{eq:MW.7}--\eqref{eq:MW.9} apply uniformly for $r\le T$,
 using $T$ in the bounds on available labels and slot choices.
 In particular $\sum_{2\le k\le K}2^k B_k=o(T)$. For $s\le K/6$
 an exit through component size requires at least $K$ gates in
-components larger than doubled edges. Indeed a new component draws
-on at most $s+1$ old components and at most $s$ new letters, so
+components larger than doubled edges. Indeed a new component uses
+at most $s+1$ old components and at most $s$ new letters, so
 doubled edges and insertions alone contribute at most $3s+2$ gates.
-Exponential Markov in (MW.7) gives $\zeta\le e^{-\Omega_L(F_N)}$.
+Exponential Markov in \eqref{eq:MW.7} gives $\zeta\le e^{-\Omega_L(F_N)}$.
 
 Uniformly for $r\le M F_N$ the probability of just disjoint
 doubled edges is at least $\exp(-C_M F_N)$.
@@ -301,14 +332,14 @@ at degree $N$ for $k\ge4$ by padded bounds at a degree
 with a fixed ratio above $b_*$, as in
 Theorem~\ref{thm:sparse-refresh}. The comparison degree can be
 taken below $N$ for unbounded $r$ in this regime. At it the sum
-of (LR.4) for all $k\ge4$ is $o(1)$, and for $k=2,3$ use
-(LR.6) directly at degree $N$ to get $o(r)$. Thus the total
+of \eqref{eq:LR.4} for all $k\ge4$ is $o(1)$, and for $k=2,3$ use
+\eqref{eq:LR.6} directly at degree $N$ to get $o(r)$. Thus the total
 count is at most the disjoint count times $e^{o(r)}$.
-For $r/F_N$ tending to a positive constant use (LE.5) on $[0,1]$.
+For $r/F_N$ tending to a positive constant use \eqref{eq:LE.5} on $[0,1]$.
 These bounds give the uniform assertion by subsequences, including
 bounded $r$ directly. Hence $\pi(E)\ge e^{-C_M F_N}/4$.
 For $T/2\le r\le T$ the cap has count at most $D_{N,r/2}e^{o(T)}$
-by (MW.7). As in (LE.7) the resulting probability is at most
+by \eqref{eq:MW.7}. As in \eqref{eq:LE.7} the resulting probability is at most
 $(C'/L^{3/2})^r e^{o(T)}$ with $C'$ absolute. Choose $L$ so large
 that this upper bound is at most $e^{-(C_M+2)F_N}$, then choose
 $\delta$ small enough for all the preceding estimates. This
@@ -324,67 +355,66 @@ already have an exponential bound for any fixed $\xi>0$.
 This also holds for zero edits by invariance of length.
 Otherwise let $R$ be the maximum supported length.
 Put $t_N=\min(\mu,c_*F_N)-F_N/\log N$. Then
-\[
+\begin{equation}\label{eq:LE.8}
       \Pr(r\ge t_N)\ge (\mu-t_N)/R\ge e^{-\xi F_N}.
-                                                               \tag{LE.8}
-\]
+\end{equation}
 At every $t_N\le r\le T$, the probability of exceeding the component
 cap is at least $e^{-o(F_N)}$. To verify uniformity take a subsequence
 with $r/F_N\to c'\in[c_*,L]$. If $c'>c_*$ the capped count
 $D_{N,r/2}e^{o(T)}$ is exponentially smaller than the single large
-component example of (LR.8). If $c'=c_*$, the example at the
-maximizer in (LR.1) has count $D_{N,r/2}e^{o(F_N)}$, and the
-total has the same exponential rate by (LE.5), since
+component example of \eqref{eq:LR.8}. If $c'=c_*$, the example at the
+maximizer in \eqref{eq:LR.1} has count $D_{N,r/2}e^{o(F_N)}$, and the
+total has the same exponential rate by \eqref{eq:LE.5}, since
 $\max\psi_{b_*}=0$. Choose $\delta$ small enough that this example
 exceeds the cap throughout. All $r>T$ already lie outside $E$.
 Thus $1-\pi(E)\ge e^{-\xi F_N-o(F_N)}$. The bound on
 $q/\pi(E)$ obtained above is $e^{-\Omega_L(F_N)}$, independent
 of $\xi$. Choose $\xi$ small enough to preserve a strictly
 negative exponent after division by $1-\pi(E)$. Equation
-(LE.6) proves the stronger conclusion in this case. If $\mu=O(F_N)$ choose $M$ sufficiently
+\eqref{eq:LE.6} proves the stronger conclusion in this case. If $\mu=O(F_N)$ choose $M$ sufficiently
 large and the case always applies by Markov's inequality.
 
 \paragraph{Second case, little mass through $M F_N$.}
 Use $T=\epsilon N$ and $K=\lfloor a\sqrt N\rfloor$ with $a$ small
-enough for (CB.2) to give $\Lambda_k\le C N4^{-k}$ at every
-$r\le T$ and $2\le k\le K$. A conditional factorial moment bound
-is useful here. For $J=\lceil 4\log_2 N\rceil$,
-\[
+enough for \eqref{eq:CB.2} to give $\Lambda_k\le C N4^{-k}$ at every
+$r\le T$ and $2\le k\le K$. We need only count components whose half-length is at least
+$J$. To do this we count ways to mark several of them at once. For $J=\lceil 4\log_2 N\rceil$,
+\begin{equation}\label{eq:LE.9}
  \mathbb E\left[2^{\sum_{k\ge J}k Z_k}\mid A_K,r\right]
     \le\exp\left(\sum_{J\le k\le K}(2^k-1)\Lambda_k\right)
-    \le e^{o(1)} .                                           \tag{LE.9}
-\]
+    \le e^{o(1)} .
+\end{equation}
 Here $Z_k$ denotes the number of components with $2k$ gates in the
-notation of (CB.2). Indeed for every vector of multiplicities $j_k$,
+notation of \eqref{eq:CB.2}. Indeed for every vector of multiplicities $j_k$,
 iteration of $u_k|A_u|\le\Lambda_k|A_{u-e_k}|$ and summation over
 $u$ bound the conditional expectation of $\prod_k\binom{Z_k}{j_k}$
 by $\prod_k\Lambda_k^{j_k}/j_k!$. Expand the product of
 $(1+(2^k-1))^{Z_k}$. Using this argument only for large $k$ avoids
-the potentially exponential contribution from small parts in (MW.7).
+the potentially exponential contribution from small parts in \eqref{eq:MW.7}.
 
 For $s\le c_1\sqrt N/\log N$ choose $c_1$ small enough that
 $2J(s+1)+s<K$. An exit through component size requires at least
-$K$ gates in parts counted by (LE.9). Therefore
+$K$ gates in parts counted by \eqref{eq:LE.9}. Therefore
 $\zeta\le e^{-\Omega(\sqrt N)}$.
 The mean bound and the case hypothesis give
 $\Pr(M F_N\le r\le T/4)\ge1/2$.
-On this interval $a_r\le2^{-r}$ by (LE.7), whereas
+On this interval $a_r\le2^{-r}$ by \eqref{eq:LE.7}, whereas
 $a_r\ge D_{N,r/2}/d^r\ge N^{-r}$
-for large $N$ by (CB.3) and $r\le T/4$ (or by
+for large $N$ by \eqref{eq:CB.3} and $r\le T/4$ (or by
 $(N)_r\ge (N-r)^r$ and the factorial ratio).
 Thus $1-\pi(E)\ge1/3$ and $\pi(E)\ge N^{-T/4}/2$.
-The strip in (LE.6) has $a_r\le N^{-(1/2-o(1))T}$ by (LE.7).
+The strip in \eqref{eq:LE.6} has $a_r\le N^{-(1/2-o(1))T}$ by \eqref{eq:LE.7}.
 This proves the required conditional flow bound in the second case.
 Condition on the smaller side and apply the same stationary union
 bound as before to finish.
 \end{proof}
 
-In particular the bounded mean law of Section~\ref{sec:length-refresh}
+In particular the bounded mean distribution of Section~\ref{sec:length-refresh}
 cannot be implemented by a rapidly mixing chain that respects these
 small edit bounds at the balanced scale. A change of an active buffer
 can make many edits at once. The result does not charge a relabeling
 of all gates as separate edits, and makes no assertion about an
-arbitrary compressed representation. The uncapped law of
+arbitrary compressed representation. The uncapped distribution of
 Proposition~\ref{prop:uncapped-refresh} admits an independent
 refresh but has infinite worst-case mixing time under any fixed
 finite edit budget.
